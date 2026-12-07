@@ -18,46 +18,20 @@
 //     nothing yet. Real link opening arrives with the link destination
 //     setting (Decision 57): Default Browser or In-Game Viewer. No browser
 //     opens in this pass.
-//   * New Firm, Continue, and Your Firms are inert placeholders in this
-//     pass. Settings navigates to the placeholder Settings page so that
-//     navigation itself is proven.
+//   * New Firm opens the founding flow (lib/founding.dart): character
+//     creation, firm naming, and the first office. Continue and Your
+//     Firms are inert placeholders in this pass. Settings navigates to
+//     the placeholder Settings page so that navigation itself is proven.
 
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Brand constants, from the adopted brand record (Marketing brief v9–v11).
-const Color kBrandNavy = Color(0xFF121758);
-const Color kBrassGold = Color(0xFFD2A636);
-const Color kPaperCream = Color(0xFFF3E9D2);
-const Color kInkBrown = Color(0xFF3E2F23);
+import 'brand.dart';
+import 'founding.dart';
 
-/// The constant brand face, with its fallback chain for this pass.
-const String kBrandSerifFamily = 'Source Serif 4';
-const List<String> kBrandSerifFallback = <String>[
-  'Georgia',
-  'Times New Roman',
-  'serif',
-];
-
-TextStyle brandSerif({
-  required double fontSize,
-  Color? color,
-  FontWeight fontWeight = FontWeight.w400,
-  double? letterSpacing,
-  double? height,
-}) {
-  return TextStyle(
-    fontFamily: kBrandSerifFamily,
-    fontFamilyFallback: kBrandSerifFallback,
-    fontSize: fontSize,
-    color: color,
-    fontWeight: fontWeight,
-    letterSpacing: letterSpacing,
-    height: height,
-  );
-}
+export 'brand.dart';
 
 void main() {
   runApp(const StocksDynastyApp());
@@ -93,10 +67,18 @@ class TitleScreen extends StatelessWidget {
     );
   }
 
-  // Placeholder actions. Each flow arrives in its own build step: the
-  // founding flow behind New Firm, the saved game behind Continue, and
-  // the firm list behind Your Firms.
-  void _newFirmPlaceholder() {}
+  void _openFoundingFlow(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return const FoundingFlowPage();
+        },
+      ),
+    );
+  }
+
+  // Placeholder actions. Each arrives in its own build step: the saved
+  // game behind Continue, and the firm list behind Your Firms.
   void _continuePlaceholder() {}
   void _yourFirmsPlaceholder() {}
 
@@ -138,7 +120,9 @@ class TitleScreen extends StatelessWidget {
                     const SizedBox(height: 44),
                     _TitleButton(
                       label: 'New Firm',
-                      onPressed: _newFirmPlaceholder,
+                      onPressed: () {
+                        _openFoundingFlow(context);
+                      },
                     ),
                     const SizedBox(height: 14),
                     _TitleButton(

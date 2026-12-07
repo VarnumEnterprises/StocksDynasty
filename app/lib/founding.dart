@@ -1,0 +1,2117 @@
+// Stocks Dynasty — the founding flow behind the Title Screen's
+// New Firm door, and the first office it opens onto.
+//
+// The flow follows Decision 45: the head broker is created BEFORE the
+// firm is named, because the founding firm name suggestions derive
+// from the first head broker's last name.
+//
+// Step 1 is character creation, per approved Mockup 4 (v8 form): the
+// tabbed page (Head Broker / Assistant) with the portrait presets, the
+// hairstyle, age, and outfit options, Randomize Look, the name field
+// with Randomize Name, and the portrait panel whose single heading is
+// the role (Decision 36). No option is gender specific and nothing is
+// era-locked or gender-locked (Decision 35): every hairstyle and every
+// outfit stands open to every character. Gender and ethnic background
+// ride with the portrait presets, because the approved page carries
+// no separate control for them; the engine model stores both on the
+// customization, and the curated lists live here, in the interface
+// layer, as the engine's character model prescribes.
+//
+// The portrait is a drawn placeholder: flat era-style shapes from a
+// CustomPainter, parameterized by the chosen look. Production portrait
+// art replaces it in a later pass.
+//
+// Step 2 is firm naming, per approved Mockup 10 (v2 form): the head
+// broker card, the firm name field with its suggestions and Randomize
+// Name, the three difficulty cards under "Choose How You Start" with
+// starting capital read from the engine's Difficulty, and the Open
+// the Office action.
+//
+// Step 3 opens the office: a GameEngine created through the engine's
+// own API at January 1926, and a placeholder office page. Two engine
+// facts shape this pass, stated plainly:
+//   * GameEngine requires a MarketDataPack. No data pack is bundled
+//     with the app yet (the starter pack is still in transcription),
+//     so the founding engine stands on an empty pack whose data
+//     status is VerificationStatus.placeholder — the engine's own
+//     honesty label for exactly this state. When the pack ships, the
+//     founding call passes it in and nothing else changes.
+//   * GameConfig carries a rival count. The founding mockups carry
+//     no rival control (rivals are a later line), so the count is 0.
+//
+// State lives in memory for the length of the flow: going Back keeps
+// every entry. Persistence arrives with the save build. Randomize
+// presses draw from the engine's DeterministicRandom, seeded per
+// press from platform entropy, as the build brief allows; the game
+// seed is drawn the same way at founding.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'brand.dart';
+
+/// Era accents for 1926–29, from the adopted per-era palettes
+/// (Marketing brief v11): the deep green and the rust red that stand
+/// beside the constant navy and brass.
+const Color kEraGreen = Color(0xFF256D5A);
+const Color kEraRust = Color(0xFFC4502F);
+
+/// The portrait panel backdrop green of Mockup 4's drawing.
+const Color kPortraitGreen = Color(0xFF33523F);
+
+// ---------------------------------------------------------------------------
+// Curated option lists. The interface layer owns these lists; the
+// engine stores the chosen strings on CharacterCustomization.
+// ---------------------------------------------------------------------------
+
+/// The portrait presets of Mockup 4's Portraits row, with the East
+/// Asian face the drawing itself features as its hero portrait added
+/// as a sixth. A preset is a whole starting look: it carries the
+/// ethnic background and gender the engine model stores, a skin tone
+/// for the placeholder drawing, and default hair and outfit choices.
+/// Choosing one applies the bundle; every part of it can then be
+/// changed on its own, and no part is locked to any gender.
+class PortraitPreset {
+  const PortraitPreset({
+    required this.description,
+    required this.ethnicBackground,
+    required this.gender,
+    required this.skinTone,
+    required this.defaultHairColor,
+    required this.defaultHairStyle,
+    required this.defaultOutfit,
+    required this.glasses,
+  });
+
+  /// The screen reader description of the preset face.
+  final String description;
+  final String ethnicBackground;
+  final GenderOption gender;
+  final Color skinTone;
+  final String defaultHairColor;
+  final String defaultHairStyle;
+  final String defaultOutfit;
+  final bool glasses;
+}
+
+const List<PortraitPreset> kPortraitPresets = <PortraitPreset>[
+  PortraitPreset(
+    description: 'Portrait: African American woman with curly hair',
+    ethnicBackground: 'African American',
+    gender: GenderOption.woman,
+    skinTone: Color(0xFF7A4A21),
+    defaultHairColor: 'Black',
+    defaultHairStyle: 'Curly',
+    defaultOutfit: 'Flapper Dress',
+    glasses: false,
+  ),
+  PortraitPreset(
+    description: 'Portrait: European American woman with a bob',
+    ethnicBackground: 'European American',
+    gender: GenderOption.woman,
+    skinTone: Color(0xFFF0C8A0),
+    defaultHairColor: 'Brown',
+    defaultHairStyle: 'Bob / Cloche',
+    defaultOutfit: 'Flapper Dress',
+    glasses: false,
+  ),
+  PortraitPreset(
+    description: 'Portrait: European American man with glasses',
+    ethnicBackground: 'European American',
+    gender: GenderOption.man,
+    skinTone: Color(0xFFF5CFA8),
+    defaultHairColor: 'Brown',
+    defaultHairStyle: 'Slicked Back',
+    defaultOutfit: 'Pinstripe Suit',
+    glasses: true,
+  ),
+  PortraitPreset(
+    description: 'Portrait: Latino American man with a side part',
+    ethnicBackground: 'Latino American',
+    gender: GenderOption.man,
+    skinTone: Color(0xFFC68863),
+    defaultHairColor: 'Black',
+    defaultHairStyle: 'Side Part',
+    defaultOutfit: 'Three-Piece Vest',
+    glasses: false,
+  ),
+  PortraitPreset(
+    description: 'Portrait: African American man with glasses',
+    ethnicBackground: 'African American',
+    gender: GenderOption.man,
+    skinTone: Color(0xFF8D5524),
+    defaultHairColor: 'Black',
+    defaultHairStyle: 'Slicked Back',
+    defaultOutfit: 'Three-Piece Vest',
+    glasses: true,
+  ),
+  PortraitPreset(
+    description: 'Portrait: East Asian American man with a side part',
+    ethnicBackground: 'East Asian American',
+    gender: GenderOption.man,
+    skinTone: Color(0xFFF2C79B),
+    defaultHairColor: 'Black',
+    defaultHairStyle: 'Side Part',
+    defaultOutfit: 'Pinstripe Suit',
+    glasses: false,
+  ),
+];
+
+/// The hairstyles of Mockup 4's Hairstyle row.
+const List<String> kHairStyles = <String>[
+  'Slicked Back',
+  'Bob / Cloche',
+  'Curly',
+  'Side Part',
+];
+
+/// Hair colors. The approved page carries no hair color control of
+/// its own: the color follows the portrait preset and Randomize Look.
+const List<String> kHairColors = <String>[
+  'Black',
+  'Brown',
+  'Blond',
+  'Red',
+  'Gray',
+];
+
+/// The age choices of Mockup 4's Age row: the drawn label and the
+/// years it sets on the engine model.
+const List<({String label, int years})> kAgeOptions =
+    <({String label, int years})>[
+      (label: 'Young 22', years: 22),
+      (label: 'Adult 34', years: 34),
+      (label: 'Middle 50', years: 50),
+      (label: 'Senior 62', years: 62),
+    ];
+
+/// The outfits of Mockup 4's Outfit row, open to every character
+/// (Decision 35).
+const List<String> kOutfits = <String>[
+  'Pinstripe Suit',
+  'Three-Piece Vest',
+  'Flapper Dress',
+  'Fedora and Coat',
+];
+
+/// Name pools for Randomize Name: era-plausible American names, drawn
+/// from one pool for every character.
+const List<String> kFirstNames = <String>[
+  'Arthur',
+  'Elias',
+  'Henry',
+  'Walter',
+  'George',
+  'Charles',
+  'James',
+  'Thomas',
+  'Samuel',
+  'David',
+  'Marco',
+  'Kenji',
+  'Anna',
+  'Clara',
+  'Margaret',
+  'Josephine',
+  'Rosa',
+  'Helen',
+  'Dorothy',
+  'Ruth',
+  'Lillian',
+  'Frances',
+  'Alice',
+  'Grace',
+  'Florence',
+  'Beatrice',
+  'Sadie',
+  'Mei',
+  'Yuki',
+  'Priya',
+];
+
+const List<String> kLastNames = <String>[
+  'Whitman',
+  'Chen',
+  'Novak',
+  'Harlow',
+  'Delacroix',
+  'Okafor',
+  'Rossi',
+  'Goldstein',
+  'Murphy',
+  'Kowalski',
+  'Nakamura',
+  'Garcia',
+  'Johnson',
+  'Williams',
+  'Kim',
+  'Patel',
+  'Alvarez',
+  'Doyle',
+  'Fischer',
+  'Osei',
+];
+
+/// The drawing color for a stored hair color name.
+Color hairColorValue(String name) {
+  switch (name) {
+    case 'Brown':
+      return const Color(0xFF5A3A22);
+    case 'Blond':
+      return const Color(0xFFD9A441);
+    case 'Red':
+      return const Color(0xFF9E3B25);
+    case 'Gray':
+      return const Color(0xFF9A938A);
+    case 'Black':
+    default:
+      return const Color(0xFF1E1A17);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Founding state.
+// ---------------------------------------------------------------------------
+
+/// One character being created: the engine customization, the name
+/// field's controller, and the chosen portrait preset.
+class CharacterDraft {
+  CharacterDraft({
+    required int presetIndex,
+    required String name,
+    required int ageYears,
+  }) : presetIndex = presetIndex {
+    final PortraitPreset preset = kPortraitPresets[presetIndex];
+    customization = CharacterCustomization(
+      displayName: name,
+      gender: preset.gender,
+      ethnicBackground: preset.ethnicBackground,
+      hairStyle: preset.defaultHairStyle,
+      hairColor: preset.defaultHairColor,
+      ageYears: ageYears,
+      outfit: preset.defaultOutfit,
+    );
+    nameController = TextEditingController(text: name);
+  }
+
+  late final CharacterCustomization customization;
+  late final TextEditingController nameController;
+  int presetIndex;
+
+  PortraitPreset get preset => kPortraitPresets[presetIndex];
+
+  /// Applies a portrait preset as a bundle: background, gender, hair
+  /// color, hairstyle, and outfit take the preset's defaults. Age and
+  /// name are the player's own and stay where they stand.
+  void applyPreset(int index) {
+    presetIndex = index;
+    final PortraitPreset chosen = preset;
+    customization.gender = chosen.gender;
+    customization.ethnicBackground = chosen.ethnicBackground;
+    customization.hairStyle = chosen.defaultHairStyle;
+    customization.hairColor = chosen.defaultHairColor;
+    customization.outfit = chosen.defaultOutfit;
+  }
+
+  /// Takes the name field's current text as the character's name.
+  void syncName() {
+    final String typed = nameController.text.trim();
+    if (typed.isNotEmpty) {
+      customization.displayName = typed;
+    }
+  }
+
+  void dispose() {
+    nameController.dispose();
+  }
+}
+
+/// Everything the founding flow holds, in memory, across its pages:
+/// the two character drafts, the firm name field, and the difficulty.
+/// The defaults mirror Mockup 4's own drawn selections — Elias Chen,
+/// Adult 34, the Flapper Dress check mark — so the page opens as the
+/// approved drawing shows it.
+class FoundingState {
+  FoundingState()
+    : brokerDraft = CharacterDraft(
+        presetIndex: 5,
+        name: 'Elias Chen',
+        ageYears: 34,
+      ),
+      assistantDraft = CharacterDraft(
+        presetIndex: 1,
+        name: 'Clara Doyle',
+        ageYears: 22,
+      ) {
+    // Mockup 4's drawing checks the Flapper Dress for its hero
+    // portrait; the founding head broker opens in that selection.
+    brokerDraft.customization.outfit = 'Flapper Dress';
+    firmNameController = TextEditingController(
+      text: firmSuggestionsFor(surnameOf(brokerDraft.customization.displayName))
+          .first,
+    );
+  }
+
+  final CharacterDraft brokerDraft;
+  final CharacterDraft assistantDraft;
+  late final TextEditingController firmNameController;
+  Difficulty difficulty = Difficulty.standard;
+
+  void dispose() {
+    brokerDraft.dispose();
+    assistantDraft.dispose();
+    firmNameController.dispose();
+  }
+}
+
+/// The surname a firm name follows: the last word of the broker's
+/// name, letters only. A name with no letters at all falls back to a
+/// neutral era house name for the suggestions; the player can always
+/// type a name of their own instead.
+String surnameOf(String displayName) {
+  final List<String> tokens = displayName
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((String token) => token.isNotEmpty)
+      .toList();
+  if (tokens.isEmpty) {
+    return 'Liberty';
+  }
+  final String cleaned = tokens.last.replaceAll(
+    RegExp(r'^[^A-Za-z]+|[^A-Za-z]+$'),
+    '',
+  );
+  return cleaned.isEmpty ? 'Liberty' : cleaned;
+}
+
+/// The three founding suggestions of Mockup 10, derived from the head
+/// broker's last name (Decision 45).
+List<String> firmSuggestionsFor(String surname) {
+  return <String>[
+    '$surname & Co.',
+    '$surname & Partners',
+    '$surname Securities',
+  ];
+}
+
+/// The wider form pool Randomize Name draws from on the firm page.
+List<String> firmNameFormsFor(String surname) {
+  return <String>[
+    '$surname & Co.',
+    '$surname & Partners',
+    '$surname Securities',
+    '$surname Capital',
+    '$surname & Associates',
+    'The $surname Company',
+  ];
+}
+
+/// A fresh entropy draw for a per-press seed or the game seed. The
+/// deterministic machinery itself is the engine's; only the seed
+/// comes from the platform, at the moment of the press.
+int entropySeed() {
+  return math.Random().nextInt(1 << 30) ^ DateTime.now().microsecondsSinceEpoch;
+}
+
+/// Formats integer cents as a dollar figure, with thousands
+/// separators and cents shown only when they are not zero.
+String formatCents(int cents) {
+  final bool negative = cents < 0;
+  final int absolute = cents.abs();
+  final int dollars = absolute ~/ 100;
+  final int remainder = absolute % 100;
+  final String grouped = groupThousands(dollars);
+  final String body = remainder == 0
+      ? '\$$grouped'
+      : '\$$grouped.${remainder.toString().padLeft(2, '0')}';
+  return negative ? '-$body' : body;
+}
+
+String groupThousands(int value) {
+  final String digits = value.toString();
+  final StringBuffer buffer = StringBuffer();
+  for (int i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(digits[i]);
+  }
+  return buffer.toString();
+}
+
+const List<String> kMonthNames = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "January 1926" for an engine date, in the house style of the
+/// mockup header lines.
+String formatMonthYear(GameDate date) {
+  return '${kMonthNames[date.month - 1]} ${date.year}';
+}
+
+// ---------------------------------------------------------------------------
+// Shared founding widgets, in the Title Screen's established plaque
+// style: cream paper, brass frame, dark serif text. The chosen option
+// fills deep green with a brass check dot, the selector treatment of
+// approved Mockup 16 — selection carried by fill, border, and the dot
+// together, never by color alone.
+// ---------------------------------------------------------------------------
+
+/// The gold check dot that marks a chosen option.
+class _CheckDot extends StatelessWidget {
+  const _CheckDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: const BoxDecoration(
+        color: kBrassGold,
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Text(
+          '✓',
+          style: brandSerif(
+            fontSize: 12,
+            color: const Color(0xFF1E4D3F),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A plain action plaque in the title button's style.
+class _PlaqueButton extends StatelessWidget {
+  const _PlaqueButton({
+    required this.label,
+    required this.onPressed,
+    this.width,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: width,
+          height: 48,
+          child: ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kPaperCream,
+              foregroundColor: kInkBrown,
+              elevation: 0,
+              side: const BorderSide(color: kBrassGold, width: 2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+              textStyle: brandSerif(fontSize: 17, letterSpacing: 0.8),
+            ),
+            child: Text(label),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One selectable option plaque: a hairstyle, an age, an outfit, a
+/// firm name suggestion. The chosen option fills deep green and
+/// carries the brass check dot.
+class _OptionPlaque extends StatelessWidget {
+  const _OptionPlaque({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: selected ? kEraGreen : kPaperCream,
+            foregroundColor: selected ? kPaperCream : kInkBrown,
+            elevation: 0,
+            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: brandSerif(fontSize: 16),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (selected) const _CheckDot(),
+              if (selected) const SizedBox(width: 8),
+              Text(label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section heading in the mockup's manner: a letterspaced serif
+/// label over a thin rule.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              text,
+              style: brandSerif(
+                fontSize: 15,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(height: 1, color: kBrassGold.withValues(alpha: 0.7)),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The portrait: a drawn placeholder in flat era shapes, parameterized
+// by the draft's look. Production portrait art replaces the painter
+// in a later pass.
+// ---------------------------------------------------------------------------
+
+/// The framed portrait panel of Mockup 4: the portrait itself and,
+/// beneath it, the single heading that is the role and nothing else
+/// (Decision 36).
+class _PortraitPanel extends StatelessWidget {
+  const _PortraitPanel({required this.draft, required this.roleName});
+
+  final CharacterDraft draft;
+  final String roleName;
+
+  @override
+  Widget build(BuildContext context) {
+    final CharacterCustomization look = draft.customization;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Semantics(
+          image: true,
+          label: 'Portrait of the $roleName',
+          child: ExcludeSemantics(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: kBrassGold, width: 3),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: CustomPaint(
+                  size: const Size(320, 380),
+                  painter: _PortraitPainter(
+                    skinTone: draft.preset.skinTone,
+                    hairColor: hairColorValue(look.hairColor),
+                    hairStyle: look.hairStyle,
+                    outfit: look.outfit,
+                    glasses: draft.preset.glasses,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
+          decoration: BoxDecoration(
+            color: kPaperCream,
+            border: Border.all(color: kBrassGold, width: 1.5),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              roleName,
+              style: brandSerif(
+                fontSize: 17,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 3,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One portrait preset swatch in the Portraits row: the preset's own
+/// starting look, drawn small by the same painter.
+class _PortraitSwatch extends StatelessWidget {
+  const _PortraitSwatch({
+    required this.preset,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final PortraitPreset preset;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: preset.description,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: kPaperCream,
+            foregroundColor: kInkBrown,
+            elevation: 0,
+            padding: const EdgeInsets.all(4),
+            side: BorderSide(
+              color: selected ? kEraGreen : kBrassGold,
+              width: selected ? 3 : 1.5,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: CustomPaint(
+              size: const Size(72, 86),
+              painter: _PortraitPainter(
+                skinTone: preset.skinTone,
+                hairColor: hairColorValue(preset.defaultHairColor),
+                hairStyle: preset.defaultHairStyle,
+                outfit: preset.defaultOutfit,
+                glasses: preset.glasses,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Draws one bust portrait in flat shapes: an office-green backdrop,
+/// the outfit's shoulders, the head, the hair in its style, plain
+/// poster features, and glasses where the preset carries them. The
+/// Fedora and Coat outfit draws its hat over the hair.
+class _PortraitPainter extends CustomPainter {
+  _PortraitPainter({
+    required this.skinTone,
+    required this.hairColor,
+    required this.hairStyle,
+    required this.outfit,
+    required this.glasses,
+  });
+
+  final Color skinTone;
+  final Color hairColor;
+  final String hairStyle;
+  final String outfit;
+  final bool glasses;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+    final double cx = w / 2;
+    final double headR = w * 0.21;
+    final double headCy = h * 0.40;
+
+    // The backdrop.
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = kPortraitGreen);
+    canvas.drawRect(
+      Rect.fromLTWH(0, h * 0.06, w, h * 0.02),
+      Paint()..color = kBrassGold.withValues(alpha: 0.35),
+    );
+
+    final Color skinShadow = Color.alphaBlend(
+      const Color(0x33000000),
+      skinTone,
+    );
+
+    // The neck.
+    canvas.drawRect(
+      Rect.fromLTRB(
+        cx - w * 0.065,
+        headCy + headR * 0.72,
+        cx + w * 0.065,
+        h * 0.68,
+      ),
+      Paint()..color = skinShadow,
+    );
+
+    // The shoulders and outfit body.
+    final Path shoulders = Path()
+      ..moveTo(cx - w * 0.47, h)
+      ..lineTo(cx - w * 0.47, h * 0.80)
+      ..quadraticBezierTo(cx - w * 0.34, h * 0.665, cx - w * 0.15, h * 0.635)
+      ..lineTo(cx + w * 0.15, h * 0.635)
+      ..quadraticBezierTo(cx + w * 0.34, h * 0.665, cx + w * 0.47, h * 0.80)
+      ..lineTo(cx + w * 0.47, h)
+      ..close();
+    canvas.drawPath(shoulders, Paint()..color = _outfitBaseColor());
+    _paintOutfitDetails(canvas, size, cx);
+
+    // The ears and the head.
+    final Paint skinPaint = Paint()..color = skinTone;
+    canvas.drawCircle(
+      Offset(cx - headR * 1.0, headCy),
+      headR * 0.20,
+      skinPaint,
+    );
+    canvas.drawCircle(
+      Offset(cx + headR * 1.0, headCy),
+      headR * 0.20,
+      skinPaint,
+    );
+    canvas.drawCircle(Offset(cx, headCy), headR, skinPaint);
+
+    // The hair, and the hat when the outfit carries one.
+    if (outfit == 'Fedora and Coat') {
+      _paintFedora(canvas, cx, headCy, headR);
+    } else {
+      _paintHair(canvas, cx, headCy, headR);
+    }
+
+    // Plain poster features.
+    final Paint inkPaint = Paint()..color = const Color(0xFF2A2320);
+    final Paint featureStroke = Paint()
+      ..color = const Color(0xFF2A2320)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = headR * 0.055
+      ..strokeCap = StrokeCap.round;
+    // Eyes.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - headR * 0.38, headCy + headR * 0.04),
+        width: headR * 0.17,
+        height: headR * 0.10,
+      ),
+      inkPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + headR * 0.38, headCy + headR * 0.04),
+        width: headR * 0.17,
+        height: headR * 0.10,
+      ),
+      inkPaint,
+    );
+    // Brows, in the hair color.
+    final Paint browPaint = Paint()
+      ..color = hairColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = headR * 0.09
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(cx - headR * 0.56, headCy - headR * 0.24),
+      Offset(cx - headR * 0.20, headCy - headR * 0.28),
+      browPaint,
+    );
+    canvas.drawLine(
+      Offset(cx + headR * 0.20, headCy - headR * 0.28),
+      Offset(cx + headR * 0.56, headCy - headR * 0.24),
+      browPaint,
+    );
+    // Nose and mouth.
+    canvas.drawLine(
+      Offset(cx, headCy + headR * 0.14),
+      Offset(cx - headR * 0.07, headCy + headR * 0.40),
+      featureStroke,
+    );
+    final Paint mouthPaint = Paint()
+      ..color = const Color(0xFF8A4B3A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = headR * 0.06
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(cx - headR * 0.22, headCy + headR * 0.60),
+      Offset(cx + headR * 0.22, headCy + headR * 0.60),
+      mouthPaint,
+    );
+
+    // Glasses, where the preset carries them.
+    if (glasses) {
+      final Paint glassPaint = Paint()
+        ..color = const Color(0xFF2A2320)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = headR * 0.05;
+      canvas.drawCircle(
+        Offset(cx - headR * 0.38, headCy + headR * 0.04),
+        headR * 0.30,
+        glassPaint,
+      );
+      canvas.drawCircle(
+        Offset(cx + headR * 0.38, headCy + headR * 0.04),
+        headR * 0.30,
+        glassPaint,
+      );
+      canvas.drawLine(
+        Offset(cx - headR * 0.08, headCy + headR * 0.04),
+        Offset(cx + headR * 0.08, headCy + headR * 0.04),
+        glassPaint,
+      );
+    }
+  }
+
+  Color _outfitBaseColor() {
+    switch (outfit) {
+      case 'Three-Piece Vest':
+        return const Color(0xFFF1E4C8);
+      case 'Flapper Dress':
+        return const Color(0xFF256D5A);
+      case 'Fedora and Coat':
+        return const Color(0xFF5A4632);
+      case 'Pinstripe Suit':
+      default:
+        return const Color(0xFF4A4038);
+    }
+  }
+
+  void _paintOutfitDetails(Canvas canvas, Size size, double cx) {
+    final double w = size.width;
+    final double h = size.height;
+    switch (outfit) {
+      case 'Pinstripe Suit':
+        // The shirt front and tie.
+        final Path shirt = Path()
+          ..moveTo(cx - w * 0.085, h * 0.635)
+          ..lineTo(cx + w * 0.085, h * 0.635)
+          ..lineTo(cx, h * 0.88)
+          ..close();
+        canvas.drawPath(shirt, Paint()..color = const Color(0xFFF6EFDC));
+        final Path tie = Path()
+          ..moveTo(cx - w * 0.022, h * 0.66)
+          ..lineTo(cx + w * 0.022, h * 0.66)
+          ..lineTo(cx + w * 0.012, h * 0.82)
+          ..lineTo(cx, h * 0.86)
+          ..lineTo(cx - w * 0.012, h * 0.82)
+          ..close();
+        canvas.drawPath(tie, Paint()..color = kEraRust);
+        // Pinstripes.
+        final Paint stripePaint = Paint()
+          ..color = const Color(0xFFF3E9D2).withValues(alpha: 0.35)
+          ..strokeWidth = 1.2;
+        for (double x = cx - w * 0.40; x <= cx + w * 0.40; x += w * 0.075) {
+          if ((x - cx).abs() < w * 0.10) {
+            continue;
+          }
+          canvas.drawLine(Offset(x, h * 0.78), Offset(x, h), stripePaint);
+        }
+        break;
+      case 'Three-Piece Vest':
+        // The vest panels over the shirt, with a watch chain.
+        final Paint vestPaint = Paint()..color = const Color(0xFF6B5136);
+        final Path leftPanel = Path()
+          ..moveTo(cx - w * 0.47, h)
+          ..lineTo(cx - w * 0.47, h * 0.80)
+          ..quadraticBezierTo(
+            cx - w * 0.34,
+            h * 0.665,
+            cx - w * 0.15,
+            h * 0.635,
+          )
+          ..lineTo(cx - w * 0.02, h * 0.86)
+          ..lineTo(cx - w * 0.02, h)
+          ..close();
+        final Path rightPanel = Path()
+          ..moveTo(cx + w * 0.47, h)
+          ..lineTo(cx + w * 0.47, h * 0.80)
+          ..quadraticBezierTo(
+            cx + w * 0.34,
+            h * 0.665,
+            cx + w * 0.15,
+            h * 0.635,
+          )
+          ..lineTo(cx + w * 0.02, h * 0.86)
+          ..lineTo(cx + w * 0.02, h)
+          ..close();
+        canvas.drawPath(leftPanel, vestPaint);
+        canvas.drawPath(rightPanel, vestPaint);
+        final Paint chainPaint = Paint()
+          ..color = kBrassGold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
+        canvas.drawArc(
+          Rect.fromLTRB(cx - w * 0.16, h * 0.78, cx + w * 0.16, h * 0.97),
+          0.35,
+          2.45,
+          false,
+          chainPaint,
+        );
+        break;
+      case 'Flapper Dress':
+        // The scoop neckline and two strands of beads.
+        canvas.drawCircle(
+          Offset(cx, h * 0.615),
+          w * 0.115,
+          Paint()..color = skinTone,
+        );
+        final Paint beadPaint = Paint()..color = const Color(0xFFF6EFDC);
+        for (final double radius in <double>[0.145, 0.185]) {
+          final int beads = 14;
+          for (int i = 0; i <= beads; i++) {
+            final double t = i / beads;
+            final double angle = math.pi * (0.15 + 0.7 * t);
+            final Offset bead = Offset(
+              cx + w * radius * math.cos(angle) * 0.72,
+              h * 0.615 + w * radius * math.sin(angle) * 0.95,
+            );
+            canvas.drawCircle(bead, 2.2, beadPaint);
+          }
+        }
+        break;
+      case 'Fedora and Coat':
+        // The coat lapels.
+        final Paint lapelPaint = Paint()..color = const Color(0xFF3E2F23);
+        final Path leftLapel = Path()
+          ..moveTo(cx - w * 0.15, h * 0.635)
+          ..lineTo(cx - w * 0.02, h * 0.635)
+          ..lineTo(cx - w * 0.06, h * 0.92)
+          ..lineTo(cx - w * 0.20, h * 0.80)
+          ..close();
+        final Path rightLapel = Path()
+          ..moveTo(cx + w * 0.15, h * 0.635)
+          ..lineTo(cx + w * 0.02, h * 0.635)
+          ..lineTo(cx + w * 0.06, h * 0.92)
+          ..lineTo(cx + w * 0.20, h * 0.80)
+          ..close();
+        canvas.drawPath(leftLapel, lapelPaint);
+        canvas.drawPath(rightLapel, lapelPaint);
+        break;
+    }
+  }
+
+  /// A point on the hairline curve at parameter [t] (0 at the right
+  /// temple, 1 at the left). The curve is the quadratic Bézier the
+  /// cap closes along: its endpoints rest at the sides of the head,
+  /// and its lowest point, at the center of the forehead, sits 0.59
+  /// of the head radius above the center — inside the top third of
+  /// the head oval and clear of the brows at every point across
+  /// their span.
+  Offset _hairlinePoint(double cx, double headCy, double headR, double t) {
+    final double u = 1 - t;
+    final double yEnds = headCy;
+    final double yControl = headCy - headR * 1.18;
+    return Offset(
+      u * u * (cx + headR * 1.04) +
+          2 * u * t * cx +
+          t * t * (cx - headR * 1.04),
+      u * u * yEnds + 2 * u * t * yControl + t * t * yEnds,
+    );
+  }
+
+  /// The cap of hair over the crown: an arc just outside the head
+  /// circle over the top, closed below by the hairline curve. Hair
+  /// lives above that curve and outside the face oval; the face
+  /// below the hairline is never painted over.
+  Path _hairCap(double cx, double headCy, double headR) {
+    return Path()
+      ..moveTo(cx - headR * 1.04, headCy)
+      ..addArc(
+        Rect.fromCircle(center: Offset(cx, headCy), radius: headR * 1.04),
+        math.pi,
+        math.pi,
+      )
+      ..quadraticBezierTo(cx, headCy - headR * 1.18, cx - headR * 1.04, headCy)
+      ..close();
+  }
+
+  void _paintHair(Canvas canvas, double cx, double headCy, double headR) {
+    final Paint hairPaint = Paint()..color = hairColor;
+    if (hairStyle == 'Bob / Cloche') {
+      _paintBob(canvas, cx, headCy, headR, hairPaint);
+      return;
+    }
+    // The cap over the crown for the remaining styles.
+    canvas.drawPath(_hairCap(cx, headCy, headR), hairPaint);
+    switch (hairStyle) {
+      case 'Curly':
+        // Curls along the crown rim, riding the cap's outer edge on
+        // the top and at the sides of the head, and a fringe of
+        // smaller curls riding the hairline itself. Every curl stops
+        // clear of the face: the rim curls sit outside the span of
+        // the features, and the fringe curls end above the brows.
+        for (int i = 0; i <= 8; i++) {
+          final double angle = math.pi + (math.pi * i / 8);
+          final Offset curl = Offset(
+            cx + headR * 0.95 * math.cos(angle),
+            headCy + headR * 0.95 * math.sin(angle),
+          );
+          canvas.drawCircle(curl, headR * 0.18, hairPaint);
+        }
+        for (final double t in <double>[0.14, 0.29, 0.43, 0.57, 0.71, 0.86]) {
+          final Offset point = _hairlinePoint(cx, headCy, headR, t);
+          canvas.drawCircle(
+            Offset(point.dx, point.dy - headR * 0.06),
+            headR * 0.13,
+            hairPaint,
+          );
+        }
+        break;
+      case 'Side Part':
+        // The part: a thin backdrop line down from the crown to the
+        // hairline, off center, staying inside the cap.
+        final Paint partPaint = Paint()
+          ..color = kPortraitGreen
+          ..strokeWidth = headR * 0.045;
+        canvas.drawLine(
+          Offset(cx + headR * 0.36, headCy - headR * 0.95),
+          Offset(cx + headR * 0.24, headCy - headR * 0.56),
+          partPaint,
+        );
+        break;
+      case 'Slicked Back':
+      default:
+        // Two sheen strokes over the cap.
+        final Paint sheenPaint = Paint()
+          ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.18)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = headR * 0.07
+          ..strokeCap = StrokeCap.round;
+        canvas.drawArc(
+          Rect.fromCircle(center: Offset(cx, headCy), radius: headR * 0.80),
+          math.pi * 1.15,
+          math.pi * 0.45,
+          false,
+          sheenPaint,
+        );
+        break;
+    }
+  }
+
+  /// The flapper bob: a back mass behind the head falling to below
+  /// the jaw, the face redrawn over it, straight side locks hugging
+  /// the OUTSIDE of the face oval from the temples to the jaw, and
+  /// the shared cap over the crown. The bob reads by framing the
+  /// face, never by covering it.
+  void _paintBob(
+    Canvas canvas,
+    double cx,
+    double headCy,
+    double headR,
+    Paint hairPaint,
+  ) {
+    // The back mass, falling behind the head to below the jaw.
+    final RRect back = RRect.fromRectAndCorners(
+      Rect.fromLTRB(
+        cx - headR * 1.16,
+        headCy - headR * 1.06,
+        cx + headR * 1.16,
+        headCy + headR * 1.14,
+      ),
+      topLeft: Radius.circular(headR * 0.55),
+      topRight: Radius.circular(headR * 0.55),
+      bottomLeft: Radius.circular(headR * 0.42),
+      bottomRight: Radius.circular(headR * 0.42),
+    );
+    canvas.drawRRect(back, hairPaint);
+    // The head again, so the bob frames the face rather than
+    // covering it.
+    canvas.drawCircle(Offset(cx, headCy), headR, Paint()..color = skinTone);
+    // The side locks: panels outside the face oval, from just above
+    // the temples down past the jaw.
+    for (final double side in <double>[-1, 1]) {
+      final Path panel = Path()
+        ..moveTo(cx + side * headR * 0.93, headCy - headR * 0.30)
+        ..lineTo(cx + side * headR * 1.16, headCy - headR * 0.44)
+        ..lineTo(cx + side * headR * 1.16, headCy + headR * 1.14)
+        ..quadraticBezierTo(
+          cx + side * headR * 1.05,
+          headCy + headR * 1.21,
+          cx + side * headR * 0.93,
+          headCy + headR * 1.08,
+        )
+        ..close();
+      canvas.drawPath(panel, hairPaint);
+    }
+    // The cap over the crown, closing along the hairline like every
+    // other style.
+    canvas.drawPath(_hairCap(cx, headCy, headR), hairPaint);
+  }
+
+  void _paintFedora(Canvas canvas, double cx, double headCy, double headR) {
+    final Paint hatPaint = Paint()..color = const Color(0xFF4A3826);
+    // The crown, sitting on top of the head.
+    final RRect crown = RRect.fromRectAndCorners(
+      Rect.fromLTRB(
+        cx - headR * 0.66,
+        headCy - headR * 1.44,
+        cx + headR * 0.66,
+        headCy - headR * 0.64,
+      ),
+      topLeft: Radius.circular(headR * 0.30),
+      topRight: Radius.circular(headR * 0.30),
+    );
+    canvas.drawRRect(crown, hatPaint);
+    // The band.
+    canvas.drawRect(
+      Rect.fromLTRB(
+        cx - headR * 0.66,
+        headCy - headR * 0.86,
+        cx + headR * 0.66,
+        headCy - headR * 0.66,
+      ),
+      Paint()..color = kBrassGold,
+    );
+    // The brim, riding on top of the head: its lowest edge, over the
+    // center of the forehead, stays well above the brow line, and
+    // the eyes are never under it.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, headCy - headR * 0.62),
+        width: headR * 2.75,
+        height: headR * 0.44,
+      ),
+      hatPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PortraitPainter oldDelegate) {
+    return oldDelegate.skinTone != skinTone ||
+        oldDelegate.hairColor != hairColor ||
+        oldDelegate.hairStyle != hairStyle ||
+        oldDelegate.outfit != outfit ||
+        oldDelegate.glasses != glasses;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step 1 — Character creation (Mockup 4, v8 form).
+// ---------------------------------------------------------------------------
+
+/// The founding flow's first page: create the head broker and the
+/// assistant, one tab each, before the firm is named (Decision 45).
+/// Both drafts live in the flow state, so leaving for the firm page
+/// and coming Back loses nothing.
+class FoundingFlowPage extends StatefulWidget {
+  const FoundingFlowPage({super.key});
+
+  @override
+  State<FoundingFlowPage> createState() => _FoundingFlowPageState();
+}
+
+class _FoundingFlowPageState extends State<FoundingFlowPage> {
+  final FoundingState _founding = FoundingState();
+  int _activeTab = 0;
+
+  CharacterDraft get _draft =>
+      _activeTab == 0 ? _founding.brokerDraft : _founding.assistantDraft;
+
+  String get _roleName => _activeTab == 0 ? 'Head Broker' : 'Assistant';
+
+  @override
+  void dispose() {
+    _founding.dispose();
+    super.dispose();
+  }
+
+  void _randomizeLook() {
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    final CharacterDraft draft = _draft;
+    draft.applyPreset(rng.nextInt(below: kPortraitPresets.length));
+    draft.customization.hairStyle = rng.pick(kHairStyles);
+    draft.customization.hairColor = rng.pick(kHairColors);
+    draft.customization.outfit = rng.pick(kOutfits);
+    draft.customization.ageYears = rng.pick(kAgeOptions).years;
+    setState(() {});
+  }
+
+  void _randomizeName() {
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    _draft.nameController.text =
+        '${rng.pick(kFirstNames)} ${rng.pick(kLastNames)}';
+    setState(() {});
+  }
+
+  void _done() {
+    _founding.brokerDraft.syncName();
+    _founding.assistantDraft.syncName();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return FirmNamingPage(state: _founding);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CharacterDraft draft = _draft;
+    final CharacterCustomization look = draft.customization;
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          _activeTab == 0 ? 'Create Your Head Broker' : 'Create Your Assistant',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1180),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 24,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _tabRow(),
+                    const SizedBox(height: 8),
+                    LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints box) {
+                        final Widget controls = _controlsColumn(draft, look);
+                        final Widget portrait = _portraitColumn(draft);
+                        if (box.maxWidth >= 900) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Expanded(flex: 6, child: controls),
+                              const SizedBox(width: 36),
+                              Expanded(flex: 4, child: portrait),
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            portrait,
+                            const SizedBox(height: 12),
+                            controls,
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 26),
+                    _nameRow(draft),
+                    const SizedBox(height: 22),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _PlaqueButton(
+                        label: 'Done',
+                        width: 220,
+                        onPressed: _done,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabRow() {
+    return Row(
+      children: <Widget>[
+        _OptionPlaque(
+          label: 'Head Broker',
+          selected: _activeTab == 0,
+          onPressed: () {
+            setState(() {
+              _activeTab = 0;
+            });
+          },
+        ),
+        const SizedBox(width: 12),
+        _OptionPlaque(
+          label: 'Assistant',
+          selected: _activeTab == 1,
+          onPressed: () {
+            setState(() {
+              _activeTab = 1;
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _portraitColumn(CharacterDraft draft) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        _PlaqueButton(label: 'Randomize Look', onPressed: _randomizeLook),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.center,
+          child: _PortraitPanel(draft: draft, roleName: _roleName),
+        ),
+      ],
+    );
+  }
+
+  Widget _controlsColumn(CharacterDraft draft, CharacterCustomization look) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const _SectionHeading('Portraits'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (int i = 0; i < kPortraitPresets.length; i++)
+              _PortraitSwatch(
+                preset: kPortraitPresets[i],
+                selected: draft.presetIndex == i,
+                onPressed: () {
+                  setState(() {
+                    draft.applyPreset(i);
+                  });
+                },
+              ),
+          ],
+        ),
+        const _SectionHeading('Hairstyle'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (final String style in kHairStyles)
+              _OptionPlaque(
+                label: style,
+                selected: look.hairStyle == style,
+                onPressed: () {
+                  setState(() {
+                    look.hairStyle = style;
+                  });
+                },
+              ),
+          ],
+        ),
+        const _SectionHeading('Age'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (final option in kAgeOptions)
+              _OptionPlaque(
+                label: option.label,
+                selected: look.ageYears == option.years,
+                onPressed: () {
+                  setState(() {
+                    look.ageYears = option.years;
+                  });
+                },
+              ),
+          ],
+        ),
+        const _SectionHeading('Outfit'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (final String outfit in kOutfits)
+              _OptionPlaque(
+                label: outfit,
+                selected: look.outfit == outfit,
+                onPressed: () {
+                  setState(() {
+                    look.outfit = outfit;
+                  });
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _nameRow(CharacterDraft draft) {
+    final String fieldLabel = _activeTab == 0
+        ? 'Broker Name'
+        : 'Assistant Name';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                fieldLabel,
+                style: brandSerif(
+                  fontSize: 14,
+                  color: kInkBrown,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Semantics(
+                label: fieldLabel,
+                child: TextField(
+                  controller: draft.nameController,
+                  textCapitalization: TextCapitalization.words,
+                  style: brandSerif(fontSize: 18, color: kInkBrown),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: const Color(0xFFFBF6E9),
+                    hintText: 'Type a name',
+                    hintStyle: brandSerif(
+                      fontSize: 16,
+                      color: kInkBrown.withValues(alpha: 0.45),
+                    ),
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kBrassGold, width: 1.5),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kBrassGold, width: 1.5),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kEraGreen, width: 2.5),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 14),
+        _PlaqueButton(label: 'Randomize Name', onPressed: _randomizeName),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step 2 — Firm naming (Mockup 10, v2 form).
+// ---------------------------------------------------------------------------
+
+/// The founding flow's second page: name the firm and choose how the
+/// firm starts. The suggestions derive from the head broker's last
+/// name (Decision 45); the field always accepts a typed name instead.
+class FirmNamingPage extends StatefulWidget {
+  const FirmNamingPage({super.key, required this.state});
+
+  final FoundingState state;
+
+  @override
+  State<FirmNamingPage> createState() => _FirmNamingPageState();
+}
+
+class _FirmNamingPageState extends State<FirmNamingPage> {
+  FoundingState get _founding => widget.state;
+
+  String get _surname =>
+      surnameOf(_founding.brokerDraft.customization.displayName);
+
+  @override
+  void initState() {
+    super.initState();
+    _founding.firmNameController.addListener(_onFirmNameChanged);
+  }
+
+  @override
+  void dispose() {
+    _founding.firmNameController.removeListener(_onFirmNameChanged);
+    super.dispose();
+  }
+
+  void _onFirmNameChanged() {
+    setState(() {});
+  }
+
+  void _randomizeFirmName() {
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    final List<String> forms = firmNameFormsFor(_surname);
+    String chosen = rng.pick(forms);
+    if (chosen == _founding.firmNameController.text && forms.length > 1) {
+      chosen = forms[(forms.indexOf(chosen) + 1) % forms.length];
+    }
+    _founding.firmNameController.text = chosen;
+  }
+
+  void _openOffice() {
+    _founding.brokerDraft.syncName();
+    _founding.assistantDraft.syncName();
+    final CharacterDraft broker = _founding.brokerDraft;
+    final CharacterDraft assistant = _founding.assistantDraft;
+    final GameEngine engine = GameEngine(
+      config: GameConfig(
+        seed: entropySeed(),
+        difficulty: _founding.difficulty,
+        rivalCount: 0,
+      ),
+      pack: _FoundingPlaceholderPack(),
+      headBroker: OfficeCharacter(
+        role: CharacterRole.headBroker,
+        customization: broker.customization,
+        tenureStartYear: 1926,
+      ),
+      assistant: OfficeCharacter(
+        role: CharacterRole.assistant,
+        customization: assistant.customization,
+        tenureStartYear: 1926,
+      ),
+    );
+    final String typed = _founding.firmNameController.text.trim();
+    final String firmName = typed.isNotEmpty
+        ? typed
+        : firmSuggestionsFor(_surname).first;
+    // A plain push, so the office's back step returns here, to the
+    // firm naming step, with every entry as the player left it; the
+    // chain steps back one page at a time to the title screen.
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return OfficePage(engine: engine, firmName: firmName);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CharacterDraft broker = _founding.brokerDraft;
+    final List<String> suggestions = firmSuggestionsFor(_surname);
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'Found Your Firm',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 24,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _brokerCard(broker),
+                    const SizedBox(height: 26),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Name Your Firm',
+                        style: brandSerif(
+                          fontSize: 24,
+                          color: kBrandNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Semantics(
+                      label: 'Firm Name',
+                      child: TextField(
+                        controller: _founding.firmNameController,
+                        textCapitalization: TextCapitalization.words,
+                        style: brandSerif(fontSize: 19, color: kInkBrown),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: const Color(0xFFFBF6E9),
+                          hintText: 'Type a firm name',
+                          hintStyle: brandSerif(
+                            fontSize: 16,
+                            color: kInkBrown.withValues(alpha: 0.45),
+                          ),
+                          border: const OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: kBrassGold,
+                              width: 1.5,
+                            ),
+                          ),
+                          enabledBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: kBrassGold,
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: kEraGreen,
+                              width: 2.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: <Widget>[
+                        for (final String suggestion in suggestions)
+                          _OptionPlaque(
+                            label: suggestion,
+                            selected:
+                                _founding.firmNameController.text.trim() ==
+                                suggestion,
+                            onPressed: () {
+                              _founding.firmNameController.text = suggestion;
+                            },
+                          ),
+                        _PlaqueButton(
+                          label: 'Randomize Name',
+                          onPressed: _randomizeFirmName,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 30),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Choose How You Start',
+                        style: brandSerif(
+                          fontSize: 24,
+                          color: kBrandNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final Difficulty difficulty in Difficulty.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _DifficultyCard(
+                          difficulty: difficulty,
+                          selected: _founding.difficulty == difficulty,
+                          onPressed: () {
+                            setState(() {
+                              _founding.difficulty = difficulty;
+                            });
+                          },
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Your firm is the character — it can outlive every '
+                      'broker who runs it, from 1926 to 2026, and you can '
+                      'rename it as the generations change.',
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 15,
+                        color: kInkBrown.withValues(alpha: 0.85),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    _PlaqueButton(
+                      label: 'Open the Office',
+                      onPressed: _openOffice,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _brokerCard(CharacterDraft broker) {
+    final CharacterCustomization look = broker.customization;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: <Widget>[
+          Semantics(
+            image: true,
+            label: 'Portrait of the Head Broker',
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: CustomPaint(
+                  size: const Size(64, 76),
+                  painter: _PortraitPainter(
+                    skinTone: broker.preset.skinTone,
+                    hairColor: hairColorValue(look.hairColor),
+                    hairStyle: look.hairStyle,
+                    outfit: look.outfit,
+                    glasses: broker.preset.glasses,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Your Head Broker —',
+                  style: brandSerif(
+                    fontSize: 16,
+                    color: kInkBrown.withValues(alpha: 0.8),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  look.displayName,
+                  style: brandSerif(
+                    fontSize: 22,
+                    color: kBrandNavy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The empty data pack the founding engine stands on in this pass,
+/// labeled with the engine's own placeholder status. It exists as a
+/// named type so the swap to the real pack, when the starter pack
+/// ships, is a one-line change at the founding call.
+class _FoundingPlaceholderPack extends MarketDataPack {
+  _FoundingPlaceholderPack()
+    : super(
+        packID: 'founding-placeholder',
+        packVersion: 0,
+        companies: const <Company>[],
+        series: const <PriceSeries>[],
+        events: const <MarketEvent>[],
+        dataStatus: VerificationStatus.placeholder,
+      );
+}
+
+/// One difficulty card of Mockup 10: the tier name, the starting
+/// capital read from the engine's Difficulty, and the tier's own
+/// lines from the approved drawing.
+class _DifficultyCard extends StatelessWidget {
+  const _DifficultyCard({
+    required this.difficulty,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final Difficulty difficulty;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  String get _title {
+    switch (difficulty) {
+      case Difficulty.classroom:
+        return 'Classroom';
+      case Difficulty.standard:
+        return 'Standard';
+      case Difficulty.hardcore:
+        return 'Hardcore';
+    }
+  }
+
+  List<String> get _lines {
+    switch (difficulty) {
+      case Difficulty.classroom:
+        return const <String>[
+          'Extra guidance from your assistant',
+          'Made for learning',
+        ];
+      case Difficulty.standard:
+        return const <String>['The full brokerage experience'];
+      case Difficulty.hardcore:
+        return const <String>['No safety net', 'For seasoned players'];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String startLine =
+        'Start with ${formatCents(difficulty.startingCapitalCents)}';
+    final String semanticsLabel = '$_title. $startLine. ${_lines.join('. ')}.';
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: kPaperCream,
+            foregroundColor: kInkBrown,
+            elevation: 0,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            side: BorderSide(color: kBrassGold, width: selected ? 3 : 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _title,
+                      style: brandSerif(
+                        fontSize: 21,
+                        color: kBrandNavy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      startLine,
+                      style: brandSerif(fontSize: 16, color: kInkBrown),
+                    ),
+                    for (final String line in _lines)
+                      Text(
+                        line,
+                        style: brandSerif(
+                          fontSize: 15,
+                          color: kInkBrown.withValues(alpha: 0.75),
+                          height: 1.4,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (selected) const _CheckDot(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step 3 — The office (placeholder).
+// ---------------------------------------------------------------------------
+
+/// The first office: the firm state the founding flow created,
+/// standing at January 1926 with its starting capital in hand. The
+/// trading floor arrives in the next build; this page proves the
+/// engine state the flow hands over — firm, broker, date, and cash,
+/// each read from the engine itself.
+class OfficePage extends StatelessWidget {
+  const OfficePage({super.key, required this.engine, required this.firmName});
+
+  final GameEngine engine;
+  final String firmName;
+
+  @override
+  Widget build(BuildContext context) {
+    final GameDate date = engine.clock.currentDate;
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'Your Office',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 32,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        firmName,
+                        textAlign: TextAlign.center,
+                        style: brandSerif(
+                          fontSize: 34,
+                          color: kBrandNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      formatMonthYear(date),
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 17,
+                        color: kInkBrown,
+                        letterSpacing: 3,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      height: 2,
+                      color: kBrassGold.withValues(alpha: 0.8),
+                    ),
+                    const SizedBox(height: 24),
+                    _OfficeLine(
+                      label: 'Head Broker',
+                      value: engine.headBroker.customization.displayName,
+                    ),
+                    _OfficeLine(
+                      label: 'Assistant',
+                      value:
+                          '${engine.assistant.customization.displayName}, '
+                          '${assistantRoleTitle(forYear: date.year)}',
+                    ),
+                    _OfficeLine(
+                      label: 'Firm Cash',
+                      value: formatCents(engine.firmPortfolio.cashCents),
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      'The trading floor arrives in the next build.',
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 16,
+                        color: kInkBrown.withValues(alpha: 0.85),
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One labeled line on the office page: the label small and
+/// letterspaced, the value in the reading serif.
+class _OfficeLine extends StatelessWidget {
+  const _OfficeLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          SizedBox(
+            width: 130,
+            child: Text(
+              label,
+              style: brandSerif(
+                fontSize: 13,
+                color: kInkBrown.withValues(alpha: 0.75),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: brandSerif(fontSize: 19, color: kInkBrown),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
