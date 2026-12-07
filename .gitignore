@@ -1,0 +1,25 @@
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+doc/api/
+*.iml
+
+# Swift (reference implementation and verification harness)
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserdata
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local data working files
+*.tmp
