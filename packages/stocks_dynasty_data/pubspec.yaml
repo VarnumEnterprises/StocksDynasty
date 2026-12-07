@@ -1,0 +1,19 @@
+name: stocks_dynasty_data
+description: >-
+  Pack loading and validation for Stocks Dynasty: parses Market Data
+  Packs in the existing Specification v3/v4 JSON format exactly as
+  the Swift MarketDataPack decoder does. Depends on the engine
+  package only; no Flutter imports.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  stocks_dynasty_engine:
+    path: ../stocks_dynasty_engine
+
+dev_dependencies:
+  test: ^1.24.0
+  lints: ^5.0.0

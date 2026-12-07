@@ -1,0 +1,185 @@
+/// Character models for the head broker and the assistant.
+///
+/// Customization is not era-locked: every look is available in every
+/// era, including 1926. These are data models only. All visual
+/// presentation waits for mockup approval from Gregory before any
+/// interface build-out proceeds.
+///
+/// Port of `Characters.swift`; the Swift source is the specification.
+library;
+
+import 'json_codec.dart';
+
+enum CharacterRole {
+  headBroker('headBroker'),
+  assistant('assistant');
+
+  final String rawValue;
+  const CharacterRole(this.rawValue);
+
+  static CharacterRole fromJson(Object? json) {
+    final raw = asString(json, 'CharacterRole');
+    for (final value in CharacterRole.values) {
+      if (value.rawValue == raw) return value;
+    }
+    throw FormatException('Unknown CharacterRole: $raw');
+  }
+
+  String toJson() => rawValue;
+}
+
+enum GenderOption {
+  woman('woman'),
+  man('man'),
+  nonBinary('nonBinary');
+
+  final String rawValue;
+  const GenderOption(this.rawValue);
+
+  static GenderOption fromJson(Object? json) {
+    final raw = asString(json, 'GenderOption');
+    for (final value in GenderOption.values) {
+      if (value.rawValue == raw) return value;
+    }
+    throw FormatException('Unknown GenderOption: $raw');
+  }
+
+  String toJson() => rawValue;
+}
+
+/// Player-chosen appearance and identity fields for one character.
+/// Background and style fields are open strings so the option lists can
+/// grow without a save format change; the interface layer owns the
+/// curated lists.
+class CharacterCustomization {
+  String displayName;
+  GenderOption gender;
+
+  /// Player-selected ethnic background, from the curated list the
+  /// interface presents. The list is designed for diverse options.
+  String ethnicBackground;
+  String hairStyle;
+  String hairColor;
+  int ageYears;
+  String outfit;
+
+  CharacterCustomization({
+    required this.displayName,
+    required this.gender,
+    required this.ethnicBackground,
+    required this.hairStyle,
+    required this.hairColor,
+    required this.ageYears,
+    required this.outfit,
+  });
+
+  factory CharacterCustomization.fromJson(Object? json) {
+    final map = asObject(json, 'CharacterCustomization');
+    return CharacterCustomization(
+      displayName: asString(map['displayName'], 'displayName'),
+      gender: GenderOption.fromJson(map['gender']),
+      ethnicBackground: asString(map['ethnicBackground'], 'ethnicBackground'),
+      hairStyle: asString(map['hairStyle'], 'hairStyle'),
+      hairColor: asString(map['hairColor'], 'hairColor'),
+      ageYears: asInt(map['ageYears'], 'ageYears'),
+      outfit: asString(map['outfit'], 'outfit'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'ageYears': ageYears,
+        'displayName': displayName,
+        'ethnicBackground': ethnicBackground,
+        'gender': gender.toJson(),
+        'hairColor': hairColor,
+        'hairStyle': hairStyle,
+        'outfit': outfit,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CharacterCustomization &&
+      other.displayName == displayName &&
+      other.gender == gender &&
+      other.ethnicBackground == ethnicBackground &&
+      other.hairStyle == hairStyle &&
+      other.hairColor == hairColor &&
+      other.ageYears == ageYears &&
+      other.outfit == outfit;
+
+  @override
+  int get hashCode => Object.hash(displayName, gender, ethnicBackground,
+      hairStyle, hairColor, ageYears, outfit);
+}
+
+/// One person in the office: the current head broker or the assistant.
+class OfficeCharacter {
+  final CharacterRole role;
+  CharacterCustomization customization;
+
+  /// The game year in which this person took the role. A dynasty lasts
+  /// a century, so people hand over to a new generation over time.
+  int tenureStartYear;
+
+  OfficeCharacter({
+    required this.role,
+    required this.customization,
+    required this.tenureStartYear,
+  });
+
+  factory OfficeCharacter.fromJson(Object? json) {
+    final map = asObject(json, 'OfficeCharacter');
+    return OfficeCharacter(
+      role: CharacterRole.fromJson(map['role']),
+      customization: CharacterCustomization.fromJson(map['customization']),
+      tenureStartYear: asInt(map['tenureStartYear'], 'tenureStartYear'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'customization': customization.toJson(),
+        'role': role.toJson(),
+        'tenureStartYear': tenureStartYear,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is OfficeCharacter &&
+      other.role == role &&
+      other.customization == customization &&
+      other.tenureStartYear == tenureStartYear;
+
+  @override
+  int get hashCode => Object.hash(role, customization, tenureStartYear);
+}
+
+/// The job title the assistant holds in a given year. The role evolves
+/// with the era, from office clerk to analyst to AI-era assistant.
+String assistantRoleTitle({required int forYear}) {
+  if (forYear < 1946) return 'Office Clerk';
+  if (forYear < 1970) return 'Secretary and Research Assistant';
+  if (forYear < 1995) return 'Research Analyst';
+  if (forYear < 2015) return 'Senior Analyst';
+  return 'AI-Era Research Assistant';
+}
+
+/// How proactive the assistant is as a tutor, by difficulty. Classroom
+/// gets the most guidance and Hardcore the least, per the design brief.
+enum AssistantGuidanceLevel {
+  full('full'),
+  standard('standard'),
+  minimal('minimal');
+
+  final String rawValue;
+  const AssistantGuidanceLevel(this.rawValue);
+
+  static AssistantGuidanceLevel fromJson(Object? json) {
+    final raw = asString(json, 'AssistantGuidanceLevel');
+    for (final value in AssistantGuidanceLevel.values) {
+      if (value.rawValue == raw) return value;
+    }
+    throw FormatException('Unknown AssistantGuidanceLevel: $raw');
+  }
+
+  String toJson() => rawValue;
+}

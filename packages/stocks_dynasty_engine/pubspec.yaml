@@ -1,0 +1,14 @@
+name: stocks_dynasty_engine
+description: >-
+  Pure Dart port of the Stocks Dynasty simulation engine (the Swift
+  StockCenturyEngine package is the reference implementation and oracle).
+  No Flutter imports, no dart:io, no platform APIs.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+
+dev_dependencies:
+  test: ^1.24.0
+  lints: ^5.0.0

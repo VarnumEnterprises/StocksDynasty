@@ -1,0 +1,12 @@
+include: package:lints/recommended.yaml
+
+# The engine package boundary (FLUTTER-RESCOPE-PLAN-2026-12-07-v1.md,
+# Section 2): this package must never import Flutter or dart:io.
+# `dart analyze` cannot express that rule on its own, so it is enforced
+# by test/boundary_test.dart, which scans every source file in lib/.
+
+analyzer:
+  errors:
+    # A ported Swift precondition is a hard failure in Swift; an
+    # accidental dead-code or unused warning should not hide one.
+    unused_import: error
