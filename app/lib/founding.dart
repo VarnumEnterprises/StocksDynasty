@@ -67,6 +67,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'brand.dart';
 import 'saves.dart';
 import 'trading.dart';
+import 'tutorial.dart';
 
 /// Era accents for 1926–29, from the adopted per-era palettes
 /// (Marketing brief v11): the deep green and the rust red that stand
@@ -1776,11 +1777,24 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     );
     session.onSaveError = (String message) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     };
+    // The founding is the assistant tour's only source
+    // (lib/tutorial.dart): a newly founded firm is offered the
+    // guided first trade at its first office arrival. The tour is
+    // created here, beside the session, and rides the visit; a
+    // restored firm is built by the restore route with no tour at
+    // all, and is never offered one. Its settled-record read runs
+    // alongside the opening, the way the session's founding write
+    // does — no player waits on a disk for the office.
+    final AssistantTour tour = AssistantTour(
+      engine: engine,
+      firmID: session.firmID,
+      services: session.services,
+    );
+    unawaited(tour.load());
     // The office opens at once; the session opens alongside it.
     // Its founding write lands as the store answers — a breath on
     // a real device — and no player waits on a disk to see the
@@ -1796,7 +1810,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return OfficePage(session: session);
+          return OfficePage(session: session, tour: tour);
         },
       ),
     );
@@ -2132,12 +2146,24 @@ class _DifficultyCard extends StatelessWidget {
 /// Portfolio. Both doors hand the page they open the same firm
 /// session; when the player steps back, the office reads the engine
 /// again, so its figures never stand behind the state of play.
+///
+/// A firm the founding flow created also carries its assistant
+/// tour (lib/tutorial.dart): the assistant's plaque stands above
+/// the doors — the offer at the first arrival, and the walk's
+/// office lines as it proceeds — and both doors hand the tour to
+/// the pages they open, as they hand the session. A restored firm
+/// carries no tour, and its office stands exactly as it did before
+/// the tour was built.
 class OfficePage extends StatefulWidget {
-  const OfficePage({super.key, required this.session});
+  const OfficePage({super.key, required this.session, this.tour});
 
   /// The open firm's session: the engine, the name, and the saving
   /// that stands behind both (lib/saves.dart).
   final FirmSession session;
+
+  /// The firm's assistant tour, where one stands — a founding
+  /// carries one; a restore carries none.
+  final AssistantTour? tour;
 
   GameEngine get engine => session.engine;
   String get firmName => session.firmName;
@@ -2156,18 +2182,20 @@ class _OfficePageState extends State<OfficePage> {
     // are stated here.
     _session.onSaveError = (String message) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     };
   }
 
   Future<void> _openTradingFloor() async {
+    // The walk's first step is this door: stepping through it is
+    // the action the tour is waiting on, where a tour stands.
+    widget.tour?.noteFloorOpened();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return TradingFloorPage(session: _session);
+          return TradingFloorPage(session: _session, tour: widget.tour);
         },
       ),
     );
@@ -2177,13 +2205,18 @@ class _OfficePageState extends State<OfficePage> {
   }
 
   Future<void> _openPortfolio() async {
+    // Opening the portfolio is the walk's step after the first
+    // fill, and stepping back from it is the step after that;
+    // both are noted where a tour stands.
+    widget.tour?.notePortfolioOpened();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return PortfolioPage(session: _session);
+          return PortfolioPage(session: _session, tour: widget.tour);
         },
       ),
     );
+    widget.tour?.notePortfolioReturned();
     if (mounted) {
       setState(() {});
     }
@@ -2268,6 +2301,11 @@ class _OfficePageState extends State<OfficePage> {
                       value: marketDataSummary(engine.pack),
                     ),
                     const SizedBox(height: 28),
+                    if (widget.tour != null)
+                      AssistantPlaque(
+                        tour: widget.tour!,
+                        placement: TourPlacement.office,
+                      ),
                     Center(
                       child: _PlaqueButton(
                         label: 'Trading Floor',

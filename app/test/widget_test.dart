@@ -16,7 +16,13 @@
 // instance, and restored through the title screen's Continue door;
 // a seeded firm renders as a Your Firms row with its broker and
 // figures; and a Remove deletes its file only after confirmation.
-// The Settings test checks the Saving choice persists.
+// The Settings test checks the Saving choice persists. The
+// tutorial tests walk the assistant's guided first trade on the
+// real screens — offer, board, ticket, Buy, portfolio, advance,
+// closing — and check the holding the walk produces in the saved
+// firm and the tour's settled record in the preferences; and that
+// declining the offer settles the tour for the firm, so a later
+// arrival by Continue never offers it again.
 
 import 'dart:io';
 
@@ -444,15 +450,9 @@ void main() {
 
     // The founding write lands as the store answers: the book
     // holds the firm at its starting capital.
-    await _settleUntil(
-      tester,
-      () => _readOnlySavedFirm(documents) != null,
-    );
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
     expect(_readOnlySavedFirm(documents)?.firmName, 'Chen & Co.');
-    expect(
-      _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
-      cashBefore,
-    );
+    expect(_readOnlySavedFirm(documents)?.firmPortfolio.cashCents, cashBefore);
 
     // Buy ten shares of Steel on the floor. The Each Turn cadence
     // writes the firm as the filled trade completes the turn.
@@ -572,6 +572,29 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    // Every header stands complete on its own line, in the
+    // table's own words — none abbreviated — and the Date
+    // Reached column is wide enough to carry its header whole.
+    // At the shares the table first shipped with, that column
+    // measured 124 points and clipped the header to an ellipsis
+    // in play; the rebalanced shares give it 165 and a fraction
+    // at this surface. (A rendered-overflow check cannot stand
+    // here: the test environment's font gives every glyph a
+    // full-width advance no real serif matches, so the honest
+    // guard is the column's laid-out width itself.)
+    expect(find.text('Firm'), findsOneWidget);
+    expect(find.text('Head Broker'), findsOneWidget);
+    expect(find.text('Date Reached'), findsOneWidget);
+    expect(find.text('Net Worth'), findsOneWidget);
+    expect(find.text('Actions'), findsOneWidget);
+    final Finder dateHeaderCell = find
+        .ancestor(
+          of: find.text('Date Reached'),
+          matching: find.byType(Container),
+        )
+        .first;
+    expect(tester.getSize(dateHeaderCell).width, greaterThanOrEqualTo(160));
   });
 
   testWidgets('Your Firms removes a firm only after confirmation', (
@@ -615,14 +638,13 @@ void main() {
     // itself rather than on the row's absence.
     await _settleUntil(
       tester,
-      () =>
-          find
-              .text(
-                'No firms stand in the book yet. Found a firm, and '
-                'it will stand here.',
-              )
-              .evaluate()
-              .isNotEmpty,
+      () => find
+          .text(
+            'No firms stand in the book yet. Found a firm, and '
+            'it will stand here.',
+          )
+          .evaluate()
+          .isNotEmpty,
     );
     expect(find.text('Chen & Co.'), findsNothing);
     expect(
@@ -633,9 +655,8 @@ void main() {
       findsOneWidget,
     );
     await tester.runAsync(() async {
-      final FirmListResult listed = await FirmSaveStore.inDirectory(
-        documents,
-      ).listFirms();
+      final FirmListResult listed = await FirmSaveStore.inDirectory(documents)
+          .listFirms();
       expect(listed.firms, isEmpty);
       expect(listed.unreadable, isEmpty);
     });
@@ -660,24 +681,248 @@ void main() {
     expect(find.text('Each Turn'), findsOneWidget);
     await tester.ensureVisible(find.text('Every 15 Minutes'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(ElevatedButton, 'Every 15 Minutes'),
-    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Every 15 Minutes'));
     await tester.pumpAndSettle();
 
     // The choice is written to the preferences file, and a fresh
     // preferences instance on the same folder reads it back.
-    final File preferencesFile = File(
-      '${documents.path}/preferences.json',
-    );
+    final File preferencesFile = File('${documents.path}/preferences.json');
     await _settleUntil(tester, preferencesFile.existsSync);
     await tester.runAsync(() async {
-      final AutosaveMode mode = await AppPreferences.inDirectory(
-        documents,
-      ).autosaveMode();
+      final AutosaveMode mode = await AppPreferences.inDirectory(documents)
+          .autosaveMode();
       expect(mode, AutosaveMode.every15Minutes);
     });
   });
+
+  testWidgets('The assistant walks a new firm through its first trade', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await _foundAndOpenOffice(tester);
+
+    // The offer stands at the founding's first office arrival:
+    // the firm's own assistant, Clara Doyle, Office Clerk, under
+    // Standard guidance — the panel, the invitation, and the two
+    // answers.
+    expect(find.text('Clara Doyle · Office Clerk'), findsOneWidget);
+    expect(
+      find.textContaining('walk you through your first trade'),
+      findsOneWidget,
+    );
+    expect(find.text('Begin the Walkthrough'), findsOneWidget);
+    expect(find.text('No Thank You'), findsOneWidget);
+
+    // Accept: the walk opens at its first step, in the office,
+    // pointing at the Trading Floor door.
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Step through that door'), findsOneWidget);
+    expect(find.text('End the Tour'), findsOneWidget);
+
+    // Step onto the floor: the board step teaches the eighths
+    // price and names the choosing.
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('eighths of a dollar'), findsOneWidget);
+
+    // Choose Steel on the board: the walk moves to the ticket,
+    // carrying the chosen name.
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Set the quantity'), findsOneWidget);
+    expect(find.textContaining(steel.name), findsWidgets);
+
+    // Type the quantity: the walk moves to the Buy step.
+    final Finder quantityField = find.byKey(
+      const ValueKey<String>('order-quantity'),
+    );
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '15');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('press Buy'), findsOneWidget);
+
+    // Buy: a real engine execution. The assistant notes the
+    // commission on the floor, and the Each Turn save carries the
+    // holding — fifteen shares of Steel in the saved firm.
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bought 15 shares'), findsOneWidget);
+    expect(
+      find.textContaining('commission on the trade came to'),
+      findsOneWidget,
+    );
+    await _settleUntil(
+      tester,
+      () =>
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 15,
+    );
+    expect(_readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id), 15);
+
+    // Back to the office: the walk points at the portfolio.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Open Your Portfolio, and we will look'),
+      findsOneWidget,
+    );
+
+    // Open the portfolio: the holding stands in the book, and the
+    // assistant says what the page is.
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Holdings — 1 Position'), findsOneWidget);
+    expect(find.textContaining('book of the firm'), findsOneWidget);
+
+    // Back to the office: one step remains, on the floor.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('moves the calendar forward one week'),
+      findsOneWidget,
+    );
+
+    // On the floor, advance one week: the walk comes home.
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Press Advance One Week'), findsOneWidget);
+    await _tapAdvance(tester);
+    expect(find.textContaining('Step back to the office'), findsOneWidget);
+
+    // In the office, the closing line sums up the firm, and its
+    // Thank You completes the walk.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('That is the whole of it'), findsOneWidget);
+    expect(find.text('Thank You'), findsOneWidget);
+    await tester.tap(find.text('Thank You'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    expect(find.textContaining('That is the whole of it'), findsNothing);
+
+    // The tour stands settled for this firm in the preferences,
+    // under the firm's own ID.
+    final GameSave saved = _readOnlySavedFirm(documents)!;
+    final Set<String> settled = await _settledTourFirmIDs(
+      tester,
+      documents,
+      saved.firmID,
+    );
+    expect(settled, contains(saved.firmID));
+  });
+
+  testWidgets('Declining the tour settles it for the firm', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The offer stands; declining it takes the plaque away at
+    // once.
+    expect(find.text('No Thank You'), findsOneWidget);
+    await tester.tap(find.text('No Thank You'));
+    await tester.pumpAndSettle();
+    expect(find.text('Begin the Walkthrough'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+
+    // The decline is written against the firm in the preferences.
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final GameSave saved = _readOnlySavedFirm(documents)!;
+    final Set<String> settled = await _settledTourFirmIDs(
+      tester,
+      documents,
+      saved.firmID,
+    );
+    expect(settled, contains(saved.firmID));
+
+    // Back out to the title screen, one page at a time, and
+    // return by Continue: the restored office carries no offer —
+    // the tour does not come back for this firm.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await _settleUntil(
+      tester,
+      () => find.byType(OfficePage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(OfficePage), findsOneWidget);
+    expect(find.text('Begin the Walkthrough'), findsNothing);
+    expect(find.text('No Thank You'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+  });
+}
+
+/// Reads the preferences' settled-tour record through a fresh
+/// preferences instance, waiting for [firmID] to land in it.
+///
+/// Settling a tour writes the preferences file from the tour's own
+/// unawaited future — real file work, like the save chain — so the
+/// read polls the way [_settleUntil] polls, except that this
+/// condition is itself a file read and must run inside runAsync.
+Future<Set<String>> _settledTourFirmIDs(
+  WidgetTester tester,
+  Directory documents,
+  String firmID,
+) async {
+  Set<String> settled = <String>{};
+  for (int i = 0; i < 60 && !settled.contains(firmID); i++) {
+    await tester.runAsync(() async {
+      settled = await AppPreferences.inDirectory(documents)
+          .tourSettledFirmIDs();
+    });
+    if (!settled.contains(firmID)) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+  }
+  return settled;
 }
 
 /// Presses the Trading Floor's Advance control once. The floor is

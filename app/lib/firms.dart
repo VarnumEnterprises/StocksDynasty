@@ -416,7 +416,18 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     );
   }
 
-  static const List<int> _columnFlexes = <int>[3, 3, 2, 2, 4];
+  /// The columns' shares of the table's width. Date Reached
+  /// stands as wide as Firm and Head Broker: at the shares this
+  /// table first shipped with, its column measured 124 points
+  /// and clipped the header to "Date Reache…" in play, and the
+  /// longest date a cell can carry ("September 1926") overran
+  /// it as well. The room comes from Firm and Head Broker,
+  /// whose text runs short in practice and whose names keep
+  /// their two-line wrap; Net Worth and Actions stand as they
+  /// were. At the table's full width the Date Reached column
+  /// measures 165 and a fraction, with clear water on both the
+  /// header and the longest date.
+  static const List<int> _columnFlexes = <int>[4, 4, 4, 3, 6];
 
   Widget _tableRow({required bool isHeader, required List<Widget> cells}) {
     return Container(

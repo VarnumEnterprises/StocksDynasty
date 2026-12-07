@@ -36,6 +36,13 @@
 // filled trade and every step complete a turn, and the session's
 // autosave cadence (Decision 80) decides whether the firm is
 // written at that moment.
+//
+// Both pages also carry the firm's assistant tour, where one
+// stands (lib/tutorial.dart): the assistant's plaque stands on
+// each page while the walk speaks there, the floor notes its own
+// actions to the tour as they happen, and the order ticket's
+// brass frame stands heavier while the walk stands at the
+// ticket's own steps.
 
 import 'dart:async';
 
@@ -47,6 +54,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'brand.dart';
 import 'founding.dart';
 import 'saves.dart';
+import 'tutorial.dart';
 
 /// The lighter paper of the order ticket and the step notice slip,
 /// against the page's cream.
@@ -309,11 +317,19 @@ class TradingFloorPage extends StatefulWidget {
     super.key,
     required this.session,
     this.initialCompanyID,
+    this.tour,
   });
 
   /// The open firm's session: the engine the floor trades on, and
   /// the saving that follows its turns (lib/saves.dart).
   final FirmSession session;
+
+  /// The firm's assistant tour, where one stands (lib/tutorial.dart):
+  /// the assistant's plaque stands under the house controls, and
+  /// the floor's own actions — choosing a company, setting the
+  /// quantity, a filled order, an advance — are noted to it as
+  /// they happen. A firm without a tour trades exactly as before.
+  final AssistantTour? tour;
 
   GameEngine get engine => session.engine;
 
@@ -354,9 +370,8 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     // are stated here.
     _session.onSaveError = (String message) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     };
   }
@@ -408,6 +423,11 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   }
 
   void _select(String companyID) {
+    // Choosing a priced company is the action the walk's board
+    // step waits on; the note lands before the rebuild, so the
+    // ticket's tour frame (below) reads the new step in the same
+    // build.
+    widget.tour?.noteCompanyChosen(_companyName(companyID));
     setState(() {
       _selectedCompanyID = companyID;
       _tradeMessage = null;
@@ -415,6 +435,9 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   }
 
   void _changeQuantity(int delta) {
+    // Stepping to a quantity is the walk's quantity action, as
+    // typing is (below).
+    widget.tour?.noteQuantitySet();
     setState(() {
       final int next = _quantity + delta;
       _quantity = next < 1 ? 1 : next;
@@ -443,6 +466,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   void _onQuantityChanged(String text) {
     final int? typed = int.tryParse(text);
     if (typed != null && typed >= 1 && typed != _quantity) {
+      widget.tour?.noteQuantitySet();
       setState(() {
         _quantity = typed;
       });
@@ -485,6 +509,17 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     final OrderOutcome outcome = _engine.execute(
       Order(side: side, companyID: companyID, shares: _quantity),
     );
+    // A filled order is the walk's Buy step completing — and a
+    // player who trades ahead of the plaque carries the walk
+    // forward past the steps the trade completes. The note lands
+    // before the rebuild, as the others do.
+    if (outcome is OrderFilled) {
+      widget.tour?.noteBuyFilled(
+        companyName: company.name,
+        shares: outcome.fill.order.shares,
+        commissionCents: outcome.fill.commissionCents,
+      );
+    }
     setState(() {
       if (outcome is OrderFilled) {
         _tradeMessage = _fillMessage(company, outcome.fill);
@@ -541,6 +576,10 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
 
   void _advance() {
     final StepReport report = _engine.step();
+    // Advancing the calendar is the walk's last action, where the
+    // walk is waiting on it; at any other time the note does
+    // nothing.
+    widget.tour?.noteWeekAdvanced();
     setState(() {
       _stepLines = _stepLinesFor(report);
       _tradeMessage = null;
@@ -693,6 +732,11 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                     ),
                     const SizedBox(height: 18),
                     _buildHouseControls(),
+                    if (widget.tour != null)
+                      AssistantPlaque(
+                        tour: widget.tour!,
+                        placement: TourPlacement.floor,
+                      ),
                     if (_stepLines.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 18),
                       _buildStepNotices(),
@@ -1079,6 +1123,22 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   // The order ticket.
   // -------------------------------------------------------------------------
 
+  /// The order ticket's brass frame: its standing two points, and
+  /// a heavier static frame while the assistant's walk stands at
+  /// the ticket's own steps — the quantity and the Buy — so the
+  /// control the assistant is speaking of is the one presented.
+  /// The frame does not move or pulse; it simply stands heavier
+  /// for the length of those steps.
+  double get _ticketBorderWidth {
+    final AssistantTour? tour = widget.tour;
+    if (tour != null &&
+        tour.walking &&
+        (tour.step == TourStep.setQuantity || tour.step == TourStep.buy)) {
+      return 3.5;
+    }
+    return 2;
+  }
+
   Widget _buildTicket() {
     final String? companyID = _selectedCompanyID;
     final Company? company = companyID == null
@@ -1088,7 +1148,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       key: const ValueKey<String>('order-ticket'),
       decoration: BoxDecoration(
         color: _kTicketPaper,
-        border: Border.all(color: kBrassGold, width: 2),
+        border: Border.all(color: kBrassGold, width: _ticketBorderWidth),
         borderRadius: BorderRadius.circular(6),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
@@ -1366,11 +1426,17 @@ class _StepperButton extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({super.key, required this.session});
+  const PortfolioPage({super.key, required this.session, this.tour});
 
   /// The open firm's session: the engine the portfolio reads, and
   /// the saving that stands behind it (lib/saves.dart).
   final FirmSession session;
+
+  /// The firm's assistant tour, where one stands (lib/tutorial.dart):
+  /// the assistant's plaque stands above the holdings while the
+  /// walk's portfolio step is current, and the page's Trade route
+  /// hands the tour to the floor it opens, as the office does.
+  final AssistantTour? tour;
 
   GameEngine get engine => session.engine;
 
@@ -1393,9 +1459,8 @@ class _PortfolioPageState extends State<PortfolioPage> {
     // itself.
     _session.onSaveError = (String message) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     };
   }
@@ -1405,12 +1470,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
   }
 
   Future<void> _trade(String companyID) async {
+    widget.tour?.noteFloorOpened();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
           return TradingFloorPage(
             session: _session,
             initialCompanyID: companyID,
+            tour: widget.tour,
           );
         },
       ),
@@ -1499,6 +1566,11 @@ class _PortfolioPageState extends State<PortfolioPage> {
                         style: brandSerif(fontSize: 15, color: kInkBrown),
                       ),
                     ],
+                    if (widget.tour != null)
+                      AssistantPlaque(
+                        tour: widget.tour!,
+                        placement: TourPlacement.portfolio,
+                      ),
                     const SizedBox(height: 24),
                     Semantics(
                       header: true,

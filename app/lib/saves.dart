@@ -114,9 +114,7 @@ class FirmSaveStore {
   /// A store whose documents folder is the platform's application
   /// documents directory, resolved through path_provider.
   factory FirmSaveStore.production() {
-    return FirmSaveStore(
-      documentsDirectory: getApplicationDocumentsDirectory,
-    );
+    return FirmSaveStore(documentsDirectory: getApplicationDocumentsDirectory);
   }
 
   /// A store rooted at a known documents folder — the tests' route,
@@ -234,10 +232,7 @@ class FirmSaveStore {
       try {
         final String text = await entity.readAsString();
         firms.add(
-          SavedFirm(
-            save: GameSave.fromJson(parseJson(text)),
-            savedAt: savedAt,
-          ),
+          SavedFirm(save: GameSave.fromJson(parseJson(text)), savedAt: savedAt),
         );
       } catch (_) {
         unreadable.add(UnreadableSave(fileName: name, savedAt: savedAt));
@@ -282,20 +277,23 @@ class FirmSaveStore {
 
 /// The app's own small preferences, kept apart from the firm saves:
 /// one JSON file in the documents folder, written atomically the
-/// same way. Today it carries the autosave cadence (Decision 80);
-/// the shape leaves room for the Settings page's later sections
-/// without touching the firm book.
+/// same way. It carries the autosave cadence (Decision 80) and the
+/// record of firms whose assistant tour stands settled (the
+/// tutorial build, lib/tutorial.dart) — both player-facing records
+/// about how the app treats the player, neither of them game data,
+/// so neither rides in a GameSave. The whole file is read and
+/// written as one map of values, so a write for one record never
+/// erases another.
 ///
 /// A preferences file that cannot be read is not game data: the
-/// reader falls back to the shipped standard, Each Turn, and the
-/// next choice the player makes writes a clean file.
+/// readers fall back to the shipped standards — Each Turn, and no
+/// tour settled — and the next choice the player makes writes a
+/// clean file.
 class AppPreferences {
   AppPreferences({required this.documentsDirectory});
 
   factory AppPreferences.production() {
-    return AppPreferences(
-      documentsDirectory: getApplicationDocumentsDirectory,
-    );
+    return AppPreferences(documentsDirectory: getApplicationDocumentsDirectory);
   }
 
   factory AppPreferences.inDirectory(Directory documents) {
@@ -306,44 +304,47 @@ class AppPreferences {
 
   static const String preferencesFileName = 'preferences.json';
 
-  AutosaveMode? _cachedMode;
+  /// The key the settled-tour record stands under: a list of
+  /// firmIDs whose assistant tour is done — completed, declined,
+  /// or ended — and is never offered again.
+  static const String tourSettledFirmIDsKey = 'tourSettledFirmIDs';
+
+  Map<String, Object?>? _cachedValues;
 
   Future<File> _file() async {
     final Directory documents = await documentsDirectory();
     return File(path.join(documents.path, preferencesFileName));
   }
 
-  /// The player's autosave cadence, Each Turn until they choose
-  /// otherwise on the Settings page.
-  Future<AutosaveMode> autosaveMode() async {
-    final AutosaveMode? cached = _cachedMode;
+  /// The whole preferences map, read once and held: every record
+  /// the file carries, so a write for one of them keeps the rest.
+  /// A file that cannot be read stands as an empty map.
+  Future<Map<String, Object?>> _values() async {
+    final Map<String, Object?>? cached = _cachedValues;
     if (cached != null) {
       return cached;
     }
-    AutosaveMode mode = AutosaveMode.eachTurn;
+    Map<String, Object?> values = <String, Object?>{};
     try {
       final File file = await _file();
       if (await file.exists()) {
         final Object? json = parseJson(await file.readAsString());
         if (json is Map<String, Object?>) {
-          final Object? value = json['autosaveMode'];
-          if (value is String) {
-            mode = AutosaveMode.fromStorageName(value);
-          }
+          values = Map<String, Object?>.from(json);
         }
       }
     } catch (_) {
-      mode = AutosaveMode.eachTurn;
+      values = <String, Object?>{};
     }
-    _cachedMode = mode;
-    return mode;
+    _cachedValues = values;
+    return values;
   }
 
-  /// Records the player's cadence choice, in memory and on disk.
-  /// A failed write is thrown as writeFailed so the Settings page
-  /// can say so; the in-memory choice still stands for the run.
-  Future<void> setAutosaveMode(AutosaveMode mode) async {
-    _cachedMode = mode;
+  /// Writes the whole map, atomically, the store's way: a
+  /// temporary file in the same folder, and the rename onto the
+  /// preferences file as the commit. A failure is thrown as
+  /// writeFailed so the caller can say so.
+  Future<void> _writeValues(Map<String, Object?> values) async {
     final File file;
     try {
       file = await _file();
@@ -352,12 +353,7 @@ class AppPreferences {
     }
     final File temp = File('${file.path}.tmp');
     try {
-      await temp.writeAsString(
-        canonicalJsonEncode(<String, Object?>{
-          'autosaveMode': mode.storageName,
-        }),
-        flush: true,
-      );
+      await temp.writeAsString(canonicalJsonEncode(values), flush: true);
       try {
         await temp.rename(file.path);
       } on FileSystemException {
@@ -369,6 +365,53 @@ class AppPreferences {
     } catch (_) {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
+  }
+
+  /// The player's autosave cadence, Each Turn until they choose
+  /// otherwise on the Settings page.
+  Future<AutosaveMode> autosaveMode() async {
+    final Map<String, Object?> values = await _values();
+    final Object? value = values['autosaveMode'];
+    if (value is String) {
+      return AutosaveMode.fromStorageName(value);
+    }
+    return AutosaveMode.eachTurn;
+  }
+
+  /// Records the player's cadence choice, in memory and on disk.
+  /// A failed write is thrown as writeFailed so the Settings page
+  /// can say so; the in-memory choice still stands for the run.
+  Future<void> setAutosaveMode(AutosaveMode mode) async {
+    final Map<String, Object?> values = await _values();
+    values['autosaveMode'] = mode.storageName;
+    await _writeValues(values);
+  }
+
+  /// The firms whose assistant tour stands settled — completed,
+  /// declined, or ended — and is never offered again. An absent or
+  /// unreadable record reads as no firm settled.
+  Future<Set<String>> tourSettledFirmIDs() async {
+    final Map<String, Object?> values = await _values();
+    final Object? raw = values[tourSettledFirmIDsKey];
+    if (raw is List) {
+      return raw.whereType<String>().toSet();
+    }
+    return <String>{};
+  }
+
+  /// Marks one firm's tour settled, keeping every other record in
+  /// the file. A firm already standing in the record is not
+  /// written again. A failed write is thrown as writeFailed; the
+  /// tour keeps its own in-memory standing for the visit either
+  /// way.
+  Future<void> markTourSettled(String firmID) async {
+    final Set<String> settled = await tourSettledFirmIDs();
+    if (!settled.add(firmID)) {
+      return;
+    }
+    final Map<String, Object?> values = await _values();
+    values[tourSettledFirmIDsKey] = settled.toList()..sort();
+    await _writeValues(values);
   }
 }
 
@@ -498,10 +541,7 @@ class FirmSession {
   /// reported through [onSaveError], never thrown.
   Future<void> saveNow() async {
     try {
-      final GameSave save = engine.makeSave(
-        firmID: firmID,
-        firmName: firmName,
-      );
+      final GameSave save = engine.makeSave(firmID: firmID, firmName: firmName);
       await services.store.saveFirm(save);
     } catch (_) {
       onSaveError?.call(
