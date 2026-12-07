@@ -19,17 +19,23 @@
 //     setting (Decision 57): Default Browser or In-Game Viewer. No browser
 //     opens in this pass.
 //   * New Firm opens the founding flow (lib/founding.dart): character
-//     creation, firm naming, and the first office. Continue and Your
-//     Firms are inert placeholders in this pass. Settings navigates to
-//     the placeholder Settings page so that navigation itself is proven.
+//     creation, firm naming, and the first office. Continue restores
+//     the most recently saved firm and Your Firms opens the firm
+//     book (lib/firms.dart); saving stands in lib/saves.dart.
+//     Settings navigates to the settings page below, whose Saving
+//     section is a working control (Decision 80) while its other
+//     sections remain the approved placeholder notes.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'firms.dart';
 import 'founding.dart';
+import 'saves.dart';
 
 export 'brand.dart';
 
@@ -77,10 +83,70 @@ class TitleScreen extends StatelessWidget {
     );
   }
 
-  // Placeholder actions. Each arrives in its own build step: the saved
-  // game behind Continue, and the firm list behind Your Firms.
-  void _continuePlaceholder() {}
-  void _yourFirmsPlaceholder() {}
+  /// Continue: restore the most recently saved firm and open its
+  /// office (the restore route itself stands in lib/firms.dart).
+  /// The door never does nothing silently: with no firm saved it
+  /// says so, and when the newest file in the book cannot be read
+  /// it says that instead — the file is left untouched either way.
+  Future<void> _openContinue(BuildContext context) async {
+    final SaveServices services = resolveSaveServices();
+    final FirmListResult result;
+    try {
+      result = await services.store.listFirms();
+    } catch (_) {
+      if (context.mounted) {
+        await showPlainMessage(
+          context,
+          title: 'Continue',
+          message:
+              'The saved firms could not be read just now. Nothing '
+              'has been changed.',
+        );
+      }
+      return;
+    }
+    if (!context.mounted) {
+      return;
+    }
+    if (result.isEmpty) {
+      await showPlainMessage(
+        context,
+        title: 'Continue',
+        message:
+            'No firm has been saved yet. Found a firm first, and '
+            'it will stand here waiting for you.',
+      );
+      return;
+    }
+    final SavedFirm? newest = result.firms.isEmpty
+        ? null
+        : result.firms.first;
+    final bool newestIsUnreadable = result.unreadable.any(
+      (UnreadableSave entry) =>
+          newest == null || entry.savedAt.isAfter(newest.savedAt),
+    );
+    if (newestIsUnreadable || newest == null) {
+      await showPlainMessage(
+        context,
+        title: 'Continue',
+        message:
+            'The most recently saved firm could not be read. Its '
+            'file has been left untouched.',
+      );
+      return;
+    }
+    await openSavedFirm(context, services: services, save: newest.save);
+  }
+
+  void _openYourFirms(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return const YourFirmsPage();
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,12 +193,16 @@ class TitleScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     _TitleButton(
                       label: 'Continue',
-                      onPressed: _continuePlaceholder,
+                      onPressed: () {
+                        unawaited(_openContinue(context));
+                      },
                     ),
                     const SizedBox(height: 14),
                     _TitleButton(
                       label: 'Your Firms',
-                      onPressed: _yourFirmsPlaceholder,
+                      onPressed: () {
+                        _openYourFirms(context);
+                      },
                     ),
                     const SizedBox(height: 14),
                     _TitleButton(
@@ -471,12 +541,61 @@ class _CrownMedallionPainter extends CustomPainter {
   }
 }
 
-/// The placeholder Settings page. It carries the approved sections of
-/// Mockup 16 (v3 form) — Links, Sound, Reading and Motion, Play, and
-/// Saving — so the navigation from the title screen is proven. The
-/// controls themselves arrive in the Settings build step.
-class SettingsPage extends StatelessWidget {
+/// The Settings page, carrying the approved sections of Mockup 16
+/// (v3 form) — Links, Sound, Reading and Motion, Play, and Saving.
+/// Four sections still carry their placeholder notes; the controls
+/// themselves arrive with their own build steps. Saving is real:
+/// the Autosave cadence of Decision 80, in the player's own terms —
+/// Each Turn (the standard the game ships with), Every 15 Minutes,
+/// or Never — persisted in the app preferences (lib/saves.dart) and
+/// honored by every open firm. The Saving section stands on its
+/// own, separate from Play and its Game Speed, as the mockup
+/// directs: the one never displaces or crowds the other.
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  AutosaveMode _mode = AutosaveMode.eachTurn;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadMode());
+  }
+
+  Future<void> _loadMode() async {
+    final AutosaveMode mode = await resolveSaveServices().preferences
+        .autosaveMode();
+    if (mounted) {
+      setState(() {
+        _mode = mode;
+      });
+    }
+  }
+
+  Future<void> _chooseMode(AutosaveMode mode) async {
+    setState(() {
+      _mode = mode;
+    });
+    try {
+      await resolveSaveServices().preferences.setAutosaveMode(mode);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The autosave choice could not be written just now. '
+              'It stands for this visit and will be offered again.',
+            ),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -496,32 +615,183 @@ class SettingsPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-        children: const <Widget>[
-          _SettingsSection(
+        children: <Widget>[
+          const _SettingsSection(
             heading: 'Links',
             note: 'Open Links In: Default Browser or In-Game Viewer.',
           ),
-          _SettingsSection(
+          const _SettingsSection(
             heading: 'Sound',
             note:
                 'Music and Sound Effects carry separate volume and '
                 'mute controls.',
           ),
-          _SettingsSection(
+          const _SettingsSection(
             heading: 'Reading and Motion',
             note: 'Text Size and Reduce Motion live in this section.',
           ),
-          _SettingsSection(
+          const _SettingsSection(
             heading: 'Play',
             note:
                 'Game Speed: Weekly is the normal pace. Monthly is '
                 'the fast pace.',
           ),
-          _SettingsSection(
-            heading: 'Saving',
-            note: 'Autosave: Each Turn, Every 15 Minutes, or Never.',
+          _SavingSection(
+            mode: _mode,
+            onChoose: (AutosaveMode mode) {
+              unawaited(_chooseMode(mode));
+            },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The Saving section with its working Autosave control: the label
+/// and the three cadence plaques of Mockup 16 (v3), the chosen one
+/// filled deep green with the brass check dot — selection carried
+/// by fill, border, and the dot together, never by color alone.
+class _SavingSection extends StatelessWidget {
+  const _SavingSection({required this.mode, required this.onChoose});
+
+  final AutosaveMode mode;
+  final ValueChanged<AutosaveMode> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'Saving',
+              style: brandSerif(
+                fontSize: 24,
+                color: kBrandNavy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(width: 56, height: 2, color: kBrassGold),
+          const SizedBox(height: 12),
+          Text(
+            'Autosave',
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: <Widget>[
+              for (final AutosaveMode option in AutosaveMode.values)
+                _SettingsOptionPlaque(
+                  label: option.label,
+                  selected: option == mode,
+                  onPressed: () {
+                    onChoose(option);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Each Turn is the standard the game ships with. Under '
+            'Never, a firm is saved when you leave its office for '
+            'the title screen.',
+            style: brandSerif(
+              fontSize: 15,
+              color: kInkBrown.withValues(alpha: 0.85),
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One selectable option plaque, in the founding pages' established
+/// style: cream paper and a brass frame unchosen; deep green fill,
+/// a heavier frame, and the brass check dot when chosen. Mirrors
+/// the founding file's option plaque; Dart privacy is per library,
+/// and the styling is the one house style.
+class _SettingsOptionPlaque extends StatelessWidget {
+  const _SettingsOptionPlaque({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: selected ? kEraGreen : kPaperCream,
+            foregroundColor: selected ? kPaperCream : kInkBrown,
+            elevation: 0,
+            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: brandSerif(fontSize: 16),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (selected) const _SettingsCheckDot(),
+              if (selected) const SizedBox(width: 8),
+              Text(label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The gold check dot that marks a chosen option.
+class _SettingsCheckDot extends StatelessWidget {
+  const _SettingsCheckDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: const BoxDecoration(
+        color: kBrassGold,
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Text(
+          '✓',
+          style: brandSerif(
+            fontSize: 12,
+            color: kEraGreen,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }

@@ -100,7 +100,7 @@
    },
    "modernSymbolVerification": "unverified",
    "name": "Standard Oil Company of New York",
-   "note": "Known as Socony. Merged with Vacuum Oil in 1931 to form Socony-Vacuum, later Mobil, and a parent of ExxonMobil after the 1999 merger. No price points are carried for this company in this pack: its New York Times daily-table transcription is in progress and its prices join the pack when that build lands. The bounded listing claim the era evidence supports stands in the starter record: Traded by December 1925; NYSE Record name line not located in the extracted text of this pass (page-image check pending)."
+   "note": "Known as Socony. Merged with Vacuum Oil in 1931 to form Socony-Vacuum, later Mobil, and a parent of ExxonMobil after the 1999 merger. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the Socony New York Times transcription commissioned December 7, 2026: Socony does not appear in The Annalist weekly table, the Chronicle monthly tables, or the Chronicle NYSE Stock Record, because the stock traded on the New York Curb Exchange, not the New York Stock Exchange. Each point's closeEighths is the Close printed for the S Oil of N Y line in the Standard Oils section of the New York Times New York Curb Exchange table for that week's Saturday, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the New York Times table's own same-day high-low range for the same line. No independent Chronicle range check exists for this name; the range check is the Times table's own. All 28 points are verified. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). The week ending January 2, 1926 does carry a point: the Times table records Socony sales on Saturday, January 2, 1926, a week for which The Annalist printed no weekly table. Month high and low are null on every point: no monthly table exists for this name in any source consulted, and a true month range cannot be derived from Saturday and Wednesday dailies alone. Two price-record events are flagged for the corporate-actions build, with prices carried exactly as printed: the line trades at the 47 level through Wednesday, January 13, 1926 and at the 36 level from Saturday, January 16, 1926, with only small printed net changes on both boundary days - an apparent price-basis change between those dates; and from May 15, 1926 the section carries a second line, Do new, w. i. (when issued), under the regular line - the regular line is the dataset line throughout. One defect in the source as printed: the Times prints the Wednesday, March 24, 1926 close at 31 3/4, one eighth below its own printed low of 31 7/8 for that day; the intake carries the figures as printed and the harness Stage 2 check reports that one close, but no pack point uses that Wednesday. listingDate is the era start for this fragment: the company was traded long before 1926, and the true first trading date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty. Per-point provenance lives in the matching intake file."
   },
   {
    "eraAbbreviation": "Stand Oil (Ind)",
@@ -268,7 +268,7 @@
    },
    "modernSymbolVerification": "unverified",
    "name": "F. W. Woolworth Company",
-   "note": "The five-and-dime chain with stores across the country. The company survives in changed form as Foot Locker, while the Woolworth stores closed in 1997. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 23 of 26 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. GAP: no point is carried for the week ending March 13, 1926. The Annalist row for that week prints a Saturday figure of 30 3/8, which is Worthington Pump level, not Woolworth; the Chronicle figure blocks for Woolworth and Worthington Pump are transposed in the surrounding issues, and Woolworth true Saturday range (181-185, printed on the Worthington row) contains no 30-level figure. No value is shipped for that week rather than ship a knowingly wrong price; the full two-source evidence is in SLICE-REPORT-2026-12-07-v1.md for the parent decision. The April 24, 1926 point is carried unverified: the Chronicle prints dashes for Woolworth Saturday through Thursday that week, so no same-day range exists to check it against."
+   "note": "The five-and-dime chain with stores across the country. The company survives in changed form as Foot Locker, while the Woolworth stores closed in 1997. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 24 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. SETTLED AFTER THE SLICE: the week ending March 13, 1926, carried as a gap in the original fragment, is now filled from the New York Times daily table (Sunday, March 14, 1926, page 14), read in two independent passes under the Socony New York Times commission of December 7, 2026: Last 181, verified against the Times table's own same-day range of 181-185 for that Saturday - the same range the Chronicle printed on the transposed Worthington Pump row. The Annalist row figure of 30 3/8 for that week remains a displaced Worthington Pump value and is not used. The full account is in SOCONY-NYT-REPORT-2026-12-07-v1.md. The April 24, 1926 point is carried unverified: the Chronicle prints dashes for Woolworth Saturday through Thursday that week, so no same-day range exists to check it against."
   },
   {
    "eraAbbreviation": "SK",
@@ -472,6 +472,10 @@
   {
    "actions": [],
    "companyID": "standard-oil-california"
+  },
+  {
+   "actions": [],
+   "companyID": "standard-oil-new-york"
   },
   {
    "actions": [],
@@ -2126,6 +2130,263 @@
     },
     {
      "closeEighths": 497,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "standard-oil-new-york",
+   "points": [
+    {
+     "closeEighths": 371,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 375,
+     "date": {
+      "day": 2,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 370,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 288,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 285,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 293,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 288,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 289,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 286,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 269,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 261,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 272,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 258,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 258,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 256,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 248,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 245,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 250,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 249,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 250,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 255,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 247,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 265,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 263,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 263,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 258,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 272,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 276,
      "date": {
       "day": 7,
       "month": 7,
@@ -4578,6 +4839,15 @@
      "closeEighths": 1480,
      "date": {
       "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1448,
+     "date": {
+      "day": 13,
       "month": 3,
       "year": 1926
      },

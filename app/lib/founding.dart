@@ -48,11 +48,15 @@
 //     no rival control (rivals are a later line), so the count is 0.
 //
 // State lives in memory for the length of the flow: going Back keeps
-// every entry. Persistence arrives with the save build. Randomize
+// every entry. Persistence stands in lib/saves.dart: the office
+// opens under a FirmSession, whose founding write puts the firm in
+// the book from its first morning, and whose cadence (Decision 80)
+// keeps it there. Randomize
 // presses draw from the engine's DeterministicRandom, seeded per
 // press from platform entropy, as the build brief allows; the game
 // seed is drawn the same way at founding.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -61,6 +65,7 @@ import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
+import 'saves.dart';
 import 'trading.dart';
 
 /// Era accents for 1926–29, from the adopted per-era palettes
@@ -367,7 +372,7 @@ Future<MarketDataPack> loadStarterPack() {
   });
 }
 
-/// "27 companies, December 1925 – July 1926" for a loaded pack: the
+/// "28 companies, December 1925 – July 1926" for a loaded pack: the
 /// count of companies carrying at least one price, and the span
 /// their points cover, read from the pack itself. The office page
 /// carries this line so the real data's presence is provable at a
@@ -1758,16 +1763,44 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     final String firmName = typed.isNotEmpty
         ? typed
         : firmSuggestionsFor(_surname).first;
+    // The office opens under a firm session (lib/saves.dart): the
+    // session's founding write puts the firm in the book from its
+    // first morning, and the player's autosave cadence keeps it
+    // there for the length of the visit. A failed save is stated
+    // on this page's messenger, never silent.
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: firmName,
+      firmID: newFirmID(),
+      services: resolveSaveServices(),
+    );
+    session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+    // The office opens at once; the session opens alongside it.
+    // Its founding write lands as the store answers — a breath on
+    // a real device — and no player waits on a disk to see the
+    // office. Until the session's cadence read lands, the cadence
+    // stands at Each Turn, the shipped standard.
+    unawaited(session.open());
     // A plain push, so the office's back step returns here, to the
     // firm naming step, with every entry as the player left it; the
-    // chain steps back one page at a time to the title screen.
-    Navigator.of(context).push(
+    // chain steps back one page at a time to the title screen. The
+    // push is awaited: when the office closes, the session closes
+    // with it, and its closing write lands where the cadence
+    // calls for one.
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return OfficePage(engine: engine, firmName: firmName);
+          return OfficePage(session: session);
         },
       ),
     );
+    await session.close();
   }
 
   @override
@@ -2091,29 +2124,50 @@ class _DifficultyCard extends StatelessWidget {
 // Step 3 — The office.
 // ---------------------------------------------------------------------------
 
-/// The office: the firm state the founding flow created, standing
-/// at January 1926 with its starting capital in hand. Its figures
+/// The office: one open firm, standing at its in-game date with
+/// its capital in hand — a firm the founding flow created, or one
+/// restored from the book by Continue or Your Firms. Its figures
 /// are read from the engine itself — firm, broker, date, and cash —
 /// and it carries the two working doors, the Trading Floor and Your
-/// Portfolio. Both doors hand the page they open the same live
-/// engine; when the player steps back, the office reads the engine
+/// Portfolio. Both doors hand the page they open the same firm
+/// session; when the player steps back, the office reads the engine
 /// again, so its figures never stand behind the state of play.
 class OfficePage extends StatefulWidget {
-  const OfficePage({super.key, required this.engine, required this.firmName});
+  const OfficePage({super.key, required this.session});
 
-  final GameEngine engine;
-  final String firmName;
+  /// The open firm's session: the engine, the name, and the saving
+  /// that stands behind both (lib/saves.dart).
+  final FirmSession session;
+
+  GameEngine get engine => session.engine;
+  String get firmName => session.firmName;
 
   @override
   State<OfficePage> createState() => _OfficePageState();
 }
 
 class _OfficePageState extends State<OfficePage> {
+  FirmSession get _session => widget.session;
+
+  @override
+  void initState() {
+    super.initState();
+    // While the office is the firm's front door, its save failures
+    // are stated here.
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+  }
+
   Future<void> _openTradingFloor() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return TradingFloorPage(engine: widget.engine);
+          return TradingFloorPage(session: _session);
         },
       ),
     );
@@ -2126,7 +2180,7 @@ class _OfficePageState extends State<OfficePage> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return PortfolioPage(engine: widget.engine);
+          return PortfolioPage(session: _session);
         },
       ),
     );

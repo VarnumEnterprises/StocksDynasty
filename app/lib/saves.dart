@@ -1,0 +1,536 @@
+// Stocks Dynasty — saving: the app layer's save store, preferences,
+// and firm session.
+//
+// The Dart port of the engine deliberately left the file store to
+// the app layer (DART-PORT-2026-12-07-v1, Section 5.4): file
+// locations differ per platform, while the format must not. This
+// file is that layer. It mirrors the Swift reference store
+// (app/Sources/StockCenturyEngine/SaveState.swift, JSONFileSaveStore)
+// in behavior — the store writes the save's canonical bytes, writes
+// atomically so a interrupted write never leaves a torn file, and
+// classifies its failures in the same four SaveStoreError cases the
+// engine package carries for exactly this purpose.
+//
+// Where the Swift store keeps one library file for every firm, the
+// app store keeps one file per firm in a dedicated saves directory
+// inside the app's documents folder: <documents>/saves/<firmID>.json,
+// each file holding exactly one GameSave in its canonical byte form
+// (GameSave.encodeCanonical — sorted keys, exact integers, identical
+// bytes for identical states on every platform). One file per firm
+// means one firm's write can never tear another firm's record, and
+// removing a firm is removing its file.
+//
+// The engine package stays pure: nothing in this file is imported by
+// it, and no file code enters it.
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+/// The autosave cadence of Decision 80, in the player's own terms,
+/// as approved in Mockup 16 (v3): Each Turn is the standard the game
+/// ships with; Every 15 Minutes and Never are the alternatives.
+enum AutosaveMode {
+  eachTurn('Each Turn', 'eachTurn'),
+  every15Minutes('Every 15 Minutes', 'every15Minutes'),
+  never('Never', 'never');
+
+  const AutosaveMode(this.label, this.storageName);
+
+  /// The words on the Settings plaque.
+  final String label;
+
+  /// The value written in the preferences file.
+  final String storageName;
+
+  static AutosaveMode fromStorageName(String? name) {
+    for (final AutosaveMode mode in AutosaveMode.values) {
+      if (mode.storageName == name) {
+        return mode;
+      }
+    }
+    return AutosaveMode.eachTurn;
+  }
+}
+
+/// A fresh firm identifier: filesystem-safe, unique to the founding,
+/// and never reused, so two firms can never share a file. The
+/// identifier is the file's name, so it is kept to letters, digits,
+/// and dashes.
+String newFirmID() {
+  final math.Random rng = math.Random();
+  final int micros = DateTime.now().microsecondsSinceEpoch;
+  String hex(int value) =>
+      (value & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0');
+  final int hi = rng.nextInt(1 << 30) ^ micros;
+  final int lo = rng.nextInt(1 << 30) ^ (micros >> 8) ^ rng.nextInt(1 << 30);
+  return 'firm-${hex(hi)}${hex(lo)}';
+}
+
+/// One firm read back from the store: its save, and when the file
+/// was last written — the standing the Your Firms list orders by.
+class SavedFirm {
+  const SavedFirm({required this.save, required this.savedAt});
+
+  final GameSave save;
+  final DateTime savedAt;
+}
+
+/// A save file that stands in the saves directory but could not be
+/// read or decoded. The file itself is never touched: the entry
+/// exists so the failure can be stated plainly instead of the firm
+/// silently vanishing from the book.
+class UnreadableSave {
+  const UnreadableSave({required this.fileName, required this.savedAt});
+
+  final String fileName;
+  final DateTime savedAt;
+}
+
+/// The whole book, as the store reads it: every firm that decoded,
+/// most recently saved first, and every file that did not.
+class FirmListResult {
+  const FirmListResult({required this.firms, required this.unreadable});
+
+  final List<SavedFirm> firms;
+  final List<UnreadableSave> unreadable;
+
+  bool get isEmpty => firms.isEmpty && unreadable.isEmpty;
+}
+
+/// The file store for saved firms: one canonical GameSave per file
+/// in the documents folder's saves directory. All failures are thrown as
+/// SaveStoreException carrying the Swift store's error cases —
+/// encodingFailed, writeFailed, readFailed, decodingFailed — so the
+/// session and the pages can state them plainly.
+class FirmSaveStore {
+  FirmSaveStore({required this.documentsDirectory});
+
+  /// A store whose documents folder is the platform's application
+  /// documents directory, resolved through path_provider.
+  factory FirmSaveStore.production() {
+    return FirmSaveStore(
+      documentsDirectory: getApplicationDocumentsDirectory,
+    );
+  }
+
+  /// A store rooted at a known documents folder — the tests' route,
+  /// and any caller that already holds the folder.
+  factory FirmSaveStore.inDirectory(Directory documents) {
+    return FirmSaveStore(documentsDirectory: () async => documents);
+  }
+
+  /// Resolves the app's documents folder. Injected so the store can
+  /// stand on a test folder without the platform channel.
+  final Future<Directory> Function() documentsDirectory;
+
+  static const String savesFolderName = 'saves';
+
+  Future<Directory> _savesDirectory() async {
+    final Directory documents = await documentsDirectory();
+    final Directory saves = Directory(
+      path.join(documents.path, savesFolderName),
+    );
+    if (!await saves.exists()) {
+      await saves.create(recursive: true);
+    }
+    return saves;
+  }
+
+  File _fileFor(Directory saves, String firmID) {
+    return File(path.join(saves.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's save as its own file, atomically: the bytes
+  /// go to a temporary file in the same folder first, and the rename
+  /// onto the firm's file is the commit, as with the Swift store's
+  /// atomic write. A firm only ever overwrites its own file.
+  Future<void> saveFirm(GameSave save) async {
+    final String bytes;
+    try {
+      bytes = save.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory saves;
+    try {
+      saves = await _savesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _fileFor(saves, save.firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        // A rename cannot replace an existing file on every
+        // platform; the old save gives way and the new one lands.
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's save back. A missing file is readFailed; a
+  /// file that does not decode is decodingFailed, and the file is
+  /// left exactly as it stands.
+  Future<GameSave> loadFirm(String firmID) async {
+    final Directory saves;
+    try {
+      saves = await _savesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _fileFor(saves, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return GameSave.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Reads the whole book. Firms that decode stand in the list,
+  /// most recently saved first; files that do not decode are
+  /// reported as unreadable, never silently dropped and never
+  /// deleted.
+  Future<FirmListResult> listFirms() async {
+    final Directory saves;
+    try {
+      saves = await _savesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final List<SavedFirm> firms = <SavedFirm>[];
+    final List<UnreadableSave> unreadable = <UnreadableSave>[];
+    await for (final FileSystemEntity entity in saves.list()) {
+      if (entity is! File) {
+        continue;
+      }
+      final String name = path.basename(entity.path);
+      if (!name.endsWith('.json')) {
+        continue;
+      }
+      final DateTime savedAt = await entity.stat().then(
+        (FileStat stat) => stat.modified,
+        onError: (_) => DateTime.fromMillisecondsSinceEpoch(0),
+      );
+      try {
+        final String text = await entity.readAsString();
+        firms.add(
+          SavedFirm(
+            save: GameSave.fromJson(parseJson(text)),
+            savedAt: savedAt,
+          ),
+        );
+      } catch (_) {
+        unreadable.add(UnreadableSave(fileName: name, savedAt: savedAt));
+      }
+    }
+    firms.sort((SavedFirm a, SavedFirm b) {
+      final int byTime = b.savedAt.compareTo(a.savedAt);
+      return byTime != 0 ? byTime : a.save.firmID.compareTo(b.save.firmID);
+    });
+    unreadable.sort(
+      (UnreadableSave a, UnreadableSave b) => b.savedAt.compareTo(a.savedAt),
+    );
+    return FirmListResult(firms: firms, unreadable: unreadable);
+  }
+
+  /// The most recently saved firm that can be read, or null when
+  /// the book holds none.
+  Future<SavedFirm?> mostRecent() async {
+    final FirmListResult result = await listFirms();
+    return result.firms.isEmpty ? null : result.firms.first;
+  }
+
+  /// Removes one firm's file — the Your Firms Remove, after the
+  /// player's confirmation. A file already gone is not an error.
+  Future<void> deleteFirm(String firmID) async {
+    final Directory saves;
+    try {
+      saves = await _savesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _fileFor(saves, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+}
+
+/// The app's own small preferences, kept apart from the firm saves:
+/// one JSON file in the documents folder, written atomically the
+/// same way. Today it carries the autosave cadence (Decision 80);
+/// the shape leaves room for the Settings page's later sections
+/// without touching the firm book.
+///
+/// A preferences file that cannot be read is not game data: the
+/// reader falls back to the shipped standard, Each Turn, and the
+/// next choice the player makes writes a clean file.
+class AppPreferences {
+  AppPreferences({required this.documentsDirectory});
+
+  factory AppPreferences.production() {
+    return AppPreferences(
+      documentsDirectory: getApplicationDocumentsDirectory,
+    );
+  }
+
+  factory AppPreferences.inDirectory(Directory documents) {
+    return AppPreferences(documentsDirectory: () async => documents);
+  }
+
+  final Future<Directory> Function() documentsDirectory;
+
+  static const String preferencesFileName = 'preferences.json';
+
+  AutosaveMode? _cachedMode;
+
+  Future<File> _file() async {
+    final Directory documents = await documentsDirectory();
+    return File(path.join(documents.path, preferencesFileName));
+  }
+
+  /// The player's autosave cadence, Each Turn until they choose
+  /// otherwise on the Settings page.
+  Future<AutosaveMode> autosaveMode() async {
+    final AutosaveMode? cached = _cachedMode;
+    if (cached != null) {
+      return cached;
+    }
+    AutosaveMode mode = AutosaveMode.eachTurn;
+    try {
+      final File file = await _file();
+      if (await file.exists()) {
+        final Object? json = parseJson(await file.readAsString());
+        if (json is Map<String, Object?>) {
+          final Object? value = json['autosaveMode'];
+          if (value is String) {
+            mode = AutosaveMode.fromStorageName(value);
+          }
+        }
+      }
+    } catch (_) {
+      mode = AutosaveMode.eachTurn;
+    }
+    _cachedMode = mode;
+    return mode;
+  }
+
+  /// Records the player's cadence choice, in memory and on disk.
+  /// A failed write is thrown as writeFailed so the Settings page
+  /// can say so; the in-memory choice still stands for the run.
+  Future<void> setAutosaveMode(AutosaveMode mode) async {
+    _cachedMode = mode;
+    final File file;
+    try {
+      file = await _file();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File temp = File('${file.path}.tmp');
+    try {
+      await temp.writeAsString(
+        canonicalJsonEncode(<String, Object?>{
+          'autosaveMode': mode.storageName,
+        }),
+        flush: true,
+      );
+      try {
+        await temp.rename(file.path);
+      } on FileSystemException {
+        if (await file.exists()) {
+          await file.delete();
+        }
+        await temp.rename(file.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+}
+
+/// The save services the app runs on, bundled so the pages take one
+/// dependency: the firm store and the preferences, standing on the
+/// same documents folder.
+class SaveServices {
+  SaveServices({required this.store, required this.preferences});
+
+  factory SaveServices.production() {
+    Future<Directory> documents() => getApplicationDocumentsDirectory();
+    return SaveServices(
+      store: FirmSaveStore(documentsDirectory: documents),
+      preferences: AppPreferences(documentsDirectory: documents),
+    );
+  }
+
+  /// Services standing on one known folder — the tests' route.
+  factory SaveServices.inDirectory(Directory documents) {
+    return SaveServices(
+      store: FirmSaveStore.inDirectory(documents),
+      preferences: AppPreferences.inDirectory(documents),
+    );
+  }
+
+  final FirmSaveStore store;
+  final AppPreferences preferences;
+}
+
+SaveServices? _productionServices;
+
+/// Test seam: when set, every page resolves these services instead
+/// of the production ones, so the widget tests can stand the store
+/// on a temporary folder. Production code never sets it.
+@visibleForTesting
+SaveServices? debugSaveServices;
+
+/// The services the app resolves at run time: the test seam when a
+/// test has set it, otherwise the one production bundle.
+SaveServices resolveSaveServices() {
+  final SaveServices? debug = debugSaveServices;
+  if (debug != null) {
+    return debug;
+  }
+  return _productionServices ??= SaveServices.production();
+}
+
+/// One open firm and its saving: the session the Office and the
+/// Trading Floor run under, from the moment the office opens until
+/// the player backs out of it.
+///
+/// The cadence (Decision 80) governs when the store is written:
+///
+///   * Each Turn — after every filled trade and every step, the
+///     standing rule of the design. The session also writes once
+///     when the office opens, so a founded firm stands in the book
+///     from its first morning.
+///   * Every 15 Minutes — a timer writes on that cadence while the
+///     firm is open; the opening write still stands, and the
+///     closing write (below) still lands.
+///   * Never — no writes during play at all. The firm is written
+///     when the player leaves the office by the app's own back
+///     path — the office closing is the first step of that path
+///     to the title screen — and that closing write is the only
+///     one after the founding write.
+///
+/// Every 15 Minutes takes the same closing write as Never, so
+/// leaving a firm cleanly never strands it at an older standing
+/// than the player last saw. A failed write is reported through
+/// [onSaveError] as a plain message; it never throws into the
+/// pages and never passes silently.
+class FirmSession {
+  FirmSession({
+    required this.engine,
+    required this.firmName,
+    required this.firmID,
+    required this.services,
+    this.cadenceInterval = const Duration(minutes: 15),
+  });
+
+  final GameEngine engine;
+  final String firmName;
+  final String firmID;
+  final SaveServices services;
+
+  /// The interval of the Every 15 Minutes cadence. A constructor
+  /// parameter so the cadence can be proven in tests at a shorter
+  /// beat; production takes the fifteen minutes of Decision 80.
+  final Duration cadenceInterval;
+
+  /// Where a failed save is stated, in plain words. The page in
+  /// front of the player sets this to its own messenger; a save
+  /// that fails with no page listening is still swallowed here
+  /// rather than thrown — the next turn tries again.
+  void Function(String message)? onSaveError;
+
+  AutosaveMode _mode = AutosaveMode.eachTurn;
+  Timer? _timer;
+  bool _closed = false;
+
+  AutosaveMode get mode => _mode;
+
+  /// Opens the session: reads the cadence, writes the firm once
+  /// when [saveFirst] stands (the founding write), and arms the
+  /// cadence timer. A restored firm opens with saveFirst down —
+  /// its file already carries its standing.
+  Future<void> open({bool saveFirst = true}) async {
+    _mode = await services.preferences.autosaveMode();
+    if (saveFirst) {
+      await saveNow();
+    }
+    _armTimer();
+  }
+
+  void _armTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (_closed || _mode != AutosaveMode.every15Minutes) {
+      return;
+    }
+    _timer = Timer.periodic(cadenceInterval, (_) {
+      unawaited(saveNow());
+    });
+  }
+
+  /// Writes the firm's present standing, now. Failures are
+  /// reported through [onSaveError], never thrown.
+  Future<void> saveNow() async {
+    try {
+      final GameSave save = engine.makeSave(
+        firmID: firmID,
+        firmName: firmName,
+      );
+      await services.store.saveFirm(save);
+    } catch (_) {
+      onSaveError?.call(
+        'The firm could not be saved just now. Play goes on, and '
+        'the save will be tried again.',
+      );
+    }
+  }
+
+  /// The turn-completed hook the Trading Floor calls after a
+  /// filled trade and after every step: under Each Turn it writes
+  /// at once; under the other cadences the turn alone writes
+  /// nothing.
+  Future<void> noteTurnCompleted() async {
+    if (_mode == AutosaveMode.eachTurn) {
+      await saveNow();
+    }
+  }
+
+  /// Closes the session as the office closes: the timer stops,
+  /// and under Every 15 Minutes and Never the closing write lands,
+  /// so the book holds the standing the player left. Under Each
+  /// Turn the last turn already wrote it.
+  Future<void> close() async {
+    _closed = true;
+    _timer?.cancel();
+    _timer = null;
+    if (_mode != AutosaveMode.eachTurn) {
+      await saveNow();
+    }
+  }
+}

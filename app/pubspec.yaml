@@ -31,6 +31,10 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  # The save store (lib/saves.dart) resolves the app's documents
+  # folder through path_provider; path joins the folder paths.
+  path: ^1.9.1
+  path_provider: ^2.1.6
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

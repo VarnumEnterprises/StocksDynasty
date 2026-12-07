@@ -31,6 +31,13 @@
 // state, not game state. Prices speak the engine's PriceEighths in
 // the era fraction form; cash is integer cents, shown by the
 // founding pages' formatCents.
+//
+// Both pages run under the firm's session (lib/saves.dart): a
+// filled trade and every step complete a turn, and the session's
+// autosave cadence (Decision 80) decides whether the firm is
+// written at that moment.
+
+import 'dart:async';
 
 import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, TextInputFormatter;
@@ -39,6 +46,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
 import 'founding.dart';
+import 'saves.dart';
 
 /// The lighter paper of the order ticket and the step notice slip,
 /// against the page's cream.
@@ -299,11 +307,15 @@ class _TicketLine extends StatelessWidget {
 class TradingFloorPage extends StatefulWidget {
   const TradingFloorPage({
     super.key,
-    required this.engine,
+    required this.session,
     this.initialCompanyID,
   });
 
-  final GameEngine engine;
+  /// The open firm's session: the engine the floor trades on, and
+  /// the saving that follows its turns (lib/saves.dart).
+  final FirmSession session;
+
+  GameEngine get engine => session.engine;
 
   /// The company the order ticket opens on, where a caller names
   /// one — the Portfolio's Trade route names the row's company.
@@ -316,6 +328,7 @@ class TradingFloorPage extends StatefulWidget {
 
 class _TradingFloorPageState extends State<TradingFloorPage> {
   GameEngine get _engine => widget.engine;
+  FirmSession get _session => widget.session;
   GameDate get _today => _engine.clock.currentDate;
 
   late String? _selectedCompanyID;
@@ -337,6 +350,15 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     _quantityController = TextEditingController(text: '$_quantity');
     _quantityFocusNode = FocusNode();
     _quantityFocusNode.addListener(_commitQuantityOnFocusLoss);
+    // While the floor is in front of the player, its save failures
+    // are stated here.
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
   }
 
   @override
@@ -470,6 +492,12 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         _tradeMessage = _rejectionMessage(outcome.rejection);
       }
     });
+    // A filled order completes a turn: the session's cadence
+    // decides whether the firm is written now (Decision 80). A
+    // rejection changed nothing and writes nothing.
+    if (outcome is OrderFilled) {
+      unawaited(_session.noteTurnCompleted());
+    }
   }
 
   String _fillMessage(Company company, OrderFill fill) {
@@ -517,6 +545,8 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       _stepLines = _stepLinesFor(report);
       _tradeMessage = null;
     });
+    // A step completes a turn, as a filled trade does.
+    unawaited(_session.noteTurnCompleted());
   }
 
   void _carryOn() {
@@ -1336,9 +1366,13 @@ class _StepperButton extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({super.key, required this.engine});
+  const PortfolioPage({super.key, required this.session});
 
-  final GameEngine engine;
+  /// The open firm's session: the engine the portfolio reads, and
+  /// the saving that stands behind it (lib/saves.dart).
+  final FirmSession session;
+
+  GameEngine get engine => session.engine;
 
   @override
   State<PortfolioPage> createState() => _PortfolioPageState();
@@ -1346,7 +1380,25 @@ class PortfolioPage extends StatefulWidget {
 
 class _PortfolioPageState extends State<PortfolioPage> {
   GameEngine get _engine => widget.engine;
+  FirmSession get _session => widget.session;
   GameDate get _today => _engine.clock.currentDate;
+
+  @override
+  void initState() {
+    super.initState();
+    // Trades made from this page's Trade route save under the
+    // floor; a failure there is stated here on return only if the
+    // floor has not already stated it — the floor sets its own
+    // listener while it stands, and this one serves the portfolio
+    // itself.
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+  }
 
   String _companyName(String companyID) {
     return _engine.pack.company(companyID)?.name ?? companyID;
@@ -1356,7 +1408,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return TradingFloorPage(engine: _engine, initialCompanyID: companyID);
+          return TradingFloorPage(
+            session: _session,
+            initialCompanyID: companyID,
+          );
         },
       ),
     );

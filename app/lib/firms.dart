@@ -1,0 +1,617 @@
+// Stocks Dynasty — Your Firms.
+//
+// The list of the player's saved firms, implementing approved
+// Mockup 17 (v4 form): the five-column table — Firm | Head Broker |
+// Date Reached | Net Worth | Actions — under the standing table
+// rules recorded with Mockup 8 (uniform borders on every column,
+// plain one-line headers, uniform row heights, long names wrapping
+// onto two lines inside them). Net Worth carries a plain figure
+// only; Actions carries exactly two controls on every row — the
+// green Continue plaque and the smaller red Remove button. Below
+// the table stands the Found a New Firm plaque, and the foot of
+// the page carries the mockup's line: "Each firm keeps its own
+// book, its own brokers, and its own century."
+//
+// Every figure is computed from the save itself against the
+// bundled pack: Net Worth is the save's own portfolio valued by
+// the engine — cash plus holdings at the prices visible on the
+// save's date (Portfolio.netWorthCents) — never a stored number
+// the game would have to trust. Date Reached is the save's
+// in-game date. A save file that cannot be read is named as
+// unreadable on the page and left exactly as it stands.
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'brand.dart';
+import 'founding.dart';
+import 'saves.dart';
+
+/// A plain era-dressed message dialog, in the founding flow's
+/// established form: a serif title, the message, and one way back.
+Future<void> showPlainMessage(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  await showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text('Back'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Restores one saved firm against the bundled pack and opens its
+/// office, under a fresh session. The pack identity is checked
+/// before the engine is built: a save made against a different
+/// market record opens a plain statement of the fact instead, and
+/// the file is left untouched. A pack that cannot be loaded is
+/// stated the same way — the engine never stands on invented data.
+Future<void> openSavedFirm(
+  BuildContext context, {
+  required SaveServices services,
+  required GameSave save,
+}) async {
+  final MarketDataPack pack;
+  try {
+    pack = await loadStarterPack();
+  } catch (_) {
+    if (context.mounted) {
+      await showPlainMessage(
+        context,
+        title: 'Market Data',
+        message:
+            'The bundled market data could not be loaded, so the '
+            'firm cannot open yet.',
+      );
+    }
+    return;
+  }
+  if (!context.mounted) {
+    return;
+  }
+  if (save.packID != pack.packID || save.packVersion != pack.packVersion) {
+    await showPlainMessage(
+      context,
+      title: 'Saved Firm',
+      message:
+          'This saved firm belongs to a different market record '
+          'than the data bundled with the game, so it cannot be '
+          'opened. The saved firm has been left untouched.',
+    );
+    return;
+  }
+  final GameEngine engine = GameEngine.restoring(save: save, pack: pack);
+  final FirmSession session = FirmSession(
+    engine: engine,
+    firmName: save.firmName,
+    firmID: save.firmID,
+    services: services,
+  );
+  await session.open(saveFirst: false);
+  if (!context.mounted) {
+    await session.close();
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) {
+        return OfficePage(session: session);
+      },
+    ),
+  );
+  await session.close();
+}
+
+class YourFirmsPage extends StatefulWidget {
+  const YourFirmsPage({super.key});
+
+  @override
+  State<YourFirmsPage> createState() => _YourFirmsPageState();
+}
+
+class _YourFirmsPageState extends State<YourFirmsPage> {
+  SaveServices get _services => resolveSaveServices();
+
+  bool _loading = true;
+  String? _loadError;
+  MarketDataPack? _pack;
+  FirmListResult? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_reload());
+  }
+
+  Future<void> _reload() async {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    final MarketDataPack pack;
+    try {
+      pack = await loadStarterPack();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError =
+              'The bundled market data could not be loaded, so the '
+              'firms cannot be valued yet.';
+        });
+      }
+      return;
+    }
+    final FirmListResult result;
+    try {
+      result = await _services.store.listFirms();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError =
+              'The saved firms could not be read just now. Nothing '
+              'has been changed.';
+        });
+      }
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _loading = false;
+        _pack = pack;
+        _result = result;
+      });
+    }
+  }
+
+  Future<void> _continueFirm(GameSave save) async {
+    await openSavedFirm(context, services: _services, save: save);
+    if (mounted) {
+      await _reload();
+    }
+  }
+
+  Future<void> _removeFirm(GameSave save) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Remove This Firm'),
+          content: Text(
+            'Remove ${save.firmName} from the book? The saved '
+            'record will be deleted, and the firm cannot be '
+            'opened again.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false);
+              },
+              child: const Text('Keep the Firm'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop(true);
+              },
+              style: TextButton.styleFrom(foregroundColor: kEraRust),
+              child: const Text('Remove'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    try {
+      await _services.store.deleteFirm(save.firmID);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The firm could not be removed just now. Its record '
+              'still stands.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (mounted) {
+      await _reload();
+    }
+  }
+
+  Future<void> _foundNewFirm() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return const FoundingFlowPage();
+        },
+      ),
+    );
+    if (mounted) {
+      await _reload();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'Your Firms',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 920),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 28,
+                ),
+                child: _body(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    if (_loading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Text(
+          'Reading the firm book…',
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 17, color: kInkBrown),
+        ),
+      );
+    }
+    final String? error = _loadError;
+    if (error != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Text(
+          error,
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 17, color: kInkBrown, height: 1.5),
+        ),
+      );
+    }
+    final FirmListResult result = _result!;
+    final MarketDataPack pack = _pack!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (result.firms.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'No firms stand in the book yet. Found a firm, and '
+              'it will stand here.',
+              textAlign: TextAlign.center,
+              style: brandSerif(fontSize: 17, color: kInkBrown, height: 1.5),
+            ),
+          )
+        else
+          _buildFirmsTable(result.firms, pack),
+        if (result.unreadable.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 16),
+          Text(
+            result.unreadable.length == 1
+                ? 'One saved firm could not be read. Its file has '
+                      'been left untouched.'
+                : 'Some saved firms could not be read. Their files '
+                      'have been left untouched.',
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 15,
+              color: kEraRust,
+              height: 1.5,
+            ),
+          ),
+        ],
+        const SizedBox(height: 28),
+        Center(
+          child: _FirmPlaque(
+            label: 'Found a New Firm',
+            width: 300,
+            height: 52,
+            fontSize: 18,
+            onPressed: _foundNewFirm,
+          ),
+        ),
+        const SizedBox(height: 28),
+        Text(
+          'Each firm keeps its own book, its own brokers, and its '
+          'own century.',
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 15.5,
+            color: kInkBrown.withValues(alpha: 0.85),
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The firms grid under the standing table rules, in the
+  /// Portfolio's construction: one border weight on every side of
+  /// every column — which carries the vertical border between
+  /// Firm and Head Broker and the border before Actions — plain
+  /// one-line headers, and uniform row heights with long names
+  /// wrapping onto two lines inside them. On a narrow window the
+  /// grid scrolls sideways at its ruled minimum width.
+  Widget _buildFirmsTable(List<SavedFirm> firms, MarketDataPack pack) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Widget table = SizedBox(
+          width: 872,
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: _kFirmTableLine, width: 1),
+                left: BorderSide(color: _kFirmTableLine, width: 1),
+                right: BorderSide(color: _kFirmTableLine, width: 1),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _tableRow(
+                  isHeader: true,
+                  cells: <Widget>[
+                    _headerCell('Firm', TextAlign.left),
+                    _headerCell('Head Broker', TextAlign.left),
+                    _headerCell('Date Reached', TextAlign.center),
+                    _headerCell('Net Worth', TextAlign.right),
+                    _headerCell('Actions', TextAlign.center),
+                  ],
+                ),
+                for (final SavedFirm firm in firms) _firmRow(firm, pack),
+              ],
+            ),
+          ),
+        );
+        if (constraints.maxWidth >= 872) {
+          return table;
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: table,
+        );
+      },
+    );
+  }
+
+  static const List<int> _columnFlexes = <int>[3, 3, 2, 2, 4];
+
+  Widget _tableRow({required bool isHeader, required List<Widget> cells}) {
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: _kFirmTableLine, width: 1),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < cells.length; i++)
+            Expanded(
+              flex: _columnFlexes[i],
+              child: Container(
+                height: isHeader ? 42 : 68,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  border: i < cells.length - 1
+                      ? const Border(
+                          right: BorderSide(
+                            color: _kFirmTableLine,
+                            width: 1,
+                          ),
+                        )
+                      : null,
+                ),
+                child: cells[i],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _headerCell(String label, TextAlign align) {
+    return Align(
+      alignment: align == TextAlign.left
+          ? Alignment.centerLeft
+          : (align == TextAlign.center
+                ? Alignment.center
+                : Alignment.centerRight),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: brandSerif(
+          fontSize: 13,
+          color: kInkBrown.withValues(alpha: 0.75),
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _firmRow(SavedFirm firm, MarketDataPack pack) {
+    final GameSave save = firm.save;
+    final int netWorth = save.firmPortfolio.netWorthCents(
+      pack: pack,
+      asOf: save.clock.currentDate,
+    );
+    return _tableRow(
+      isHeader: false,
+      cells: <Widget>[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            save.firmName,
+            maxLines: 2,
+            style: brandSerif(
+              fontSize: 15.5,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            save.headBroker.customization.displayName,
+            maxLines: 2,
+            style: brandSerif(fontSize: 15.5, color: kInkBrown),
+          ),
+        ),
+        Align(
+          alignment: Alignment.center,
+          child: Text(
+            formatMonthYear(save.clock.currentDate),
+            style: brandSerif(fontSize: 15.5, color: kInkBrown),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            formatCents(netWorth),
+            style: brandSerif(fontSize: 15.5, color: kInkBrown),
+          ),
+        ),
+        Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _FirmPlaque(
+                label: 'Continue',
+                semanticsLabel: 'Continue ${save.firmName}',
+                width: 112,
+                height: 40,
+                fontSize: 15,
+                fill: kEraGreen,
+                ink: kPaperCream,
+                onPressed: () {
+                  unawaited(_continueFirm(save));
+                },
+              ),
+              const SizedBox(width: 8),
+              _FirmPlaque(
+                label: 'Remove',
+                semanticsLabel: 'Remove ${save.firmName}',
+                width: 88,
+                height: 32,
+                fontSize: 13.5,
+                fill: kEraRust,
+                ink: kPaperCream,
+                onPressed: () {
+                  unawaited(_removeFirm(save));
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The line color of the firms grid: the same muted ink that rules
+/// the Portfolio's table, at the same weight on every border.
+const Color _kFirmTableLine = Color(0xFF9A8A72);
+
+/// A desk plaque in the house style — cream paper, brass frame,
+/// dark serif text — with the fill and ink open so a row's Continue
+/// can stand in the era green and its Remove in the era rust, as
+/// Mockup 17 (v4) directs. Mirrors the Trading Floor's desk plaque;
+/// Dart privacy is per library, and the styling is the one house
+/// style, not a parallel one.
+class _FirmPlaque extends StatelessWidget {
+  const _FirmPlaque({
+    required this.label,
+    required this.onPressed,
+    this.semanticsLabel,
+    this.width,
+    this.height = 48,
+    this.fontSize = 17,
+    this.fill = kPaperCream,
+    this.ink = kInkBrown,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final String? semanticsLabel;
+  final double? width;
+  final double height;
+  final double fontSize;
+  final Color fill;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel ?? label,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: fill,
+              foregroundColor: ink,
+              disabledBackgroundColor: fill.withValues(alpha: 0.4),
+              disabledForegroundColor: ink.withValues(alpha: 0.55),
+              elevation: 0,
+              side: const BorderSide(color: kBrassGold, width: 2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              textStyle: brandSerif(fontSize: fontSize, letterSpacing: 0.8),
+            ),
+            child: Text(label),
+          ),
+        ),
+      ),
+    );
+  }
+}
