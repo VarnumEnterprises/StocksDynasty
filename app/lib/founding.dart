@@ -28,7 +28,11 @@
 // the Office action.
 //
 // Step 3 opens the office: a GameEngine created through the engine's
-// own API at January 1926, and a placeholder office page. Two engine
+// own API at January 1926 and stepped by the founding onto January 2,
+// the first day the pack's companies are tradable, and the office
+// page, which carries the
+// doors to the Trading Floor and Your Portfolio (lib/trading.dart).
+// Two engine
 // facts shape this pass, stated plainly:
 //   * GameEngine requires a MarketDataPack. The app now bundles the
 //     assembled starter pack (assets/packs/starter-1926-h1.json: the
@@ -57,6 +61,7 @@ import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
+import 'trading.dart';
 
 /// Era accents for 1926–29, from the adopted per-era palettes
 /// (Marketing brief v11): the deep green and the rust red that stand
@@ -1728,6 +1733,27 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
         tenureStartYear: 1926,
       ),
     );
+    // Gregory's ruling (Dec 7, 2026): the game starts on a day the
+    // player can actually trade. The engine's clock opens on
+    // January 1, but every company in the pack carries the era-start
+    // listing date of January 2, 1926, so a firm founded on the
+    // first would face a board that shows prices and refuses every
+    // order for a day. The founding therefore takes the game's first
+    // step before the office opens: one step at the daily pace —
+    // the engine's own step, the same facility event mode advances
+    // by — lands the clock on January 2, and the weekly pace, the
+    // game's normal speed, is restored before play begins. The step
+    // is free of side effects by construction: the firm has just
+    // been founded and holds nothing, so the step crosses no
+    // corporate action and no delisting (crossings reach held
+    // companies only), pays no dividend, draws no random number,
+    // and the starter pack carries no event for the clock to pause
+    // on. The board then stands live on the opening morning at the
+    // baseline prices of December 30, 1925, the latest a broker
+    // could have known.
+    engine.setGranularity(StepGranularity.daily);
+    engine.step();
+    engine.setGranularity(StepGranularity.weekly);
     final String typed = _founding.firmNameController.text.trim();
     final String firmName = typed.isNotEmpty
         ? typed
@@ -2062,22 +2088,57 @@ class _DifficultyCard extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Step 3 — The office (placeholder).
+// Step 3 — The office.
 // ---------------------------------------------------------------------------
 
-/// The first office: the firm state the founding flow created,
-/// standing at January 1926 with its starting capital in hand. The
-/// trading floor arrives in the next build; this page proves the
-/// engine state the flow hands over — firm, broker, date, and cash,
-/// each read from the engine itself.
-class OfficePage extends StatelessWidget {
+/// The office: the firm state the founding flow created, standing
+/// at January 1926 with its starting capital in hand. Its figures
+/// are read from the engine itself — firm, broker, date, and cash —
+/// and it carries the two working doors, the Trading Floor and Your
+/// Portfolio. Both doors hand the page they open the same live
+/// engine; when the player steps back, the office reads the engine
+/// again, so its figures never stand behind the state of play.
+class OfficePage extends StatefulWidget {
   const OfficePage({super.key, required this.engine, required this.firmName});
 
   final GameEngine engine;
   final String firmName;
 
   @override
+  State<OfficePage> createState() => _OfficePageState();
+}
+
+class _OfficePageState extends State<OfficePage> {
+  Future<void> _openTradingFloor() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return TradingFloorPage(engine: widget.engine);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _openPortfolio() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return PortfolioPage(engine: widget.engine);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final GameEngine engine = widget.engine;
+    final String firmName = widget.firmName;
     final GameDate date = engine.clock.currentDate;
     return Scaffold(
       backgroundColor: kPaperCream,
@@ -2153,13 +2214,19 @@ class OfficePage extends StatelessWidget {
                       value: marketDataSummary(engine.pack),
                     ),
                     const SizedBox(height: 28),
-                    Text(
-                      'The trading floor arrives in the next build.',
-                      textAlign: TextAlign.center,
-                      style: brandSerif(
-                        fontSize: 16,
-                        color: kInkBrown.withValues(alpha: 0.85),
-                        height: 1.5,
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'Trading Floor',
+                        width: 300,
+                        onPressed: _openTradingFloor,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'Your Portfolio',
+                        width: 300,
+                        onPressed: _openPortfolio,
                       ),
                     ),
                   ],
