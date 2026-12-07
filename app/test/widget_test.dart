@@ -6,10 +6,9 @@
 // founds a firm and opens its office, and that the founding flow's
 // back chain steps one page at a time with its entries kept.
 
-import 'dart:ui' show Size;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty/founding.dart';
 import 'package:stocks_dynasty/main.dart';
 
 void main() {
@@ -77,21 +76,45 @@ void main() {
     expect(find.text('Open the Office'), findsOneWidget);
 
     // Take the founding suggestion, so the firm name field itself
-    // carries the chosen name.
-    await tester.tap(find.text('Chen & Co.'));
+    // carries the chosen name. The field already carries the first
+    // suggestion as its starting text, so plain text matching finds
+    // both the field and the plaque; the plaque is the button.
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
+    // Opening the office awaits the real starter pack load (a real
+    // asset read), which the test clock cannot complete on its own;
+    // give it real time, then settle the navigation.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
     await tester.pumpAndSettle();
 
     // Step 3: the office, standing at January 1926 with the Standard
     // starting capital. The default head broker is Elias Chen, so the
-    // founding suggestion the flow carries is Chen & Co.
-    expect(find.text('Chen & Co.'), findsOneWidget);
+    // founding suggestion the flow carries is Chen & Co. The search
+    // is scoped to the office page: the firm naming page stands
+    // beneath it in the route stack (the back chain needs it), and
+    // its name field carries the same words.
+    expect(
+      find.descendant(
+        of: find.byType(OfficePage),
+        matching: find.text('Chen & Co.'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('January 1926'), findsOneWidget);
     expect(find.text('\$10,000'), findsOneWidget);
+    // The office proves the real pack is in: the line is read from
+    // the loaded starter pack itself — 27 companies carrying the
+    // transcribed prices, December 1925 to July 1926.
+    expect(
+      find.text('27 companies, December 1925 – July 1926'),
+      findsOneWidget,
+    );
     expect(
       find.text('The trading floor arrives in the next build.'),
       findsOneWidget,

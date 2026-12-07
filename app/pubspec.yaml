@@ -66,6 +66,14 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # The bundled market data pack: the starter thirty with the
+  # transcribed Annalist prices for December 1925 – July 1926,
+  # assembled by data-proof/starter-slice/assemble_pack.py. The
+  # founding flow loads it through the stocks_dynasty_data PackLoader
+  # and hands it to the engine at founding time.
+  assets:
+    - assets/packs/starter-1926-h1.json
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

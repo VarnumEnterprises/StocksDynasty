@@ -1,0 +1,7567 @@
+{
+ "companies": [
+  {
+   "eraAbbreviation": "X",
+   "eraAbbreviationVerification": "verified",
+   "id": "united-states-steel",
+   "industry": "Steel",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbol": "X",
+   "modernSymbolVerification": "unverified",
+   "name": "United States Steel Corporation",
+   "note": "Proof fragment covering December 1925-June 1926 (the December point is the baseline month). Identity verified from era sources: the weekly New York Stock Record and the monthly Bank and Quotation tables of the Commercial and Financial Chronicle print the company continuously through the segment as United States Steel Corp, par $100, New York Stock Exchange. The Annalist's weekly stock table prints the era abbreviation (X) in every issue of the segment, so eraAbbreviation is now carried as X, verified against that table. The modern symbol X is a display aid only, unverified. listingDate is the era start for this fragment: the company was listed long before 1926 (it trades throughout the December 1925 monthly table), and the true first listing date is outside this proof segment. No delisting occurs in the segment; the full-era delisting record remains unresearched. Price points are now WEEKLY step prices under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, two-pass transcribed from the printed table (Internet Archive) and checked against the Chronicle's same-day low-high range; the month-end close of each month is the last week-end close of the month, as Q4 requires. Three Saturdays in the segment had no session at all (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends; the Chronicle prints no Saturday pair for them), so under the ruling's no-sale rule those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). Two Saturday Lasts (March 6, 1926: 123 3/8; April 17, 1926: 118 3/8) fall two eighths below the Chronicle's same-day low; zoom re-reads of both sources confirm both printed figures, so the disagreement is in the sources themselves and those two points stay unverified with the reason recorded in the wiring report. The remaining 25 points are verified. The month-end closing-bid convention of the first fragment is retired; its bid transcriptions remain in the first intake file as research record. Per-point provenance lives in intake-us-steel-annalist-1926-h1.json; the full derivation and range-check log are in ANNALIST-WIRING-2026-12-07-v1.md."
+  },
+  {
+   "eraAbbreviation": "ATT",
+   "eraAbbreviationVerification": "verified",
+   "id": "american-telephone-and-telegraph",
+   "industry": "Telecommunications",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbol": "T",
+   "modernSymbolVerification": "unverified",
+   "name": "American Telephone and Telegraph Company",
+   "note": "Parent of the Bell System and one of the largest companies in the country by market value in 1926. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 23 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "GM",
+   "eraAbbreviationVerification": "verified",
+   "id": "general-motors",
+   "industry": "Automobiles",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbol": "GM",
+   "modernSymbolVerification": "unverified",
+   "name": "General Motors Corporation",
+   "note": "Rose past Ford in the late 1920s to lead the automobile industry. The 1926 corporation is the predecessor of the company reorganized in 2009, a distinction the dataset must record with care. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 26 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "GL",
+   "eraAbbreviationVerification": "verified",
+   "id": "general-electric",
+   "industry": "Electrical Equipment",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbol": "GE",
+   "modernSymbolVerification": "unverified",
+   "name": "General Electric Company",
+   "note": "A founding Dow component and the parent of the Radio Corporation of America stake in this era. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The dataset line is the (GL) common throughout. The \"special when issued\" line (about 11) and the \"General Electric, new\" line (about 80-87, inactive list only from May) are different securities and are not followed; their readings remain in the pass files as research record. The Annalist table prints the era abbreviation with variants across the segment (GL, GE); the carried form is the most frequent."
+  },
+  {
+   "eraAbbreviation": "J",
+   "eraAbbreviationVerification": "verified",
+   "id": "standard-oil-new-jersey",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Standard Oil Company (New Jersey)",
+   "note": "The largest of the Standard Oil successors. Later marketed as Esso, renamed Exxon in 1972, and a parent of ExxonMobil after the 1999 merger. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. Monthly tables December 1925-April 1926: pass 1 read the preferred line (about 116-118); the intake monthly records are the common line ranges read by pass 2, corroborated by every Annalist close of those months. May-June 1926 both passes read the common."
+  },
+  {
+   "eraAbbreviation": "SCD",
+   "eraAbbreviationVerification": "verified",
+   "id": "standard-oil-california",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Standard Oil Company of California",
+   "note": "West Coast Standard Oil successor. Later the parent of Chevron, whose name the company adopted in 1984. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. Two lines print in May-June 1926: the old ($25) line and a \"new\" (sh.) line. The series follows the ($25) line while it trades (through the week ending May 22, 1926; its Wednesday May 26 cell prints dashes) and the single (sh.) line from the week ending May 29 onward; price levels are continuous across the switch. In June the old line prints no sales and all trading is on the new line; the June monthly record is the new line printed range. The May monthly record is likewise the new line range, the only May range containing the May 29 close."
+  },
+  {
+   "eraAbbreviation": "Stand Oil of N Y",
+   "eraAbbreviationVerification": "verified",
+   "id": "standard-oil-new-york",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Standard Oil Company of New York",
+   "note": "Known as Socony. Merged with Vacuum Oil in 1931 to form Socony-Vacuum, later Mobil, and a parent of ExxonMobil after the 1999 merger. No price points are carried for this company in this pack: its New York Times daily-table transcription is in progress and its prices join the pack when that build lands. The bounded listing claim the era evidence supports stands in the starter record: Traded by December 1925; NYSE Record name line not located in the extracted text of this pass (page-image check pending)."
+  },
+  {
+   "eraAbbreviation": "Stand Oil (Ind)",
+   "eraAbbreviationVerification": "verified",
+   "id": "standard-oil-indiana",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Standard Oil Company (Indiana)",
+   "note": "Midcontinent Standard Oil successor. Later renamed Amoco and acquired by BP in 1998. Searched for and NOT found in the NYSE Monthly Record of this issue under full and abbreviated names. See GROUNDWORK-REPORT-2026-12-07-v1.md, principal finding. No price points are carried for this company in this pack: its Era 1 prices come from the Bank and Quotation monthly tables, a transcription route not yet built. The bounded listing claim the era evidence supports stands in the starter record: No NYSE listing evidenced. Quoted in the Bank and Quotation unlisted department, January 1926."
+  },
+  {
+   "eraAbbreviation": "TX",
+   "eraAbbreviationVerification": "verified",
+   "id": "texaco",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "The Texas Company",
+   "note": "Known by its Texaco brand. Adopted the Texaco name formally in 1959 and was acquired by Chevron in 2001. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 24 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "Gulf Oil Corp",
+   "eraAbbreviationVerification": "verified",
+   "id": "gulf-oil",
+   "industry": "Oil and Refining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Gulf Oil Corporation",
+   "note": "A Mellon family company and one of the major integrated oil firms. Acquired by Chevron in 1984 in one of the largest mergers of its time. Not found in the NYSE Monthly Record of this issue; quoted in the Bank and Quotation industrial bid-and-asked tables. No price points are carried for this company in this pack: its Era 1 prices come from the Bank and Quotation monthly tables, a transcription route not yet built. The bounded listing claim the era evidence supports stands in the starter record: No NYSE listing evidenced. Quoted in the Bank and Quotation bid-and-asked tables, January 1926."
+  },
+  {
+   "eraAbbreviation": "BS",
+   "eraAbbreviationVerification": "verified",
+   "id": "bethlehem-steel",
+   "industry": "Steel",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Bethlehem Steel Corporation",
+   "note": "The second largest steel producer in the United States. A long decline ended in a 2001 bankruptcy, which makes this company an important no-survivorship-bias case for the dataset. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 20 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "C",
+   "eraAbbreviationVerification": "verified",
+   "id": "anaconda-copper",
+   "industry": "Mining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Anaconda Copper Mining Company",
+   "note": "One of the largest copper producers in the world, centered on Butte, Montana. Acquired by Atlantic Richfield in 1977. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The Chronicle figure block on page 722 of issue 3163 (January 30 and February 3, 1926) is displaced in print: the asterisk bid-and-asked figures in the 42s that both passes and the first arbitration read for Anaconda belong to the Archer-Daniels-Midland row. Round-2 zoom reconciliation with year-range proof assigned Anaconda its own name-row pairs (47 3/4 / 48 1/2 and 47 7/8 / 49), and both dates verify against them."
+  },
+  {
+   "eraAbbreviation": "KN",
+   "eraAbbreviationVerification": "verified",
+   "id": "kennecott-copper",
+   "industry": "Mining",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Kennecott Copper Corporation",
+   "note": "Owner of the Bingham Canyon mine in Utah and a major copper producer. Later part of Rio Tinto. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 26 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "PA",
+   "eraAbbreviationVerification": "verified",
+   "id": "pennsylvania-railroad",
+   "industry": "Railroads",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Pennsylvania Railroad Company",
+   "note": "The largest railroad in the United States by traffic and revenue for much of its history. Merged into Penn Central in 1968. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 24 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "CN",
+   "eraAbbreviationVerification": "verified",
+   "id": "new-york-central",
+   "industry": "Railroads",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "New York Central Railroad Company",
+   "note": "The great rival of the Pennsylvania Railroad. Merged into Penn Central in 1968, whose 1970 bankruptcy became a landmark delisting case. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The Annalist table prints the era abbreviation with variants across the segment (CN, ON); the carried form is the most frequent."
+  },
+  {
+   "eraAbbreviation": "SX",
+   "eraAbbreviationVerification": "verified",
+   "id": "southern-pacific",
+   "industry": "Railroads",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Southern Pacific Company",
+   "note": "The dominant railroad of the West Coast and the Southwest. Acquired by Union Pacific in 1996. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 20 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "U",
+   "eraAbbreviationVerification": "verified",
+   "id": "union-pacific",
+   "industry": "Railroads",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Union Pacific Corporation",
+   "note": "Operator of the first transcontinental route and one of the few 1926 giants that still trades under the same identity in 2026. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 24 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "BO",
+   "eraAbbreviationVerification": "verified",
+   "id": "baltimore-and-ohio",
+   "industry": "Railroads",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Baltimore and Ohio Railroad Company",
+   "note": "The first common carrier railroad in the United States, chartered in 1827. Later part of the Chessie System and then CSX. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 23 of 26 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "Z",
+   "eraAbbreviationVerification": "verified",
+   "id": "woolworth",
+   "industry": "Retail",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "F. W. Woolworth Company",
+   "note": "The five-and-dime chain with stores across the country. The company survives in changed form as Foot Locker, while the Woolworth stores closed in 1997. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 23 of 26 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. GAP: no point is carried for the week ending March 13, 1926. The Annalist row for that week prints a Saturday figure of 30 3/8, which is Worthington Pump level, not Woolworth; the Chronicle figure blocks for Woolworth and Worthington Pump are transposed in the surrounding issues, and Woolworth true Saturday range (181-185, printed on the Worthington row) contains no 30-level figure. No value is shipped for that week rather than ship a knowingly wrong price; the full two-source evidence is in SLICE-REPORT-2026-12-07-v1.md for the parent decision. The April 24, 1926 point is carried unverified: the Chronicle prints dashes for Woolworth Saturday through Thursday that week, so no same-day range exists to check it against."
+  },
+  {
+   "eraAbbreviation": "SK",
+   "eraAbbreviationVerification": "verified",
+   "id": "sears-roebuck",
+   "industry": "Retail",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Sears, Roebuck and Co.",
+   "note": "The catalog and department store giant. Merged with Kmart in 2005 under Sears Holdings, which entered bankruptcy in 2018. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 27 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. Split transition observed in the printed record: the (SK) line trades at the old level through the week ending April 3, 1926, with a separate \"new\" line beside it from late March; the old line trades Saturday only in the week ending April 10 and the single (SK) line continues at the post-split level (about 48) from the week ending April 17. The price discontinuity is real (a split); the corporate action itself was not researched in this task and is flagged for the corporate-actions build. April 1926 monthly treatment: no intake monthly record (the month spans both lines); the new line printed April range is carried on the last April point."
+  },
+  {
+   "eraAbbreviation": "MOW",
+   "eraAbbreviationVerification": "verified",
+   "id": "montgomery-ward",
+   "industry": "Retail",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Montgomery Ward and Company",
+   "note": "Mail order pioneer and the great rival of Sears. The original company closed its stores in 2001. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 27 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "AT",
+   "eraAbbreviationVerification": "verified",
+   "id": "american-tobacco",
+   "industry": "Tobacco",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "American Tobacco Company",
+   "note": "Maker of Lucky Strike and one of the original Dow components in an earlier form. Later renamed American Brands, whose tobacco lines passed to successor firms. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 19 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The dataset line is the plain common. The separate \"B\" common line was transcribed in both passes (company id american-tobacco-b in the pass files) as research record; the groundwork selection between the two common lines remains open for the parent decision and the B line does not enter this fragment."
+  },
+  {
+   "eraAbbreviation": "G",
+   "eraAbbreviationVerification": "verified",
+   "id": "consolidated-gas-new-york",
+   "industry": "Utilities",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Consolidated Gas Company of New York",
+   "note": "The gas and electric utility of New York City. Renamed Consolidated Edison in 1936 and still trading in 2026. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 26 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "W",
+   "eraAbbreviationVerification": "verified",
+   "id": "western-union",
+   "industry": "Telecommunications",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Western Union Telegraph Company",
+   "note": "The telegraph monopoly of the prior century, still a major communications company in 1926. Later shifted to financial services. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 18 of 24 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "EK",
+   "eraAbbreviationVerification": "verified",
+   "id": "eastman-kodak",
+   "industry": "Photography",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Eastman Kodak Company",
+   "note": "The dominant photography company of the century. Its 2012 bankruptcy and later relisting make it a key identity and delisting research case. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 20 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The January 16, 1926 point (109 7/8) is carried unverified: zoom re-reads of both sources confirm the Annalist figure and the Chronicle same-day range, and they disagree in the sources themselves."
+  },
+  {
+   "eraAbbreviation": "HR",
+   "eraAbbreviationVerification": "verified",
+   "id": "international-harvester",
+   "industry": "Farm and Truck Equipment",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "International Harvester Company",
+   "note": "The leading farm equipment maker. Renamed Navistar in 1986 after selling the farm equipment lines. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 22 of 25 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The April 10, 1926 point is carried unverified: the Chronicle Saturday cell prints a single asterisk figure (122) with the high cell dashes, so no daily-range record is carried for that date rather than fabricate the missing high bound. The Annalist table prints the era abbreviation with variants across the segment (HR, IHR, IR, HIR); the carried form is the most frequent."
+  },
+  {
+   "eraAbbreviation": "DD",
+   "eraAbbreviationVerification": "verified",
+   "id": "dupont",
+   "industry": "Chemicals",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "E. I. du Pont de Nemours and Company",
+   "note": "The leading chemical company and a major General Motors shareholder in this era. Later part of the DowDuPont merger and separation. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 26 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "CRY",
+   "eraAbbreviationVerification": "verified",
+   "id": "chrysler",
+   "industry": "Automobiles",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Chrysler Corporation",
+   "note": "Founded in 1925 and already a major automobile maker by 1926. A young growth company among older giants, and a useful contrast in the starter list. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 24 of 26 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. Line history in the printed record: in the baseline week (Annalist issue 676) only \"Chrysler Corp. ctfs.\" and the preferred print - no common line - so this fragment has no December 1925 point and begins with the week ending January 9, 1926. In issue 678 both lines print (ctfs at 212; \"Chrysler Corporation, new\" at 54 3/8); from issue 679 a single common line prints and the series follows it by price continuity. In the monthly tables the two lines merge into one line printed \"Chrysler Corp ctfs new\" from March 1926. The ctfs readings remain in the transcription pass files as research record and do not enter this fragment."
+  },
+  {
+   "eraAbbreviation": "RA",
+   "eraAbbreviationVerification": "verified",
+   "id": "radio-corporation-of-america",
+   "industry": "Radio and Electronics",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Radio Corporation of America",
+   "note": "Known as RCA. The speculative favorite of the late 1920s boom and one of the most instructive stories of the Crash era. General Electric absorbed the company in 1986. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 25 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file."
+  },
+  {
+   "eraAbbreviation": "AMR \"A\"",
+   "eraAbbreviationVerification": "verified",
+   "id": "armour",
+   "industry": "Meatpacking",
+   "listingDate": {
+    "day": 2,
+    "month": 1,
+    "year": 1926
+   },
+   "modernSymbolVerification": "unverified",
+   "name": "Armour and Company",
+   "note": "One of the great Chicago meatpackers. Later broken up and sold in pieces across the century. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the starter-slice transcription under Post-Walk Ruling 5 of the dataset decisions: each point's closeEighths is The Annalist's Saturday Last sale for that week, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the Commercial and Financial Chronicle's same-day low-high range. 22 of 27 points are verified; the rest are carried unverified with the reason recorded in SLICE-REPORT-2026-12-07-v1.md. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). listingDate is the era start for this fragment: the company was listed long before 1926, and the true first listing date is outside this segment. No delisting occurs in the segment. Corporate actions were not researched in this task; the corporateActions entry is empty and the observed price-record events (splits and line changes visible in the tables) are described in this note and the slice report for the corporate-actions build. Per-point provenance lives in the matching intake file. The dataset line is Armour of Illinois Class A. Class B was transcribed in both passes (company id armour-b in the pass files) as research record; the groundwork selection remains open for the parent decision and the B line does not enter this fragment. The Annalist table prints the era abbreviation with variants across the segment (AMR \"A\", AM \"A\"); the carried form is the most frequent."
+  }
+ ],
+ "corporateActions": [
+  {
+   "actions": [
+    {
+     "cashPerShareCents": 175,
+     "date": {
+      "day": 26,
+      "month": 2,
+      "year": 1926
+     },
+     "kind": "cashDividend",
+     "note": "Quarterly cash dividend on the common: $1.25 regular plus $0.50 extra = $1.75 per share, payable 1926-03-30; transfer books closed Feb 27 to Mar 2, 1926; the stock traded ex-dividend on 1926-02-26 (z marker on the common row, weekly New York Stock Record). Sources: Commercial and Financial Chronicle, issue of Feb 6, 1926 (No. 3163), Dividends Declared table, p. 716, FRASER title 1339; ex-date marker: issue of Feb 27, 1926 (No. 3166), New York Stock Record, p. 1147.",
+     "verification": "verified"
+    },
+    {
+     "cashPerShareCents": 175,
+     "date": {
+      "day": 1,
+      "month": 6,
+      "year": 1926
+     },
+     "kind": "cashDividend",
+     "note": "Quarterly cash dividend on the common: $1.75 per share, payable 1926-06-29; transfer books closed June 2 to June 3, 1926; the stock traded ex-dividend on 1926-06-01 (z marker on the common row, weekly New York Stock Record). Sources: Commercial and Financial Chronicle, issue of May 29, 1926 (No. 3179), Dividends Declared table, p. 3049, FRASER title 1339; ex-date marker: issue of June 5, 1926 (No. 3180), New York Stock Record, p. 3189.",
+     "verification": "verified"
+    }
+   ],
+   "companyID": "united-states-steel"
+  },
+  {
+   "actions": [],
+   "companyID": "american-telephone-and-telegraph"
+  },
+  {
+   "actions": [],
+   "companyID": "general-motors"
+  },
+  {
+   "actions": [],
+   "companyID": "general-electric"
+  },
+  {
+   "actions": [],
+   "companyID": "standard-oil-new-jersey"
+  },
+  {
+   "actions": [],
+   "companyID": "standard-oil-california"
+  },
+  {
+   "actions": [],
+   "companyID": "texaco"
+  },
+  {
+   "actions": [],
+   "companyID": "bethlehem-steel"
+  },
+  {
+   "actions": [],
+   "companyID": "anaconda-copper"
+  },
+  {
+   "actions": [],
+   "companyID": "kennecott-copper"
+  },
+  {
+   "actions": [],
+   "companyID": "pennsylvania-railroad"
+  },
+  {
+   "actions": [],
+   "companyID": "new-york-central"
+  },
+  {
+   "actions": [],
+   "companyID": "southern-pacific"
+  },
+  {
+   "actions": [],
+   "companyID": "union-pacific"
+  },
+  {
+   "actions": [],
+   "companyID": "baltimore-and-ohio"
+  },
+  {
+   "actions": [],
+   "companyID": "woolworth"
+  },
+  {
+   "actions": [],
+   "companyID": "sears-roebuck"
+  },
+  {
+   "actions": [],
+   "companyID": "montgomery-ward"
+  },
+  {
+   "actions": [],
+   "companyID": "american-tobacco"
+  },
+  {
+   "actions": [],
+   "companyID": "consolidated-gas-new-york"
+  },
+  {
+   "actions": [],
+   "companyID": "western-union"
+  },
+  {
+   "actions": [],
+   "companyID": "eastman-kodak"
+  },
+  {
+   "actions": [],
+   "companyID": "international-harvester"
+  },
+  {
+   "actions": [],
+   "companyID": "dupont"
+  },
+  {
+   "actions": [],
+   "companyID": "chrysler"
+  },
+  {
+   "actions": [],
+   "companyID": "radio-corporation-of-america"
+  },
+  {
+   "actions": [],
+   "companyID": "armour"
+  }
+ ],
+ "dataStatus": "unverified",
+ "events": [],
+ "packID": "starter-1926-h1",
+ "packVersion": 1,
+ "series": [
+  {
+   "companyID": "united-states-steel",
+   "points": [
+    {
+     "closeEighths": 1077,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1099,
+     "monthLowEighths": 1029,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1090,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1066,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1077,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1067,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1108,
+     "monthLowEighths": 1054,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1063,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1055,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1037,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1000,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1072,
+     "monthLowEighths": 990,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 987,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 993,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 984,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 970,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1025,
+     "monthLowEighths": 943,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 975,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 963,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 947,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 980,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 997,
+     "monthLowEighths": 936,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 983,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 972,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 957,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 976,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1000,
+     "monthLowEighths": 946,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 992,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1012,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1095,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1095,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1103,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1152,
+     "monthLowEighths": 980,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1135,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "american-telephone-and-telegraph",
+   "points": [
+    {
+     "closeEighths": 1141,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1160,
+     "monthLowEighths": 1128,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1147,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1144,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1150,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1152,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1152,
+     "monthLowEighths": 1140,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1175,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1188,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1199,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1183,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1206,
+     "monthLowEighths": 1153,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1184,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1191,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1160,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1155,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1192,
+     "monthLowEighths": 1128,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1165,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1151,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1161,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1127,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1173,
+     "monthLowEighths": 1145,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1170,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1159,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1151,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1175,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1196,
+     "monthLowEighths": 1128,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1195,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1194,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1141,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1120,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1119,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1199,
+     "monthLowEighths": 1117,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1128,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "general-motors",
+   "points": [
+    {
+     "closeEighths": 924,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 970,
+     "monthLowEighths": 885,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 998,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 949,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1010,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1022,
+     "monthLowEighths": 926,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1034,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1010,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1010,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 984,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1050,
+     "monthLowEighths": 970,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 970,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1000,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 978,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 951,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1043,
+     "monthLowEighths": 906,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 954,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 950,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 936,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1034,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1082,
+     "monthLowEighths": 921,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1067,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1039,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1005,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1026,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1068,
+     "monthLowEighths": 967,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1032,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1037,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1105,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1160,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1132,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1194,
+     "monthLowEighths": 985,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1200,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "general-electric",
+   "points": [
+    {
+     "closeEighths": 2600,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 2664,
+     "monthLowEighths": 2422,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2735,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2684,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2704,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 2720,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 2780,
+     "monthLowEighths": 2584,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2760,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 3063,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 3032,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2704,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 3092,
+     "monthLowEighths": 2696,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2565,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2544,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2466,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2343,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 2752,
+     "monthLowEighths": 2288,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2434,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2420,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2328,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2600,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 2636,
+     "monthLowEighths": 2280,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2576,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2512,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2475,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2496,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 2584,
+     "monthLowEighths": 2440,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2567,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 2584,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2596,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2733,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2696,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 2800,
+     "monthLowEighths": 2535,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 2768,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "standard-oil-new-jersey",
+   "points": [
+    {
+     "closeEighths": 364,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 371,
+     "monthLowEighths": 343,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 362,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 351,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 351,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 362,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 371,
+     "monthLowEighths": 345,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 361,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 359,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 353,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 336,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 366,
+     "monthLowEighths": 336,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 339,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 336,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 352,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 344,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 358,
+     "monthLowEighths": 324,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 343,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 338,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 331,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 354,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 363,
+     "monthLowEighths": 327,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 359,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 359,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 349,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 355,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 367,
+     "monthLowEighths": 346,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 357,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 352,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 359,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 357,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 364,
+     "monthLowEighths": 352,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "standard-oil-california",
+   "points": [
+    {
+     "closeEighths": 495,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 507,
+     "monthLowEighths": 434,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 472,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 460,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 458,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 463,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 498,
+     "monthLowEighths": 441,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 475,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 476,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 463,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 449,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 487,
+     "monthLowEighths": 442,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 447,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 455,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 453,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 444,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 463,
+     "monthLowEighths": 420,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 433,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 436,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 432,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 450,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 451,
+     "monthLowEighths": 423,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 447,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 439,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 432,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 440,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 475,
+     "monthLowEighths": 421,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 467,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 464,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 468,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 471,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 475,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 485,
+     "monthLowEighths": 456,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 497,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "texaco",
+   "points": [
+    {
+     "closeEighths": 427,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 440,
+     "monthLowEighths": 414,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 420,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 412,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 426,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 439,
+     "monthLowEighths": 406,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 427,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 420,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 430,
+     "monthLowEighths": 411,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 408,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 400,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 422,
+     "monthLowEighths": 384,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 400,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 417,
+     "monthLowEighths": 396,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 410,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 405,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 412,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 426,
+     "monthLowEighths": 400,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 432,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 424,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 436,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 440,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 440,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 448,
+     "monthLowEighths": 421,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 437,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "bethlehem-steel",
+   "points": [
+    {
+     "closeEighths": 383,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 404,
+     "monthLowEighths": 373,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 392,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 384,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 383,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 380,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 402,
+     "monthLowEighths": 369,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 380,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 373,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 348,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 335,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 384,
+     "monthLowEighths": 328,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 325,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 338,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 338,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 332,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 352,
+     "monthLowEighths": 320,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 329,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 316,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 312,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 335,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 343,
+     "monthLowEighths": 308,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 320,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 312,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 303,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 309,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 325,
+     "monthLowEighths": 298,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 325,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 323,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 328,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 332,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 328,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 342,
+     "monthLowEighths": 314,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 247,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "unverified"
+    }
+   ]
+  },
+  {
+   "companyID": "anaconda-copper",
+   "points": [
+    {
+     "closeEighths": 399,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 408,
+     "monthLowEighths": 382,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 399,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 373,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 377,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 386,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 403,
+     "monthLowEighths": 369,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 399,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 399,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 389,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 373,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 408,
+     "monthLowEighths": 369,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 375,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 367,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 359,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 345,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 378,
+     "monthLowEighths": 332,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 349,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 349,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 343,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 352,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 388,
+     "monthLowEighths": 336,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 384,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 363,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 386,
+     "monthLowEighths": 353,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 368,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 368,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 377,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 370,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 385,
+     "monthLowEighths": 360,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 376,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "kennecott-copper",
+   "points": [
+    {
+     "closeEighths": 439,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 456,
+     "monthLowEighths": 428,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 455,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 434,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 436,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 443,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 463,
+     "monthLowEighths": 432,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 456,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 460,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 454,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 444,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 471,
+     "monthLowEighths": 440,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 431,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 427,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 424,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 410,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 441,
+     "monthLowEighths": 398,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 424,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 438,
+     "monthLowEighths": 405,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 433,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 427,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 436,
+     "monthLowEighths": 417,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 432,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 420,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 428,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 437,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 432,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 446,
+     "monthLowEighths": 419,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 434,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "pennsylvania-railroad",
+   "points": [
+    {
+     "closeEighths": 437,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 443,
+     "monthLowEighths": 413,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 440,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 431,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 431,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 427,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 441,
+     "monthLowEighths": 420,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 418,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 405,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 430,
+     "monthLowEighths": 402,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 424,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 408,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 428,
+     "monthLowEighths": 389,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 403,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 411,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 407,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 420,
+     "monthLowEighths": 400,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 415,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 408,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 410,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 411,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 421,
+     "monthLowEighths": 406,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 416,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 426,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 423,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 428,
+     "monthLowEighths": 416,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 429,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "new-york-central",
+   "points": [
+    {
+     "closeEighths": 1045,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1464,
+     "monthLowEighths": 1376,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1063,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1037,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1024,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1043,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1085,
+     "monthLowEighths": 1014,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1032,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1024,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1039,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1015,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1045,
+     "monthLowEighths": 1008,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1007,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1008,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 984,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 978,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1028,
+     "monthLowEighths": 936,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 974,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 975,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 964,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1000,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1014,
+     "monthLowEighths": 956,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 992,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 976,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 977,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1008,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1026,
+     "monthLowEighths": 966,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1015,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1024,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1050,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1044,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1044,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1062,
+     "monthLowEighths": 1008,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1050,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "southern-pacific",
+   "points": [
+    {
+     "closeEighths": 829,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 836,
+     "monthLowEighths": 795,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 811,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 807,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 804,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 812,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 834,
+     "monthLowEighths": 799,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 819,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 815,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 813,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 794,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 824,
+     "monthLowEighths": 792,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 796,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 799,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 791,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 784,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 807,
+     "monthLowEighths": 769,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 784,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 790,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 783,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 815,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 817,
+     "monthLowEighths": 781,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 807,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 799,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 799,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 811,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 813,
+     "monthLowEighths": 786,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 805,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 810,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 816,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 840,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 829,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 845,
+     "monthLowEighths": 799,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 832,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "union-pacific",
+   "points": [
+    {
+     "closeEighths": 1207,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1214,
+     "monthLowEighths": 1167,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1184,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1172,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1167,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1184,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1200,
+     "monthLowEighths": 1152,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1189,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1189,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1192,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1159,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1199,
+     "monthLowEighths": 1152,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1159,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1167,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1168,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1152,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1176,
+     "monthLowEighths": 1132,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1158,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1172,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1159,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1188,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1190,
+     "monthLowEighths": 1146,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1176,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1176,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1176,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1199,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1208,
+     "monthLowEighths": 1164,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1183,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1189,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1204,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1204,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1223,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1238,
+     "monthLowEighths": 1177,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1240,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "baltimore-and-ohio",
+   "points": [
+    {
+     "closeEighths": 753,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 756,
+     "monthLowEighths": 724,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 759,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 727,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 716,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 733,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 766,
+     "monthLowEighths": 708,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 728,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 727,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 743,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 727,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 744,
+     "monthLowEighths": 713,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 707,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 724,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 705,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 703,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 748,
+     "monthLowEighths": 668,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 691,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 698,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 679,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 714,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 724,
+     "monthLowEighths": 678,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 704,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 688,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 689,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 712,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 724,
+     "monthLowEighths": 683,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 720,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 741,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 767,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 768,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 755,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 772,
+     "monthLowEighths": 716,
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "woolworth",
+   "points": [
+    {
+     "closeEighths": 1666,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1712,
+     "monthLowEighths": 1584,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1720,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1624,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1640,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1675,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1776,
+     "monthLowEighths": 1576,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1671,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1650,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1620,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1552,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1694,
+     "monthLowEighths": 1552,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1480,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1304,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1216,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1560,
+     "monthLowEighths": 1136,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1199,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1190,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1140,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1232,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1244,
+     "monthLowEighths": 1114,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1175,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1143,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1125,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1120,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1186,
+     "monthLowEighths": 1082,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1168,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1189,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1222,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1368,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1312,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1387,
+     "monthLowEighths": 1154,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1319,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "sears-roebuck",
+   "points": [
+    {
+     "closeEighths": 1856,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1892,
+     "monthLowEighths": 1776,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1908,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1808,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1802,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1752,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1935,
+     "monthLowEighths": 1708,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1760,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1752,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1751,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1680,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1784,
+     "monthLowEighths": 1672,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1620,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1636,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1544,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1460,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1684,
+     "monthLowEighths": 1410,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1522,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 384,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 375,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 393,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 395,
+     "monthLowEighths": 362,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 386,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 384,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 370,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 381,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 391,
+     "monthLowEighths": 362,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 381,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 392,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 394,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 429,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 412,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 438,
+     "monthLowEighths": 378,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 426,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "montgomery-ward",
+   "points": [
+    {
+     "closeEighths": 636,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 674,
+     "monthLowEighths": 621,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 632,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 600,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 601,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 599,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 656,
+     "monthLowEighths": 570,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 600,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 620,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 623,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 591,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 633,
+     "monthLowEighths": 584,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 570,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 570,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 544,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 519,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 600,
+     "monthLowEighths": 464,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 511,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 504,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 485,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 512,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 527,
+     "monthLowEighths": 466,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 508,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 484,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 458,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 481,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 516,
+     "monthLowEighths": 448,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 506,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 527,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 548,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 580,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 559,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 595,
+     "monthLowEighths": 502,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 576,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "american-tobacco",
+   "points": [
+    {
+     "closeEighths": 914,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 930,
+     "monthLowEighths": 913,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 930,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 935,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 935,
+     "monthLowEighths": 914,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 972,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 936,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 940,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 920,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 973,
+     "monthLowEighths": 913,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 920,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 919,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 907,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 931,
+     "monthLowEighths": 891,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 900,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 919,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 912,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 924,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 928,
+     "monthLowEighths": 898,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 907,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 925,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 931,
+     "monthLowEighths": 897,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 927,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 938,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 936,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 935,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 943,
+     "monthLowEighths": 920,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 962,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "consolidated-gas-new-york",
+   "points": [
+    {
+     "closeEighths": 752,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 776,
+     "monthLowEighths": 734,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 799,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 783,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 791,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 786,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 800,
+     "monthLowEighths": 756,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 801,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 816,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 823,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 775,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 836,
+     "monthLowEighths": 769,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 754,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 751,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 740,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 727,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 784,
+     "monthLowEighths": 696,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 732,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 735,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 728,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 751,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 755,
+     "monthLowEighths": 719,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 748,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 746,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 732,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 743,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 767,
+     "monthLowEighths": 729,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 765,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 758,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 762,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 772,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 772,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 792,
+     "monthLowEighths": 752,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 829,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "western-union",
+   "points": [
+    {
+     "closeEighths": 1087,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1127,
+     "monthLowEighths": 1078,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1087,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1115,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1120,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1136,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1146,
+     "monthLowEighths": 1078,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1163,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1146,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1154,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1119,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1179,
+     "monthLowEighths": 1118,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1136,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1120,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1103,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1096,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1136,
+     "monthLowEighths": 1076,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1096,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1106,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1112,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1124,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1148,
+     "monthLowEighths": 1086,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1130,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1120,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1114,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1128,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1162,
+     "monthLowEighths": 1096,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1154,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1157,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1160,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1174,
+     "monthLowEighths": 1144,
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "eastman-kodak",
+   "points": [
+    {
+     "closeEighths": 882,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 892,
+     "monthLowEighths": 873,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 887,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 879,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 873,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 879,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 899,
+     "monthLowEighths": 866,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 879,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 887,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 895,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 866,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 891,
+     "monthLowEighths": 866,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 864,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 879,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 864,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 866,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 880,
+     "monthLowEighths": 853,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 871,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 874,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 873,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 879,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 880,
+     "monthLowEighths": 863,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 874,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 872,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 882,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 880,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 884,
+     "monthLowEighths": 872,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 877,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 880,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 882,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 881,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 890,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 891,
+     "monthLowEighths": 875,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 904,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "international-harvester",
+   "points": [
+    {
+     "closeEighths": 1023,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1071,
+     "monthLowEighths": 984,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1034,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1015,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1007,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1042,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1070,
+     "monthLowEighths": 992,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1048,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1049,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1047,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1009,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1076,
+     "monthLowEighths": 1002,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 986,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 968,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 946,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 943,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1016,
+     "monthLowEighths": 898,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 936,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 940,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 920,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 960,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 967,
+     "monthLowEighths": 918,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 940,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 922,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 914,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 913,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 940,
+     "monthLowEighths": 906,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 946,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 956,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 994,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 983,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1011,
+     "monthLowEighths": 928,
+     "verification": "unverified"
+    }
+   ]
+  },
+  {
+   "companyID": "dupont",
+   "points": [
+    {
+     "closeEighths": 1842,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 1926,
+     "monthLowEighths": 1728,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1867,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1752,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1783,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1823,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 1911,
+     "monthLowEighths": 1729,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1864,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1826,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1788,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1752,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 1878,
+     "monthLowEighths": 1732,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1743,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 1760,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1696,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1628,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 1800,
+     "monthLowEighths": 1545,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1610,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1607,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1560,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1704,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 1772,
+     "monthLowEighths": 1552,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1738,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1704,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1653,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1685,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 1740,
+     "monthLowEighths": 1640,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1708,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1736,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1840,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1893,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1852,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 1968,
+     "monthLowEighths": 1672,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 1968,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "chrysler",
+   "points": [
+    {
+     "closeEighths": 435,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 383,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 383,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 394,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 439,
+     "monthLowEighths": 372,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 410,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 391,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 388,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 356,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 419,
+     "monthLowEighths": 339,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 343,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 327,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 284,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 270,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 359,
+     "monthLowEighths": 228,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 278,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 271,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 255,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 276,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 281,
+     "monthLowEighths": 242,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 263,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 247,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 240,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 245,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 263,
+     "monthLowEighths": 233,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 252,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 258,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 258,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 276,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 263,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 283,
+     "monthLowEighths": 245,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 288,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "radio-corporation-of-america",
+   "points": [
+    {
+     "closeEighths": 343,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 384,
+     "monthLowEighths": 325,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 343,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 348,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 339,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 379,
+     "monthLowEighths": 328,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 351,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 347,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 328,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 303,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 363,
+     "monthLowEighths": 291,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 296,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 288,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 290,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 279,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 315,
+     "monthLowEighths": 256,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 273,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 284,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 274,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 300,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 307,
+     "monthLowEighths": 268,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 296,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 320,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 336,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 354,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 374,
+     "monthLowEighths": 285,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 352,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 360,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 344,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 348,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 367,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 387,
+     "monthLowEighths": 337,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 354,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "armour",
+   "points": [
+    {
+     "closeEighths": 192,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "monthHighEighths": 204,
+     "monthLowEighths": 190,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 200,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 196,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 194,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 193,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "monthHighEighths": 202,
+     "monthLowEighths": 190,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 193,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 201,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 202,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 199,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "monthHighEighths": 204,
+     "monthLowEighths": 189,
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 194,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 194,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 184,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 172,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "monthHighEighths": 200,
+     "monthLowEighths": 165,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 178,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 180,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 167,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 151,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "monthHighEighths": 179,
+     "monthLowEighths": 121,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 124,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 127,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 120,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 111,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "monthHighEighths": 132,
+     "monthLowEighths": 105,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 115,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 116,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 117,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 117,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 130,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "monthHighEighths": 135,
+     "monthLowEighths": 109,
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 127,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "unverified"
+    }
+   ]
+  }
+ ]
+}

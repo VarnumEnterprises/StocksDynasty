@@ -30,12 +30,16 @@
 // Step 3 opens the office: a GameEngine created through the engine's
 // own API at January 1926, and a placeholder office page. Two engine
 // facts shape this pass, stated plainly:
-//   * GameEngine requires a MarketDataPack. No data pack is bundled
-//     with the app yet (the starter pack is still in transcription),
-//     so the founding engine stands on an empty pack whose data
-//     status is VerificationStatus.placeholder — the engine's own
-//     honesty label for exactly this state. When the pack ships, the
-//     founding call passes it in and nothing else changes.
+//   * GameEngine requires a MarketDataPack. The app now bundles the
+//     assembled starter pack (assets/packs/starter-1926-h1.json: the
+//     starter thirty with the transcribed prices for December 1925
+//     to July 1926, built by data-proof/starter-slice/assemble_pack.py).
+//     The load starts when the founding flow opens, runs through the
+//     data package's PackLoader, and the founding call hands the
+//     loaded pack to the engine — the swap the earlier placeholder
+//     pack was shaped for. If the load ever fails, the firm does not
+//     open and the failure is stated on the page; the engine never
+//     stands on invented data.
 //   * GameConfig carries a rival count. The founding mockups carry
 //     no rival control (rivals are a later line), so the count is 0.
 //
@@ -47,7 +51,9 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
@@ -326,6 +332,64 @@ class CharacterDraft {
   void dispose() {
     nameController.dispose();
   }
+}
+
+/// The bundled starter pack's asset path, as declared in the app
+/// pubspec. The pack is assembled from the verified transcription
+/// fragments by data-proof/starter-slice/assemble_pack.py.
+const String kStarterPackAsset = 'assets/packs/starter-1926-h1.json';
+
+MarketDataPack? _starterPack;
+Future<MarketDataPack>? _starterPackLoad;
+
+/// The one load of the bundled starter pack, shared by every
+/// founding. The load runs through the data package's PackLoader —
+/// the same structural validation the harness line relies on — and
+/// the parsed pack is kept for the length of the run. A failed load
+/// is never replaced by invented data: the future fails, the caller
+/// says so, and the firm does not open.
+Future<MarketDataPack> loadStarterPack() {
+  final MarketDataPack? ready = _starterPack;
+  if (ready != null) {
+    return Future<MarketDataPack>.value(ready);
+  }
+  return _starterPackLoad ??= rootBundle.loadString(kStarterPackAsset).then((
+    String text,
+  ) {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(text);
+    _starterPack = pack;
+    return pack;
+  });
+}
+
+/// "27 companies, December 1925 – July 1926" for a loaded pack: the
+/// count of companies carrying at least one price, and the span
+/// their points cover, read from the pack itself. The office page
+/// carries this line so the real data's presence is provable at a
+/// glance, never asserted by hardcoded text.
+String marketDataSummary(MarketDataPack pack) {
+  int priced = 0;
+  GameDate? first;
+  GameDate? last;
+  for (final PriceSeries series in pack.series) {
+    if (series.points.isEmpty) {
+      continue;
+    }
+    priced += 1;
+    for (final PricePoint point in series.points) {
+      if (first == null || point.date < first) {
+        first = point.date;
+      }
+      if (last == null || point.date > last) {
+        last = point.date;
+      }
+    }
+  }
+  if (priced == 0 || first == null || last == null) {
+    return 'No priced companies in this pack';
+  }
+  return '$priced companies, ${formatMonthYear(first)} – '
+      '${formatMonthYear(last)}';
 }
 
 /// Everything the founding flow holds, in memory, across its pages:
@@ -1255,6 +1319,16 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
   final FoundingState _founding = FoundingState();
   int _activeTab = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    // The starter pack starts loading as the founding flow opens, so
+    // the parse is done long before the player reaches the office.
+    // The founding call awaits the same load; a failure surfaces
+    // there, not here.
+    loadStarterPack().ignore();
+  }
+
   CharacterDraft get _draft =>
       _activeTab == 0 ? _founding.brokerDraft : _founding.assistantDraft;
 
@@ -1596,9 +1670,44 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     _founding.firmNameController.text = chosen;
   }
 
-  void _openOffice() {
+  Future<void> _openOffice() async {
     _founding.brokerDraft.syncName();
     _founding.assistantDraft.syncName();
+    final MarketDataPack pack;
+    try {
+      pack = await loadStarterPack();
+    } catch (_) {
+      // The engine never stands on invented data: if the bundled
+      // pack cannot be read, the firm does not open and the failure
+      // is stated plainly.
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('Market Data'),
+            content: const Text(
+              'The bundled market data could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
     final CharacterDraft broker = _founding.brokerDraft;
     final CharacterDraft assistant = _founding.assistantDraft;
     final GameEngine engine = GameEngine(
@@ -1607,7 +1716,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
         difficulty: _founding.difficulty,
         rivalCount: 0,
       ),
-      pack: _FoundingPlaceholderPack(),
+      pack: pack,
       headBroker: OfficeCharacter(
         role: CharacterRole.headBroker,
         customization: broker.customization,
@@ -1848,22 +1957,6 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
   }
 }
 
-/// The empty data pack the founding engine stands on in this pass,
-/// labeled with the engine's own placeholder status. It exists as a
-/// named type so the swap to the real pack, when the starter pack
-/// ships, is a one-line change at the founding call.
-class _FoundingPlaceholderPack extends MarketDataPack {
-  _FoundingPlaceholderPack()
-    : super(
-        packID: 'founding-placeholder',
-        packVersion: 0,
-        companies: const <Company>[],
-        series: const <PriceSeries>[],
-        events: const <MarketEvent>[],
-        dataStatus: VerificationStatus.placeholder,
-      );
-}
-
 /// One difficulty card of Mockup 10: the tier name, the starting
 /// capital read from the engine's Difficulty, and the tier's own
 /// lines from the approved drawing.
@@ -2054,6 +2147,10 @@ class OfficePage extends StatelessWidget {
                     _OfficeLine(
                       label: 'Firm Cash',
                       value: formatCents(engine.firmPortfolio.cashCents),
+                    ),
+                    _OfficeLine(
+                      label: 'Market Data',
+                      value: marketDataSummary(engine.pack),
                     ),
                     const SizedBox(height: 28),
                     Text(
