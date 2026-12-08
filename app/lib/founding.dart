@@ -1860,14 +1860,17 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
             .showSnackBar(SnackBar(content: Text(message)));
       }
     };
-    // The founding is the assistant tour's only source
+    // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
     // guided first trade at its first office arrival. The tour is
-    // created here, beside the session, and rides the visit; a
-    // restored firm is built by the restore route with no tour at
-    // all, and is never offered one. Its settled-record read runs
-    // alongside the opening, the way the session's founding write
-    // does — no player waits on a disk for the office.
+    // created here, beside the session, and rides the visit; the
+    // restore route builds its own tour against the restored
+    // engine, and the records decide what stands in its office —
+    // a settled firm is never approached, an unfinished walk is
+    // offered its quiet resume, and a firm never toured is
+    // offered the walk itself. Its records read runs alongside
+    // the opening, the way the session's founding write does —
+    // no player waits on a disk for the office.
     final AssistantTour tour = AssistantTour(
       engine: engine,
       firmID: session.firmID,
@@ -2244,8 +2247,11 @@ class _DifficultyCard extends StatelessWidget {
 /// the doors — the offer at the first arrival, and the walk's
 /// office lines as it proceeds — and both doors hand the tour to
 /// the pages they open, as they hand the session. A restored firm
-/// carries no tour, and its office stands exactly as it did before
-/// the tour was built.
+/// carries a tour of its own, built by the restore route: a
+/// settled firm's office stands exactly as it did before the tour
+/// was built, an unfinished walk's office carries the quiet
+/// resume offer above the doors, and a firm never toured is
+/// offered the walk itself there.
 class OfficePage extends StatefulWidget {
   const OfficePage({
     super.key,
@@ -2259,7 +2265,8 @@ class OfficePage extends StatefulWidget {
   final FirmSession session;
 
   /// The firm's assistant tour, where one stands — a founding
-  /// carries one; a restore carries none.
+  /// carries one, and a restore carries its own, built by the
+  /// restore route from the tour's records.
   final AssistantTour? tour;
 
   /// The founding morning's paper (Decision 83): the news items

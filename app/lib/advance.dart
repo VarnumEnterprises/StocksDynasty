@@ -125,7 +125,7 @@ class DeskPlaque extends StatelessWidget {
 
 /// The gold check dot that marks a chosen option.
 class DeskCheckDot extends StatelessWidget {
-  const DeskCheckDot();
+  const DeskCheckDot({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +153,7 @@ class DeskCheckDot extends StatelessWidget {
 /// One selectable option plaque, for the Game Speed pair.
 class DeskOptionPlaque extends StatelessWidget {
   const DeskOptionPlaque({
+    super.key,
     required this.label,
     required this.selected,
     required this.onPressed,

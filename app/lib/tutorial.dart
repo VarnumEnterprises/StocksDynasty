@@ -51,15 +51,29 @@
 // firm, persisted per firm in the app preferences (lib/saves.dart)
 // keyed by firmID — a player-facing record about guidance, kept out
 // of the GameSave, whose canonical form is the engine's record and
-// carries no app concerns. A restored firm is never offered the
-// tour: the restore route (lib/firms.dart) builds its office with
-// no tour at all, so a firm that has already traded is never
-// approached unbidden, and neither is one that has not. The tour
-// never blocks free play — every screen stays fully usable while
-// it stands, its hooks only listen for the actions the walk is
-// waiting on, and a player who ignores the plaque strands nothing:
-// a Buy pressed early simply carries the walk forward past the
-// steps it completes.
+// carries no app concerns.
+//
+// The quiet resume (Gregory's ruling, Dec 8, 2026): as the walk
+// advances, its standing is recorded against the firm in the same
+// preferences — the step reached, and the facts the later lines
+// speak (the company chosen, the first fill). A player who leaves
+// a firm mid-walk is met on the return by the assistant's quiet
+// resume offer: once per return, in the plaque's own treatment,
+// naming where the walk stopped in plain terms, with two answers
+// — take the walk up at the step it had reached, or decline and
+// settle the tour for good. Leaving a return without answering
+// keeps the firm resumable: the offer stands again on the next
+// return, and never twice within one visit. A firm that never
+// began the walk is offered the walk itself on its return, and a
+// settled firm is never approached again. The restore route
+// (lib/firms.dart) builds the tour for its office from these
+// records, as the founding flow builds it fresh.
+//
+// The tour never blocks free play — every screen stays fully
+// usable while it stands, its hooks only listen for the actions
+// the walk is waiting on, and a player who ignores the plaque
+// strands nothing: a Buy pressed early simply carries the walk
+// forward past the steps it completes.
 //
 // Accessibility: each step's line is announced through a live
 // region as it appears, the plaque carries the assistant's name and
@@ -107,35 +121,64 @@ enum TourStep {
 }
 
 /// The assistant's walkthrough for one firm: its standing, its
-/// lines, and its hooks. One tour is created at a founding (the
-/// founding flow is its only source) and rides the firm's visit —
-/// office, floor, and portfolio all read the same tour, so the
-/// walk survives the navigation it guides. The pages call the
-/// note* hooks as the player acts; each hook advances the walk only
-/// when the walk is waiting on that action, and does nothing at
-/// any other time.
+/// lines, and its hooks. One tour is created at a founding, and
+/// one by the restore route against a restored firm; either way
+/// it rides the firm's visit — office, floor, and portfolio all
+/// read the same tour, so the walk survives the navigation it
+/// guides. The pages call the note* hooks as the player acts;
+/// each hook advances the walk only when the walk is waiting on
+/// that action, and does nothing at any other time.
 class AssistantTour extends ChangeNotifier {
   AssistantTour({
     required this.engine,
     required this.firmID,
     required this.services,
-  });
+    bool recordsPending = false,
+  }) : _recordsLoaded = !recordsPending;
 
   /// The firm's engine: the source of the assistant's name and
   /// role, the guidance level, and every figure the lines speak.
   final GameEngine engine;
 
-  /// The firm this tour belongs to — the key its settled record
-  /// stands under in the app preferences.
+  /// The firm this tour belongs to — the key its records stand
+  /// under in the app preferences.
   final String firmID;
 
-  /// The save services, for the preferences the settled record
-  /// rides in.
+  /// The save services, for the preferences the tour's records
+  /// ride in.
   final SaveServices services;
 
   TourStep _step = TourStep.enterFloor;
   bool _offerAnswered = false;
   bool _finished = false;
+
+  /// The tour's records have been read (load()): until they land,
+  /// no offer of either kind stands — the office shows nothing
+  /// for a breath rather than the wrong offer. A founding's tour
+  /// starts with the records standing as read: its firmID is
+  /// fresh-minted at the founding and never reused, so its
+  /// records are empty by construction and its offer stands at
+  /// once, as it always has — load() still reads them, and a
+  /// settlement somehow standing there still closes the tour.
+  /// Only the restore route's tour waits on the read.
+  bool _recordsLoaded;
+
+  /// The walk was taken up again on a return visit
+  /// (acceptResume): the office carries a pointer line for the
+  /// steps that speak on another page, so a player who has just
+  /// resumed is told where the walk waits.
+  bool _resumed = false;
+
+  /// Where a return visit's walk had stopped, and the facts its
+  /// lines speak, as the progress record carried them: the step
+  /// the resume offer names and the resume re-enters, the company
+  /// chosen on the board, and the first fill. Null and empty
+  /// while no resume is on the table.
+  TourStep? _resumeStep;
+  String? _resumeChosenCompanyName;
+  String? _resumeFilledCompanyName;
+  int _resumeFilledShares = 0;
+  int _resumeFilledCommissionCents = 0;
 
   /// The company the player chose on the board, and the first fill
   /// the walk produced — the facts the later lines speak about.
@@ -159,40 +202,105 @@ class AssistantTour extends ChangeNotifier {
   String get roleTitle =>
       assistantRoleTitle(forYear: engine.clock.currentDate.year);
 
-  /// The offer stands: unanswered, and the tour not settled for
-  /// this firm.
-  bool get offerStands => !_offerAnswered && !_finished;
+  /// The first offer stands: the records are read, the firm
+  /// carries no unfinished walk to resume, the offer is
+  /// unanswered, and the tour is not settled for this firm.
+  bool get offerStands =>
+      _recordsLoaded && _resumeStep == null && !_offerAnswered && !_finished;
 
-  /// The walk is under way: the offer was accepted and the tour
+  /// The quiet resume offer stands: a return visit found this
+  /// firm's walk unfinished in the records, and the player has
+  /// not answered the offer yet.
+  bool get resumeOfferStands =>
+      _recordsLoaded && _resumeStep != null && !_offerAnswered && !_finished;
+
+  /// The walk is under way: an offer was accepted and the tour
   /// has not been ended, declined, or finished.
   bool get walking => _offerAnswered && !_finished;
 
-  /// Reads the settled record: a firm whose tour already stands
-  /// settled in the preferences is never offered the walk. Called
-  /// once, unawaited, at the tour's creation; a preferences file
-  /// that cannot be read leaves the offer standing — the record is
-  /// a courtesy, and the in-memory state governs the visit.
+  /// Reads the tour's records: the settled record, and the
+  /// progress record of an unfinished walk. A firm whose tour
+  /// already stands settled in the preferences is never offered
+  /// anything again — settled wins over any progress record that
+  /// outlived it, the two being written at different moments of
+  /// the walk. A firm carrying progress and no settlement is
+  /// offered the quiet resume; a firm carrying neither is offered
+  /// the walk itself. Called once, unawaited, at the tour's
+  /// creation; a preferences file that cannot be read leaves the
+  /// first offer standing — the records are a courtesy, and the
+  /// in-memory state governs the visit.
   Future<void> load() async {
     try {
-      final Set<String> settled = await services.preferences
-          .tourSettledFirmIDs();
-      if (settled.contains(firmID) && !_finished) {
+      final AppPreferences preferences = services.preferences;
+      final Set<String> settled = await preferences.tourSettledFirmIDs();
+      if (settled.contains(firmID)) {
         _finished = true;
+        _recordsLoaded = true;
         notifyListeners();
+        return;
       }
+      final Map<String, Object?>? record = await preferences
+          .tourProgressRecord(firmID);
+      if (record != null && !_offerAnswered && !_finished) {
+        final TourStep? step = _stepNamed(record['step']);
+        if (step != null) {
+          _resumeStep = step;
+          final Object? chosen = record['chosenCompany'];
+          if (chosen is String) {
+            _resumeChosenCompanyName = chosen;
+          }
+          final Object? filled = record['filledCompany'];
+          if (filled is String) {
+            _resumeFilledCompanyName = filled;
+            final Object? shares = record['filledShares'];
+            if (shares is int) {
+              _resumeFilledShares = shares;
+            }
+            final Object? commission = record['filledCommissionCents'];
+            if (commission is int) {
+              _resumeFilledCommissionCents = commission;
+            }
+          }
+        }
+      }
+      _recordsLoaded = true;
+      notifyListeners();
     } catch (_) {
-      // The offer stands; see the note above.
+      // The first offer stands; see the note above.
+      _recordsLoaded = true;
+      notifyListeners();
     }
   }
 
-  /// Whether a plaque stands at [placement] just now: the offer at
-  /// the office, or a line for the current step on that page.
+  /// The step a progress record names, or null where the name is
+  /// no step of the walk — a record the walk cannot read names
+  /// nothing, and the firm is treated as never toured.
+  static TourStep? _stepNamed(Object? name) {
+    if (name is! String) {
+      return null;
+    }
+    for (final TourStep step in TourStep.values) {
+      if (step.name == name) {
+        return step;
+      }
+    }
+    return null;
+  }
+
+  /// Whether a plaque stands at [placement] just now: an offer —
+  /// the first, or the quiet resume — at the office, or a line
+  /// for the current step on that page. Until the records land,
+  /// nothing stands: the office shows no offer for a breath
+  /// rather than the wrong one.
   bool showsAt(TourPlacement placement) {
-    if (_finished) {
+    if (_finished || !_recordsLoaded) {
       return false;
     }
-    if (!_offerAnswered) {
+    if (resumeOfferStands || offerStands) {
       return placement == TourPlacement.office;
+    }
+    if (!walking) {
+      return false;
     }
     return lineFor(placement) != null;
   }
@@ -202,6 +310,28 @@ class AssistantTour extends ChangeNotifier {
   String? lineFor(TourPlacement placement) {
     if (!walking) {
       return null;
+    }
+    // A resumed walk speaks a pointer in the office for the steps
+    // that live on another page — the board and ticket steps on
+    // the Trading Floor, and the book in Your Portfolio — so a
+    // player who has just taken the walk up again is told where
+    // it waits. The first visit's walk carries no such lines:
+    // there the player is already flowing from page to page, and
+    // the steps speak where they live.
+    if (_resumed && placement == TourPlacement.office) {
+      switch (_step) {
+        case TourStep.board:
+        case TourStep.setQuantity:
+        case TourStep.buy:
+          return 'Our walk waits on the Trading Floor. Step '
+              'through the Trading Floor door, and we will take '
+              'it up there.';
+        case TourStep.portfolio:
+          return 'Our walk waits in Your Portfolio. Open Your '
+              'Portfolio, and we will take it up there.';
+        default:
+          break;
+      }
     }
     switch (_step) {
       case TourStep.enterFloor:
@@ -335,6 +465,61 @@ class AssistantTour extends ChangeNotifier {
     }
   }
 
+  /// Where the walk stopped, in plain terms, for the resume
+  /// offer's line: the place and the moment, never the name of
+  /// the step's machinery.
+  String get _stoppedPhrase {
+    switch (_resumeStep ?? TourStep.enterFloor) {
+      case TourStep.enterFloor:
+        return 'its first step, here in the office';
+      case TourStep.board:
+        return 'the board on the Trading Floor';
+      case TourStep.setQuantity:
+        return 'the order ticket on the Trading Floor, with the '
+            'quantity still to set';
+      case TourStep.buy:
+        return 'the order ticket on the Trading Floor, with the '
+            'trade still to make';
+      case TourStep.afterFill:
+        return 'the moment just after your first trade';
+      case TourStep.portfolio:
+        return 'the book of the firm, in Your Portfolio';
+      case TourStep.advanceWeek:
+        return 'the turning of the week';
+      case TourStep.closing:
+        return 'the summing up, here in the office';
+    }
+  }
+
+  /// The resume offer's line, in the form this firm's guidance
+  /// level gives it — the panel forms and the one quiet line, as
+  /// the first offer's forms run.
+  String get resumeOfferLine {
+    switch (guidance) {
+      case AssistantGuidanceLevel.full:
+        return 'Welcome back. I am $assistantName, your '
+            '$roleTitle, and I keep the books and the board for '
+            'this firm. Our walk through your first trade stands '
+            'unfinished: when you stepped away, we had reached '
+            '$_stoppedPhrase. The rest of the walk takes only a '
+            'few minutes, and every step of it is a step you '
+            'will take on your own from here on. Press Resume '
+            'the Walkthrough, and we will take it up from that '
+            'step.';
+      case AssistantGuidanceLevel.standard:
+        return 'Welcome back. I am $assistantName, your '
+            '$roleTitle. Our walk through your first trade '
+            'stands unfinished: when you stepped away, we had '
+            'reached $_stoppedPhrase. Press Resume the '
+            'Walkthrough, and we will take it up from that step.';
+      case AssistantGuidanceLevel.minimal:
+        return '$assistantName, your $roleTitle. Our walk '
+            'through your first trade stands unfinished, at '
+            '$_stoppedPhrase — press Resume the Walkthrough to '
+            'finish it.';
+    }
+  }
+
   // ---------------------------------------------------------------------
   // The player's answers, and the walk's hooks. Every method guards
   // the standing it applies to and does nothing outside it, so the
@@ -349,11 +534,42 @@ class AssistantTour extends ChangeNotifier {
     _offerAnswered = true;
     _step = TourStep.enterFloor;
     notifyListeners();
+    _recordProgress();
   }
 
   /// No Thank You: the tour settles for this firm, unbegun.
   void declineOffer() {
     if (!offerStands) {
+      return;
+    }
+    _settle();
+  }
+
+  /// Resume the Walkthrough: the walk takes up at the step it
+  /// had reached when the firm was left, carrying the facts its
+  /// lines speak — the company chosen, the first fill — as they
+  /// stood when the walk was left. Steps already completed are
+  /// not repeated; the steps that remain read the live engine,
+  /// as they always have.
+  void acceptResume() {
+    if (!resumeOfferStands) {
+      return;
+    }
+    _offerAnswered = true;
+    _resumed = true;
+    _step = _resumeStep!;
+    _chosenCompanyName = _resumeChosenCompanyName;
+    _filledCompanyName = _resumeFilledCompanyName;
+    _filledShares = _resumeFilledShares;
+    _filledCommissionCents = _resumeFilledCommissionCents;
+    notifyListeners();
+  }
+
+  /// No Thank You at the resume offer: the tour settles for this
+  /// firm, for good — the first offer's decline, at the second
+  /// asking.
+  void declineResume() {
+    if (!resumeOfferStands) {
       return;
     }
     _settle();
@@ -395,20 +611,71 @@ class AssistantTour extends ChangeNotifier {
     }
   }
 
+  /// Records where the walk stands, against the firm, in the app
+  /// preferences: the step reached, and the facts the later lines
+  /// speak. Written as the walk advances, unawaited — the
+  /// in-memory standing governs the visit, and the record is what
+  /// a return visit reads. A write that fails is retried by no
+  /// one and troubles no one, the settled record's own courtesy.
+  void _recordProgress() {
+    if (!walking || _finished) {
+      return;
+    }
+    unawaited(_persistProgress());
+  }
+
+  Future<void> _persistProgress() async {
+    try {
+      await services.preferences.recordTourProgress(
+        firmID,
+        <String, Object?>{
+          'step': _step.name,
+          if (_chosenCompanyName != null)
+            'chosenCompany': _chosenCompanyName,
+          if (_filledCompanyName != null)
+            'filledCompany': _filledCompanyName,
+          if (_filledCompanyName != null) 'filledShares': _filledShares,
+          if (_filledCompanyName != null)
+            'filledCommissionCents': _filledCommissionCents,
+        },
+      );
+    } catch (_) {
+      // The visit's standing stands in memory; see the note above.
+    }
+  }
+
   /// The Trading Floor opened: the walk steps onto the board.
   void noteFloorOpened() {
     if (walking && _step == TourStep.enterFloor) {
       _step = TourStep.board;
       notifyListeners();
+      _recordProgress();
     }
   }
 
   /// A priced company was chosen on the board.
   void noteCompanyChosen(String companyName) {
-    if (walking && _step == TourStep.board) {
+    if (!walking) {
+      return;
+    }
+    if (_step == TourStep.board) {
       _chosenCompanyName = companyName;
       _step = TourStep.setQuantity;
       notifyListeners();
+      _recordProgress();
+    } else if (_step == TourStep.setQuantity &&
+        _chosenCompanyName != companyName) {
+      // The walk stands at the ticket, and the player has chosen
+      // a different name on the board — most plainly on a resumed
+      // walk, where the ticket starts empty and the line still
+      // names the company carried from the visit before. The
+      // walk's company follows the ticket, so the ticket lines
+      // speak of the company the ticket carries now. The step
+      // itself does not move: choosing was the board step's
+      // action, and it stands completed.
+      _chosenCompanyName = companyName;
+      notifyListeners();
+      _recordProgress();
     }
   }
 
@@ -417,6 +684,7 @@ class AssistantTour extends ChangeNotifier {
     if (walking && _step == TourStep.setQuantity) {
       _step = TourStep.buy;
       notifyListeners();
+      _recordProgress();
     }
   }
 
@@ -441,6 +709,7 @@ class AssistantTour extends ChangeNotifier {
       _filledCommissionCents = commissionCents;
       _step = TourStep.afterFill;
       notifyListeners();
+      _recordProgress();
     }
   }
 
@@ -449,6 +718,7 @@ class AssistantTour extends ChangeNotifier {
     if (walking && _step == TourStep.afterFill) {
       _step = TourStep.portfolio;
       notifyListeners();
+      _recordProgress();
     }
   }
 
@@ -457,6 +727,7 @@ class AssistantTour extends ChangeNotifier {
     if (walking && _step == TourStep.portfolio) {
       _step = TourStep.advanceWeek;
       notifyListeners();
+      _recordProgress();
     }
   }
 
@@ -466,12 +737,14 @@ class AssistantTour extends ChangeNotifier {
     if (walking && _step == TourStep.advanceWeek) {
       _step = TourStep.closing;
       notifyListeners();
+      _recordProgress();
     }
   }
 }
 
-/// The assistant's plaque, standing on a page at [placement]: the
-/// offer at the office, or the current step's line where the step
+/// The assistant's plaque, standing on a page at [placement]: an
+/// offer at the office — the first offer, or the quiet resume on
+/// a return visit — or the current step's line where the step
 /// speaks on that page. It renders nothing at all — no frame, no
 /// spacing — where the tour has nothing to say, so a page that
 /// carries it is unchanged when the tour is settled or silent.
@@ -499,7 +772,9 @@ class AssistantPlaque extends StatelessWidget {
         if (!tour.showsAt(placement)) {
           return const SizedBox.shrink();
         }
-        final Widget plaque = tour.offerStands
+        final Widget plaque = tour.resumeOfferStands
+            ? _buildResumeOffer(context)
+            : tour.offerStands
             ? _buildOffer(context)
             : _buildStepPlaque(context);
         switch (placement) {
@@ -592,6 +867,76 @@ class AssistantPlaque extends StatelessWidget {
     );
   }
 
+  /// The quiet resume offer, in the form the firm's guidance
+  /// level gives it: a full panel at full and standard guidance,
+  /// one quiet line at minimal — the first offer's own two forms,
+  /// carrying the resume line and its two answers.
+  Widget _buildResumeOffer(BuildContext context) {
+    if (tour.guidance == AssistantGuidanceLevel.minimal) {
+      // One quiet line: no panel, no heading — the words and two
+      // quiet actions, standing in the office's own flow.
+      return Semantics(
+        container: true,
+        label: 'From ${tour.assistantName}, your ${tour.roleTitle}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                tour.resumeOfferLine,
+                textAlign: TextAlign.center,
+                style: brandSerif(
+                  fontSize: 15,
+                  color: kInkBrown.withValues(alpha: 0.85),
+                  height: 1.45,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: <Widget>[
+                TextButton(
+                  onPressed: tour.acceptResume,
+                  child: const Text('Resume the Walkthrough'),
+                ),
+                TextButton(
+                  onPressed: tour.declineResume,
+                  child: const Text('No Thank You'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+    return _plaqueShell(
+      context,
+      children: <Widget>[
+        _plaqueLine(tour.resumeOfferLine),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: <Widget>[
+            _TourActionButton(
+              label: 'Resume the Walkthrough',
+              filled: true,
+              onPressed: tour.acceptResume,
+            ),
+            _TourActionButton(
+              label: 'No Thank You',
+              filled: false,
+              onPressed: tour.declineResume,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   /// One step of the walk: the assistant's line, and the way out —
   /// End the Tour at every step, and at the closing step the
   /// Thank You that completes the walk.
@@ -613,9 +958,10 @@ class AssistantPlaque extends StatelessWidget {
         else
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
+            child: _TourActionButton(
+              label: 'End the Tour',
+              filled: false,
               onPressed: tour.endTour,
-              child: const Text('End the Tour'),
             ),
           ),
       ],

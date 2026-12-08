@@ -27,8 +27,13 @@
 // clock through the shared Advance control (lib/advance.dart),
 // which steps through GameEngine.step and sets the pace through
 // GameEngine.setGranularity. The pages keep no bookkeeping of their
-// own — only the ticket's chosen quantity and the board's selected
-// company, which are interface state, not game state. Prices speak the engine's PriceEighths in
+// own — only the ticket's chosen quantity, the board's selected
+// company, and the standing sort of each table, which are
+// interface state, not game state: a press on a column header
+// sorts that table by the column, a second press reverses it,
+// and a row carrying no figure for the column sinks to the
+// bottom in both directions. The sort is never persisted; a
+// fresh arrival at either page meets the resting order. Prices speak the engine's PriceEighths in
 // the era fraction form; cash is integer cents, shown by the
 // founding pages' formatCents.
 //
@@ -78,6 +83,115 @@ const Color _kTableLine = Color(0xFF9A8A72);
 /// bar and the step lines carry.
 String formatFullDate(GameDate date) {
   return '${kMonthNames[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+/// The direction of a standing sort on one of the firm tables:
+/// the board on the Trading Floor and the holdings grid in Your
+/// Portfolio share the one discipline. A first press on a column
+/// header sorts ascending; a second press on the same header
+/// reverses it.
+enum _SortDirection { ascending, descending }
+
+/// A stable ordering of a table: rows whose keys compare equal
+/// keep the order they already stood in, so a sort never shuffles
+/// its ties and the resting order shows through them.
+List<T> _stableSort<T>(List<T> rows, int Function(T a, T b) compare) {
+  final List<MapEntry<int, T>> decorated = <MapEntry<int, T>>[
+    for (int i = 0; i < rows.length; i++) MapEntry<int, T>(i, rows[i]),
+  ];
+  decorated.sort((MapEntry<int, T> a, MapEntry<int, T> b) {
+    final int result = compare(a.value, b.value);
+    return result != 0 ? result : a.key.compareTo(b.key);
+  });
+  return <T>[for (final MapEntry<int, T> entry in decorated) entry.value];
+}
+
+/// Compares two figure keys for a sort, under the sink rule: a
+/// row carrying no figure for the column stands below every row
+/// that carries one, in BOTH directions — there is no figure to
+/// rank it by, high or low — and two rows without a figure stand
+/// equal, keeping their standing order between themselves.
+int _compareFigures(int? a, int? b, _SortDirection direction) {
+  if (a == null && b == null) {
+    return 0;
+  }
+  if (a == null) {
+    return 1;
+  }
+  if (b == null) {
+    return -1;
+  }
+  return direction == _SortDirection.ascending
+      ? a.compareTo(b)
+      : b.compareTo(a);
+}
+
+/// One sortable column header, in the header style of the table
+/// it stands on: the column name, and — while the column carries
+/// the sort — an arrow after the name giving the direction, so
+/// the standing sort is carried by a glyph and never by color
+/// alone. The control is a real button: it takes the keyboard
+/// focus and answers the keyboard, and its semantics name the
+/// column and, while it stands sorted, the direction it stands
+/// in, so a screen reader hears the sort state.
+class _SortHeader extends StatelessWidget {
+  const _SortHeader({
+    super.key,
+    required this.label,
+    required this.alignment,
+    required this.style,
+    required this.sorted,
+    required this.onPressed,
+  });
+
+  /// The column name as the header has always printed it.
+  final String label;
+
+  /// Where the name stands in its column: the alignment the
+  /// plain header carried.
+  final Alignment alignment;
+
+  /// The header text style of the table it stands on.
+  final TextStyle style;
+
+  /// The direction the column stands sorted in, or null while
+  /// another column carries the sort, or none does.
+  final _SortDirection? sorted;
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final _SortDirection? direction = sorted;
+    final String text = direction == null
+        ? label
+        : '$label ${direction == _SortDirection.ascending ? '▲' : '▼'}';
+    final String semanticsLabel = direction == null
+        ? 'Sort by $label'
+        : '$label, sorted '
+              '${direction == _SortDirection.ascending ? 'ascending' : 'descending'}';
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: style.color,
+            textStyle: style,
+          ),
+          child: Align(
+            alignment: alignment,
+            child: Text(text, maxLines: 1, softWrap: false, style: style),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A band of labeled figures in a brass frame: the Trading Floor's
@@ -182,6 +296,9 @@ class _TicketLine extends StatelessWidget {
 // The Trading Floor.
 // ---------------------------------------------------------------------------
 
+/// The board columns a press on the header can sort by.
+enum _BoardColumn { company, price, change }
+
 class TradingFloorPage extends StatefulWidget {
   const TradingFloorPage({
     super.key,
@@ -220,6 +337,15 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   late String? _selectedCompanyID;
   int _quantity = 10;
   String? _tradeMessage;
+
+  /// The board standing sort: the column carrying it, or null
+  /// while the board stands in its resting order — the order the
+  /// board has always shown, the pack order itself. The sort is
+  /// view state of this page alone: it is written to no
+  /// preference and no save, and a fresh arrival at the floor
+  /// always meets the resting order.
+  _BoardColumn? _sortColumn;
+  _SortDirection _sortDirection = _SortDirection.ascending;
 
   /// The quantity field's controller and focus. The field and the
   /// stepper buttons read and write the one [_quantity]: typing a
@@ -289,6 +415,75 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
 
   String _companyName(String companyID) {
     return _engine.pack.company(companyID)?.name ?? companyID;
+  }
+
+  /// A press on a board column header: the first press on a
+  /// column sorts by it, ascending; a press on the column
+  /// already carrying the sort reverses it. No press returns the
+  /// board to its resting order — the resting order is what a
+  /// fresh arrival meets, and stands until the first press.
+  void _pressBoardColumn(_BoardColumn column) {
+    setState(() {
+      if (_sortColumn == column) {
+        _sortDirection = _sortDirection == _SortDirection.ascending
+            ? _SortDirection.descending
+            : _SortDirection.ascending;
+      } else {
+        _sortColumn = column;
+        _sortDirection = _SortDirection.ascending;
+      }
+    });
+  }
+
+  /// The change figure the board sorts by, in eighths: the
+  /// visible point against the point before it — the same two
+  /// points the row prints its change from — or null where
+  /// either point is missing, which is exactly the rows whose
+  /// change stands as a dash.
+  int? _changeFigure(String companyID) {
+    final PricePoint? point = _visiblePoint(companyID);
+    final PricePoint? previous = _previousPoint(companyID);
+    if (point == null || previous == null) {
+      return null;
+    }
+    return point.closeEighths.eighths - previous.closeEighths.eighths;
+  }
+
+  /// The board companies in the order they stand: the resting
+  /// pack order, or the standing sort laid over it. A sorted
+  /// board is the same rows in a new order — the ticket, the
+  /// tour notes, and the selection all read companies by their
+  /// identity, never by their place in the list.
+  List<Company> get _boardCompanies {
+    final List<Company> companies = List<Company>.of(_engine.pack.companies);
+    final _BoardColumn? column = _sortColumn;
+    if (column == null) {
+      return companies;
+    }
+    switch (column) {
+      case _BoardColumn.company:
+        return _stableSort(companies, (Company a, Company b) {
+          return _sortDirection == _SortDirection.ascending
+              ? a.name.compareTo(b.name)
+              : b.name.compareTo(a.name);
+        });
+      case _BoardColumn.price:
+        return _stableSort(companies, (Company a, Company b) {
+          return _compareFigures(
+            _visiblePoint(a.id)?.closeEighths.eighths,
+            _visiblePoint(b.id)?.closeEighths.eighths,
+            _sortDirection,
+          );
+        });
+      case _BoardColumn.change:
+        return _stableSort(companies, (Company a, Company b) {
+          return _compareFigures(
+            _changeFigure(a.id),
+            _changeFigure(b.id),
+            _sortDirection,
+          );
+        });
+    }
   }
 
   void _select(String companyID) {
@@ -584,8 +779,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         ),
         const SizedBox(height: 10),
         _buildBoardHeader(),
-        for (final Company company in _engine.pack.companies)
-          _buildBoardRow(company),
+        for (final Company company in _boardCompanies) _buildBoardRow(company),
       ],
     );
   }
@@ -607,14 +801,47 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       ),
       child: Row(
         children: <Widget>[
-          Expanded(child: Text('Company', style: style)),
+          Expanded(
+            child: _SortHeader(
+              key: const ValueKey<String>('board-sort-company'),
+              label: 'Company',
+              alignment: Alignment.centerLeft,
+              style: style,
+              sorted: _sortColumn == _BoardColumn.company
+                  ? _sortDirection
+                  : null,
+              onPressed: () {
+                _pressBoardColumn(_BoardColumn.company);
+              },
+            ),
+          ),
           SizedBox(
             width: 140,
-            child: Text('Price', style: style, textAlign: TextAlign.right),
+            child: _SortHeader(
+              key: const ValueKey<String>('board-sort-price'),
+              label: 'Price',
+              alignment: Alignment.centerRight,
+              style: style,
+              sorted: _sortColumn == _BoardColumn.price ? _sortDirection : null,
+              onPressed: () {
+                _pressBoardColumn(_BoardColumn.price);
+              },
+            ),
           ),
           SizedBox(
             width: 120,
-            child: Text('Change', style: style, textAlign: TextAlign.right),
+            child: _SortHeader(
+              key: const ValueKey<String>('board-sort-change'),
+              label: 'Change',
+              alignment: Alignment.centerRight,
+              style: style,
+              sorted: _sortColumn == _BoardColumn.change
+                  ? _sortDirection
+                  : null,
+              onPressed: () {
+                _pressBoardColumn(_BoardColumn.change);
+              },
+            ),
           ),
         ],
       ),
@@ -635,6 +862,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
             '${company.name}. No price is recorded for this '
             'company yet.',
         child: Container(
+          key: ValueKey<String>('board-row-${company.id}'),
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(border: Border(bottom: rule)),
@@ -1106,6 +1334,18 @@ class _StepperButton extends StatelessWidget {
 // Your Portfolio.
 // ---------------------------------------------------------------------------
 
+/// The holdings grid columns a press on the header can sort by.
+/// The Action column is not among them: it carries a control,
+/// not a figure, and a control column does not sort.
+enum _PortfolioColumn {
+  company,
+  shares,
+  pricePaid,
+  currentPrice,
+  totalValue,
+  gainOrLoss,
+}
+
 class PortfolioPage extends StatefulWidget {
   const PortfolioPage({super.key, required this.session, this.tour});
 
@@ -1130,6 +1370,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
   FirmSession get _session => widget.session;
   GameDate get _today => _engine.clock.currentDate;
 
+  /// The grid standing sort: the column carrying it, or null
+  /// while the grid stands in its resting order — the company
+  /// name order the grid has always shown. As on the board, the
+  /// sort is view state of this page alone: written nowhere, and
+  /// a fresh arrival always meets the resting order.
+  _PortfolioColumn? _sortColumn;
+  _SortDirection _sortDirection = _SortDirection.ascending;
+
   @override
   void initState() {
     super.initState();
@@ -1148,6 +1396,101 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   String _companyName(String companyID) {
     return _engine.pack.company(companyID)?.name ?? companyID;
+  }
+
+  /// A press on a grid column header: the board discipline,
+  /// carried here whole — a first press sorts ascending, a press
+  /// on the standing column reverses it.
+  void _pressPortfolioColumn(_PortfolioColumn column) {
+    setState(() {
+      if (_sortColumn == column) {
+        _sortDirection = _sortDirection == _SortDirection.ascending
+            ? _SortDirection.descending
+            : _SortDirection.ascending;
+      } else {
+        _sortColumn = column;
+        _sortDirection = _SortDirection.ascending;
+      }
+    });
+  }
+
+  /// The figures a holding row prints and sorts by, computed the
+  /// one way in the one place: the visible point, the value of
+  /// the holding at that point, and the gain against the cost of
+  /// the book. An unpriced holding carries no value and no gain:
+  /// nulls, which the sink rule reads.
+  ({PricePoint? point, int? valueCents, int? gainCents}) _figuresFor(
+    Position position,
+  ) {
+    final PricePoint? point = _engine.pack.priceOf(
+      position.companyID,
+      asOf: _today,
+    );
+    final int? valueCents = point?.closeEighths.settlementCents(
+      shares: position.shares,
+    );
+    final int? gainCents = valueCents == null
+        ? null
+        : valueCents - position.totalCostCents;
+    return (point: point, valueCents: valueCents, gainCents: gainCents);
+  }
+
+  /// The holdings in the order they stand: the resting name
+  /// order, or the standing sort laid over it. The sort reads
+  /// the same figures the rows print, so the order a column
+  /// gives is always the order its figures stand in.
+  List<Position> _standingOrder(List<Position> positions) {
+    positions.sort((Position a, Position b) {
+      return _companyName(a.companyID).compareTo(_companyName(b.companyID));
+    });
+    final _PortfolioColumn? column = _sortColumn;
+    if (column == null) {
+      return positions;
+    }
+    switch (column) {
+      case _PortfolioColumn.company:
+        return _stableSort(positions, (Position a, Position b) {
+          final int result = _companyName(a.companyID)
+              .compareTo(_companyName(b.companyID));
+          return _sortDirection == _SortDirection.ascending ? result : -result;
+        });
+      case _PortfolioColumn.shares:
+        return _stableSort(positions, (Position a, Position b) {
+          return _compareFigures(a.shares, b.shares, _sortDirection);
+        });
+      case _PortfolioColumn.pricePaid:
+        return _stableSort(positions, (Position a, Position b) {
+          return _compareFigures(
+            a.averageCostCentsPerShare,
+            b.averageCostCentsPerShare,
+            _sortDirection,
+          );
+        });
+      case _PortfolioColumn.currentPrice:
+        return _stableSort(positions, (Position a, Position b) {
+          return _compareFigures(
+            _figuresFor(a).point?.closeEighths.eighths,
+            _figuresFor(b).point?.closeEighths.eighths,
+            _sortDirection,
+          );
+        });
+      case _PortfolioColumn.totalValue:
+        return _stableSort(positions, (Position a, Position b) {
+          return _compareFigures(
+            _figuresFor(a).valueCents,
+            _figuresFor(b).valueCents,
+            _sortDirection,
+          );
+        });
+      case _PortfolioColumn.gainOrLoss:
+        return _stableSort(positions, (Position a, Position b) {
+          return _compareFigures(
+            _figuresFor(a).gainCents,
+            _figuresFor(b).gainCents,
+            _sortDirection,
+          );
+        });
+    }
   }
 
   Future<void> _trade(String companyID) async {
@@ -1171,10 +1514,9 @@ class _PortfolioPageState extends State<PortfolioPage> {
   @override
   Widget build(BuildContext context) {
     final Portfolio portfolio = _engine.firmPortfolio;
-    final List<Position> positions = portfolio.positions.values.toList();
-    positions.sort((Position a, Position b) {
-      return _companyName(a.companyID).compareTo(_companyName(b.companyID));
-    });
+    final List<Position> positions = _standingOrder(
+      portfolio.positions.values.toList(),
+    );
     return Scaffold(
       backgroundColor: kPaperCream,
       appBar: AppBar(
@@ -1338,12 +1680,36 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 _tableRow(
                   isHeader: true,
                   cells: <Widget>[
-                    _headerCell('Company', TextAlign.left),
-                    _headerCell('Shares', TextAlign.center),
-                    _headerCell('Price Paid', TextAlign.right),
-                    _headerCell('Current Price', TextAlign.right),
-                    _headerCell('Total Value', TextAlign.right),
-                    _headerCell('Gain or Loss', TextAlign.right),
+                    _sortHeaderCell(
+                      _PortfolioColumn.company,
+                      'Company',
+                      TextAlign.left,
+                    ),
+                    _sortHeaderCell(
+                      _PortfolioColumn.shares,
+                      'Shares',
+                      TextAlign.center,
+                    ),
+                    _sortHeaderCell(
+                      _PortfolioColumn.pricePaid,
+                      'Price Paid',
+                      TextAlign.right,
+                    ),
+                    _sortHeaderCell(
+                      _PortfolioColumn.currentPrice,
+                      'Current Price',
+                      TextAlign.right,
+                    ),
+                    _sortHeaderCell(
+                      _PortfolioColumn.totalValue,
+                      'Total Value',
+                      TextAlign.right,
+                    ),
+                    _sortHeaderCell(
+                      _PortfolioColumn.gainOrLoss,
+                      'Gain or Loss',
+                      TextAlign.right,
+                    ),
                     _headerCell('Action', TextAlign.center),
                   ],
                 ),
@@ -1415,6 +1781,46 @@ class _PortfolioPageState extends State<PortfolioPage> {
     );
   }
 
+  /// A sortable header cell of the grid: the plain header cell,
+  /// made a working sort control in the same style and the same
+  /// alignment, under the board discipline — the shared
+  /// _SortHeader carries the arrow and the spoken sort state.
+  /// The cell around it is the standing one: same height, same
+  /// padding, same border, so the grid geometry never moves.
+  Widget _sortHeaderCell(
+    _PortfolioColumn column,
+    String label,
+    TextAlign align,
+  ) {
+    final String keyName = switch (column) {
+      _PortfolioColumn.company => 'company',
+      _PortfolioColumn.shares => 'shares',
+      _PortfolioColumn.pricePaid => 'price-paid',
+      _PortfolioColumn.currentPrice => 'current-price',
+      _PortfolioColumn.totalValue => 'total-value',
+      _PortfolioColumn.gainOrLoss => 'gain-or-loss',
+    };
+    return _SortHeader(
+      key: ValueKey<String>('portfolio-sort-$keyName'),
+      label: label,
+      alignment: align == TextAlign.left
+          ? Alignment.centerLeft
+          : (align == TextAlign.center
+                ? Alignment.center
+                : Alignment.centerRight),
+      style: brandSerif(
+        fontSize: 13,
+        color: kInkBrown.withValues(alpha: 0.75),
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.5,
+      ),
+      sorted: _sortColumn == column ? _sortDirection : null,
+      onPressed: () {
+        _pressPortfolioColumn(column);
+      },
+    );
+  }
+
   Widget _bodyCell(String text, TextAlign align, {Color? color}) {
     return Align(
       alignment: align == TextAlign.left
@@ -1431,16 +1837,11 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   Widget _positionRow(Position position) {
     final String name = _companyName(position.companyID);
-    final PricePoint? point = _engine.pack.priceOf(
-      position.companyID,
-      asOf: _today,
-    );
-    final int? valueCents = point?.closeEighths.settlementCents(
-      shares: position.shares,
-    );
-    final int? gainCents = valueCents == null
-        ? null
-        : valueCents - position.totalCostCents;
+    final ({PricePoint? point, int? valueCents, int? gainCents}) figures =
+        _figuresFor(position);
+    final PricePoint? point = figures.point;
+    final int? valueCents = figures.valueCents;
+    final int? gainCents = figures.gainCents;
     return _tableRow(
       isHeader: false,
       cells: <Widget>[

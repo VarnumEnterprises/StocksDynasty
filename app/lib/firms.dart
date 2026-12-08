@@ -29,6 +29,7 @@ import 'brand.dart';
 import 'founding.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'tutorial.dart';
 
 /// A plain era-dressed message dialog, in the founding flow's
 /// established form: a serif title, the message, and one way back.
@@ -62,6 +63,15 @@ Future<void> showPlainMessage(
 /// market record opens a plain statement of the fact instead, and
 /// the file is left untouched. A pack that cannot be loaded is
 /// stated the same way — the engine never stands on invented data.
+///
+/// The restored firm carries its assistant tour, built here
+/// against the restored engine (lib/tutorial.dart): the tour
+/// reads its records as the office opens, and the records decide
+/// what stands in the office — a firm whose tour stands settled
+/// is never approached; a firm whose walk stands unfinished,
+/// left when the firm was last put down, is offered the quiet
+/// resume on this arrival; a firm never toured is offered the
+/// walk itself.
 Future<void> openSavedFirm(
   BuildContext context, {
   required SaveServices services,
@@ -110,6 +120,19 @@ Future<void> openSavedFirm(
     firmID: save.firmID,
     services: services,
   );
+  // The restored firm's assistant tour, built against the
+  // restored engine beside the session: its records read runs
+  // alongside the opening, the way the founding's does, and the
+  // office it opens in carries whatever the records call for —
+  // the quiet resume for an unfinished walk, the walk itself for
+  // a firm never toured, and nothing for a settled firm.
+  final AssistantTour tour = AssistantTour(
+    engine: engine,
+    firmID: save.firmID,
+    services: services,
+    recordsPending: true,
+  );
+  unawaited(tour.load());
   await session.open(saveFirst: false);
   if (!context.mounted) {
     await session.close();
@@ -118,7 +141,7 @@ Future<void> openSavedFirm(
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (BuildContext context) {
-        return OfficePage(session: session);
+        return OfficePage(session: session, tour: tour);
       },
     ),
   );

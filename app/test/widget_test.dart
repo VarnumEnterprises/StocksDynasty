@@ -25,7 +25,14 @@
 // closing — and check the holding the walk produces in the saved
 // firm and the tour's settled record in the preferences; and that
 // declining the offer settles the tour for the firm, so a later
-// arrival by Continue never offers it again. The advance tests
+// arrival by Continue never offers it again. The resume tests
+// (Gregory's ruling, Dec 8, 2026) leave a walk unfinished against
+// its progress record, return by Continue, and check the quiet
+// resume offer: its standing once per return, the walk taken up
+// at the step it had reached and run home, the decline that
+// settles for good, the firm never toured offered the walk
+// itself, the minimal guidance form of the offer, and a resume
+// taken up after the firm traded freely. The advance tests
 // (Decision 82) turn the week from the office and from Your
 // Portfolio through each page's shared Advance control, and read
 // their expectations — dates, the dividend, the cash — from a
@@ -49,7 +56,20 @@
 // founding morning presenting the January 2 paper before the
 // tour's offer is met. The advance helpers dismiss the paper a
 // step prints, the way a player does, so the standing tests walk
-// through the papers their steps cross.
+// through the papers their steps cross. The sorting tests
+// (Gregory's direction from play, Dec 8, 2026, extended by his
+// ruling the same night to both tables) press the column headers
+// of the Trading Floor board and the Your Portfolio holdings
+// grid and read the standing row order against orders worked out
+// from the pack and a mirror engine — the resting order on
+// arrival, each column ascending and descending, the sink rule
+// for rows carrying no figure standing in both directions, the
+// spoken sort state on the headers, a header worked from the
+// keyboard, and the tour walking its first trade across a board
+// that stands sorted. The End the Tour test (Gregory's rider,
+// in play, Dec 8, 2026) checks the way out of the walk stands as
+// a plaque button in the tour's own button form, and still
+// settles the walk as it always has.
 
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -57,6 +77,7 @@ import 'dart:ui' show SemanticsAction;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/founding.dart';
@@ -1444,6 +1465,640 @@ void main() {
     expect(find.text('No Thank You'), findsOneWidget);
   });
 
+  // The quiet resume (Gregory's ruling, Dec 8, 2026): a walk left
+  // unfinished when the firm is put down stands recorded against
+  // the firm, and the return by Continue is offered its resume —
+  // once, by the firm's own assistant, naming where the walk
+  // stopped. Taking it up re-enters the walk at the step it had
+  // reached, the earlier steps not repeated, and runs it home;
+  // the progress record goes with the settling.
+  testWidgets('An unfinished tour offers its resume on return, and resumes', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk and carry it to the Buy step: the floor, the
+    // board, Steel chosen, the quantity typed.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder quantityField = find.byKey(
+      const ValueKey<String>('order-quantity'),
+    );
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '15');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('press Buy on the ticket'), findsOneWidget);
+
+    // The walk's standing stands recorded against the firm at the
+    // Buy step — the record a return visit reads.
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == 'buy',
+    );
+    expect(_tourProgressStepOnDisk(documents, firmID), 'buy');
+
+    // Leave the firm mid-walk: back to the office, and down the
+    // founding chain to the title screen.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _leaveOfficeToTitle(tester);
+
+    // Return by Continue: the resume offer stands in the office —
+    // the firm's own assistant at its head, the walk named
+    // unfinished where it stopped, and its two answers. The first
+    // offer does not stand in its place.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    expect(find.text('Clara Doyle · Office Clerk'), findsOneWidget);
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+    expect(find.textContaining('with the trade still to make'), findsOneWidget);
+    expect(find.text('Resume the Walkthrough'), findsOneWidget);
+    expect(find.text('No Thank You'), findsOneWidget);
+    expect(
+      find.textContaining('walk you through your first trade'),
+      findsNothing,
+    );
+
+    // Take the walk up: the office points at the Trading Floor,
+    // where the walk waits — and the steps already completed do
+    // not speak again.
+    await tester.ensureVisible(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Our walk waits on the Trading Floor'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('We begin where every trade begins'),
+      findsNothing,
+    );
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('press Buy on the ticket'), findsOneWidget);
+    expect(find.textContaining('Press any name on the board'), findsNothing);
+    expect(find.textContaining('Set the quantity'), findsNothing);
+
+    // Make the trade the walk was waiting on: Steel on the
+    // ticket, fifteen shares, Buy — a real fill in this visit,
+    // and the Each Turn save carries the holding.
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '15');
+    await tester.pumpAndSettle();
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('commission on the trade came to'),
+      findsOneWidget,
+    );
+    await _settleUntil(
+      tester,
+      () =>
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
+          15,
+    );
+
+    // The walk runs home from the step it resumed at: the
+    // portfolio, the turning week, the closing line, and its
+    // Thank You — as the first visit's walk runs them.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Open Your Portfolio, and we will look'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('book of the firm'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await _tapAdvance(tester);
+    expect(find.textContaining('Step back to the office'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('That is the whole of it'), findsOneWidget);
+    await tester.ensureVisible(find.text('Thank You'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thank You'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+
+    // The tour stands settled for the firm, and its progress
+    // record went with the settling — no resume stands against a
+    // finished walk.
+    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == null,
+    );
+    expect(_tourProgressStepOnDisk(documents, firmID), isNull);
+  });
+
+  // Declining the resume offer settles the tour for good: the
+  // record clears with the settling, and a later return is
+  // offered nothing at all — no resume, and no first offer in its
+  // place.
+  testWidgets('Declining the resume settles the tour for good', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk and carry it onto the board, then leave.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Press any name on the board'), findsOneWidget);
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == 'board',
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _leaveOfficeToTitle(tester);
+
+    // Return: the resume offer stands, naming the board.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    expect(
+      find.textContaining('the board on the Trading Floor'),
+      findsOneWidget,
+    );
+
+    // Decline it: the plaque leaves at once.
+    await tester.ensureVisible(find.text('No Thank You'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No Thank You'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resume the Walkthrough'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+
+    // The settling stands on disk, and the progress went with it.
+    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == null,
+    );
+    expect(_tourProgressStepOnDisk(documents, firmID), isNull);
+
+    // Back to the title and return once more: nothing is offered.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
+    await _continueToOffice(tester);
+    await _pumpRealRounds(tester);
+    expect(find.text('Resume the Walkthrough'), findsNothing);
+    expect(find.text('Begin the Walkthrough'), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    expect(find.byType(NewspaperPage), findsNothing);
+  });
+
+  // The resume offer is per return, not a nag: it stands once in
+  // a visit however the player moves within the visit, and
+  // leaving a return unanswering offers it again on the next.
+  testWidgets('The resume offer stands once per return', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk, carry it onto the board, and leave.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == 'board',
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _leaveOfficeToTitle(tester);
+
+    // The first return: the offer stands, once.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+    expect(find.text('Resume the Walkthrough'), findsOneWidget);
+
+    // Move within the visit — to the floor and back. The offer
+    // does not stand on the floor, and back in the office the
+    // same standing offer stands, still the one.
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resume the Walkthrough'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+    expect(find.text('Resume the Walkthrough'), findsOneWidget);
+
+    // Leave this return unanswering, and come back: the offer
+    // stands again on the new return, once.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+    expect(find.text('Resume the Walkthrough'), findsOneWidget);
+  });
+
+  // A firm founded but never toured — the walk never began, so no
+  // progress stands against it — is offered the walk itself on
+  // its return, not a resume.
+  testWidgets('A firm never toured is offered the walk on return', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The first offer stands; leave it unanswered and put the
+    // firm down. The founding write lands first — Continue reads
+    // the book it stands in.
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    expect(find.text('Begin the Walkthrough'), findsOneWidget);
+    await _leaveOfficeToTitle(tester);
+
+    // Return: the walk itself is offered, in its first form.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.text('Begin the Walkthrough').evaluate().isNotEmpty,
+    );
+    expect(find.text('Begin the Walkthrough'), findsOneWidget);
+    expect(
+      find.textContaining('walk you through your first trade'),
+      findsOneWidget,
+    );
+    expect(find.text('Resume the Walkthrough'), findsNothing);
+    expect(find.textContaining('stands unfinished'), findsNothing);
+  });
+
+  // The quiet resume at minimal guidance: no panel, one quiet
+  // line naming where the walk stopped and carrying its action,
+  // and the two quiet answers — the first offer's minimal form,
+  // at the second asking.
+  testWidgets('The quiet resume at minimal guidance names its action', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    // Found a Hardcore firm, as the minimal offer test founds it.
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk from the quiet offer and carry it onto the
+    // board, then leave the firm.
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Press any name on the board'), findsOneWidget);
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == 'board',
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _leaveOfficeToTitle(tester);
+
+    // Return: the resume offer in its minimal form — no panel
+    // stands, the one quiet line names where the walk stopped
+    // and carries its action, and both quiet answers stand
+    // beside it.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+    expect(
+      find.textContaining('the board on the Trading Floor'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('press Resume the Walkthrough'),
+      findsOneWidget,
+    );
+    expect(find.text('Resume the Walkthrough'), findsOneWidget);
+    expect(find.text('No Thank You'), findsOneWidget);
+
+    // Take it up: the walk stands where it stopped, and the
+    // office points at the floor where it waits.
+    await tester.tap(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Our walk waits on the Trading Floor'),
+      findsOneWidget,
+    );
+  });
+
+  // A firm that traded freely between the walk's leaving and its
+  // resume — the offer standing unanswered, the tour inert — takes
+  // the walk up at its step all the same, and the fill the walk's
+  // lines speak of is the live one made in the return visit.
+  testWidgets('A tour resumes after the firm has traded freely', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk and carry it to the Buy step, then leave.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder quantityField = find.byKey(
+      const ValueKey<String>('order-quantity'),
+    );
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '15');
+    await tester.pumpAndSettle();
+    await _settleUntil(
+      tester,
+      () => _tourProgressStepOnDisk(documents, firmID) == 'buy',
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await _leaveOfficeToTitle(tester);
+
+    // Return, and trade freely with the resume offer standing
+    // unanswered in the office: five shares of Steel, the tour
+    // inert throughout.
+    await _continueToOffice(tester);
+    await _settleUntil(
+      tester,
+      () => find.textContaining('stands unfinished').evaluate().isNotEmpty,
+    );
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '5');
+    await tester.pumpAndSettle();
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bought 5 shares'), findsOneWidget);
+    await _settleUntil(
+      tester,
+      () =>
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
+          5,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stands unfinished'), findsOneWidget);
+
+    // Take the walk up and make its trade: seven shares this
+    // time, and the fill note speaks of this visit's fill.
+    await tester.ensureVisible(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Our walk waits on the Trading Floor'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('press Buy on the ticket'), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '7');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        '7 shares of United States Steel Corporation '
+        'stand in the name of the firm',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('commission on the trade came to'),
+      findsOneWidget,
+    );
+
+    // End the tour from the floor plaque: the walk closes and
+    // settles, its work in this visit done.
+    await tester.ensureVisible(find.text('End the Tour'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('End the Tour'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+  });
+
   // The turning of the week from the office itself (Decision 82):
   // the shared Advance control stands beneath the office's Market
   // Data line, steps the firm's one engine, refreshes the
@@ -2005,6 +2660,478 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // The board sorting (Gregory's direction from play, Dec 8,
+  // 2026): the board column headers are working sort controls —
+  // a press sorts, a second press reverses — and a row carrying
+  // no figure for the column sinks to the bottom in both
+  // directions. Every expected order here is worked out from the
+  // pack itself at the morning in question, never written down
+  // by hand.
+  testWidgets('Board headers sort the board, with the sink rule standing', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    const GameDate openingDay = GameDate(year: 1926, month: 1, day: 2);
+    const GameDate secondWeek = GameDate(year: 1926, month: 1, day: 9);
+    final List<String> restingOrder = <String>[
+      for (final Company company in pack.companies) company.id,
+    ];
+
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+
+    // A fresh arrival meets the resting order: the board as it
+    // has always stood.
+    expect(_boardOrder(tester, pack), restingOrder);
+
+    // The Price header stands as a sort control, unsorted, and
+    // says so.
+    final Finder priceHeader = find.byKey(
+      const ValueKey<String>('board-sort-price'),
+    );
+    expect(
+      tester.getSemantics(priceHeader).getSemanticsData().label,
+      'Sort by Price',
+    );
+
+    // Price, ascending: the order of the morning prices, with
+    // Chrysler — carrying no price on the opening morning —
+    // sunk to the bottom.
+    await _tapBoardHeader(tester, 'board-sort-price');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'price', true),
+    );
+    expect(_boardOrder(tester, pack).last, 'chrysler');
+    expect(find.text('Price ▲'), findsOneWidget);
+    expect(
+      tester.getSemantics(priceHeader).getSemanticsData().label,
+      'Price, sorted ascending',
+    );
+
+    // Price again: the order reverses, and Chrysler sinks still.
+    await _tapBoardHeader(tester, 'board-sort-price');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'price', false),
+    );
+    expect(_boardOrder(tester, pack).last, 'chrysler');
+    expect(find.text('Price ▼'), findsOneWidget);
+    expect(
+      tester.getSemantics(priceHeader).getSemanticsData().label,
+      'Price, sorted descending',
+    );
+
+    // Company, ascending and descending: the name order and its
+    // reverse.
+    await _tapBoardHeader(tester, 'board-sort-company');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'company', true),
+    );
+    await _tapBoardHeader(tester, 'board-sort-company');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'company', false),
+    );
+
+    // Change on the opening morning: only the three Curb names
+    // carry an earlier point to measure against, so the other
+    // twenty-seven rows sink in their resting order beneath
+    // them, in both directions alike.
+    await _tapBoardHeader(tester, 'board-sort-change');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'change', true),
+    );
+    await _tapBoardHeader(tester, 'board-sort-change');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'change', false),
+    );
+
+    // A weekly step under the standing Change sort: the figures
+    // move to the new morning and the order follows them.
+    // Chrysler is priced now but carries no earlier point, so it
+    // is the one row sunk, in both directions.
+    await _tapAdvance(tester);
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, secondWeek, 'change', false),
+    );
+    expect(_boardOrder(tester, pack).last, 'chrysler');
+    await _tapBoardHeader(tester, 'board-sort-change');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, secondWeek, 'change', true),
+    );
+    expect(_boardOrder(tester, pack).last, 'chrysler');
+
+    // The sort stood on the page, not on the firm: leaving and
+    // returning meets the resting order again.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(_boardOrder(tester, pack), restingOrder);
+  });
+
+  // The sort headers are real buttons: they take the keyboard
+  // focus and answer it, so the board can be sorted without a
+  // pointer.
+  testWidgets('Board sort headers answer the keyboard', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    const GameDate openingDay = GameDate(year: 1926, month: 1, day: 2);
+
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+
+    // Stand the focus on the Price header button, through the
+    // context of the label it carries: the focus the button
+    // keeps stands above its text.
+    final Finder priceHeader = find.descendant(
+      of: find.byType(TradingFloorPage),
+      matching: find.byKey(const ValueKey<String>('board-sort-price')),
+    );
+    final BuildContext labelContext = tester.element(
+      find.descendant(of: priceHeader, matching: find.text('Price')),
+    );
+    Focus.of(labelContext).requestFocus();
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'price', true),
+    );
+    expect(
+      tester.getSemantics(priceHeader).getSemanticsData().label,
+      'Price, sorted ascending',
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(pack, openingDay, 'price', false),
+    );
+  });
+
+  // The tour walks by company identity, never by a row place:
+  // its first trade runs whole across a board the player has
+  // sorted.
+  testWidgets('The tour walks its first trade on a sorted board', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+
+    // Begin the walk and take it to the floor.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Press any name on the board'), findsOneWidget);
+
+    // Sort the board by price, descending, with the walk
+    // standing on it: the board reorders under the plaque, and
+    // the walk does not lose its place.
+    await _tapBoardHeader(tester, 'board-sort-price');
+    await _tapBoardHeader(tester, 'board-sort-price');
+    expect(
+      _boardOrder(tester, pack),
+      _expectedBoardOrder(
+        pack,
+        const GameDate(year: 1926, month: 1, day: 2),
+        'price',
+        false,
+      ),
+    );
+    expect(find.textContaining('Press any name on the board'), findsOneWidget);
+
+    // The walk runs on: Steel chosen where the sort has put it,
+    // the quantity typed, the trade made — and the fill note
+    // speaks, as it does on a resting board.
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder quantityField = find.byKey(
+      const ValueKey<String>('order-quantity'),
+    );
+    await tester.ensureVisible(quantityField);
+    await tester.pumpAndSettle();
+    await tester.enterText(quantityField, '15');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('press Buy on the ticket'), findsOneWidget);
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('commission on the trade came to'),
+      findsOneWidget,
+    );
+    await _settleUntil(
+      tester,
+      () =>
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 15,
+    );
+  });
+
+  // The holdings grid sorting (Gregory's ruling, Dec 8, 2026,
+  // extending the board direction to both tables): every data
+  // column sorts and reverses, the Action column does not, and
+  // the resting order on arrival is the name order. Expectations
+  // are read from a mirror engine played with the same orders.
+  testWidgets('Portfolio headers sort the holdings grid', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    const GameDate openingDay = GameDate(year: 1926, month: 1, day: 2);
+
+    // The mirror: the same three orders the page will take.
+    final GameEngine mirror = _foundingEngine(pack);
+    mirror.execute(
+      Order(side: OrderSide.buy, companyID: 'united-states-steel', shares: 10),
+    );
+    mirror.execute(Order(side: OrderSide.buy, companyID: 'armour', shares: 40));
+    mirror.execute(
+      Order(side: OrderSide.buy, companyID: 'general-electric', shares: 4),
+    );
+    final List<Position> mirrorPositions = mirror.firmPortfolio.positions.values
+        .toList();
+    final List<String> heldNames = <String>[
+      for (final Position position in mirrorPositions)
+        pack.company(position.companyID)!.name,
+    ];
+
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await _buyOnFloor(tester, 'united-states-steel', 10);
+    await _buyOnFloor(tester, 'armour', 40);
+    await _buyOnFloor(tester, 'general-electric', 4);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Holdings — 3 Positions'), findsOneWidget);
+
+    // Resting order on arrival: the name order.
+    expect(
+      _portfolioOrder(tester, heldNames),
+      _expectedPortfolioOrder(
+        mirrorPositions,
+        pack,
+        openingDay,
+        'company',
+        true,
+      ),
+    );
+
+    // Every data column, ascending then descending.
+    for (final String column in <String>[
+      'company',
+      'shares',
+      'price-paid',
+      'current-price',
+      'total-value',
+      'gain-or-loss',
+    ]) {
+      await _tapPortfolioHeader(tester, 'portfolio-sort-$column');
+      expect(
+        _portfolioOrder(tester, heldNames),
+        _expectedPortfolioOrder(
+          mirrorPositions,
+          pack,
+          openingDay,
+          column,
+          true,
+        ),
+        reason: 'ascending by $column',
+      );
+      await _tapPortfolioHeader(tester, 'portfolio-sort-$column');
+      expect(
+        _portfolioOrder(tester, heldNames),
+        _expectedPortfolioOrder(
+          mirrorPositions,
+          pack,
+          openingDay,
+          column,
+          false,
+        ),
+        reason: 'descending by $column',
+      );
+    }
+
+    // The Action column carries a control, not a figure: a press
+    // on its header sorts nothing.
+    final List<String> beforeAction = _portfolioOrder(tester, heldNames);
+    await tester.ensureVisible(
+      find.descendant(
+        of: find.byType(PortfolioPage),
+        matching: find.text('Action'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PortfolioPage),
+        matching: find.text('Action'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_portfolioOrder(tester, heldNames), beforeAction);
+
+    // A fresh arrival meets the resting name order again.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(
+      _portfolioOrder(tester, heldNames),
+      _expectedPortfolioOrder(
+        mirrorPositions,
+        pack,
+        openingDay,
+        'company',
+        true,
+      ),
+    );
+  });
+
+  // The End the Tour rider (Gregory, in play, Dec 8, 2026): the
+  // way out of the walk stood as bare text, and he directed a
+  // proper button. It stands now as a plaque button in the
+  // tour's own button form — the quiet unfilled plaque of No
+  // Thank You — and it settles the walk exactly as the text
+  // control did.
+  testWidgets('End the Tour stands as a plaque button and still settles', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+
+    // Begin the walk: a step plaque stands in the office, with
+    // the way out standing in it.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
+
+    final Finder endLabel = find.text('End the Tour');
+    expect(endLabel, findsOneWidget);
+    // The label stands inside the plaque, on a raised plaque
+    // button — and on no bare text button anywhere.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('assistant-plaque')),
+        matching: endLabel,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(of: endLabel, matching: find.byType(ElevatedButton)),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(of: endLabel, matching: find.byType(TextButton)),
+      findsNothing,
+    );
+
+    // The standing action, unchanged: the walk closes and the
+    // tour settles for the firm.
+    await tester.tap(find.widgetWithText(ElevatedButton, 'End the Tour'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -2040,6 +3167,54 @@ bool _tourSettledOnDisk(Directory documents, String firmID) {
     return false;
   }
   return false;
+}
+
+/// The step name standing in the preferences file's tour-progress
+/// record for [firmID], read synchronously, or null when no
+/// progress stands against the firm — the settle condition for
+/// the resume tests' reads of the record. The progress writes are
+/// real file work on the real event loop, like the settling
+/// write, so the reads wait for the record itself to stand, the
+/// way [_tourSettledOnDisk] waits.
+String? _tourProgressStepOnDisk(Directory documents, String firmID) {
+  final File file = File(
+    '${documents.path}/${AppPreferences.preferencesFileName}',
+  );
+  if (!file.existsSync()) {
+    return null;
+  }
+  try {
+    final Object? json = parseJson(file.readAsStringSync());
+    if (json is Map<String, Object?>) {
+      final Object? raw = json[AppPreferences.tourProgressByFirmIDKey];
+      if (raw is Map<String, Object?>) {
+        final Object? record = raw[firmID];
+        if (record is Map<String, Object?>) {
+          final Object? step = record['step'];
+          if (step is String) {
+            return step;
+          }
+        }
+      }
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+/// Gives real file work its time: a fixed round of real delays
+/// and pumps, for the assertions that a thing does NOT stand —
+/// an absence can only be asserted after the work that could
+/// have produced the thing has had its chance to land.
+Future<void> _pumpRealRounds(WidgetTester tester, {int rounds = 16}) async {
+  for (int i = 0; i < rounds; i++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    });
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  await tester.pumpAndSettle();
 }
 
 Future<Set<String>> _settledTourFirmIDs(
@@ -2187,6 +3362,29 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   expect(find.byType(OfficePage), findsOneWidget);
 }
 
+/// Backs out of the office to the title screen, one page at a
+/// time — the founding chain: office, firm naming, the assistant
+/// creator, the head broker creator, title — the way the decline
+/// test walks it. Stands in the office when called.
+Future<void> _leaveOfficeToTitle(WidgetTester tester) async {
+  for (int i = 0; i < 3; i++) {
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  }
+  expect(find.text('Continue'), findsOneWidget);
+}
+
+/// Returns to the firm by the title screen's Continue, and waits
+/// for its office to stand.
+Future<void> _continueToOffice(WidgetTester tester) async {
+  await tester.tap(find.text('Continue'));
+  await _settleUntil(
+    tester,
+    () => find.byType(OfficePage).evaluate().isNotEmpty,
+  );
+  expect(find.byType(OfficePage), findsOneWidget);
+}
+
 /// Advances a background save chain until [condition] holds.
 ///
 /// The store's work is real file work: a chain of reads and writes
@@ -2317,4 +3515,237 @@ Future<int> _seedOneFirm(WidgetTester tester, Directory documents) async {
     await FirmSaveStore.inDirectory(documents).saveFirm(save);
   });
   return netWorth;
+}
+
+/// Presses one of the board sort headers, scrolling it into
+/// view first the way a player would.
+Future<void> _tapBoardHeader(WidgetTester tester, String key) async {
+  final Finder header = find.descendant(
+    of: find.byType(TradingFloorPage),
+    matching: find.byKey(ValueKey<String>(key)),
+  );
+  await tester.ensureVisible(header);
+  await tester.pumpAndSettle();
+  await tester.tap(header);
+  await tester.pumpAndSettle();
+}
+
+/// Presses one of the holdings grid sort headers, scrolling it
+/// into view first the way a player would.
+Future<void> _tapPortfolioHeader(WidgetTester tester, String key) async {
+  final Finder header = find.descendant(
+    of: find.byType(PortfolioPage),
+    matching: find.byKey(ValueKey<String>(key)),
+  );
+  await tester.ensureVisible(header);
+  await tester.pumpAndSettle();
+  await tester.tap(header);
+  await tester.pumpAndSettle();
+}
+
+/// The order the board rows stand in, read from the rows own
+/// places on the page: company ids from top to bottom.
+List<String> _boardOrder(WidgetTester tester, MarketDataPack pack) {
+  final List<({String id, double y})> placed = <({String id, double y})>[];
+  for (final Company company in pack.companies) {
+    final Finder row = find.descendant(
+      of: find.byType(TradingFloorPage),
+      matching: find.byKey(ValueKey<String>('board-row-${company.id}')),
+    );
+    placed.add((id: company.id, y: tester.getCenter(row).dy));
+  }
+  placed.sort((({String id, double y}) a, ({String id, double y}) b) {
+    return a.y.compareTo(b.y);
+  });
+  return <String>[for (final ({String id, double y}) entry in placed) entry.id];
+}
+
+/// The order the board should stand in under a sort, worked out
+/// from the pack itself at the given date: the visible point and
+/// the point before it read from each series, the sink rule laid
+/// over the resting pack order. Nothing here is written down by
+/// hand — a changed pack changes the expectation with it.
+List<String> _expectedBoardOrder(
+  MarketDataPack pack,
+  GameDate asOf,
+  String column,
+  bool ascending,
+) {
+  int? figure(Company company) {
+    final PriceSeries? series = pack.seriesFor(company.id);
+    if (series == null) {
+      return null;
+    }
+    final List<PricePoint> points = List<PricePoint>.of(series.points)
+      ..sort((PricePoint a, PricePoint b) => a.date.compareTo(b.date));
+    PricePoint? previous;
+    PricePoint? current;
+    for (final PricePoint point in points) {
+      if (point.date > asOf) {
+        break;
+      }
+      previous = current;
+      current = point;
+    }
+    switch (column) {
+      case 'price':
+        return current?.closeEighths.eighths;
+      case 'change':
+        if (current == null || previous == null) {
+          return null;
+        }
+        return current.closeEighths.eighths - previous.closeEighths.eighths;
+      default:
+        return null;
+    }
+  }
+
+  final List<Company> companies = List<Company>.of(pack.companies);
+  if (column == 'company') {
+    companies.sort((Company a, Company b) {
+      return ascending ? a.name.compareTo(b.name) : b.name.compareTo(a.name);
+    });
+    return <String>[for (final Company company in companies) company.id];
+  }
+  final List<MapEntry<int, Company>> decorated = <MapEntry<int, Company>>[
+    for (int i = 0; i < companies.length; i++)
+      MapEntry<int, Company>(i, companies[i]),
+  ];
+  decorated.sort((MapEntry<int, Company> a, MapEntry<int, Company> b) {
+    final int? fa = figure(a.value);
+    final int? fb = figure(b.value);
+    int result;
+    if (fa == null && fb == null) {
+      result = 0;
+    } else if (fa == null) {
+      result = 1;
+    } else if (fb == null) {
+      result = -1;
+    } else {
+      result = ascending ? fa.compareTo(fb) : fb.compareTo(fa);
+    }
+    return result != 0 ? result : a.key.compareTo(b.key);
+  });
+  return <String>[for (final MapEntry<int, Company> e in decorated) e.value.id];
+}
+
+/// Buys a holding on the floor the way a player does: the row,
+/// the typed quantity, the Buy plaque. Stands on the floor when
+/// called, and leaves the floor standing.
+Future<void> _buyOnFloor(
+  WidgetTester tester,
+  String companyID,
+  int shares,
+) async {
+  await tester.ensureVisible(
+    find.byKey(ValueKey<String>('board-row-$companyID')),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey<String>('board-row-$companyID')));
+  await tester.pumpAndSettle();
+  final Finder quantityField = find.byKey(
+    const ValueKey<String>('order-quantity'),
+  );
+  await tester.ensureVisible(quantityField);
+  await tester.pumpAndSettle();
+  await tester.enterText(quantityField, '$shares');
+  await tester.pumpAndSettle();
+  final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+  await tester.ensureVisible(ticket);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: ticket,
+      matching: find.widgetWithText(ElevatedButton, 'Buy'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  expect(find.textContaining('Bought $shares shares'), findsOneWidget);
+}
+
+/// The order the holdings rows stand in, read from the company
+/// names own places in the grid: names from top to bottom.
+List<String> _portfolioOrder(WidgetTester tester, List<String> names) {
+  final List<({String name, double y})> placed = <({String name, double y})>[];
+  for (final String name in names) {
+    final Finder cell = find.descendant(
+      of: find.byType(PortfolioPage),
+      matching: find.text(name),
+    );
+    placed.add((name: name, y: tester.getCenter(cell).dy));
+  }
+  placed.sort((({String name, double y}) a, ({String name, double y}) b) {
+    return a.y.compareTo(b.y);
+  });
+  return <String>[
+    for (final ({String name, double y}) entry in placed) entry.name,
+  ];
+}
+
+/// The order the holdings grid should stand in under a sort,
+/// worked out from a mirror engine positions and the pack at
+/// the given date: the same figures the rows print, the sink
+/// rule laid over the resting name order.
+List<String> _expectedPortfolioOrder(
+  List<Position> positions,
+  MarketDataPack pack,
+  GameDate asOf,
+  String column,
+  bool ascending,
+) {
+  String nameOf(Position position) {
+    return pack.company(position.companyID)?.name ?? position.companyID;
+  }
+
+  int? figure(Position position) {
+    final PricePoint? point = pack.priceOf(position.companyID, asOf: asOf);
+    switch (column) {
+      case 'shares':
+        return position.shares;
+      case 'price-paid':
+        return position.averageCostCentsPerShare;
+      case 'current-price':
+        return point?.closeEighths.eighths;
+      case 'total-value':
+        return point?.closeEighths.settlementCents(shares: position.shares);
+      case 'gain-or-loss':
+        final int? value = point?.closeEighths.settlementCents(
+          shares: position.shares,
+        );
+        return value == null ? null : value - position.totalCostCents;
+      default:
+        return null;
+    }
+  }
+
+  final List<Position> resting = List<Position>.of(positions)
+    ..sort((Position a, Position b) => nameOf(a).compareTo(nameOf(b)));
+  if (column == 'company') {
+    final List<Position> ordered = ascending
+        ? resting
+        : resting.reversed.toList();
+    return <String>[for (final Position position in ordered) nameOf(position)];
+  }
+  final List<MapEntry<int, Position>> decorated = <MapEntry<int, Position>>[
+    for (int i = 0; i < resting.length; i++)
+      MapEntry<int, Position>(i, resting[i]),
+  ];
+  decorated.sort((MapEntry<int, Position> a, MapEntry<int, Position> b) {
+    final int? fa = figure(a.value);
+    final int? fb = figure(b.value);
+    int result;
+    if (fa == null && fb == null) {
+      result = 0;
+    } else if (fa == null) {
+      result = 1;
+    } else if (fb == null) {
+      result = -1;
+    } else {
+      result = ascending ? fa.compareTo(fb) : fb.compareTo(fa);
+    }
+    return result != 0 ? result : a.key.compareTo(b.key);
+  });
+  return <String>[
+    for (final MapEntry<int, Position> e in decorated) nameOf(e.value),
+  ];
 }

@@ -305,13 +305,14 @@ class FirmSaveStore {
 /// The app's own small preferences, kept apart from the firm saves:
 /// one JSON file in the documents folder, written atomically the
 /// same way. It carries the autosave cadence (Decision 80), the
-/// link destination choice (Decision 57), and the
-/// record of firms whose assistant tour stands settled (the
-/// tutorial build, lib/tutorial.dart) — both player-facing records
-/// about how the app treats the player, neither of them game data,
-/// so neither rides in a GameSave. The whole file is read and
-/// written as one map of values, so a write for one record never
-/// erases another.
+/// link destination choice (Decision 57), the
+/// record of firms whose assistant tour stands settled, and the
+/// record of where an unfinished tour stands (the tutorial build
+/// and the tour resume build, lib/tutorial.dart) — player-facing
+/// records about how the app treats the player, none of them game
+/// data, so none of them rides in a GameSave. The whole file is
+/// read and written as one map of values, so a write for one
+/// record never erases another.
 ///
 /// A preferences file that cannot be read is not game data: the
 /// readers fall back to the shipped standards — Each Turn, and no
@@ -336,6 +337,17 @@ class AppPreferences {
   /// firmIDs whose assistant tour is done — completed, declined,
   /// or ended — and is never offered again.
   static const String tourSettledFirmIDsKey = 'tourSettledFirmIDs';
+
+  /// The key the tour-progress record stands under: a map from
+  /// firmID to the record of where that firm's assistant tour
+  /// stands — the step the walk had reached when the firm was
+  /// left, with the facts its later lines speak (the tour resume
+  /// build, lib/tutorial.dart, which owns the record's reading;
+  /// this layer only keeps it). A firm standing in this record
+  /// and not in the settled record is resumable; settling a firm
+  /// clears its entry here in the same write, so a settled firm
+  /// carries no progress.
+  static const String tourProgressByFirmIDKey = 'tourProgressByFirmID';
 
   Map<String, Object?>? _cachedValues;
 
@@ -372,7 +384,32 @@ class AppPreferences {
   /// temporary file in the same folder, and the rename onto the
   /// preferences file as the commit. A failure is thrown as
   /// writeFailed so the caller can say so.
-  Future<void> _writeValues(Map<String, Object?> values) async {
+  /// The tail of the preferences writes. Every write of the
+  /// whole file waits for the one before it: two writes standing
+  /// on the file at once write through one shared temporary, and
+  /// the rename fallback below — delete the standing file and
+  /// rename again — can carry a good file away when a sibling
+  /// write has consumed the temporary first. The tour's progress
+  /// record (the tour resume build) is what first brought two
+  /// writes within reach of each other, fired unawaited as the
+  /// walk advances; serializing here keeps every writer of this
+  /// file — settings, settled, progress — under the one rule.
+  Future<void> _writeTail = Future<void>.value();
+
+  /// Writes the whole preferences map, in turn: each call waits
+  /// for the write before it to finish before its own begins. A
+  /// failed write still reports its failure to its own caller;
+  /// the tail behind it carries only the completion, so one
+  /// failure never jams the writes that follow.
+  Future<void> _writeValues(Map<String, Object?> values) {
+    final Future<void> write = _writeTail.then(
+      (_) => _writeValuesWhole(values),
+    );
+    _writeTail = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _writeValuesWhole(Map<String, Object?> values) async {
     final File file;
     try {
       file = await _file();
@@ -451,17 +488,63 @@ class AppPreferences {
   }
 
   /// Marks one firm's tour settled, keeping every other record in
-  /// the file. A firm already standing in the record is not
-  /// written again. A failed write is thrown as writeFailed; the
-  /// tour keeps its own in-memory standing for the visit either
-  /// way.
+  /// the file, and clears the firm's tour-progress entry in the
+  /// same write — a settled firm carries no progress, and is
+  /// never approached again. A firm already standing settled with
+  /// no progress against it is not written again. A failed write
+  /// is thrown as writeFailed; the tour keeps its own in-memory
+  /// standing for the visit either way.
   Future<void> markTourSettled(String firmID) async {
+    final Map<String, Object?> values = await _values();
     final Set<String> settled = await tourSettledFirmIDs();
-    if (!settled.add(firmID)) {
+    final bool settledChanged = settled.add(firmID);
+    bool progressChanged = false;
+    final Object? rawProgress = values[tourProgressByFirmIDKey];
+    if (rawProgress is Map<String, Object?> &&
+        rawProgress.containsKey(firmID)) {
+      rawProgress.remove(firmID);
+      progressChanged = true;
+    }
+    if (!settledChanged && !progressChanged) {
       return;
     }
+    if (settledChanged) {
+      values[tourSettledFirmIDsKey] = settled.toList()..sort();
+    }
+    await _writeValues(values);
+  }
+
+  /// The tour-progress record standing against one firm, or null
+  /// when the firm carries none — its walk never began, or its
+  /// tour already settled and the record went with it. An absent
+  /// or unreadable record reads as no progress.
+  Future<Map<String, Object?>?> tourProgressRecord(String firmID) async {
     final Map<String, Object?> values = await _values();
-    values[tourSettledFirmIDsKey] = settled.toList()..sort();
+    final Object? raw = values[tourProgressByFirmIDKey];
+    if (raw is Map<String, Object?>) {
+      final Object? record = raw[firmID];
+      if (record is Map<String, Object?>) {
+        return Map<String, Object?>.from(record);
+      }
+    }
+    return null;
+  }
+
+  /// Records where one firm's tour stands, keeping every other
+  /// record in the file. A failed write is thrown as writeFailed;
+  /// the tour keeps its own in-memory standing for the visit
+  /// either way, as with the settled record.
+  Future<void> recordTourProgress(
+    String firmID,
+    Map<String, Object?> record,
+  ) async {
+    final Map<String, Object?> values = await _values();
+    final Object? raw = values[tourProgressByFirmIDKey];
+    final Map<String, Object?> progress = raw is Map<String, Object?>
+        ? raw
+        : <String, Object?>{};
+    progress[firmID] = Map<String, Object?>.from(record);
+    values[tourProgressByFirmIDKey] = progress;
     await _writeValues(values);
   }
 }
