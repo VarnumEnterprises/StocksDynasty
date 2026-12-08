@@ -58,6 +58,33 @@ enum AutosaveMode {
   }
 }
 
+/// Where links open, the player's choice under Decision 57:
+/// the platform's default browser, or a viewer inside the game.
+/// The title screen footer links are the first links the choice
+/// governs; the citations throughout the game follow it as they
+/// arrive.
+enum LinkOpenMode {
+  defaultBrowser('Default Browser', 'defaultBrowser'),
+  inGameViewer('In-Game Viewer', 'inGameViewer');
+
+  const LinkOpenMode(this.label, this.storageName);
+
+  /// The words on the Settings plaque.
+  final String label;
+
+  /// The value written in the preferences file.
+  final String storageName;
+
+  static LinkOpenMode fromStorageName(String? name) {
+    for (final LinkOpenMode mode in LinkOpenMode.values) {
+      if (mode.storageName == name) {
+        return mode;
+      }
+    }
+    return LinkOpenMode.defaultBrowser;
+  }
+}
+
 /// A fresh firm identifier: filesystem-safe, unique to the founding,
 /// and never reused, so two firms can never share a file. The
 /// identifier is the file's name, so it is kept to letters, digits,
@@ -277,7 +304,8 @@ class FirmSaveStore {
 
 /// The app's own small preferences, kept apart from the firm saves:
 /// one JSON file in the documents folder, written atomically the
-/// same way. It carries the autosave cadence (Decision 80) and the
+/// same way. It carries the autosave cadence (Decision 80), the
+/// link destination choice (Decision 57), and the
 /// record of firms whose assistant tour stands settled (the
 /// tutorial build, lib/tutorial.dart) — both player-facing records
 /// about how the app treats the player, neither of them game data,
@@ -384,6 +412,29 @@ class AppPreferences {
   Future<void> setAutosaveMode(AutosaveMode mode) async {
     final Map<String, Object?> values = await _values();
     values['autosaveMode'] = mode.storageName;
+    await _writeValues(values);
+  }
+
+  /// The player's link destination choice (Decision 57), the
+  /// Default Browser until they choose otherwise on the Settings
+  /// page. It stands in the same preferences file as the autosave
+  /// cadence, beside it, under its own key.
+  Future<LinkOpenMode> linkOpenMode() async {
+    final Map<String, Object?> values = await _values();
+    final Object? value = values['linkOpenMode'];
+    if (value is String) {
+      return LinkOpenMode.fromStorageName(value);
+    }
+    return LinkOpenMode.defaultBrowser;
+  }
+
+  /// Records the player's link destination choice, in memory and
+  /// on disk. A failed write is thrown as writeFailed so the
+  /// Settings page can say so; the in-memory choice still stands
+  /// for the run.
+  Future<void> setLinkOpenMode(LinkOpenMode mode) async {
+    final Map<String, Object?> values = await _values();
+    values['linkOpenMode'] = mode.storageName;
     await _writeValues(values);
   }
 
@@ -537,9 +588,30 @@ class FirmSession {
     });
   }
 
-  /// Writes the firm's present standing, now. Failures are
-  /// reported through [onSaveError], never thrown.
-  Future<void> saveNow() async {
+  /// The tail of this session's save chain. Every write waits
+  /// for the one before it: two turns taken in quick succession —
+  /// two steps at the Advance control, a trade hard on a step —
+  /// never have two writes in flight over the firm's one file.
+  /// The store's write shares one temporary path per firm and
+  /// commits by rename, a protocol that assumes one writer at a
+  /// time; unserialized, two writes could rename each other's
+  /// bytes, land out of turn order, or strike the file from
+  /// under a later read. Chained, the writes land in the order
+  /// the turns were taken, each snapshot taken as its turn comes.
+  Future<void> _saveChain = Future<void>.value();
+
+  /// Writes the firm's present standing, now — following any
+  /// write still in flight, per the save chain above. Failures
+  /// are reported through [onSaveError], never thrown, and the
+  /// chain carries on past them, so one failed write never
+  /// strands the turns that follow it.
+  Future<void> saveNow() {
+    final Future<void> write = _saveChain.then((_) => _writeNow());
+    _saveChain = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _writeNow() async {
     try {
       final GameSave save = engine.makeSave(firmID: firmID, firmName: firmName);
       await services.store.saveFirm(save);
@@ -551,10 +623,12 @@ class FirmSession {
     }
   }
 
-  /// The turn-completed hook the Trading Floor calls after a
-  /// filled trade and after every step: under Each Turn it writes
-  /// at once; under the other cadences the turn alone writes
-  /// nothing.
+  /// The turn-completed hook, called after a filled trade and
+  /// after every step — a step taken on any screen that carries
+  /// the Advance control (Decision 82) completes a turn exactly
+  /// as one taken on the Trading Floor does: under Each Turn it
+  /// writes at once; under the other cadences the turn alone
+  /// writes nothing.
   Future<void> noteTurnCompleted() async {
     if (_mode == AutosaveMode.eachTurn) {
       await saveNow();

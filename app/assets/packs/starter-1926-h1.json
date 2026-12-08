@@ -114,7 +114,7 @@
    },
    "modernSymbolVerification": "unverified",
    "name": "Standard Oil Company (Indiana)",
-   "note": "Midcontinent Standard Oil successor. Later renamed Amoco and acquired by BP in 1998. Searched for and NOT found in the NYSE Monthly Record of this issue under full and abbreviated names. See GROUNDWORK-REPORT-2026-12-07-v1.md, principal finding. No price points are carried for this company in this pack: its Era 1 prices come from the Bank and Quotation monthly tables, a transcription route not yet built. The bounded listing claim the era evidence supports stands in the starter record: No NYSE listing evidenced. Quoted in the Bank and Quotation unlisted department, January 1926."
+   "note": "Midcontinent Standard Oil successor. Later renamed Amoco and acquired by BP in 1998. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the Indiana and Gulf Oil New York Times transcription commissioned December 7, 2026: Standard Oil of Indiana does not appear in The Annalist weekly table, the Chronicle monthly tables, or the Chronicle NYSE Stock Record, because the stock traded on the New York Curb Exchange, not the New York Stock Exchange. Each point's closeEighths is the Close printed for the Indiana line in the Standard Oils section of the New York Times New York Curb Exchange table for that week's Saturday, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the New York Times table's own same-day high-low range for the same line. No independent Chronicle range check exists for this name; the range check is the Times table's own. 27 of 28 points are verified. The Saturday, March 6, 1926 point is carried unverified: the Times as printed sets that day's Close at 67 7/8, above its own printed High of 64 1/8 and Low of 63 5/8 - a defect of the source as published, carried verbatim and never adjusted. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926). The week ending January 2, 1926 does carry a point: the Times table records Indiana sales on Saturday, January 2, 1926, a week for which The Annalist printed no weekly table. Month high and low are null on every point: the Bank and Quotation unlisted department prints no ranges for this name, and no monthly range table was transcribed for it in this build. The Bank and Quotation monthly bid and asked pairs for this name ride in the matching intake file as an independent cross-check: the Times close nearest each quote date falls inside the monthly spread in 4 of 7 cases and within 3 eighths of it in the other 3. listingDate is the era start for this fragment: the company was traded long before 1926, and the true first trading date is outside this segment. No delisting occurs in the segment. Corporate actions were researched in this build: none was found in the era record searched, and the corporateActions entry is empty. Per-point provenance lives in the matching intake file."
   },
   {
    "eraAbbreviation": "TX",
@@ -142,7 +142,7 @@
    },
    "modernSymbolVerification": "unverified",
    "name": "Gulf Oil Corporation",
-   "note": "A Mellon family company and one of the major integrated oil firms. Acquired by Chevron in 1984 in one of the largest mergers of its time. Not found in the NYSE Monthly Record of this issue; quoted in the Bank and Quotation industrial bid-and-asked tables. No price points are carried for this company in this pack: its Era 1 prices come from the Bank and Quotation monthly tables, a transcription route not yet built. The bounded listing claim the era evidence supports stands in the starter record: No NYSE listing evidenced. Quoted in the Bank and Quotation bid-and-asked tables, January 1926."
+   "note": "A Mellon family company and one of the major integrated oil firms. Acquired by Chevron in 1984 in one of the largest mergers of its time. Slice fragment covering December 1925-June 1926 (the December point is the baseline month), built by the Indiana and Gulf Oil New York Times transcription commissioned December 7, 2026: Gulf Oil does not appear in The Annalist weekly table, the Chronicle monthly tables, or the Chronicle NYSE Stock Record, because the stock traded on the New York Curb Exchange, not the New York Stock Exchange. Each observed point's closeEighths is the Close printed for the Gulf Oil of Pa line in the Miscellaneous Oils section of the New York Times New York Curb Exchange table for that week's Saturday, transcribed in two independent passes from the printed table (Internet Archive) with disagreements settled by zoom arbitration, and checked against the New York Times table's own same-day high-low range for the same line. No independent Chronicle range check exists for this name; the range check is the Times table's own. 24 of 28 points are observed trades and are verified. The Curb table prints no Gulf row on four Saturdays in the segment - February 20, May 8, May 15 and June 5, 1926 - because the stock did not trade (or was not reported) on the Curb those days; under Gregory's ruling of December 7, 2026, each of those Saturdays carries the last traded close forward (713 eighths from February 13 for February 20; 687 eighths from May 1 for both May 8 and May 15; 695 eighths from June 2 for June 5), and each carried point is marked unverified: it displays a real, dated trade, and it is not an observation of its own date. Three Saturdays in the segment had no session (December 26, 1925, May 29, 1926 and July 3, 1926 - holiday weekends), so those weeks step on their Wednesday Close and the points are dated at the Wednesday (December 30, 1925, June 2, 1926, July 7, 1926); Gulf has a printed row on all three of those Wednesdays. The week ending January 2, 1926 does carry a point: the Times table records Gulf sales on Saturday, January 2, 1926, a week for which The Annalist printed no weekly table. One further defect in the source as printed, carried in the intake and not used by any pack point: the Times prints the Wednesday, March 31, 1926 close at 83 1/4, one quarter below its own printed low of 83 1/2 for that day. From mid-April 1926 the Chronicle's monthly Curb record additionally prints a Gulf Oil new line (bid and asked only, no sales) alongside the regular line; the Times carries a single Gulf line throughout, no explanation was found in the sources consulted, and the regular line is the dataset line throughout. Month high and low are null on every point: the Bank and Quotation unlisted department prints no ranges for this name, and no monthly range table was transcribed for it in this build. The Bank and Quotation monthly bid and asked pairs for this name ride in the matching intake file as an independent cross-check: the Times close nearest each quote date falls inside the monthly spread in 5 of 7 cases and within 4 eighths of it in the other 2. listingDate is the era start for this fragment: the company was traded long before 1926, and the true first trading date is outside this segment. No delisting occurs in the segment. One corporate action was verified in this build and is recorded in this fragment's corporateActions entry exactly as the research record carries it: a quarterly cash dividend of 37 1/2 cents per share, payable July 1, 1926 to holders of record June 20, 1926; no ex-dividend date was established in the sources consulted. Per-point provenance lives in the matching intake file."
   },
   {
    "eraAbbreviation": "BS",
@@ -429,7 +429,7 @@
   {
    "actions": [
     {
-     "cashPerShareCents": 175,
+     "cashPerShareEighthsOfCent": 1400,
      "date": {
       "day": 26,
       "month": 2,
@@ -440,7 +440,7 @@
      "verification": "verified"
     },
     {
-     "cashPerShareCents": 175,
+     "cashPerShareEighthsOfCent": 1400,
      "date": {
       "day": 1,
       "month": 6,
@@ -479,7 +479,27 @@
   },
   {
    "actions": [],
+   "companyID": "standard-oil-indiana"
+  },
+  {
+   "actions": [],
    "companyID": "texaco"
+  },
+  {
+   "actions": [
+    {
+     "cashPerShareEighthsOfCent": 300,
+     "date": {
+      "day": 20,
+      "month": 6,
+      "year": 1926
+     },
+     "kind": "cashDividend",
+     "note": "Quarterly cash dividend of 37 1/2 cents per share on the common, payable 1926-07-01 to holders of record 1926-06-20. The date field carries the record date, 1926-06-20 — the entitlement date the record itself states, and the date the pack applies the dividend (Post-Walk Ruling 7 build); no ex-dividend date was established in the sources consulted. Sources: The New York Times, issue of June 13, 1926, Dividends Declared table, p. 16 (read from the page image: 'Gulf Oil Co. of Penn..37 1/2c Q July 1 June 20'), Internet Archive; corroborated by the Commercial and Financial Chronicle, issue of June 19, 1926, Dividends Declared table ('Gulf Oil Co. of Pennsylvania (quar.) ... July 1 Holders of rec. June 20'), FRASER title 1339. The 37 1/2-cent quarterly rate is consistent with the (1 1/2) annual-rate label printed beside the Gulf Oil of Pa line in the New York Times Curb table on all 53 dates of the span. An earlier declaration in the span (for the April 1, 1926 payment) is implied by the quarterly pattern but was not found in the tables searched and is not recorded here.",
+     "verification": "verified"
+    }
+   ],
+   "companyID": "gulf-oil"
   },
   {
    "actions": [],
@@ -2397,6 +2417,263 @@
    ]
   },
   {
+   "companyID": "standard-oil-indiana",
+   "points": [
+    {
+     "closeEighths": 559,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 561,
+     "date": {
+      "day": 2,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 543,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 529,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 527,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 536,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 539,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 533,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 529,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 513,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 543,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 517,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 509,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 507,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 505,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 498,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 495,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 510,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 514,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 519,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 511,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 507,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 520,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 516,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 519,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 519,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 519,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 522,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
    "companyID": "texaco",
    "points": [
     {
@@ -2649,6 +2926,263 @@
     },
     {
      "closeEighths": 437,
+     "date": {
+      "day": 7,
+      "month": 7,
+      "year": 1926
+     },
+     "verification": "verified"
+    }
+   ]
+  },
+  {
+   "companyID": "gulf-oil",
+   "points": [
+    {
+     "closeEighths": 735,
+     "date": {
+      "day": 30,
+      "month": 12,
+      "year": 1925
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 740,
+     "date": {
+      "day": 2,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 736,
+     "date": {
+      "day": 9,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 705,
+     "date": {
+      "day": 16,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 721,
+     "date": {
+      "day": 23,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 735,
+     "date": {
+      "day": 30,
+      "month": 1,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 721,
+     "date": {
+      "day": 6,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 713,
+     "date": {
+      "day": 13,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 713,
+     "date": {
+      "day": 20,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 682,
+     "date": {
+      "day": 27,
+      "month": 2,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 680,
+     "date": {
+      "day": 6,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 682,
+     "date": {
+      "day": 13,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 674,
+     "date": {
+      "day": 20,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 691,
+     "date": {
+      "day": 27,
+      "month": 3,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 665,
+     "date": {
+      "day": 3,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 671,
+     "date": {
+      "day": 10,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 656,
+     "date": {
+      "day": 17,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 680,
+     "date": {
+      "day": 24,
+      "month": 4,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 687,
+     "date": {
+      "day": 1,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 687,
+     "date": {
+      "day": 8,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 687,
+     "date": {
+      "day": 15,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 687,
+     "date": {
+      "day": 22,
+      "month": 5,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 695,
+     "date": {
+      "day": 2,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 695,
+     "date": {
+      "day": 5,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "unverified"
+    },
+    {
+     "closeEighths": 683,
+     "date": {
+      "day": 12,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 689,
+     "date": {
+      "day": 19,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 690,
+     "date": {
+      "day": 26,
+      "month": 6,
+      "year": 1926
+     },
+     "verification": "verified"
+    },
+    {
+     "closeEighths": 692,
      "date": {
       "day": 7,
       "month": 7,

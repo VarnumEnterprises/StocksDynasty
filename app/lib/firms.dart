@@ -335,11 +335,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
                 : 'Some saved firms could not be read. Their files '
                       'have been left untouched.',
             textAlign: TextAlign.center,
-            style: brandSerif(
-              fontSize: 15,
-              color: kEraRust,
-              height: 1.5,
-            ),
+            style: brandSerif(fontSize: 15, color: kEraRust, height: 1.5),
           ),
         ],
         const SizedBox(height: 28),
@@ -432,9 +428,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
   Widget _tableRow({required bool isHeader, required List<Widget> cells}) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: _kFirmTableLine, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: _kFirmTableLine, width: 1)),
       ),
       child: Row(
         children: <Widget>[
@@ -447,10 +441,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
                 decoration: BoxDecoration(
                   border: i < cells.length - 1
                       ? const Border(
-                          right: BorderSide(
-                            color: _kFirmTableLine,
-                            width: 1,
-                          ),
+                          right: BorderSide(color: _kFirmTableLine, width: 1),
                         )
                       : null,
                 ),

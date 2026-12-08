@@ -36,6 +36,18 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.6
 
+  # The crown medallion renders the adopted master vector (master
+  # v14) through flutter_svg: a pure rendering library that draws
+  # the SVG on the local canvas. It opens no network connection
+  # and collects nothing.
+  flutter_svg: ^2.2.3
+
+  # Link opening (lib/links.dart) hands destinations to the
+  # platform through url_launcher — the first-party plugin that
+  # delegates to the system browser or the platform in-app browser
+  # view. It carries no analytics and collects nothing.
+  url_launcher: ^6.3.2
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -77,6 +89,34 @@ flutter:
   # and hands it to the engine at founding time.
   assets:
     - assets/packs/starter-1926-h1.json
+    # The adopted master vector of the Negative Line Crown (master
+    # v14, Marketing), rendered by the title screen's medallion.
+    - assets/images/crown-mark.svg
+    # The approved Mockup 1 office scene (v2), the title screen's
+    # living backdrop under its navy treatment.
+    - assets/images/office-1926.webp
+    # The license text the footer's license link opens (Decision
+    # 79): the repository's own LICENSE, verbatim.
+    - assets/legal/polyform-noncommercial-1.0.0.txt
+    # The font license stands beside the font files, per the SIL
+    # Open Font License's terms.
+    - assets/fonts/OFL.txt
+
+  # The constant brand face (Marketing, settled Dec 7, 2026):
+  # Source Serif 4, from Adobe's open-source release, licensed
+  # under the SIL Open Font License 1.1 (assets/fonts/OFL.txt).
+  # The static instances cover the weights the brand surfaces
+  # call for: regular text, the semibold of headings and the
+  # name, and bold.
+  fonts:
+    - family: Source Serif 4
+      fonts:
+        - asset: assets/fonts/SourceSerif4-Regular.otf
+          weight: 400
+        - asset: assets/fonts/SourceSerif4-Semibold.otf
+          weight: 600
+        - asset: assets/fonts/SourceSerif4-Bold.otf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -141,7 +141,7 @@ abstract final class Fixtures {
       CorporateAction(
           date: const GameDate(year: 1926, month: 3, day: 1),
           kind: CorporateActionKind.cashDividend,
-          cashPerShareCents: 25,
+          cashPerShareEighthsOfCent: 200,
           verification: VerificationStatus.placeholder,
           note: 'Test fixture.'),
       CorporateAction(

@@ -26,7 +26,7 @@ enum CorporateActionKind {
   /// percent stock dividend carries numerator 11 and denominator 10.
   stockDividend('stockDividend'),
 
-  /// Cash paid per share held, in cents.
+  /// Cash paid per share held, in eighths of a cent.
   cashDividend('cashDividend'),
 
   /// Rights issued to holders. Recorded and reported by the engine;
@@ -68,10 +68,13 @@ class CorporateAction {
   final int? ratioNumerator;
   final int? ratioDenominator;
 
-  /// For cashDividend: cash paid per share, in cents. For merger: a
-  /// recorded cash consideration per share, informational only (see
-  /// the merger note on CorporateActionKind). Null otherwise.
-  final int? cashPerShareCents;
+  /// For cashDividend: cash paid per share, in eighths of a cent
+  /// (Post-Walk Ruling 7: era dividends were routinely declared in
+  /// fractions of a cent — 37 1/2 cents is 300 — which integer
+  /// cents cannot represent exactly). For merger: a recorded cash
+  /// consideration per share in the same unit, informational only
+  /// (see the merger note on CorporateActionKind). Null otherwise.
+  final int? cashPerShareEighthsOfCent;
 
   /// For merger: the stable identifier of the successor company.
   /// For nameChange: not used. Null otherwise.
@@ -87,7 +90,7 @@ class CorporateAction {
     required this.kind,
     this.ratioNumerator,
     this.ratioDenominator,
-    this.cashPerShareCents,
+    this.cashPerShareEighthsOfCent,
     this.successorCompanyID,
     this.newName,
     required this.verification,
@@ -102,8 +105,8 @@ class CorporateAction {
       ratioNumerator: asIntOrNull(map['ratioNumerator'], 'ratioNumerator'),
       ratioDenominator:
           asIntOrNull(map['ratioDenominator'], 'ratioDenominator'),
-      cashPerShareCents:
-          asIntOrNull(map['cashPerShareCents'], 'cashPerShareCents'),
+      cashPerShareEighthsOfCent: asIntOrNull(
+          map['cashPerShareEighthsOfCent'], 'cashPerShareEighthsOfCent'),
       successorCompanyID:
           asStringOrNull(map['successorCompanyID'], 'successorCompanyID'),
       newName: asStringOrNull(map['newName'], 'newName'),
@@ -113,7 +116,8 @@ class CorporateAction {
   }
 
   Map<String, Object?> toJson() => {
-        if (cashPerShareCents != null) 'cashPerShareCents': cashPerShareCents,
+        if (cashPerShareEighthsOfCent != null)
+          'cashPerShareEighthsOfCent': cashPerShareEighthsOfCent,
         'date': date.toJson(),
         'kind': kind.toJson(),
         if (newName != null) 'newName': newName,
@@ -148,7 +152,7 @@ class CorporateAction {
       other.kind == kind &&
       other.ratioNumerator == ratioNumerator &&
       other.ratioDenominator == ratioDenominator &&
-      other.cashPerShareCents == cashPerShareCents &&
+      other.cashPerShareEighthsOfCent == cashPerShareEighthsOfCent &&
       other.successorCompanyID == successorCompanyID &&
       other.newName == newName &&
       other.verification == verification &&
@@ -156,7 +160,7 @@ class CorporateAction {
 
   @override
   int get hashCode => Object.hash(date, kind, ratioNumerator, ratioDenominator,
-      cashPerShareCents, successorCompanyID, newName, verification, note);
+      cashPerShareEighthsOfCent, successorCompanyID, newName, verification, note);
 }
 
 /// The dated corporate-action log of one company, sorted by date.

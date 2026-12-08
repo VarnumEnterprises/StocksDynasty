@@ -5,36 +5,41 @@
 // line, four equal actions, and the two-line legal footer whose three links
 // follow Decision 79.
 //
-// Build notes for this pass:
-//   * The medallion below is a CustomPainter approximation of the mark.
-//     The adopted master vector (Marketing, master v14) swaps in as the
-//     production art in a later step; the painter keeps the mark whole and
-//     uncropped, as the brand rules require.
-//   * The name is set in Source Serif 4 when that family is bundled with
-//     the app. Until the font files land, the fallback chain below carries
-//     the serif voice (Georgia on Apple platforms, Times New Roman, then
-//     the platform serif).
-//   * The footer link targets are wired to placeholder handlers that do
-//     nothing yet. Real link opening arrives with the link destination
-//     setting (Decision 57): Default Browser or In-Game Viewer. No browser
-//     opens in this pass.
+// Build notes:
+//   * The medallion is the adopted master vector itself (Marketing,
+//     master v14), rendered from the bundled SVG by flutter_svg —
+//     the gold mark whole and uncropped on its navy disc, inside
+//     the brass rim the approved screen draws around it.
+//   * The name is set in Source Serif 4, bundled with the app from
+//     Adobe's open-source release under the SIL Open Font License
+//     1.1; the fallback chain in lib/brand.dart stands behind it.
+//   * The background is the approved Mockup 1 office scene (v2) as
+//     the living backdrop, under the navy treatment: a navy wash
+//     overall, deepening toward the edges, so the lockup reads
+//     first, as Mockup 14 draws it.
+//   * The footer links are live (Decision 79), opening through
+//     lib/links.dart under the player's link destination choice
+//     (Decision 57): the license name opens the Legal page in the
+//     game; the two web links open in the default browser or the
+//     in-game viewer, as the Settings Links control stands.
 //   * New Firm opens the founding flow (lib/founding.dart): character
 //     creation, firm naming, and the first office. Continue restores
 //     the most recently saved firm and Your Firms opens the firm
 //     book (lib/firms.dart); saving stands in lib/saves.dart.
-//     Settings navigates to the settings page below, whose Saving
-//     section is a working control (Decision 80) while its other
-//     sections remain the approved placeholder notes.
+//     Settings navigates to the settings page below, whose Links
+//     and Saving sections are working controls (Decisions 57 and
+//     80) while its other sections remain the approved placeholder
+//     notes.
 
 import 'dart:async';
-import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
 import 'firms.dart';
 import 'founding.dart';
+import 'links.dart';
 import 'saves.dart';
 
 export 'brand.dart';
@@ -118,9 +123,7 @@ class TitleScreen extends StatelessWidget {
       );
       return;
     }
-    final SavedFirm? newest = result.firms.isEmpty
-        ? null
-        : result.firms.first;
+    final SavedFirm? newest = result.firms.isEmpty ? null : result.firms.first;
     final bool newestIsUnreadable = result.unreadable.any(
       (UnreadableSave entry) =>
           newest == null || entry.savedAt.isAfter(newest.savedAt),
@@ -152,72 +155,131 @@ class TitleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kBrandNavy,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 40,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    const _CrownMedallion(size: 176),
-                    const SizedBox(height: 28),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        'Stocks Dynasty',
-                        textAlign: TextAlign.center,
-                        style: brandSerif(
-                          fontSize: 46,
-                          color: kBrassGold,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 2,
+      body: Stack(
+        children: <Widget>[
+          const _OfficeBackdrop(),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 40,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        const _CrownMedallion(size: 176),
+                        const SizedBox(height: 28),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Stocks Dynasty',
+                            textAlign: TextAlign.center,
+                            style: brandSerif(
+                              fontSize: 46,
+                              color: kBrassGold,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 2,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 14),
+                        const _EraLine(),
+                        const SizedBox(height: 44),
+                        _TitleButton(
+                          label: 'New Firm',
+                          onPressed: () {
+                            _openFoundingFlow(context);
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        _TitleButton(
+                          label: 'Continue',
+                          onPressed: () {
+                            unawaited(_openContinue(context));
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        _TitleButton(
+                          label: 'Your Firms',
+                          onPressed: () {
+                            _openYourFirms(context);
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        _TitleButton(
+                          label: 'Settings',
+                          onPressed: () {
+                            _openSettings(context);
+                          },
+                        ),
+                        const SizedBox(height: 48),
+                        const _LegalFooter(),
+                      ],
                     ),
-                    const SizedBox(height: 14),
-                    const _EraLine(),
-                    const SizedBox(height: 44),
-                    _TitleButton(
-                      label: 'New Firm',
-                      onPressed: () {
-                        _openFoundingFlow(context);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    _TitleButton(
-                      label: 'Continue',
-                      onPressed: () {
-                        unawaited(_openContinue(context));
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    _TitleButton(
-                      label: 'Your Firms',
-                      onPressed: () {
-                        _openYourFirms(context);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    _TitleButton(
-                      label: 'Settings',
-                      onPressed: () {
-                        _openSettings(context);
-                      },
-                    ),
-                    const SizedBox(height: 48),
-                    const _LegalFooter(),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The living backdrop of approved Mockup 14: the 1926 office
+/// scene of approved Mockup 1 (v2), laid full-bleed behind the
+/// lockup under the navy treatment — a navy wash over the whole
+/// scene, deepening toward the edges, so the warm office glows
+/// through at the center and the foreground reads first. The
+/// scene carries no information; it is set dressing, and the
+/// semantics tree passes it by.
+///
+/// The render stands at 1920 by 1280, which carries a desktop
+/// window at its own size without softening; on a larger display
+/// it upscales gently, as a backdrop may. Production art at a
+/// higher resolution can replace the asset without a code change.
+class _OfficeBackdrop extends StatelessWidget {
+  const _OfficeBackdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: ExcludeSemantics(
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            Image.asset(
+              'assets/images/office-1926.webp',
+              fit: BoxFit.cover,
+              // While the scene loads, and if it ever cannot, the
+              // field stands on the plain brand navy, as the first
+              // title build shipped it.
+              errorBuilder:
+                  (BuildContext context, Object error, StackTrace? stack) {
+                    return const ColoredBox(color: kBrandNavy);
+                  },
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.15),
+                  radius: 1.15,
+                  colors: <Color>[
+                    Color(0x8C121758),
+                    Color(0xC4121758),
+                    Color(0xF2121758),
+                  ],
+                  stops: <double>[0, 0.55, 1],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -312,46 +374,17 @@ class _TitleButton extends StatelessWidget {
 /// The links carry their own quiet treatment — a soft brass-gold lift
 /// with the faintest hint of an underline — a third link kind, distinct
 /// from citation links (solid underline) and encyclopedia links (dotted
-/// underline). Their handlers are placeholders in this pass.
-class _LegalFooter extends StatefulWidget {
+/// underline).
+///
+/// The links are live, opening through lib/links.dart under the
+/// player's link destination choice (Decision 57). Each link stands
+/// as its own segment with its own semantics — the link trait, a
+/// label naming where it leads, and its own tap action — so a
+/// screen reader reaches and activates each one on its own. The
+/// footer as a whole keeps its full plain-language label, standing
+/// as its own node above the segments.
+class _LegalFooter extends StatelessWidget {
   const _LegalFooter();
-
-  @override
-  State<_LegalFooter> createState() => _LegalFooterState();
-}
-
-class _LegalFooterState extends State<_LegalFooter> {
-  late final TapGestureRecognizer _projectLinkRecognizer;
-  late final TapGestureRecognizer _varnumLinkRecognizer;
-  late final TapGestureRecognizer _varnumCopyrightLinkRecognizer;
-  late final TapGestureRecognizer _licenseLinkRecognizer;
-
-  // Placeholder link handlers (Decision 79). The destinations are the
-  // game website, varnent.com, and the license text; opening behavior
-  // follows the link destination setting (Decision 57) in a later build.
-  void _openGameWebsite() {}
-  void _openVarnumEnterprisesWebsite() {}
-  void _openLicenseText() {}
-
-  @override
-  void initState() {
-    super.initState();
-    _projectLinkRecognizer = TapGestureRecognizer()..onTap = _openGameWebsite;
-    _varnumLinkRecognizer = TapGestureRecognizer()
-      ..onTap = _openVarnumEnterprisesWebsite;
-    _varnumCopyrightLinkRecognizer = TapGestureRecognizer()
-      ..onTap = _openVarnumEnterprisesWebsite;
-    _licenseLinkRecognizer = TapGestureRecognizer()..onTap = _openLicenseText;
-  }
-
-  @override
-  void dispose() {
-    _projectLinkRecognizer.dispose();
-    _varnumLinkRecognizer.dispose();
-    _varnumCopyrightLinkRecognizer.dispose();
-    _licenseLinkRecognizer.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +398,38 @@ class _LegalFooterState extends State<_LegalFooter> {
       decoration: TextDecoration.underline,
       decorationColor: kBrassGold.withValues(alpha: 0.45),
     );
+
+    // The plain segments carry no semantics of their own: left
+    // bare, their text would gather into the footer's own node
+    // and repeat the sentence the full label already speaks.
+    Widget plain(String text) {
+      return ExcludeSemantics(child: Text(text, style: baseStyle));
+    }
+
+    Widget link({
+      required String text,
+      required String semanticsLabel,
+      required LinkDestination destination,
+    }) {
+      void open() {
+        unawaited(openLink(context, destination));
+      }
+
+      return Semantics(
+        link: true,
+        label: semanticsLabel,
+        onTap: open,
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            onTap: open,
+            child: Text(text, style: linkStyle),
+          ),
+        ),
+      );
+    }
+
     return Semantics(
+      container: true,
       label:
           'Stocks Dynasty is a project of Varnum Enterprises. '
           'Copyright 2026 Varnum Enterprises. '
@@ -373,45 +437,47 @@ class _LegalFooterState extends State<_LegalFooter> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text.rich(
-            TextSpan(
-              style: baseStyle,
-              children: <TextSpan>[
-                const TextSpan(text: 'Stocks Dynasty is a '),
-                TextSpan(
-                  text: 'project',
-                  style: linkStyle,
-                  recognizer: _projectLinkRecognizer,
-                ),
-                const TextSpan(text: ' of '),
-                TextSpan(
-                  text: 'Varnum Enterprises',
-                  style: linkStyle,
-                  recognizer: _varnumLinkRecognizer,
-                ),
-                const TextSpan(text: ' · © 2026 '),
-                TextSpan(
-                  text: 'Varnum Enterprises',
-                  style: linkStyle,
-                  recognizer: _varnumCopyrightLinkRecognizer,
-                ),
-              ],
-            ),
-            textAlign: TextAlign.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              plain('Stocks Dynasty is a '),
+              link(
+                text: 'project',
+                semanticsLabel: 'project, link to the Stocks Dynasty website',
+                destination: LinkDestination.gameWebsite,
+              ),
+              plain(' of '),
+              link(
+                text: 'Varnum Enterprises',
+                semanticsLabel:
+                    'Varnum Enterprises, link to the Varnum '
+                    'Enterprises website',
+                destination: LinkDestination.varnumEnterprises,
+              ),
+              plain(' · © 2026 '),
+              link(
+                text: 'Varnum Enterprises',
+                semanticsLabel:
+                    'Varnum Enterprises, link to the Varnum '
+                    'Enterprises website',
+                destination: LinkDestination.varnumEnterprises,
+              ),
+            ],
           ),
-          Text.rich(
-            TextSpan(
-              style: baseStyle,
-              children: <TextSpan>[
-                const TextSpan(text: 'Source Available under '),
-                TextSpan(
-                  text: 'PolyForm Noncommercial 1.0.0',
-                  style: linkStyle,
-                  recognizer: _licenseLinkRecognizer,
-                ),
-              ],
-            ),
-            textAlign: TextAlign.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              plain('Source Available under '),
+              link(
+                text: 'PolyForm Noncommercial 1.0.0',
+                semanticsLabel:
+                    'PolyForm Noncommercial 1.0.0, link to the '
+                    'license text',
+                destination: LinkDestination.licenseText,
+              ),
+            ],
           ),
         ],
       ),
@@ -419,12 +485,11 @@ class _LegalFooterState extends State<_LegalFooter> {
   }
 }
 
-/// The Negative Line Crown medallion, drawn as a CustomPainter
-/// approximation for this pass: a brass-rimmed navy disc, the crown in
-/// brass gold, the rising line cut through the crown body in navy
-/// negative space and leaving the crown as a gold line that ends in an
-/// arrowhead at the top right. The adopted master vector replaces this
-/// painter as the production art in a later step.
+/// The Negative Line Crown medallion: the adopted master vector
+/// itself (Marketing, master v14), rendered from the bundled SVG —
+/// the brass gold mark whole and uncropped on its navy disc, as
+/// the brand rules require — inside the brass rim the approved
+/// screen draws around the disc. No part of the mark is redrawn.
 class _CrownMedallion extends StatelessWidget {
   const _CrownMedallion({required this.size});
 
@@ -436,121 +501,40 @@ class _CrownMedallion extends StatelessWidget {
       image: true,
       label: 'The Stocks Dynasty crown mark',
       child: ExcludeSemantics(
-        child: CustomPaint(
-          size: Size(size, size),
-          painter: _CrownMedallionPainter(),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: kBrandNavy,
+            border: Border.all(color: kBrassGold, width: size * 0.035),
+          ),
+          child: ClipOval(
+            child: SvgPicture.asset(
+              'assets/images/crown-mark.svg',
+              fit: BoxFit.contain,
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _CrownMedallionPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Offset center = Offset(size.width / 2, size.height / 2);
-    final double radius = size.width / 2;
-
-    // The disc: a deep navy field inside a brass rim.
-    final Paint discPaint = Paint()..color = const Color(0xFF0D1040);
-    canvas.drawCircle(center, radius, discPaint);
-    final Paint rimPaint = Paint()
-      ..color = kBrassGold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = radius * 0.07;
-    canvas.drawCircle(center, radius - radius * 0.035, rimPaint);
-    final Paint innerRingPaint = Paint()
-      ..color = kBrassGold.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(center, radius * 0.86, innerRingPaint);
-
-    // Crown geometry, in units of the disc radius, relative to center.
-    Offset point(double x, double y) {
-      return Offset(center.dx + x * radius, center.dy + y * radius);
-    }
-
-    // The crown body: three points with two valleys over a straight base.
-    final Path crown = Path()
-      ..moveTo(point(-0.52, 0.30).dx, point(-0.52, 0.30).dy)
-      ..lineTo(point(-0.52, -0.18).dx, point(-0.52, -0.18).dy)
-      ..lineTo(point(-0.26, 0.02).dx, point(-0.26, 0.02).dy)
-      ..lineTo(point(0.0, -0.34).dx, point(0.0, -0.34).dy)
-      ..lineTo(point(0.26, 0.02).dx, point(0.26, 0.02).dy)
-      ..lineTo(point(0.52, -0.18).dx, point(0.52, -0.18).dy)
-      ..lineTo(point(0.52, 0.30).dx, point(0.52, 0.30).dy)
-      ..close();
-    final Paint crownPaint = Paint()..color = kBrassGold;
-    canvas.drawPath(crown, crownPaint);
-
-    // The rising line, cut through the crown body in navy negative space.
-    final Path cut = Path()
-      ..moveTo(point(-0.44, 0.16).dx, point(-0.44, 0.16).dy)
-      ..lineTo(point(-0.18, 0.05).dx, point(-0.18, 0.05).dy)
-      ..lineTo(point(0.02, 0.10).dx, point(0.02, 0.10).dy)
-      ..lineTo(point(0.20, -0.02).dx, point(0.20, -0.02).dy)
-      ..lineTo(point(0.38, -0.04).dx, point(0.38, -0.04).dy);
-    final Paint cutPaint = Paint()
-      ..color = const Color(0xFF0D1040)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = radius * 0.075
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(cut, cutPaint);
-
-    // The line leaves the crown in gold and ends in an arrowhead.
-    final Offset exitStart = point(0.38, -0.04);
-    final Offset exitEnd = point(0.60, -0.30);
-    final Paint linePaint = Paint()
-      ..color = kBrassGold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = radius * 0.055
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(exitStart, exitEnd, linePaint);
-
-    final double angle = math.atan2(
-      exitEnd.dy - exitStart.dy,
-      exitEnd.dx - exitStart.dx,
-    );
-    final double headLength = radius * 0.16;
-    final double headSpread = 0.42;
-    Offset headPoint(double direction) {
-      return Offset(
-        exitEnd.dx + headLength * math.cos(direction),
-        exitEnd.dy + headLength * math.sin(direction),
-      );
-    }
-
-    final Path arrowhead = Path()
-      ..moveTo(exitEnd.dx, exitEnd.dy)
-      ..lineTo(
-        headPoint(angle + math.pi - headSpread).dx,
-        headPoint(angle + math.pi - headSpread).dy,
-      )
-      ..lineTo(
-        headPoint(angle + math.pi + headSpread).dx,
-        headPoint(angle + math.pi + headSpread).dy,
-      )
-      ..close();
-    canvas.drawPath(arrowhead, crownPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
-  }
-}
-
 /// The Settings page, carrying the approved sections of Mockup 16
 /// (v3 form) — Links, Sound, Reading and Motion, Play, and Saving.
-/// Four sections still carry their placeholder notes; the controls
-/// themselves arrive with their own build steps. Saving is real:
-/// the Autosave cadence of Decision 80, in the player's own terms —
+/// Three sections still carry their placeholder notes; the controls
+/// themselves arrive with their own build steps. Links is real:
+/// the link destination choice of Decision 57 — Default Browser
+/// or In-Game Viewer — persisted in the app preferences
+/// (lib/saves.dart) and honored by every link in the game, the
+/// title screen footer's first among them. Saving is real: the
+/// Autosave cadence of Decision 80, in the player's own terms —
 /// Each Turn (the standard the game ships with), Every 15 Minutes,
-/// or Never — persisted in the app preferences (lib/saves.dart) and
-/// honored by every open firm. The Saving section stands on its
-/// own, separate from Play and its Game Speed, as the mockup
-/// directs: the one never displaces or crowds the other.
+/// or Never — persisted in the same preferences and honored by
+/// every open firm. The Saving section stands on its own,
+/// separate from Play and its Game Speed, as the mockup directs:
+/// the one never displaces or crowds the other.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -560,6 +544,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   AutosaveMode _mode = AutosaveMode.eachTurn;
+  LinkOpenMode _linkMode = LinkOpenMode.defaultBrowser;
 
   @override
   void initState() {
@@ -568,11 +553,13 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _loadMode() async {
-    final AutosaveMode mode = await resolveSaveServices().preferences
-        .autosaveMode();
+    final AppPreferences preferences = resolveSaveServices().preferences;
+    final AutosaveMode mode = await preferences.autosaveMode();
+    final LinkOpenMode linkMode = await preferences.linkOpenMode();
     if (mounted) {
       setState(() {
         _mode = mode;
+        _linkMode = linkMode;
       });
     }
   }
@@ -589,6 +576,26 @@ class _SettingsPageState extends State<SettingsPage> {
           const SnackBar(
             content: Text(
               'The autosave choice could not be written just now. '
+              'It stands for this visit and will be offered again.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _chooseLinkMode(LinkOpenMode mode) async {
+    setState(() {
+      _linkMode = mode;
+    });
+    try {
+      await resolveSaveServices().preferences.setLinkOpenMode(mode);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The link choice could not be written just now. '
               'It stands for this visit and will be offered again.',
             ),
           ),
@@ -616,9 +623,11 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
         children: <Widget>[
-          const _SettingsSection(
-            heading: 'Links',
-            note: 'Open Links In: Default Browser or In-Game Viewer.',
+          _LinksSection(
+            mode: _linkMode,
+            onChoose: (LinkOpenMode mode) {
+              unawaited(_chooseLinkMode(mode));
+            },
           ),
           const _SettingsSection(
             heading: 'Sound',
@@ -641,6 +650,80 @@ class _SettingsPageState extends State<SettingsPage> {
             onChoose: (AutosaveMode mode) {
               unawaited(_chooseMode(mode));
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Links section with its working link destination control:
+/// the label and the two plaques of Decision 57 — Default Browser
+/// and In-Game Viewer — in the same house style as the Saving
+/// section below, the chosen one filled deep green with the brass
+/// check dot. The choice governs every link in the game, the
+/// title screen footer's three first among them, and how each
+/// destination opens stands in lib/links.dart.
+class _LinksSection extends StatelessWidget {
+  const _LinksSection({required this.mode, required this.onChoose});
+
+  final LinkOpenMode mode;
+  final ValueChanged<LinkOpenMode> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'Links',
+              style: brandSerif(
+                fontSize: 24,
+                color: kBrandNavy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(width: 56, height: 2, color: kBrassGold),
+          const SizedBox(height: 12),
+          Text(
+            'Open Links In',
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: <Widget>[
+              for (final LinkOpenMode option in LinkOpenMode.values)
+                _SettingsOptionPlaque(
+                  label: option.label,
+                  selected: option == mode,
+                  onPressed: () {
+                    onChoose(option);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Default Browser is the standard the game ships with. '
+            'The license link always opens inside the game, under '
+            'either choice.',
+            style: brandSerif(
+              fontSize: 15,
+              color: kInkBrown.withValues(alpha: 0.85),
+              height: 1.45,
+            ),
           ),
         ],
       ),

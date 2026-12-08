@@ -3,159 +3,723 @@ import 'dart:io';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'package:test/test.dart';
 
-import 'fixtures.dart';
-
-/// Golden-file replay: the Dart suite consumes the same language-
-/// blind JSON fixtures the Swift oracle generates into `golden/` at
-/// the project root (FLUTTER-RESCOPE-PLAN-2026-12-07-v1.md,
-/// Section 1.3). Each golden file pairs an input — a pack, a game
-/// configuration, and a scripted action sequence — with the expected
-/// output: order outcomes, step reports, and the final encoded save.
+/// Golden-file replay, reconciled with the generator's actual schema
+/// (GOLDEN-GENERATION-2026-12-07-v1.md; see
+/// GOLDEN-REPLAY-2026-12-07-v1.md for the reconciliation record).
 ///
-/// Golden schema (the shape this replay consumes):
-/// ```
-/// {
-///   "name": "...",
-///   "pack": { ...MarketDataPack... },
-///   "config": { ...GameConfig... },
-///   "headBroker": { ...OfficeCharacter... },   // optional
-///   "assistant": { ...OfficeCharacter... },     // optional
-///   "initialGranularity": "monthly",            // optional
-///   "actions": [
-///     {"order": {...Order...}},
-///     {"step": true},
-///     {"endEvent": true},
-///     {"setGranularity": "weekly"}
-///   ],
-///   "expected": {
-///     "outcomes": [ ...OrderOutcome... ],       // per order action
-///     "stepReports": [ ...StepReport... ],      // per step action
-///     "saveAs": {"firmID": "...", "firmName": "..."},
-///     "save": { ...GameSave... }
-///   }
-/// }
-/// ```
-/// Comparison is on canonical JSON (keys sorted recursively,
-/// integers exact), except the save, which is compared as canonical
-/// bytes — the byte-identical-saves property, preserved.
+/// The schema this replay consumes is the one `dump-golden` writes:
+/// `golden/manifest.json` indexes one file per module area; each file
+/// is `{"cases": [...], "formatVersion": 1, "module": "..."}`, and
+/// each case is `{"id", "kind", "input", "expected"}`. The runner
+/// below mirrors the Swift `GoldenRunner` (app/Sources/GoldenSupport)
+/// kind by kind — the same single implementation the generator and
+/// the Swift suite both call — and compares the produced tree
+/// against `expected` as canonical JSON. Saves and libraries compare
+/// through their trees exactly as the Swift runner compares them;
+/// the byte-canonical property is carried by the canonical encoding
+/// of those trees (keys sorted recursively, integers exact, 64-bit
+/// values under the format rule: a bare number inside the safe range
+/// ±(2^53 − 1), the exact decimal digits as a string outside it).
 ///
-/// STATUS: the golden generator is a separate workstream. Until
-/// files land in golden/, this suite reports the replay as pending
-/// (see DART-PORT-2026-12-07-v1.md) and the transcribed unit tests
-/// carry the coverage. A golden file that does not match the schema
-/// above is reported by name and skipped, never silently passed.
+/// Discipline: every file the manifest lists is consumed, every case
+/// in it runs, and an unrecognized file, kind, or shape fails the
+/// suite. Nothing is skipped and nothing passes silently.
+///
+/// The one standing exception is named, never silent: a file listed
+/// in [_pendingRegenerationFiles] is reported as PENDING
+/// REGENERATION by name — its test is skipped with the reason on the
+/// record, and the pending-report test below pins the set, so the
+/// exception cannot grow or linger unnoticed. A file enters the set
+/// only when the Swift generator's scenarios have changed and the
+/// fixtures on disk predate the change; it leaves the set the
+/// moment the regenerated fixtures land and its cases run again.
 void main() {
-  test('golden fixtures replay', () {
-    final goldenDir = _findGoldenDir();
-    if (goldenDir == null) {
-      print('PENDING: no golden/ directory found; golden replay has '
-          'not landed yet.');
-      return;
+  final goldenDir = _findGoldenDir();
+  if (goldenDir == null) {
+    test('golden fixtures replay', () {
+      fail('No golden/ directory found above ${Directory.current.path}; '
+          'the golden fixtures are required for this suite.');
+    });
+    return;
+  }
+
+  final manifest = asObject(
+      parseJson(File('${goldenDir.path}/manifest.json').readAsStringSync()),
+      'manifest');
+  final entries = [
+    for (final entry in asArray(manifest['files'], 'manifest.files'))
+      asObject(entry, 'manifest file entry')
+  ];
+
+  test('golden manifest: the file set is exactly the indexed set', () {
+    expect(manifest['formatVersion'], 1);
+    expect(entries, hasLength(10),
+        reason: 'the manifest indexes 10 golden files');
+    var total = 0;
+    for (final entry in entries) {
+      total += asInt(entry['caseCount'], 'caseCount');
     }
-    final files = goldenDir
+    expect(total, 85, reason: 'the manifest promises 85 cases in total');
+    final onDisk = goldenDir
         .listSync()
         .whereType<File>()
-        .where((f) => f.path.endsWith('.json'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-    if (files.isEmpty) {
-      print('PENDING: golden/ exists but holds no fixtures yet.');
-      return;
-    }
-    var replayed = 0;
-    for (final file in files) {
-      final parsed = parseJson(file.readAsStringSync());
-      if (parsed is! Map<String, Object?> ||
-          parsed['pack'] == null ||
-          parsed['config'] == null ||
-          parsed['actions'] == null ||
-          parsed['expected'] == null) {
-        print('SKIPPED (schema not recognized): ${file.path}');
-        continue;
-      }
-      _replayGolden(parsed, file.path);
-      replayed++;
-    }
-    print('Golden fixtures replayed: $replayed of ${files.length}.');
+        .map((f) => f.uri.pathSegments.last)
+        .where((name) => name.endsWith('.json'))
+        .toSet();
+    final indexed = {
+      'manifest.json',
+      for (final entry in entries) asString(entry['file'], 'file'),
+    };
+    expect(onDisk, indexed,
+        reason: 'every JSON file in golden/ is indexed by the manifest, '
+            'and every indexed file is on disk');
   });
+
+  test('golden replay: files pending regeneration are named', () {
+    // The pending set is exactly the designed set: if a regeneration
+    // lands, this test fails until the file leaves the set and its
+    // cases run again; if a new file is ever held back, it is added
+    // here by name, on the record.
+    expect(
+        _pendingRegenerationFiles,
+        {'corporate-actions.json', 'pack-model.json', 'save-state.json'},
+        reason: 'three golden files await regenerated fixtures: '
+            'Post-Walk Ruling 7 renamed the dividend amount field to '
+            'cashPerShareEighthsOfCent and added three fractional-'
+            'dividend cases to the generator; the fixtures on disk '
+            'predate the change. corporate-actions.json carries the '
+            'dividend in its scenario packs; pack-model.json in its '
+            'pack-round-trip-action case; save-state.json in its '
+            'library-corporate-action-history case. Regenerate with '
+            'dump-golden on the Mac and remove the files from '
+            '_pendingRegenerationFiles.');
+    for (final fileName in _pendingRegenerationFiles) {
+      expect(entries.any((entry) => entry['file'] == fileName), isTrue,
+          reason: '$fileName is named pending but is not in the manifest');
+    }
+  });
+
+  for (final entry in entries) {
+    final fileName = asString(entry['file'], 'file');
+    final module = asString(entry['module'], 'module');
+    final caseCount = asInt(entry['caseCount'], 'caseCount');
+    final pendingReason = _pendingRegenerationFiles.contains(fileName)
+        ? 'PENDING REGENERATION: $fileName — the fixtures on disk '
+            'predate Post-Walk Ruling 7 (the dividend amount field '
+            'renamed to cashPerShareEighthsOfCent, and three '
+            'fractional-dividend cases added to corporate-actions); '
+            'regenerate with dump-golden on the Mac.'
+        : null;
+    test('golden replay: $fileName ($module)', () {
+      final tree = asObject(
+          parseJson(File('${goldenDir.path}/$fileName').readAsStringSync()),
+          fileName);
+      expect(tree['formatVersion'], 1, reason: fileName);
+      expect(tree['module'], module, reason: fileName);
+      final cases = asArray(tree['cases'], '$fileName cases');
+      expect(cases, hasLength(caseCount),
+          reason: '$fileName case count against the manifest');
+      for (final caseValue in cases) {
+        final goldenCase = asObject(caseValue, '$fileName case');
+        final id = asString(goldenCase['id'], 'case id');
+        final kind = asString(goldenCase['kind'], 'case kind');
+        final produced = runGoldenCase(kind, goldenCase['input']);
+        expect(
+          canonicalJsonEncode(_goldenNormalize(produced)),
+          canonicalJsonEncode(goldenCase['expected']),
+          reason: '$fileName case $id (kind $kind)',
+        );
+      }
+    }, skip: pendingReason);
+  }
 }
+
+/// Golden files whose fixtures on disk predate a generator change
+/// and stand AWAITING REGENERATED FIXTURES. Each entry is reported
+/// as pending regeneration by name (the skipped per-file test and
+/// the pending-report test above); every other file still runs.
+/// Remove a file from this set the moment its regenerated fixtures
+/// land — the pending-report test pins the set so the removal
+/// cannot be forgotten.
+///
+/// Post-Walk Ruling 7 (Dec 7, 2026) holds three files here: the
+/// dividend amount field was renamed (cashPerShareCents →
+/// cashPerShareEighthsOfCent) and three fractional-dividend cases
+/// were added to the generator. corporate-actions.json carries the
+/// dividend in its scenario packs, pack-model.json in its
+/// pack-round-trip-action case, and save-state.json in its
+/// library-corporate-action-history case; the other seven files
+/// carry no dividend amount and run unchanged.
+const Set<String> _pendingRegenerationFiles = {
+  'corporate-actions.json',
+  'pack-model.json',
+  'save-state.json',
+};
 
 Directory? _findGoldenDir() {
   var dir = Directory.current;
-  for (var i = 0; i < 8; i++) {
+  for (var i = 0; i < 10; i++) {
     final candidate = Directory('${dir.path}/golden');
-    if (candidate.existsSync()) return candidate;
+    if (File('${candidate.path}/manifest.json').existsSync()) {
+      return candidate;
+    }
     dir = dir.parent;
   }
   return null;
 }
 
-void _replayGolden(Map<String, Object?> golden, String source) {
-  final pack = MarketDataPack.fromJson(golden['pack']);
-  final config = GameConfig.fromJson(golden['config']);
-  final headBroker = golden['headBroker'] == null
-      ? Fixtures.broker(name: 'Ada')
-      : OfficeCharacter.fromJson(golden['headBroker']);
-  final assistant = golden['assistant'] == null
-      ? Fixtures.assistant(name: 'Sam')
-      : OfficeCharacter.fromJson(golden['assistant']);
+// ---------------------------------------------------------------------------
+// The golden value domain
+// ---------------------------------------------------------------------------
+
+/// The JSON safe-integer limit of the golden format: 2^53 − 1.
+const int _safeIntegerLimit = 9007199254740991;
+
+/// A 64-bit value in golden form: a bare integer inside the safe
+/// range, the exact decimal digits as a string outside it — the form
+/// `GoldenValue.uint64` writes on the Swift side.
+Object? _uint64Tree(int bits) {
+  final unsigned = BigInt.from(bits).toUnsigned(64);
+  if (unsigned <= BigInt.from(_safeIntegerLimit)) return unsigned.toInt();
+  return unsigned.toString();
+}
+
+/// Walks a produced tree and puts every 64-bit field in golden form.
+/// The engine's `toJson` methods wrap UInt64 fields in [UnsignedInt64]
+/// (which the canonical encoder renders as bare unsigned digits); the
+/// golden format carries those same values as digit strings when
+/// they leave the safe range, so they are converted here, at the
+/// comparison boundary, and nowhere else.
+Object? _goldenNormalize(Object? value) {
+  if (value is UnsignedInt64) return _uint64Tree(value.bits);
+  if (value is Map) {
+    return <String, Object?>{
+      for (final entry in value.entries)
+        (entry.key as String): _goldenNormalize(entry.value),
+    };
+  }
+  if (value is List) {
+    return <Object?>[for (final element in value) _goldenNormalize(element)];
+  }
+  return value;
+}
+
+// ---------------------------------------------------------------------------
+// Input reading, mirroring GoldenRunner's require* helpers
+// ---------------------------------------------------------------------------
+
+Map<String, Object?> _object(Object? value, String field) =>
+    asObject(value, field);
+
+List<Object?> _array(Object? value, String field) => asArray(value, field);
+
+int _int(Object? value, String field) => asInt(value, field);
+
+String _string(Object? value, String field) => asString(value, field);
+
+/// A seed in golden form: always a decimal-digit string in case
+/// inputs, but a safe-range integer is accepted, as the Swift
+/// runner's `uint64Value` accepts both.
+int _seedBits(Object? value) {
+  if (value is String) return BigInt.parse(value).toSigned(64).toInt();
+  if (value is int) return value;
+  if (value is BigInt) return value.toSigned(64).toInt();
+  throw const FormatException('Seed must be a digit string or an integer');
+}
+
+GameDate _date(Object? value) => GameDate.fromJson(value);
+
+// ---------------------------------------------------------------------------
+// Mapping trees, mirroring GoldenMapping field by field
+// ---------------------------------------------------------------------------
+
+Map<String, Object?> _clockTree(GameClock clock) => {
+      ...clock.toJson(),
+      'isInEventMode': clock.isInEventMode,
+    };
+
+Map<String, Object?> _portfolioTree(Portfolio portfolio) {
+  final positions = portfolio.positions.values.toList()
+    ..sort((a, b) => a.companyID.compareTo(b.companyID));
+  return {
+    'cashCents': portfolio.cashCents,
+    'realizedGainCents': portfolio.realizedGainCents,
+    'dividendIncomeCents': portfolio.dividendIncomeCents,
+    'positions': [for (final position in positions) position.toJson()],
+  };
+}
+
+Map<String, Object?> _outcomeTree(OrderOutcome outcome) => switch (outcome) {
+      OrderFilled(fill: final fill) => {
+          'status': 'filled',
+          'fill': fill.toJson(),
+        },
+      OrderRejected(rejection: final rejection) => {
+          'status': 'rejected',
+          'reason': rejection.rawValue,
+        },
+    };
+
+Map<String, Object?> _stepReportTree(StepReport report) => {
+      'newDate': report.newDate.toJson(),
+      'resolutions': [
+        for (final resolution in report.resolutions) resolution.toJson()
+      ],
+      'corporateActions': [
+        for (final action in report.corporateActions) action.toJson()
+      ],
+      'pausedEvent': report.pausedEvent?.toJson(),
+      'enteredEventMode': report.enteredEventMode,
+    };
+
+// ---------------------------------------------------------------------------
+// The runner: one branch per case kind, as GoldenRunner runs them
+// ---------------------------------------------------------------------------
+
+Object? runGoldenCase(String kind, Object? input) {
+  switch (kind) {
+    case 'rngStream':
+      {
+        final map = _object(input, 'input');
+        final random = DeterministicRandom(seed: _seedBits(map['seed']));
+        final count = _int(map['count'], 'count');
+        return {
+          'values': [for (var i = 0; i < count; i++) _uint64Tree(random.nextUInt64())],
+          'finalState': _uint64Tree(random.state),
+        };
+      }
+    case 'rngStreamLong':
+      {
+        final map = _object(input, 'input');
+        final random = DeterministicRandom(seed: _seedBits(map['seed']));
+        final count = _int(map['count'], 'count');
+        var last = 0;
+        for (var i = 0; i < count; i++) {
+          last = random.nextUInt64();
+        }
+        return {
+          'lastValue': _uint64Tree(last),
+          'finalState': _uint64Tree(random.state),
+        };
+      }
+    case 'rngBounded':
+      {
+        final map = _object(input, 'input');
+        final random = DeterministicRandom(seed: _seedBits(map['seed']));
+        final bound = _int(map['bound'], 'bound');
+        final count = _int(map['count'], 'count');
+        return {
+          'values': [
+            for (var i = 0; i < count; i++) random.nextInt(below: bound)
+          ],
+          'finalState': _uint64Tree(random.state),
+        };
+      }
+    case 'rngPick':
+      {
+        final map = _object(input, 'input');
+        final random = DeterministicRandom(seed: _seedBits(map['seed']));
+        final names = [
+          for (final element in _array(map['elements'], 'elements'))
+            _string(element, 'element')
+        ];
+        final count = _int(map['count'], 'count');
+        return {
+          'picks': [for (var i = 0; i < count; i++) random.pick(names)],
+          'finalState': _uint64Tree(random.state),
+        };
+      }
+    case 'priceFacts':
+      {
+        final map = _object(input, 'input');
+        final price = PriceEighths(_int(map['eighths'], 'eighths'));
+        final fraction = price.reducedFraction;
+        return {
+          'wholeDollars': price.wholeDollars,
+          'remainderEighths': price.remainderEighths,
+          'reducedNumerator': fraction.numerator,
+          'reducedDenominator': fraction.denominator,
+          'fractionString': price.fractionString,
+          'displayString': price.displayString,
+          'centsTimesTwo': price.centsTimesTwo,
+          'exactCents': price.exactCents,
+        };
+      }
+    case 'priceFromCents':
+      {
+        final map = _object(input, 'input');
+        final cents = _int(map['cents'], 'cents');
+        return {'eighths': PriceEighths.exactFromCents(cents)?.eighths};
+      }
+    case 'settlement':
+      {
+        final map = _object(input, 'input');
+        final price = PriceEighths(_int(map['eighths'], 'eighths'));
+        final shares = _int(map['shares'], 'shares');
+        return {'settlementCents': price.settlementCents(shares: shares)};
+      }
+    case 'priceArithmetic':
+      {
+        final map = _object(input, 'input');
+        final a = PriceEighths(_int(map['a'], 'a'));
+        final b = PriceEighths(_int(map['b'], 'b'));
+        final shares = _int(map['shares'], 'shares');
+        return {
+          'sum': (a + b).eighths,
+          'difference': (a - b).eighths,
+          'aTimesShares': a.times(shares: shares),
+          'comparison': a < b ? 'less' : (a > b ? 'greater' : 'equal'),
+        };
+      }
+    case 'priceEncoding':
+      {
+        final map = _object(input, 'input');
+        final price = PriceEighths(_int(map['eighths'], 'eighths'));
+        final point = PricePoint.fromJson(map['point']);
+        return {
+          'priceJSON': canonicalJsonEncode(price.toJson()),
+          'pointCanonical': point.toJson(),
+        };
+      }
+    case 'serialDay':
+      {
+        final map = _object(input, 'input');
+        final serialDays = <int>[];
+        final roundTripped = <Object?>[];
+        for (final tree in _array(map['dates'], 'dates')) {
+          final date = _date(tree);
+          serialDays.add(date.serialDay);
+          roundTripped.add(GameDate.fromSerialDay(date.serialDay).toJson());
+        }
+        return {'serialDays': serialDays, 'roundTripped': roundTripped};
+      }
+    case 'dateArithmetic':
+      {
+        final map = _object(input, 'input');
+        final results = <Object?>[];
+        for (final probeValue in _array(map['probes'], 'probes')) {
+          final probe = _object(probeValue, 'probe');
+          final start = _date(probe['start']);
+          if (probe['addDays'] != null) {
+            results.add({
+              'date': start.addingDays(_int(probe['addDays'], 'addDays')).toJson()
+            });
+          } else if (probe['addMonths'] != null) {
+            results.add({
+              'date':
+                  start.addingMonths(_int(probe['addMonths'], 'addMonths')).toJson()
+            });
+          } else if (probe['monthInfo'] == true) {
+            results.add({
+              'lastDayOfMonth': start.lastDayOfMonth.toJson(),
+              'isLastDayOfMonth': start.isLastDayOfMonth,
+              'daysInMonth': GameDate.daysInMonth(start.year, start.month),
+            });
+          } else {
+            throw const FormatException(
+                'A date probe needs addDays, addMonths, or monthInfo.');
+          }
+        }
+        return {'results': results};
+      }
+    case 'clockScript':
+      {
+        final map = _object(input, 'input');
+        final clock = GameClock(
+          startDate: _date(map['startDate']),
+          granularity: StepGranularity.fromJson(map['granularity']),
+        );
+        final snapshots = <Object?>[];
+        for (final operationValue in _array(map['operations'], 'operations')) {
+          final operation = _object(operationValue, 'operation');
+          switch (_string(operation['op'], 'op')) {
+            case 'advance':
+              clock.advance();
+            case 'advanceToMonthEnd':
+              clock.advanceToMonthEnd();
+            case 'setGranularity':
+              clock.setGranularity(
+                  StepGranularity.fromJson(operation['granularity']));
+            case 'enterEventMode':
+              clock.enterEventMode();
+            case 'exitEventMode':
+              clock.exitEventMode();
+            case 'moveTo':
+              clock.moveTo(_date(operation['date']));
+            default:
+              throw FormatException(
+                  'Unknown clock operation: ${operation['op']}');
+          }
+          snapshots.add(_clockTree(clock));
+        }
+        return {'snapshots': snapshots};
+      }
+    case 'speedConstants':
+      return {
+        'normalSpeed': StepGranularity.normalSpeed.rawValue,
+        'fastSpeed': StepGranularity.fastSpeed.rawValue,
+      };
+    case 'scenario':
+      {
+        final built = _buildEngine(_object(input, 'input'));
+        final actions = _array(
+            _object(input, 'input')['actions'], 'actions');
+        final performed = _performActions(actions, built);
+        return {
+          'results': performed.results,
+          'finalSave': performed.engine
+              .makeSave(firmID: built.firmID, firmName: built.firmName)
+              .toJson(),
+        };
+      }
+    case 'packRoundTrip':
+      {
+        final map = _object(input, 'input');
+        final pack = MarketDataPack.fromJson(map['pack']);
+        final decoded =
+            MarketDataPack.fromJson(parseJson(canonicalJsonEncode(pack.toJson())));
+        return {'canonical': pack.toJson(), 'roundTripEqual': decoded == pack};
+      }
+    case 'companyRoundTrip':
+      {
+        final map = _object(input, 'input');
+        final company = Company.fromJson(map['company']);
+        final decoded =
+            Company.fromJson(parseJson(canonicalJsonEncode(company.toJson())));
+        return {
+          'canonical': company.toJson(),
+          'roundTripEqual': decoded == company,
+          'eraAbbreviation': company.eraAbbreviation,
+          'modernSymbol': company.modernSymbol,
+        };
+      }
+    case 'pointDecode':
+      {
+        final map = _object(input, 'input');
+        final point = PricePoint.fromJson(map['point']);
+        return {
+          'date': point.date.toJson(),
+          'closeEighths': point.closeEighths.eighths,
+          'monthHighEighths': point.monthHighEighths?.eighths,
+          'monthLowEighths': point.monthLowEighths?.eighths,
+          'verification': point.verification.rawValue,
+          'benchmarkCitation': point.benchmarkCitation?.toJson(),
+        };
+      }
+    case 'statusEncoding':
+      {
+        final map = _object(input, 'input');
+        final name = _string(map['status'], 'status');
+        final status = switch (name) {
+          'placeholder' => VerificationStatus.placeholder,
+          'unverified' => VerificationStatus.unverified,
+          'verified' => VerificationStatus.verified,
+          'benchmarkDerived' => VerificationStatus.benchmarkDerived,
+          _ => throw FormatException('Unknown verification status: $name'),
+        };
+        return {
+          'rawValue': status.rawValue,
+          'equalsVerified': status == VerificationStatus.verified,
+        };
+      }
+    case 'packQueries':
+      {
+        final map = _object(input, 'input');
+        final pack = MarketDataPack.fromJson(map['pack']);
+        final results = <Object?>[];
+        for (final queryValue in _array(map['queries'], 'queries')) {
+          final query = _object(queryValue, 'query');
+          final type = _string(query['type'], 'type');
+          // The Swift runner reads companyID with an empty-string
+          // default before the switch; nextEvent queries carry none.
+          final companyID =
+              query['companyID'] is String ? query['companyID'] as String : '';
+          switch (type) {
+            case 'price':
+              final point = pack.priceOf(companyID, asOf: _date(query['asOf']));
+              results.add(point == null
+                  ? null
+                  : {'closeEighths': point.closeEighths.eighths});
+            case 'tradable':
+              final company = pack.company(companyID);
+              results.add(
+                  company?.isTradable(on: _date(query['on'])) ?? false);
+            case 'nextEvent':
+              final event = pack.nextEventAfter(_date(query['after']));
+              results.add(event?.toJson());
+            default:
+              throw FormatException('Unknown pack query type: $type');
+          }
+        }
+        return {'results': results};
+      }
+    case 'commission':
+      {
+        final map = _object(input, 'input');
+        final schedule = _string(map['schedule'], 'schedule');
+        if (schedule != 'prototype') {
+          throw FormatException('Unsupported commission schedule: $schedule');
+        }
+        return {
+          'commissionCents': CommissionSchedule.prototype.commissionCentsOn(
+            _date(map['date']),
+            tradeValueCents: _int(map['tradeValueCents'], 'tradeValueCents'),
+            shares: _int(map['shares'], 'shares'),
+          ),
+        };
+      }
+    case 'saveLibrary':
+      {
+        final map = _object(input, 'input');
+        final library = SaveLibrary();
+        for (final firmValue in _array(map['firms'], 'firms')) {
+          final firmInput = _object(firmValue, 'firm');
+          final built = _buildEngine(firmInput);
+          final performed = _performActions(
+              _array(firmInput['actions'], 'actions'), built);
+          library.upsert(performed.engine
+              .makeSave(firmID: built.firmID, firmName: built.firmName));
+        }
+        final decoded = SaveLibrary.fromJson(
+            parseJson(canonicalJsonEncode(library.toJson())));
+        return {
+          'library': library.toJson(),
+          'firmCount': library.firms.length,
+          'roundTripEqual': decoded == library,
+        };
+      }
+    case 'saveRestore':
+      {
+        final map = _object(input, 'input');
+        final built = _buildEngine(map);
+        final performed =
+            _performActions(_array(map['actions'], 'actions'), built);
+        final originalSave = performed.engine
+            .makeSave(firmID: built.firmID, firmName: built.firmName);
+        final restored =
+            GameEngine.restoring(save: originalSave, pack: built.pack);
+        final restoredSave =
+            restored.makeSave(firmID: built.firmID, firmName: built.firmName);
+        final continued = _performActions(
+          _array(map['continueActions'] ?? const [], 'continueActions'),
+          (engine: restored, pack: built.pack, firmID: built.firmID, firmName: built.firmName),
+        );
+        return {
+          'originalSave': originalSave.toJson(),
+          'restoredSave': restoredSave.toJson(),
+          'restoredEqualsOriginal': restoredSave == originalSave,
+          'results': continued.results,
+          'finalSave': continued.engine
+              .makeSave(firmID: built.firmID, firmName: built.firmName)
+              .toJson(),
+        };
+      }
+    case 'roleTitles':
+      {
+        final map = _object(input, 'input');
+        return {
+          'titles': [
+            for (final year in _array(map['years'], 'years'))
+              assistantRoleTitle(forYear: _int(year, 'year'))
+          ],
+        };
+      }
+    default:
+      throw FormatException('Unknown golden case kind: $kind');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Scenario machinery, mirroring GoldenRunner's buildEngine/performActions
+// ---------------------------------------------------------------------------
+
+typedef _Built = ({
+  GameEngine engine,
+  MarketDataPack pack,
+  String firmID,
+  String firmName,
+});
+
+_Built _buildEngine(Map<String, Object?> input) {
+  final pack = MarketDataPack.fromJson(input['pack']);
+  final configTree = _object(input['config'], 'config');
+  final config = GameConfig(
+    seed: _seedBits(configTree['seed']),
+    difficulty: Difficulty.fromJson(configTree['difficulty']),
+    rivalCount: _int(configTree['rivalCount'], 'rivalCount'),
+    startDate: _date(configTree['startDate']),
+  );
   final engine = GameEngine(
     config: config,
     pack: pack,
-    headBroker: headBroker,
-    assistant: assistant,
+    headBroker: OfficeCharacter.fromJson(input['headBroker']),
+    assistant: OfficeCharacter.fromJson(input['assistant']),
   );
-  if (golden['initialGranularity'] != null) {
-    engine.setGranularity(
-        StepGranularity.fromJson(golden['initialGranularity']));
+  if (input['engineGranularity'] != null) {
+    engine.setGranularity(StepGranularity.fromJson(input['engineGranularity']));
   }
+  return (
+    engine: engine,
+    pack: pack,
+    firmID: input['firmID'] is String ? input['firmID'] as String : 'firm-golden',
+    firmName:
+        input['firmName'] is String ? input['firmName'] as String : 'Golden Firm',
+  );
+}
 
-  final expected = asObject(golden['expected'], 'expected');
-  final expectedOutcomes =
-      asArray(expected['outcomes'] ?? const [], 'expected.outcomes');
-  final expectedReports =
-      asArray(expected['stepReports'] ?? const [], 'expected.stepReports');
-  var outcomeIndex = 0;
-  var reportIndex = 0;
-
-  for (final actionValue in asArray(golden['actions'], 'actions')) {
-    final action = asObject(actionValue, 'action');
-    if (action.containsKey('order')) {
-      final outcome = engine.execute(Order.fromJson(action['order']));
-      expect(
-        canonicalJsonEncode(outcome.toJson()),
-        canonicalJsonEncode(expectedOutcomes[outcomeIndex]),
-        reason: '$source outcome $outcomeIndex',
-      );
-      outcomeIndex++;
-    } else if (action['step'] == true) {
-      final report = engine.step();
-      expect(
-        canonicalJsonEncode(report.toJson()),
-        canonicalJsonEncode(expectedReports[reportIndex]),
-        reason: '$source step report $reportIndex',
-      );
-      reportIndex++;
-    } else if (action['endEvent'] == true) {
-      engine.endEvent();
-    } else if (action.containsKey('setGranularity')) {
-      engine.setGranularity(
-          StepGranularity.fromJson(action['setGranularity']));
-    } else {
-      fail('$source: unrecognized action $action');
+({List<Object?> results, GameEngine engine}) _performActions(
+    List<Object?> actions, _Built built) {
+  var engine = built.engine;
+  final slots = <String, GameSave>{};
+  final results = <Object?>[];
+  for (final actionValue in actions) {
+    final action = _object(actionValue, 'action');
+    switch (_string(action['type'], 'type')) {
+      case 'order':
+        final outcome = engine.execute(Order(
+          side: OrderSide.fromJson(action['side']),
+          companyID: _string(action['companyID'], 'companyID'),
+          shares: _int(action['shares'], 'shares'),
+        ));
+        results.add({
+          'outcome': _outcomeTree(outcome),
+          'portfolio': _portfolioTree(engine.firmPortfolio),
+        });
+      case 'step':
+        final report = engine.step();
+        results.add({
+          'report': _stepReportTree(report),
+          'portfolio': _portfolioTree(engine.firmPortfolio),
+          'clock': _clockTree(engine.clock),
+        });
+      case 'endEvent':
+        engine.endEvent();
+        results.add({'clock': _clockTree(engine.clock)});
+      case 'setGranularity':
+        engine.setGranularity(StepGranularity.fromJson(action['granularity']));
+        results.add({'clock': _clockTree(engine.clock)});
+      case 'save':
+        final slot = _string(action['slot'], 'slot');
+        final save =
+            engine.makeSave(firmID: built.firmID, firmName: built.firmName);
+        slots[slot] = save;
+        results.add({'save': save.toJson()});
+      case 'restore':
+        final slot = _string(action['slot'], 'slot');
+        final save = slots[slot];
+        if (save == null) {
+          throw FormatException('Restore names an unknown save slot: $slot');
+        }
+        engine = GameEngine.restoring(save: save, pack: built.pack);
+        results.add({
+          'save': engine
+              .makeSave(firmID: built.firmID, firmName: built.firmName)
+              .toJson()
+        });
+      default:
+        throw FormatException(
+            'Unknown scenario action type: ${action['type']}');
     }
   }
-  expect(outcomeIndex, expectedOutcomes.length, reason: source);
-  expect(reportIndex, expectedReports.length, reason: source);
-
-  if (expected['save'] != null) {
-    final saveAs = asObject(expected['saveAs'], 'expected.saveAs');
-    final save = engine.makeSave(
-      firmID: asString(saveAs['firmID'], 'firmID'),
-      firmName: asString(saveAs['firmName'], 'firmName'),
-    );
-    // Byte-canonical save comparison.
-    expect(save.encodeCanonical(), canonicalJsonEncode(expected['save']),
-        reason: '$source final save');
-  }
+  return (results: results, engine: engine);
 }

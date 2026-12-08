@@ -13,7 +13,11 @@ const Color kBrassGold = Color(0xFFD2A636);
 const Color kPaperCream = Color(0xFFF3E9D2);
 const Color kInkBrown = Color(0xFF3E2F23);
 
-/// The constant brand face, with its fallback chain for this pass.
+/// The constant brand face: Source Serif 4, bundled with the app
+/// from Adobe's open-source release (SIL Open Font License 1.1;
+/// the license stands at assets/fonts/OFL.txt) and declared in
+/// the pubspec. The fallback chain stands behind the bundled
+/// family for any platform or moment the bundle cannot serve.
 const String kBrandSerifFamily = 'Source Serif 4';
 const List<String> kBrandSerifFallback = <String>[
   'Georgia',

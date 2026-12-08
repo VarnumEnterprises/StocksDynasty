@@ -64,6 +64,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'advance.dart';
 import 'brand.dart';
 import 'saves.dart';
 import 'trading.dart';
@@ -1319,6 +1320,14 @@ class _PortraitPainter extends CustomPainter {
 /// assistant, one tab each, before the firm is named (Decision 45).
 /// Both drafts live in the flow state, so leaving for the firm page
 /// and coming Back loses nothing.
+///
+/// The forward path walks the two creators in order: Done on the
+/// head broker steps forward to the assistant creator, and Done on
+/// the assistant leaves for firm naming. The tabs stand for free
+/// movement between the creators at any point. Firm naming is
+/// reachable only through the assistant step's Done, so coming Back
+/// from firm naming lands on the assistant creator — the last step
+/// of the forward path — with both people as the player left them.
 class FoundingFlowPage extends StatefulWidget {
   const FoundingFlowPage({super.key});
 
@@ -1369,9 +1378,43 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
     setState(() {});
   }
 
-  void _done() {
+  /// Takes both drafts' name fields as their characters' names.
+  /// Called on every move within the creation step — a tab switch
+  /// in either direction, and Done — so a name typed on either
+  /// creator is never left standing in a field the walk has moved
+  /// past, whichever way the player turns.
+  void _syncNames() {
     _founding.brokerDraft.syncName();
     _founding.assistantDraft.syncName();
+  }
+
+  void _selectTab(int tab) {
+    if (tab == _activeTab) {
+      return;
+    }
+    _syncNames();
+    setState(() {
+      _activeTab = tab;
+    });
+  }
+
+  /// Done walks the creation step in its order (Gregory's
+  /// direction, Dec 7, 2026): on the head broker it steps forward
+  /// to the assistant creator, so no firm is ever seated with an
+  /// assistant the player never created; on the assistant it
+  /// leaves for firm naming, as before. The tabs remain for free
+  /// movement between the creators — a player who steps back to
+  /// the head broker and presses Done again walks forward through
+  /// the assistant step again, so the forward path always passes
+  /// both creators in order.
+  void _done() {
+    _syncNames();
+    if (_activeTab == 0) {
+      setState(() {
+        _activeTab = 1;
+      });
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
@@ -1465,21 +1508,13 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
         _OptionPlaque(
           label: 'Head Broker',
           selected: _activeTab == 0,
-          onPressed: () {
-            setState(() {
-              _activeTab = 0;
-            });
-          },
+          onPressed: () => _selectTab(0),
         ),
         const SizedBox(width: 12),
         _OptionPlaque(
           label: 'Assistant',
           selected: _activeTab == 1,
-          onPressed: () {
-            setState(() {
-              _activeTab = 1;
-            });
-          },
+          onPressed: () => _selectTab(1),
         ),
       ],
     );
@@ -2147,6 +2182,15 @@ class _DifficultyCard extends StatelessWidget {
 /// session; when the player steps back, the office reads the engine
 /// again, so its figures never stand behind the state of play.
 ///
+/// Beneath the Market Data line stands the shared Advance control
+/// (lib/advance.dart, Decision 82): the turning of the week lives
+/// here as it lives on the floor, and a step taken here refreshes
+/// the office's own figures — its month line and its cash — and
+/// fires the session's turn hook like any step. The assistant's
+/// plaque keeps its place above the doors, clear of the control;
+/// the walk's advance lesson still waits on the Trading Floor, as
+/// it was built.
+///
 /// A firm the founding flow created also carries its assistant
 /// tour (lib/tutorial.dart): the assistant's plaque stands above
 /// the doors — the offer at the first arrival, and the walk's
@@ -2300,7 +2344,19 @@ class _OfficePageState extends State<OfficePage> {
                       label: 'Market Data',
                       value: marketDataSummary(engine.pack),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
+                    AdvanceControl(
+                      session: _session,
+                      onChanged: () {
+                        // A step taken here moved the firm's
+                        // standing: the month line and the cash
+                        // read the engine again.
+                        if (mounted) {
+                          setState(() {});
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 24),
                     if (widget.tour != null)
                       AssistantPlaque(
                         tour: widget.tour!,

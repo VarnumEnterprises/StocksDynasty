@@ -135,6 +135,83 @@ void main() {
       expect(engine.firmPortfolio.cashCents, cashBefore);
     });
 
+    /// A pack carrying Gulf Oil's verified dividend terms as a
+    /// fixture (Post-Walk Ruling 7): a cash dividend of 300 eighths
+    /// of a cent (37 1/2 cents) per share dated 1926-06-20 — the
+    /// record date, the date the pack applies.
+    MarketDataPack fractionalDividendPack() {
+      final series = [
+        PriceSeries(
+            companyID: 'gulf-fixture',
+            points: Fixtures.points([
+              (1, 1, 800),
+              (2, 1, 800),
+              (3, 1, 800),
+              (4, 1, 800),
+              (5, 1, 800),
+              (6, 1, 800),
+              (7, 1, 800)
+            ]))
+      ];
+      final log = CorporateActionLog(companyID: 'gulf-fixture', actions: [
+        CorporateAction(
+            date: const GameDate(year: 1926, month: 6, day: 20),
+            kind: CorporateActionKind.cashDividend,
+            cashPerShareEighthsOfCent: 300,
+            verification: VerificationStatus.placeholder,
+            note:
+                "Test fixture: Gulf Oil's verified 37 1/2-cent dividend, payable 1926-07-01 to holders of record 1926-06-20; no ex-dividend date established."),
+      ]);
+      return MarketDataPack(
+        packID: 'fixture-fractional-dividend-pack',
+        packVersion: 2,
+        companies: [Fixtures.company(id: 'gulf-fixture')],
+        series: series,
+        events: [],
+        corporateActions: [log],
+        dataStatus: VerificationStatus.placeholder,
+      );
+    }
+
+    /// Steps a fresh engine holding [shares] of gulf-fixture through
+    /// the six monthly steps to July 1, 1926 and returns the July
+    /// step's report: the step that crosses the June 20 dividend.
+    StepReport stepAcrossFractionalDividend(int shares) {
+      final engine = Fixtures.engine(pack: fractionalDividendPack());
+      engine.execute(Order(
+          side: OrderSide.buy, companyID: 'gulf-fixture', shares: shares));
+      StepReport? report;
+      for (var i = 0; i < 6; i++) {
+        report = engine.step();
+      }
+      expect(report!.newDate, const GameDate(year: 1926, month: 7, day: 1));
+      expect(report.corporateActions.length, 1);
+      expect(report.corporateActions[0].action.kind,
+          CorporateActionKind.cashDividend);
+      return report;
+    }
+
+    test('testFractionalDividendPaysExactlyAtTenShares', () {
+      // 10 shares at 300 eighths of a cent is exactly 375 cents:
+      // the conversion happens once per payment.
+      final report = stepAcrossFractionalDividend(10);
+      expect(report.corporateActions[0].cashPaidCents, 375);
+    });
+
+    test('testFractionalDividendRoundsHalfUpOncePerPayment', () {
+      // 3 shares at 300 is exactly 112.5 cents and pays 113: the
+      // half cent rounds up once, for the whole payment, never per
+      // share (per-share rounding would pay 114).
+      final report = stepAcrossFractionalDividend(3);
+      expect(report.corporateActions[0].cashPaidCents, 113);
+    });
+
+    test('testFractionalDividendPaysThirtyEightCentsOnOneShare', () {
+      // 1 share at 300 is exactly 37.5 cents and pays 38.
+      final report = stepAcrossFractionalDividend(1);
+      expect(report.corporateActions[0].cashPaidCents, 38);
+    });
+
     test('testActionsAreNotAppliedTwiceAfterRestore', () {
       final engine = Fixtures.engine(pack: Fixtures.actionPack());
       engine.execute(const Order(

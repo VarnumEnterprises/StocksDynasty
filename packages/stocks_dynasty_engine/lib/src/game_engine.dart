@@ -591,7 +591,14 @@ class GameEngine {
           realizedGainCents: gain,
         );
       case CorporateActionKind.cashDividend:
-        final payout = (action.cashPerShareCents ?? 0) * sharesBefore;
+        // The per-share amount is carried in eighths of a cent
+        // (Post-Walk Ruling 7). The payment converts to cents
+        // once, for the whole holding, round-half-up under the
+        // settlement rounding rule — never per share: 10 shares
+        // at 300 pay exactly 375 cents, 3 shares pay 113, and
+        // 1 share pays 38.
+        final payout = PriceEighths.roundHalfUpDivide(
+            (action.cashPerShareEighthsOfCent ?? 0) * sharesBefore, 8);
         if (payout > 0) _firmPortfolio.creditDividend(payout);
         return AppliedCorporateAction(
           companyID: companyID,

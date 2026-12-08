@@ -24,11 +24,11 @@
 //
 // Every figure on both pages is read from the GameEngine, and every
 // change runs through it: orders through GameEngine.execute, the
-// clock through GameEngine.step, the pace through
+// clock through the shared Advance control (lib/advance.dart),
+// which steps through GameEngine.step and sets the pace through
 // GameEngine.setGranularity. The pages keep no bookkeeping of their
-// own — only the ticket's chosen quantity, the board's selected
-// company, and the latest step's report lines, which are interface
-// state, not game state. Prices speak the engine's PriceEighths in
+// own — only the ticket's chosen quantity and the board's selected
+// company, which are interface state, not game state. Prices speak the engine's PriceEighths in
 // the era fraction form; cash is integer cents, shown by the
 // founding pages' formatCents.
 //
@@ -43,6 +43,14 @@
 // actions to the tour as they happen, and the order ticket's
 // brass frame stands heavier while the walk stands at the
 // ticket's own steps.
+//
+// The turning of the week is not this file's machinery: the
+// Advance control (lib/advance.dart) is the one shared control of
+// Decision 82, standing on the floor, the office, and the
+// portfolio alike. The floor hands it the tour plaque as its
+// middle, so the floor's arrangement — house controls, plaque,
+// step slip — is the arrangement it has always had, and notes
+// each step to the walk as it did before.
 
 import 'dart:async';
 
@@ -51,6 +59,7 @@ import 'package:flutter/services.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'advance.dart';
 import 'brand.dart';
 import 'founding.dart';
 import 'saves.dart';
@@ -69,145 +78,6 @@ const Color _kTableLine = Color(0xFF9A8A72);
 /// bar and the step lines carry.
 String formatFullDate(GameDate date) {
   return '${kMonthNames[date.month - 1]} ${date.day}, ${date.year}';
-}
-
-// ---------------------------------------------------------------------------
-// Desk plaques, in the founding pages' established style: cream paper,
-// brass frame, dark serif text. The chosen option fills deep green
-// with a brass check dot — selection carried by fill, border, and
-// the dot together, never by color alone. These mirror the founding
-// file's private plaques because Dart privacy is per library; the
-// styling is the one house style, not a parallel one.
-// ---------------------------------------------------------------------------
-
-/// A plain action plaque, with the fill and ink open so the order
-/// ticket's Buy and Sell can carry their era colors.
-class _DeskPlaque extends StatelessWidget {
-  const _DeskPlaque({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.semanticsLabel,
-    this.width,
-    this.height = 48,
-    this.fontSize = 17,
-    this.fill = kPaperCream,
-    this.ink = kInkBrown,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final String? semanticsLabel;
-  final double? width;
-  final double height;
-  final double fontSize;
-  final Color fill;
-  final Color ink;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticsLabel ?? label,
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: ElevatedButton(
-            onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: fill,
-              foregroundColor: ink,
-              disabledBackgroundColor: fill.withValues(alpha: 0.4),
-              disabledForegroundColor: ink.withValues(alpha: 0.55),
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
-              textStyle: brandSerif(fontSize: fontSize, letterSpacing: 0.8),
-            ),
-            child: Text(label),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The gold check dot that marks a chosen option.
-class _DeskCheckDot extends StatelessWidget {
-  const _DeskCheckDot();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: const BoxDecoration(
-        color: kBrassGold,
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          '✓',
-          style: brandSerif(
-            fontSize: 12,
-            color: const Color(0xFF1E4D3F),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One selectable option plaque, for the Game Speed pair.
-class _DeskOptionPlaque extends StatelessWidget {
-  const _DeskOptionPlaque({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      onTap: onPressed,
-      child: ExcludeSemantics(
-        child: ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: selected ? kEraGreen : kPaperCream,
-            foregroundColor: selected ? kPaperCream : kInkBrown,
-            elevation: 0,
-            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            textStyle: brandSerif(fontSize: 16),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (selected) const _DeskCheckDot(),
-              if (selected) const SizedBox(width: 8),
-              Text(label),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A band of labeled figures in a brass frame: the Trading Floor's
@@ -350,7 +220,6 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   late String? _selectedCompanyID;
   int _quantity = 10;
   String? _tradeMessage;
-  List<String> _stepLines = const <String>[];
 
   /// The quantity field's controller and focus. The field and the
   /// stepper buttons read and write the one [_quantity]: typing a
@@ -574,114 +443,6 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     }
   }
 
-  void _advance() {
-    final StepReport report = _engine.step();
-    // Advancing the calendar is the walk's last action, where the
-    // walk is waiting on it; at any other time the note does
-    // nothing.
-    widget.tour?.noteWeekAdvanced();
-    setState(() {
-      _stepLines = _stepLinesFor(report);
-      _tradeMessage = null;
-    });
-    // A step completes a turn, as a filled trade does.
-    unawaited(_session.noteTurnCompleted());
-  }
-
-  void _carryOn() {
-    _engine.endEvent();
-    setState(() {});
-  }
-
-  void _setSpeed(StepGranularity granularity) {
-    _engine.setGranularity(granularity);
-    setState(() {});
-  }
-
-  /// The step report in plain lines: the paused event first, then
-  /// delisting settlements, then the corporate actions the step
-  /// crossed for held companies — dividends among them, landing in
-  /// firm cash where the page can show them.
-  List<String> _stepLinesFor(StepReport report) {
-    final List<String> lines = <String>[];
-    final MarketEvent? event = report.pausedEvent;
-    if (event != null) {
-      lines.add('Market Event — ${event.title}');
-      lines.add(event.summary);
-    }
-    for (final DelistingResolution resolution in report.resolutions) {
-      lines.add(
-        'Delisting — ${_companyName(resolution.companyID)} was '
-        '${_delistingWords(resolution.cause)}: ${resolution.shares} '
-        'shares settled at ${formatCents(resolution.valuePerShareCents)} '
-        'per share, ${formatCents(resolution.payoutCents)} paid to '
-        'the firm.',
-      );
-    }
-    for (final AppliedCorporateAction applied in report.corporateActions) {
-      lines.add(_actionLine(applied));
-    }
-    if (lines.isEmpty) {
-      lines.add(
-        'No dividends, share actions, or delistings touched the '
-        'firm in this step.',
-      );
-    }
-    return lines;
-  }
-
-  String _delistingWords(DelistingCause cause) {
-    switch (cause) {
-      case DelistingCause.mergerOrAcquisition:
-        return 'taken over';
-      case DelistingCause.bankruptcy:
-        return 'bankrupt';
-      case DelistingCause.liquidation:
-        return 'wound up';
-      case DelistingCause.exchangeMove:
-        return 'moved to another exchange';
-      case DelistingCause.other:
-        return 'delisted';
-    }
-  }
-
-  String _actionLine(AppliedCorporateAction applied) {
-    final CorporateAction action = applied.action;
-    final String name = _companyName(applied.companyID);
-    switch (action.kind) {
-      case CorporateActionKind.cashDividend:
-        return 'Dividend Received — $name paid '
-            '${formatCents(action.cashPerShareCents ?? 0)} per share. '
-            '${formatCents(applied.cashPaidCents)} added to firm cash.';
-      case CorporateActionKind.split:
-        return 'Share Split — $name: ${applied.sharesBefore} shares '
-            'became ${applied.sharesAfter} shares.'
-            '${_cashInLieuSuffix(applied)}';
-      case CorporateActionKind.stockDividend:
-        return 'Stock Dividend — $name: ${applied.sharesBefore} shares '
-            'became ${applied.sharesAfter} shares.'
-            '${_cashInLieuSuffix(applied)}';
-      case CorporateActionKind.rights:
-        return 'Rights Offering — $name issued rights to its holders.';
-      case CorporateActionKind.merger:
-        final String successor = action.successorCompanyID == null
-            ? 'another company'
-            : _companyName(action.successorCompanyID!);
-        return 'Merger — $name merged into $successor.';
-      case CorporateActionKind.nameChange:
-        return 'New Name — $name now trades as '
-            '${action.newName ?? name}.';
-    }
-  }
-
-  String _cashInLieuSuffix(AppliedCorporateAction applied) {
-    if (applied.cashPaidCents <= 0) {
-      return '';
-    }
-    return ' ${formatCents(applied.cashPaidCents)} was paid in cash '
-        'for the fractional share.';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -731,16 +492,32 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                       ],
                     ),
                     const SizedBox(height: 18),
-                    _buildHouseControls(),
-                    if (widget.tour != null)
-                      AssistantPlaque(
-                        tour: widget.tour!,
-                        placement: TourPlacement.floor,
-                      ),
-                    if (_stepLines.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 18),
-                      _buildStepNotices(),
-                    ],
+                    AdvanceControl(
+                      session: _session,
+                      middle: widget.tour == null
+                          ? null
+                          : AssistantPlaque(
+                              tour: widget.tour!,
+                              placement: TourPlacement.floor,
+                            ),
+                      onStep: () {
+                        // Advancing the calendar is the walk's last
+                        // action, where the walk is waiting on it;
+                        // at any other time the note does nothing.
+                        widget.tour?.noteWeekAdvanced();
+                      },
+                      onChanged: () {
+                        // The step moved the firm's standing: the
+                        // bar, the board, and the ticket read the
+                        // engine again, and the last trade's line
+                        // gives way to the step's own news.
+                        if (mounted) {
+                          setState(() {
+                            _tradeMessage = null;
+                          });
+                        }
+                      },
+                    ),
                     const SizedBox(height: 22),
                     LayoutBuilder(
                       builder:
@@ -773,103 +550,6 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// The pace selector and the Advance control: one row of house
-  /// controls under the firm bar.
-  Widget _buildHouseControls() {
-    final StepGranularity speed = _engine.clock.granularity;
-    final bool inEvent = _engine.clock.isInEventMode;
-    final String advanceLabel = inEvent
-        ? 'Advance One Day'
-        : (speed == StepGranularity.monthly
-              ? 'Advance One Month'
-              : 'Advance One Week');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Text(
-              'Game Speed',
-              style: brandSerif(
-                fontSize: 14,
-                color: kInkBrown,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
-              ),
-            ),
-            const SizedBox(width: 12),
-            _DeskOptionPlaque(
-              label: 'Weekly',
-              selected: !inEvent && speed == StepGranularity.weekly,
-              onPressed: () {
-                _setSpeed(StepGranularity.weekly);
-              },
-            ),
-            const SizedBox(width: 8),
-            _DeskOptionPlaque(
-              label: 'Monthly',
-              selected: !inEvent && speed == StepGranularity.monthly,
-              onPressed: () {
-                _setSpeed(StepGranularity.monthly);
-              },
-            ),
-            const Expanded(child: SizedBox()),
-            if (inEvent) ...<Widget>[
-              _DeskPlaque(label: 'Carry On', onPressed: _carryOn),
-              const SizedBox(width: 10),
-            ],
-            _DeskPlaque(
-              key: const ValueKey<String>('advance-control'),
-              label: advanceLabel,
-              onPressed: _advance,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          inEvent
-              ? 'A market event has paused the clock in daily steps. '
-                    'Carry On returns the clock to its pace.'
-              : 'Weekly is the normal pace. Monthly is the fast pace.',
-          style: brandSerif(
-            fontSize: 14,
-            color: kInkBrown.withValues(alpha: 0.8),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// The latest step's report, as a notice slip in the manner of
-  /// Mockup 8's dividend slip.
-  Widget _buildStepNotices() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _kTicketPaper,
-        border: Border.all(color: kBrassGold, width: 1.5),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          for (int i = 0; i < _stepLines.length; i++)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
-              child: Text(
-                _stepLines[i],
-                style: brandSerif(
-                  fontSize: 15.5,
-                  color: kInkBrown,
-                  height: 1.45,
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
@@ -1347,7 +1027,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     return Row(
       children: <Widget>[
         Expanded(
-          child: _DeskPlaque(
+          child: DeskPlaque(
             label: 'Buy',
             height: 52,
             fill: kEraGreen,
@@ -1359,7 +1039,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _DeskPlaque(
+          child: DeskPlaque(
             label: 'Sell',
             height: 52,
             fill: kEraRust,
@@ -1566,6 +1246,18 @@ class _PortfolioPageState extends State<PortfolioPage> {
                         style: brandSerif(fontSize: 15, color: kInkBrown),
                       ),
                     ],
+                    const SizedBox(height: 18),
+                    AdvanceControl(
+                      session: _session,
+                      onChanged: () {
+                        // A step taken here moved the firm's
+                        // standing: the band, the date line, and
+                        // the holdings read the engine again.
+                        if (mounted) {
+                          setState(() {});
+                        }
+                      },
+                    ),
                     if (widget.tour != null)
                       AssistantPlaque(
                         tour: widget.tour!,
@@ -1600,7 +1292,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       _buildHoldingsTable(positions),
                     const SizedBox(height: 28),
                     Center(
-                      child: _DeskPlaque(
+                      child: DeskPlaque(
                         label: 'Back to Office',
                         width: 300,
                         onPressed: () {
@@ -1789,7 +1481,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     : (gainCents < 0 ? kEraRust : kInkBrown)),
         ),
         Center(
-          child: _DeskPlaque(
+          child: DeskPlaque(
             label: 'Trade',
             semanticsLabel: 'Trade $name',
             height: 36,

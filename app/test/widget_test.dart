@@ -4,8 +4,11 @@
 // These replace the flutter create counter test, which named a class the
 // app no longer carries. They check the title screen's content, that
 // the Settings door opens the settings page, that the New Firm door
-// founds a firm and opens its office, that the founding flow's
-// back chain steps one page at a time with its entries kept, and that
+// founds a firm and opens its office, that Done on the head broker
+// creator steps forward to the assistant creator — and the firm
+// seats the assistant the player made there, under the name they
+// typed — that the founding flow's back chain steps one page at a
+// time with its entries kept, and that
 // the Trading Floor buys United States Steel on the founding day
 // itself — January 2, 1926, at the baseline price a broker could have
 // known that morning — with the engine's own cost and commission,
@@ -22,16 +25,36 @@
 // closing — and check the holding the walk produces in the saved
 // firm and the tour's settled record in the preferences; and that
 // declining the offer settles the tour for the firm, so a later
-// arrival by Continue never offers it again.
+// arrival by Continue never offers it again. The advance tests
+// (Decision 82) turn the week from the office and from Your
+// Portfolio through each page's shared Advance control, and read
+// their expectations — dates, the dividend, the cash — from a
+// mirror engine played the same way, never worked out by hand.
+// The title finishing tests check the name stands in the bundled
+// Source Serif 4, that the Settings Links choice persists the
+// way the Saving choice does, and that the title footer's three
+// links stand as distinct link semantics routing through the
+// link opening seam (lib/links.dart) — the routed destination
+// and mode watched through the debugLinkLauncher seam, so no
+// browser ever opens — with the In-Game Viewer choice followed
+// across a desktop platform (the Link Destination page) and a
+// platform with an in-app browser view of its own.
 
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/founding.dart';
+import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/saves.dart';
+import 'package:stocks_dynasty/trading.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
 void main() {
   testWidgets('Title screen shows the name, the years, and the four doors', (
@@ -91,6 +114,19 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
+    // Done on the head broker steps forward to the assistant
+    // creator (Gregory's direction, Dec 7, 2026): the walk passes
+    // both creators before the firm is named, so no firm is seated
+    // with the drawn default assistant standing in for one the
+    // player never made.
+    expect(find.text('Create Your Assistant'), findsOneWidget);
+    expect(find.text('Found Your Firm'), findsNothing);
+
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
     // Step 2: firm naming, with the difficulty choice.
     expect(find.text('Found Your Firm'), findsOneWidget);
     expect(find.text('Name Your Firm'), findsOneWidget);
@@ -131,10 +167,10 @@ void main() {
     expect(find.text('January 1926'), findsOneWidget);
     expect(find.text('\$10,000'), findsOneWidget);
     // The office proves the real pack is in: the line is read from
-    // the loaded starter pack itself — 28 companies carrying the
+    // the loaded starter pack itself — 30 companies carrying the
     // transcribed prices, December 1925 to July 1926.
     expect(
-      find.text('28 companies, December 1925 – July 1926'),
+      find.text('30 companies, December 1925 – July 1926'),
       findsOneWidget,
     );
     // The office carries the two working doors of the trading build.
@@ -153,10 +189,12 @@ void main() {
     );
     expect(firmNameField.controller?.text, 'Chen & Co.');
 
-    // From firm naming, back returns to character creation...
+    // From firm naming, back returns to character creation,
+    // landing on the assistant creator — the last step of the
+    // forward path, where the walk left the page.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Create Your Head Broker'), findsOneWidget);
+    expect(find.text('Create Your Assistant'), findsOneWidget);
 
     // ...and from character creation, back returns to the title
     // screen.
@@ -164,6 +202,137 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New Firm'), findsOneWidget);
   });
+
+  testWidgets(
+    'Done on the head broker steps forward to the assistant creator',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const StocksDynastyApp());
+      await tester.tap(find.text('New Firm'));
+      await tester.pumpAndSettle();
+
+      // The walk opens on the head broker creator. Give the broker a
+      // name of the player's own, typed into the Broker Name field.
+      expect(find.text('Create Your Head Broker'), findsOneWidget);
+      expect(find.text('Broker Name'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Arthur Whitman');
+      await tester.pumpAndSettle();
+
+      // Done here does not leave for firm naming: it steps forward
+      // to the assistant creator (Gregory's direction, Dec 7, 2026),
+      // so the assistant is created, never defaulted.
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Your Assistant'), findsOneWidget);
+      expect(find.text('Assistant Name'), findsOneWidget);
+      expect(find.text('Found Your Firm'), findsNothing);
+
+      // Make the assistant the player's own: a typed name, and one
+      // look choice changed — the Curly hairstyle in place of the
+      // drawn Bob / Cloche, its plaque taking the check dot.
+      await tester.enterText(find.byType(TextField), 'Sadie Nakamura');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Curly'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Curly'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ElevatedButton, 'Curly'),
+          matching: find.text('✓'),
+        ),
+        findsOneWidget,
+      );
+
+      // The tabs still move freely between the creators, and neither
+      // typed name is lost in the walking: back to the head broker,
+      // the name field carries the broker's name; forward to the
+      // assistant, the field carries hers.
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Head Broker'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Head Broker'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Your Head Broker'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Arthur Whitman',
+      );
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Assistant'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Assistant'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Your Assistant'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        'Sadie Nakamura',
+      );
+
+      // Done on the assistant leaves for firm naming, and the broker
+      // card there carries the broker's typed name — the walk kept
+      // both people as they were made.
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Found Your Firm'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(FirmNamingPage),
+          matching: find.text('Arthur Whitman'),
+        ),
+        findsOneWidget,
+      );
+
+      // The suggestions follow the broker's surname: take Whitman &
+      // Co. and open the office, with the pack load given real time.
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Whitman & Co.'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Open the Office'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open the Office'));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      });
+      await tester.pumpAndSettle();
+
+      // The office seats both people the player made: the head
+      // broker under his typed name, and the assistant under hers —
+      // not the drawn Clara Doyle the flow used to seat unasked. The
+      // searches are scoped to the office page, as in the founding
+      // test: the pages beneath stand in the route stack.
+      expect(find.byType(OfficePage), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(OfficePage),
+          matching: find.text('Whitman & Co.'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(OfficePage),
+          matching: find.text('Arthur Whitman'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(OfficePage),
+          matching: find.text('Sadie Nakamura, Office Clerk'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('Trading floor buys Steel on the opening day and advances', (
     WidgetTester tester,
@@ -201,6 +370,8 @@ void main() {
 
     await _foundAndOpenOffice(tester);
 
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     // The firm bar stands on the opening day itself.
@@ -309,6 +480,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Your Portfolio'));
     await tester.pumpAndSettle();
     expect(find.text('Holdings — 1 Position'), findsOneWidget);
@@ -351,6 +524,8 @@ void main() {
     }
 
     await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
@@ -456,6 +631,8 @@ void main() {
 
     // Buy ten shares of Steel on the floor. The Each Turn cadence
     // writes the firm as the filled trade completes the turn.
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(
@@ -695,6 +872,241 @@ void main() {
     });
   });
 
+  testWidgets('The title name is set in the bundled Source Serif 4', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    // The name's style names the bundled family first — the
+    // family the pubspec declares from the font files beside
+    // their license — with the fallback chain standing behind it.
+    final Text name = tester.widget<Text>(find.text('Stocks Dynasty'));
+    expect(name.style?.fontFamily, 'Source Serif 4');
+    expect(name.style?.fontFamilyFallback, contains('Georgia'));
+  });
+
+  testWidgets('The Links choice on Settings persists in the preferences', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    // The Links section is a working control now (Decision 57):
+    // the Open Links In label and the two destination plaques.
+    expect(find.text('Open Links In'), findsOneWidget);
+    expect(find.text('Default Browser'), findsOneWidget);
+    await tester.ensureVisible(find.text('In-Game Viewer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'In-Game Viewer'));
+    await tester.pumpAndSettle();
+
+    // The choice is written to the preferences file, and a fresh
+    // preferences instance on the same folder reads it back.
+    final File preferencesFile = File('${documents.path}/preferences.json');
+    await _settleUntil(tester, preferencesFile.existsSync);
+    await tester.runAsync(() async {
+      final LinkOpenMode mode = await AppPreferences.inDirectory(documents)
+          .linkOpenMode();
+      expect(mode, LinkOpenMode.inGameViewer);
+    });
+
+    // A reopened Settings page shows the choice standing: the
+    // In-Game Viewer plaque carries the check dot.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ElevatedButton, 'In-Game Viewer'),
+        matching: find.text('✓'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Footer links carry their own link semantics and route', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+    final List<(Uri, LaunchMode)> launched = <(Uri, LaunchMode)>[];
+    debugLinkLauncher = (Uri uri, LaunchMode mode) async {
+      launched.add((uri, mode));
+      return true;
+    };
+    addTearDown(() {
+      debugLinkLauncher = null;
+    });
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    // The footer keeps its full plain-language label as its own
+    // node, standing above the segments. (The semantics system
+    // appends a line break to the gathered label; the comparison
+    // trims it.)
+    final Finder footerLabel = find.bySemanticsLabel(
+      RegExp('^Stocks Dynasty is a project of Varnum Enterprises\\.'),
+    );
+    expect(footerLabel, findsOneWidget);
+    expect(
+      tester.getSemantics(footerLabel).getSemanticsData().label.trim(),
+      'Stocks Dynasty is a project of Varnum Enterprises. '
+      'Copyright 2026 Varnum Enterprises. '
+      'Source Available under PolyForm Noncommercial 1.0.0.',
+    );
+
+    // Each link is a distinct semantics node of its own, carrying
+    // the link trait and a tap action: the word project, the two
+    // occurrences of Varnum Enterprises, and the license name.
+    final Finder projectLink = find.bySemanticsLabel(
+      'project, link to the Stocks Dynasty website',
+    );
+    final Finder varnumLinks = find.bySemanticsLabel(
+      'Varnum Enterprises, link to the Varnum Enterprises website',
+    );
+    final Finder licenseLink = find.bySemanticsLabel(
+      'PolyForm Noncommercial 1.0.0, link to the license text',
+    );
+    expect(projectLink, findsOneWidget);
+    expect(varnumLinks, findsNWidgets(2));
+    expect(licenseLink, findsOneWidget);
+    for (final Finder link in <Finder>[
+      projectLink,
+      varnumLinks.first,
+      licenseLink,
+    ]) {
+      final SemanticsNode node = tester.getSemantics(link);
+      expect(node.getSemanticsData().flagsCollection.isLink, isTrue);
+      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    }
+
+    // Under the standing choice — the Default Browser, as the
+    // game ships — the project link routes its destination to
+    // the platform hand-off in external mode. No browser opens:
+    // the seam records the call instead.
+    await tester.tap(projectLink);
+    await _settleUntil(tester, () => launched.isNotEmpty);
+    expect(launched, <(Uri, LaunchMode)>[
+      (Uri.parse('https://stocksdynasty.com'), LaunchMode.externalApplication),
+    ]);
+
+    // The license link opens the Legal page inside the game, and
+    // the page carries the license text itself, read from the
+    // bundled asset.
+    await tester.tap(licenseLink);
+    await _settleUntil(
+      tester,
+      () => find.byType(LegalPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(LegalPage), findsOneWidget);
+    await _settleUntil(
+      tester,
+      () => find
+          .byWidgetPredicate(
+            (Widget widget) =>
+                widget is SelectableText &&
+                (widget.data?.contains(
+                      'PolyForm Noncommercial License 1.0.0',
+                    ) ??
+                    false),
+          )
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(launched, hasLength(1));
+  });
+
+  testWidgets('The In-Game Viewer choice routes by platform', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      debugLinkLauncher = null;
+    });
+
+    final Directory documents = _tempSaveFolder(tester);
+    final List<(Uri, LaunchMode)> launched = <(Uri, LaunchMode)>[];
+    debugLinkLauncher = (Uri uri, LaunchMode mode) async {
+      launched.add((uri, mode));
+      return true;
+    };
+
+    // Stand the choice at In-Game Viewer in the preferences the
+    // app resolves.
+    await tester.runAsync(() async {
+      await AppPreferences.inDirectory(documents)
+          .setLinkOpenMode(LinkOpenMode.inGameViewer);
+    });
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    // On a desktop platform — which provides no in-app browser
+    // view of its own — the Varnum Enterprises link opens the
+    // Link Destination page instead: the page names the
+    // destination and its full address, and nothing has been
+    // handed off yet. (The test environment's own default
+    // platform is a mobile one, so the desktop leg names its
+    // platform outright.)
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await tester.tap(
+      find
+          .bySemanticsLabel(
+            'Varnum Enterprises, link to the Varnum Enterprises website',
+          )
+          .first,
+    );
+    await _settleUntil(
+      tester,
+      () => find.byType(LinkDestinationPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(LinkDestinationPage), findsOneWidget);
+    expect(find.text('https://varnent.com'), findsOneWidget);
+    expect(launched, isEmpty);
+
+    // The page's one plaque hands the address to the default
+    // browser, through the same seam.
+    await tester.tap(find.text('Open in Default Browser'));
+    await _settleUntil(tester, () => launched.isNotEmpty);
+    expect(launched, <(Uri, LaunchMode)>[
+      (Uri.parse('https://varnent.com'), LaunchMode.externalApplication),
+    ]);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // On a platform with an in-app browser view of its own, the
+    // same choice opens the destination in that view instead:
+    // the hand-off carries the in-app browser mode, and no
+    // destination page stands.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await tester.tap(
+      find.bySemanticsLabel('project, link to the Stocks Dynasty website'),
+    );
+    await _settleUntil(tester, () => launched.length > 1);
+    expect(launched.last, (
+      Uri.parse('https://stocksdynasty.com'),
+      LaunchMode.inAppBrowserView,
+    ));
+    expect(find.byType(LinkDestinationPage), findsNothing);
+  });
+
   testWidgets('The assistant walks a new firm through its first trade', (
     WidgetTester tester,
   ) async {
@@ -730,6 +1142,8 @@ void main() {
 
     // Accept: the walk opens at its first step, in the office,
     // pointing at the Trading Floor door.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Begin the Walkthrough'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Step through that door'), findsOneWidget);
@@ -737,6 +1151,8 @@ void main() {
 
     // Step onto the floor: the board step teaches the eighths
     // price and names the choosing.
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('eighths of a dollar'), findsOneWidget);
@@ -797,6 +1213,8 @@ void main() {
 
     // Open the portfolio: the holding stands in the book, and the
     // assistant says what the page is.
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Your Portfolio'));
     await tester.pumpAndSettle();
     expect(find.text('Holdings — 1 Position'), findsOneWidget);
@@ -811,6 +1229,8 @@ void main() {
     );
 
     // On the floor, advance one week: the walk comes home.
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Press Advance One Week'), findsOneWidget);
@@ -823,6 +1243,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('That is the whole of it'), findsOneWidget);
     expect(find.text('Thank You'), findsOneWidget);
+    await tester.ensureVisible(find.text('Thank You'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Thank You'));
     await tester.pumpAndSettle();
     expect(
@@ -832,8 +1254,15 @@ void main() {
     expect(find.textContaining('That is the whole of it'), findsNothing);
 
     // The tour stands settled for this firm in the preferences,
-    // under the firm's own ID.
+    // under the firm's own ID. The settling write lands on the
+    // real event loop while the test's clock stands still, so the
+    // read waits for the record to stand on disk, the way the
+    // save reads wait for theirs.
     final GameSave saved = _readOnlySavedFirm(documents)!;
+    await _settleUntil(
+      tester,
+      () => _tourSettledOnDisk(documents, saved.firmID),
+    );
     final Set<String> settled = await _settledTourFirmIDs(
       tester,
       documents,
@@ -857,6 +1286,8 @@ void main() {
     // The offer stands; declining it takes the plaque away at
     // once.
     expect(find.text('No Thank You'), findsOneWidget);
+    await tester.ensureVisible(find.text('No Thank You'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('No Thank You'));
     await tester.pumpAndSettle();
     expect(find.text('Begin the Walkthrough'), findsNothing);
@@ -865,9 +1296,15 @@ void main() {
       findsNothing,
     );
 
-    // The decline is written against the firm in the preferences.
+    // The decline is written against the firm in the preferences;
+    // the read waits for the record to stand on disk, as the
+    // walk's closing read does.
     await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
     final GameSave saved = _readOnlySavedFirm(documents)!;
+    await _settleUntil(
+      tester,
+      () => _tourSettledOnDisk(documents, saved.firmID),
+    );
     final Set<String> settled = await _settledTourFirmIDs(
       tester,
       documents,
@@ -898,6 +1335,247 @@ void main() {
       findsNothing,
     );
   });
+
+  // The turning of the week from the office itself (Decision 82):
+  // the shared Advance control stands beneath the office's Market
+  // Data line, steps the firm's one engine, refreshes the
+  // office's own figures, and fires the session's turn hook — the
+  // Each Turn cadence saves a step taken here exactly as it saves
+  // one taken on the floor.
+  testWidgets('Advance from the office steps the week and saves the turn', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+
+    // The expected dates come from a mirror engine stepped the
+    // same way the office will be: five weekly steps from the
+    // founding's standing on January 2, 1926.
+    final List<GameDate> expectedDates = <GameDate>[];
+    await tester.runAsync(() async {
+      final MarketDataPack pack = await loadStarterPack();
+      final GameEngine mirror = _foundingEngine(pack);
+      for (int i = 0; i < 5; i++) {
+        mirror.step();
+        expectedDates.add(mirror.clock.currentDate);
+      }
+    });
+    expect(expectedDates.last, const GameDate(year: 1926, month: 2, day: 6));
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The founding write stands: the book holds the firm on
+    // January 2, 1926.
+    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    expect(
+      _readOnlySavedFirm(documents)?.clock.currentDate,
+      const GameDate(year: 1926, month: 1, day: 2),
+    );
+
+    // The office carries the shared control in its own furniture:
+    // the Game Speed pair and the Advance plaque stand on this
+    // page, beneath the Market Data line.
+    final Finder office = find.byType(OfficePage);
+    expect(
+      find.descendant(of: office, matching: find.text('Game Speed')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: office, matching: find.text('Advance One Week')),
+      findsOneWidget,
+    );
+
+    // Five weekly advances taken here, on the office. Each turn's
+    // save is let land before the next step, as the cadence
+    // promises it will.
+    for (int i = 0; i < 5; i++) {
+      await _tapOfficeAdvance(tester);
+      if (i == 0) {
+        // The step's news stands on the office as a slip, in the
+        // floor's established form: a quiet step says so in one
+        // line.
+        expect(
+          find.descendant(
+            of: office,
+            matching: find.text(
+              'No dividends, share actions, or delistings touched '
+              'the firm in this step.',
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
+      await _settleUntil(
+        tester,
+        () =>
+            _readOnlySavedFirm(documents)?.clock.currentDate ==
+            expectedDates[i],
+      );
+      expect(
+        _readOnlySavedFirm(documents)?.clock.currentDate,
+        expectedDates[i],
+      );
+    }
+
+    // The office's own month line followed the engine into
+    // February, and the saved firm's cash stands untouched —
+    // nothing was traded, only time was turned.
+    expect(
+      find.descendant(of: office, matching: find.text('February 1926')),
+      findsOneWidget,
+    );
+    expect(
+      _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
+      Difficulty.standard.startingCapitalCents,
+    );
+  });
+
+  // The turning of the week from Your Portfolio (Decision 82):
+  // the shared control stands with the summary band, and a step
+  // taken here lands the February 26, 1926 Steel dividend in the
+  // firm's cash — the slip on this page names it, and the band's
+  // cash figure includes it to the cent. Every expectation is
+  // read from a mirror engine played the same way, never worked
+  // out by hand.
+  testWidgets('Advance from the portfolio lands the Steel dividend', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    // The mirror: buy ten shares of Steel on the opening day,
+    // then step week by week until a step's report carries the
+    // dividend. The step count, the dividend, and the cash the
+    // firm then holds are the expectations.
+    late final int expectedSteps;
+    late final int expectedDividendCents;
+    late final int expectedCashCents;
+    await tester.runAsync(() async {
+      final GameEngine mirror = _foundingEngine(pack);
+      final OrderOutcome outcome = mirror.execute(
+        Order(side: OrderSide.buy, companyID: steel.id, shares: 10),
+      );
+      expect(outcome, isA<OrderFilled>());
+      int steps = 0;
+      int dividend = 0;
+      while (dividend == 0 && steps < 20) {
+        final StepReport report = mirror.step();
+        steps++;
+        for (final AppliedCorporateAction applied in report.corporateActions) {
+          if (applied.companyID == steel.id &&
+              applied.action.kind == CorporateActionKind.cashDividend) {
+            dividend = applied.cashPaidCents;
+          }
+        }
+      }
+      expectedSteps = steps;
+      expectedDividendCents = dividend;
+      expectedCashCents = mirror.firmPortfolio.cashCents;
+    });
+    expect(expectedDividendCents, greaterThan(0));
+
+    // Found the firm, walk to the floor, and buy the ten shares
+    // on the opening day, as the trading test does.
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    final Finder steelRow = find.byKey(
+      ValueKey<String>('board-row-${steel.id}'),
+    );
+    await tester.ensureVisible(steelRow);
+    await tester.pumpAndSettle();
+    await tester.tap(steelRow);
+    await tester.pumpAndSettle();
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Back to the office, then into Your Portfolio.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Holdings — 1 Position'), findsOneWidget);
+
+    // Advance from the portfolio until the dividend slip stands
+    // on this page — the same number of steps the mirror took.
+    final Finder portfolio = find.byType(PortfolioPage);
+    int taps = 0;
+    while (taps < 20 &&
+        find
+            .descendant(
+              of: portfolio,
+              matching: find.textContaining('Dividend Received'),
+            )
+            .evaluate()
+            .isEmpty) {
+      await _tapPortfolioAdvance(tester);
+      taps++;
+    }
+    expect(taps, expectedSteps);
+
+    // The slip on the portfolio names the dividend and what it
+    // added to firm cash...
+    expect(
+      find.descendant(
+        of: portfolio,
+        matching: find.textContaining('Dividend Received — ${steel.name}'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: portfolio,
+        matching: find.textContaining(
+          '${formatCents(expectedDividendCents)} added to firm cash',
+        ),
+      ),
+      findsOneWidget,
+    );
+    // ...the band's cash figure includes the dividend, to the
+    // cent...
+    expect(
+      find.descendant(
+        of: portfolio,
+        matching: find.text(formatCents(expectedCashCents)),
+      ),
+      findsOneWidget,
+    );
+    // ...and the dividend income line stands under the band.
+    expect(
+      find.text(
+        'Dividend Income Received to Date: '
+        '${formatCents(expectedDividendCents)}',
+      ),
+      findsOneWidget,
+    );
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -907,6 +1585,34 @@ void main() {
 /// unawaited future — real file work, like the save chain — so the
 /// read polls the way [_settleUntil] polls, except that this
 /// condition is itself a file read and must run inside runAsync.
+/// Whether the tour's settled record for [firmID] stands in the
+/// preferences file on disk, read synchronously — the settle
+/// condition for the tour tests' closing reads. The settling
+/// write is real file work on the real event loop, while the
+/// test's clock stands still; the typed read through a fresh
+/// AppPreferences can reach the file before the write lands, so
+/// the closing reads wait for the record itself to stand.
+bool _tourSettledOnDisk(Directory documents, String firmID) {
+  final File file = File(
+    '${documents.path}/${AppPreferences.preferencesFileName}',
+  );
+  if (!file.existsSync()) {
+    return false;
+  }
+  try {
+    final Object? json = parseJson(file.readAsStringSync());
+    if (json is Map<String, Object?>) {
+      final Object? raw = json[AppPreferences.tourSettledFirmIDsKey];
+      if (raw is List) {
+        return raw.contains(firmID);
+      }
+    }
+  } catch (_) {
+    return false;
+  }
+  return false;
+}
+
 Future<Set<String>> _settledTourFirmIDs(
   WidgetTester tester,
   Directory documents,
@@ -928,21 +1634,80 @@ Future<Set<String>> _settledTourFirmIDs(
 /// Presses the Trading Floor's Advance control once. The floor is
 /// one long scrolling page — the board runs to thirty rows — so the
 /// control is scrolled into view first, the way a player would.
+/// The search stands on the floor's own page: since Decision 82
+/// every page that manages the firm carries the same control, and
+/// the office beneath the floor in the route stack has one of its
+/// own.
 Future<void> _tapAdvance(WidgetTester tester) async {
+  final Finder floor = find.byType(TradingFloorPage);
   await tester.ensureVisible(
-    find.byKey(const ValueKey<String>('advance-control')),
+    find.descendant(
+      of: floor,
+      matching: find.byKey(const ValueKey<String>('advance-control')),
+    ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Advance One Week'));
+  await tester.tap(
+    find.descendant(
+      of: floor,
+      matching: find.widgetWithText(ElevatedButton, 'Advance One Week'),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Presses the Office's own Advance control once (Decision 82):
+/// the turning of the week taken from the office, with the search
+/// standing on the office page for the same reason as the floor's.
+Future<void> _tapOfficeAdvance(WidgetTester tester) async {
+  final Finder office = find.byType(OfficePage);
+  await tester.ensureVisible(
+    find.descendant(
+      of: office,
+      matching: find.byKey(const ValueKey<String>('advance-control')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: office,
+      matching: find.widgetWithText(ElevatedButton, 'Advance One Week'),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Presses Your Portfolio's own Advance control once (Decision
+/// 82), the search standing on the portfolio page.
+Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
+  final Finder portfolio = find.byType(PortfolioPage);
+  await tester.ensureVisible(
+    find.descendant(
+      of: portfolio,
+      matching: find.byKey(const ValueKey<String>('advance-control')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: portfolio,
+      matching: find.widgetWithText(ElevatedButton, 'Advance One Week'),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 /// Walks the founding flow the way the founding test does and ends
-/// standing in the office: New Firm, the default characters, the
-/// founding suggestion as the firm name, and Open the Office, with
-/// the real pack load given real time to complete.
+/// standing in the office: New Firm, Done through both creators in
+/// order (head broker, then assistant) with the default characters,
+/// the founding suggestion as the firm name, and Open the Office,
+/// with the real pack load given real time to complete.
 Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.tap(find.text('New Firm'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Done'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Done'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Done'));
   await tester.pumpAndSettle();
@@ -1026,47 +1791,59 @@ Directory _tempSaveFolder(WidgetTester tester) {
 /// the default founding people, stepped onto January 2, 1926, and
 /// saved. Returns the firm's net worth at its saved date, computed
 /// from the save itself.
+/// Builds an engine the way a founding builds it — the founding
+/// flow's own people at the Standard start, seed 42 — and steps
+/// it onto January 2, 1926, the first trading day (Decision 81),
+/// with the weekly pace restored. The mirror the save and advance
+/// tests play against the app: their expectations for dates,
+/// fills, dividends, and cash are read from this engine and its
+/// kin, never worked out by hand.
+GameEngine _foundingEngine(MarketDataPack pack) {
+  final GameEngine engine = GameEngine(
+    config: GameConfig(
+      seed: 42,
+      difficulty: Difficulty.standard,
+      rivalCount: 0,
+    ),
+    pack: pack,
+    headBroker: OfficeCharacter(
+      role: CharacterRole.headBroker,
+      customization: CharacterCustomization(
+        displayName: 'Elias Chen',
+        gender: GenderOption.man,
+        ethnicBackground: 'Chinese American',
+        hairStyle: 'Side Part',
+        hairColor: 'Black',
+        ageYears: 34,
+        outfit: 'Three-Piece Suit',
+      ),
+      tenureStartYear: 1926,
+    ),
+    assistant: OfficeCharacter(
+      role: CharacterRole.assistant,
+      customization: CharacterCustomization(
+        displayName: 'Clara Doyle',
+        gender: GenderOption.woman,
+        ethnicBackground: 'Irish American',
+        hairStyle: 'Bob',
+        hairColor: 'Brown',
+        ageYears: 26,
+        outfit: 'Day Dress',
+      ),
+      tenureStartYear: 1926,
+    ),
+  );
+  engine.setGranularity(StepGranularity.daily);
+  engine.step();
+  engine.setGranularity(StepGranularity.weekly);
+  return engine;
+}
+
 Future<int> _seedOneFirm(WidgetTester tester, Directory documents) async {
   late final int netWorth;
   await tester.runAsync(() async {
     final MarketDataPack pack = await loadStarterPack();
-    final GameEngine engine = GameEngine(
-      config: GameConfig(
-        seed: 42,
-        difficulty: Difficulty.standard,
-        rivalCount: 0,
-      ),
-      pack: pack,
-      headBroker: OfficeCharacter(
-        role: CharacterRole.headBroker,
-        customization: CharacterCustomization(
-          displayName: 'Elias Chen',
-          gender: GenderOption.man,
-          ethnicBackground: 'Chinese American',
-          hairStyle: 'Side Part',
-          hairColor: 'Black',
-          ageYears: 34,
-          outfit: 'Three-Piece Suit',
-        ),
-        tenureStartYear: 1926,
-      ),
-      assistant: OfficeCharacter(
-        role: CharacterRole.assistant,
-        customization: CharacterCustomization(
-          displayName: 'Clara Doyle',
-          gender: GenderOption.woman,
-          ethnicBackground: 'Irish American',
-          hairStyle: 'Bob',
-          hairColor: 'Brown',
-          ageYears: 26,
-          outfit: 'Day Dress',
-        ),
-        tenureStartYear: 1926,
-      ),
-    );
-    engine.setGranularity(StepGranularity.daily);
-    engine.step();
-    engine.setGranularity(StepGranularity.weekly);
+    final GameEngine engine = _foundingEngine(pack);
     final GameSave save = engine.makeSave(
       firmID: 'firm-test00000001',
       firmName: 'Chen & Co.',
