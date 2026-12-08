@@ -1,0 +1,337 @@
+{
+  "packID": "company-descriptions-1926",
+  "purpose": "Company descriptions for the 1926 starter list under Decision 60 of the design brief: one plain description per company, written for a teen reader, accurate as of the in-game date each record carries, cited under Decisions 55, 56, and 63. Companion report: DESCRIPTIONS-REPORT-2026-12-07-v1.md.",
+  "asOf": "1926-01-02",
+  "descriptions": [
+    {
+      "id": "united-states-steel",
+      "name": "United States Steel Corporation",
+      "asOf": "1926-01-02",
+      "description": "This is the giant of the steel trade, put together in 1901 when the houses of Morgan and Carnegie joined their works into one company. It digs its own iron ore on the ranges above Lake Superior, mines its own coal, and carries both on its own railroads and lake boats to its own furnaces and mills. Out of those mills come rails, beams, plates, wire, and tin plate, the bones of bridges, ships, skyscrapers, and railroads. When this company is busy, the heavy industry of the whole country tends to be busy with it.",
+      "wordCount": 95,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "american-telephone-and-telegraph",
+      "name": "American Telephone and Telegraph Company",
+      "asOf": "1926-01-02",
+      "description": "The parent house of the Bell telephone system. Through its family of regional Bell companies it runs the local exchanges in most American cities, and through its Long Lines it joins them together across the continent, so a voice in New York can reach a farmhouse in Kansas. Its Western Electric arm builds the telephones, switchboards, and cable the system runs on. A share here is a share in the wires of the whole country, the nearest thing the market offers to owning a piece of everyday life itself.",
+      "wordCount": 89,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "general-motors",
+      "name": "General Motors Corporation",
+      "asOf": "1926-01-02",
+      "description": "A maker of motor cars on a grand scale. Under one roof it builds Chevrolet, Buick, Oldsmobile, Oakland, and Cadillac, a ladder of cars meant to meet a buyer at nearly every purse, and it sells more of them than any other house save Ford. The company the investor buys today is the Delaware corporation formed in 1916, not the first Durant holding company of 1908. President Sloan has set each division to run its own affairs while the center keeps the purse and the plan, order where its founder dealt in daring.",
+      "wordCount": 93,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "general-electric",
+      "name": "General Electric Company",
+      "asOf": "1926-01-02",
+      "description": "The great electrical house, formed in 1892 from the Edison and Thomson-Houston companies. It builds the generators and turbines that fill power stations, the motors that turn factory shafts, and the lamps that light streets and parlors. Its laboratories at Schenectady are forever at work on what electricity does next. It also stands behind the young Radio Corporation, which it helped to found in 1919. Wherever current flows, in a dam powerhouse, a streetcar, or a kitchen, this company likely made the machine that uses it or the machine that makes it.",
+      "wordCount": 92,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "standard-oil-new-jersey",
+      "name": "Standard Oil Company (New Jersey)",
+      "asOf": "1926-01-02",
+      "description": "The largest heir of the old Standard Oil combination. When the Supreme Court broke the trust apart in 1911, this company, once the holding house of the whole, kept its own great works and went on as an operating company in its own right. It produces crude oil, moves it by pipeline and tanker, refines it at great works such as Bayonne, and sells gasoline, kerosene, and lubricants across the East and abroad. A broker watches it as the measure of the whole oil trade.",
+      "wordCount": 85,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "standard-oil-california",
+      "name": "Standard Oil Company of California",
+      "asOf": "1926-01-02",
+      "description": "The Standard Oil of the Pacific slope. It was formed in 1906 by joining the Pacific Coast Oil Company with the Standard marketing house of the West, and it stood on its own after the 1911 separation. It draws crude from the rich California fields, refines it at Richmond and El Segundo, and sells its gasoline and oils up and down the Coast and across the Pacific. Its fortunes ride on the motor car in the West, where the motor car has taken hold earlier and deeper than anywhere else in the country.",
+      "wordCount": 93,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "standard-oil-new-york",
+      "name": "Standard Oil Company of New York",
+      "asOf": "1926-01-02",
+      "description": "Known on every road in its territory as Socony. This Standard Oil heir took the New York and New England ground at the 1911 separation, and its business is chiefly the selling end of oil: it refines and markets gasoline, kerosene, fuel oil, and lubricants where the people are thickest, and it carries a large trade overseas as well. Its red sign stands over filling stations across the Northeast. It trades on the Curb market in New York, where a broker buys it outside the Big Board list.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "standard-oil-indiana",
+      "name": "Standard Oil Company (Indiana)",
+      "asOf": "1926-01-02",
+      "description": "The Standard Oil of the Middle West. From its great refinery at Whiting, on Lake Michigan below Chicago, it supplies gasoline and oils to the farming and motoring heart of the country. It is a leader in the new art of cracking oil, breaking heavy oil into more gasoline by heat and pressure, which has stretched every barrel further. In 1925 it took in the American Oil Company and its eastern trade. Its shares are quoted in the unlisted market in New York rather than on the Big Board.",
+      "wordCount": 89,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "texaco",
+      "name": "The Texas Company",
+      "asOf": "1926-01-02",
+      "description": "Born of the Texas oil boom that broke at Spindletop in 1901, and raised into a full-grown oil company that produces, refines, and sells its own goods. Its refineries stand at Port Arthur and other points, its pipelines gather crude from the Texas and Oklahoma fields, and its red star with the green T is marching into filling stations across the whole country, far beyond its home ground. Where most oil houses grew out of the old Standard, this one grew up wild in Texas, and kept growing.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "gulf-oil",
+      "name": "Gulf Oil Corporation",
+      "asOf": "1926-01-02",
+      "description": "A Pittsburgh oil house backed from birth by the Mellon banking family, and one of the strongest of the independent oils. It began with the Spindletop field in Texas in 1901 and was gathered into the Gulf Oil Corporation in 1907. It produces crude in Texas and Oklahoma, brings it by its own pipelines to its refinery at Port Arthur, and sells gasoline and oils through the South and East. Like the Mellons themselves, it keeps a quiet manner and a strong balance sheet. Its shares trade in the unlisted market.",
+      "wordCount": 91,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "bethlehem-steel",
+      "name": "Bethlehem Steel Corporation",
+      "asOf": "1926-01-02",
+      "description": "The second house of steel, and the first in ships. From its works at Bethlehem and Sparrows Point and its shipyards on both coasts come the plates and shapes for bridges and buildings, and whole vessels, from freighters to warships, launched from its own ways. Charles Schwab, who helped raise United States Steel a generation ago, built this company into its great rival by gathering smaller works into one. A broker reads its order book as a reading on the building and shipbuilding trades together.",
+      "wordCount": 85,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "anaconda-copper",
+      "name": "Anaconda Copper Mining Company",
+      "asOf": "1926-01-02",
+      "description": "The copper king of Montana. Around Butte, the richest hill on earth as the miners call it, this company digs copper ore from deep mines and treats it at its great smelter in the town that bears its name. Copper goes into every wire, motor, and telephone the age is building, and this house stands among the largest producers on earth, with mines in Chile besides. When the electrical trades boom, the demand for its metal booms with them; when building slackens, copper feels it first and hardest.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "kennecott-copper",
+      "name": "Kennecott Copper Corporation",
+      "asOf": "1926-01-02",
+      "description": "A copper house built by the Guggenheim interests out of the far North and the high desert. Its name comes from Kennecott in Alaska, where its mines cut into some of the richest copper ground ever found, and its strength reaches to Bingham Canyon in Utah, where a whole mountainside of lower-grade ore is dug in the open air. The two ends of the trade are both here: the bonanza mine and the great steam-shovel pit. Its metal feeds the wire mills that are stringing the continent.",
+      "wordCount": 87,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "pennsylvania-railroad",
+      "name": "Pennsylvania Railroad Company",
+      "asOf": "1926-01-02",
+      "description": "The largest railroad in the country, and proud to call itself the standard railroad of the world. From Philadelphia its lines reach west to Chicago and St. Louis and east to the harbor of New York, carrying coal, steel, merchandise, and a river of passengers between the great cities of the East and the works of the interior. Its Broad Street Station stands in the middle of Philadelphia like a cathedral of travel. For many a careful investor, this is the railroad share against which all others are measured.",
+      "wordCount": 89,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "new-york-central",
+      "name": "New York Central Railroad Company",
+      "asOf": "1926-01-02",
+      "description": "The Vanderbilt road, and the great rival of the Pennsylvania. Its main line follows the Hudson and the Mohawk and the shore of Lake Erie, the water level route, with hardly a hill to climb between New York and Chicago, which is why its Twentieth Century Limited is among the fastest and finest trains on earth. Grand Central Terminal in New York is its palace. It hauls the passengers and freight of the richest corridor in America, and fights its rival for every ton and every ticket.",
+      "wordCount": 87,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "southern-pacific",
+      "name": "Southern Pacific Company",
+      "asOf": "1926-01-02",
+      "description": "The railroad of the West Coast and the Southwest. Its lines web California, run through Oregon, and stretch across Arizona and Texas to New Orleans on the Sunset Route, with ferries across San Francisco Bay tying the whole together. It carries the fruit, lumber, oil, and cattle of an empire of country, and the fortunes of whole valleys rise and fall with its service. A broker who holds it holds a claim on the growth of the Pacific slope itself, a growth still young.",
+      "wordCount": 84,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "union-pacific",
+      "name": "Union Pacific Corporation",
+      "asOf": "1926-01-02",
+      "description": "The road of the first transcontinental line, the line that joined the continent by rail at Promontory in 1869 and has been a power in the West ever since. From Omaha its trains run west across Nebraska and Wyoming to Utah, and with its partner lines reach the Pacific Northwest and California. It hauls grain, livestock, coal, and fruit across the high plains, through country where the railroad is not one road among many but the road. Steady, rich in land and traffic, it is a western institution.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "baltimore-and-ohio",
+      "name": "Baltimore and Ohio Railroad Company",
+      "asOf": "1926-01-02",
+      "description": "The oldest common carrier railroad in America, chartered in 1827, when the railroad itself was an experiment. From Baltimore it climbs over the Alleghenies to the Ohio River and on to Chicago and St. Louis, and its Capitol Limited carries passengers between New York, Washington, and Chicago in fine style. It hauls the coal of West Virginia and the freight of the middle country. Nearly a hundred years old and still a working road, it carries the dignity of the pioneer in the trade.",
+      "wordCount": 84,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "woolworth",
+      "name": "F. W. Woolworth Company",
+      "asOf": "1926-01-02",
+      "description": "The five-and-ten-cent store, grown into the largest chain of shops on earth. In 1912 six friendly chains of variety stores joined into this one company, and the counters where nothing cost more than a dime now stand in more than fourteen hundred towns and cities. Its buyers purchase goods by the trainload and sell them for nickels and dimes at a profit earned on volume. Its red-front stores are as familiar on foreign streets as on American ones, and its New York tower was paid for out of the till in cash.",
+      "wordCount": 92,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "sears-roebuck",
+      "name": "Sears, Roebuck and Co.",
+      "asOf": "1926-01-02",
+      "description": "The great mail order house of Chicago. Its catalog, the wish book, farm families call it, goes out to millions of homes and offers everything from a thimble to a ready-cut house, at printed prices, by post. The company a buyer holds is the New York corporation formed for the public offering of 1906. Only last year it opened its first retail stores beside its Chicago works, an experiment the whole trade is watching. Its business is the spending of the American farm and small town, gathered by mail.",
+      "wordCount": 89,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "montgomery-ward",
+      "name": "Montgomery Ward and Company",
+      "asOf": "1926-01-02",
+      "description": "The elder of the mail order houses. Aaron Montgomery Ward began selling to farmers by mail from Chicago in 1872, and the catalog has been its store ever since. From its great houses in Chicago and other cities it ships clothing, tools, furniture, and farm goods to the countryside, standing as the chief rival of Sears in the trade both houses made. It sells on the promise that the farmer pays the city price, not the country store price, and its name on a plow or a stove is a country household word.",
+      "wordCount": 93,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "american-tobacco",
+      "name": "American Tobacco Company",
+      "asOf": "1926-01-02",
+      "description": "A cigarette house above all. Out of the tobacco trust that the courts broke apart in 1911, this company came away with brands that the whole country knows, Lucky Strike first among them, with Pall Mall beside it. The cigarette has been gaining on the cigar and the pipe for a generation, and the war taught a million soldiers the habit; this company sells to that growing taste with some of the heaviest advertising in America. Its fortunes rise and fall with the smoker, not the chewer or the snuff taker.",
+      "wordCount": 91,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "consolidated-gas-new-york",
+      "name": "Consolidated Gas Company of New York",
+      "asOf": "1926-01-02",
+      "description": "The light of New York City. This company was formed in 1884 by joining the six gas companies of Manhattan, and gas for lamps and stoves is still its name and part of its trade. But the growing half of the house is electricity: through its Edison companies it supplies electric light and power to the greatest city in the country, where every new tower and subway calls for more current. A broker buys it for the steady hunger of New York for light, in both its forms.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "western-union",
+      "name": "Western Union Telegraph Company",
+      "asOf": "1926-01-02",
+      "description": "The telegraph company. Its wires reach into nearly every town in America, and for two generations the telegram has been the fastest word there is, births, deaths, deals, and orders all traveling by its keys. It also sends money by wire, delivers messages by messenger boys in every city, and ticks the stock prices out to brokers on its tickers. The telephone presses it hard for ordinary talk, but for the written word that must arrive at once and be kept, the telegraph still stands alone.",
+      "wordCount": 86,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "eastman-kodak",
+      "name": "Eastman Kodak Company",
+      "asOf": "1926-01-02",
+      "description": "The photography house of Rochester, and the maker of the Kodak name the whole world knows. It sells the amateur his camera, from the little Brownie, cheap enough for a schoolboy, to fine folding Kodaks, and then sells him the roll film the cameras take, year after year. Its works coat film and photographic paper for the professional and for the motion picture studios besides. You press the button, we do the rest, its old promise runs, and the doing of the rest is the business.",
+      "wordCount": 86,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "international-harvester",
+      "name": "International Harvester Company",
+      "asOf": "1926-01-02",
+      "description": "The farm machine house. It was formed in 1902 by joining the McCormick and Deering harvester works and their rivals, and it still builds the reapers and binders that take in the grain of the world. Its line now runs to tractors, the Farmall, made for row crops, is the talk of the implement trade, and to motor trucks besides. Its red machines stand in barns on every continent. When the farmer prospers, this company prospers; the broker watches the wheat and corn harvests to read its year.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "dupont",
+      "name": "E. I. du Pont de Nemours and Company",
+      "asOf": "1926-01-02",
+      "description": "The powder house that learned chemistry. For a century this family company made the blasting powder and explosives that dug the canals, mined the coal, and fought the wars; since the Great War it has turned its chemists to peaceful goods: paints and the new Duco lacquers, dyes, artificial silk, and plastics of many kinds. It also holds a great block of General Motors shares, a legacy of the war years, which ties its fortunes in part to the motor trade. It is a laboratory with factories attached.",
+      "wordCount": 88,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "chrysler",
+      "name": "Chrysler Corporation",
+      "asOf": "1926-01-02",
+      "description": "The new house in the motor trade, and the sensation of it. Walter Chrysler, a railroad mechanic who rose to run Buick, took hold of the failing Maxwell company, brought out the Chrysler Six in 1924, a car with a high-compression engine and four-wheel hydraulic brakes at a moderate price, and in June 1925 gathered the whole into the Chrysler Corporation. It is a young company among giants, growing fast on engineering rather than on size. A broker buys it for momentum, and watches it with a hand near the rail.",
+      "wordCount": 91,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "radio-corporation-of-america",
+      "name": "Radio Corporation of America",
+      "asOf": "1926-01-02",
+      "description": "The radio house. This company was called together in 1919, at the urging of the Navy, to keep the new art of wireless in American hands, and the great electrical houses stand behind it. It sells the Radiola receiving sets and the tubes and parts that go with them, runs broadcasting stations whose programs fill the air every night, and carries messages by radio across the oceans. Radio has gone from a hobby of boys with crystal sets to a fixture of the parlor in five years, and this company is that change, incorporated.",
+      "wordCount": 94,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    },
+    {
+      "id": "armour",
+      "name": "Armour and Company",
+      "asOf": "1926-01-02",
+      "description": "One of the great meatpacking houses of Chicago. At the Union Stock Yards and its plants across the country it turns cattle, hogs, and sheep into dressed meats that travel in its own refrigerator cars to every corner of the country, and turns what the table leaves behind into soap, glue, fertilizer, and a hundred other goods, using everything but the squeal, as the packers boast. The listed line is the Armour of Illinois company. Its trade is steady as dinner, and its margins are thin as a ham slice.",
+      "wordCount": 90,
+      "citations": [
+        "Moody's Manual, 1926",
+        "Commercial and Financial Chronicle, Jan 1926"
+      ]
+    }
+  ]
+}

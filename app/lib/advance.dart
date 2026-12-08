@@ -436,6 +436,7 @@ class _AdvanceControlState extends State<AdvanceControl> {
                 date: after,
                 pack: _engine.pack,
                 dismissalLabel: widget.paperBackLabel,
+                session: widget.session,
               );
             },
           ),

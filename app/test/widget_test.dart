@@ -69,7 +69,23 @@
 // that stands sorted. The End the Tour test (Gregory's rider,
 // in play, Dec 8, 2026) checks the way out of the walk stands as
 // a plaque button in the tour's own button form, and still
-// settles the walk as it always has.
+// settles the walk as it always has. The company detail tests
+// (Mockup 3, Decisions 33 and 53 to 69) open a company's page
+// from the order ticket's plaque, from a holdings row's name,
+// and from the morning paper's company plaques, and read the
+// page against the pack, the descriptions file, and the deck
+// themselves: the description standing with no header of its
+// own, the dividend line in its full none form on the founding
+// morning and in its paid form — whole cents and the fractional
+// Gulf payment alike — once the record carries one, the price
+// history stopping at the in-game date with no later point
+// anywhere on the page, the connected news standing under its
+// section, the citations in the one format with the Chronicle
+// citation routing through the link opening seam, and the
+// encyclopedia's dotted links raising their summary cards and
+// leading on to the article page — the full Employees article
+// reached through See Also, an entry in preparation standing in
+// the same form for a term whose article is not yet written.
 
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -80,6 +96,8 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty/company.dart';
+import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/founding.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
@@ -3131,6 +3149,667 @@ void main() {
       findsNothing,
     );
     await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+  });
+
+  // The Company Detail page from the order ticket's plaque
+  // (Mockup 3, Decision 33): the description standing with no
+  // header of its own, the facts the record carries, the price
+  // history stopping at the in-game date, and the sources in the
+  // one citation format. Expectations are read from the pack and
+  // the descriptions file themselves, never written down by hand.
+  testWidgets('Company detail opens from the ticket and tells the record', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    late final MarketDataPack pack;
+    late final CompanyDescriptions descriptions;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+      descriptions = await loadCompanyDescriptions();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+    final CompanyDescription steelRecord = descriptions.forCompany(steel.id)!;
+    const GameDate openingDay = GameDate(year: 1926, month: 1, day: 2);
+    final PricePoint openingPoint = pack.priceOf(steel.id, asOf: openingDay)!;
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+
+    // The ticket's new plaque is the door.
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+
+    // The description stands as the file carries it, word for
+    // word, with no header of its own above it.
+    expect(
+      find.descendant(of: page, matching: find.text(steelRecord.text)),
+      findsOneWidget,
+    );
+    // The industry fact, read from the pack.
+    expect(
+      find.descendant(of: page, matching: find.text(steel.industry)),
+      findsOneWidget,
+    );
+    // No dividend stands in the record on the founding morning:
+    // the none stands in its full form, never bare (Decision 62).
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text(
+          'None Paid in 1926 — None in the Record Since December 1925',
+        ),
+      ),
+      findsOneWidget,
+    );
+    // The price history holds the one point the morning can
+    // know, at its own date — and no later point stands anywhere
+    // on the page (no look-ahead, Decision 33).
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text(formatFullDate(openingPoint.date)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('January 9, 1926')),
+      findsNothing,
+    );
+    // No story in the deck has touched Steel by the founding
+    // morning, and the section says so plainly.
+    final Finder newsLine = find.descendant(
+      of: page,
+      matching: find.text('No story in the paper has touched this company yet.'),
+    );
+    await tester.ensureVisible(newsLine);
+    await tester.pumpAndSettle();
+    expect(newsLine, findsOneWidget);
+    // The sources stand in the one format (Decision 63): the
+    // description's own citations, at the foot of the page.
+    for (final String citation in steelRecord.citations) {
+      final Finder line = find.descendant(
+        of: page,
+        matching: find.text(citation),
+      );
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      expect(line, findsOneWidget);
+    }
+
+    // The back route lands on the floor the player came from.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsNothing);
+    expect(find.byType(TradingFloorPage), findsOneWidget);
+  });
+
+  // The page follows the record as the weeks turn: eight weekly
+  // steps carry the calendar past Steel's February dividend, and
+  // the page then states the payment in its full form — amount,
+  // date — with the history still stopping at the morning the
+  // player stands on. General Electric's page carries its
+  // connected news by then, under its own section.
+  testWidgets('Company detail follows the record as the weeks turn', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+    final Company electric = pack.companies.firstWhere(
+      (Company company) => company.id == 'general-electric',
+    );
+    const GameDate february27 = GameDate(year: 1926, month: 2, day: 27);
+    final PricePoint visiblePoint = pack.priceOf(steel.id, asOf: february27)!;
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    for (int i = 0; i < 8; i++) {
+      await _tapAdvance(tester);
+    }
+    expect(find.text('February 27, 1926'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+
+    // The dividend the record now carries, in the standing form.
+    final Finder dividendLine = find.descendant(
+      of: page,
+      matching: find.text('\$1.75 per share, February 26, 1926'),
+    );
+    await tester.ensureVisible(dividendLine);
+    await tester.pumpAndSettle();
+    expect(dividendLine, findsOneWidget);
+    // The history reaches the morning's own point and no further.
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text(formatFullDate(visiblePoint.date)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('March 6, 1926')),
+      findsNothing,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // General Electric: the January item stands in its news.
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${electric.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(ValueKey<String>('board-row-${electric.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    expect(page, findsOneWidget);
+    // Its dividend line still stands in the full none form: the
+    // record carries no payment for the company at all. The fact
+    // stands at the head of the page, so it is read before the
+    // scroll below.
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text(
+          'None Paid in 1926 — None in the Record Since December 1925',
+        ),
+      ),
+      findsOneWidget,
+    );
+    // The news stands below a nine-row history: the page's list
+    // builds as it scrolls, so the walk scrolls the way a player
+    // does until the headline stands.
+    final Finder headline = find.descendant(
+      of: page,
+      matching: find.text('General Electric Answers the Trade Commission'),
+    );
+    final Finder pageList = find.descendant(
+      of: page,
+      matching: find.byType(ListView),
+    );
+    for (int i = 0; i < 12 && headline.evaluate().isEmpty; i++) {
+      await tester.drag(pageList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    expect(headline, findsOneWidget);
+  });
+
+  // The fractional dividend renders in its era form on the page:
+  // the monthly march to July carries the calendar past Gulf
+  // Oil's June record date, and its page states the payment as
+  // the era's own tables printed it — 37½ cents — from the
+  // action log's eighths of a cent.
+  testWidgets('Company detail states the fractional dividend in era form', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company gulf = pack.companies.firstWhere(
+      (Company company) => company.id == 'gulf-oil',
+    );
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The monthly pace, then six monthly steps from the office:
+    // January to July, each step's paper dismissed on the way.
+    final Finder office = find.byType(OfficePage);
+    await tester.ensureVisible(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (int i = 0; i < 6; i++) {
+      await tester.ensureVisible(
+        find.descendant(
+          of: office,
+          matching: find.byKey(const ValueKey<String>('advance-control')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: office,
+          matching: find.widgetWithText(ElevatedButton, 'Advance One Month'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _dismissPaperIfStanding(tester);
+    }
+
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${gulf.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${gulf.id}')));
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+    final Finder dividendLine = find.descendant(
+      of: page,
+      matching: find.text('37½ cents per share, June 20, 1926'),
+    );
+    await tester.ensureVisible(dividendLine);
+    await tester.pumpAndSettle();
+    expect(dividendLine, findsOneWidget);
+    // The carried Saturday stands in the history as the pack
+    // carries it: the record's own treatment, disclosed in the
+    // company's record, never hidden from the page.
+    expect(
+      find.descendant(of: page, matching: find.text('February 20, 1926')),
+      findsOneWidget,
+    );
+  });
+
+  // The other two doors: a holdings row's company name in Your
+  // Portfolio, and a company plaque on the founding morning's
+  // paper. Each lands on the same page, and each back route
+  // lands on the surface the player came from — the portfolio
+  // grid in the one case, the paper still standing in the other.
+  testWidgets('The portfolio name and the paper plaque open the same page', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await _buyOnFloor(tester, steel.id, 10);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+    await tester.ensureVisible(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PortfolioPage), findsOneWidget);
+
+    // The row's name is the door; the Trade plaque beside it is
+    // untouched.
+    final Finder nameDoor = find.descendant(
+      of: find.byType(PortfolioPage),
+      matching: find.text(steel.name),
+    );
+    await tester.ensureVisible(nameDoor);
+    await tester.pumpAndSettle();
+    await tester.tap(nameDoor);
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsNothing);
+    expect(find.byType(PortfolioPage), findsOneWidget);
+  });
+
+  testWidgets('A company plaque on the founding paper opens its page', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    // The founding walk, stopped at the paper: the walk's own
+    // helper dismisses the paper, and this test meets it first.
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+
+    // The January 2 paper touches General Motors; its plaque is
+    // a live door, and the detail page stacks over the paper.
+    final Finder plaque = find.descendant(
+      of: find.byType(NewspaperPage),
+      matching: find.text('General Motors Corporation'),
+    );
+    await tester.ensureVisible(plaque);
+    await tester.pumpAndSettle();
+    await tester.tap(plaque);
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CompanyDetailPage),
+        matching: find.text('General Motors Corporation'),
+      ),
+      findsWidgets,
+    );
+
+    // Back returns to the paper standing as it stood; its
+    // dismissal then lands on the office, as it always has.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsNothing);
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+  });
+
+  // The encyclopedia on the page (Decisions 65 to 69): the
+  // Dividend label is a dotted link whose semantics carry the
+  // summary; a press raises the summary card, anchored at the
+  // word; the card's own final line opens the article page,
+  // where a term with no article yet stands in the plain
+  // in-preparation state; and See Also leads onward to the one
+  // full article, Employees, in the approved Mockup 19 form.
+  testWidgets('Encyclopedia links teach in place and lead to the article', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+
+    // The link's spoken label carries the term and the summary
+    // together (Decision 67).
+    expect(
+      find.bySemanticsLabel(RegExp('A dividend is a payment of cash')),
+      findsOneWidget,
+    );
+    // A press raises the summary card (Decision 68).
+    final Finder dividendLink = find.descendant(
+      of: page,
+      matching: find.text('Dividend'),
+    );
+    await tester.ensureVisible(dividendLink);
+    await tester.pumpAndSettle();
+    await tester.tap(dividendLink);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('encyclopedia-summary-card')),
+      findsOneWidget,
+    );
+    expect(find.text('Read the Full Article'), findsOneWidget);
+
+    // The card's final line opens the article page: Dividend's
+    // article is in preparation, and the page says so in the
+    // same form — never a dead end.
+    await tester.tap(find.text('Read the Full Article'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EncyclopediaArticlePage), findsOneWidget);
+    expect(
+      find.textContaining('The full article for this entry is in preparation'),
+      findsOneWidget,
+    );
+
+    // See Also leads onward: Employees carries the full article.
+    final Finder seeAlso = find.descendant(
+      of: find.byType(EncyclopediaArticlePage),
+      matching: find.text('Employees'),
+    );
+    await tester.ensureVisible(seeAlso);
+    await tester.pumpAndSettle();
+    await tester.tap(seeAlso);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('encyclopedia-summary-card')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Read the Full Article'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Every company on your page runs on people'),
+      findsOneWidget,
+    );
+    // The article page scrolls like every reading page: the
+    // walk scrolls until the illustration, the sources, and the
+    // standing footer line stand.
+    final Finder articleList = find.descendant(
+      of: find.byType(EncyclopediaArticlePage).last,
+      matching: find.byType(ListView),
+    );
+    final Finder illustration = find.text('An Illustration');
+    for (int i = 0; i < 12 && illustration.evaluate().isEmpty; i++) {
+      await tester.drag(articleList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    expect(illustration, findsOneWidget);
+    final Finder source = find.text("Moody's Manual, 1926");
+    for (int i = 0; i < 12 && source.evaluate().isEmpty; i++) {
+      await tester.drag(articleList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    expect(source, findsOneWidget);
+    final Finder footerLine = find.textContaining(
+      'Reading never advances the clock',
+    );
+    for (int i = 0; i < 12 && footerLine.evaluate().isEmpty; i++) {
+      await tester.drag(articleList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    expect(footerLine, findsOneWidget);
+  });
+
+  // A citation on the page opens through the player's standing
+  // link choice (Decisions 57 and 63): with fresh preferences
+  // the choice stands at its default, the default browser, and
+  // the Chronicle citation routes to the FRASER title record the
+  // research files ground — watched through the link opening
+  // seam, so no browser ever opens.
+  testWidgets('A citation opens through the link choice', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+    final List<({Uri uri, LaunchMode mode})> launched =
+        <({Uri uri, LaunchMode mode})>[];
+    debugLinkLauncher = (Uri uri, LaunchMode mode) async {
+      launched.add((uri: uri, mode: mode));
+      return true;
+    };
+    addTearDown(() {
+      debugLinkLauncher = null;
+    });
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+
+    final Finder citation = find.descendant(
+      of: page,
+      matching: find.text('Commercial and Financial Chronicle, Jan 1926'),
+    );
+    await tester.ensureVisible(citation);
+    await tester.pumpAndSettle();
+    await tester.tap(citation);
+    await _settleUntil(tester, () => launched.isNotEmpty);
+    expect(launched, hasLength(1));
+    expect(
+      launched.single.uri.toString(),
+      'https://fraser.stlouisfed.org/title/commercial-financial-chronicle-1339',
+    );
+    expect(launched.single.mode, LaunchMode.externalApplication);
+  });
+
+  // The descriptions parser stands on its own: a record parses
+  // whole, an unknown company looks up to nothing — the screen
+  // then shows no description, never a fabricated line — and a
+  // broken file is a FormatException the founding gate can state
+  // plainly.
+  test('Company descriptions parse strictly and look up by id', () {
+    final CompanyDescriptions book = parseCompanyDescriptions(
+      '{"packID":"test","descriptions":['
+      '{"id":"alpha","name":"Alpha Company","asOf":"1926-01-02",'
+      '"description":"Alpha makes things.","wordCount":3,'
+      '"citations":["Moody\'s Manual, 1926"]}]}',
+    );
+    expect(book.forCompany('alpha')?.text, 'Alpha makes things.');
+    expect(book.forCompany('alpha')?.asOf, const GameDate(year: 1926, month: 1, day: 2));
+    expect(book.forCompany('missing'), isNull);
+    expect(
+      () => parseCompanyDescriptions('{"descriptions": 4}'),
+      throwsFormatException,
+    );
+    expect(() => parseCompanyDescriptions('not json'), throwsFormatException);
+    expect(
+      () => parseCompanyDescriptions('{"descriptions": [{"id": 7}]}'),
+      throwsFormatException,
+    );
   });
 }
 

@@ -66,6 +66,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'company.dart';
 import 'founding.dart';
 import 'saves.dart';
 import 'tutorial.dart';
@@ -333,6 +334,20 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   GameEngine get _engine => widget.engine;
   FirmSession get _session => widget.session;
   GameDate get _today => _engine.clock.currentDate;
+
+  /// Opens the Company Detail page (lib/company.dart) for one
+  /// company: the order ticket's Company Detail plaque is this
+  /// door. The page reads the same engine, so everything on it
+  /// stops at the day the floor stands on.
+  void _openCompanyDetail(String companyID) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext pageContext) {
+          return CompanyDetailPage(session: _session, companyID: companyID);
+        },
+      ),
+    );
+  }
 
   late String? _selectedCompanyID;
   int _quantity = 10;
@@ -1105,6 +1120,20 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
               : point.closeEighths.displayString,
         ),
         _TicketLine(label: 'Shares Held', value: '$held'),
+        const SizedBox(height: 12),
+        Center(
+          child: DeskPlaque(
+            key: const ValueKey<String>('ticket-company-detail'),
+            label: 'Company Detail',
+            semanticsLabel: 'Company Detail — ${company.name}',
+            width: 250,
+            height: 46,
+            fontSize: 15.5,
+            onPressed: () {
+              _openCompanyDetail(company.id);
+            },
+          ),
+        ),
         if (point == null)
           Text(
             'No price is recorded for this company yet. It cannot be '
@@ -1396,6 +1425,19 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
   String _companyName(String companyID) {
     return _engine.pack.company(companyID)?.name ?? companyID;
+  }
+
+  /// Opens the Company Detail page (lib/company.dart) for one
+  /// holding: the row's company name is this door, beside the
+  /// Trade plaque that stays the row's trading route.
+  void _openCompanyDetail(String companyID) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext pageContext) {
+          return CompanyDetailPage(session: _session, companyID: companyID);
+        },
+      ),
+    );
   }
 
   /// A press on a grid column header: the board discipline,
@@ -1847,13 +1889,33 @@ class _PortfolioPageState extends State<PortfolioPage> {
       cells: <Widget>[
         Align(
           alignment: Alignment.centerLeft,
-          child: Text(
-            name,
-            maxLines: 2,
-            style: brandSerif(
-              fontSize: 15.5,
-              color: kInkBrown,
-              fontWeight: FontWeight.w600,
+          child: Semantics(
+            button: true,
+            label: '$name — open the company page',
+            onTap: () {
+              _openCompanyDetail(position.companyID);
+            },
+            child: ExcludeSemantics(
+              child: TextButton(
+                onPressed: () {
+                  _openCompanyDetail(position.companyID);
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  alignment: Alignment.centerLeft,
+                  foregroundColor: kInkBrown,
+                  textStyle: brandSerif(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                child: Text(name, maxLines: 2),
+              ),
             ),
           ),
         ),

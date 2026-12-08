@@ -32,6 +32,18 @@
 // PolyForm Noncommercial 1.0.0 license from the bundled asset —
 // the repository's own LICENSE, verbatim — under either choice.
 //
+// Citations (Decision 63: source name, comma, date, the whole
+// citation forming the link) open through this file too, by the
+// same standing choice. A citation can only open where the
+// project holds a real address for its source: the table in
+// citationDestinationFor carries the two the research files
+// ground — the Chronicle on FRASER and the Moody's Manual in
+// the HathiTrust catalog. A citation whose source has no single
+// address in the record (The Annalist and the New York Times
+// live issue by issue in the archives) renders as plain text in
+// the same format — a citation is never dressed as a link to an
+// address the project does not hold.
+//
 // Privacy, per the standing directive: url_launcher delegates to
 // the platform and carries no analytics; nothing in this file
 // records, reports, or follows a link anywhere. The game learns
@@ -125,7 +137,41 @@ Future<void> openLink(BuildContext context, LinkDestination destination) async {
     );
     return;
   }
-  final Uri uri = destination.uri!;
+  await _openAddress(
+    context,
+    address: destination.address!,
+    page: LinkDestinationPage(destination: destination),
+  );
+}
+
+/// Opens a web address that is not one of the fixed
+/// [LinkDestination]s — a citation's source, above all — from
+/// [context], following the same standing choice as [openLink]:
+/// the default browser, the platform's in-app browser view, or
+/// the game's own destination page on a platform without one.
+Future<void> openExternalLink(
+  BuildContext context, {
+  required String heading,
+  required String address,
+}) async {
+  await _openAddress(
+    context,
+    address: address,
+    page: ExternalDestinationPage(heading: heading, address: address),
+  );
+}
+
+/// The shared route of [openLink] and [openExternalLink]: the
+/// standing choice decides between the default browser, the
+/// platform's in-app browser view, and the game's own
+/// destination page — [page], which the caller builds for its
+/// destination, so each link kind keeps its own page.
+Future<void> _openAddress(
+  BuildContext context, {
+  required String address,
+  required Widget page,
+}) async {
+  final Uri uri = Uri.parse(address);
   final LinkOpenMode mode = await resolveSaveServices().preferences
       .linkOpenMode();
   if (!context.mounted) {
@@ -142,7 +188,7 @@ Future<void> openLink(BuildContext context, LinkDestination destination) async {
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (BuildContext context) {
-        return LinkDestinationPage(destination: destination);
+        return page;
       },
     ),
   );
@@ -158,6 +204,130 @@ Future<void> openInDefaultBrowser(LinkDestination destination) async {
     return;
   }
   await _launch(uri, LaunchMode.externalApplication);
+}
+
+/// Hands a plain [address] to the default browser: the
+/// External Destination page's one plaque.
+Future<void> openAddressInDefaultBrowser(String address) async {
+  await _launch(Uri.parse(address), LaunchMode.externalApplication);
+}
+
+/// Where a citation's source can be read: the destination a
+/// citation link opens. Only sources with a real address in the
+/// project's own research record stand here.
+class CitationDestination {
+  const CitationDestination({required this.heading, required this.address});
+
+  /// The destination's name, as the destination page and the
+  /// screen reader speak it.
+  final String heading;
+
+  /// The full address of the source's home in its archive.
+  final String address;
+}
+
+/// The destination for the source a citation names — the text
+/// before the citation's first comma — or null where the record
+/// holds no single address for that source, in which case the
+/// citation renders as plain text and opens nothing. The two
+/// addresses stand in the project's research files: the
+/// FRASER inventory for the Chronicle, the data research file
+/// for the Moody's Manual catalog record.
+CitationDestination? citationDestinationFor(String citation) {
+  final int comma = citation.indexOf(',');
+  final String source = (comma < 0 ? citation : citation.substring(0, comma))
+      .trim();
+  switch (source) {
+    case 'Commercial and Financial Chronicle':
+      return const CitationDestination(
+        heading: 'The Commercial and Financial Chronicle on FRASER',
+        address:
+            'https://fraser.stlouisfed.org/title/commercial-financial-chronicle-1339',
+      );
+    case "Moody's Manual":
+      return const CitationDestination(
+        heading: "The Moody's Manual of Investments in the HathiTrust Catalog",
+        address: 'https://catalog.hathitrust.org/Record/102781858',
+      );
+  }
+  return null;
+}
+
+/// A citation in the game's one format (Decision 63): source
+/// name, comma, date, the whole citation forming the link.
+///
+/// Where the citation's source has a destination in
+/// [citationDestinationFor], the citation is a link with a SOLID
+/// underline — the citation treatment, distinct from the dotted
+/// underline of an encyclopedia link (Decision 67) — opening
+/// through the player's standing link choice. Where it has
+/// none, the citation stands as plain italic text in the same
+/// format: the format never changes, and no address is invented
+/// to fill it.
+class CitationLink extends StatelessWidget {
+  const CitationLink({super.key, required this.citation, this.fontSize = 13.5});
+
+  final String citation;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final CitationDestination? destination = citationDestinationFor(citation);
+    if (destination == null) {
+      return Text(
+        citation,
+        style: TextStyle(
+          fontSize: fontSize,
+          color: kInkBrown.withValues(alpha: 0.75),
+          fontStyle: FontStyle.italic,
+          height: 1.4,
+        ),
+      );
+    }
+    return Semantics(
+      button: true,
+      label: 'Citation: $citation',
+      onTap: () {
+        unawaited(
+          openExternalLink(
+            context,
+            heading: destination.heading,
+            address: destination.address,
+          ),
+        );
+      },
+      child: ExcludeSemantics(
+        child: TextButton(
+          onPressed: () {
+            unawaited(
+              openExternalLink(
+                context,
+                heading: destination.heading,
+                address: destination.address,
+              ),
+            );
+          },
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: kBrandNavy,
+            textStyle: TextStyle(
+              fontSize: fontSize,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          child: Text(
+            citation,
+            style: const TextStyle(
+              decoration: TextDecoration.underline,
+              decorationColor: kBrandNavy,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The Legal page: the full text of the PolyForm Noncommercial
@@ -237,6 +407,57 @@ class LinkDestinationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _DestinationScaffold(
+      heading: destination.heading,
+      address: destination.address!,
+      onFollow: () {
+        unawaited(openInDefaultBrowser(destination));
+      },
+    );
+  }
+}
+
+/// The destination page for an address that is not one of the
+/// fixed [LinkDestination]s — a citation's source, opened
+/// through [openExternalLink]. The same page in every respect
+/// that matters: the destination named, its address in full,
+/// and one plaque for following it onward.
+class ExternalDestinationPage extends StatelessWidget {
+  const ExternalDestinationPage({
+    super.key,
+    required this.heading,
+    required this.address,
+  });
+
+  final String heading;
+  final String address;
+
+  @override
+  Widget build(BuildContext context) {
+    return _DestinationScaffold(
+      heading: heading,
+      address: address,
+      onFollow: () {
+        unawaited(openAddressInDefaultBrowser(address));
+      },
+    );
+  }
+}
+
+/// The one body both destination pages share.
+class _DestinationScaffold extends StatelessWidget {
+  const _DestinationScaffold({
+    required this.heading,
+    required this.address,
+    required this.onFollow,
+  });
+
+  final String heading;
+  final String address;
+  final VoidCallback onFollow;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kPaperCream,
       appBar: AppBar(
@@ -264,7 +485,7 @@ class LinkDestinationPage extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      destination.heading,
+                      heading,
                       textAlign: TextAlign.center,
                       style: brandSerif(
                         fontSize: 26,
@@ -275,7 +496,7 @@ class LinkDestinationPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   SelectableText(
-                    destination.address!,
+                    address,
                     textAlign: TextAlign.center,
                     style: brandSerif(fontSize: 17, color: kInkBrown),
                   ),
@@ -297,9 +518,7 @@ class LinkDestinationPage extends StatelessWidget {
                     width: 300,
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: () {
-                        unawaited(openInDefaultBrowser(destination));
-                      },
+                      onPressed: onFollow,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: kPaperCream,
                         foregroundColor: kInkBrown,

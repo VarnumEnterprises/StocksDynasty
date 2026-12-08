@@ -51,14 +51,16 @@
 // on a plaque line in the mockup's manner, and the dismissal
 // standing at the top left where the mockup's back plaque stands,
 // labeled for the screen the step was taken from. Two of the
-// mockup's drawn furnishings stand as placeholders, stated in the
-// build report: the market-average figure in the top bar (the
+// mockup's drawn furnishings stood as a placeholder, stated in
+// the build report: the market-average figure in the top bar (the
 // game ships no index figure — Q2 of the dataset decisions — so
 // the bar's right box carries the morning's date and the words
-// Market Open, and no number is invented for it), and the company
-// plaques' tap-to-view route (no company detail screen stands in
-// the game yet; the names stand as plaques, and the route arrives
-// with that screen).
+// Market Open, and no number is invented for it). The company
+// plaques' tap-to-view route, the newspaper build's second
+// placeholder, is discharged by the company detail build: each
+// plaque is now a live door to that company's page
+// (lib/company.dart), and the paper carries the firm's session
+// for the door to open on.
 //
 // Accessibility, under the standing policy: the masthead and
 // every headline carry header semantics, the items read in their
@@ -79,7 +81,9 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'company.dart';
 import 'founding.dart';
+import 'saves.dart';
 
 /// The bundled news deck's asset path, as declared in the app
 /// pubspec.
@@ -314,6 +318,7 @@ class NewspaperPage extends StatelessWidget {
     required this.date,
     required this.pack,
     required this.dismissalLabel,
+    required this.session,
   });
 
   /// The items this issue carries, in date order. Never empty: a
@@ -328,6 +333,12 @@ class NewspaperPage extends StatelessWidget {
   /// The firm's market data pack, for the names of the companies
   /// the items touch.
   final MarketDataPack pack;
+
+  /// The open firm's session: the company plaques open the
+  /// Company Detail page on this session's engine, so the page
+  /// they land on stops at the morning the paper was printed
+  /// for. The paper itself reads nothing else from the session.
+  final FirmSession session;
 
   /// The dismissal plaque's label, naming the screen the step was
   /// taken from: the mockup's back plaque, addressed to its true
@@ -374,9 +385,9 @@ class NewspaperPage extends StatelessWidget {
                     const SizedBox(height: 26),
                     _buildMasthead(),
                     const SizedBox(height: 22),
-                    _buildLead(items.first),
+                    _buildLead(context, items.first),
                     for (final NewsItem item in items.skip(1))
-                      _buildArticle(item),
+                      _buildArticle(context, item),
                     const SizedBox(height: 26),
                     Container(height: 2, color: kBrassGold),
                     const SizedBox(height: 10),
@@ -504,7 +515,7 @@ class NewspaperPage extends StatelessWidget {
 
   /// The lead item: the morning's first story, standing large at
   /// the head of the paper as the mockup's lead stands.
-  Widget _buildLead(NewsItem item) {
+  Widget _buildLead(BuildContext context, NewsItem item) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -525,7 +536,7 @@ class NewspaperPage extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _bodyText(item),
-        if (item.companyIDs.isNotEmpty) _companyPlaques(item),
+        if (item.companyIDs.isNotEmpty) _companyPlaques(context, item),
         _citations(item),
         _articleRule(),
       ],
@@ -536,7 +547,7 @@ class NewspaperPage extends StatelessWidget {
   /// manner: its date standing on a small tab, its headline, its
   /// text, its companies where it touches any, and its citations
   /// at its foot.
-  Widget _buildArticle(NewsItem item) {
+  Widget _buildArticle(BuildContext context, NewsItem item) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -580,7 +591,7 @@ class NewspaperPage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _bodyText(item),
-        if (item.companyIDs.isNotEmpty) _companyPlaques(item),
+        if (item.companyIDs.isNotEmpty) _companyPlaques(context, item),
         _citations(item),
         _articleRule(),
       ],
@@ -608,12 +619,13 @@ class NewspaperPage extends StatelessWidget {
   }
 
   /// The companies an item touches, named on plaque lines in the
-  /// mockup's manner — the names the pack itself carries. The
-  /// mockup's plaques are routes to the company; no company
-  /// detail screen stands in the game yet, so the names stand as
-  /// plaques without a route, and the route arrives with that
-  /// screen.
-  Widget _companyPlaques(NewsItem item) {
+  /// mockup's manner — the names the pack itself carries. Each
+  /// plaque is a live door to the company's own page (Decision
+  /// 33, by way of lib/company.dart): the newspaper build's
+  /// stated placeholder, discharged by the company detail build.
+  /// The detail page stacks over the paper, and its back route
+  /// returns to the paper standing as it stood.
+  Widget _companyPlaques(BuildContext context, NewsItem item) {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Wrap(
@@ -621,23 +633,53 @@ class NewspaperPage extends StatelessWidget {
         runSpacing: 8,
         children: <Widget>[
           for (final String companyID in item.companyIDs)
-            Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFFFBF5E3),
-                border: Border.all(color: kBrassGold, width: 1.5),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Text(
-                _companyName(companyID),
-                style: brandSerif(
-                  fontSize: 14.5,
-                  color: kInkBrown,
-                  fontWeight: FontWeight.w600,
+            Semantics(
+              button: true,
+              label: '${_companyName(companyID)} — open the company page',
+              onTap: () {
+                _openCompanyDetail(context, companyID);
+              },
+              child: ExcludeSemantics(
+                child: ElevatedButton(
+                  onPressed: () {
+                    _openCompanyDetail(context, companyID);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFBF5E3),
+                    foregroundColor: kInkBrown,
+                    elevation: 0,
+                    side: const BorderSide(color: kBrassGold, width: 1.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: brandSerif(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: Text(_companyName(companyID)),
                 ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Opens the Company Detail page for one of the paper's
+  /// companies, on the firm's own session.
+  void _openCompanyDetail(BuildContext context, String companyID) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext pageContext) {
+          return CompanyDetailPage(session: session, companyID: companyID);
+        },
       ),
     );
   }

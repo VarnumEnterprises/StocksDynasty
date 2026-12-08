@@ -66,6 +66,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'company.dart';
 import 'news.dart';
 import 'saves.dart';
 import 'trading.dart';
@@ -1787,6 +1788,40 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The company descriptions are proven here beside the deck,
+    // under the same rule (the company detail build): the file is
+    // the dataset line's own deliverable, a file that cannot be
+    // read opens no firm, and the failure is stated plainly, in
+    // the deck dialog's own form. The pages read the loaded file
+    // through its own loader; the gate only proves it.
+    try {
+      await loadCompanyDescriptions();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('Company Descriptions'),
+            content: const Text(
+              'The bundled company descriptions could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -2323,6 +2358,7 @@ class _OfficePageState extends State<OfficePage> {
                 date: widget.engine.clock.currentDate,
                 pack: widget.engine.pack,
                 dismissalLabel: 'Back to Office',
+                session: widget.session,
               );
             },
           ),

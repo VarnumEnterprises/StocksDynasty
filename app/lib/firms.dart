@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
+import 'company.dart';
 import 'founding.dart';
 import 'news.dart';
 import 'saves.dart';
@@ -102,6 +103,10 @@ Future<void> openSavedFirm(
   // stated here — the step that reads the deck proceeds without a
   // paper rather than trouble the restore with it.
   loadNewsDeck().ignore();
+  // The company descriptions warm beside the deck, for the same
+  // reason: a restored firm's company pages read the file the
+  // founding gate proved, and it stands ready for them.
+  loadCompanyDescriptions().ignore();
   if (save.packID != pack.packID || save.packVersion != pack.packVersion) {
     await showPlainMessage(
       context,

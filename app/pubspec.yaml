@@ -95,6 +95,12 @@ flutter:
     # Loaded by the app-layer loader in lib/news.dart, the way the
     # save store stands in lib/saves.dart.
     - assets/news/news-deck-1926-h1.json
+    # The company descriptions of Decision 60: the dataset line's
+    # own file, bundled byte-identical from data-proof/starter-slice
+    # (DESCRIPTIONS-REPORT-2026-12-07-v1). Loaded by the app-layer
+    # loader in lib/company.dart and read by the Company Detail
+    # screen.
+    - assets/descriptions/company-descriptions-1926.json
     # The adopted master vector of the Negative Line Crown (master
     # v14, Marketing), rendered by the title screen's medallion.
     - assets/images/crown-mark.svg
