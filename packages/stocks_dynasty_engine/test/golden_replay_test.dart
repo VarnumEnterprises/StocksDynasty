@@ -59,7 +59,7 @@ void main() {
     for (final entry in entries) {
       total += asInt(entry['caseCount'], 'caseCount');
     }
-    expect(total, 85, reason: 'the manifest promises 85 cases in total');
+    expect(total, 88, reason: 'the manifest promises 88 cases in total');
     final onDisk = goldenDir
         .listSync()
         .whereType<File>()
@@ -82,17 +82,15 @@ void main() {
     // here by name, on the record.
     expect(
         _pendingRegenerationFiles,
-        {'corporate-actions.json', 'pack-model.json', 'save-state.json'},
-        reason: 'three golden files await regenerated fixtures: '
-            'Post-Walk Ruling 7 renamed the dividend amount field to '
-            'cashPerShareEighthsOfCent and added three fractional-'
-            'dividend cases to the generator; the fixtures on disk '
-            'predate the change. corporate-actions.json carries the '
-            'dividend in its scenario packs; pack-model.json in its '
-            'pack-round-trip-action case; save-state.json in its '
-            'library-corporate-action-history case. Regenerate with '
-            'dump-golden on the Mac and remove the files from '
-            '_pendingRegenerationFiles.');
+        <String>{},
+        reason: 'no golden file stands pending regeneration: the '
+            'three files held back under Post-Walk Ruling 7 '
+            '(corporate-actions.json, pack-model.json, save-state.json) '
+            'received their regenerated fixtures on Dec 7, 2026 — the '
+            'manifest now promises 88 cases and every file runs. If a '
+            'future generator change ever holds a file back, add it to '
+            '_pendingRegenerationFiles by name and update this '
+            'expectation in the same change.');
     for (final fileName in _pendingRegenerationFiles) {
       expect(entries.any((entry) => entry['file'] == fileName), isTrue,
           reason: '$fileName is named pending but is not in the manifest');
@@ -142,19 +140,14 @@ void main() {
 /// land — the pending-report test pins the set so the removal
 /// cannot be forgotten.
 ///
-/// Post-Walk Ruling 7 (Dec 7, 2026) holds three files here: the
-/// dividend amount field was renamed (cashPerShareCents →
-/// cashPerShareEighthsOfCent) and three fractional-dividend cases
-/// were added to the generator. corporate-actions.json carries the
-/// dividend in its scenario packs, pack-model.json in its
-/// pack-round-trip-action case, and save-state.json in its
-/// library-corporate-action-history case; the other seven files
-/// carry no dividend amount and run unchanged.
-const Set<String> _pendingRegenerationFiles = {
-  'corporate-actions.json',
-  'pack-model.json',
-  'save-state.json',
-};
+/// Post-Walk Ruling 7 (Dec 7, 2026) held three files here while the
+/// dividend amount field rename (cashPerShareCents →
+/// cashPerShareEighthsOfCent) and the three new fractional-dividend
+/// cases awaited regenerated fixtures: corporate-actions.json,
+/// pack-model.json, and save-state.json. The regenerated fixtures
+/// landed the same day (manifest at 88 cases) and the set stands
+/// EMPTY — every golden file runs.
+const Set<String> _pendingRegenerationFiles = {};
 
 Directory? _findGoldenDir() {
   var dir = Directory.current;
