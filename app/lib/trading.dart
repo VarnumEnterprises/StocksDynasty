@@ -494,6 +494,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                     const SizedBox(height: 18),
                     AdvanceControl(
                       session: _session,
+                      paperBackLabel: 'Back to the Trading Floor',
                       middle: widget.tour == null
                           ? null
                           : AssistantPlaque(
@@ -1249,6 +1250,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     const SizedBox(height: 18),
                     AdvanceControl(
                       session: _session,
+                      paperBackLabel: 'Back to Your Portfolio',
                       onChanged: () {
                         // A step taken here moved the firm's
                         // standing: the band, the date line, and

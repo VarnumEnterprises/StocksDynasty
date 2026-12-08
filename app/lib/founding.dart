@@ -66,6 +66,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'news.dart';
 import 'saves.dart';
 import 'trading.dart';
 import 'tutorial.dart';
@@ -1345,8 +1346,10 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
     // The starter pack starts loading as the founding flow opens, so
     // the parse is done long before the player reaches the office.
     // The founding call awaits the same load; a failure surfaces
-    // there, not here.
+    // there, not here. The news deck warms beside it, for the
+    // founding morning's paper (Decision 83, lib/news.dart).
     loadStarterPack().ignore();
+    loadNewsDeck().ignore();
   }
 
   CharacterDraft get _draft =>
@@ -1751,6 +1754,39 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The founding morning opens with its paper (Decision 83), so
+    // the news deck is proven here beside the pack, under the same
+    // rule: a deck that cannot be read opens no firm, and the
+    // failure is stated plainly, in the pack dialog's own form.
+    final NewsDeck deck;
+    try {
+      deck = await loadNewsDeck();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('The Morning Paper'),
+            content: const Text(
+              'The bundled news deck could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -1795,6 +1831,14 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     engine.setGranularity(StepGranularity.daily);
     engine.step();
     engine.setGranularity(StepGranularity.weekly);
+    // The founding morning's paper (Decision 83): the items dated
+    // on or before the opening day — the deck's first issue, dated
+    // the founding day itself — stand ready for the office's first
+    // arrival, where they are presented before the office's
+    // business, the tour's offer among it.
+    final List<NewsItem> openingItems = deck.itemsOnOrBefore(
+      engine.clock.currentDate,
+    );
     final String typed = _founding.firmNameController.text.trim();
     final String firmName = typed.isNotEmpty
         ? typed
@@ -1845,7 +1889,11 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
-          return OfficePage(session: session, tour: tour);
+          return OfficePage(
+            session: session,
+            tour: tour,
+            openingItems: openingItems,
+          );
         },
       ),
     );
@@ -2199,7 +2247,12 @@ class _DifficultyCard extends StatelessWidget {
 /// carries no tour, and its office stands exactly as it did before
 /// the tour was built.
 class OfficePage extends StatefulWidget {
-  const OfficePage({super.key, required this.session, this.tour});
+  const OfficePage({
+    super.key,
+    required this.session,
+    this.tour,
+    this.openingItems = const <NewsItem>[],
+  });
 
   /// The open firm's session: the engine, the name, and the saving
   /// that stands behind both (lib/saves.dart).
@@ -2208,6 +2261,16 @@ class OfficePage extends StatefulWidget {
   /// The firm's assistant tour, where one stands — a founding
   /// carries one; a restore carries none.
   final AssistantTour? tour;
+
+  /// The founding morning's paper (Decision 83): the news items
+  /// dated on or before the firm's opening day, presented once at
+  /// the office's first arrival, before the office's business —
+  /// the tour's offer stands beneath the paper and is met when it
+  /// is dismissed. A founding carries the deck's opening items; a
+  /// restore carries none, and its office opens directly, as it
+  /// always has: the paper is a step event, not a state, and no
+  /// paper is rebuilt for dates already passed.
+  final List<NewsItem> openingItems;
 
   GameEngine get engine => session.engine;
   String get firmName => session.firmName;
@@ -2218,6 +2281,10 @@ class OfficePage extends StatefulWidget {
 
 class _OfficePageState extends State<OfficePage> {
   FirmSession get _session => widget.session;
+
+  /// The founding morning's paper stands presented: it is shown
+  /// once, at the first arrival, and never again for this visit.
+  bool _openingPaperPresented = false;
 
   @override
   void initState() {
@@ -2230,6 +2297,31 @@ class _OfficePageState extends State<OfficePage> {
             .showSnackBar(SnackBar(content: Text(message)));
       }
     };
+    // The founding morning opens with its paper (Decision 83):
+    // where the founding brought opening items, they are
+    // presented over the office as its first frame lands, before
+    // the office's business — the tour's offer among it, standing
+    // beneath the paper to be met on its dismissal.
+    if (widget.openingItems.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _openingPaperPresented) {
+          return;
+        }
+        _openingPaperPresented = true;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) {
+              return NewspaperPage(
+                items: widget.openingItems,
+                date: widget.engine.clock.currentDate,
+                pack: widget.engine.pack,
+                dismissalLabel: 'Back to Office',
+              );
+            },
+          ),
+        );
+      });
+    }
   }
 
   Future<void> _openTradingFloor() async {

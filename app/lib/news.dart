@@ -1,0 +1,688 @@
+// Stocks Dynasty — the morning paper: the Era 1 news deck and
+// the newspaper every week and month opens with.
+//
+// Decision 83 (Gregory, Dec 7, 2026): each advance of the clock —
+// a weekly step or a monthly step, taken from any screen — starts
+// the new period with the display of the newspaper, in the
+// approved news form (Mockup 7), carrying the items dated up to
+// that morning and no later. The player reads the paper and
+// dismisses it to go about the firm's business, landing back
+// where the step was taken. A step that crosses no dated item
+// prints no paper. The founding morning stands under the same
+// rule: the first week of a new firm opens with its paper.
+//
+// This file carries the deck and the paper. The deck itself —
+// data-proof/starter-slice/news-deck-1926-h1.json, eighty items
+// written from the Commercial and Financial Chronicle issues of
+// January 2 through July 3, 1926, each item dated by the Saturday
+// issue its facts appeared in and written only from knowledge in
+// print by that morning (NEWS-DECK-REPORT-2026-12-07-v1) — is
+// bundled as an app asset beside the pack asset and read by the
+// loader below.
+//
+// The loader stands in the app layer, the way the save store
+// stands in lib/saves.dart: the deck is presentation data for the
+// paper, not market data for the engine, so the data package —
+// whose PackLoader guards the pack the engine trades on — is not
+// extended to carry it. The deck is parsed here, plainly, from
+// the bundled JSON, and a deck that cannot be read fails its
+// load: at a founding the firm does not open, stated in a plain
+// dialog, exactly as a failed pack load is handled. The deck's
+// research apparatus (each item's grounding note, naming the
+// issue and page its facts were read from) is not player-facing
+// and is not carried past the parse; what the paper prints is the
+// headline, the body, the companies an item touches, and its
+// citations.
+//
+// The paper's interval rule is the no-look-ahead rule in its
+// dated form: a step from one date to the next prints the items
+// dated after the old date and on or before the new one — never
+// an item before its date, and never an item twice, because a
+// later step's interval begins where the last one ended. The
+// founding morning prints the items dated on or before January 2,
+// 1926. A restored firm prints nothing for dates already passed:
+// the paper is a step event, not a state, and no route rebuilds
+// one from a save.
+//
+// The paper's form follows Mockup 7: the masthead — The Firm's
+// Morning Paper — over its dateline, the lead item standing large
+// at the head, the remaining items following in date order as
+// dated articles, company items carrying their companies' names
+// on a plaque line in the mockup's manner, and the dismissal
+// standing at the top left where the mockup's back plaque stands,
+// labeled for the screen the step was taken from. Two of the
+// mockup's drawn furnishings stand as placeholders, stated in the
+// build report: the market-average figure in the top bar (the
+// game ships no index figure — Q2 of the dataset decisions — so
+// the bar's right box carries the morning's date and the words
+// Market Open, and no number is invented for it), and the company
+// plaques' tap-to-view route (no company detail screen stands in
+// the game yet; the names stand as plaques, and the route arrives
+// with that screen).
+//
+// Accessibility, under the standing policy: the masthead and
+// every headline carry header semantics, the items read in their
+// printed order, the citations stand at each item's foot in the
+// standard format (source name, comma, date — Decision 63), and
+// the dismissal is one plain labeled plaque, reachable by
+// keyboard and screen reader alike. The paper introduces no
+// animation of any kind, so Reduce Motion has nothing to forgive,
+// and it traps no one: dismissal is always the one action at the
+// top of the page.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'advance.dart';
+import 'brand.dart';
+import 'founding.dart';
+
+/// The bundled news deck's asset path, as declared in the app
+/// pubspec.
+const String kNewsDeckAsset = 'assets/news/news-deck-1926-h1.json';
+
+/// The paper's name, as Mockup 7's masthead carries it.
+const String kPaperName = "The Firm's Morning Paper";
+
+/// One dated item of the deck: the facts of one Saturday issue,
+/// written from that morning's knowledge alone.
+class NewsItem {
+  const NewsItem({
+    required this.date,
+    required this.kind,
+    required this.headline,
+    required this.body,
+    required this.companyIDs,
+    required this.citations,
+  });
+
+  /// The morning the item may first be shown: the date of the
+  /// Chronicle issue it was written from.
+  final GameDate date;
+
+  /// The deck's kind for the item: market, economy, company, or
+  /// world.
+  final String kind;
+
+  /// The headline, in Title Case, as the deck carries it.
+  final String headline;
+
+  /// The item's text, in the house voice.
+  final String body;
+
+  /// The starter companies the item touches, by pack id.
+  final List<String> companyIDs;
+
+  /// The item's citations, each in the standard format (source
+  /// name, comma, date).
+  final List<String> citations;
+
+  /// The item's section label on the paper, in the era paper's
+  /// own sectioning.
+  String get kindLabel {
+    switch (kind) {
+      case 'market':
+        return 'The Market';
+      case 'economy':
+        return 'The Economy';
+      case 'company':
+        return 'Company News';
+      case 'world':
+        return 'The World';
+      default:
+        return 'The News';
+    }
+  }
+}
+
+/// The whole deck, in date order: the items the papers of the
+/// playable span are printed from.
+class NewsDeck {
+  const NewsDeck(this.items);
+
+  /// Every item in the deck, in date order (and in the deck's own
+  /// order within a date, which is the order its issue carried
+  /// them).
+  final List<NewsItem> items;
+
+  /// The items one step prints: dated after [from] (the morning
+  /// the step was taken from) and on or before [to] (the morning
+  /// it lands on). An item is never shown before its date, and
+  /// never shown twice: the next step's interval opens where this
+  /// one closed.
+  List<NewsItem> itemsCrossed(GameDate from, GameDate to) {
+    return items
+        .where((NewsItem item) => item.date > from && item.date <= to)
+        .toList();
+  }
+
+  /// The items dated on or before [date]: the founding morning's
+  /// paper, printed for the day the firm opens.
+  List<NewsItem> itemsOnOrBefore(GameDate date) {
+    return items.where((NewsItem item) => item.date <= date).toList();
+  }
+}
+
+NewsDeck? _newsDeck;
+Future<NewsDeck>? _newsDeckLoad;
+
+/// The one load of the bundled news deck, shared by every
+/// founding and every step, in the starter pack loader's manner:
+/// the parsed deck is kept for the length of the run. A failed
+/// load is never replaced by invented items: the future fails,
+/// and the caller says so.
+Future<NewsDeck> loadNewsDeck() {
+  final NewsDeck? ready = _newsDeck;
+  if (ready != null) {
+    return Future<NewsDeck>.value(ready);
+  }
+  return _newsDeckLoad ??= rootBundle.loadString(kNewsDeckAsset).then((
+    String text,
+  ) {
+    final NewsDeck deck = parseNewsDeck(text);
+    _newsDeck = deck;
+    return deck;
+  });
+}
+
+/// Parses the deck's JSON: the top-level items array, each item
+/// carrying its ISO date, kind, headline, body, the companies it
+/// touches, and its citations. A malformed deck throws, and the
+/// load fails with it — no partial paper is ever printed from a
+/// deck that did not read whole.
+NewsDeck parseNewsDeck(String text) {
+  final Object? decoded = jsonDecode(text);
+  if (decoded is! Map<String, Object?>) {
+    throw const FormatException('The news deck is not a JSON object.');
+  }
+  final Object? rawItems = decoded['items'];
+  if (rawItems is! List) {
+    throw const FormatException('The news deck carries no items list.');
+  }
+  final List<NewsItem> items = <NewsItem>[];
+  for (final Object? raw in rawItems) {
+    if (raw is! Map<String, Object?>) {
+      throw const FormatException('A news item is not a JSON object.');
+    }
+    items.add(
+      NewsItem(
+        date: _parseDeckDate(raw['date']),
+        kind: _deckString(raw, 'kind'),
+        headline: _deckString(raw, 'headline'),
+        body: _deckString(raw, 'body'),
+        companyIDs: _deckStringList(raw, 'companies'),
+        citations: _deckStringList(raw, 'citations'),
+      ),
+    );
+  }
+  items.sort((NewsItem a, NewsItem b) => a.date.compareTo(b.date));
+  return NewsDeck(items);
+}
+
+GameDate _parseDeckDate(Object? raw) {
+  if (raw is! String) {
+    throw const FormatException('A news item carries no date.');
+  }
+  final List<String> parts = raw.split('-');
+  if (parts.length != 3) {
+    throw FormatException('A news item date is not an ISO date: $raw');
+  }
+  return GameDate(
+    year: int.parse(parts[0]),
+    month: int.parse(parts[1]),
+    day: int.parse(parts[2]),
+  );
+}
+
+String _deckString(Map<String, Object?> item, String field) {
+  final Object? raw = item[field];
+  if (raw is! String) {
+    throw FormatException('A news item carries no $field.');
+  }
+  return raw;
+}
+
+List<String> _deckStringList(Map<String, Object?> item, String field) {
+  final Object? raw = item[field];
+  if (raw is! List) {
+    throw FormatException('A news item carries no $field list.');
+  }
+  return raw.map((Object? entry) {
+    if (entry is! String) {
+      throw FormatException('A news item $field entry is not a string.');
+    }
+    return entry;
+  }).toList();
+}
+
+/// The weekday names, for the paper's dateline.
+const List<String> kWeekdayNames = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/// "Saturday, January 9, 1926" for a game date: the paper's
+/// dateline in full. The weekday is the calendar's own, computed
+/// from the date — the era's Saturdays are the deck's spine, and
+/// the daily steps of an event week carry their true days.
+String formatPaperDate(GameDate date) {
+  final int weekday =
+      DateTime(date.year, date.month, date.day).weekday; // 1 Mon – 7 Sun
+  return '${kWeekdayNames[weekday - 1]}, '
+      '${kMonthNames[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+/// The paper's form (Decision 91): the newspaper's look and feel
+/// evolves with the era, exactly as the game's art, display type,
+/// assistant, and encyclopedia evolve — a print broadsheet in the
+/// early decades, an online news form in the modern era, a blog
+/// form after that, and so on. The form is chosen by the in-game
+/// date alone, here, so a later era's form slots into the same
+/// step machinery without rework. The discipline underneath never
+/// varies by form: dated items, no look-ahead, citations carried,
+/// and no paper on a step that crosses no item.
+enum NewspaperForm {
+  /// The print broadsheet of the early decades: Mockup 7's form,
+  /// and the only form built so far.
+  broadsheet,
+}
+
+/// The form the paper takes on [date]. Every date the game can
+/// currently reach stands in the broadsheet's era; later eras
+/// return their own forms from this one choice point.
+NewspaperForm newspaperFormForDate(GameDate date) {
+  return NewspaperForm.broadsheet;
+}
+
+/// The morning paper itself: one issue, printed for one morning,
+/// standing over the screen the step was taken from. Dismissing
+/// it — the one plaque at its top — returns the player to that
+/// screen, where the step's own notice slip stands.
+class NewspaperPage extends StatelessWidget {
+  const NewspaperPage({
+    super.key,
+    required this.items,
+    required this.date,
+    required this.pack,
+    required this.dismissalLabel,
+  });
+
+  /// The items this issue carries, in date order. Never empty: a
+  /// step that crosses no item prints no paper, and no empty
+  /// newspaper is ever built.
+  final List<NewsItem> items;
+
+  /// The morning the paper is printed for: the date the step
+  /// landed on, or the founding day.
+  final GameDate date;
+
+  /// The firm's market data pack, for the names of the companies
+  /// the items touch.
+  final MarketDataPack pack;
+
+  /// The dismissal plaque's label, naming the screen the step was
+  /// taken from: the mockup's back plaque, addressed to its true
+  /// destination ("Back to Office", "Back to the Trading Floor",
+  /// "Back to Your Portfolio").
+  final String dismissalLabel;
+
+  String _companyName(String companyID) {
+    return pack.company(companyID)?.name ?? companyID;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The form is the date's (Decision 91): the step machinery
+    // that brought the player here does not know or care which
+    // form prints the morning.
+    switch (newspaperFormForDate(date)) {
+      case NewspaperForm.broadsheet:
+        return _buildBroadsheet(context);
+    }
+  }
+
+  /// The broadsheet form: Mockup 7's arrangement in the 1926
+  /// palette — the dismissal plaque and the morning's box across
+  /// the top, the masthead, the lead story standing large, and
+  /// the remaining items as dated articles.
+  Widget _buildBroadsheet(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 36,
+                  vertical: 26,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _buildTopBar(context),
+                    const SizedBox(height: 26),
+                    _buildMasthead(),
+                    const SizedBox(height: 22),
+                    _buildLead(items.first),
+                    for (final NewsItem item in items.skip(1))
+                      _buildArticle(item),
+                    const SizedBox(height: 26),
+                    Container(height: 2, color: kBrassGold),
+                    const SizedBox(height: 10),
+                    Text(
+                      'The paper is printed from the record of its '
+                      'morning, and from no later day.',
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 13.5,
+                        color: kInkBrown.withValues(alpha: 0.75),
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The mockup's top bar: the dismissal plaque at the left, in
+  /// the place its back plaque stands, and the morning's box at
+  /// the right, carrying the date and the opening of the market.
+  Widget _buildTopBar(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        DeskPlaque(
+          key: const ValueKey<String>('paper-dismiss'),
+          label: dismissalLabel,
+          semanticsLabel: '$dismissalLabel — dismiss the morning paper',
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+        const Expanded(child: SizedBox()),
+        Flexible(
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: kBrassGold, width: 1.5),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(
+                  formatPaperDate(date),
+                  textAlign: TextAlign.right,
+                  style: brandSerif(
+                    fontSize: 15.5,
+                    color: kInkBrown,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Market Open',
+                  textAlign: TextAlign.right,
+                  style: brandSerif(
+                    fontSize: 13,
+                    color: kInkBrown.withValues(alpha: 0.8),
+                    letterSpacing: 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The masthead: the paper's name standing large in the brand
+  /// serif, an ornamental brass rule beneath it, and the
+  /// dateline in letterspaced capitals — the mockup's arrangement,
+  /// in the app's own materials.
+  Widget _buildMasthead() {
+    return Column(
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
+            kPaperName,
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 42,
+              color: kInkBrown,
+              fontWeight: FontWeight.w700,
+              height: 1.1,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            Expanded(child: Container(height: 2, color: kInkBrown)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                '❦',
+                style: brandSerif(fontSize: 16, color: kBrassGold),
+              ),
+            ),
+            Expanded(child: Container(height: 2, color: kInkBrown)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          formatPaperDate(date).toUpperCase(),
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 14,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 3,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The lead item: the morning's first story, standing large at
+  /// the head of the paper as the mockup's lead stands.
+  Widget _buildLead(NewsItem item) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _kindLine(item),
+        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: Text(
+            item.headline,
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 32,
+              color: kInkBrown,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _bodyText(item),
+        if (item.companyIDs.isNotEmpty) _companyPlaques(item),
+        _citations(item),
+        _articleRule(),
+      ],
+    );
+  }
+
+  /// One following item, as a dated article in the mockup's card
+  /// manner: its date standing on a small tab, its headline, its
+  /// text, its companies where it touches any, and its citations
+  /// at its foot.
+  Widget _buildArticle(NewsItem item) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Wrap(
+          spacing: 12,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: kBrassGold, width: 1.25),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              child: Text(
+                '${kMonthNames[item.date.month - 1]} ${item.date.day}, '
+                '${item.date.year}',
+                style: brandSerif(
+                  fontSize: 12.5,
+                  color: kInkBrown,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ),
+            _kindLine(item),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: Text(
+            item.headline,
+            style: brandSerif(
+              fontSize: 23,
+              color: kInkBrown,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _bodyText(item),
+        if (item.companyIDs.isNotEmpty) _companyPlaques(item),
+        _citations(item),
+        _articleRule(),
+      ],
+    );
+  }
+
+  /// The item's section, in small letterspaced capitals.
+  Widget _kindLine(NewsItem item) {
+    return Text(
+      item.kindLabel.toUpperCase(),
+      style: brandSerif(
+        fontSize: 12.5,
+        color: kInkBrown.withValues(alpha: 0.75),
+        fontWeight: FontWeight.w600,
+        letterSpacing: 2.5,
+      ),
+    );
+  }
+
+  Widget _bodyText(NewsItem item) {
+    return Text(
+      item.body,
+      style: brandSerif(fontSize: 16.5, color: kInkBrown, height: 1.55),
+    );
+  }
+
+  /// The companies an item touches, named on plaque lines in the
+  /// mockup's manner — the names the pack itself carries. The
+  /// mockup's plaques are routes to the company; no company
+  /// detail screen stands in the game yet, so the names stand as
+  /// plaques without a route, and the route arrives with that
+  /// screen.
+  Widget _companyPlaques(NewsItem item) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final String companyID in item.companyIDs)
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFBF5E3),
+                border: Border.all(color: kBrassGold, width: 1.5),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Text(
+                _companyName(companyID),
+                style: brandSerif(
+                  fontSize: 14.5,
+                  color: kInkBrown,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The item's citations, at its foot, in the standard format
+  /// the deck carries them in (Decision 63).
+  Widget _citations(NewsItem item) {
+    if (item.citations.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Text(
+        item.citations.join(' · '),
+        style: brandSerif(
+          fontSize: 13,
+          color: kInkBrown.withValues(alpha: 0.7),
+          height: 1.4,
+        ).copyWith(fontStyle: FontStyle.italic),
+      ),
+    );
+  }
+
+  /// The ornamental rule between articles: a hairline with the
+  /// brass fleuron at its center, the masthead's own device.
+  Widget _articleRule() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Container(height: 1, color: kBrassGold.withValues(alpha: 0.7)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              '❦',
+              style: brandSerif(fontSize: 13, color: kBrassGold),
+            ),
+          ),
+          Expanded(
+            child: Container(height: 1, color: kBrassGold.withValues(alpha: 0.7)),
+          ),
+        ],
+      ),
+    );
+  }
+}

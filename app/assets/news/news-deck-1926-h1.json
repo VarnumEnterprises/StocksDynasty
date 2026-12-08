@@ -1,0 +1,959 @@
+{
+  "title": "Stocks Dynasty — Era 1 News Deck, First Half of 1926",
+  "span": {
+    "first_game_date": "1926-01-02",
+    "last_game_date": "1926-07-07",
+    "issue_dates": "Saturday issues of the Commercial and Financial Chronicle, Jan 2 to Jul 3, 1926"
+  },
+  "built": "2026-12-07",
+  "rules": "Each item is dated by the Saturday Chronicle issue in which its facts appeared and is written only from knowledge in print by that morning. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations are corporate actions and are not duplicated here.",
+  "items": [
+    {
+      "date": "1926-01-02",
+      "kind": "market",
+      "headline": "The Old Year Closed in Glory on the Exchange",
+      "body": "The year 1925 kept its record for buoyancy and activity right up to the final bell, and the market closed on Thursday in a state of glory. New high records were established all through the list, some for the year and some for all time. The railroad shares were particularly prominent in the forward movement, though the industrials and the specialties were by no means laggards. A firm that begins 1926 should remember how this strength was built: trade is brisk, orders are plentiful, and the country is buying.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 2, 1926"
+      ],
+      "grounding": "CFC Vol. 122 No. 3158, Jan 2, 1926, The Financial Situation, p. 1: 1925 closed in glory, new highs through the list, rails prominent."
+    },
+    {
+      "date": "1926-01-02",
+      "kind": "company",
+      "headline": "Mr. Sloan Looks for a Prosperous First Half",
+      "body": "Alfred P. Sloan Jr., President of General Motors, has given out his reading of the road ahead. There is ample reason, he says, to expect that the first half of 1926 will be a period of general prosperity, and the automobile industry should share in that prosperity. The latter half of the year he leaves alone as too far away for one to judge. Coming from the head of the largest motor house in the country, the statement carries weight on the whole motor list.",
+      "companies": [
+        "general-motors"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 2, 1926"
+      ],
+      "grounding": "CFC Jan 2, 1926, news columns, p. 24: Sloan statement on outlook for the first half of 1926, quoted in full."
+    },
+    {
+      "date": "1926-01-02",
+      "kind": "company",
+      "headline": "Sears Roebuck Closes a Record Year of Sales",
+      "body": "Sears, Roebuck and Company reports December sales of $30,521,658, against $26,170,958 in December of 1924. For the twelve months the house took in $258,342,236, against $222,174,742 the year before. The mail order tills rang all year, in the cities and on the farms alike. A broker reads figures of this sort as a plain sign of where the household dollar is going, and the household dollar is going, in growing part, through the catalog houses.",
+      "companies": [
+        "sears-roebuck"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 2, 1926"
+      ],
+      "grounding": "CFC Jan 2, 1926, Railway and Industrial news: Sears December sales table, 1925 against 1924 and 1923."
+    },
+    {
+      "date": "1926-01-02",
+      "kind": "economy",
+      "headline": "A Banker Reports Florida Realty Steadying",
+      "body": "Edward C. Delafield, President of the Bank of America, has just returned from a trip through Florida, and he was impressed with the excellent condition of the banks in that State. Florida bankers generally, he says, are carefully avoiding locking up the funds of their institutions in real estate, or in discounts which depend upon such projects, and the banks are in an exceedingly liquid condition. After the great land rush of last year, word of steadier heads in Florida is itself news worth printing.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 2, 1926"
+      ],
+      "grounding": "CFC Jan 2, 1926, Current Events and Discussions: Delafield statement, Florida realty situation showing tendency toward stabilization, Florida banks liquid and avoiding real estate lock-up."
+    },
+    {
+      "date": "1926-01-09",
+      "kind": "market",
+      "headline": "Motor Stocks Lead Another Brisk Advance",
+      "body": "Motor stocks continued to attract the attention of the speculative element this week, though considerable interest was also shown in the railroad shares and the specialties. The first day of the week the drift was strongly upward. Irregularity followed at midweek, and then the market moved upward again, with new high levels recorded by many of the more important issues. The two hour session on Saturday was brisk beyond expectation for a holiday season.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 9, 1926"
+      ],
+      "grounding": "CFC Jan 9, 1926, The Week on the New York Stock Exchange: motors led, rails and specialties followed, new highs recorded."
+    },
+    {
+      "date": "1926-01-09",
+      "kind": "economy",
+      "headline": "The Reserve Bank Raises Its Rate to Four Percent",
+      "body": "The Federal Reserve Bank took action on Thursday and advanced its discount rate on all classes of bills from three and one half percent to four percent, effective Friday. The stock market, which previously had been strong, reacted sharply on Friday morning, but rallied with great vim in the afternoon. If the step is intended to affect speculation, many on the Street judge that it comes late. Either way, money now costs a little more than it did at Christmas.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 9, 1926"
+      ],
+      "grounding": "CFC Jan 9, 1926, The Financial Situation: New York Reserve Bank discount rate advanced 3.5% to 4% on Thursday, effective Friday; market reaction and rally described."
+    },
+    {
+      "date": "1926-01-09",
+      "kind": "economy",
+      "headline": "December Failures Fewer Than a Year Ago",
+      "body": "Insolvencies in the United States during December numbered 1,878 commercial defaults, with liabilities of $36,528,160. The figures contrast with 2,040 failures in December of 1924, involving $45,279,281. Some increase in failures is not unusual in the closing month of a year, and 1925 was no exception, although the increase was less than in other years. The record of the year just closed is, on this evidence, a sound one for trade credit.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 9, 1926"
+      ],
+      "grounding": "CFC Jan 9, 1926, The Financial Situation: Dun-style December insolvency figures, 1,878 defaults and $36,528,160 liabilities against December 1924."
+    },
+    {
+      "date": "1926-01-16",
+      "kind": "market",
+      "headline": "An Irregular Week, With the Rails to the Rescue",
+      "body": "The movements of the stock market were irregular and confused during the present week, advances and declines frequently occurring at the same time in various sections of the list. Closing prices generally recorded net losses, except on Wednesday, when a sharp upward movement in railroad stocks carried many prominent issues to higher levels. Heavy selling swept prices downward on Monday, with losses of from three to fifteen points in active shares. The week asks patience of a holder.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 16, 1926"
+      ],
+      "grounding": "CFC Jan 16, 1926, The Week on the New York Stock Exchange, printed p. 317: irregular and confused week, Wednesday rail upswing, Monday heavy selling."
+    },
+    {
+      "date": "1926-01-16",
+      "kind": "company",
+      "headline": "General Electric Answers the Trade Commission",
+      "body": "The General Electric Company has issued a statement to its stockholders answering a long list of charges brought against it by the Federal Trade Commission. To practically every charge the company gives a categorical denial. The Commission has shown a disposition, in the view of many business men, to go far beyond the hunting down of fraud, and to bring serious charges against some of the largest and best regarded corporations in the country. The shares, for their part, rose eight points on Saturday to a new peak.",
+      "companies": [
+        "general-electric"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 16, 1926"
+      ],
+      "grounding": "CFC Jan 16, 1926, The Financial Situation, p. 1 (GE statement answering FTC charges); The Week on the NYSE, printed p. 317 (GE up 8 points to new peak at 344 3/8 on Saturday)."
+    },
+    {
+      "date": "1926-01-16",
+      "kind": "economy",
+      "headline": "Brokers Loans Stand Near Three Billion Dollars",
+      "body": "The sums lent to brokers against stock collateral have grown to figures that give thoughtful men pause. Private estimates place the total in the neighborhood of two and one half to two and four fifths billion dollars, against about one and seven tenths billion last spring after the March slump. Where prices have been run too high by speculative purchases, they are likely to come down. Where values have grown and are not yet in prices, the latter are likely to advance. The distinction is the whole art.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 16, 1926"
+      ],
+      "grounding": "CFC Jan 16, 1926, The Financial Situation, p. 1: Wall Street Journal estimate of brokers loans at $2,500,000,000 on Jan 2, $2,800,000,000 on Nov 1, $1,700,000,000 after the March 1925 slump."
+    },
+    {
+      "date": "1926-01-23",
+      "kind": "economy",
+      "headline": "The Reserve Board Will Publish the Loan Figures",
+      "body": "The Federal Reserve Board has determined to publish authentic figures in respect to brokers loans, and the Street will be the better for the light. Authentic statistics of these loans have never been available, and the private estimates have been powerful market factors precisely because no one knew the truth of them. The returns will begin in February, dealing at first with the brokers loans of New York City banks, and later with the banks in all Reserve cities.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 23, 1926"
+      ],
+      "grounding": "CFC Jan 23, 1926, The Financial Situation, printed p. 383: Reserve Board to publish brokers loan figures beginning February, New York City banks first."
+    },
+    {
+      "date": "1926-01-23",
+      "kind": "economy",
+      "headline": "The Anthracite Strike Wears On",
+      "body": "The anthracite coal strike, which has kept the hard coal fields idle since the autumn, continues without a vestige of progress toward an agreement. Thousands of workers and their families are suffering, and exorbitant prices are being paid for the little anthracite that remains. The operators refuse arbitration, the miners refuse the terms offered, and each side waits for the other to tire. Coal shares have felt the uncertainty all week, and householders feel it at the coal bin.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 16, 1926",
+        "Commercial and Financial Chronicle, Jan 23, 1926"
+      ],
+      "grounding": "CFC Jan 16, 1926, editorial on the anthracite deadlock, printed p. 257; CFC Jan 23, 1926, coal trade report, printed p. 421 (prospect of early settlement more remote)."
+    },
+    {
+      "date": "1926-01-23",
+      "kind": "economy",
+      "headline": "A Tax Cut of Three Hundred Millions Is Debated",
+      "body": "The tax bill now under consideration in Washington provides for a total cut in taxation of from $325,000,000 to $350,000,000. The debate turns on where the relief should fall, and on the old question of tax exempt securities, of which between fourteen and fifteen billion dollars are outstanding. Whatever form the bill finally takes, a reduction of this size leaves more money in the pockets of the public, and the public has shown a readiness to spend and to invest.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 23, 1926"
+      ],
+      "grounding": "CFC Jan 23, 1926, The Financial Situation, printed p. 383: tax bill cut of $325,000,000 to $350,000,000 under consideration; tax-exempt securities discussion."
+    },
+    {
+      "date": "1926-01-30",
+      "kind": "market",
+      "headline": "A Setback Early, Then the Buyers Returned",
+      "body": "The stock market suffered a setback early in the week, but later moved toward higher levels. Substantial gains were recorded in the specialty group, and moderate advances were scored by the motor stocks, the industrials, and the copper issues. There has unquestionably been extensive liquidation, accompanied by much short selling, but the stocks thrown over have found a ready market, and every sharp decline has been followed by an equally pronounced recovery. United States Steel was particularly strong on Saturday, crossing 135.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 30, 1926"
+      ],
+      "grounding": "CFC Jan 30, 1926, The Week on the NYSE (Steel crossing 135 on Saturday) and The Financial Situation, p. 1 (liquidation and short selling met by ready buyers and pronounced recoveries)."
+    },
+    {
+      "date": "1926-01-30",
+      "kind": "market",
+      "headline": "The Exchange Looks Hard at Voteless Shares",
+      "body": "The authorities of the New York Stock Exchange have announced that in the future common stocks without voting power offered for listing will be sharply scrutinized, unless provision is made that voting power shall accrue to the shares in case of certain lapses. A study will be made of the entire subject. The issuing of common stock that carries no vote has come to be recognized as a danger in the financial structure, and the Exchange means to correct the practice before it grows further.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 30, 1926"
+      ],
+      "grounding": "CFC Jan 30, 1926, The Financial Situation, p. 1: NYSE announcement on scrutiny of non-voting common stock listings."
+    },
+    {
+      "date": "1926-01-30",
+      "kind": "economy",
+      "headline": "Bond Prices Touch the Highest Point in Nine Years",
+      "body": "A distinctive feature of late has been the steady advance in investment bond prices. For several weeks such bonds have been strong, notwithstanding a large volume of new offerings, and prices have tended notably upward. The Dow Jones average of forty bonds touched 94.02 on Thursday, the highest point in nine years. Great utility issues offered this week were eagerly taken. The investing public, it appears, has money and is looking for sound places to put it to work.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jan 30, 1926"
+      ],
+      "grounding": "CFC Jan 30, 1926, The Financial Situation, p. 1: investment bond advance, Dow Jones 40-bond average at 94.02 Thursday, a nine-year high; eager taking of new utility issues."
+    },
+    {
+      "date": "1926-02-06",
+      "kind": "market",
+      "headline": "Advances Run On, and the Chronicle Asks What Checks Them",
+      "body": "There have been many extensive further advances in prices of individual stocks during the week. Whether the market is capitalizing developing earning power, or the buying has been purely speculative, time alone can tell. One thing is certain. Mere advances in rediscount rates by the Federal Reserve banks are insufficient to check a speculative mania, so long as stock prices can be boosted up five, ten, and even twenty five to thirty points in a day. Bond prices, for their part, have continued strong.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 6, 1926"
+      ],
+      "grounding": "CFC Feb 6, 1926, The Financial Situation, p. 1: extensive further advances; rate advances insufficient to check the speculative mania; stocks boosted 5 to 30 points a day; bond prices strong."
+    },
+    {
+      "date": "1926-02-06",
+      "kind": "company",
+      "headline": "Montgomery Ward Opens the Year With Larger Sales",
+      "body": "Montgomery Ward and Company reports sales for the month of January of $15,286,946, against $12,663,768 in January of last year. The Chicago house sells by catalog to the farm and the small town, and its January is a fair reading of how the countryside is spending after the harvest money is counted. An increase of better than a fifth, in the dead of winter, says the rural customer has money and is willing to part with it through the mails.",
+      "companies": [
+        "montgomery-ward"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 6, 1926"
+      ],
+      "grounding": "CFC Feb 6, 1926, Railway and Industrial news, printed p. 759: Montgomery Ward January sales $15,286,946 against $12,663,768."
+    },
+    {
+      "date": "1926-02-06",
+      "kind": "economy",
+      "headline": "A Great Cotton Crop, and Easier Days for the Mills",
+      "body": "The large cotton crop of 1925 has changed the situation of the textile trade. After years of short crops and the ravages of the boll weevil, supplies are now ample and the price of cotton is lower. The depression in the mills has no doubt been caused by many factors, but constructive forces are at work, and modernized mills are showing what new machinery and new fabrics can do. Cheap cotton is hard on the planter and kind to the mill, and both facts belong in the notebook.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 6, 1926"
+      ],
+      "grounding": "CFC Feb 6, 1926, The Financial Situation, p. 1: textile depression discussion, large 1925 cotton crop, ample supplies and lower cotton prices, constructive forces at work."
+    },
+    {
+      "date": "1926-02-13",
+      "kind": "market",
+      "headline": "An Unsettled and Depressed Week on the Exchange",
+      "body": "The stock market has been unsettled the greater part of the present week, and much of the time depressed. The publication of the loan figures gave holders something harder than rumor to think about, and prices sagged under the weight of the arithmetic. When the whole country is lending on shares, a decline is no longer a private matter between a broker and his customer. It becomes a question for every bank that has money in the call market, and there are many such banks this winter.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 13, 1926"
+      ],
+      "grounding": "CFC Feb 13, 1926, The Week on the NYSE: the market unsettled the greater part of the week and much of the time depressed."
+    },
+    {
+      "date": "1926-02-13",
+      "kind": "economy",
+      "headline": "The Exchange Publishes the True Size of Brokers Loans",
+      "body": "The publication by the New York Stock Exchange of figures dealing with brokers loans has been the overshadowing event of the week. After the close of business last Saturday the Exchange announced the total of brokers loans as $3,513,174,154 as of January 30. The figure is one billion dollars greater than the private estimates that had previously been current. The statistics confirm the worst fears, and a large part of the money comes from out of town banks. The speculation, in plain terms, is being financed by the whole country.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 13, 1926"
+      ],
+      "grounding": "CFC Feb 13, 1926, The Financial Situation, p. 1: NYSE brokers loans total $3,513,174,154 as of Jan 30, 1926, about $1,000,000,000 above private estimates; $1,280,143,000 for account of out-of-town banks."
+    },
+    {
+      "date": "1926-02-13",
+      "kind": "economy",
+      "headline": "The Anthracite Roads Show What the Strike Costs",
+      "body": "The December earnings of the anthracite carrying roads tell the cost of the miners strike in plain figures. The Lackawanna reports a decrease of $1,250,134 in gross and $665,670 in net. The Lehigh Valley is down $1,281,718 in gross and $646,455 in net, and the Central of New Jersey shows heavy losses of the same kind. There is no use blinking the fact that the anthracite roads are suffering very heavy losses by reason of the strike, and the end is not yet in sight.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 13, 1926"
+      ],
+      "grounding": "CFC Feb 13, 1926, railroad earnings review, printed p. 801: December gross and net decreases for Lackawanna, Lehigh Valley, and Central of New Jersey laid to the anthracite strike; editorial at printed p. 841 charges responsibility for the continuance of the strike."
+    },
+    {
+      "date": "1926-02-20",
+      "kind": "market",
+      "headline": "Demoralized at Times, With Heavy Liquidation Monday",
+      "body": "The stock market has been at times demoralized, with heavy liquidation on Monday, but with substantial recovery in a large number of issues on subsequent days. It is impossible to say whether the market as a whole is over-bought. There has been vivid proof of the dangerous position occupied by certain individual securities which have been bid up by speculative purchases without regard to actual values. One specialty that sold above 104 a fortnight ago changed hands below 50 this week. Bond prices, through it all, continued to creep higher.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 20, 1926"
+      ],
+      "grounding": "CFC Feb 20, 1926, The Financial Situation, p. 1: market at times demoralized, heavy liquidation Monday, substantial recovery later; Devoe and Raynolds from 104.125 on Feb 10 to below 50; bond prices creeping higher."
+    },
+    {
+      "date": "1926-02-20",
+      "kind": "company",
+      "headline": "A Billion Dollars of Motor Cars Bought on Time",
+      "body": "The figures of the General Motors finance corporation shed considerable light upon the partial payment purchase of automobiles. The General Motors Company, which owns the entire capital stock of the finance corporation, has sold approximately $3,800,000,000 of cars in the seven years 1919 to 1925. In that period the finance corporation purchased receivables of $1,091,389,355, or approximately twenty eight and one half percent of total sales. Better than one dollar in four of the motor trade, it appears, rides on credit arranged at the factory.",
+      "companies": [
+        "general-motors"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 20, 1926"
+      ],
+      "grounding": "CFC Feb 20, 1926, The Financial Situation, printed p. 922: GMAC receivables purchased 1919-1925 of $1,091,389,355, about 28.5% of General Motors sales of approximately $3,800,000,000."
+    },
+    {
+      "date": "1926-02-20",
+      "kind": "economy",
+      "headline": "The Anthracite Strike Is Settled After Five Months",
+      "body": "A great event of the week was the settlement of the anthracite strike, after lasting over five months. On Thursday the mines were reopened, and today the first coal shipments arrive at New York, though the price here is to be $16 a ton, at least for a time. The miners obtain no increase in wages. Equalization of rates is written into the contract, and the check-off is approached in return for increased efficiency. The miners are said to have lost $150,000,000 in wages. Hard coal will move again.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 20, 1926"
+      ],
+      "grounding": "CFC Feb 20, 1926, business review, printed p. 941 (settlement a great event of the week; mines reopened Thursday; first shipments reach New York today at $16 a ton) and Current Events account of the Feb 12 Philadelphia advices (no wage increase; equalization written in; check-off approached; $150,000,000 wages lost)."
+    },
+    {
+      "date": "1926-02-27",
+      "kind": "market",
+      "headline": "A Further Sharp Setback, and an Avalanche on Tuesday",
+      "body": "The stock market suffered a further sharp setback this week, and many prominent issues broke anywhere from three to thirty points. Monday being a national holiday, the Exchange remained closed. On Tuesday an avalanche of selling caused the stock list to break near the close. Specialties were weak, and motor shares and steel issues followed the general downward trend. The bright spot in the railroad group was Baltimore and Ohio, which registered a net gain. A market that falls on its own weight is telling its holders something.",
+      "companies": [
+        "baltimore-and-ohio"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 27, 1926"
+      ],
+      "grounding": "CFC Feb 27, 1926 (Internet Archive copy), The Week on the NYSE: further sharp setback, breaks of 3 to 30 points, Tuesday avalanche after the Monday holiday, Baltimore and Ohio the bright spot in the rails."
+    },
+    {
+      "date": "1926-02-27",
+      "kind": "economy",
+      "headline": "The Tax Bill Becomes Law, to Mixed Applause",
+      "body": "The tax reduction bill has this week received Congressional and Executive approval. It contains certain good features, such as the abolition of the gift tax and the repeal of the publicity provision. On the other hand, the corporation tax is actually increased from twelve and one half percent to thirteen and one half percent, and the surtaxes on individuals are reduced only very slightly in the lower brackets where the small proprietors live. From a business standpoint, the Chronicle calls the measure a distinct disappointment.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Feb 27, 1926"
+      ],
+      "grounding": "CFC Feb 27, 1926 (Internet Archive copy), The Financial Situation: the tax bill received Congressional and Executive approval this week; gift tax abolished; publicity provision repealed; corporation tax raised from 12.5% to 13.5%; surtax relief slight."
+    },
+    {
+      "date": "1926-03-06",
+      "kind": "market",
+      "headline": "The Smash Came This Week",
+      "body": "The speculation that has been in progress for more than two years, fostered by easy money and easy credit, met its reckoning this week. There have been setbacks and violent declines before, but the final smash came in the present week, and prices toppled across the whole list. The liquidation in stocks was tremendous. Loans against shares were reduced automatically as the shares were thrown over. Many who bought with borrowed money have learned, in a single week, the difference between owning a stock and owing for one.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 6, 1926"
+      ],
+      "grounding": "CFC Mar 6, 1926, lead editorial, p. 1: 'The final smash came the present week'; speculation since the summer of 1923 on easy credit; Reserve statement notes (printed p. 10) record the tremendous liquidation in stocks and the automatic reduction of loans."
+    },
+    {
+      "date": "1926-03-06",
+      "kind": "market",
+      "headline": "Record Days on the Exchange, and Support on Thursday",
+      "body": "The liquidation that had been under way for two weeks reached a climax this week. On Tuesday the volume of trading totaled 3,031,173 shares, nearly half of them in the last hour. The stampede continued on Wednesday, when sales aggregated 3,786,111 shares, a record for the Exchange. The support lent to the market by banking interests brought about a recovery on Thursday, when a more orderly market, with rising prices, was seen. Losses in open market value during the last month are calculated at almost four billion dollars.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 6, 1926"
+      ],
+      "grounding": "CFC Mar 6, 1926, monthly stock market review, printed p. 34: Tuesday volume 3,031,173 shares; Wednesday record 3,786,111; banking support and recovery Thursday; month losses near $4,000,000,000; 95 representative stocks down $1,731,735,062 from Feb 13 highs."
+    },
+    {
+      "date": "1926-03-06",
+      "kind": "company",
+      "headline": "General Electric Bears the Largest Single Loss",
+      "body": "The largest individual loss of the break was established in the shares of the General Electric Company. The stock on February 13 reached a high point of 386 and one quarter, and by Wednesday of this week had lost 84 and one quarter points, a shrinkage in open market value of more than $152,000,000. The Standard Oil Company of New Jersey lost about $126,000,000 in value, the Woolworth Company about $135,000,000, and the New York Central about $58,000,000. Size, in a falling market, is no protection.",
+      "companies": [
+        "general-electric",
+        "standard-oil-new-jersey",
+        "woolworth",
+        "new-york-central"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 6, 1926"
+      ],
+      "grounding": "CFC Mar 6, 1926, monthly stock market review, printed p. 34: GE high 386.25 on Feb 13, down 84.25 points by Wednesday, $152,342,769 value lost; Standard Oil of New Jersey $126,171,227; Woolworth $135,200,000; New York Central $57,964,053."
+    },
+    {
+      "date": "1926-03-06",
+      "kind": "economy",
+      "headline": "Call Money Firms as the Liquidation Runs",
+      "body": "Call money at this centre was firm in the early part of the week, and ruled at four and one half percent during the latter half. Time money and commercial paper held at the higher levels reached previously. The money market is the thermometer of the stock market in a week like this one. Credit that was offered freely a month ago is now asked for with questions, and the lender who asks questions is, in the long run, the borrower his own best friend.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 6, 1926"
+      ],
+      "grounding": "CFC Mar 6, 1926, money market report: call money firm early in the week, ruling at 4.5% in the latter half."
+    },
+    {
+      "date": "1926-03-06",
+      "kind": "economy",
+      "headline": "Washington Holds the Break Is No Blow to Prosperity",
+      "body": "Secretaries Mellon and Hoover have spoken from Washington on the decline in stocks, and both hold that it is no blow to the prosperity of the country. The Secretary of the Treasury lays the decline to influences other than the Nickel Plate decision of the Interstate Commerce Commission, which denied the Van Sweringen roads their merger after the close on Tuesday. Trade, in the Washington view, goes on. The farmer, the mill, and the railroad were doing business before the break and are doing business after it.",
+      "companies": [
+        "new-york-central"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 6, 1926"
+      ],
+      "grounding": "CFC Mar 6, 1926, printed p. 34: Washington advices of Mar 4, Secretaries Mellon and Hoover on the break; ICC findings in the Nickel Plate merger denying the New York, Chicago and St. Louis authority, announced after the close Mar 2."
+    },
+    {
+      "date": "1926-03-13",
+      "kind": "market",
+      "headline": "The Recovery Runs On, and the Rails Revive",
+      "body": "The outlook in the security markets has again brightened. The recovery which came at the close of last week, after the utter collapse in the early part of that week, continued through the present week, and the market has enjoyed a remarkable rally. There has evidently been very confident buying by those who always flock into the market after a big break, on the theory that bargains are then to be had. The railroad list has revived, and some roads have established new high records for the year.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 13, 1926"
+      ],
+      "grounding": "CFC Mar 13, 1926, The Financial Situation, p. 1: recovery continued into a remarkable rally, confident bargain buying, bankers feeding out stocks taken over in the rescue."
+    },
+    {
+      "date": "1926-03-13",
+      "kind": "market",
+      "headline": "Motors and Specialties First, Then Rails and Oils",
+      "body": "The stock market this week has shown an improving tendency. The tone has been stronger, and prices have moved forward to higher levels. Motor shares and specialties were in strong demand during the forepart of the week, followed later by renewed interest in railroad stocks and oil issues. The Nickel Plate decision, which helped to break the market a fortnight ago, is now read the other way. It is taken for granted that the Van Sweringens will arrange a new scheme to meet the objections of the Commerce Commission.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 13, 1926"
+      ],
+      "grounding": "CFC Mar 13, 1926, The Week on the NYSE (improving tendency, motors and specialties then rails and oils) and The Financial Situation, printed p. 1358 (Nickel Plate decision the main factor in the railroad revival; Delaware and Hudson and Chesapeake and Ohio at new highs for the year)."
+    },
+    {
+      "date": "1926-03-13",
+      "kind": "company",
+      "headline": "Steel Orders on the Books Decline Again",
+      "body": "The United States Steel Corporation on Wednesday issued its regular monthly statement, showing unfilled orders on the books of its subsidiaries as of February 28 to the amount of 4,616,822 tons. This compares with 4,882,739 tons on hand January 31, a loss of 265,917 tons, and with 5,284,771 tons a year ago. Production is still large. Steel ingot output in February averaged 158,131 tons per day, somewhat below January and somewhat above February of last year. The mills are busy. The order book is merely less crowded than it was.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 13, 1926"
+      ],
+      "grounding": "CFC Mar 13, 1926, Indications of Business Activity: Steel unfilled orders 4,616,822 tons at Feb 28, 1926, down 265,917 from Jan 31 (4,882,739) and against 5,284,771 a year ago; FS p. 1 for February ingot production of 158,131 tons per day."
+    },
+    {
+      "date": "1926-03-13",
+      "kind": "economy",
+      "headline": "The Treasury Borrows Five Hundred Millions at Three and Three Quarters",
+      "body": "The United States Government has appeared this week with an offering of $500,000,000 of long term bonds bearing only three and three quarters percent interest, dated March 15 1926 and payable March 15 1956. The rate is the lowest prescribed in any long term offering by the United States since the First Liberty Loan. Yet subscriptions exceeded the amount of the offering by $100,000,000. When the Government can borrow for thirty years at such a rate, and be turned away for more, money is plainly looking for employment.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 13, 1926"
+      ],
+      "grounding": "CFC Mar 13, 1926, The Financial Situation, p. 1: $500,000,000 Treasury offering of 3.75% bonds dated Mar 15, 1926, payable 1956, oversubscribed by $100,000,000."
+    },
+    {
+      "date": "1926-03-20",
+      "kind": "market",
+      "headline": "Nervousness Underlies the Market Still",
+      "body": "During the week there has been considerable nervousness underlying the stock market, indicating the belief that there are still weakly margined accounts to be reckoned with. The decline, after the rally of last week, has latterly been resumed, and corrective liquidation continues in some branches of the list. This is the slow part of a break, less violent than the smash and harder on the spirits. Accounts that were built on thin margins are being put in order, and the market will be sounder when the work is done.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 20, 1926"
+      ],
+      "grounding": "CFC Mar 20, 1926, The Financial Situation, printed p. 2: considerable nervousness underlying the market, weakly margined accounts, the decline resumed, corrective liquidation in some branches."
+    },
+    {
+      "date": "1926-03-20",
+      "kind": "economy",
+      "headline": "Loans on Stocks and Bonds Pass Four Billion Dollars",
+      "body": "The full count of loans secured by stocks and bonds is now to be had, and it passes four billion dollars. Brokers loans made by sixty one member banks stood at $3,091,997,000, and in addition there were $999,634,000 of other loans secured by stocks and bonds, making altogether $4,091,631,000 of loans resting on collateral of this kind. Just think of a total exceeding four billion dollars. These are loans by the member banks, and they measure how much of the savings of the country stand behind the stock market.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 20, 1926"
+      ],
+      "grounding": "CFC Mar 20, 1926, The Financial Situation, printed p. 1512: brokers loans of 61 member banks $3,091,997,000 plus $999,634,000 other loans on stock and bond collateral, total $4,091,631,000."
+    },
+    {
+      "date": "1926-03-20",
+      "kind": "economy",
+      "headline": "Branch Banking and the Reserve Charters Go to the Senate",
+      "body": "The McFadden Branch Banking Bill, as it came from the House, has drawn a rider in the Senate Committee on Banking and Currency, at the instance of Senator Carter Glass, to provide perpetual charters for the Federal Reserve banks. The charters still have eight and one half years to run, and there is no need of haste, as even the friends of the System are saying. The bill matters to every bank stockholder, for it will shape where branches may go and how long the Reserve banks shall live.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 20, 1926"
+      ],
+      "grounding": "CFC Mar 20, 1926, The Financial Situation, p. 1: Senate Banking Committee rider by Senator Glass to the McFadden Branch Banking Bill providing perpetual Federal Reserve bank charters; charters have 8.5 years to run."
+    },
+    {
+      "date": "1926-03-27",
+      "kind": "market",
+      "headline": "Liquidation Again, and a New Low for the Industrials",
+      "body": "During the week further liquidation in the stock market overshadowed everything else, this being particularly heavy on Wednesday, when the Dow Jones average of industrial stocks declined to 140.31, more than four points under the low recorded on March 3. The decline in railroad shares was materially less, the railroad average holding more than three points above its March 3 low. Call money ran up sharply at midweek as loans were called, and time money was firmer. The market is suffering, plainly, from its own folly.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 27, 1926"
+      ],
+      "grounding": "CFC Mar 27, 1926 (Internet Archive copy), The Financial Situation: heavy liquidation Wednesday, Dow Jones industrials at 140.31, more than 4 points under the Mar 3 low; rails materially stronger; call money run-up on called loans."
+    },
+    {
+      "date": "1926-03-27",
+      "kind": "market",
+      "headline": "New Lows in the Leaders, Strength in the Oils",
+      "body": "The stock market suffered a further bad break from forced liquidation in the more active speculative leaders, and many new low records were established. Industrial shares and specialties were weak, and motor stocks moved generally downward. Woolworth slipped back three and three eighths points on Saturday to 163. The bright spot in the trading was the strength of the oil stocks, which moved upward while the rest of the list was falling, with the railroad shares moderately strong. In a falling market, what refuses to fall deserves a second look.",
+      "companies": [
+        "woolworth",
+        "standard-oil-new-jersey"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 27, 1926"
+      ],
+      "grounding": "CFC Mar 27, 1926 (Internet Archive copy), The Week on the NYSE: forced liquidation and new lows in speculative leaders; Woolworth down 3 3/8 to 163 on Saturday; oil shares (Pacific Oil, Standard Oil of New Jersey, Sinclair) and rails the bright spots."
+    },
+    {
+      "date": "1926-03-27",
+      "kind": "economy",
+      "headline": "Trade Goes On While Stocks Go Down",
+      "body": "The weakness in stocks has been accompanied by the usual rumors of changes in the business situation, but the figures tell another story. Freight car loadings for the week ended March 13 reached 967,411 cars, an increase of 41,292 over the corresponding week last year. Cotton spindles during February were operated at 102.8 percent of normal, which is to say beyond a full single shift across the country. Mills are working, trains are loaded, and the stock market may be questioned as an index of coming business events.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Mar 27, 1926"
+      ],
+      "grounding": "CFC Mar 27, 1926 (Internet Archive copy), The Financial Situation: car loadings 967,411 for the week ended Mar 13, up 41,292 on the year; February cotton spindles at 102.8% of normal; Fisher wholesale price index 153.6 for the week ended Mar 19."
+    },
+    {
+      "date": "1926-04-03",
+      "kind": "market",
+      "headline": "The Outpouring: Industrials Down a Sixth from February",
+      "body": "Liquidation in stocks has for another week continued to be the dominant feature. On Saturday, Monday and Tuesday there was a great outpouring of stocks beyond anything ever known before. The Dow Jones average of industrial stocks, which reached its high of 162.31 on February 11 and recovered to 153.13 on March 10, registered 135.20 on Tuesday, a decline of 16.7 percent from the high. Railroad shares have held far better, the railroad average standing at 102.41 against a February high of 111.46, a loss of 8.1 percent.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 3, 1926"
+      ],
+      "grounding": "CFC Apr 3, 1926 (Internet Archive copy), The Financial Situation: outpouring Sat Mar 27 to Tue Mar 30; Dow Jones industrials 162.31 high Feb 11, 153.13 on Mar 10, 135.20 Tuesday (-16.7%); rails 111.46 high Feb 13 to 102.41 (-8.1%); Wednesday and Thursday rally before the holiday."
+    },
+    {
+      "date": "1926-04-03",
+      "kind": "market",
+      "headline": "Specialties Thrown on the Market in Immense Quantities",
+      "body": "Violent further declines characterized the trading, the market breaking badly on several successive days. In the brief session on Saturday, heavy sales in the specialty group forced prices down to the lowest levels of the year. The baking and specialty stocks were thrown on the market in immense quantities. Woolworth declined eight and three quarters points and General Electric more than six. On Wednesday and Thursday the tone improved and prices moved generally upward. Whether this decline is a corrective or a change in the main trend, views still differ.",
+      "companies": [
+        "woolworth",
+        "general-electric"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 3, 1926"
+      ],
+      "grounding": "CFC Apr 3, 1926 (Internet Archive copy), The Week on the NYSE: Saturday specialty liquidation to the lowest levels of the year, Woolworth down 8 3/4, General Electric down more than 6 points; Monday forced liquidation across groups; Wednesday and Thursday improvement."
+    },
+    {
+      "date": "1926-04-03",
+      "kind": "economy",
+      "headline": "Wholesale Prices Keep Sliding",
+      "body": "There was a considerable decline in wholesale prices during the latter part of March. The Irving Fisher index of wholesale prices recorded 151.7 for the week ended March 26, against 153.6 for the week previous and an average of 159 for the months of November, December and January. Call money hardened to five percent over the month end, the demand for funds being more than normal on account of month end and quarter end requirements for interest and dividends. Falling prices and firm money are a combination business watches closely.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 3, 1926"
+      ],
+      "grounding": "CFC Apr 3, 1926 (Internet Archive copy), The Financial Situation: Fisher index 151.7 for the week ended Mar 26 against 153.6 the week before and about 159 average for November to January; call money hardened to 5% over the month end."
+    },
+    {
+      "date": "1926-04-10",
+      "kind": "market",
+      "headline": "An Irregular Market Gropes for Its Footing",
+      "body": "The stock market during the forepart of the week improved materially in tone, but in the latter part alternate periods of strength and irregularity characterized the trading and the trend of prices was generally downward. Railroad stocks moved into the foreground, and on Monday New York Central held a prominent place in the upswing. Public utilities were strong, particularly the local traction stocks. After a fall like that of March, a market does not recover in a straight line. It tests its footing, and the testing takes time.",
+      "companies": [
+        "new-york-central"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 10, 1926"
+      ],
+      "grounding": "CFC Apr 10, 1926 (Internet Archive copy), The Week on the NYSE: forepart improvement, latter part irregular with a downward trend; rails in the foreground; New York Central prominent in the Monday upswing; utilities strong."
+    },
+    {
+      "date": "1926-04-10",
+      "kind": "economy",
+      "headline": "The Reserve Board Will Show Less of the Bank Figures",
+      "body": "The Federal Reserve Board has curtailed the information it has heretofore given out weekly regarding the investments of the member banks. Hereafter the holdings of Government securities by the reporting member banks, which stand in the neighborhood of $2,500,000,000, are to be shown as one item instead of by classes. No reason for the departure is given. The Chronicle calls it a grave mistake, for when decided changes occur it is often of the utmost importance to know whether they are transient or reflect some change of policy.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 10, 1926"
+      ],
+      "grounding": "CFC Apr 10, 1926 (Internet Archive copy), The Financial Situation: the Board will no longer break out member bank holdings of Government securities (about $2,500,000,000) by class in the weekly statement of 711 reporting member banks; the Chronicle protests."
+    },
+    {
+      "date": "1926-04-17",
+      "kind": "market",
+      "headline": "Stocks Fluctuate Violently While Bonds Make New Highs",
+      "body": "There has been renewed liquidation in stocks, with a nervous alternating trend. The industrial average has fluctuated violently during the week just above its March 30 level, a rally on Tuesday carrying it up 2.37 points, with almost a corresponding decline on Wednesday. Simultaneously, the bond average crept upward, reaching a new high point almost every day, the level being higher than at any time since 1916. Call money rose on Monday but was back to four percent on Wednesday. Money is going into bonds while it decides about stocks.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 17, 1926"
+      ],
+      "grounding": "CFC Apr 17, 1926 (Internet Archive copy), The Financial Situation: renewed liquidation, nervous alternating trend, Tuesday rally of 2.37 points in the industrials; bond average at new highs, highest since 1916; call money 4% over the weekend, up Monday, back to 4% Wednesday."
+    },
+    {
+      "date": "1926-04-17",
+      "kind": "company",
+      "headline": "Steel Unfilled Orders Are the Smallest Since October",
+      "body": "The United States Steel Corporation tonnage report, made public shortly after the close of the session on Saturday, indicated a reduction of 236,887 tons in unfilled orders for the month ending March 31, the present total of 4,379,935 tons being the smallest since October 31 1925. The mills continue to work at a high rate on orders in hand, but the forward book keeps thinning. It is the third consecutive monthly decrease, and it accords with the easier tone in the iron trade since the turn of the year.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 17, 1926"
+      ],
+      "grounding": "CFC Apr 17, 1926 (Internet Archive copy), The Week on the NYSE: Steel tonnage report made public after the Saturday close showed unfilled orders down 236,887 tons for March to 4,379,935, the smallest since Oct 31, 1925."
+    },
+    {
+      "date": "1926-04-17",
+      "kind": "world",
+      "headline": "Cuba Talks of Making Less Sugar",
+      "body": "A deputation of Cuban sugar growers is in the country, and there is much to be said for the proposed curtailment of sugar production. Before the war Cuba supplied a very large proportion of the sugar requirements of the Western Hemisphere, but did not supply Europe. During the war it was necessary for Cuba to expand her production to supply the crippled European markets. Europe has now recovered her own production more rapidly than was anticipated, and the capacity of Cuba is greater than Western Hemisphere needs require.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 17, 1926"
+      ],
+      "grounding": "CFC Apr 17, 1926 (Internet Archive copy), The Financial Situation: Cuban sugar curtailment proposal; prewar and wartime supply patterns; European beet recovery outpacing expectations; funds shipped to Cuba during a short bank run there."
+    },
+    {
+      "date": "1926-04-24",
+      "kind": "market",
+      "headline": "The Market Resumes Its Upward Gait",
+      "body": "The stock market has resumed its upward gait. It continued to drift downward the early part of the week, but advanced with great rapidity on Thursday and Friday. Last Saturday the total sales were only 375,608 shares, the smallest Saturday turnover in nearly six months, which shows how thoroughly the speculative fever had cooled. High priced industrials like General Electric and Woolworth showed moderate improvement early in the week, and railroad stocks moved forward. A quiet tape, after a storm, is often the first sign of returning health.",
+      "companies": [
+        "general-electric",
+        "woolworth"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 24, 1926"
+      ],
+      "grounding": "CFC Apr 24, 1926 (Internet Archive copy), The Week on the NYSE: upward gait resumed Thursday and Friday; Saturday turnover 375,608 shares, smallest in nearly six months; General Electric and Woolworth improving early in the week; rails moving forward."
+    },
+    {
+      "date": "1926-04-24",
+      "kind": "economy",
+      "headline": "The New York Reserve Bank Cuts Its Rate to Three and One Half Percent",
+      "body": "Late Thursday afternoon the Federal Reserve Bank of New York lowered its rate of rediscount on all classes of paper from four percent to three and one half percent. If the action was not intended to promote speculation on the Stock Exchange, it will certainly have that effect. That was made plainly evident by the great revival of speculation which occurred on Friday, the volume of business rising to 2,329,000 shares and prices spurting upward with great rapidity all around. The Chronicle can perceive no warrant for the step.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Apr 24, 1926"
+      ],
+      "grounding": "CFC Apr 24, 1926 (Internet Archive copy), The Financial Situation: New York Reserve Bank rediscount rate lowered Thursday afternoon from 4% to 3.5%; Friday speculation revived, volume 2,329,000 shares (The Week on the NYSE); the Chronicle editorially opposed."
+    },
+    {
+      "date": "1926-05-01",
+      "kind": "market",
+      "headline": "After the Rally, a More Discriminating Market",
+      "body": "The vigorous rally in nearly all classes of securities, which ran through last week, has not been continued into this week. Prices have been fluctuating in moderate swings not far from the high point of the rally. The market at present is characterized by discriminating investment buying rather than by speculative movements. The evidence is seen in the continued eagerness with which all high grade offerings are absorbed. This is a quieter market than the one that broke in March, and a healthier one to deal in.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 1, 1926"
+      ],
+      "grounding": "CFC May 1, 1926, The Financial Situation, p. 1: rally not continued, moderate swings near the rally high, discriminating investment buying, eager absorption of high grade offerings."
+    },
+    {
+      "date": "1926-05-01",
+      "kind": "company",
+      "headline": "General Motors Touches Its Highest Price of the Year",
+      "body": "The motor shares have shown a greater percentage of recovery than any other group since the March break, and General Motors stock this week recorded its highest price for the year. News from Canada helped the temper of the list. The recent reduction in Canadian duties on automobiles is considerably curtailing the Canadian industry, and will probably have the result of passing some business over the border to American firms. The motor trade, on both sides of the line, is reordering itself around the tariff.",
+      "companies": [
+        "general-motors"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 1, 1926"
+      ],
+      "grounding": "CFC May 1, 1926, The Financial Situation, printed p. 2402: motors the strongest recovery group, General Motors at its highest price of the year, Canadian automobile duty reduction curtailing the Canadian industry."
+    },
+    {
+      "date": "1926-05-08",
+      "kind": "market",
+      "headline": "A Quiet Week, With Prices Drifting Down",
+      "body": "Speculation on the New York Stock Exchange has been on a diminished scale during the present week, and with the exception of short periods of strength on Tuesday and Thursday, prices have generally drifted downward. Trading has at times been so light that the tickers stopped for brief intervals on Wednesday and Thursday. The Curb Market was likewise very quiet. A market waiting on news from across the Atlantic is a market that marks time, and this one is marking time.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 8, 1926"
+      ],
+      "grounding": "CFC May 8, 1926, The Week on the NYSE and The Curb Market: diminished speculation, downward drift, tickers stopping in light trading."
+    },
+    {
+      "date": "1926-05-08",
+      "kind": "company",
+      "headline": "Sears Roebuck Sales Keep Their Steady Climb",
+      "body": "Sears, Roebuck and Company reports April sales of $22,997,833, against $21,747,112 in April of last year, an increase of about six percent. For the first four months of the year the house has taken in $89,007,701, against $84,678,376 in the same months of 1925. There is no drama in figures of this sort, and that is their virtue. Month after month the catalog goes out, month after month the orders come back larger. A broker learns to respect a business that grows like a tree.",
+      "companies": [
+        "sears-roebuck"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 8, 1926"
+      ],
+      "grounding": "CFC May 8, 1926, Railway and Industrial news, printed p. 2667: Sears April sales $22,997,833 against $21,747,112; four months $89,007,701 against $84,678,376."
+    },
+    {
+      "date": "1926-05-08",
+      "kind": "economy",
+      "headline": "April Failures a Shade Higher Than a Year Ago",
+      "body": "The records of R. G. Dun and Company show 1,957 commercial failures last month, with liabilities of $38,487,321. These figures contrast with 1,939 similar defaults in April 1925, for which the indebtedness was $37,188,622, a slight increase for this year both in number and in amount. Compared with the earlier months of 1926, only the short month of February shows fewer defaults than April. The figures describe a business world that is busy and, in the main, paying its bills.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 8, 1926"
+      ],
+      "grounding": "CFC May 8, 1926, The Financial Situation, printed p. 2540: Dun April failure figures, 1,957 and $38,487,321 against April 1925."
+    },
+    {
+      "date": "1926-05-08",
+      "kind": "world",
+      "headline": "A General Strike in Great Britain",
+      "body": "The security markets have been occupied with the consequences of the general strike in Great Britain, which followed the strike of the coal miners on May 1. Dealers have been reminded of the old slogan, never sell on strike news, for after a strike is called the next news is the settlement. In this instance a battle is being fought, the settlement of which will be of importance to the whole commercial world. The markets gave evidence of nervous selling on Monday and Tuesday, with no dumping of securities.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 8, 1926"
+      ],
+      "grounding": "CFC May 8, 1926, The Financial Situation, p. 1: general strike following the May 1 coal miners strike; background of the subsidy modus vivendi to May 1 and the Samuel Commission; nervous selling Monday and Tuesday, no dumping."
+    },
+    {
+      "date": "1926-05-15",
+      "kind": "market",
+      "headline": "Lower Levels, Moderate Trading, and an Attack on the Motors",
+      "body": "Except for a moderate upward movement toward the latter part of the week, during which the oil issues manifested a brief period of improvement, the general trend of the stock market has been toward lower levels. Trading has been on a very moderate scale. The most noteworthy feature of the week was the sharp attack on the shares of Nash Motors that developed during the forenoon on Thursday. Sentiment talks of a business depression to come, though the evidence of it is so far mostly in commodity prices.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 15, 1926"
+      ],
+      "grounding": "CFC May 15, 1926, The Week on the NYSE: trend toward lower levels, moderate trading, sharp attack on Nash Motors Thursday forenoon, oils improving late in the week; FS printed p. 2698 on depression sentiment against car loadings and mail order expansion."
+    },
+    {
+      "date": "1926-05-15",
+      "kind": "company",
+      "headline": "Steel Orders Fall by Half a Million Tons in April",
+      "body": "In its regular monthly statement issued Monday, the United States Steel Corporation showed unfilled orders on the books of the subsidiary corporations as of April 30 at 3,867,976 tons. This is a decrease of 511,959 tons from the orders on hand March 31, and of 748,846 tons from the unfilled tonnage of February 28. The falling off is greater than had been expected. The furnaces are still busy, but the book of new business is thinning, and brokers watch this figure the way farmers watch a falling barometer.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 15, 1926"
+      ],
+      "grounding": "CFC May 15, 1926, Indications of Business Activity: Steel statement issued Monday May 10, unfilled orders 3,867,976 tons at Apr 30, 1926, down 511,959 from Mar 31 and 748,846 from Feb 28."
+    },
+    {
+      "date": "1926-05-15",
+      "kind": "economy",
+      "headline": "The Senate Passes the Branch Banking Bill",
+      "body": "The United States Senate quite unexpectedly this week passed the McFadden Branch Banking Bill. As passed, the measure is minus the Hull amendments which it contained when the bill came from the House, but the Senate has attached the rider extending the charters of the Federal Reserve banks in perpetuity. The matter now goes to conference committees of the two Houses. Meanwhile the demand for high grade investment securities continues unabated, and the bond average advanced this week to new high ground.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 15, 1926"
+      ],
+      "grounding": "CFC May 15, 1926, The Financial Situation, p. 1: Senate passage of the McFadden Bill without the Hull amendments, with the perpetual-charter rider; bond average at new high ground Wednesday and Thursday after 95.27 on Apr 30."
+    },
+    {
+      "date": "1926-05-15",
+      "kind": "world",
+      "headline": "The General Strike in Britain Is Settled",
+      "body": "The British general strike ceased to be an important influence in the security markets early in the week. With the announcement of the settlement of the general strike on Wednesday, stocks in London gave an enthusiastic response, but the response in New York was not pronounced. The coal strike remains, to be settled on its merits, and British coal is still not moving. Markets on both sides of the ocean have taken note of how far a stoppage can reach.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 15, 1926"
+      ],
+      "grounding": "CFC May 15, 1926, The Financial Situation, p. 1: general strike settlement announced Wednesday; London stocks enthusiastic, New York response not pronounced; coal strike to be settled on its merits."
+    },
+    {
+      "date": "1926-05-22",
+      "kind": "market",
+      "headline": "A Dull Week Brightens on a Corrected Dividend Report",
+      "body": "The tone of the security markets has changed for the better during the last two days. Early in the week they were dull and without apparent tendency, and the motor shares, under heavy pressure, receded Saturday to the lowest levels of the year. United States Steel reached a new low for recent trading. Then an error in reporting the Hudson Motor dividend as unchanged, instead of increased with a stock dividend besides, was corrected, and the truth gave the whole market a fillip. Investment demand started prices upward on Thursday.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 22, 1926"
+      ],
+      "grounding": "CFC May 22, 1926 (Internet Archive copy), The Financial Situation and The Week on the NYSE: dull early week, motors at the lowest levels of the year Saturday, United States Steel at a new recent low; the Hudson Motor dividend correction (20% stock dividend, cash rate raised from $3 to $3.50) brightened the market Thursday."
+    },
+    {
+      "date": "1926-05-22",
+      "kind": "company",
+      "headline": "Telephone Offers $154,000,000 of New Stock to Its Own Holders",
+      "body": "On Wednesday the American Telephone and Telegraph Company announced an offering of $154,000,000 of stock to its stockholders at $100 per share, at the rate of one new share for each six shares held. At the time of the announcement the stock was selling around 144. It quickly dropped to 141, but closed on Wednesday at 144 and one quarter, and on Thursday was increasingly active, rising to above 147. The telephone company has an enviable record for correctly gauging markets, which must constantly provide for new equipment.",
+      "companies": [
+        "american-telephone-and-telegraph"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 22, 1926"
+      ],
+      "grounding": "CFC May 22, 1926 (Internet Archive copy), The Financial Situation: AT&T announced Wednesday an offering of $154,000,000 of stock at $100 a share, one new for six held; the stock moved from about 144 to 141, closed Wednesday at 144.25, and rose above 147 Thursday."
+    },
+    {
+      "date": "1926-05-29",
+      "kind": "market",
+      "headline": "Steadily Growing Activity, with the Drift Strongly Upward",
+      "body": "Trading the present week has been steadily growing in activity, with the drift strongly upward, and prices became almost buoyant during Thursday and Friday. Oil shares were unusually prominent during the first half of the week, but later on the railroad shares and motor issues took the lead. Railroad shares moved to the front in the speculation on Saturday, New York Central making a further gain to 126. Investment demand has readily absorbed all new issues, and the improvement in tone is now a matter of weeks, not days.",
+      "companies": [
+        "new-york-central"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, May 29, 1926"
+      ],
+      "grounding": "CFC May 29, 1926 (Internet Archive copy), The Week on the NYSE and The Financial Situation: steadily growing activity with a strongly upward drift, buoyant Thursday and Friday; oils prominent early, rails and motors later; New York Central to 126 on Saturday."
+    },
+    {
+      "date": "1926-05-29",
+      "kind": "economy",
+      "headline": "Brokers Loans Have Fallen by Nearly a Quarter",
+      "body": "Brokers loans have shown a large falling off. The Federal Reserve figure for May 19 is $2,408,695,000, a drop of $71,588,000 from the week previous and of $732,450,000 from the high point reached on January 6, when the loans stood at $3,141,125,000. This is a contraction of more than twenty three percent. Obviously, this has served in no small measure to remove the speculative excesses. The investment markets give evidence of a far healthier tone than three months ago, and the figures show why.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 29, 1926"
+      ],
+      "grounding": "CFC May 29, 1926 (Internet Archive copy), The Financial Situation: brokers loans $2,408,695,000 on May 19, down $732,450,000 (over 23%) from the Jan 6 high of $3,141,125,000."
+    },
+    {
+      "date": "1926-05-29",
+      "kind": "economy",
+      "headline": "A Million Cars Loaded in a Week, for the First Time This Year",
+      "body": "The evidence accumulates that if we are experiencing a business depression, it is not serious. Car loadings for the week ended May 15 were 1,030,162, in excess of 1,000,000 cars for the first time this year. The Fisher index of wholesale prices registered 152.9 for the week ended May 21, the third week of consecutive advance, comparing with a recent low of 150.2 for the week ended April 30. Railroad stocks have advanced to about 110 from 102.41, and the industrials to above 142 from 135.20.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, May 29, 1926"
+      ],
+      "grounding": "CFC May 29, 1926 (Internet Archive copy), The Financial Situation: car loadings 1,030,162 for the week ended May 15, first million-car week of the year; Fisher index 152.9, third consecutive advance from 150.2; railroad average about 110 and industrials above 142, against March 30 lows of 102.41 and 135.20."
+    },
+    {
+      "date": "1926-06-05",
+      "kind": "market",
+      "headline": "Hesitation First, Then the Upward Trend Reasserts Itself",
+      "body": "During the fore part of the week the security markets were characterized by hesitation, following the almost buoyant tone of the week preceding. The early hesitation rested not so much on a violent difference of opinion as on a disposition to assume a waiting attitude toward the business depression under way, and toward developments abroad. The upward trend, however, reasserted itself in the latter part of the week. The slowing down of business has not been marked. Most of the general indices show a high current rate of operation.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 5, 1926"
+      ],
+      "grounding": "CFC Jun 5, 1926 (Internet Archive copy), The Financial Situation: hesitation early in the week, a waiting attitude on the business depression and developments abroad, the upward trend reasserted late; the slowing of business not marked, indices at a high rate of operation."
+    },
+    {
+      "date": "1926-06-05",
+      "kind": "market",
+      "headline": "Motors Lead the Advance Under General Motors",
+      "body": "There has been further manifestation of strength in the New York stock market during the abbreviated week, particularly on Wednesday, Thursday and Friday, when prices moved briskly forward to higher levels. The market improved on Wednesday, interest centering around the motor shares, which moved briskly forward under the leadership of General Motors. Oil stocks were again prominent, and public utility issues were in demand at improving prices, particularly American Telephone. On Tuesday du Pont was among the occasional strong spots, closing at a higher level.",
+      "companies": [
+        "general-motors",
+        "dupont",
+        "american-telephone-and-telegraph"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 5, 1926"
+      ],
+      "grounding": "CFC Jun 5, 1926 (Internet Archive copy), The Week on the NYSE: brisk advances Wednesday to Friday; motors forward under General Motors leadership; American Telephone in demand; du Pont a strong spot on Tuesday after the holiday."
+    },
+    {
+      "date": "1926-06-12",
+      "kind": "market",
+      "headline": "Rails and the Better Industrials Rise While the Winter Favorites Fall",
+      "body": "The average price of railroad stocks has advanced during the week, whereas the industrial average has done little better than remain stationary. Notwithstanding this, the better class of industrial stocks has participated with the railroad shares in rising prices, offsetting the declines which continue for the more speculative stocks that were bid up to unreasonably high levels in the late winter. The market is sorting its holdings into two piles, investment and speculation, and pricing them differently. That sorting is the healthiest work it has done all year.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 12, 1926"
+      ],
+      "grounding": "CFC Jun 12, 1926 (Internet Archive copy), The Financial Situation: railroad average advancing, industrial average stationary, better industrials participating while the speculative late winter favorites continue to decline."
+    },
+    {
+      "date": "1926-06-12",
+      "kind": "company",
+      "headline": "Steel Common Jumps on Heavy Turnover, and Judge Gary Counsels Patience",
+      "body": "Steel common was the feature of the week. On Tuesday the stock had a turnover of 171,800 shares, with an advance of about four points, and the activity and strength continued up to the close on Friday. As usual, activity of this kind has been accompanied by rumors of dividend increase. Judge Gary said at the April meeting that a stock dividend against new improvements might one day be proper, but that it cannot be done with safety at present, the need for large liquid assets being great.",
+      "companies": [
+        "united-states-steel"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 12, 1926"
+      ],
+      "grounding": "CFC Jun 12, 1926 (Internet Archive copy), The Financial Situation: Steel common turnover of 171,800 shares Tuesday with an abrupt advance of about 4 points, strength continuing to Friday; dividend rumors; Judge Gary's April remarks on a possible future stock dividend and present need for liquid assets."
+    },
+    {
+      "date": "1926-06-12",
+      "kind": "economy",
+      "headline": "The Treasury Will Pay $383,000,000 Without New Borrowing",
+      "body": "Favorable investment conditions have continued throughout the week, helped by the announcement on Tuesday that the Treasury would pay off $383,000,000 of maturing Government obligations on June 15 without additional financing. Bond prices have crept steadily upward, notwithstanding an increase in the volume of offerings, and several large and important issues have not only been taken up immediately, but have advanced to premiums. A government that retires debt out of revenue, in peacetime, is a creditor the market understands.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 12, 1926"
+      ],
+      "grounding": "CFC Jun 12, 1926 (Internet Archive copy), The Financial Situation: Treasury to pay off $383,000,000 of maturing obligations on Jun 15 without additional financing; bond prices creeping upward; large new issues taken immediately and advancing to premiums."
+    },
+    {
+      "date": "1926-06-19",
+      "kind": "market",
+      "headline": "Fast and Furious Again, But in the High Grade Stocks",
+      "body": "The pace on the Stock Exchange has again become fast and furious, with notable advances of high grade and well sponsored industrial stocks. United States Steel common has been a conspicuous leader, and on Thursday touched 139 and three quarters, the highest figure in its history, against a closing price two weeks ago of 125 and seven eighths. General Motors touched 148 and one quarter, Woolworth jumped from 149 to above 173 before reacting, and du Pont and General Electric scored prodigious advances. Short commitments have become increasingly uncomfortable.",
+      "companies": [
+        "united-states-steel",
+        "general-motors",
+        "woolworth",
+        "dupont",
+        "general-electric"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 19, 1926"
+      ],
+      "grounding": "CFC Jun 19, 1926 (Internet Archive copy), The Financial Situation: fast and furious pace in high grade stocks; Steel touched 139.75 Thursday, highest in its history, against 125.875 on Jun 4; General Motors touched 148.25; Woolworth from 149 to above 173; du Pont and General Electric advancing prodigiously; short covering."
+    },
+    {
+      "date": "1926-06-19",
+      "kind": "economy",
+      "headline": "Easy Money, Steady Bonds, and Prices Drifting Toward Stability",
+      "body": "During the week money has continued easy, though with an upward turn on Friday. Business remains good, and there is evidence of a drift toward stability in commodity prices, the Irving Fisher index for the week ended June 11 standing at 153.6, as compared with 151.8 at the end of the previous week. Bond prices have held at or near the recent peak, the Dow Jones bond average having reached a new high on Saturday, the 12th, at 95.52. Easy money and steady prices are the ground of summer markets.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 19, 1926"
+      ],
+      "grounding": "CFC Jun 19, 1926 (Internet Archive copy), The Financial Situation: money easy; Fisher index 153.6 for the week ended Jun 11 against 151.8 the week before; Dow Jones 40-bond average new high 95.52 on Saturday Jun 12."
+    },
+    {
+      "date": "1926-06-26",
+      "kind": "market",
+      "headline": "Buoyancy in the Oils and Renewed Activity in the Rails",
+      "body": "Buoyancy in the oil shares and renewed activity in the railroad issues have been the noteworthy features of the stock market the present week. Trading has been generally brisk, and a considerable number of new high levels for the present movement have been recorded by many of the more active stocks. High priced industrials made sharp advances, Woolworth making a net gain of three and one quarter points to 171 and General Electric shooting upward with the group. The summer market, so far, is rewarding the holders of real properties.",
+      "companies": [
+        "woolworth",
+        "general-electric"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 26, 1926"
+      ],
+      "grounding": "CFC Jun 26, 1926 (Internet Archive copy), The Week on the NYSE: buoyant oils, active rails, brisk trading, new highs for the movement; Woolworth net gain of 3.25 to 171; General Electric advancing sharply."
+    },
+    {
+      "date": "1926-06-26",
+      "kind": "world",
+      "headline": "A New Ministry in France, with Caillaux at the Finances",
+      "body": "Perhaps the most significant event of the week, at least in its possible bearing upon the security markets of the world, has been the appointment of a new French Ministry, with M. Briand at its head and M. Caillaux as the Finance Minister. Caillaux has assumed office only on condition that he be given complete power to deal with the financial situation. The decline of the franc has now proceeded to a point where, the Chronicle argues, it should be an entirely practical proposition to stabilize at the present level.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jun 26, 1926"
+      ],
+      "grounding": "CFC Jun 26, 1926 (Internet Archive copy), The Financial Situation: new French ministry under Briand with Caillaux as Finance Minister, granted near complete power; the franc decline and the case for stabilization at the present level."
+    },
+    {
+      "date": "1926-07-03",
+      "kind": "market",
+      "headline": "The Van Sweringens Submit an Amended Nickel Plate Plan",
+      "body": "On Thursday the Van Sweringens submitted to the board of directors of the Erie Railroad their amended tentative plan of consolidation for the greater Nickel Plate Railroad. The terms have not been announced, but it is understood that the plan as amended does not contain the features which were objected to by the Inter State Commerce Commission. All of the stock to be issued is to be given voting power. The great unification refused in March is being reshaped to meet the objections.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jul 3, 1926"
+      ],
+      "grounding": "CFC Jul 3, 1926 (Internet Archive copy), The Financial Situation: Van Sweringen amended Nickel Plate consolidation plan submitted to the Erie board Thursday; ICC-objectionable features understood removed; all new stock to carry voting power."
+    },
+    {
+      "date": "1926-07-03",
+      "kind": "company",
+      "headline": "Steel Common at the Highest Price in Its History",
+      "body": "Interest centred largely in the remarkable advance of United States Steel common, which moved steadily upward to the highest price in the history of the corporation. On Tuesday Steel common rose spectacularly to a new high at 141, and General Motors advanced sharply four points to 147 and one half. Railroad stocks have been in strong demand at improving prices, Chesapeake and Ohio standing close to 138 on Monday, and oil shares have made slow but fairly steady progress upward.",
+      "companies": [
+        "united-states-steel",
+        "general-motors"
+      ],
+      "citations": [
+        "Commercial and Financial Chronicle, Jul 3, 1926"
+      ],
+      "grounding": "CFC Jul 3, 1926 (Internet Archive copy), The Week on the NYSE: Steel common advancing steadily to the highest price in the history of the corporation, new high at 141 on Tuesday; General Motors up 4 to 147.5; rails in strong demand, Chesapeake and Ohio close to 138 Monday; oils progressing steadily."
+    },
+    {
+      "date": "1926-07-03",
+      "kind": "economy",
+      "headline": "Mexico Resumes Interest on Its Government Obligations",
+      "body": "Payment of interest is about to be resumed on certain Mexican Government obligations, under the plan and agreement of June 16 1922, as modified October 23 1925. The work has been under an international committee of bankers, under the leadership of Mr. Thomas W. Lamont of J. P. Morgan and Company. The Government of Mexico has remitted to the committee the greater part of the funds payable for the year with respect to the direct debt. The step gives promise of better business conditions in Mexico.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jul 3, 1926"
+      ],
+      "grounding": "CFC Jul 3, 1926 (Internet Archive copy), The Financial Situation: interest payments to resume on Mexican Government obligations under the 1922 plan as modified in 1925; the Lamont-led international committee; funds remitted for the direct debt."
+    },
+    {
+      "date": "1926-07-03",
+      "kind": "world",
+      "headline": "One Hundred and Fifty Years, and the Fourth of July",
+      "body": "On this illustrious Fourth of July anniversary it is proper that we pass in brief retrospect the accomplishments of one hundred and fifty years, for only in that way can we gain a true conception of the significance of the occasion. Governor Smith has proclaimed the week of July 3 to 9 as Independence Week. The nation is taking its sesquicentennial much less emotionally than the people of 1876 took the centennial, but the markets keep their own way of celebrating, standing higher than they stood in the spring.",
+      "companies": [],
+      "citations": [
+        "Commercial and Financial Chronicle, Jul 3, 1926"
+      ],
+      "grounding": "CFC Jul 3, 1926 (Internet Archive copy), editorial One Hundred and Fifty Years and the Fourth of July, printed p. 3: sesquicentennial retrospect; Governor Smith proclamation of July 3-9 as Independence Week; comparison with the centennial of 1876."
+    }
+  ]
+}

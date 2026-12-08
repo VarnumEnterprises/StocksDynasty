@@ -37,6 +37,14 @@
 // The walk itself, once accepted, is the same at every level: a
 // player who accepted has asked for the teaching.
 //
+// Every line of the walk carries its next action (the clarity
+// pass, Gregory's direction from play, Dec 8, 2026): one warm
+// sentence of the house voice, then the plain instruction of what
+// to do now — the exact door, plaque, field, or button, named as
+// the game labels it. A line that only comments on the screen in
+// front of the player, and leaves the doing unsaid, is a defect.
+// The quiet minimal line obeys the same rule: quiet is not vague.
+//
 // Leaving and returning: an End the Tour control stands at every
 // step and ends the walk without penalty; declining the offer,
 // ending the tour, and finishing it all settle the tour for the
@@ -201,8 +209,8 @@ class AssistantTour extends ChangeNotifier {
           return null;
         }
         return 'We begin where every trade begins: on the Trading '
-            'Floor, at the board. Step through that door, and I '
-            'will be at your elbow.';
+            'Floor, at the board. Step through the Trading Floor '
+            'door, and I will be at your elbow.';
       case TourStep.board:
         if (placement != TourPlacement.floor) {
           return null;
@@ -210,26 +218,26 @@ class AssistantTour extends ChangeNotifier {
         return 'This is the board. Every price on it stands in '
             'dollars and eighths of a dollar, as the Street has '
             'written prices for a hundred years — each eighth is '
-            'twelve and a half cents. Choose any name on the '
-            'board; United States Steel serves well for a first '
-            'trade.';
+            'twelve and a half cents. Press any name on the board '
+            'to open its ticket; United States Steel serves well '
+            'for a first trade.';
       case TourStep.setQuantity:
         if (placement != TourPlacement.floor) {
           return null;
         }
         return 'The ticket carries ${_chosenCompanyName ?? 'your '
                     'company'} now. Set the quantity: type the number '
-            'in the field, or step to it with the minus and plus '
-            'buttons. Ten shares is a steady size for a first '
-            'trade.';
+            'of shares in the Quantity field, or step to it with '
+            'the minus and plus buttons beside the field. Ten '
+            'shares is a steady size for a first trade.';
       case TourStep.buy:
         if (placement != TourPlacement.floor) {
           return null;
         }
         return 'The ticket shows the whole cost before you commit '
             '— the shares, the commission, and the total, all '
-            'together. When the figures suit you, press Buy, and '
-            'the trade is made.';
+            'together. When the figures suit you, press Buy on '
+            'the ticket, and the trade is made.';
       case TourStep.afterFill:
         if (placement == TourPlacement.floor) {
           return 'Done, and well done. $_filledShares shares of '
@@ -237,7 +245,9 @@ class AssistantTour extends ChangeNotifier {
               'the name of the firm. The commission on the trade '
               'came to ${formatCents(_filledCommissionCents)} — '
               'the house takes that small share of every trade, '
-              'and the ticket always shows it before you buy.';
+              'and the ticket always shows it before you buy. '
+              'Step back to the office, and we will look at the '
+              'holding where it stands in the book.';
         }
         if (placement == TourPlacement.office) {
           return 'Your first holding stands in the book of the '
@@ -253,13 +263,16 @@ class AssistantTour extends ChangeNotifier {
             'stands here with the shares you hold, the price you '
             'paid, and the value the market gives it today. '
             'Every position you take from here on will stand on '
-            'this page.';
+            'this page. When you have had your look, press Back '
+            'to Office, and we will take the last step of the '
+            'walk.';
       case TourStep.advanceWeek:
         if (placement == TourPlacement.office) {
           return 'One step remains, and it waits on the Trading '
-              'Floor. The Advance control there moves the '
-              'calendar forward one week, and every price on the '
-              'board takes its new standing.';
+              'Floor. Step through the Trading Floor door; the '
+              'Advance control there moves the calendar forward '
+              'one week, and every price on the board takes its '
+              'new standing.';
         }
         if (placement == TourPlacement.floor) {
           return 'Press Advance One Week, up at the right. The '
@@ -283,7 +296,8 @@ class AssistantTour extends ChangeNotifier {
               'holdings worth '
               '${formatCents(portfolio.marketValueCents(pack: engine.pack, asOf: date))}. '
               'The floor is yours from here, and I am at this '
-              'desk whenever a step wants explaining.';
+              'desk whenever a step wants explaining. Press '
+              'Thank You, and go about the business of the firm.';
         }
         return null;
     }
@@ -306,14 +320,18 @@ class AssistantTour extends ChangeNotifier {
             'on the real board, at real prices, one step at a '
             'time. Every step of the walk is a step you will '
             'take on your own from here on, and the whole walk '
-            'takes only a few minutes.';
+            'takes only a few minutes. Press Begin the '
+            'Walkthrough, and we will begin.';
       case AssistantGuidanceLevel.standard:
         return 'Welcome aboard. I am $assistantName, your '
             '$roleTitle. If you like, I will walk you through '
-            'your first trade, step by step, on the real board.';
+            'your first trade, step by step, on the real board. '
+            'Press Begin the Walkthrough, and we will start at '
+            'the Trading Floor.';
       case AssistantGuidanceLevel.minimal:
         return '$assistantName, your $roleTitle. A guided first '
-            'trade stands ready if you want it.';
+            'trade stands ready — press Begin the Walkthrough '
+            'if you want it.';
     }
   }
 

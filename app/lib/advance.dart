@@ -32,6 +32,13 @@
 // the control offers Advance One Day and the Carry On plaque that
 // ends the event through the engine, exactly as the floor did.
 //
+// Decision 83 (Gregory, Dec 7, 2026) stands in this control too:
+// a step taken here — weekly, monthly, or a daily step in event
+// mode — opens the new period with the morning paper where the
+// step crosses dated news items (lib/news.dart), presented before
+// the step slip, from every screen alike, because the paper hook
+// lives in the one step flow all three placements share.
+//
 // The desk plaques also live here now: the Trading Floor's ticket
 // buttons, the portfolio's Trade routes, and this control all
 // draw on the one house plaque style, and this is its one home.
@@ -43,6 +50,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
 import 'founding.dart';
+import 'news.dart';
 import 'saves.dart';
 
 /// The lighter paper of the step notice slip, against the page's
@@ -328,6 +336,15 @@ String _cashInLieuSuffix(AppliedCorporateAction applied) {
 /// [onChanged] is called after every step, so the host page
 /// rebuilds and its own figures — its date line, its cash, its
 /// values — read the engine's new standing.
+///
+/// Every step also opens the new period with the morning paper
+/// (Decision 83, lib/news.dart): where the step crosses dated
+/// news items, the paper for the new morning is presented before
+/// the step slip, and the turn completes — the host's note of the
+/// step, its rebuild, and the session's turn hook — when the
+/// player dismisses it and lands back here. [paperBackLabel]
+/// names this screen on the paper's dismissal plaque, so the
+/// player is told the place the dismissal returns to.
 class AdvanceControl extends StatefulWidget {
   const AdvanceControl({
     super.key,
@@ -335,11 +352,17 @@ class AdvanceControl extends StatefulWidget {
     this.middle,
     this.onStep,
     this.onChanged,
+    this.paperBackLabel = 'Back to Office',
   });
 
   /// The open firm's session: the engine the control steps, and
   /// the saving that follows its turns (lib/saves.dart).
   final FirmSession session;
+
+  /// The dismissal label the morning paper carries when a step
+  /// is taken from this screen (Decision 83): the mockup's back
+  /// plaque, addressed to the screen the step was taken from.
+  final String paperBackLabel;
 
   /// A host's own widget standing between the pace line and the
   /// step slip — the Trading Floor's assistant plaque.
@@ -364,22 +387,97 @@ class _AdvanceControlState extends State<AdvanceControl> {
 
   List<String> _stepLines = const <String>[];
 
-  void _advance() {
-    final StepReport report = _engine.step();
-    // A host listening for the step itself hears of it before the
-    // rebuild, as the floor's walk always has: the note lands
-    // first, so a plaque reading the walk's new step in the same
-    // build reads it truly.
-    widget.onStep?.call();
-    setState(() {
-      _stepLines = stepReportLines(_engine, report);
-    });
-    // The host's own figures follow the engine's new standing.
-    widget.onChanged?.call();
-    // A step completes a turn, wherever it is taken: the
-    // session's cadence decides whether the firm is written now
-    // (Decision 80).
-    unawaited(_session.noteTurnCompleted());
+  /// A step in flight — the engine stepped, its paper standing
+  /// or its turn completing. A second press of the Advance
+  /// plaque while one stands does nothing: the week turns once
+  /// at a time, and the paper is dismissed before the next.
+  bool _stepping = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The morning paper's deck is warmed as the control first
+    // stands, in the founding flow's own manner with the pack:
+    // the load is an asset read that lands long before a player
+    // steps, and the step itself reads the kept deck. A failed
+    // warm is not stated here — a founding has already proven the
+    // deck in this run, and a restore warms it the same way in
+    // lib/firms.dart; the step's own read below proceeds without
+    // a paper rather than trouble a turn with it.
+    loadNewsDeck().ignore();
+  }
+
+  Future<void> _advance() async {
+    if (_stepping) {
+      return;
+    }
+    _stepping = true;
+    try {
+      final GameDate before = _engine.clock.currentDate;
+      final StepReport report = _engine.step();
+      final GameDate after = _engine.clock.currentDate;
+      // The new period opens with its paper (Decision 83): the
+      // items the step crossed — dated after the old morning, on
+      // or before the new one — are presented before anything
+      // else the step brings, and the turn completes on the
+      // paper's dismissal. A step crossing no dated item prints
+      // no paper, and the turn completes at once.
+      final List<NewsItem> crossed = await _crossedItems(before, after);
+      if (!mounted) {
+        return;
+      }
+      if (crossed.isNotEmpty) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) {
+              return NewspaperPage(
+                items: crossed,
+                date: after,
+                pack: _engine.pack,
+                dismissalLabel: widget.paperBackLabel,
+              );
+            },
+          ),
+        );
+        if (!mounted) {
+          return;
+        }
+      }
+      // A host listening for the step itself hears of it before
+      // the rebuild, as the floor's walk always has: the note
+      // lands first, so a plaque reading the walk's new step in
+      // the same build reads it truly. Where a paper stood, the
+      // note lands on its dismissal — the walk's closing movement
+      // waits for the paper, as the paper is the period's first
+      // thing (Decision 83, and the tutorial's standing).
+      widget.onStep?.call();
+      setState(() {
+        _stepLines = stepReportLines(_engine, report);
+      });
+      // The host's own figures follow the engine's new standing.
+      widget.onChanged?.call();
+      // A step completes a turn, wherever it is taken: the
+      // session's cadence decides whether the firm is written now
+      // (Decision 80).
+      unawaited(_session.noteTurnCompleted());
+    } finally {
+      _stepping = false;
+    }
+  }
+
+  /// The items a step from [before] to [after] prints, read from
+  /// the bundled deck. The deck is proven at every founding and
+  /// warmed as this control stands, so its load is a kept value
+  /// by the time a step is taken; a load that nevertheless fails
+  /// prints no paper for the step rather than failing the turn —
+  /// the founding gate is where a deck failure is stated.
+  Future<List<NewsItem>> _crossedItems(GameDate before, GameDate after) async {
+    try {
+      final NewsDeck deck = await loadNewsDeck();
+      return deck.itemsCrossed(before, after);
+    } catch (_) {
+      return const <NewsItem>[];
+    }
   }
 
   void _carryOn() {

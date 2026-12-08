@@ -27,6 +27,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
 import 'founding.dart';
+import 'news.dart';
 import 'saves.dart';
 
 /// A plain era-dressed message dialog, in the founding flow's
@@ -84,6 +85,13 @@ Future<void> openSavedFirm(
   if (!context.mounted) {
     return;
   }
+  // The morning paper's deck warms beside the pack (Decision 83):
+  // a restored firm prints no paper for the dates behind it, but
+  // its next step prints its morning's, and the deck stands ready
+  // for it. The load is the founding flow's own; a failure is not
+  // stated here — the step that reads the deck proceeds without a
+  // paper rather than trouble the restore with it.
+  loadNewsDeck().ignore();
   if (save.packID != pack.packID || save.packVersion != pack.packVersion) {
     await showPlainMessage(
       context,

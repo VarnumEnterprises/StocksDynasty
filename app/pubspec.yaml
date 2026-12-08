@@ -89,6 +89,12 @@ flutter:
   # and hands it to the engine at founding time.
   assets:
     - assets/packs/starter-1926-h1.json
+    # The Era 1 news deck: the dated items the morning paper
+    # prints (Decision 83), built from the Chronicle record by
+    # data-proof/starter-slice (NEWS-DECK-REPORT-2026-12-07-v1).
+    # Loaded by the app-layer loader in lib/news.dart, the way the
+    # save store stands in lib/saves.dart.
+    - assets/news/news-deck-1926-h1.json
     # The adopted master vector of the Negative Line Crown (master
     # v14, Marketing), rendered by the title screen's medallion.
     - assets/images/crown-mark.svg

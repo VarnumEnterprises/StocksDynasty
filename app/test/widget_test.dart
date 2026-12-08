@@ -38,7 +38,18 @@
 // and mode watched through the debugLinkLauncher seam, so no
 // browser ever opens — with the In-Game Viewer choice followed
 // across a desktop platform (the Link Destination page) and a
-// platform with an in-app browser view of its own.
+// platform with an in-app browser view of its own. The newspaper
+// tests (Decision 83) read the morning paper the founding opens
+// with and the papers the steps print: a weekly step carrying
+// exactly its crossed interval's items — an earlier item absent,
+// a later item absent, the no-look-ahead pair — its dismissal
+// landing back on the screen stepped from with the step slip
+// standing; a monthly step gathering its month onto one paper; a
+// step crossing no dated item printing no paper at all; and the
+// founding morning presenting the January 2 paper before the
+// tour's offer is met. The advance helpers dismiss the paper a
+// step prints, the way a player does, so the standing tests walk
+// through the papers their steps cross.
 
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -51,6 +62,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/founding.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
+import 'package:stocks_dynasty/news.dart';
 import 'package:stocks_dynasty/saves.dart';
 import 'package:stocks_dynasty/trading.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
@@ -150,6 +162,12 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     });
     await tester.pumpAndSettle();
+
+    // The founding morning opens with its paper (Decision 83):
+    // the January 2 issue stands over the office, and dismissing
+    // it lands the player in the office, where the walk continues.
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
 
     // Step 3: the office, standing at January 1926 with the Standard
     // starting capital. The default head broker is Elias Chen, so the
@@ -303,6 +321,9 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       });
       await tester.pumpAndSettle();
+      // The founding morning's paper stands over this office too
+      // (Decision 83); dismissing it lands the walk in the office.
+      await _dismissPaperIfStanding(tester);
 
       // The office seats both people the player made: the head
       // broker under his typed name, and the assistant under hers —
@@ -1137,6 +1158,13 @@ void main() {
       find.textContaining('walk you through your first trade'),
       findsOneWidget,
     );
+    // The clarity pass (Gregory's direction, Dec 8, 2026): every
+    // line of the walk carries its next action, named as the game
+    // labels it. The offer names its own button.
+    expect(
+      find.textContaining('Press Begin the Walkthrough'),
+      findsOneWidget,
+    );
     expect(find.text('Begin the Walkthrough'), findsOneWidget);
     expect(find.text('No Thank You'), findsOneWidget);
 
@@ -1146,7 +1174,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Begin the Walkthrough'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Step through that door'), findsOneWidget);
+    expect(
+      find.textContaining('Step through the Trading Floor door'),
+      findsOneWidget,
+    );
     expect(find.text('End the Tour'), findsOneWidget);
 
     // Step onto the floor: the board step teaches the eighths
@@ -1156,6 +1187,10 @@ void main() {
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('eighths of a dollar'), findsOneWidget);
+    expect(
+      find.textContaining('Press any name on the board'),
+      findsOneWidget,
+    );
 
     // Choose Steel on the board: the walk moves to the ticket,
     // carrying the chosen name.
@@ -1166,6 +1201,7 @@ void main() {
     await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Set the quantity'), findsOneWidget);
+    expect(find.textContaining('Quantity field'), findsOneWidget);
     expect(find.textContaining(steel.name), findsWidgets);
 
     // Type the quantity: the walk moves to the Buy step.
@@ -1176,7 +1212,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(quantityField, '15');
     await tester.pumpAndSettle();
-    expect(find.textContaining('press Buy'), findsOneWidget);
+    expect(find.textContaining('press Buy on the ticket'), findsOneWidget);
 
     // Buy: a real engine execution. The assistant notes the
     // commission on the floor, and the Each Turn save carries the
@@ -1196,6 +1232,7 @@ void main() {
       find.textContaining('commission on the trade came to'),
       findsOneWidget,
     );
+    expect(find.textContaining('Step back to the office'), findsOneWidget);
     await _settleUntil(
       tester,
       () =>
@@ -1219,12 +1256,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Holdings — 1 Position'), findsOneWidget);
     expect(find.textContaining('book of the firm'), findsOneWidget);
+    expect(find.textContaining('press Back to Office'), findsOneWidget);
 
     // Back to the office: one step remains, on the floor.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
       find.textContaining('moves the calendar forward one week'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Step through the Trading Floor door'),
       findsOneWidget,
     );
 
@@ -1242,6 +1284,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.textContaining('That is the whole of it'), findsOneWidget);
+    expect(find.textContaining('Press Thank You'), findsOneWidget);
     expect(find.text('Thank You'), findsOneWidget);
     await tester.ensureVisible(find.text('Thank You'));
     await tester.pumpAndSettle();
@@ -1334,6 +1377,71 @@ void main() {
       find.byKey(const ValueKey<String>('assistant-plaque')),
       findsNothing,
     );
+    // And no paper is rebuilt for the dates already passed
+    // (Decision 83): the paper is a step event, not a state, and
+    // a restore presents none.
+    expect(find.byType(NewspaperPage), findsNothing);
+  });
+
+  testWidgets('The quiet offer at minimal guidance still names its action', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+
+    // Found a Hardcore firm: the two creators in order, the
+    // Hardcore card on the naming page, the founding suggestion,
+    // and Open the Office — the founding walk, with the one
+    // difficulty change.
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The minimal offer is one quiet line with no panel — and
+    // under the clarity pass the quiet line still carries the
+    // next action by its button name: quiet is not vague.
+    expect(
+      find.byKey(const ValueKey<String>('assistant-plaque')),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('A guided first trade stands ready'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('press Begin the Walkthrough'),
+      findsOneWidget,
+    );
+    expect(find.text('Begin the Walkthrough'), findsOneWidget);
+    expect(find.text('No Thank You'), findsOneWidget);
   });
 
   // The turning of the week from the office itself (Decision 82):
@@ -1576,6 +1684,327 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // The founding morning's paper (Decision 83): a new firm's
+  // first office arrival presents the paper for January 2, 1926 —
+  // the deck's first issue, dated the founding day itself —
+  // before the office's business, and the assistant tour's offer
+  // stands beneath it, met only when the paper is dismissed.
+  testWidgets('The founding morning opens with its paper', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    // The founding walked by hand: the shared helper dismisses
+    // the paper on its way into the office, and this test is the
+    // one that reads the paper first.
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+
+    // The paper stands over the office: the masthead, the
+    // founding morning's dateline, and the January 2 items — the
+    // lead story, and the Sloan item carrying its company on the
+    // paper's plaque line, with the citations at its foot.
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    expect(find.text("The Firm's Morning Paper"), findsOneWidget);
+    expect(find.text('SATURDAY, JANUARY 2, 1926'), findsOneWidget);
+    expect(
+      find.text('The Old Year Closed in Glory on the Exchange'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Mr. Sloan Looks for a Prosperous First Half'),
+      findsOneWidget,
+    );
+    expect(find.text('General Motors Corporation'), findsOneWidget);
+    expect(
+      find.text('Commercial and Financial Chronicle, Jan 2, 1926'),
+      findsWidgets,
+    );
+    // The tour's offer is not met yet: it stands in the office,
+    // beneath the paper.
+    expect(find.text('Begin the Walkthrough'), findsNothing);
+
+    // Dismissal lands the player in the office, and the offer
+    // stands there to be answered.
+    await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsNothing);
+    expect(find.byType(OfficePage), findsOneWidget);
+    expect(find.text('Begin the Walkthrough'), findsOneWidget);
+  });
+
+  // A weekly step's paper (Decision 83): the step from the
+  // founding morning to January 9 prints exactly the items its
+  // interval crossed — the no-look-ahead pair asserted both
+  // ways: the founding item, already printed that morning, is
+  // not printed again, and the January 16 item is not printed
+  // before its date. Dismissal returns to the floor, where the
+  // step's slip stands.
+  testWidgets('A weekly step opens with the paper for the new morning', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+
+    // The advance pressed by hand — the shared helper dismisses
+    // the paper, and this test reads it first.
+    final Finder floor = find.byType(TradingFloorPage);
+    await tester.ensureVisible(
+      find.descendant(
+        of: floor,
+        matching: find.byKey(const ValueKey<String>('advance-control')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: floor,
+        matching: find.widgetWithText(ElevatedButton, 'Advance One Week'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The paper for January 9 stands before the slip: its own
+    // items, the dismissal addressed to the floor it was taken
+    // from — and neither neighbour week's headline anywhere on
+    // it.
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    expect(
+      find.text('Motor Stocks Lead Another Brisk Advance'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The Old Year Closed in Glory on the Exchange'),
+      findsNothing,
+    );
+    expect(
+      find.text('An Irregular Week, With the Rails to the Rescue'),
+      findsNothing,
+    );
+    expect(find.text('Back to the Trading Floor'), findsOneWidget);
+
+    // Dismissal returns to the floor: the bar reads the new
+    // morning, and the step's slip stands beneath the control.
+    await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsNothing);
+    expect(find.text('January 9, 1926'), findsOneWidget);
+    expect(
+      find.text(
+        'No dividends, share actions, or delistings touched the '
+        'firm in this step.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // A monthly step's paper (Decision 83): the month's items
+  // gather onto one paper — the January 9 and January 30 items
+  // standing together on the February 2 morning's issue — and
+  // the February 6 item stands nowhere on it.
+  testWidgets('A monthly step gathers its month onto one paper', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // On the office: the monthly pace chosen, then the advance
+    // pressed by hand, as in the weekly test.
+    final Finder office = find.byType(OfficePage);
+    await tester.ensureVisible(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.descendant(
+        of: office,
+        matching: find.byKey(const ValueKey<String>('advance-control')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Advance One Month'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // One paper carries the whole crossed month: the first
+    // week's item and the last week's item stand together, and
+    // the next week's item does not.
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    expect(
+      find.text('Motor Stocks Lead Another Brisk Advance'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('A Setback Early, Then the Buyers Returned'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Advances Run On, and the Chronicle Asks What Checks Them'),
+      findsNothing,
+    );
+
+    // Dismissal returns to the office, its month line turned to
+    // February and the step's slip standing on it.
+    await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsNothing);
+    expect(
+      find.descendant(of: office, matching: find.text('February 1926')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.text(
+          'No dividends, share actions, or delistings touched the '
+          'firm in this step.',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // A step crossing no dated item prints no paper (Decision 83):
+  // the deck ends with the July 3, 1926 issue, so the monthly
+  // march through the span prints a paper at every step until
+  // the step from August 2 to September 2, whose interval holds
+  // no item at all — that step completes at once, its slip
+  // standing on the office and no paper anywhere.
+  testWidgets('A step crossing no dated item prints no paper', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    final Finder office = find.byType(OfficePage);
+    await tester.ensureVisible(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Seven monthly steps carry the firm to August 2, 1926, and
+    // every one of them crosses dated items — seven papers
+    // stand and are dismissed on the way.
+    int papers = 0;
+    for (int i = 0; i < 7; i++) {
+      await tester.ensureVisible(
+        find.descendant(
+          of: office,
+          matching: find.byKey(const ValueKey<String>('advance-control')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: office,
+          matching: find.widgetWithText(ElevatedButton, 'Advance One Month'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (await _dismissPaperIfStanding(tester)) {
+        papers++;
+      }
+    }
+    expect(papers, 7);
+    expect(
+      find.descendant(of: office, matching: find.text('August 1926')),
+      findsOneWidget,
+    );
+
+    // The eighth step crosses no dated item: no paper stands,
+    // and the turn completes where it was taken, the slip on the
+    // office and the month line turned to September.
+    await tester.ensureVisible(
+      find.descendant(
+        of: office,
+        matching: find.byKey(const ValueKey<String>('advance-control')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: office,
+        matching: find.widgetWithText(ElevatedButton, 'Advance One Month'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsNothing);
+    expect(
+      find.descendant(of: office, matching: find.text('September 1926')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.text(
+          'No dividends, share actions, or delistings touched the '
+          'firm in this step.',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -1637,7 +2066,9 @@ Future<Set<String>> _settledTourFirmIDs(
 /// The search stands on the floor's own page: since Decision 82
 /// every page that manages the firm carries the same control, and
 /// the office beneath the floor in the route stack has one of its
-/// own.
+/// own. The step opens with its morning paper where it crossed
+/// dated items (Decision 83), and the press dismisses it, landing
+/// back on the floor with the step complete.
 Future<void> _tapAdvance(WidgetTester tester) async {
   final Finder floor = find.byType(TradingFloorPage);
   await tester.ensureVisible(
@@ -1654,11 +2085,14 @@ Future<void> _tapAdvance(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  await _dismissPaperIfStanding(tester);
 }
 
 /// Presses the Office's own Advance control once (Decision 82):
 /// the turning of the week taken from the office, with the search
 /// standing on the office page for the same reason as the floor's.
+/// The morning paper the step prints is dismissed on the way
+/// back, as in _tapAdvance.
 Future<void> _tapOfficeAdvance(WidgetTester tester) async {
   final Finder office = find.byType(OfficePage);
   await tester.ensureVisible(
@@ -1675,10 +2109,13 @@ Future<void> _tapOfficeAdvance(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  await _dismissPaperIfStanding(tester);
 }
 
 /// Presses Your Portfolio's own Advance control once (Decision
-/// 82), the search standing on the portfolio page.
+/// 82), the search standing on the portfolio page. The morning
+/// paper the step prints is dismissed on the way back, as in
+/// _tapAdvance.
 Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
   final Finder portfolio = find.byType(PortfolioPage);
   await tester.ensureVisible(
@@ -1695,13 +2132,36 @@ Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  await _dismissPaperIfStanding(tester);
+}
+
+/// Dismisses the morning paper where one stands (Decision 83),
+/// by its one plaque, and reports whether one stood. The paper is
+/// a step event: a step that crossed dated items — and every
+/// founding — presents it over the screen acted on, and the
+/// player dismisses it to land back there. The walks below
+/// dismiss it the way a player does.
+Future<bool> _dismissPaperIfStanding(WidgetTester tester) async {
+  if (find.byType(NewspaperPage).evaluate().isEmpty) {
+    return false;
+  }
+  await tester.ensureVisible(
+    find.byKey(const ValueKey<String>('paper-dismiss')),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+  await tester.pumpAndSettle();
+  return true;
 }
 
 /// Walks the founding flow the way the founding test does and ends
 /// standing in the office: New Firm, Done through both creators in
 /// order (head broker, then assistant) with the default characters,
 /// the founding suggestion as the firm name, and Open the Office,
-/// with the real pack load given real time to complete.
+/// with the real pack load given real time to complete. The
+/// founding morning opens with its paper (Decision 83): it stands
+/// over the office as the walk arrives, and the walk dismisses it
+/// before the office's business, as a player does.
 Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.tap(find.text('New Firm'));
   await tester.pumpAndSettle();
@@ -1722,6 +2182,8 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
   });
   await tester.pumpAndSettle();
+  expect(find.byType(NewspaperPage), findsOneWidget);
+  await _dismissPaperIfStanding(tester);
   expect(find.byType(OfficePage), findsOneWidget);
 }
 
