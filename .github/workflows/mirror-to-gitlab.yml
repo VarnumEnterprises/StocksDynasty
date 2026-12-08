@@ -16,4 +16,4 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
         run: |
           git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/varnumenterprises/stocksdynasty.git"
-          git push gitlab main
+          git push --force gitlab main
