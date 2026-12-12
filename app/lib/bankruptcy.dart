@@ -1,0 +1,1070 @@
+// Stocks Dynasty — bankruptcy: the judgment, the screen of
+// Mockup 18, and the two roads — Carry On and Begin Again.
+//
+// Decision 8 (Gregory, Dec 6, 2026, revised): a firm CAN
+// fail, and at bankruptcy the player chooses — the dynasty
+// survives with a big penalty, or the firm restarts from
+// the era checkpoint. Mockup 18 (approved; its shortened
+// button forms ruled final Dec 8, 2026) draws the moment:
+// "The Firm Cannot Meet Its Obligations" — the cash gone,
+// and the obligations coming due larger than everything the
+// firm can raise. The terms the roads run on are the
+// mockup's draft terms under Gregory's Away Ruling (Dec 8,
+// 2026), flagged as tuning where they stand (lib/
+// bankruptcy_state.dart) for the 0.4.x balance pass.
+//
+// The judgment is the payroll's pressure come due. The house
+// economics build (Decisions 93 and 95) states a short
+// payroll as owing and carries it; this build reads that
+// owing at each step's settlement — never mid-action — and
+// judges only where the owing stands beyond everything the
+// firm can raise and has stood so through a further
+// settlement: a short payroll that clears is the house's
+// ordinary trouble, and no judgment touches it. The
+// judgment lands in the turn's own chain (lib/saves.dart:
+// settler, judge, observer, write), so the state that
+// carries it is the state the turn writes, and the Advance
+// control presents the screen before any further step can
+// be taken (lib/advance.dart).
+//
+// Carry On (the draft terms): the firm's own holdings are
+// sold at the morning's prices — everything the firm can
+// raise, raised — the creditors take all above the small
+// reserve, the payroll owing is discharged, the fixtures
+// leave with the plainer rooms, and every client's standing
+// falls to the draft ceiling, the loss dated in each
+// account's own record. The dynasty, the date, and the
+// firm's history persist; the failure stands in the firm's
+// own record (the stain of Decision 85).
+//
+// Begin Again: the old book closes into the dynasty's
+// Legacy record (lib/bankruptcy_state.dart), its files are
+// removed, and a new book opens at the era's start — January
+// 1926, the checkpoint of Decision 8 — under the same name
+// and the same family, at the era's opening posture for its
+// difficulty (Decision 18). Everything learned stays
+// learned: the new firm's assistant does not offer to teach
+// the game again.
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'advance.dart';
+import 'bankruptcy_state.dart';
+import 'brand.dart';
+import 'client_state.dart';
+import 'clients.dart';
+import 'firms.dart';
+import 'founding.dart';
+import 'house.dart';
+import 'house_state.dart';
+import 'saves.dart';
+import 'trading.dart' show formatFullDate;
+import 'tray_state.dart';
+import 'tutorial.dart';
+import 'variation.dart';
+
+/// The line a bankruptcy leaves in a client's own record,
+/// dated on the morning it fell: the conduct record's plain
+/// form, as the tray's lines stand (lib/tray_state.dart).
+const String kBankruptcyStandingLine =
+    'The firm could not meet its obligations, and the '
+    'standing fell with the house.';
+
+/// The difficulty's name in the words the founding cards
+/// print, for the screen's terms lines.
+String bankruptcyDifficultyWord(Difficulty difficulty) {
+  switch (difficulty) {
+    case Difficulty.classroom:
+      return 'Classroom';
+    case Difficulty.standard:
+      return 'Standard';
+    case Difficulty.hardcore:
+      return 'Hardcore';
+  }
+}
+
+/// Reads one turn's settlement for a bankruptcy, and records
+/// the judgment where the settlement has earned it. Called
+/// by the session's turn judge (lib/saves.dart) after the
+/// payroll settler and before the turn's write, so a judgment
+/// it records stands in the state the turn writes. Returns
+/// whether a judgment was recorded on this reading.
+///
+/// The reading, in order: a judgment already standing is
+/// left alone — the choice is the only way forward from it.
+/// No owing, no watch and no judgment. An owing the firm can
+/// raise — its cash and its holdings at the morning's prices
+/// together covering what stands owing — clears the watch:
+/// the house is pressed, not fallen. An owing beyond
+/// everything the firm can raise starts the watch; only
+/// where a FURTHER payroll settlement has run since the
+/// watch began (the household's anchor advanced) and the
+/// owing still stands beyond raising does the judgment land
+/// — the draft patience of the terms, so a short payroll
+/// that clears within its cycle never meets this screen.
+bool evaluateBankruptcy({
+  required GameEngine engine,
+  required HouseState house,
+  required BankruptcyState record,
+  required GameDate today,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  int firmSeed = 0,
+}) {
+  if (record.pendingJudgment != null) {
+    return false;
+  }
+  final int owing = house.totalOwedCents;
+  if (owing <= 0) {
+    record.owingWatchSince = null;
+    record.owingWatchSettledThrough = null;
+    return false;
+  }
+  final Portfolio portfolio = engine.firmPortfolio;
+  final int holdingsValue = portfolio.marketValueCents(
+    pack: engine.pack,
+    asOf: today,
+  );
+  final int raisable = portfolio.cashCents + holdingsValue;
+  if (raisable >= owing) {
+    record.owingWatchSince = null;
+    record.owingWatchSettledThrough = null;
+    return false;
+  }
+  final GameDate? watchSince = record.owingWatchSince;
+  if (watchSince == null) {
+    record.owingWatchSince = today;
+    record.owingWatchSettledThrough = house.lastSettledOn;
+    return false;
+  }
+  final GameDate settledThrough =
+      record.owingWatchSettledThrough ?? watchSince;
+  if (house.lastSettledOn.serialDay <= settledThrough.serialDay) {
+    return false;
+  }
+  record.pendingJudgment = BankruptcyJudgment(
+    judgedOn: today,
+    cashCents: portfolio.cashCents,
+    holdingsValueCents: holdingsValue,
+    salaryOwedCents: house.totalSalaryOwedCents,
+    shareOwedCents: house.totalShareOwedCents,
+  );
+  record.owingWatchSince = null;
+  record.owingWatchSettledThrough = null;
+  if (tray != null && banks != null) {
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: firmSeed,
+      id: 'memo-bankruptcy-${today.serialDay}',
+      date: today,
+      subject: 'The Firm Cannot Meet Its Obligations',
+      fact:
+          'The payroll stands owing at ${formatCents(owing)} — '
+          '${formatCents(house.totalSalaryOwedCents)} of salary '
+          'and ${formatCents(house.totalShareOwedCents)} of '
+          'commission share — the cash stands at '
+          '${formatCents(portfolio.cashCents)}, and everything '
+          'the firm can raise, its holdings at the morning '
+          'prices, comes to ${formatCents(raisable)}. The '
+          'choice of roads stands in front of the firm.',
+    );
+  }
+  return true;
+}
+
+/// Wires one session's turn judge to the reading above: the
+/// founding, the restore, and the restart each set their
+/// session's judge by this one hand, so the reading is wired
+/// the same way in every office the firm opens.
+void wireBankruptcyJudge(FirmSession session, LineBanks? banks) {
+  session.turnJudge = () {
+    final HouseState? house = session.house;
+    final BankruptcyState? record = session.bankruptcy;
+    if (house != null && record != null) {
+      evaluateBankruptcy(
+        engine: session.engine,
+        house: house,
+        record: record,
+        today: session.engine.clock.currentDate,
+        tray: session.messageTray,
+        banks: banks,
+        firmSeed: session.engine.config.seed,
+      );
+    }
+  };
+}
+
+/// Carries a judged firm on under its own name, on the draft
+/// terms of Mockup 18 (lib/bankruptcy_state.dart, TUNING):
+/// the firm's own holdings are sold at the morning's prices,
+/// the cash is cut to the small reserve, the payroll owing
+/// is discharged, the fixtures leave the office, and every
+/// client's standing falls to the draft ceiling. The event
+/// is recorded in the firm's own record, the judgment
+/// clears, and the house memorandum of the road is laid
+/// where the tray stands. Returns the recorded event.
+BankruptcyEvent applyCarryOn({
+  required GameEngine engine,
+  required BankruptcyState record,
+  required GameDate today,
+  ClientBookState? book,
+  HouseState? house,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  int firmSeed = 0,
+}) {
+  final BankruptcyJudgment? standing = record.pendingJudgment;
+  if (standing == null) {
+    throw StateError('No judgment stands to carry on from.');
+  }
+  final BankruptcyJudgment judgment = standing;
+  final Portfolio portfolio = engine.firmPortfolio;
+  // Everything the firm can raise, raised: each holding is
+  // sold at the morning's standing price, its gain or loss
+  // recorded as the engine records a sale's. A holding with
+  // no price on the morning contributes nothing and goes
+  // with the rest — the creditors take the book as it
+  // stands, and the reduced firm opens with no positions.
+  final List<Position> positions = portfolio.positions.values.toList();
+  for (final Position position in positions) {
+    final PricePoint? point = engine.pack.priceOf(
+      position.companyID,
+      asOf: today,
+    );
+    final int proceeds = point == null
+        ? 0
+        : point.closeEighths.settlementCents(shares: position.shares);
+    final int basis = portfolio.applySale(
+      companyID: position.companyID,
+      shares: position.shares,
+    );
+    portfolio.recordRealizedGain(proceeds - basis);
+    if (proceeds > 0) {
+      portfolio.creditCash(proceeds);
+    }
+  }
+  // The capital is cut to the small reserve: what stands
+  // above it goes to the obligations, and a firm that raised
+  // less than the reserve keeps what it raised — the reserve
+  // is a ceiling on what is kept, never a grant.
+  final int reserve = bankruptcyReserveCents(engine.config.difficulty);
+  final int cash = portfolio.cashCents;
+  final int kept = cash < reserve ? cash : reserve;
+  if (cash > kept) {
+    portfolio.debitCash(cash - kept);
+  }
+  // The payroll owing is discharged in the judgment: the
+  // brokers took their loss with the house, and the reduced
+  // firm opens owing nothing. The fixtures go with the old
+  // rooms — the office steps down to plainer rooms, and what
+  // the office holds stands empty.
+  if (house != null) {
+    for (final StaffBroker broker in house.brokers) {
+      broker.salaryOwedCents = 0;
+      broker.shareOwedCents = 0;
+    }
+    house.fixtures.clear();
+  }
+  // The standing is lost (Decision 86: regard falls hardest
+  // on bankruptcy): every open client's standing falls to
+  // the draft ceiling, the fall dated in the account's own
+  // record; the pooled book's trust falls with it. A closed
+  // account's record is history and is not rewritten.
+  if (book != null) {
+    for (final ClientAccountState account in book.openAccounts) {
+      if (account.standing > kBankruptcyStandingCeiling) {
+        account.standing = kBankruptcyStandingCeiling;
+        account.history.add(
+          ClientHistoryEntry(date: today, text: kBankruptcyStandingLine),
+        );
+      }
+    }
+    if (book.pooled.standing > kBankruptcyStandingCeiling) {
+      book.pooled.standing = kBankruptcyStandingCeiling;
+    }
+  }
+  final BankruptcyEvent event = BankruptcyEvent(
+    judgment: judgment,
+    resolvedOn: today,
+    road: BankruptcyRoad.carryOn,
+  );
+  record.events.add(event);
+  record.pendingJudgment = null;
+  if (tray != null && banks != null) {
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: firmSeed,
+      id: 'memo-bankruptcy-carry-on-${today.serialDay}',
+      date: today,
+      subject: 'The Firm Carries On',
+      fact:
+          'The name over the door stays. The firm sold its '
+          'own holdings, the payroll owing of '
+          '${formatCents(judgment.totalOwedCents)} was '
+          'discharged, and the office stands in plainer '
+          'rooms. The capital stands at ${formatCents(kept)}, '
+          'and the standing with clients stands Shaky, to be '
+          'earned back.',
+    );
+  }
+  return event;
+}
+
+/// The outcome of a restart: the new firm's session and its
+/// tour, the Legacy entry the closing wrote, and the two
+/// standings the screen states plainly where either failed —
+/// the closing's place in the dynasty's record, and the new
+/// firm's settled tour.
+class BeginAgainOutcome {
+  const BeginAgainOutcome({
+    required this.session,
+    required this.tour,
+    required this.entry,
+    required this.legacyRecorded,
+    required this.tourSettled,
+    required this.oldBookRemoved,
+  });
+
+  /// The new firm's session, opened and written.
+  final FirmSession session;
+
+  /// The new firm's assistant tour: its record stands
+  /// settled (everything learned stays learned), and the
+  /// tour is built so the office carries it as the restore
+  /// route's offices carry theirs.
+  final AssistantTour tour;
+
+  /// The closed book's entry in the dynasty's record.
+  final LegacyEntry entry;
+
+  /// Whether the entry stands written in the Legacy record.
+  final bool legacyRecorded;
+
+  /// Whether the new firm's tour stands recorded settled.
+  final bool tourSettled;
+
+  /// Whether the old firm's own save file stands removed.
+  final bool oldBookRemoved;
+}
+
+/// Begins a judged firm again at the era's start (Decision
+/// 8, Mockup 18): a new book opens in January 1926 under the
+/// same name and the same family — the head broker and the
+/// assistant of the closed book, at the era's opening
+/// posture for its difficulty — and the old book closes:
+/// its closing is written into the dynasty's Legacy record,
+/// its session is retired, and its files are removed. The
+/// new firm is founded exactly as a founding founds (the
+/// first step onto January 2, the weekly pace restored, the
+/// book, tray, household, and bankruptcy record seated
+/// beside it), and its founding write lands before the old
+/// book's files go, so the dynasty is never without a book
+/// standing in the store.
+Future<BeginAgainOutcome> beginAgainFromBankruptcy({
+  required FirmSession oldSession,
+  required SaveServices services,
+}) async {
+  final GameEngine oldEngine = oldSession.engine;
+  final GameDate today = oldEngine.clock.currentDate;
+  final GameSave oldSave = oldEngine.makeSave(
+    firmID: oldSession.firmID,
+    firmName: oldSession.firmName,
+  );
+  final MarketDataPack pack = oldEngine.pack;
+
+  // The new book's identity stands first, and its tour is
+  // settled against it before the book exists: everything
+  // learned stays learned (Mockup 18), and the assistant of
+  // the new book does not offer to teach the game again.
+  final String freshFirmID = newFirmID();
+  bool tourSettled = true;
+  try {
+    await services.preferences.markTourSettled(freshFirmID);
+  } catch (_) {
+    tourSettled = false;
+  }
+  final ClientRoster roster = await loadClientRoster();
+  final LineBanks banks = await loadLineBanks();
+
+  final GameEngine engine = GameEngine(
+    config: GameConfig(
+      seed: entropySeed(),
+      difficulty: oldSave.config.difficulty,
+      rivalCount: 0,
+    ),
+    pack: pack,
+    headBroker: oldSave.headBroker,
+    assistant: oldSave.assistant,
+  );
+  // The founding's own first step (Decision 81): onto
+  // January 2, 1926, the first trading day, with the weekly
+  // pace restored before play begins.
+  engine.setGranularity(StepGranularity.daily);
+  engine.step();
+  engine.setGranularity(StepGranularity.weekly);
+  final GameDate openedOn = engine.clock.currentDate;
+
+  final FirmSession session = FirmSession(
+    engine: engine,
+    firmName: oldSession.firmName,
+    firmID: freshFirmID,
+    services: services,
+  );
+  session.clientBook = seedClientBook(
+    roster: roster,
+    difficulty: oldSave.config.difficulty,
+    openedOn: openedOn,
+  );
+  session.messageTray = seedMessageTray(openedOn: openedOn);
+  session.turnObserver = () {
+    final ClientBookState? book = session.clientBook;
+    if (book != null) {
+      reconcileClientBook(book, roster, engine.clock.currentDate);
+    }
+    final MessageTrayState? tray = session.messageTray;
+    if (book != null && tray != null) {
+      reconcileTray(
+        tray: tray,
+        book: book,
+        roster: roster,
+        banks: banks,
+        world: TrayWorld(
+          firmSeed: engine.config.seed,
+          firmName: session.firmName,
+          firmCashCents: engine.firmPortfolio.cashCents,
+          pack: pack,
+        ),
+        today: engine.clock.currentDate,
+      );
+    }
+  };
+  session.house = seedHouseState(
+    openedOn: openedOn,
+    headBrokerName: engine.headBroker.customization.displayName,
+  );
+  session.turnSettler = () {
+    final HouseState? standingHouse = session.house;
+    if (standingHouse != null) {
+      settleHousePayroll(
+        engine: engine,
+        house: standingHouse,
+        today: engine.clock.currentDate,
+        tray: session.messageTray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+      );
+    }
+  };
+  session.bankruptcy = BankruptcyState();
+  wireBankruptcyJudge(session, banks);
+  await session.open();
+
+  // The closing stands in the dynasty's record: the Legacy
+  // entry is written after the new book stands, so a failure
+  // here never strands the dynasty without a firm.
+  final LegacyEntry entry = LegacyEntry(
+    firmName: oldSession.firmName,
+    headBrokerName: oldSave.headBroker.customization.displayName,
+    difficulty: oldSave.config.difficulty.rawValue,
+    openedOn:
+        oldSession.house?.openedOn ??
+        oldSession.clientBook?.openedOn ??
+        openedOn,
+    closedOn: today,
+    road: BankruptcyRoad.beginAgain,
+    restartedOn: openedOn,
+  );
+  bool legacyRecorded = true;
+  try {
+    LegacyRecord legacy = LegacyRecord();
+    try {
+      legacy = await services.store.loadLegacyRecord();
+    } catch (_) {
+      // No book has closed before: the record opens here.
+    }
+    legacy.entries.add(entry);
+    await services.store.saveLegacyRecord(legacy);
+  } catch (_) {
+    legacyRecorded = false;
+  }
+
+  // The old book closes: its save chain drains, its session
+  // retires so the old office's closing writes nothing, and
+  // its files are removed — the firm file itself stated in
+  // the outcome, the companions best effort, as the Your
+  // Firms Remove removes them.
+  await oldSession.saveNow();
+  oldSession.retire();
+  bool oldBookRemoved = true;
+  try {
+    await services.store.deleteFirm(oldSession.firmID);
+  } catch (_) {
+    oldBookRemoved = false;
+  }
+  try {
+    await services.store.deleteClientBook(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteMessageTray(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteHouseState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteBankruptcyState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+
+  final AssistantTour tour = AssistantTour(
+    engine: engine,
+    firmID: freshFirmID,
+    services: services,
+    recordsPending: true,
+  );
+  unawaited(tour.load());
+  return BeginAgainOutcome(
+    session: session,
+    tour: tour,
+    entry: entry,
+    legacyRecorded: legacyRecorded,
+    tourSettled: tourSettled,
+    oldBookRemoved: oldBookRemoved,
+  );
+}
+
+/// Presents the bankruptcy screen where a judgment stands
+/// against the session's firm: the judgment is written first,
+/// whatever cadence the player chose (Decision 80) — a
+/// judgment is not ordinary play state, and the screen the
+/// game stops at must stand on the saved record as it stands
+/// on the living one — and the screen is pushed over
+/// whatever screen the step was taken from. No judgment, no
+/// screen: the call is the Advance control's and the
+/// office's standing check, and both make it freely.
+Future<void> presentBankruptcy(
+  BuildContext context,
+  FirmSession session,
+) async {
+  if (session.bankruptcy?.pendingJudgment == null) {
+    return;
+  }
+  await session.saveNow();
+  if (!context.mounted) {
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) {
+        return BankruptcyPage(session: session);
+      },
+    ),
+  );
+}
+
+/// The bankruptcy screen of Mockup 18: the moment named
+/// plainly in the navy band, the morning's date beneath it,
+/// the statement in the house voice, the state of the house
+/// in words and figures, and the two roads — Carry On With
+/// a Reduced Firm, Begin Again at the Era's Start — each
+/// with its terms stated in figures and its button in the
+/// ruled shortened form. The screen carries no back step and
+/// no Advance control: time has stopped, and the choice is
+/// the only way forward. It is a core flow, and its
+/// semantics stand in full: every heading a header, every
+/// figure in words as well as figures, no meaning carried
+/// by color alone.
+class BankruptcyPage extends StatefulWidget {
+  const BankruptcyPage({super.key, required this.session});
+
+  /// The judged firm's session: the engine, the book, the
+  /// household, and the record the choice resolves.
+  final FirmSession session;
+
+  @override
+  State<BankruptcyPage> createState() => _BankruptcyPageState();
+}
+
+class _BankruptcyPageState extends State<BankruptcyPage> {
+  FirmSession get _session => widget.session;
+  GameEngine get _engine => widget.session.engine;
+
+  /// The judgment this screen was presented for, taken as
+  /// the screen stands: the screen states THIS judgment's
+  /// figures, and a road taken clears the record's standing
+  /// judgment as it is worked — the screen's own account of
+  /// the morning does not move under it while the working
+  /// lands.
+  late final BankruptcyJudgment _judgment;
+
+  /// The line banks, for the memoranda the roads lay: a load
+  /// that fails leaves the memoranda unmade and the roads
+  /// themselves untouched — the founding gate is where a
+  /// banks failure is stated.
+  LineBanks? _banks;
+
+  /// A road is being taken: both buttons stand down until
+  /// the taking lands, so a choice is made once.
+  bool _working = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _judgment = _session.bankruptcy!.pendingJudgment!;
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+    loadLineBanks().then(
+      (LineBanks banks) {
+        if (mounted) {
+          setState(() {
+            _banks = banks;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _carryOn() async {
+    if (_working) {
+      return;
+    }
+    setState(() {
+      _working = true;
+    });
+    applyCarryOn(
+      engine: _engine,
+      record: _session.bankruptcy!,
+      today: _engine.clock.currentDate,
+      book: _session.clientBook,
+      house: _session.house,
+      tray: _session.messageTray,
+      banks: _banks,
+      firmSeed: _engine.config.seed,
+    );
+    // The resolution stands in the state at once, and its
+    // write follows in the session's chain before the screen
+    // gives the firm back — both sides of the event stand on
+    // the saved record, as the tests of the save require.
+    await _session.saveNow();
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _beginAgain() async {
+    if (_working) {
+      return;
+    }
+    setState(() {
+      _working = true;
+    });
+    final BeginAgainOutcome outcome = await beginAgainFromBankruptcy(
+      oldSession: _session,
+      services: _session.services,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (!outcome.legacyRecorded ||
+        !outcome.oldBookRemoved ||
+        !outcome.tourSettled) {
+      final List<String> missed = <String>[
+        if (!outcome.legacyRecorded)
+          'the closing could not be written into the '
+              'dynasty record',
+        if (!outcome.oldBookRemoved)
+          'the old firm could not be removed from the book',
+        if (!outcome.tourSettled)
+          'the new firm could not be marked as taught',
+      ];
+      await showPlainMessage(
+        context,
+        title: 'The New Book',
+        message:
+            'The new book stands open, and one part of the '
+            'closing did not land: ${missed.join('; ')}. The '
+            'game goes on from the new book.',
+      );
+      if (!mounted) {
+        return;
+      }
+    }
+    // The whole stack gives way to the title, and the new
+    // firm's office opens over it: the old book is closed,
+    // and no road leads back into it. The new session closes
+    // as its office closes, as every office's session does.
+    final NavigatorState nav = Navigator.of(context);
+    nav.popUntil((Route<dynamic> route) => route.isFirst);
+    await nav.push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return OfficePage(session: outcome.session, tour: outcome.tour);
+        },
+      ),
+    );
+    await outcome.session.close();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final BankruptcyJudgment judgment = _judgment;
+    final GameDate today = _engine.clock.currentDate;
+    final Difficulty difficulty = _engine.config.difficulty;
+    final int reserve = bankruptcyReserveCents(difficulty);
+    final int kept = judgment.raisableCents < reserve
+        ? judgment.raisableCents
+        : reserve;
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: kPaperCream,
+        appBar: AppBar(
+          backgroundColor: kBrandNavy,
+          foregroundColor: kBrassGold,
+          automaticallyImplyLeading: false,
+          title: Text(
+            'Bankruptcy',
+            style: brandSerif(
+              fontSize: 22,
+              color: kBrassGold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 920),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 28,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _buildBand(),
+                      const SizedBox(height: 18),
+                      Text(
+                        formatMonthYear(judgment.judgedOn),
+                        textAlign: TextAlign.center,
+                        style: brandSerif(
+                          fontSize: 18,
+                          color: kInkBrown,
+                          letterSpacing: 3,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'The cash is gone, and the obligations '
+                        'coming due are larger than everything '
+                        'the firm can raise. It happens to '
+                        'careful houses in hard years, and it '
+                        'has happened to this one. What matters '
+                        'now is the choice in front of you.',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(
+                          fontSize: 17.5,
+                          color: kInkBrown,
+                          height: 1.55,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      _buildFacts(judgment, today),
+                      const SizedBox(height: 26),
+                      _buildRoads(judgment, difficulty, reserve, kept),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The navy band of Mockup 18: the moment named plainly,
+  /// in gold serif, as the screen's header.
+  Widget _buildBand() {
+    return Container(
+      color: kBrandNavy,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: Semantics(
+        header: true,
+        child: Text(
+          'The Firm Cannot Meet Its Obligations',
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 30,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+            height: 1.25,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The state of the house, in words and figures: the cash,
+  /// the owing in its two parts, the holdings at the
+  /// morning's prices, everything the firm can raise, and
+  /// the shortfall the judgment stands on — every figure
+  /// read from the judgment the settlement recorded, none
+  /// recomputed for the screen.
+  Widget _buildFacts(BankruptcyJudgment judgment, GameDate today) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF5E3),
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'The State of the House',
+              style: brandSerif(
+                fontSize: 16,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _factRow('Firm Cash', formatCents(judgment.cashCents)),
+          _factRow(
+            'Payroll Owing',
+            formatCents(judgment.totalOwedCents),
+          ),
+          _factRow(
+            'Of Salary',
+            formatCents(judgment.salaryOwedCents),
+          ),
+          _factRow(
+            'Of Commission Share',
+            formatCents(judgment.shareOwedCents),
+          ),
+          _factRow(
+            "The Firm's Holdings, at the Prices of "
+            '${formatFullDate(today)}',
+            formatCents(judgment.holdingsValueCents),
+          ),
+          _factRow(
+            'Everything the Firm Can Raise',
+            formatCents(judgment.raisableCents),
+          ),
+          _factRow(
+            'The Shortfall',
+            formatCents(judgment.shortfallCents),
+            rust: true,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _factRow(String label, String value, {bool rust = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: brandSerif(fontSize: 15.5, color: kInkBrown),
+            ),
+          ),
+          Text(
+            value,
+            style: brandSerif(
+              fontSize: 15.5,
+              color: rust ? kEraRust : kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The two roads, side by side where the window holds
+  /// them and one above the other where it does not — the
+  /// mockup's panels, each with its heading, its words, its
+  /// terms in figures, and its button.
+  Widget _buildRoads(
+    BankruptcyJudgment judgment,
+    Difficulty difficulty,
+    int reserve,
+    int kept,
+  ) {
+    final Widget carryOn = _roadPanel(
+      heading: 'Carry On With a Reduced Firm',
+      body:
+          'The name over the door stays, and the family '
+          'keeps the firm. The price is plain: capital is '
+          'cut to a small reserve, standing with clients '
+          'and with the street is lost, and the office '
+          'steps down to plainer rooms. The firm '
+          'continues, smaller and humbler, and earns its '
+          'way back.',
+      terms: judgment.raisableCents < reserve
+          ? 'The terms, in figures: everything the firm '
+                'can raise comes to '
+                '${formatCents(judgment.raisableCents)}, less '
+                'than the small reserve of '
+                '${formatCents(reserve)}, and the firm keeps '
+                'what it raised. The payroll owing of '
+                '${formatCents(judgment.totalOwedCents)} is '
+                'discharged, the fixtures leave with the old '
+                'rooms, and every client standing falls to '
+                'Shaky.'
+          : 'The terms, in figures: the firm keeps the '
+                'small reserve of ${formatCents(reserve)}, '
+                'one tenth of the '
+                '${formatCents(difficulty.startingCapitalCents)} '
+                'it was founded with. The payroll owing of '
+                '${formatCents(judgment.totalOwedCents)} is '
+                'discharged, the fixtures leave with the old '
+                'rooms, and every client standing falls to '
+                'Shaky.',
+      buttonLabel: 'Carry On',
+      buttonSemantics: 'Carry On With a Reduced Firm',
+      onPressed: _working ? null : _carryOn,
+    );
+    final Widget beginAgain = _roadPanel(
+      heading: "Begin Again at the Era's Start",
+      body:
+          'The old book closes, and a new book opens in '
+          'January 1926. The family and the name carry '
+          'over, and everything learned stays learned. The '
+          'positions, the clients, and the capital of the '
+          'old book are gone.',
+      terms:
+          'The terms, in figures: the new book opens with '
+          '${formatCents(difficulty.startingCapitalCents)}, '
+          'the ${bankruptcyDifficultyWord(difficulty)} '
+          'starting capital, and the opening clients of a '
+          'new firm. The old book\'s owing of '
+          '${formatCents(judgment.totalOwedCents)} dies with '
+          'the old book.',
+      buttonLabel: 'Begin Again',
+      buttonSemantics: "Begin Again at the Era's Start",
+      onPressed: _working ? null : _beginAgain,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth >= 700) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: carryOn),
+              const SizedBox(width: 20),
+              Expanded(child: beginAgain),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            carryOn,
+            const SizedBox(height: 20),
+            beginAgain,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _roadPanel({
+    required String heading,
+    required String body,
+    required String terms,
+    required String buttonLabel,
+    required String buttonSemantics,
+    required VoidCallback? onPressed,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: kEraRust, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              heading,
+              textAlign: TextAlign.center,
+              style: brandSerif(
+                fontSize: 21,
+                color: kEraRust,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              height: 1.55,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            terms,
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 14.5,
+              color: kInkBrown.withValues(alpha: 0.85),
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Center(
+            child: DeskPlaque(
+              label: buttonLabel,
+              semanticsLabel: buttonSemantics,
+              width: 220,
+              height: 52,
+              fontSize: 18,
+              fill: kBrassGold,
+              ink: kInkBrown,
+              onPressed: onPressed,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

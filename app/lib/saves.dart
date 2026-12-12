@@ -41,6 +41,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'bankruptcy_state.dart';
 import 'client_state.dart';
 import 'house_state.dart';
 import 'tray_state.dart';
@@ -191,6 +192,24 @@ class FirmSaveStore {
   /// reason as the trays': the firm list's read of the saves
   /// folder never meets a household.
   static const String houseStatesFolderName = 'houses';
+
+  /// The folder inside the saves folder where the
+  /// bankruptcy records stand (the bankruptcy build, lib/
+  /// bankruptcy_state.dart): one file per firm, named for
+  /// the firm as the saves are. A folder of its own for the
+  /// same reason as the households': the firm list's read of
+  /// the saves folder never meets a bankruptcy record.
+  static const String bankruptcyStatesFolderName = 'bankruptcies';
+
+  /// The folder inside the saves folder where the dynasty's
+  /// Legacy record stands (lib/bankruptcy_state.dart): one
+  /// record for the whole dynasty, in a folder of its own so
+  /// the firm list's read of the saves folder never meets it
+  /// and calls it a firm.
+  static const String legacyFolderName = 'legacy';
+
+  /// The Legacy record's file name inside its folder.
+  static const String legacyRecordFileName = 'record.json';
 
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
@@ -630,6 +649,178 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
   }
+
+  Future<Directory> _bankruptcyStatesDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory records = Directory(
+      path.join(saves.path, bankruptcyStatesFolderName),
+    );
+    if (!await records.exists()) {
+      await records.create(recursive: true);
+    }
+    return records;
+  }
+
+  File _bankruptcyStateFileFor(Directory records, String firmID) {
+    return File(path.join(records.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's bankruptcy record beside its save,
+  /// atomically, the save's own way, inside the session's one
+  /// save chain immediately after the house state: firm,
+  /// book, tray, household, and bankruptcy record are never
+  /// written by two hands at once.
+  Future<void> saveBankruptcyState(
+    String firmID,
+    BankruptcyState record,
+  ) async {
+    final String bytes;
+    try {
+      bytes = record.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory records;
+    try {
+      records = await _bankruptcyStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _bankruptcyStateFileFor(records, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's bankruptcy record back. A missing file
+  /// is readFailed, as with a missing save; a file that does
+  /// not decode is decodingFailed, and the file is left
+  /// exactly as it stands. The restore route decides what
+  /// either means for the firm (lib/firms.dart): a firm whose
+  /// record cannot be read opens with a fresh record, and the
+  /// firm itself is never refused for its record's sake.
+  Future<BankruptcyState> loadBankruptcyState(String firmID) async {
+    final Directory records;
+    try {
+      records = await _bankruptcyStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _bankruptcyStateFileFor(records, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return BankruptcyState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's bankruptcy record — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already
+  /// gone is not an error.
+  Future<void> deleteBankruptcyState(String firmID) async {
+    final Directory records;
+    try {
+      records = await _bankruptcyStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _bankruptcyStateFileFor(records, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  Future<File> _legacyRecordFile() async {
+    final Directory saves = await _savesDirectory();
+    final Directory legacy = Directory(
+      path.join(saves.path, legacyFolderName),
+    );
+    if (!await legacy.exists()) {
+      await legacy.create(recursive: true);
+    }
+    return File(path.join(legacy.path, legacyRecordFileName));
+  }
+
+  /// Writes the dynasty's Legacy record, atomically, the
+  /// save's own way. The record belongs to no firm: it is
+  /// written when a book closes (lib/bankruptcy.dart), and no
+  /// firm's removal ever removes it.
+  Future<void> saveLegacyRecord(LegacyRecord record) async {
+    final String bytes;
+    try {
+      bytes = record.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final File target;
+    try {
+      target = await _legacyRecordFile();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads the dynasty's Legacy record back. A record that
+  /// does not stand yet is readFailed — no book has closed —
+  /// and the callers that read it (the restart that appends
+  /// to it, the assistant who recounts from it) seat an
+  /// empty record in its place; a file that does not decode
+  /// is decodingFailed, and the file is left exactly as it
+  /// stands.
+  Future<LegacyRecord> loadLegacyRecord() async {
+    final File file;
+    try {
+      file = await _legacyRecordFile();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return LegacyRecord.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
 }
 
 /// The app's own small preferences, kept apart from the firm saves:
@@ -998,6 +1189,15 @@ class FirmSession {
   /// the turn's observers and its write.
   HouseState? house;
 
+  /// The firm's bankruptcy record (lib/bankruptcy_state.dart),
+  /// where one stands: set beside the house state by the
+  /// founding and the restore, and written inside the same
+  /// save chain immediately after the household — firm, book,
+  /// tray, household, and bankruptcy record land together or
+  /// fail together. The turn judge reads the settlement's
+  /// owing into it as the turns complete.
+  BankruptcyState? bankruptcy;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1018,6 +1218,27 @@ class FirmSession {
   /// breaks the turn — the write proceeds, and the settlement
   /// is evaluated again at the next turn, its anchor unmoved.
   void Function()? turnSettler;
+
+  /// Called as each turn completes, after the turn settler
+  /// and before the turn observer and the turn's write: the
+  /// founding and the restore set it to read the settlement
+  /// the step just made into the firm's bankruptcy record
+  /// (lib/bankruptcy.dart) — the judgment is a settlement's
+  /// own reading, so it stands in the state the chain is
+  /// about to write, and the screen that presents it is met
+  /// before any further step. A judge that fails never breaks
+  /// the turn — the write proceeds, and the judgment is read
+  /// again at the next turn.
+  void Function()? turnJudge;
+
+  /// Whether the session stands retired: a firm that began
+  /// again at its bankruptcy closed its book, and its session
+  /// is retired by the restart (lib/bankruptcy.dart) so the
+  /// closing of the old office writes nothing more — the old
+  /// book's files are the restart's to remove, and a closing
+  /// write landing after them would raise the closed firm
+  /// back into the book.
+  bool _retired = false;
 
   AutosaveMode _mode = AutosaveMode.eachTurn;
   Timer? _timer;
@@ -1066,6 +1287,15 @@ class FirmSession {
   /// chain carries on past them, so one failed write never
   /// strands the turns that follow it.
   Future<void> saveNow() {
+    // A retired session writes nothing, ever (the bankruptcy
+    // build): its book is closed, and a late save called on
+    // it — by a closing office, by a chain settling behind
+    // the restart — must not land its firm back in the book.
+    // A merely closed session is NOT barred here: close()
+    // itself makes the closing write through this door.
+    if (_retired) {
+      return Future<void>.value();
+    }
     final Future<void> write = _saveChain.then((_) => _writeNow());
     _saveChain = write.catchError((Object _) {});
     return write;
@@ -1087,6 +1317,10 @@ class FirmSession {
       if (standingHouse != null) {
         await services.store.saveHouseState(firmID, standingHouse);
       }
+      final BankruptcyState? standingRecord = bankruptcy;
+      if (standingRecord != null) {
+        await services.store.saveBankruptcyState(firmID, standingRecord);
+      }
     } catch (_) {
       onSaveError?.call(
         'The firm could not be saved just now. Play goes on, and '
@@ -1102,8 +1336,9 @@ class FirmSession {
   /// writes at once; under the other cadences the turn alone
   /// writes nothing. The turn settler runs first of all, so the
   /// payroll the step made due has settled out of firm cash
-  /// before the turn observer brings the book and the tray
-  /// forward — every figure they state for the turn already
+  /// before the turn judge reads the settlement for a
+  /// bankruptcy and the turn observer brings the book and the
+  /// tray forward — every figure they state for the turn already
   /// carries the settlement — and the write that follows
   /// carries them all.
   Future<void> noteTurnCompleted() async {
@@ -1115,6 +1350,15 @@ class FirmSession {
         // The settlement is evaluated again at the next turn,
         // its anchor unmoved; a failed settlement never breaks
         // a turn.
+      }
+    }
+    final void Function()? judge = turnJudge;
+    if (judge != null) {
+      try {
+        judge();
+      } catch (_) {
+        // The judgment is read again at the next turn; a
+        // failed reading never breaks a turn.
       }
     }
     final void Function()? observer = turnObserver;
@@ -1131,14 +1375,32 @@ class FirmSession {
     }
   }
 
+  /// Retires the session: the firm it served has closed its
+  /// book (a restart at a bankruptcy, lib/bankruptcy.dart),
+  /// and the session writes nothing more — not at its turns,
+  /// which have ended, and not at its closing, whenever the
+  /// old office's route completes. The restart removes the
+  /// closed firm's files itself, after the chain has drained.
+  void retire() {
+    _retired = true;
+    _closed = true;
+    _timer?.cancel();
+    _timer = null;
+  }
+
   /// Closes the session as the office closes: the timer stops,
   /// and under Every 15 Minutes and Never the closing write lands,
   /// so the book holds the standing the player left. Under Each
-  /// Turn the last turn already wrote it.
+  /// Turn the last turn already wrote it. A retired session
+  /// closes in silence: its book is closed, and no write of
+  /// its stands to land.
   Future<void> close() async {
     _closed = true;
     _timer?.cancel();
     _timer = null;
+    if (_retired) {
+      return;
+    }
     if (_mode != AutosaveMode.eachTurn) {
       await saveNow();
     }

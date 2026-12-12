@@ -39,11 +39,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
+import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
 import 'client_trading.dart';
 import 'clients.dart';
-import 'founding.dart' show formatCents;
+import 'founding.dart' show formatCents, formatMonthYear;
 import 'news.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
@@ -119,11 +120,24 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     unawaited(_load());
   }
 
+  /// The dynasty's Legacy record, read for the recollection
+  /// of a fall (lib/bankruptcy_state.dart): her memory of the
+  /// books the name has closed. A record that cannot be read
+  /// leaves the recollection silent — she does not invent a
+  /// past.
+  LegacyRecord? _legacy;
+
   Future<void> _load() async {
     try {
       await reconcileSessionTray(_session);
       final ClientRoster roster = await loadClientRoster();
       final LineBanks banks = await loadLineBanks();
+      LegacyRecord? legacy;
+      try {
+        legacy = await _session.services.store.loadLegacyRecord();
+      } catch (_) {
+        legacy = null;
+      }
       NewsDeck? deck;
       try {
         deck = await loadNewsDeck();
@@ -137,6 +151,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           _roster = roster;
           _banks = banks;
           _deck = deck;
+          _legacy = legacy;
         });
       }
     } catch (_) {
@@ -311,6 +326,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     ];
     if (book == null) {
       lines.add('No client book stands with the firm yet.');
+      lines.addAll(_bankruptcyLines());
       return lines;
     }
     lines.add(
@@ -351,6 +367,40 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     }
     if (content.isEmpty && cooling.isEmpty) {
       lines.add('The book stands empty this morning.');
+    }
+    lines.addAll(_bankruptcyLines());
+    return lines;
+  }
+
+  /// Her recollection of the name's falls, from the real
+  /// records (Decision 97: she speaks from what stands, never
+  /// from invention): this firm's own record of a fall it
+  /// carried on from, and the dynasty's Legacy record of the
+  /// book the name closed and began again. A firm that has
+  /// never fallen hears nothing here.
+  List<String> _bankruptcyLines() {
+    final List<String> lines = <String>[];
+    final BankruptcyState? record = _session.bankruptcy;
+    final BankruptcyEvent? last = record?.lastEvent;
+    if (last != null && last.road == BankruptcyRoad.carryOn) {
+      lines.add(
+        'The firm fell once, in '
+        '${formatMonthYear(last.judgment.judgedOn)}, and '
+        'carried on smaller — the standing we lost that '
+        'morning is still being earned back.',
+      );
+    }
+    final LegacyEntry? closing = _legacy?.lastClosingForName(
+      _session.firmName,
+    );
+    if (closing != null) {
+      lines.add(
+        'The name has closed a book before: the old firm '
+        'under ${closing.headBrokerName} fell in '
+        '${formatMonthYear(closing.closedOn)}, and this '
+        'book opened in its place that '
+        '${formatMonthYear(closing.restartedOn)}.',
+      );
     }
     return lines;
   }

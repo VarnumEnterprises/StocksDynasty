@@ -120,7 +120,24 @@
 // variation engine seeded — the same firm dealt the same
 // lines, another firm dealt differently — and the tray's
 // generation, answering, neglect, and JSON to the same laws.
+// The bankruptcy tests (Decision 8, Mockup 18, and the Away
+// Ruling's draft terms) hold the judgment to its settlement:
+// an owing beyond everything the firm can raise, standing
+// through a further payroll settlement — never at the first
+// short payroll, never where the owing clears or the holdings
+// can raise it. They hold Carry On to the draft terms exactly
+// — the holdings sold, the cash cut to the small reserve, the
+// owing discharged, the fixtures gone, every standing at the
+// draft ceiling with the fall dated in the account's own
+// record — and Begin Again to its checkpoint: the old book
+// closed into the dynasty's Legacy record, its files gone,
+// the new book standing at January 2, 1926 at the Standard
+// opening with its tour settled, and the retired session
+// writing nothing back. The screen's figures are read against
+// the judgment itself, and the record stands on disk on both
+// sides of the choice.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
@@ -130,6 +147,8 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty/bankruptcy.dart';
+import 'package:stocks_dynasty/bankruptcy_state.dart';
 import 'package:stocks_dynasty/client_state.dart';
 import 'package:stocks_dynasty/client_trading.dart';
 import 'package:stocks_dynasty/clients.dart';
@@ -5857,6 +5876,777 @@ void main() {
       1000000 - 10000 - 1000,
     );
   });
+
+  // Bankruptcy (Decision 8, Mockup 18): the judgment is the
+  // payroll's pressure come due — an owing beyond everything
+  // the firm can raise, standing through a further payroll
+  // settlement. A short payroll alone never meets the screen:
+  // the first unpayable settlement only opens the watch, a
+  // reading on the same settlement judges nothing, the owing
+  // that clears clears the watch with it, and an owing the
+  // firm's own holdings can raise is pressure, not a fall.
+  test('The judgment lands at the second unpayable settlement, '
+      'and not before', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final LineBanks memoBanks = LineBanks(<String, List<String>>{
+      'memoLead': <String>['Memorandum —'],
+      'memoSalutation': <String>['For the partners of the house:'],
+      'memoClosing': <String>['Entered in the house book.'],
+    });
+
+    // The short scene of the house tests: the firm's cash drawn
+    // to $5.00, one Fjord letter trade worked for its 250-cent
+    // commission — $7.50 standing against a $10.83 payroll.
+    ({
+      GameEngine engine,
+      HouseState house,
+      MessageTrayState tray,
+    })
+    shortScene() {
+      final GameEngine engine = _foundingEngine(pack);
+      const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+      final ClientBookState book = ClientBookState(
+        openedOn: today,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[
+          ClientAccountState(
+            clientID: 'henry-fjord',
+            joinedOn: today,
+            standing: 52,
+            cashCents: 500000,
+          ),
+        ],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      final MessageTrayState tray = seedMessageTray(openedOn: today);
+      final HouseState house = seedHouseState(
+        openedOn: today,
+        headBrokerName: 'Elias Chen',
+      );
+      engine.firmPortfolio.debitCash(1000000 - 500);
+      final PreparedTicket ticket = PreparedTicket(
+        id: 'ticket-henry-fjord-fall',
+        clientID: 'henry-fjord',
+        companyID: 'united-states-steel',
+        shares: 10,
+        createdOn: today,
+        sourceItemID: 'henry-fjord-fall',
+      );
+      tray.preparations.add(ticket);
+      final ClientTicketResult result = completePreparedTicket(
+        engine: engine,
+        book: book,
+        tray: tray,
+        roster: roster,
+        ticket: ticket,
+        today: today,
+        house: house,
+      );
+      expect(result.completed, isTrue);
+      expect(engine.firmPortfolio.cashCents, 750);
+      return (engine: engine, house: house, tray: tray);
+    }
+
+    bool judge(
+      GameEngine engine,
+      HouseState house,
+      BankruptcyState record,
+      MessageTrayState tray,
+    ) {
+      return evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: engine.clock.currentDate,
+        tray: tray,
+        banks: memoBanks,
+        firmSeed: 42,
+      );
+    }
+
+    // The fall: the first week turns and the payroll settles
+    // short — $3.33 owing, the cash gone — and the reading
+    // opens its watch and judges nothing.
+    final fall = shortScene();
+    final BankruptcyState record = BankruptcyState();
+    fall.engine.step();
+    settleHousePayroll(
+      engine: fall.engine,
+      house: fall.house,
+      today: fall.engine.clock.currentDate,
+    );
+    expect(fall.house.totalOwedCents, 333);
+    expect(judge(fall.engine, fall.house, record, fall.tray), isFalse);
+    expect(record.pendingJudgment, isNull);
+    expect(
+      record.owingWatchSince,
+      const GameDate(year: 1926, month: 1, day: 9),
+    );
+    // A reading on the same settlement judges nothing either:
+    // no further settlement has run behind the owing.
+    expect(judge(fall.engine, fall.house, record, fall.tray), isFalse);
+    expect(record.pendingJudgment, isNull);
+
+    // The second week turns: the payroll settles short again,
+    // and the judgment lands on the settlement's own figures.
+    fall.engine.step();
+    settleHousePayroll(
+      engine: fall.engine,
+      house: fall.house,
+      today: fall.engine.clock.currentDate,
+    );
+    expect(fall.house.totalOwedCents, 1333);
+    expect(judge(fall.engine, fall.house, record, fall.tray), isTrue);
+    final BankruptcyJudgment judgment = record.pendingJudgment!;
+    expect(
+      judgment.judgedOn,
+      const GameDate(year: 1926, month: 1, day: 16),
+    );
+    expect(judgment.cashCents, 0);
+    expect(judgment.holdingsValueCents, 0);
+    expect(judgment.salaryOwedCents, 1250);
+    expect(judgment.shareOwedCents, 83);
+    expect(judgment.totalOwedCents, 1333);
+    expect(judgment.shortfallCents, 1333);
+    expect(record.owingWatchSince, isNull);
+    // The tray carries the judgment as a house memorandum.
+    final TrayItem memo = fall.tray.items.singleWhere(
+      (TrayItem item) =>
+          item.id == 'memo-bankruptcy-${judgment.judgedOn.serialDay}',
+    );
+    expect(memo.subject, 'The Firm Cannot Meet Its Obligations');
+    // A judgment standing is left alone by a further reading.
+    expect(judge(fall.engine, fall.house, record, fall.tray), isFalse);
+    expect(record.pendingJudgment, judgment);
+
+    // The owing that clears: cash returns before the second
+    // settlement, the settlement pays the owing first, and no
+    // watch and no judgment ever stand.
+    final cleared = shortScene();
+    final BankruptcyState clearedRecord = BankruptcyState();
+    cleared.engine.step();
+    settleHousePayroll(
+      engine: cleared.engine,
+      house: cleared.house,
+      today: cleared.engine.clock.currentDate,
+    );
+    expect(
+      judge(cleared.engine, cleared.house, clearedRecord, cleared.tray),
+      isFalse,
+    );
+    expect(clearedRecord.owingWatchSince, isNotNull);
+    cleared.engine.firmPortfolio.creditCash(100000);
+    cleared.engine.step();
+    settleHousePayroll(
+      engine: cleared.engine,
+      house: cleared.house,
+      today: cleared.engine.clock.currentDate,
+    );
+    expect(cleared.house.totalOwedCents, 0);
+    expect(
+      judge(cleared.engine, cleared.house, clearedRecord, cleared.tray),
+      isFalse,
+    );
+    expect(clearedRecord.owingWatchSince, isNull);
+    expect(clearedRecord.pendingJudgment, isNull);
+
+    // The owing the holdings can raise: the firm's own Steel
+    // stands worth more than the payroll owing, and the
+    // reading judges nothing and opens no watch.
+    final GameEngine richEngine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState richBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: opened,
+          standing: 52,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState richTray = seedMessageTray(openedOn: opened);
+    final HouseState richHouse = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final OrderOutcome bought = richEngine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    richEngine.firmPortfolio.debitCash(
+      richEngine.firmPortfolio.cashCents - 500,
+    );
+    final PreparedTicket richTicket = PreparedTicket(
+      id: 'ticket-henry-fjord-rich',
+      clientID: 'henry-fjord',
+      companyID: 'united-states-steel',
+      shares: 10,
+      createdOn: opened,
+      sourceItemID: 'henry-fjord-rich',
+    );
+    richTray.preparations.add(richTicket);
+    final ClientTicketResult richResult = completePreparedTicket(
+      engine: richEngine,
+      book: richBook,
+      tray: richTray,
+      roster: roster,
+      ticket: richTicket,
+      today: opened,
+      house: richHouse,
+    );
+    expect(richResult.completed, isTrue);
+    richEngine.step();
+    settleHousePayroll(
+      engine: richEngine,
+      house: richHouse,
+      today: richEngine.clock.currentDate,
+    );
+    expect(richHouse.totalOwedCents, 333);
+    final BankruptcyState richRecord = BankruptcyState();
+    expect(
+      judge(richEngine, richHouse, richRecord, richTray),
+      isFalse,
+    );
+    expect(richRecord.owingWatchSince, isNull);
+    expect(richRecord.pendingJudgment, isNull);
+  });
+
+  // Bankruptcy (Decision 8, Mockup 18, the Away Ruling's draft
+  // terms): Carry On sells the firm's own holdings at the
+  // morning's prices, cuts the cash to the small reserve —
+  // one tenth of the founding capital at Standard, a ceiling
+  // and never a grant — discharges the payroll owing, takes
+  // the fixtures with the old rooms, and drops every standing
+  // to the draft ceiling, the fall dated in the account's own
+  // record. The event stands in the firm's own record, and
+  // the road stands in the tray.
+  test('Carry On applies the draft terms exactly', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: opened,
+          standing: 52,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final LineBanks memoBanks = LineBanks(<String, List<String>>{
+      'memoLead': <String>['Memorandum —'],
+      'memoSalutation': <String>['For the partners of the house:'],
+      'memoClosing': <String>['Entered in the house book.'],
+    });
+
+    // The firm holds ten shares of Steel of its own, and a
+    // Burroughs machine stands in the office.
+    final OrderOutcome bought = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: fixtureCatalogEntry('burroughs-class-8')!,
+        today: opened,
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    // The cash is drawn away entirely, two weeks turn, and
+    // the judgment morning stands with the holdings alone
+    // raisable against a payroll owing beyond their worth.
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
+    engine.step();
+    engine.step();
+    final GameDate morning = engine.clock.currentDate;
+    expect(morning, const GameDate(year: 1926, month: 1, day: 16));
+    final int holdingsValue = engine.firmPortfolio.marketValueCents(
+      pack: pack,
+      asOf: morning,
+    );
+    final int salaryOwed = holdingsValue + 5000;
+    house.headBroker.salaryOwedCents = salaryOwed;
+    house.headBroker.shareOwedCents = 83;
+    final BankruptcyState record = BankruptcyState();
+    record.pendingJudgment = BankruptcyJudgment(
+      judgedOn: morning,
+      cashCents: 0,
+      holdingsValueCents: holdingsValue,
+      salaryOwedCents: salaryOwed,
+      shareOwedCents: 83,
+    );
+
+    final BankruptcyEvent event = applyCarryOn(
+      engine: engine,
+      record: record,
+      today: morning,
+      book: book,
+      house: house,
+      tray: tray,
+      banks: memoBanks,
+      firmSeed: 42,
+    );
+
+    // The reserve kept: what was raised, cut at the Standard
+    // small reserve of the draft terms — $1,000.00, one tenth
+    // of the founding capital.
+    final int expectedKept = holdingsValue < 100000
+        ? holdingsValue
+        : 100000;
+    expect(engine.firmPortfolio.cashCents, expectedKept);
+    expect(engine.firmPortfolio.positions, isEmpty);
+    expect(house.totalOwedCents, 0);
+    expect(house.fixtures, isEmpty);
+    final ClientAccountState fjord = book.clients.single;
+    expect(fjord.standing, 20);
+    expect(fjord.history.last.text, kBankruptcyStandingLine);
+    expect(fjord.history.last.date, morning);
+    expect(book.pooled.standing, 20);
+    expect(record.pendingJudgment, isNull);
+    expect(record.hasStain, isTrue);
+    expect(event.road, BankruptcyRoad.carryOn);
+    expect(record.events.single, event);
+    // The road stands in the tray as a house memorandum.
+    final TrayItem memo = tray.items.singleWhere(
+      (TrayItem item) =>
+          item.id == 'memo-bankruptcy-carry-on-${morning.serialDay}',
+    );
+    expect(memo.subject, 'The Firm Carries On');
+    // The firm's record round-trips through its canonical form.
+    expect(
+      BankruptcyState.fromJson(parseJson(record.encodeCanonical())),
+      record,
+    );
+  });
+
+  // Bankruptcy (Decision 8, Mockup 18): Begin Again closes
+  // the old book into the dynasty's Legacy record and opens
+  // the new book at the era's start — January 2, 1926, the
+  // Standard opening posture, the same name and the same head
+  // broker — with everything learned still learned, the old
+  // book's files gone, and the retired session writing
+  // nothing back.
+  testWidgets('Begin Again closes the old book and opens the '
+      'new one at the era start', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _foundingEngine(pack);
+    const String oldID = 'firm-test00000009';
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: oldID,
+      services: services,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final BankruptcyState record = BankruptcyState();
+    session.bankruptcy = record;
+    // Three weeks pass, and the judgment stands unchosen on
+    // the third morning.
+    engine.step();
+    engine.step();
+    engine.step();
+    final GameDate closedOn = engine.clock.currentDate;
+    record.pendingJudgment = BankruptcyJudgment(
+      judgedOn: closedOn,
+      cashCents: 0,
+      holdingsValueCents: 0,
+      salaryOwedCents: 200000,
+      shareOwedCents: 0,
+    );
+
+    // The opening, the drain, and the restart run unawaited,
+    // and the test settles until they land: a session's save
+    // chain advances one step for each turn of the real event
+    // loop followed by a pump, the standing discipline of
+    // [_settleUntil], and an await inside one runAsync window
+    // would wait on turns that never come.
+    late BeginAgainOutcome outcome;
+    bool restarted = false;
+    unawaited(() async {
+      await session.open();
+      await session.saveNow();
+      outcome = await beginAgainFromBankruptcy(
+        oldSession: session,
+        services: services,
+      );
+      restarted = true;
+    }());
+    await _settleUntilLong(tester, () => restarted);
+    expect(outcome.legacyRecorded, isTrue);
+    expect(outcome.oldBookRemoved, isTrue);
+    expect(outcome.tourSettled, isTrue);
+
+    // The dynasty's record carries the closing, in full.
+    final File legacyFile = File(
+      '${documents.path}/saves/${FirmSaveStore.legacyFolderName}'
+      '/${FirmSaveStore.legacyRecordFileName}',
+    );
+    expect(legacyFile.existsSync(), isTrue);
+    final LegacyRecord legacy = LegacyRecord.fromJson(
+      parseJson(legacyFile.readAsStringSync()),
+    );
+    final LegacyEntry entry = legacy.entries.single;
+    expect(entry.firmName, 'Test and Co.');
+    expect(entry.headBrokerName, 'Elias Chen');
+    expect(entry.difficulty, 'standard');
+    expect(entry.openedOn, opened);
+    expect(entry.closedOn, closedOn);
+    expect(entry.road, BankruptcyRoad.beginAgain);
+    expect(entry.restartedOn, opened);
+    expect(outcome.entry, entry);
+
+    // The old book's files are gone, every one.
+    final String savesPath = '${documents.path}/saves';
+    expect(File('$savesPath/$oldID.json').existsSync(), isFalse);
+    expect(
+      File(
+        '$savesPath/${FirmSaveStore.clientBooksFolderName}'
+        '/$oldID.json',
+      ).existsSync(),
+      isFalse,
+    );
+    expect(
+      File(
+        '$savesPath/${FirmSaveStore.messageTraysFolderName}'
+        '/$oldID.json',
+      ).existsSync(),
+      isFalse,
+    );
+    expect(
+      File(
+        '$savesPath/${FirmSaveStore.houseStatesFolderName}'
+        '/$oldID.json',
+      ).existsSync(),
+      isFalse,
+    );
+    expect(
+      File(
+        '$savesPath/${FirmSaveStore.bankruptcyStatesFolderName}'
+        '/$oldID.json',
+      ).existsSync(),
+      isFalse,
+    );
+
+    // The new book stands at the era's start, at its
+    // difficulty's opening posture, under the same name.
+    final FirmSession fresh = outcome.session;
+    expect(fresh.firmID, isNot(oldID));
+    expect(fresh.firmName, 'Test and Co.');
+    expect(fresh.engine.clock.currentDate, opened);
+    expect(fresh.engine.firmPortfolio.cashCents, 1000000);
+    expect(fresh.clientBook, isNotNull);
+    expect(fresh.bankruptcy!.hasStain, isFalse);
+    expect(fresh.bankruptcy!.pendingJudgment, isNull);
+    // Its save stands in the book, alone.
+    final GameSave? saved = _readOnlySavedFirm(documents);
+    expect(saved, isNotNull);
+    expect(saved!.firmID, fresh.firmID);
+    // Everything learned stays learned: the new firm's tour
+    // stands settled in the preferences.
+    final Set<String> settled = await _settledTourFirmIDs(
+      tester,
+      documents,
+      fresh.firmID,
+    );
+    expect(settled, contains(fresh.firmID));
+
+    // The retired session writes nothing back: neither its
+    // closing nor a late save lands a file for the closed
+    // book.
+    unawaited(session.close());
+    unawaited(session.saveNow());
+    await _pumpRealRounds(tester);
+    expect(File('$savesPath/$oldID.json').existsSync(), isFalse);
+    unawaited(fresh.close());
+    await _pumpRealRounds(tester);
+  });
+
+  // Bankruptcy (Decision 8, Mockup 18): the office presents
+  // the screen where a judgment stands as it opens — the
+  // figures on the screen read from the judgment itself —
+  // the judgment stands on the saved record before the
+  // choice, and Carry On gives the firm back to its office
+  // with the resolution standing on the record.
+  testWidgets('The office presents the bankruptcy, and Carry '
+      'On returns the firm to it', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _foundingEngine(pack);
+    const String firmID = 'firm-test00000010';
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: firmID,
+      services: services,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    // Ten shares of Steel of the firm's own and no cash at
+    // all, against a payroll owing beyond the holdings'
+    // worth: the judgment stands as the office opens.
+    final OrderOutcome bought = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
+    final int holdingsValue = engine.firmPortfolio.marketValueCents(
+      pack: pack,
+      asOf: opened,
+    );
+    final int salaryOwed = holdingsValue + 5000;
+    session.house!.headBroker.salaryOwedCents = salaryOwed;
+    final BankruptcyState record = BankruptcyState();
+    record.pendingJudgment = BankruptcyJudgment(
+      judgedOn: opened,
+      cashCents: 0,
+      holdingsValueCents: holdingsValue,
+      salaryOwedCents: salaryOwed,
+      shareOwedCents: 0,
+    );
+    session.bankruptcy = record;
+
+    unawaited(session.open());
+    await _settleUntil(
+      tester,
+      () => _readOnlySavedFirm(documents) != null,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.byType(BankruptcyPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(BankruptcyPage), findsOneWidget);
+    final Finder page = find.byType(BankruptcyPage);
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text('The Firm Cannot Meet Its Obligations'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text('January 1926')),
+      findsOneWidget,
+    );
+    // The screen's figures are the judgment's own: the owing
+    // in the facts and in the Carry On terms, the shortfall
+    // in the facts.
+    expect(
+      find.descendant(
+        of: page,
+        matching: find.text(formatCents(salaryOwed)),
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: page, matching: find.text(formatCents(5000))),
+      findsWidgets,
+    );
+    // The judgment stands on the saved record before the
+    // choice is made.
+    expect(
+      _bankruptcyStateOnDisk(documents)?.pendingJudgment,
+      isNotNull,
+    );
+
+    // Carry On: the screen gives the firm back to its office,
+    // the reserve standing, the owing discharged.
+    final Finder carryOn = find.descendant(
+      of: page,
+      matching: find.text('Carry On'),
+    );
+    await tester.ensureVisible(carryOn);
+    await tester.pumpAndSettle();
+    await tester.tap(carryOn);
+    await _settleUntilLong(
+      tester,
+      () => find.byType(BankruptcyPage).evaluate().isEmpty,
+    );
+    expect(find.byType(BankruptcyPage), findsNothing);
+    expect(find.byType(OfficePage), findsOneWidget);
+    final int expectedKept = holdingsValue < 100000
+        ? holdingsValue
+        : 100000;
+    expect(engine.firmPortfolio.cashCents, expectedKept);
+    expect(engine.firmPortfolio.positions, isEmpty);
+    expect(session.house!.totalOwedCents, 0);
+    expect(record.pendingJudgment, isNull);
+    // And the resolution stands on the saved record.
+    await _settleUntilLong(
+      tester,
+      () => _bankruptcyStateOnDisk(documents)?.events.isNotEmpty ?? false,
+    );
+    expect(
+      _bankruptcyStateOnDisk(documents)?.events.single.road,
+      BankruptcyRoad.carryOn,
+    );
+    unawaited(session.close());
+    await _pumpRealRounds(tester);
+  });
+
+  // Bankruptcy (Decision 8, Mockup 18): an Advance taken with
+  // a judgment standing presents the screen instead of
+  // stepping — the game stops at the choice, and no step
+  // moves time past it.
+  testWidgets('An Advance taken with a judgment standing '
+      'presents the screen and moves no time',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _foundingEngine(pack);
+    const String firmID = 'firm-test00000011';
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: firmID,
+      services: services,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final BankruptcyState record = BankruptcyState();
+    session.bankruptcy = record;
+
+    unawaited(session.open());
+    await _settleUntil(
+      tester,
+      () => _readOnlySavedFirm(documents) != null,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BankruptcyPage), findsNothing);
+
+    // The judgment lands while the office stands, and the
+    // next Advance presents the screen: the clock does not
+    // move.
+    record.pendingJudgment = BankruptcyJudgment(
+      judgedOn: opened,
+      cashCents: 0,
+      holdingsValueCents: 0,
+      salaryOwedCents: 1000,
+      shareOwedCents: 83,
+    );
+    await _tapOfficeAdvance(tester);
+    await _settleUntilLong(
+      tester,
+      () => find.byType(BankruptcyPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(BankruptcyPage), findsOneWidget);
+    expect(engine.clock.currentDate, opened);
+
+    // The choice resolves it, and the office stands again.
+    final Finder carryOn = find.descendant(
+      of: find.byType(BankruptcyPage),
+      matching: find.text('Carry On'),
+    );
+    await tester.ensureVisible(carryOn);
+    await tester.pumpAndSettle();
+    await tester.tap(carryOn);
+    await _settleUntilLong(
+      tester,
+      () => find.byType(BankruptcyPage).evaluate().isEmpty,
+    );
+    expect(find.byType(BankruptcyPage), findsNothing);
+    expect(find.byType(OfficePage), findsOneWidget);
+    unawaited(session.close());
+    await _pumpRealRounds(tester);
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -6219,6 +7009,36 @@ HouseState? _houseStateOnDisk(Directory documents) {
   }
 }
 
+/// Reads the one bankruptcy record standing in the folder's
+/// saves, synchronously, or null when no record file has
+/// landed yet or the folder holds more than one — the
+/// companion of [_houseStateOnDisk] for the record that
+/// stands in the saves folder's bankruptcies folder beside
+/// the firm.
+BankruptcyState? _bankruptcyStateOnDisk(Directory documents) {
+  final Directory records = Directory(
+    '${documents.path}/saves/${FirmSaveStore.bankruptcyStatesFolderName}',
+  );
+  if (!records.existsSync()) {
+    return null;
+  }
+  final List<File> files = records
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return BankruptcyState.fromJson(
+      parseJson(files.single.readAsStringSync()),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Reads the one client book standing in the folder's saves,
 /// synchronously, or null when no book file has landed yet or
 /// the folder holds more than one. A synchronous read can stand
@@ -6335,6 +7155,26 @@ Future<void> _settleUntil(
   bool Function() condition,
 ) async {
   for (int i = 0; i < 80 && !condition(); i++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    });
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+  await tester.pumpAndSettle();
+}
+
+/// The long form of [_settleUntil], for the bankruptcy
+/// build's chains: the presentation writes the judgment
+/// through the whole companion set before it pushes its
+/// screen, and the restart writes one firm's files, the
+/// dynasty's record, and the other firm's removals in a
+/// single passage — either can take more turns of the loop
+/// than the eighty the standing waits allow.
+Future<void> _settleUntilLong(
+  WidgetTester tester,
+  bool Function() condition,
+) async {
+  for (int i = 0; i < 400 && !condition(); i++) {
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 25));
     });

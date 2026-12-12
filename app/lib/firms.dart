@@ -25,6 +25,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'bankruptcy.dart';
+import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
 import 'clients.dart';
@@ -271,6 +273,24 @@ Future<void> openSavedFirm(
         );
       }
     };
+    // The firm's bankruptcy record restores beside the
+    // household (the bankruptcy build), under the same
+    // discipline: its events, its watch, and a judgment
+    // standing unchosen all come back with the firm — a
+    // judgment restored is presented by the office as it
+    // opens (lib/founding.dart) — and a record that cannot
+    // be read seats a fresh one, the firm's falls belonging
+    // to its record. The judge is wired wherever the record
+    // stands, and reads nothing where the household does
+    // not stand.
+    try {
+      session.bankruptcy = await services.store.loadBankruptcyState(
+        save.firmID,
+      );
+    } catch (_) {
+      session.bankruptcy = BankruptcyState();
+    }
+    wireBankruptcyJudge(session, standingBanks);
   } catch (_) {
     // The household could not be seated: the firm opens without
     // one, as firms opened before this build.
@@ -442,6 +462,16 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // terms.
     try {
       await _services.store.deleteHouseState(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's bankruptcy record goes with its household,
+    // on the same terms. The dynasty's Legacy record is NOT
+    // among the companions removed: it is the record of
+    // every closed book, and it outlives the firms it names
+    // (lib/bankruptcy_state.dart).
+    try {
+      await _services.store.deleteBankruptcyState(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }

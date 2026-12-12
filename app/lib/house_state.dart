@@ -666,6 +666,28 @@ class HouseState {
     return total;
   }
 
+  /// The salary part of all that stands owing, in cents:
+  /// the bankruptcy judgment (lib/bankruptcy_state.dart)
+  /// states the owing in its two parts, as the settlement's
+  /// own memorandum does.
+  int get totalSalaryOwedCents {
+    int total = 0;
+    for (final StaffBroker broker in brokers) {
+      total += broker.salaryOwedCents;
+    }
+    return total;
+  }
+
+  /// The commission-share part of all that stands owing, in
+  /// cents.
+  int get totalShareOwedCents {
+    int total = 0;
+    for (final StaffBroker broker in brokers) {
+      total += broker.shareOwedCents;
+    }
+    return total;
+  }
+
   factory HouseState.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'HouseState');
     return HouseState(

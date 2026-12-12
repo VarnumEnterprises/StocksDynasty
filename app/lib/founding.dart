@@ -65,6 +65,8 @@ import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
+import 'bankruptcy.dart';
+import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
 import 'clients.dart';
@@ -2045,6 +2047,15 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
         );
       }
     };
+    // The firm's bankruptcy record is seated beside the
+    // household (the bankruptcy build, Decision 8 and Mockup
+    // 18): a new firm has never fallen, and its judge reads
+    // each settlement the settler makes — after the settler
+    // and ahead of the observer and the write, in the turn's
+    // own chain (lib/saves.dart) — so a judgment it records
+    // stands in the state the turn writes.
+    session.bankruptcy = BankruptcyState();
+    wireBankruptcyJudge(session, banks);
     // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
     // guided first trade at its first office arrival. The tour is
@@ -2489,6 +2500,17 @@ class _OfficePageState extends State<OfficePage> {
             .showSnackBar(SnackBar(content: Text(message)));
       }
     };
+    // A judgment that stands as the office opens — the firm
+    // was restored with its bankruptcy unchosen — is
+    // presented as the office's first frame lands (the
+    // bankruptcy build, Mockup 18): time has stopped, and the
+    // choice is the only way forward. The standing check
+    // presents nothing where no judgment stands.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(presentBankruptcy(context, _session));
+      }
+    });
     // The founding morning opens with its paper (Decision 83):
     // where the founding brought opening items, they are
     // presented over the office as its first frame lands, before

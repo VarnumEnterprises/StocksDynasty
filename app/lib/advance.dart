@@ -48,6 +48,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'bankruptcy.dart';
 import 'brand.dart';
 import 'founding.dart';
 import 'news.dart';
@@ -412,6 +413,20 @@ class _AdvanceControlState extends State<AdvanceControl> {
     if (_stepping) {
       return;
     }
+    // A judgment standing is presented before any step can be
+    // taken (the bankruptcy build, Mockup 18): the game has
+    // stopped at the choice, and no step moves time past it.
+    // The presentation is the whole of this advance; the
+    // control's own stepping resumes when the office stands
+    // again with the judgment resolved.
+    if (_session.bankruptcy?.pendingJudgment != null) {
+      await presentBankruptcy(context, _session);
+      if (mounted) {
+        setState(() {});
+        widget.onChanged?.call();
+      }
+      return;
+    }
     _stepping = true;
     try {
       final GameDate before = _engine.clock.currentDate;
@@ -460,8 +475,28 @@ class _AdvanceControlState extends State<AdvanceControl> {
       widget.onChanged?.call();
       // A step completes a turn, wherever it is taken: the
       // session's cadence decides whether the firm is written now
-      // (Decision 80).
+      // (Decision 80). The turn's own work — settler, judge,
+      // observer — runs as the note is taken, ahead of the
+      // turn's write, so the judgment the settlement earned
+      // stands in the record as this step's last movement is
+      // read: where the firm has been judged, the bankruptcy
+      // screen stands over the step at once (the bankruptcy
+      // build), before any further step can be taken, and the
+      // host's figures are refreshed from the resolved state
+      // when the screen gives the firm back. The write itself
+      // proceeds in the session's chain, as it always has —
+      // the control does not hold the player for a disk.
       unawaited(_session.noteTurnCompleted());
+      if (_session.bankruptcy?.pendingJudgment != null) {
+        if (!mounted) {
+          return;
+        }
+        await presentBankruptcy(context, _session);
+        if (mounted) {
+          setState(() {});
+          widget.onChanged?.call();
+        }
+      }
     } finally {
       _stepping = false;
     }
