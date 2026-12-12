@@ -48,6 +48,7 @@ import 'clients.dart';
 import 'founding.dart' show formatCents;
 import 'house.dart';
 import 'house_state.dart';
+import 'technology.dart';
 import 'tray_state.dart';
 
 /// A share price in the era's own form: whole dollars as the
@@ -90,12 +91,21 @@ class ClientTicketQuote {
 /// Reads a ticket's figures at the engine's morning, or null
 /// where no price stands visible for its company today — the
 /// ticket cannot be worked at a price nobody could have known.
+/// On a late-tape day (the technology pass, State 3) the
+/// quote reads the printed tape, as the floor does: the
+/// figures the desk quotes are the figures the order will
+/// fill at.
 ClientTicketQuote? quoteClientTicket({
   required GameEngine engine,
   required PreparedTicket ticket,
+  HouseState? house,
 }) {
   final GameDate today = engine.clock.currentDate;
-  final PricePoint? point = engine.pack.priceOf(ticket.companyID, asOf: today);
+  final PricePoint? point = tapePriceOf(
+    engine: engine,
+    companyID: ticket.companyID,
+    house: house,
+  );
   if (point == null) {
     return null;
   }
@@ -249,6 +259,9 @@ ClientTicketResult completePreparedTicket({
       shares: ticket.shares,
     ),
     portfolio,
+    // A client order worked on a late-tape day fills at the
+    // printed tape, as the firm's own orders do (State 3).
+    asOf: tapeAsOf(engine: engine, house: house),
   );
   if (outcome is OrderRejected) {
     switch (outcome.rejection) {

@@ -16,7 +16,12 @@
 // brokers on staff and what each is owed and has drawn, the
 // commissions each book has produced in the standing pay
 // period, the fixtures the office holds, and the last
-// payroll's itemized record. The pay rules and the fixture
+// payroll's itemized record. The technology pass (0.4.x)
+// adds the household's standing in the era's machinery: the
+// ticker service's form and its lease, the leases the
+// office's fixtures stand on and the rent owing they can
+// leave, and the names the firm watches for its quotations
+// board. The pay rules and the fixture
 // catalog stand here as data, cited to the balance research
 // (BALANCE-RESEARCH-2026-12-08-v1) the way the commission
 // schedule stands cited in the engine. The settlement and the
@@ -175,7 +180,8 @@ String payShareWords(BrokerPayRule rule) {
 /// research carries, with its source standing beside it. An
 /// item whose price the record carries only as a range, or
 /// not at all, does not stand in the catalog — the register
-/// of what was left out, and why, stands in the build report.
+/// of what was left out, and why, stands below the catalog
+/// (kFixtureRegister) and in the build report.
 class FixtureCatalogEntry {
   const FixtureCatalogEntry({
     required this.id,
@@ -184,6 +190,7 @@ class FixtureCatalogEntry {
     required this.priceCents,
     required this.availableFrom,
     required this.sourceNote,
+    this.monthlyLeaseCents = 0,
   });
 
   /// The fixture's stable id, the name its ownership stands
@@ -198,8 +205,23 @@ class FixtureCatalogEntry {
   final String description;
 
   /// The researched price, in cents: a one-time purchase,
-  /// charged once to firm cash and owned thereafter.
+  /// charged once to firm cash and owned thereafter. A lease
+  /// entry carries no purchase price: its price stands in
+  /// [monthlyLeaseCents].
   final int priceCents;
+
+  /// The fixture's monthly lease, in cents, where the era
+  /// leased the thing rather than selling it — the ticker's
+  /// own form, and the projection service's (Decision 95:
+  /// one-time purchases one-time and leases recurring). Zero
+  /// on a purchase entry. A lease is taken at its catalog
+  /// control with nothing charged on the day; the rent
+  /// settles monthly with the house settlements
+  /// (lib/house.dart).
+  final int monthlyLeaseCents;
+
+  /// Whether this entry is a lease rather than a purchase.
+  bool get isLease => monthlyLeaseCents > 0;
 
   /// The first morning the fixture can be bought: the era of
   /// its making. A fixture is never sold before its date —
@@ -213,20 +235,68 @@ class FixtureCatalogEntry {
   bool availableOn(GameDate date) => date >= availableFrom;
 }
 
-/// The Era 1 fixture catalog: the Burroughs machines, the
-/// record's documented point prices for the era. Every other
-/// Era 1 fixture the research names stands outside the
-/// catalog for a stated reason — the ticker's 1926 retail
-/// rate unverified, the Trans-Lux and Teleregister boards
-/// documented in existence and not in price, the Class 6 and
-/// Class 20/30 machines carried only as price ranges — and
-/// the build report carries the register. No fixture in this
-/// catalog carries a mechanical effect: the record rules no
-/// effect for any of them, so each is standing and color —
-/// what the office holds, and what the clients see when they
-/// call.
+/// The Era 1 fixture catalog: the Burroughs machines at the
+/// record's documented point prices, and — since the
+/// technology pass's priced research landed
+/// (TECHNOLOGY-FIXTURE-PRICES-2026-12-11-v1) — the Trans-Lux
+/// projection service on its documented lease and the radio
+/// console at its documented list price. The ticker service
+/// itself stands apart from the catalog: every firm holds it
+/// from its founding morning, on the lease the research
+/// documents (kTickerLeaseGlassDomeCents), and its black-box
+/// conversion stands at the catalog page's own panel
+/// (lib/house.dart). What the research still cannot price —
+/// the Teleregister board, and the larger quotations board
+/// of the board-size upgrade — stands in the register below
+/// the catalog, visible and unpriced, exactly as the record
+/// carries it. No fixture in this catalog carries a
+/// mechanical effect on prices or knowledge: the record
+/// rules no such effect for any of them, so each is standing
+/// and color — what the office holds, and what the clients
+/// see when they call. The technology fixtures change the
+/// room the office stands in (lib/technology.dart), which is
+/// presentation, the fixture's proper effect under
+/// Decision 95.
 const List<FixtureCatalogEntry> kEra1FixtureCatalog =
     <FixtureCatalogEntry>[
+  FixtureCatalogEntry(
+    id: 'trans-lux',
+    name: 'Trans-Lux Projection Service',
+    description: 'The tape projected on a ground-glass screen '
+        'the whole room reads at once, in place of one man '
+        'reading a strip of paper at the dome. The projector '
+        'and screen are leased with their maintenance; the '
+        'ticker service the screen projects stands apart, '
+        'and is still owed.',
+    priceCents: 0,
+    monthlyLeaseCents: 5000,
+    availableFrom: GameDate(year: 1927, month: 1, day: 1),
+    sourceNote: 'The base rate of the stock quotation '
+        'projection lease stood at 50 dollars a month in '
+        'January 1935 (Morny v. Western Union, 40 F. Supp. '
+        '193, quoting the Movie Ticker letters of that '
+        'winter): the same service, the same machines, and '
+        'the same lessees, eight years after this service '
+        'opens — no 1920s rate was found, and the figure '
+        'carries its 1935 date with it.',
+  ),
+  FixtureCatalogEntry(
+    id: 'radio-console',
+    name: 'Radio Receiver, Console',
+    description: 'A floor-standing console set for the '
+        'room: the market reports and closing prices the '
+        'wire services broadcast, and the era\'s public '
+        'moments in its own voice. It brings the firm no '
+        'price the wire did not bring sooner; its gift is '
+        'the voice.',
+    priceCents: 15000,
+    availableFrom: GameDate(year: 1931, month: 1, day: 1),
+    sourceNote: 'The Philco Model 15X console at its '
+        'documented list price of 150 dollars (June 1932), '
+        'standing in the catalog for its class: the same '
+        'maker\'s consoles of the window run from 100 to '
+        '250 dollars.',
+  ),
   FixtureCatalogEntry(
     id: 'burroughs-class-8',
     name: 'Burroughs Class 8 Portable Adding Machine',
@@ -275,6 +345,163 @@ FixtureCatalogEntry? fixtureCatalogEntry(String id) {
     }
   }
   return null;
+}
+
+/// The form the firm's ticker service stands in: the glass
+/// dome of the founding room, or the Western Union black box
+/// the conversion program of December 1929 brought — the
+/// 500-character-a-minute machine that retired the tape lag
+/// (lib/technology.dart). The conversion is a lease event at
+/// the catalog page, not a purchase: the machine is the
+/// service's, and the lease steps up at the conversion.
+enum TickerForm {
+  glassDome('glassDome'),
+  blackBox('blackBox');
+
+  const TickerForm(this.rawValue);
+
+  final String rawValue;
+
+  /// The standing form of a written house book: the black box
+  /// only where the book names it, the dome everywhere else —
+  /// a book written before the conversion existed reads as
+  /// the dome it stood under.
+  static TickerForm fromJson(Object? json) {
+    return json == 'blackBox' ? TickerForm.blackBox : TickerForm.glassDome;
+  }
+
+  String toJson() => rawValue;
+}
+
+/// The ticker service's monthly lease under the glass dome,
+/// in cents: 25 dollars a month, the documented bracket's
+/// standing figure (contract rates of 25 dollars a month in
+/// 1898 and 20 dollars in New York City in 1899; 26 dollars
+/// in Buffalo in 1915; the 1926 New York rate card itself
+/// was not found, and the figure is carried as
+/// bracket-documented, never dressed as that rate card).
+const int kTickerLeaseGlassDomeCents = 2500;
+
+/// The ticker service's monthly lease under the black box,
+/// in cents: the dome's lease stepped up 5 dollars at the
+/// conversion — the step documented twice, independently:
+/// the California Railroad Commission's authorized increase
+/// for the self-winding conversion of 1929, and the federal
+/// tariff's spread between normal and high speed a
+/// generation later.
+const int kTickerLeaseBlackBoxCents = 3000;
+
+/// The first morning the black-box conversion can be taken:
+/// Western Union's nationwide installation program was
+/// announced in December 1929, and the conversion reaches a
+/// firm of this size with the new year (the technology
+/// study's State 4, from 1930).
+const GameDate kBlackBoxConversionFrom = GameDate(year: 1930, month: 1, day: 1);
+
+/// The ticker lease in force for one household, in cents a
+/// month: the rate of the form the service stands in.
+int tickerMonthlyLeaseCents(HouseState house) {
+  return house.tickerForm == TickerForm.blackBox
+      ? kTickerLeaseBlackBoxCents
+      : kTickerLeaseGlassDomeCents;
+}
+
+/// One fixture of the register: a real fixture of the era
+/// whose price the research does not carry, standing visible
+/// in the catalog's register with its standing stated, and
+/// NOT buyable — the catalog's discipline is that a figure
+/// the record does not carry does not stand as a price
+/// (Decision 95; TECHNOLOGY-FIXTURE-PRICES-2026-12-11-v1).
+/// An entry leaves the register for the priced catalog on
+/// the day documented research prices it, and not before.
+class FixtureRegisterEntry {
+  const FixtureRegisterEntry({
+    required this.id,
+    required this.name,
+    required this.standingNote,
+  });
+
+  /// The fixture's stable id: the id its ownership will
+  /// stand under in the house state on the day it is priced
+  /// and taken — the board enlargement's measure already
+  /// reads this id (boardMeasure), so the wiring stands
+  /// ready ahead of the price.
+  final String id;
+
+  /// The fixture's full name, as the era's own trade named it.
+  final String name;
+
+  /// The fixture's standing, stated plainly: what is
+  /// documented, what is not, and what its arrival waits on.
+  final String standingNote;
+}
+
+/// The register of Era 1 fixtures documented in existence
+/// and not in price. The Class 6 and Class 20/30 Burroughs
+/// machines stand outside both lists, carried only as price
+/// ranges in the balance research; the register here holds
+/// the two fixtures the technology pass's rulings name.
+const List<FixtureRegisterEntry> kFixtureRegister =
+    <FixtureRegisterEntry>[
+  FixtureRegisterEntry(
+    id: 'teleregister-board',
+    name: 'Teleregister Automatic Quotation Board',
+    standingNote: 'The automatic board of 1929: the house\'s '
+        'chosen names with the previous close, the open, the '
+        'day\'s high and low, and the last price, kept current '
+        'by wire. The board\'s existence and its monthly-lease '
+        'form are documented; no rental figure for it was '
+        'found in any source searched. It stands out of the '
+        'priced catalog, and out of the room, until a '
+        'documented rental surfaces (the Teleregister wait, '
+        'ruled Dec 11, 2026).',
+  ),
+  FixtureRegisterEntry(
+    id: 'board-enlargement',
+    name: 'A Larger Quotations Board',
+    standingNote: 'The board\'s measure is a technology '
+        'upgrade (ruled Dec 12, 2026): a larger board, '
+        'chalking more of the firm\'s names at once — '
+        'fourteen in place of twelve, the two-bank form of '
+        'the option drawings. No era price for the larger '
+        'board has been researched yet, so the upgrade '
+        'stands in the register, its purchase wired to the '
+        'day the research prices it.',
+  ),
+];
+
+/// The register entry standing against one id, or null.
+FixtureRegisterEntry? fixtureRegisterEntry(String id) {
+  for (final FixtureRegisterEntry entry in kFixtureRegister) {
+    if (entry.id == id) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+/// The standing measure of the quotations board (the board
+/// law, ruled Dec 12, 2026): the number of the firm's names
+/// the board chalks at once — holdings first, then watched
+/// names, to this measure (lib/technology.dart).
+const int kBoardMeasureStanding = 12;
+
+/// The enlarged board's measure, when the enlargement is
+/// priced, researched, and taken: fourteen names, the
+/// two-bank form of the option drawings.
+const int kBoardMeasureEnlarged = 14;
+
+/// The board's measure for one household: the enlarged
+/// measure where the office holds the enlargement, the
+/// standing measure everywhere else. The enlargement stands
+/// in the register unpriced today, so no household can hold
+/// it yet; the reading stands wired so the day its price
+/// lands, the board widens with its purchase and no other
+/// change.
+int boardMeasure(HouseState house) {
+  return house.ownsFixture('board-enlargement')
+      ? kBoardMeasureEnlarged
+      : kBoardMeasureStanding;
 }
 
 /// One broker on the firm's staff: the pay record Decision 93
@@ -372,24 +599,42 @@ class StaffBroker {
 }
 
 /// One fixture the office holds: the catalog item, the
-/// morning it was bought, and the price that was paid — the
-/// firm's standing, owned outright (Decision 95).
+/// morning it was taken, and the price that was paid — the
+/// firm's standing, owned outright where the era sold the
+/// thing (Decision 95), and held on its monthly lease where
+/// the era leased it.
 class OwnedFixture {
   const OwnedFixture({
     required this.fixtureID,
     required this.boughtOn,
     required this.pricePaidCents,
+    this.monthlyLeaseCents = 0,
   });
 
   /// The catalog id of the fixture (kEra1FixtureCatalog).
   final String fixtureID;
 
-  /// The morning the firm bought it.
+  /// The morning the firm took it: bought it, or took its
+  /// lease.
   final GameDate boughtOn;
 
   /// The price the firm paid, in cents: the catalog's price
-  /// on the morning of the buying.
+  /// on the morning of the taking. A lease fixture pays
+  /// nothing on its morning; its price stands in
+  /// [monthlyLeaseCents].
   final int pricePaidCents;
+
+  /// The fixture's monthly lease, in cents, where the firm
+  /// holds it on a lease: the catalog's rate on the morning
+  /// of the taking, settled monthly with the house
+  /// settlements (lib/house.dart). Zero on a purchase. A
+  /// fixture written before leases existed reads zero here —
+  /// every fixture then standing was a purchase, and the
+  /// reading is the truth of it.
+  final int monthlyLeaseCents;
+
+  /// Whether the firm holds this fixture on a lease.
+  bool get isLease => monthlyLeaseCents > 0;
 
   factory OwnedFixture.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'OwnedFixture');
@@ -397,12 +642,15 @@ class OwnedFixture {
       fixtureID: asString(map['fixtureID'], 'fixtureID'),
       boughtOn: GameDate.fromJson(map['boughtOn']),
       pricePaidCents: asInt(map['pricePaidCents'], 'pricePaidCents'),
+      monthlyLeaseCents:
+          asIntOrNull(map['monthlyLeaseCents'], 'monthlyLeaseCents') ?? 0,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
         'boughtOn': boughtOn.toJson(),
         'fixtureID': fixtureID,
+        if (monthlyLeaseCents > 0) 'monthlyLeaseCents': monthlyLeaseCents,
         'pricePaidCents': pricePaidCents,
       };
 
@@ -411,10 +659,12 @@ class OwnedFixture {
       other is OwnedFixture &&
       other.fixtureID == fixtureID &&
       other.boughtOn == boughtOn &&
-      other.pricePaidCents == pricePaidCents;
+      other.pricePaidCents == pricePaidCents &&
+      other.monthlyLeaseCents == monthlyLeaseCents;
 
   @override
-  int get hashCode => Object.hash(fixtureID, boughtOn, pricePaidCents);
+  int get hashCode =>
+      Object.hash(fixtureID, boughtOn, pricePaidCents, monthlyLeaseCents);
 }
 
 /// One broker's line in one payroll settlement: what the
@@ -597,8 +847,13 @@ class HouseState {
     List<OwnedFixture>? fixtures,
     this.lastPayroll,
     this.lastCapacityMonthKey,
+    this.tickerForm = TickerForm.glassDome,
+    this.lastLeaseSettledOn,
+    this.leaseOwedCents = 0,
+    List<String>? watchedCompanyIDs,
   })  : brokers = List<StaffBroker>.of(brokers),
-        fixtures = fixtures ?? <OwnedFixture>[];
+        fixtures = fixtures ?? <OwnedFixture>[],
+        watchedCompanyIDs = watchedCompanyIDs ?? <String>[];
 
   /// The morning the household opened: the founding morning,
   /// or the standing morning of a firm whose save predates
@@ -634,6 +889,42 @@ class HouseState {
   /// household written before the judgment existed reads
   /// null here and seats at its standing month.
   String? lastCapacityMonthKey;
+
+  /// The form the firm's ticker service stands in (the
+  /// technology pass): the glass dome every firm opens with,
+  /// and the black box after the conversion is taken at the
+  /// catalog page. The form sets the service's monthly lease
+  /// (tickerMonthlyLeaseCents), the machine the room draws,
+  /// and whether the tape can run late on the firm.
+  TickerForm tickerForm;
+
+  /// The morning through which the fixture leases stand
+  /// settled: the anchor the lease settlement counts its
+  /// whole months from (lib/house.dart), seated silently at
+  /// its first sight at the household's opening morning —
+  /// a household seated late charges no lease behind itself —
+  /// and null until that first sight, so a household written
+  /// before the leases existed seats at its opening morning
+  /// when the settlement first reads it.
+  GameDate? lastLeaseSettledOn;
+
+  /// Lease rent a settlement's cash could not cover, in
+  /// cents: carried as owing, stated in the settlement's
+  /// memorandum and on the office line while it stands, and
+  /// paid first at the next lease settlement. Never hidden
+  /// and never forgiven in silence — the payroll owing's own
+  /// discipline, kept apart from it: the bankruptcy judgment
+  /// reads the payroll owing, and this owing is the rent's
+  /// own book.
+  int leaseOwedCents;
+
+  /// The names the firm watches, in the order they were
+  /// marked: the quotations board's second company, after
+  /// the holdings (the board law, lib/technology.dart). A
+  /// name is marked and unmarked at its company page; the
+  /// board reads the list as it stands, and a name the pack
+  /// no longer carries simply does not chalk.
+  final List<String> watchedCompanyIDs;
 
   /// The roster entry standing against one broker id.
   StaffBroker? brokerFor(String brokerID) {
@@ -727,6 +1018,18 @@ class HouseState {
       lastCapacityMonthKey: map['lastCapacityMonthKey'] is String
           ? map['lastCapacityMonthKey'] as String
           : null,
+      tickerForm: TickerForm.fromJson(map['tickerForm']),
+      lastLeaseSettledOn: map['lastLeaseSettledOn'] == null
+          ? null
+          : GameDate.fromJson(map['lastLeaseSettledOn']),
+      leaseOwedCents:
+          asIntOrNull(map['leaseOwedCents'], 'leaseOwedCents') ?? 0,
+      watchedCompanyIDs: <String>[
+        for (final Object? entry in asArray(
+            map['watchedCompanyIDs'] ?? const <Object?>[],
+            'watchedCompanyIDs'))
+          asString(entry, 'watchedCompanyIDs'),
+      ],
     );
   }
 
@@ -739,9 +1042,17 @@ class HouseState {
         ],
         if (lastCapacityMonthKey != null)
           'lastCapacityMonthKey': lastCapacityMonthKey,
+        if (lastLeaseSettledOn != null)
+          'lastLeaseSettledOn': lastLeaseSettledOn!.toJson(),
         if (lastPayroll != null) 'lastPayroll': lastPayroll!.toJson(),
         'lastSettledOn': lastSettledOn.toJson(),
+        if (leaseOwedCents > 0) 'leaseOwedCents': leaseOwedCents,
         'openedOn': openedOn.toJson(),
+        'tickerForm': tickerForm.toJson(),
+        if (watchedCompanyIDs.isNotEmpty)
+          'watchedCompanyIDs': <Object?>[
+            for (final String id in watchedCompanyIDs) id,
+          ],
       };
 
   /// The canonical byte form of this household: the encoding
@@ -755,8 +1066,12 @@ class HouseState {
       other.lastSettledOn == lastSettledOn &&
       other.lastPayroll == lastPayroll &&
       other.lastCapacityMonthKey == lastCapacityMonthKey &&
+      other.tickerForm == tickerForm &&
+      other.lastLeaseSettledOn == lastLeaseSettledOn &&
+      other.leaseOwedCents == leaseOwedCents &&
       _staffBrokersEqual(other.brokers, brokers) &&
-      _ownedFixturesEqual(other.fixtures, fixtures);
+      _ownedFixturesEqual(other.fixtures, fixtures) &&
+      _stringListsEqual(other.watchedCompanyIDs, watchedCompanyIDs);
 
   @override
   int get hashCode => Object.hash(
@@ -764,9 +1079,25 @@ class HouseState {
         lastSettledOn,
         lastPayroll,
         lastCapacityMonthKey,
+        tickerForm,
+        lastLeaseSettledOn,
+        leaseOwedCents,
         Object.hashAll(brokers),
         Object.hashAll(fixtures),
+        Object.hashAll(watchedCompanyIDs),
       );
+}
+
+bool _stringListsEqual(List<String> a, List<String> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 bool _staffBrokersEqual(List<StaffBroker> a, List<StaffBroker> b) {

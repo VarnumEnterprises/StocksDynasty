@@ -296,6 +296,16 @@ Future<void> openSavedFirm(
           banks: standingBanks,
           firmSeed: engine.config.seed,
         );
+        // The fixture leases settle after the payroll in the
+        // same chain (lib/house.dart).
+        settleFixtureLeases(
+          engine: engine,
+          house: standingHouse,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: standingBanks,
+          firmSeed: engine.config.seed,
+        );
       }
     };
     // The firm's bankruptcy record restores beside the

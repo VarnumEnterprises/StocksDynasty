@@ -1,0 +1,350 @@
+// Stocks Dynasty — the technology pass (0.4.x; Decision 107).
+//
+// The office's machinery changes with the era, and the
+// changes are dated, priced where the record prices them,
+// and honest where it does not (the study:
+// TECHNOLOGY-PASS-DESIGN-2026-12-11-v1.md; the prices:
+// TECHNOLOGY-FIXTURE-PRICES-2026-12-11-v1.md). Six states
+// stand on Decisions 10, 26, and 95:
+//
+//   State 0 — the founding room, as built: the glass-dome
+//     ticker at about 285 characters a minute, the hand-kept
+//     quotations board, one telephone line.
+//   State 1 — the Trans-Lux projection screen, from 1927: a
+//     lease at the documented rate, presentation only. The
+//     screen streams the tape's prints; the board keeps the
+//     standings. Real houses kept both, and so does the game.
+//   State 2 — the Teleregister automatic board, from 1929:
+//     HELD OUT. No rental figure was found in any source
+//     searched, so the board waits in the fixture register
+//     until a documented rental surfaces (the Teleregister
+//     wait, ruled Dec 11, 2026). The hand-kept board carries
+//     the whole era.
+//   State 3 — the tape runs late, October 1929: an event
+//     state, no new machine. On the documented days the tape
+//     fell hours behind, and the only prices a house could
+//     act on were the ones the tape had printed. The lag
+//     BINDS (ruled Dec 11, 2026, the most historically
+//     accurate of the options): the floor, the client desk,
+//     and the room's board all read the printed tape on
+//     those days, and orders fill at its prices.
+//   State 4 — the black box, from 1930: Western Union's
+//     high-speed machine at 500 characters a minute, taken
+//     as a conversion of the ticker service; its lease steps
+//     up 5 dollars. The lag retires with it: the box keeps
+//     pace, and no later day in the era outruns the tape.
+//   State 5 — the radio in the room, from 1931: a console
+//     set, bought once at its documented list price. The
+//     staff board rises to stand fully visible above it (the
+//     staff-board placement rule, ruled Dec 12, 2026).
+//   State 6 — the regulated room, 1934 to 1936: no new
+//     machine. What changes is paper and practice — the
+//     Securities Exchange Act's news and flashes, margin
+//     terms under the standing schedule, the tray's
+//     memoranda turning toward the telephone form — carried
+//     by the game's standing date-keyed machinery, not by a
+//     fixture.
+//
+// This file holds the pass's working rules: which machines
+// stand for a household, the tape-lag table and the printed
+// tape's date, the quotations board's law, and the desk
+// drawers' eggs. The fixtures themselves, their prices, and
+// their settlement stand in lib/house_state.dart and
+// lib/house.dart.
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'house_state.dart';
+
+/// Whether the Trans-Lux screen stands in the firm's room:
+/// the firm holds its lease (State 1).
+bool transLuxStanding(HouseState? house) =>
+    house?.ownsFixture('trans-lux') ?? false;
+
+/// Whether the black box stands on the firm's ticker
+/// service: the service's standing form (State 4).
+bool blackBoxStanding(HouseState? house) =>
+    house?.tickerForm == TickerForm.blackBox;
+
+/// Whether the radio console stands in the firm's room:
+/// the firm holds the set (State 5).
+bool radioStanding(HouseState? house) =>
+    house?.ownsFixture('radio-console') ?? false;
+
+/// The first morning of the regulated room (State 6): the
+/// Securities Exchange Act's year. The room gains no machine
+/// in this state; the date names it for the record and for
+/// the surfaces that state the room's standing.
+const GameDate kRegulatedRoomFrom = GameDate(year: 1934, month: 6, day: 6);
+
+// ------------------------------------------------------------------
+// State 3: the tape runs late
+// ------------------------------------------------------------------
+
+/// One documented late-tape day of October 1929: the day,
+/// and the tape's standing in the era's own figures, as the
+/// study carries it (the Times and the Journal, cross-read).
+/// The lag figures are the day's record; the binding below
+/// is the game's working of it.
+class TapeLagDay {
+  const TapeLagDay({
+    required this.date,
+    required this.lagStatement,
+  });
+
+  /// The day the tape ran late.
+  final GameDate date;
+
+  /// The day's lag, in the era's figures, as the floor's
+  /// notice states it.
+  final String lagStatement;
+}
+
+/// The documented late-tape days. October 21 the tape
+/// finished at 4:40 in the afternoon, an hour and forty
+/// minutes after the close, on 4.2 million shares; October
+/// 24 it finished after 7 in the evening, about four hours
+/// late on 12.4 million; October 28 it stood 167 minutes
+/// behind at the close on 13 million; October 29, 152
+/// minutes behind on the era's heaviest day, 16.4 million.
+/// The quieter lag days between them are not carried: the
+/// record names these four, and the game binds where the
+/// record speaks.
+const List<TapeLagDay> kTapeLagDays = <TapeLagDay>[
+  TapeLagDay(
+    date: GameDate(year: 1929, month: 10, day: 21),
+    lagStatement:
+        'The tape finished at twenty minutes to five, an hour '
+        'and forty minutes after the close, on four million '
+        'shares.',
+  ),
+  TapeLagDay(
+    date: GameDate(year: 1929, month: 10, day: 24),
+    lagStatement:
+        'The tape finished after seven in the evening, about '
+        'four hours behind the trading, on twelve million '
+        'shares.',
+  ),
+  TapeLagDay(
+    date: GameDate(year: 1929, month: 10, day: 28),
+    lagStatement:
+        'The tape stood one hundred sixty-seven minutes '
+        'behind the trading at the close, on thirteen million '
+        'shares.',
+  ),
+  TapeLagDay(
+    date: GameDate(year: 1929, month: 10, day: 29),
+    lagStatement:
+        'The tape stood one hundred fifty-two minutes behind '
+        'the trading on the heaviest day the Exchange had '
+        'known, sixteen million shares.',
+  ),
+];
+
+/// The late-tape day standing on the engine's morning, or
+/// null where the tape keeps pace. The lag binds where ALL
+/// of these stand: the morning is one of the documented
+/// days; play stands at the daily pace — the event mode the
+/// crash week itself raises, or the daily granularity a
+/// player has chosen — since at the week's pace the lag is
+/// inside the step, exactly as the study's State 0 reasoning
+/// carries it; and the black box does not stand, for the
+/// box keeps pace and no day after its coming outruns the
+/// tape (its coming is 1930, after these days, so the third
+/// condition stands as the law's own statement rather than a
+/// case that can arise in Era 1).
+TapeLagDay? tapeLagOn({
+  required GameEngine engine,
+  required HouseState? house,
+}) {
+  if (blackBoxStanding(house)) {
+    return null;
+  }
+  if (engine.clock.granularity != StepGranularity.daily) {
+    return null;
+  }
+  final GameDate today = engine.clock.currentDate;
+  for (final TapeLagDay day in kTapeLagDays) {
+    if (day.date == today) {
+      return day;
+    }
+  }
+  return null;
+}
+
+/// The date of the last tape the room could have read: on a
+/// late-tape day, the morning before it — the last completed
+/// tape, the only prices printed and actable. Null where the
+/// tape keeps pace, and every standing reader reads the
+/// morning's own prices.
+GameDate? tapeAsOf({
+  required GameEngine engine,
+  required HouseState? house,
+}) {
+  final TapeLagDay? lag = tapeLagOn(engine: engine, house: house);
+  if (lag == null) {
+    return null;
+  }
+  return lag.date.addingDays(-1);
+}
+
+/// The price a broker could have known for one company: at
+/// the printed tape's date where the lag binds, and at the
+/// morning's own date everywhere else. The one reading the
+/// floor, the client desk, and the room's board all share,
+/// so no surface ever shows a price the tape has not
+/// printed on a day it runs late.
+PricePoint? tapePriceOf({
+  required GameEngine engine,
+  required String companyID,
+  required HouseState? house,
+}) {
+  final GameDate asOf =
+      tapeAsOf(engine: engine, house: house) ?? engine.clock.currentDate;
+  return engine.pack.priceOf(companyID, asOf: asOf);
+}
+
+// ------------------------------------------------------------------
+// The board law
+// ------------------------------------------------------------------
+
+/// One name chalked on the quotations board: the company,
+/// its chalk short name, its standing price as the tape has
+/// printed it, and whether the firm holds it.
+class BoardEntry {
+  const BoardEntry({
+    required this.companyID,
+    required this.chalkName,
+    required this.priceText,
+    required this.held,
+  });
+
+  /// The company chalked.
+  final String companyID;
+
+  /// The name as the board boy chalks it: the company's era
+  /// abbreviation where the record carries one, its name
+  /// where it does not.
+  final String chalkName;
+
+  /// The standing price, in the board's own figures — the
+  /// eighths the era chalked — or an empty line where no
+  /// price stands printed for the name.
+  final String priceText;
+
+  /// Whether the firm holds the name: holdings chalk first.
+  final bool held;
+}
+
+/// The quotations board's entries, under the board law
+/// (ruled Dec 12, 2026): the board shows ONLY the firm's own
+/// names — its holdings first, in the portfolio's order,
+/// then the names it watches, in the order they were marked
+/// — to the board's measure (boardMeasure), and no more.
+/// The full tradable list stands through the Trading Floor
+/// door, where it has always stood; the board is the room's
+/// own book, chalked for the room. Prices read the printed
+/// tape (tapePriceOf), so the board never chalks a price the
+/// tape has not printed.
+List<BoardEntry> quotationsBoardEntries({
+  required GameEngine engine,
+  required HouseState? house,
+}) {
+  final List<BoardEntry> entries = <BoardEntry>[];
+  final Set<String> chalked = <String>{};
+  final int measure = house == null
+      ? kBoardMeasureStanding
+      : boardMeasure(house);
+
+  void chalk(String companyID, {required bool held}) {
+    if (entries.length >= measure || chalked.contains(companyID)) {
+      return;
+    }
+    final Company? company = engine.pack.company(companyID);
+    if (company == null) {
+      return;
+    }
+    chalked.add(companyID);
+    final PricePoint? point =
+        tapePriceOf(engine: engine, companyID: companyID, house: house);
+    entries.add(
+      BoardEntry(
+        companyID: companyID,
+        chalkName: company.eraAbbreviation ?? company.name,
+        priceText: point?.closeEighths.displayString ?? '',
+        held: held,
+      ),
+    );
+  }
+
+  for (final Position position in engine.firmPortfolio.positions.values) {
+    if (position.shares > 0) {
+      chalk(position.companyID, held: true);
+    }
+  }
+  if (house != null) {
+    for (final String companyID in house.watchedCompanyIDs) {
+      chalk(companyID, held: false);
+    }
+  }
+  return entries;
+}
+
+// ------------------------------------------------------------------
+// The desk drawers' eggs
+// ------------------------------------------------------------------
+
+/// One desk drawer's egg (ruled Dec 12, 2026): each drawer
+/// of the office desk works, and each conceals its own small
+/// hidden surprise — a found note, a period trifle, a line
+/// of room humor in the era's voice — era-true and modest,
+/// listed in the build report for the ruling eye. The eggs
+/// are dressing: they move nothing, charge nothing, and are
+/// found again as often as the drawer is opened.
+class DrawerEgg {
+  const DrawerEgg({
+    required this.title,
+    required this.body,
+  });
+
+  /// The egg's heading, as the opened drawer states it.
+  final String title;
+
+  /// The egg itself: a sentence or two, in era voice.
+  final String body;
+}
+
+/// The desk's eggs, in the drawers' order: the left bank
+/// from the top, then the shallow drawer over the kneehole.
+/// The right bank's drawers are the Settings door, as the
+/// room's mapping has always carried them, and hold no egg.
+const List<DrawerEgg> kDrawerEggs = <DrawerEgg>[
+  DrawerEgg(
+    title: 'A Ticket Stub',
+    body: 'A stub from the Winter Garden, one seat in the '
+        'balcony, kept from the night before the firm opened. '
+        'Somebody meant to remember the last evening the '
+        'money was all still ahead of them.',
+  ),
+  DrawerEgg(
+    title: 'A Key on a Brass Tag',
+    body: 'A key that fits no lock in the office, on a tag '
+        'stamped ROOM 4. There is no Room 4. The key stays '
+        'anyway; a firm throws away nothing that might one '
+        'day open something.',
+  ),
+  DrawerEgg(
+    title: 'The First Day\'s Tape',
+    body: 'A spool of ticker tape, the firm\'s first day, '
+        'kept whole and gone brown at the edges. The prices '
+        'on it are nobody\'s fortune now. They were once '
+        'everybody\'s.',
+  ),
+  DrawerEgg(
+    title: 'A Note in the Assistant\'s Hand',
+    body: 'Count the tape twice. Sharpen the pencils before '
+        'the open, never during. And when the board boy '
+        'chalks a price wrong, correct the chalk before you '
+        'correct the boy.',
+  ),
+];

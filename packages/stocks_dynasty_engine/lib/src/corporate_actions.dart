@@ -1,5 +1,6 @@
 /// The corporate-action log: dated split, stock dividend, cash
-/// dividend, rights, merger, and name-change records.
+/// dividend, rights, external rights, merger, and name-change
+/// records.
 ///
 /// Port of `CorporateActions.swift`; the Swift source is the
 /// specification.
@@ -34,6 +35,17 @@ enum CorporateActionKind {
   /// engine applies no mechanical change for rights yet.
   rights('rights'),
 
+  /// Subscription rights distributed to the company's holders for
+  /// the shares of a DIFFERENT company (DATA-DECISIONS-2026-12-12
+  /// -v49: the Pennroad case — Pennsylvania Railroad holders,
+  /// record May 10, 1929, received rights to Pennroad Corporation
+  /// shares). Recorded and reported by the engine, exactly as
+  /// rights are: the rights are for another company's shares, so
+  /// the entry carries no share-count, cash, or cost-basis effect
+  /// on the issuer's own line. The ratio fields, when present,
+  /// record the subscription ratio as information only.
+  externalRights('externalRights'),
+
   /// The company merged into another. Recorded and reported; cash
   /// resolution of the holding is governed by the company's
   /// delisting record, never by this entry, so a merger is never
@@ -64,7 +76,10 @@ class CorporateAction {
   final CorporateActionKind kind;
 
   /// For split and stockDividend: new shares equal old shares times
-  /// ratioNumerator divided by ratioDenominator. Null otherwise.
+  /// ratioNumerator divided by ratioDenominator. For
+  /// externalRights: the subscription ratio — shares of the other
+  /// company offered per share of the issuer held — recorded as
+  /// information only, with no mechanical effect. Null otherwise.
   final int? ratioNumerator;
   final int? ratioDenominator;
 
@@ -131,7 +146,8 @@ class CorporateAction {
 
   /// True when the engine changes share counts or cash for this
   /// action: splits, stock dividends, and cash dividends. Rights,
-  /// mergers, and name changes are recorded and reported only.
+  /// external rights, mergers, and name changes are recorded and
+  /// reported only.
   bool get isMechanicallyApplied {
     switch (kind) {
       case CorporateActionKind.split:
@@ -139,6 +155,7 @@ class CorporateAction {
       case CorporateActionKind.cashDividend:
         return true;
       case CorporateActionKind.rights:
+      case CorporateActionKind.externalRights:
       case CorporateActionKind.merger:
       case CorporateActionKind.nameChange:
         return false;

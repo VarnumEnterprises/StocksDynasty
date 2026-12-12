@@ -1118,8 +1118,11 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
         ),
       ];
     }
-    final ClientTicketQuote? quote =
-        quoteClientTicket(engine: _engine, ticket: ticket);
+    final ClientTicketQuote? quote = quoteClientTicket(
+      engine: _engine,
+      ticket: ticket,
+      house: _session.house,
+    );
     if (quote == null) {
       return <Widget>[
         statement(

@@ -708,6 +708,18 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         banks: banks,
         firmSeed: engine.config.seed,
       );
+      // The fixture leases settle after the payroll in the
+      // same chain (lib/house.dart). The judgment below reads
+      // the payroll owing, as its terms stand; the rent's
+      // owing is the leases' own book and does not enter it.
+      settleFixtureLeases(
+        engine: engine,
+        house: standingHouse,
+        today: engine.clock.currentDate,
+        tray: session.messageTray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+      );
     }
   };
   session.bankruptcy = BankruptcyState();

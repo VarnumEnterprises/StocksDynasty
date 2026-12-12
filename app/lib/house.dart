@@ -34,6 +34,20 @@
 // The buying refuses in words where the cash cannot cover
 // the price, exactly as a client ticket refuses — nothing
 // moves, and the reason stands on the page.
+//
+// The technology pass (0.4.x; Decision 107) extends the
+// household's economics to the era's leases: a fixture the
+// era leased is taken at its catalog control with nothing
+// charged on its morning, and its rent settles monthly in
+// the turn's chain, after the payroll — wages before rent,
+// the era's own order. The ticker service every firm holds
+// from its founding stands on the same settlement: its
+// lease at the documented rate of its standing form, and
+// the black-box conversion that steps the rate, taken at
+// the catalog page's own panel. A settlement the cash
+// cannot cover pays what it covers and leaves the rest
+// standing as lease owing, stated and paid first at the
+// next settlement, in the payroll owing's own discipline.
 
 import 'dart:async';
 
@@ -211,13 +225,15 @@ enum FixturePurchaseOutcome {
 
 /// Buys one fixture at its catalog control (Decision 95):
 /// the player's own act, and the only road from the catalog
-/// to the office wall. The price leaves firm cash through
-/// the portfolio's standing mutation point, the fixture
-/// stands in the house state with its morning and its price,
-/// and the buying takes its house memorandum where the tray
-/// and its banks stand. On any refusal — already owned, not
-/// yet of the date, or the cash short — nothing moves
-/// anywhere.
+/// to the office wall. A purchase's price leaves firm cash
+/// through the portfolio's standing mutation point; a lease
+/// is taken with nothing charged on its morning, and its
+/// rent settles monthly with the house settlements
+/// (settleFixtureLeases). The fixture stands in the house
+/// state with its morning and its price, and the taking
+/// takes its house memorandum where the tray and its banks
+/// stand. On any refusal — already held, not yet of the
+/// date, or the cash short — nothing moves anywhere.
 FixturePurchaseOutcome buyFixture({
   required GameEngine engine,
   required HouseState house,
@@ -233,15 +249,18 @@ FixturePurchaseOutcome buyFixture({
   if (!entry.availableOn(today)) {
     return FixturePurchaseOutcome.notYetAvailable;
   }
-  if (engine.firmPortfolio.cashCents < entry.priceCents) {
+  if (!entry.isLease && engine.firmPortfolio.cashCents < entry.priceCents) {
     return FixturePurchaseOutcome.insufficientFunds;
   }
-  engine.firmPortfolio.debitCash(entry.priceCents);
+  if (!entry.isLease) {
+    engine.firmPortfolio.debitCash(entry.priceCents);
+  }
   house.fixtures.add(
     OwnedFixture(
       fixtureID: entry.id,
       boughtOn: today,
-      pricePaidCents: entry.priceCents,
+      pricePaidCents: entry.isLease ? 0 : entry.priceCents,
+      monthlyLeaseCents: entry.monthlyLeaseCents,
     ),
   );
   if (tray != null && banks != null) {
@@ -252,12 +271,245 @@ FixturePurchaseOutcome buyFixture({
       id: 'memo-fixture-${entry.id}',
       date: today,
       subject: 'A Fixture for the Office',
-      fact: 'The firm bought the ${entry.name} for '
-          '${formatCents(entry.priceCents)}. It stands in '
-          'the office, bought once and owned outright.',
+      fact: entry.isLease
+          ? 'The firm took the ${entry.name} on its monthly '
+              'lease of ${formatCents(entry.monthlyLeaseCents)}. '
+              'It stands in the office from this morning, and '
+              'the rent settles with the house settlements.'
+          : 'The firm bought the ${entry.name} for '
+              '${formatCents(entry.priceCents)}. It stands in '
+              'the office, bought once and owned outright.',
     );
   }
   return FixturePurchaseOutcome.bought;
+}
+
+/// Converts the firm's ticker service to the black box (the
+/// technology study's State 4, from 1930): Western Union's
+/// conversion reaches the firm as a lease event, not a
+/// purchase — the glass dome leaves, the black box takes its
+/// place on the service, and the lease steps up by the
+/// documented 5 dollars a month. Nothing is charged on the
+/// morning of the conversion; the stepped rent settles with
+/// the house settlements like every lease. With the box
+/// standing, the tape keeps pace: the crash week's lag
+/// belongs to the old machine, and no later day outruns the
+/// tape (lib/technology.dart).
+FixturePurchaseOutcome convertTickerToBlackBox({
+  required GameEngine engine,
+  required HouseState house,
+  required GameDate today,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  int firmSeed = 0,
+}) {
+  if (house.tickerForm == TickerForm.blackBox) {
+    return FixturePurchaseOutcome.alreadyOwned;
+  }
+  if (today < kBlackBoxConversionFrom) {
+    return FixturePurchaseOutcome.notYetAvailable;
+  }
+  house.tickerForm = TickerForm.blackBox;
+  if (tray != null && banks != null) {
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: firmSeed,
+      id: 'memo-ticker-black-box',
+      date: today,
+      subject: 'The Black Box',
+      fact: 'Western Union has converted the firm\'s ticker '
+          'service to the black box, the high-speed machine '
+          'printing five hundred characters a minute against '
+          'the dome\'s two hundred eighty-five. The glass dome '
+          'has left the office. The service\'s lease steps up '
+          'to ${formatCents(kTickerLeaseBlackBoxCents)} a '
+          'month, and settles with the house settlements.',
+    );
+  }
+  return FixturePurchaseOutcome.bought;
+}
+
+/// The whole calendar months standing between two mornings:
+/// the lease settlement's count — a month stands whole when
+/// its anniversary morning has come.
+int wholeMonthsBetween(GameDate from, GameDate through) {
+  int months = (through.year - from.year) * 12 + (through.month - from.month);
+  if (through.day < from.day) {
+    months -= 1;
+  }
+  return months < 0 ? 0 : months;
+}
+
+/// One settlement of the fixture leases: the months it
+/// covered, what the rent charged, what the cash paid, and
+/// the itemized lines the memorandum carries — the ticker
+/// service first, then each leased fixture the office holds.
+class LeaseSettlement {
+  const LeaseSettlement({
+    required this.date,
+    required this.months,
+    required this.chargedCents,
+    required this.paidCents,
+    required this.lines,
+  });
+
+  /// The morning of the step that settled the leases.
+  final GameDate date;
+
+  /// The whole months the settlement covered.
+  final int months;
+
+  /// All the rent the settlement charged, in cents,
+  /// including any owing it carried in.
+  final int chargedCents;
+
+  /// What the firm's cash paid of it, in cents.
+  final int paidCents;
+
+  /// The settlement's itemization, one line per rent: the
+  /// charge each lease stood for the months covered.
+  final List<String> lines;
+}
+
+/// Settles the fixture leases for the whole months standing
+/// between the household's lease anchor and [today], and
+/// returns the settlement's record — or null where no whole
+/// month has turned since the anchor, the common case on a
+/// weekly step. The rents that settle: the ticker service at
+/// the rate of its standing form, from the household's
+/// opening; and each leased fixture the office holds, from
+/// the morning it was taken — a lease is charged for each
+/// whole month the firm has held it, and no month is charged
+/// twice or skipped: the anchor advances by the whole months
+/// settled, exactly as the payroll's anchor does.
+///
+/// The settlement runs after the payroll in the turn's
+/// chain (the era's own order: wages before rent), pays what
+/// the firm's cash covers, and leaves the remainder standing
+/// as lease owing on the household — stated in the
+/// settlement's memorandum, and paid first at the next
+/// settlement. Its house memorandum is laid in the tray
+/// where the tray and its banks stand, in the one memorandum
+/// form, and only where a rent actually settled: a turn that
+/// charges nothing lays nothing.
+LeaseSettlement? settleFixtureLeases({
+  required GameEngine engine,
+  required HouseState house,
+  required GameDate today,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  int firmSeed = 0,
+}) {
+  final GameDate anchor = house.lastLeaseSettledOn ?? house.openedOn;
+  final int months = wholeMonthsBetween(anchor, today);
+  if (months <= 0) {
+    // The anchor seats at its first sight even where nothing
+    // falls due, so a household seated late charges no lease
+    // behind itself.
+    house.lastLeaseSettledOn = anchor;
+    return null;
+  }
+  final List<String> lines = <String>[];
+  int charged = house.leaseOwedCents;
+  if (house.leaseOwedCents > 0) {
+    lines.add(
+      'Rent of ${formatCents(house.leaseOwedCents)} stood '
+      'owing from the last settlement.',
+    );
+  }
+  final int tickerCharge = months * tickerMonthlyLeaseCents(house);
+  charged += tickerCharge;
+  lines.add(
+    'The ticker service, ${months == 1 ? 'one month' : '$months months'} '
+    'at ${formatCents(tickerMonthlyLeaseCents(house))} a month: '
+    '${formatCents(tickerCharge)}.',
+  );
+  for (final OwnedFixture fixture in house.fixtures) {
+    if (!fixture.isLease) {
+      continue;
+    }
+    final GameDate from =
+        fixture.boughtOn > anchor ? fixture.boughtOn : anchor;
+    final int heldMonths = wholeMonthsBetween(from, today);
+    if (heldMonths <= 0) {
+      continue;
+    }
+    final int charge = heldMonths * fixture.monthlyLeaseCents;
+    charged += charge;
+    final FixtureCatalogEntry? entry = fixtureCatalogEntry(fixture.fixtureID);
+    lines.add(
+      'The ${entry?.name ?? fixture.fixtureID}, '
+      '${heldMonths == 1 ? 'one month' : '$heldMonths months'} '
+      'at ${formatCents(fixture.monthlyLeaseCents)} a month: '
+      '${formatCents(charge)}.',
+    );
+  }
+  int paid = 0;
+  if (charged > 0) {
+    final int available = engine.firmPortfolio.cashCents;
+    paid = charged < available ? charged : available;
+    if (paid > 0) {
+      engine.firmPortfolio.debitCash(paid);
+    }
+  }
+  house.leaseOwedCents = charged - paid;
+  house.lastLeaseSettledOn = anchor.addingMonths(months);
+  final LeaseSettlement record = LeaseSettlement(
+    date: today,
+    months: months,
+    chargedCents: charged,
+    paidCents: paid,
+    lines: lines,
+  );
+  if (tray != null && banks != null && charged > 0) {
+    final List<String> parts = <String>[
+      'The fixture leases of ${months == 1 ? 'one month' : '$months months'} '
+          'were settled.',
+      ...lines,
+      'The firm paid ${formatCents(paid)} of the rent.',
+    ];
+    if (house.leaseOwedCents > 0) {
+      parts.add(
+        'The firm\'s cash could not cover the whole of it: '
+        '${formatCents(house.leaseOwedCents)} stands owing on '
+        'the leases, and it stands in the house book until '
+        'the cash covers it.',
+      );
+    }
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: firmSeed,
+      id: 'memo-leases-${today.year}-${today.month}-${today.day}',
+      date: today,
+      subject: 'The Fixture Leases Settled',
+      fact: parts.join(' '),
+    );
+  }
+  return record;
+}
+
+/// The office's Ticker Service line (the technology pass):
+/// the machine the service stands in and the lease it
+/// stands on — the firm's oldest standing charge, stated
+/// with the firm's money.
+String tickerServiceOfficeLine(HouseState house) {
+  final String form = house.tickerForm == TickerForm.blackBox
+      ? 'the black box'
+      : 'the glass-dome ticker';
+  final StringBuffer out = StringBuffer()
+    ..write(
+      'The ticker service stands in $form, on its lease of '
+      '${formatCents(tickerMonthlyLeaseCents(house))} a month.',
+    );
+  if (house.leaseOwedCents > 0) {
+    out.write(
+      ' ${formatCents(house.leaseOwedCents)} of rent stands '
+      'owing on the leases.',
+    );
+  }
+  return out.toString();
 }
 
 /// The office's Broker Pay line (Decision 93): the staff on
@@ -295,7 +547,10 @@ String brokerPayOfficeLine(HouseState house, GameDate today) {
 
 /// The office's Office Fixtures line (Decision 95): what the
 /// office holds, named in full, or the plain none where it
-/// holds nothing yet.
+/// holds nothing yet. The ticker service stands apart from
+/// this line: it is the service every firm holds from its
+/// founding, and it carries its own office line
+/// (tickerServiceOfficeLine).
 String officeFixturesOfficeLine(HouseState house) {
   if (house.fixtures.isEmpty) {
     return 'None yet.';
@@ -304,6 +559,21 @@ String officeFixturesOfficeLine(HouseState house) {
     for (final OwnedFixture fixture in house.fixtures)
       fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID,
   ].join(', ');
+}
+
+/// One held fixture's standing, in the catalog page's words:
+/// a purchase with its morning and price, or a lease with
+/// its morning and its monthly rent.
+String fixtureStandingLine(OwnedFixture fixture) {
+  final String name =
+      fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID;
+  if (fixture.isLease) {
+    return '$name — held on its lease of '
+        '${formatCents(fixture.monthlyLeaseCents)} a month since '
+        '${formatFullDate(fixture.boughtOn)}.';
+  }
+  return '$name — bought ${formatFullDate(fixture.boughtOn)} '
+      'for ${formatCents(fixture.pricePaidCents)}.';
 }
 
 // ---------------------------------------------------------------------------
@@ -373,7 +643,10 @@ class _FixturesPageState extends State<FixturesPage> {
     );
     switch (outcome) {
       case FixturePurchaseOutcome.bought:
-        _notice = 'The ${entry.name} stands in the office.';
+        _notice = entry.isLease
+            ? 'The ${entry.name} stands in the office, on its '
+                'lease.'
+            : 'The ${entry.name} stands in the office.';
         // The buying stands in the state at once, and its write
         // follows in the session's chain — the app's standing
         // pattern: the state first, the save as the chain
@@ -389,6 +662,38 @@ class _FixturesPageState extends State<FixturesPage> {
       case FixturePurchaseOutcome.notYetAvailable:
         _notice = 'The ${entry.name} is not yet made in this '
             'year.';
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// The black-box conversion at its panel: the same standing
+  /// pattern as the buying — the state first, the write in
+  /// the session's chain, the outcome stated on the page.
+  Future<void> _convert() async {
+    final HouseState? house = _session.house;
+    if (house == null) {
+      return;
+    }
+    final FixturePurchaseOutcome outcome = convertTickerToBlackBox(
+      engine: _engine,
+      house: house,
+      today: _today,
+      tray: _session.messageTray,
+      banks: _banks,
+      firmSeed: _engine.config.seed,
+    );
+    switch (outcome) {
+      case FixturePurchaseOutcome.bought:
+        _notice = 'The black box stands on the ticker service.';
+        unawaited(_session.saveNow());
+      case FixturePurchaseOutcome.insufficientFunds:
+        _notice = 'The conversion cannot be taken just now.';
+      case FixturePurchaseOutcome.alreadyOwned:
+        _notice = 'The black box already stands on the service.';
+      case FixturePurchaseOutcome.notYetAvailable:
+        _notice = 'The conversion has not reached this firm yet.';
     }
     if (mounted) {
       setState(() {});
@@ -449,7 +754,9 @@ class _FixturesPageState extends State<FixturesPage> {
           'The fixtures a firm of this date can buy, each at '
           'the price the record carries. A fixture is bought '
           'once, out of firm cash, and stands in the office '
-          'from that morning on.',
+          'from that morning on; a fixture the era leased is '
+          'taken on its lease, and the rent settles monthly '
+          'with the house settlements.',
           style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
         ),
         const SizedBox(height: 20),
@@ -475,9 +782,7 @@ class _FixturesPageState extends State<FixturesPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                '${fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID}'
-                ' — bought ${formatFullDate(fixture.boughtOn)} '
-                'for ${formatCents(fixture.pricePaidCents)}.',
+                fixtureStandingLine(fixture),
                 style: brandSerif(
                   fontSize: 16,
                   color: kInkBrown,
@@ -485,6 +790,10 @@ class _FixturesPageState extends State<FixturesPage> {
                 ),
               ),
             ),
+        const SizedBox(height: 26),
+        _sectionHeading('The Ticker Service'),
+        const SizedBox(height: 12),
+        _tickerPanel(house),
         const SizedBox(height: 26),
         _sectionHeading('The Catalog'),
         const SizedBox(height: 12),
@@ -505,6 +814,22 @@ class _FixturesPageState extends State<FixturesPage> {
           const SizedBox(height: 16),
         ],
         const SizedBox(height: 10),
+        _sectionHeading('The Register'),
+        const SizedBox(height: 10),
+        Text(
+          'Fixtures the record documents in existence and '
+          'not in price. They stand here with their standing '
+          'stated, and they cannot be taken: a figure the '
+          'record does not carry does not stand as a price.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 12),
+        for (final FixtureRegisterEntry entry in kFixtureRegister)
+          ...<Widget>[
+          _registerPanel(entry),
+          const SizedBox(height: 16),
+        ],
+        const SizedBox(height: 10),
         Center(
           child: DeskPlaque(
             label: 'Back to Office',
@@ -515,6 +840,132 @@ class _FixturesPageState extends State<FixturesPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// The ticker service's panel: the form the service stands
+  /// in, the lease it stands on, and — from 1930 until the
+  /// conversion is taken — the conversion's own plaque. The
+  /// service is every firm's standing fixture: it is stated
+  /// here, never sold here.
+  Widget _tickerPanel(HouseState house) {
+    final bool blackBox = house.tickerForm == TickerForm.blackBox;
+    final bool conversionOpen = _today >= kBlackBoxConversionFrom;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF5E3),
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            blackBox
+                ? 'The Ticker Service — the Black Box'
+                : 'The Ticker Service — the Glass Dome',
+            style: brandSerif(
+              fontSize: 18,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            blackBox
+                ? 'Western Union\'s high-speed machine stands '
+                    'on the service, printing five hundred '
+                    'characters a minute. The tape keeps pace '
+                    'now; no day outruns it.'
+                : 'The self-winding ticker under its glass dome '
+                    'stands on the service, printing about two '
+                    'hundred eighty-five characters a minute — '
+                    'the pace the crash week would outrun.',
+            style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Lease — ${formatCents(tickerMonthlyLeaseCents(house))} '
+            'a month, settled with the house settlements.',
+            style: brandSerif(
+              fontSize: 15.5,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Documented contract rates for ticker service run '
+            'from 20 to 26 dollars a month across the record '
+            '(1898 to 1915, and the federal tariff of the '
+            '1950s); the 1926 New York rate card itself was '
+            'not found, and the figure stands '
+            'bracket-documented. The black box steps the '
+            'lease up 5 dollars, a step documented twice.',
+            style: brandSerif(
+              fontSize: 13.5,
+              color: kInkBrown.withValues(alpha: 0.75),
+              height: 1.45,
+            ),
+          ),
+          if (!blackBox && conversionOpen) ...<Widget>[
+            const SizedBox(height: 12),
+            DeskPlaque(
+              label: 'Convert to the Black Box',
+              semanticsLabel: 'Convert the ticker service to '
+                  'the black box; the lease steps up to '
+                  '${formatCents(kTickerLeaseBlackBoxCents)} a month',
+              onPressed: () {
+                unawaited(_convert());
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// One register entry: the name and its standing, stated in
+  /// full, with no control — the register is read, not sold.
+  Widget _registerPanel(FixtureRegisterEntry entry) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF5E3),
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            entry.name,
+            style: brandSerif(
+              fontSize: 18,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            entry.standingNote,
+            style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Standing in the register — no price stands in the '
+            'record for it yet.',
+            style: brandSerif(
+              fontSize: 15.5,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -533,10 +984,12 @@ class _FixturesPageState extends State<FixturesPage> {
   }
 
   /// One catalog entry: the name, what it is, its price paid
-  /// once, the source its price stands on, and its standing —
-  /// owned, with its morning and price, or the buying plaque,
-  /// or the shortfall stated in words with no control, as a
-  /// client ticket states it.
+  /// once or its lease by the month, the source its price
+  /// stands on, and its standing — held, with its morning and
+  /// its terms, or the taking plaque, or the shortfall stated
+  /// in words with no control, as a client ticket states it.
+  /// A lease entry carries no shortfall: nothing is charged
+  /// on its morning, and its rent settles with the house.
   Widget _catalogPanel(HouseState house, FixtureCatalogEntry entry) {
     final OwnedFixture? owned = house.fixtureFor(entry.id);
     final int cash = _engine.firmPortfolio.cashCents;
@@ -566,7 +1019,10 @@ class _FixturesPageState extends State<FixturesPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Price — ${formatCents(entry.priceCents)}, paid once.',
+            entry.isLease
+                ? 'Lease — ${formatCents(entry.monthlyLeaseCents)} '
+                    'a month.'
+                : 'Price — ${formatCents(entry.priceCents)}, paid once.',
             style: brandSerif(
               fontSize: 15.5,
               color: kInkBrown,
@@ -585,15 +1041,18 @@ class _FixturesPageState extends State<FixturesPage> {
           const SizedBox(height: 12),
           if (owned != null)
             Text(
-              'Owned — bought ${formatFullDate(owned.boughtOn)} '
-              'for ${formatCents(owned.pricePaidCents)}.',
+              owned.isLease
+                  ? 'Held — on its lease since '
+                      '${formatFullDate(owned.boughtOn)}.'
+                  : 'Owned — bought ${formatFullDate(owned.boughtOn)} '
+                      'for ${formatCents(owned.pricePaidCents)}.',
               style: brandSerif(
                 fontSize: 15.5,
                 color: kInkBrown,
                 fontWeight: FontWeight.w600,
               ),
             )
-          else if (cash < entry.priceCents)
+          else if (!entry.isLease && cash < entry.priceCents)
             Text(
               'The firm\'s cash of ${formatCents(cash)} cannot '
               'cover the price of '
@@ -602,10 +1061,15 @@ class _FixturesPageState extends State<FixturesPage> {
             )
           else
             DeskPlaque(
-              label: 'Buy for ${formatCents(entry.priceCents)}',
-              semanticsLabel:
-                  'Buy the ${entry.name} for '
-                  '${formatCents(entry.priceCents)}',
+              label: entry.isLease
+                  ? 'Take the Lease at '
+                      '${formatCents(entry.monthlyLeaseCents)} a Month'
+                  : 'Buy for ${formatCents(entry.priceCents)}',
+              semanticsLabel: entry.isLease
+                  ? 'Take the lease of the ${entry.name} at '
+                      '${formatCents(entry.monthlyLeaseCents)} a month'
+                  : 'Buy the ${entry.name} for '
+                      '${formatCents(entry.priceCents)}',
               onPressed: () {
                 unawaited(_buy(entry));
               },

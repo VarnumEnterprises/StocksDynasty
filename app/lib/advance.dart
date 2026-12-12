@@ -273,6 +273,14 @@ String _actionLine(GameEngine engine, AppliedCorporateAction applied) {
           '${_cashInLieuSuffix(applied)}';
     case CorporateActionKind.rights:
       return 'Rights Offering — $name issued rights to its holders.';
+    case CorporateActionKind.externalRights:
+      // Subscription rights for the shares of a different
+      // company (the Pennroad form): recorded on the slip as
+      // the rights are, with nothing applied — the rights are
+      // for another company's shares, and the entry's own
+      // record carries the terms.
+      return 'Subscription Rights — $name issued its holders '
+          'rights to shares of another company.';
     case CorporateActionKind.merger:
       final String successor = action.successorCompanyID == null
           ? 'another company'

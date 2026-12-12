@@ -190,6 +190,7 @@ import 'package:stocks_dynasty/saves.dart';
 import 'package:stocks_dynasty/settings.dart';
 import 'package:stocks_dynasty/staffing.dart';
 import 'package:stocks_dynasty/staffing_state.dart';
+import 'package:stocks_dynasty/technology.dart';
 import 'package:stocks_dynasty/trading.dart';
 import 'package:stocks_dynasty/tray.dart';
 import 'package:stocks_dynasty/tray_state.dart';
@@ -2301,14 +2302,17 @@ void main() {
     // the payroll settled at each weekly payday (Decision 93,
     // the house economics build): five paydays at the head
     // broker's $10.00 salary, with no commissions in the period
-    // to share, is the whole of what the cash gave up.
+    // to share — and, the steps having crossed February 2, one
+    // month of the ticker service's lease at $25.00 settled
+    // with the last of them (the technology pass, Decision
+    // 107) — is the whole of what the cash gave up.
     expect(
       find.descendant(of: office, matching: find.text('February 1926')),
       findsOneWidget,
     );
     expect(
       _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
-      Difficulty.standard.startingCapitalCents - 5 * 1000,
+      Difficulty.standard.startingCapitalCents - 5 * 1000 - 2500,
     );
   });
 
@@ -2443,11 +2447,15 @@ void main() {
     // mirror carries no household, so its cash stands higher
     // than the firm's by one $10.00 head-broker salary for
     // every weekly step taken — no client traded in this flow,
-    // so no commission share stands beside the salary.
+    // so no commission share stands beside the salary — and by
+    // one month of the ticker service's lease at $25.00, the
+    // steps having crossed February 2 on their way to the
+    // dividend (the technology pass, Decision 107).
     expect(
       find.descendant(
         of: portfolio,
-        matching: find.text(formatCents(expectedCashCents - expectedSteps * 1000)),
+        matching:
+            find.text(formatCents(expectedCashCents - expectedSteps * 1000 - 2500)),
       ),
       findsOneWidget,
     );
@@ -3877,6 +3885,14 @@ void main() {
       of: page,
       matching: find.text('Commercial and Financial Chronicle, Jan 1926'),
     );
+    // The Sources stand at the foot of the page, below the
+    // price history and the company news: the page is scrolled
+    // to them first, as a player scrolls — the watch plaque
+    // the technology pass set under the price (Decision 107)
+    // stands between, and the foot of the page is reached by
+    // the scroll, not by standing still.
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(citation);
     await tester.pumpAndSettle();
     await tester.tap(citation);
@@ -11516,6 +11532,779 @@ void main() {
       find.textContaining('Reduce Motion follows your device setting'),
       findsOneWidget,
     );
+  });
+
+  // The technology pass (0.4.x; Decision 107): the fixture
+  // leases settle monthly beside the payroll — the ticker
+  // service at its documented rate, stepping up at the
+  // black-box conversion, a leased fixture for the whole
+  // months the firm has held it — and a shortfall stands
+  // owing in the open, paid first at the next settlement.
+  test('The fixture leases settle monthly, and the conversion '
+      'steps the ticker rent', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+
+    // The founding morning: nothing falls due, and the lease
+    // anchor seats at the opening.
+    expect(
+      settleFixtureLeases(engine: engine, house: house, today: opened),
+      isNull,
+    );
+    expect(house.lastLeaseSettledOn, opened);
+
+    // One month on: the ticker's lease alone, at the dome's
+    // documented rate of $25.00.
+    final LeaseSettlement first = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1926, month: 2, day: 2),
+    )!;
+    expect(first.months, 1);
+    expect(first.chargedCents, 2500);
+    expect(first.paidCents, 2500);
+    expect(engine.firmPortfolio.cashCents, 1000000 - 2500);
+    expect(
+      house.lastLeaseSettledOn,
+      const GameDate(year: 1926, month: 2, day: 2),
+    );
+    // The same morning again: no month is charged twice.
+    expect(
+      settleFixtureLeases(
+        engine: engine,
+        house: house,
+        today: const GameDate(year: 1926, month: 2, day: 2),
+      ),
+      isNull,
+    );
+
+    // The Trans-Lux lease, taken in its year: nothing is
+    // charged on the morning of the taking.
+    final FixtureCatalogEntry transLux = fixtureCatalogEntry('trans-lux')!;
+    const GameDate luxDay = GameDate(year: 1927, month: 2, day: 2);
+    expect(
+      buyFixture(engine: engine, house: house, entry: transLux, today: luxDay),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 2500);
+    expect(house.fixtureFor('trans-lux')?.monthlyLeaseCents, 5000);
+    expect(house.fixtureFor('trans-lux')?.pricePaidCents, 0);
+
+    // Twelve months settle together: the ticker at its rate
+    // throughout, and the screen not yet charged — its first
+    // whole month has not turned.
+    final LeaseSettlement year = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: luxDay,
+    )!;
+    expect(year.months, 12);
+    expect(year.chargedCents, 12 * 2500);
+    expect(engine.firmPortfolio.cashCents, 1000000 - 2500 - 30000);
+
+    // The next month carries both rents.
+    final LeaseSettlement both = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1927, month: 3, day: 2),
+    )!;
+    expect(both.chargedCents, 2500 + 5000);
+    expect(engine.firmPortfolio.cashCents, 1000000 - 2500 - 30000 - 7500);
+
+    // The months between settle together at the standing
+    // rates — the dome's ticker and the screen's lease.
+    final LeaseSettlement span = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1930, month: 1, day: 2),
+    )!;
+    expect(span.months, 34);
+    expect(span.chargedCents, 34 * 2500 + 34 * 5000);
+    expect(engine.firmPortfolio.cashCents, 960000 - 255000);
+
+    // The conversion refuses before its year, and steps the
+    // lease by the documented five dollars in it.
+    expect(
+      convertTickerToBlackBox(
+        engine: engine,
+        house: house,
+        today: const GameDate(year: 1929, month: 6, day: 1),
+      ),
+      FixturePurchaseOutcome.notYetAvailable,
+    );
+    expect(house.tickerForm, TickerForm.glassDome);
+    expect(
+      convertTickerToBlackBox(
+        engine: engine,
+        house: house,
+        today: const GameDate(year: 1930, month: 1, day: 15),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(house.tickerForm, TickerForm.blackBox);
+    expect(tickerMonthlyLeaseCents(house), 3000);
+    expect(
+      convertTickerToBlackBox(
+        engine: engine,
+        house: house,
+        today: const GameDate(year: 1930, month: 1, day: 16),
+      ),
+      FixturePurchaseOutcome.alreadyOwned,
+    );
+
+    // One month at the stepped rate.
+    final int cashBeforeStep = engine.firmPortfolio.cashCents;
+    final LeaseSettlement stepped = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1930, month: 2, day: 15),
+    )!;
+    expect(stepped.months, 1);
+    expect(stepped.chargedCents, 3000 + 5000);
+    expect(
+      stepped.lines.any(
+        (String line) => line.contains('at \$30 a month: \$30'),
+      ),
+      isTrue,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBeforeStep - 8000);
+
+    // A shortfall stands owing, stated on the household, and
+    // the next settlement pays it first.
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents - 1000);
+    final LeaseSettlement short = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1930, month: 3, day: 15),
+    )!;
+    expect(short.chargedCents, 8000);
+    expect(short.paidCents, 1000);
+    expect(house.leaseOwedCents, 7000);
+    engine.firmPortfolio.creditCash(20000);
+    final LeaseSettlement cleared = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1930, month: 4, day: 15),
+    )!;
+    expect(cleared.chargedCents, 7000 + 8000);
+    expect(cleared.paidCents, 15000);
+    expect(house.leaseOwedCents, 0);
+    expect(engine.firmPortfolio.cashCents, 5000);
+  });
+
+  // The technology pass's priced catalog and its register:
+  // the Trans-Lux on its documented lease, the radio at its
+  // documented list price, and the two unpriced fixtures —
+  // the Teleregister board and the larger quotations board —
+  // standing in the register with no price anywhere, the
+  // board's measure already reading the enlargement's id.
+  test('The technology fixtures stand at their researched prices, '
+      'and the register carries none', () {
+    final FixtureCatalogEntry transLux = fixtureCatalogEntry('trans-lux')!;
+    expect(transLux.isLease, isTrue);
+    expect(transLux.monthlyLeaseCents, 5000);
+    expect(transLux.priceCents, 0);
+    expect(transLux.availableFrom, const GameDate(year: 1927, month: 1, day: 1));
+    final FixtureCatalogEntry radio = fixtureCatalogEntry('radio-console')!;
+    expect(radio.isLease, isFalse);
+    expect(radio.priceCents, 15000);
+    expect(radio.availableFrom, const GameDate(year: 1931, month: 1, day: 1));
+
+    // Neither unpriced fixture stands in the priced catalog.
+    expect(fixtureCatalogEntry('teleregister-board'), isNull);
+    expect(fixtureCatalogEntry('board-enlargement'), isNull);
+    expect(
+      fixtureRegisterEntry('teleregister-board')?.name,
+      'Teleregister Automatic Quotation Board',
+    );
+    expect(fixtureRegisterEntry('board-enlargement')?.name,
+        'A Larger Quotations Board');
+
+    // The radio refuses before its year and sells in it, at
+    // the list price, once.
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: radio,
+        today: const GameDate(year: 1930, month: 6, day: 1),
+      ),
+      FixturePurchaseOutcome.notYetAvailable,
+    );
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: radio,
+        today: const GameDate(year: 1931, month: 2, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 15000);
+    expect(radioStanding(house), isTrue);
+    expect(transLuxStanding(house), isFalse);
+    expect(blackBoxStanding(house), isFalse);
+
+    // The board's measure: twelve standing, fourteen the day
+    // the enlargement is held — its purchase wired ahead of
+    // its price.
+    expect(boardMeasure(house), kBoardMeasureStanding);
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'board-enlargement',
+        boughtOn: GameDate(year: 1931, month: 2, day: 1),
+        pricePaidCents: 0,
+      ),
+    );
+    expect(boardMeasure(house), kBoardMeasureEnlarged);
+  });
+
+  // The board law (ruled Dec 12, 2026): the quotations board
+  // chalks only the firm's own names — holdings first in the
+  // portfolio's order, then watched names in the order they
+  // were marked — to the board's measure, and no more.
+  test('The board law chalks holdings first, then watched names, '
+      'to the measure', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    final List<Company> priced = <Company>[
+      for (final Company company in pack.companies)
+        if (pack.priceOf(
+              company.id,
+              asOf: const GameDate(year: 1926, month: 1, day: 1),
+            ) !=
+            null)
+          company,
+    ];
+    expect(priced.length, greaterThan(14));
+    engine.execute(
+      Order(side: OrderSide.buy, companyID: priced[0].id, shares: 10),
+    );
+    engine.execute(
+      Order(side: OrderSide.buy, companyID: priced[1].id, shares: 10),
+    );
+    house.watchedCompanyIDs.addAll(<String>[
+      priced[2].id,
+      priced[0].id, // Already held: it chalks once, as a holding.
+      'no-such-company', // Not in the pack: it does not chalk.
+    ]);
+    List<BoardEntry> entries =
+        quotationsBoardEntries(engine: engine, house: house);
+    expect(
+      entries.map((BoardEntry entry) => entry.companyID).toList(),
+      <String>[priced[0].id, priced[1].id, priced[2].id],
+    );
+    expect(entries[0].held, isTrue);
+    expect(entries[1].held, isTrue);
+    expect(entries[2].held, isFalse);
+    expect(entries[0].priceText, isNotEmpty);
+    expect(entries[0].chalkName, isNotEmpty);
+
+    // To the measure: the whole list watched, the board
+    // stops at twelve, the holdings still at its head.
+    house.watchedCompanyIDs
+      ..clear()
+      ..addAll(<String>[for (final Company company in priced) company.id]);
+    entries = quotationsBoardEntries(engine: engine, house: house);
+    expect(entries.length, kBoardMeasureStanding);
+    expect(entries[0].companyID, priced[0].id);
+    expect(entries[1].companyID, priced[1].id);
+  });
+
+  // State 3 of the technology pass: on the documented
+  // late-tape days of October 1929, at the daily pace, the
+  // only actable prices are the ones the tape has printed —
+  // the last completed tape. At the week's pace the lag is
+  // inside the step and nothing binds; with the black box
+  // standing, nothing binds either.
+  test('The tape lag binds on the crash days at the daily pace', () {
+    Company company(String id) {
+      return Company(
+        id: id,
+        name: 'Lag Company',
+        eraAbbreviation: 'LAG',
+        eraAbbreviationVerification: VerificationStatus.placeholder,
+        modernSymbol: null,
+        modernSymbolVerification: VerificationStatus.placeholder,
+        industry: 'Testing',
+        listingDate: const GameDate(year: 1929, month: 1, day: 1),
+        delisting: null,
+        note: 'Test fixture.',
+      );
+    }
+
+    final MarketDataPack pack = MarketDataPack(
+      packID: 'lag-fixture-pack',
+      packVersion: 1,
+      companies: <Company>[company('lag-co')],
+      series: <PriceSeries>[
+        PriceSeries(
+          companyID: 'lag-co',
+          points: <PricePoint>[
+            const PricePoint(
+              date: GameDate(year: 1929, month: 10, day: 22),
+              closeEighths: PriceEighths(800),
+              verification: VerificationStatus.placeholder,
+            ),
+            const PricePoint(
+              date: GameDate(year: 1929, month: 10, day: 23),
+              closeEighths: PriceEighths(880),
+              verification: VerificationStatus.placeholder,
+            ),
+            const PricePoint(
+              date: GameDate(year: 1929, month: 10, day: 24),
+              closeEighths: PriceEighths(960),
+              verification: VerificationStatus.placeholder,
+            ),
+            const PricePoint(
+              date: GameDate(year: 1929, month: 10, day: 25),
+              closeEighths: PriceEighths(900),
+              verification: VerificationStatus.placeholder,
+            ),
+          ],
+        ),
+      ],
+      events: const <MarketEvent>[],
+      dataStatus: VerificationStatus.placeholder,
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1929, month: 10, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    engine.clock.moveTo(const GameDate(year: 1929, month: 10, day: 24));
+
+    // At the weekly pace, nothing binds.
+    expect(tapeLagOn(engine: engine, house: house), isNull);
+    expect(tapeAsOf(engine: engine, house: house), isNull);
+
+    // At the daily pace the day binds: the printed tape is
+    // the completed tape of the day before.
+    engine.clock.setGranularity(StepGranularity.daily);
+    expect(
+      tapeLagOn(engine: engine, house: house)?.date,
+      const GameDate(year: 1929, month: 10, day: 24),
+    );
+    expect(
+      tapeAsOf(engine: engine, house: house),
+      const GameDate(year: 1929, month: 10, day: 23),
+    );
+    expect(
+      tapePriceOf(engine: engine, companyID: 'lag-co', house: house)
+          ?.closeEighths
+          .eighths,
+      880,
+    );
+    // And an order worked at the printed tape fills at its
+    // price — 880 eighths, not the day's own 960.
+    final OrderOutcome outcome = engine.execute(
+      const Order(side: OrderSide.buy, companyID: 'lag-co', shares: 10),
+      asOf: tapeAsOf(engine: engine, house: house),
+    );
+    expect(outcome, isA<OrderFilled>());
+    expect((outcome as OrderFilled).fill.tradeValueCents, 110000);
+
+    // With the black box standing, the box keeps pace.
+    house.tickerForm = TickerForm.blackBox;
+    expect(tapeLagOn(engine: engine, house: house), isNull);
+    house.tickerForm = TickerForm.glassDome;
+
+    // The morning after is not a documented day.
+    engine.clock.moveTo(const GameDate(year: 1929, month: 10, day: 25));
+    expect(tapeLagOn(engine: engine, house: house), isNull);
+  });
+
+  // The engine learns externalRights (the Data lane's
+  // commission, DATA-DECISIONS v49): a pack carrying the
+  // entry loads clean through the pack loader, and crossing
+  // it is recorded on the step slip with nothing applied —
+  // the acceptance the 1929 pack's reissue waits on.
+  test('A pack carrying externalRights loads clean and plays '
+      'recorded-only', () {
+    final MarketDataPack pack = MarketDataPack(
+      packID: 'external-rights-fixture-pack',
+      packVersion: 1,
+      companies: <Company>[
+        const Company(
+          id: 'rail-co',
+          name: 'Rail Company',
+          eraAbbreviation: 'RAL',
+          eraAbbreviationVerification: VerificationStatus.placeholder,
+          modernSymbol: null,
+          modernSymbolVerification: VerificationStatus.placeholder,
+          industry: 'Railroads',
+          listingDate: GameDate(year: 1926, month: 1, day: 1),
+          delisting: null,
+          note: 'Test fixture.',
+        ),
+      ],
+      series: <PriceSeries>[
+        PriceSeries(
+          companyID: 'rail-co',
+          points: <PricePoint>[
+            for (final int month in <int>[1, 2, 3, 4])
+              PricePoint(
+                date: GameDate(year: 1926, month: month, day: 1),
+                closeEighths: const PriceEighths(800),
+                verification: VerificationStatus.placeholder,
+              ),
+          ],
+        ),
+      ],
+      events: const <MarketEvent>[],
+      corporateActions: <CorporateActionLog>[
+        CorporateActionLog(
+          companyID: 'rail-co',
+          actions: <CorporateAction>[
+            const CorporateAction(
+              date: GameDate(year: 1926, month: 3, day: 1),
+              kind: CorporateActionKind.externalRights,
+              ratioNumerator: 1,
+              ratioDenominator: 2,
+              verification: VerificationStatus.placeholder,
+              note: 'Test fixture: rights to another company.',
+            ),
+          ],
+        ),
+      ],
+      dataStatus: VerificationStatus.placeholder,
+    );
+
+    // The pack as a file loads whole: the token decodes.
+    final MarketDataPack loaded = const PackLoader().loadFromJsonString(
+      canonicalJsonEncode(pack.toJson()),
+    );
+    expect(
+      loaded.corporateActions.single.actions.single.kind,
+      CorporateActionKind.externalRights,
+    );
+
+    // And crossing it records it, applying nothing. The
+    // founding engine steps at the weekly pace: step until
+    // the March morning's action crosses.
+    final GameEngine engine = _foundingEngine(loaded);
+    engine.execute(
+      const Order(side: OrderSide.buy, companyID: 'rail-co', shares: 10),
+    );
+    StepReport report = engine.step();
+    int guard = 0;
+    while (report.corporateActions.isEmpty && guard < 16) {
+      report = engine.step();
+      guard++;
+    }
+    expect(report.corporateActions.length, 1);
+    final AppliedCorporateAction applied = report.corporateActions.single;
+    expect(applied.sharesAfter, applied.sharesBefore);
+    expect(applied.cashPaidCents, 0);
+    expect(applied.realizedGainCents, 0);
+    expect(
+      stepReportLines(engine, report),
+      contains(
+        'Subscription Rights — Rail Company issued its holders '
+        'rights to shares of another company.',
+      ),
+    );
+  });
+
+  // The room under the technology pass: the screen stands
+  // when its lease is held, the black box stands in the
+  // ticker's place after the conversion, the radio stands
+  // beneath a staff board the placement rule has risen, the
+  // calendar stands in its ruled form, and the office record
+  // states the ticker service.
+  testWidgets('The room gains the screen, the box, and the set '
+      'as the fixtures stand', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000077',
+      services: services,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    engine.clock.moveTo(opened);
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    unawaited(session.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+
+    // The founding room: the dome's machine, no screen, no
+    // set — and the calendar in its ruled form, the day large
+    // and plain, the weekday with no "the" after it.
+    expect(
+      find.byKey(const ValueKey<String>('room-trans-lux-screen')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-radio-console')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-black-box')),
+      findsNothing,
+    );
+    final Finder calendar = find.byKey(const ValueKey<String>('room-calendar'));
+    expect(
+      find.descendant(of: calendar, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('Saturday')),
+      findsOneWidget,
+    );
+    expect(find.text('Saturday the 2nd'), findsNothing);
+    final double staffTopStanding = tester
+        .getTopLeft(
+          find.byKey(const ValueKey<String>('room-door-staffing')),
+        )
+        .dy;
+
+    // The fixtures stand: the screen's lease taken, the
+    // service converted, the set bought.
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'trans-lux',
+        boughtOn: GameDate(year: 1927, month: 2, day: 2),
+        pricePaidCents: 0,
+        monthlyLeaseCents: 5000,
+      ),
+    );
+    session.house!.tickerForm = TickerForm.blackBox;
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'radio-console',
+        boughtOn: GameDate(year: 1931, month: 2, day: 1),
+        pricePaidCents: 15000,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('room-trans-lux-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-radio-console')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-black-box')),
+      findsOneWidget,
+    );
+    // The staff board's door has risen with its board.
+    final double staffTopRisen = tester
+        .getTopLeft(
+          find.byKey(const ValueKey<String>('room-door-staffing')),
+        )
+        .dy;
+    expect(staffTopRisen, lessThan(staffTopStanding));
+    // And the office record states the service in its new
+    // form, at its stepped lease.
+    expect(find.text('Ticker Service'), findsOneWidget);
+    expect(
+      find.textContaining('the black box, on its lease of \$30 a month'),
+      findsOneWidget,
+    );
+  });
+
+  // The drawer eggs (ruled Dec 12, 2026): each desk drawer
+  // works, and each conceals its own small surprise, closed
+  // by its own plaque and found again on the next opening.
+  testWidgets('Each desk drawer opens its egg', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000078',
+      services: services,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    unawaited(session.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+
+    // The top drawer's egg: the ticket stub.
+    await tester.tap(find.byKey(const ValueKey<String>('room-drawer-0')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('drawer-egg-dialog')),
+      findsOneWidget,
+    );
+    expect(find.text('A Ticket Stub'), findsOneWidget);
+    expect(find.textContaining('Winter Garden'), findsOneWidget);
+    await tester.tap(find.text('Close the Drawer'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('drawer-egg-dialog')),
+      findsNothing,
+    );
+
+    // The shallow drawer's egg: the assistant's note.
+    await tester.tap(find.byKey(const ValueKey<String>('room-drawer-3')));
+    await tester.pumpAndSettle();
+    expect(find.text("A Note in the Assistant's Hand"), findsOneWidget);
+    expect(find.textContaining('Count the tape twice'), findsOneWidget);
+    await tester.tap(find.text('Close the Drawer'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('drawer-egg-dialog')),
+      findsNothing,
+    );
+  });
+
+  // The catalog page under the technology pass: the ticker
+  // service stands at its own panel at the dome's rate, the
+  // Trans-Lux does not stand before its year, and the
+  // register states the two unpriced fixtures with no
+  // control anywhere on them.
+  testWidgets('The catalog states the ticker service and the register',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('The Fixture Catalog'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Fixture Catalog'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FixturesPage), findsOneWidget);
+
+    // The service's panel: the dome, at its documented rate.
+    expect(find.text('The Ticker Service — the Glass Dome'), findsOneWidget);
+    expect(
+      find.textContaining('Lease — \$25 a month'),
+      findsOneWidget,
+    );
+    // The screen is a 1927 service: in January 1926 it does
+    // not stand in the catalog.
+    expect(find.text('Trans-Lux Projection Service'), findsNothing);
+    // The register: both unpriced fixtures, stated, with no
+    // price and no plaque.
+    await tester.ensureVisible(find.text('The Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Teleregister Automatic Quotation Board'), findsOneWidget);
+    expect(find.text('A Larger Quotations Board'), findsOneWidget);
+    expect(
+      find.textContaining('Standing in the register'),
+      findsNWidgets(2),
+    );
+  });
+
+  // The watch control (the board law): a name marked at its
+  // company page stands in the house book, and the marking
+  // reads both ways on the plaque.
+  testWidgets('A name is watched at its company page', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('board-row-united-states-steel')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('board-row-united-states-steel')),
+    );
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanyDetailPage), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Watch This Name'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Watch This Name'));
+    await tester.pumpAndSettle();
+    expect(find.text('On the Board — Stop Watching'), findsOneWidget);
+    await tester.tap(find.text('On the Board — Stop Watching'));
+    await tester.pumpAndSettle();
+    expect(find.text('Watch This Name'), findsOneWidget);
   });
 }
 

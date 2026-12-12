@@ -61,9 +61,11 @@ import 'advance.dart';
 import 'brand.dart';
 import 'encyclopedia.dart';
 import 'founding.dart';
+import 'house_state.dart';
 import 'links.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'technology.dart';
 
 /// The bundled asset carrying the company descriptions: the
 /// dataset line's descriptions file, verbatim.
@@ -371,9 +373,15 @@ class CompanyDetailPage extends StatelessWidget {
     final List<PricePoint> points = <PricePoint>[
       if (series != null) ...series.points,
     ]..sort((PricePoint a, PricePoint b) => a.date.compareTo(b.date));
+    // The page stops at the day the floor stands on — and on
+    // a late-tape day (the technology pass, State 3) it stops
+    // at the printed tape: no price stands on this page that
+    // the tape has not reached, any more than on the floor.
+    final GameDate priceDate =
+        tapeAsOf(engine: engine, house: session.house) ?? today;
     final List<PricePoint> visible = <PricePoint>[
       for (final PricePoint point in points)
-        if (point.date <= today) point,
+        if (point.date <= priceDate) point,
     ];
     final PricePoint? current = visible.isEmpty ? null : visible.last;
     final PricePoint? previous = visible.length < 2
@@ -421,6 +429,10 @@ class CompanyDetailPage extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         _priceBlock(current, previous),
+        if (session.house != null) ...<Widget>[
+          const SizedBox(height: 14),
+          _WatchPlaque(session: session, companyID: companyID),
+        ],
         const SizedBox(height: 18),
         Container(height: 1.5, color: const Color(0xFFD8CBA6)),
         const SizedBox(height: 18),
@@ -964,6 +976,59 @@ class CompanyDetailPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The board's watch control (the board law, ruled Dec 12,
+/// 2026): a name the firm watches chalks on the office's
+/// quotations board after the holdings, to the board's
+/// measure. The marking stands in the house state and is
+/// written with the page's act, in the session's chain; the
+/// plaque states the standing both ways, so the control is
+/// read, not guessed.
+class _WatchPlaque extends StatefulWidget {
+  const _WatchPlaque({required this.session, required this.companyID});
+
+  final FirmSession session;
+  final String companyID;
+
+  @override
+  State<_WatchPlaque> createState() => _WatchPlaqueState();
+}
+
+class _WatchPlaqueState extends State<_WatchPlaque> {
+  bool get _watching =>
+      widget.session.house?.watchedCompanyIDs.contains(widget.companyID) ??
+      false;
+
+  void _toggle() {
+    final HouseState? house = widget.session.house;
+    if (house == null) {
+      return;
+    }
+    setState(() {
+      if (_watching) {
+        house.watchedCompanyIDs.remove(widget.companyID);
+      } else {
+        house.watchedCompanyIDs.add(widget.companyID);
+      }
+    });
+    unawaited(widget.session.saveNow());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DeskPlaque(
+        label: _watching ? 'On the Board — Stop Watching' : 'Watch This Name',
+        semanticsLabel: _watching
+            ? 'Stop watching this name; it leaves the quotations board'
+            : 'Watch this name; it chalks on the quotations board '
+                'after the holdings',
+        onPressed: _toggle,
+      ),
     );
   }
 }

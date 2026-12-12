@@ -117,5 +117,30 @@ void main() {
       expect(outcome, const OrderRejected(OrderRejection.insufficientCash));
       expect(client.cashCents, 100000);
     });
+
+    test('testExecuteAsOfPricesAtTheEarlierTape', () {
+      // The tape-lag execution (the technology pass, 0.4.x): an
+      // order priced as of an earlier date fills at that date's
+      // latest known price — February's 11000-cent point is the
+      // standing price in February, but an order worked as of
+      // January fills at January's 10000.
+      final engine = Fixtures.engine();
+      engine.step(); // February: the standing price is 11000.
+      final outcome = engine.execute(
+        const Order(side: OrderSide.buy, companyID: 'steady-rail', shares: 10),
+        asOf: const GameDate(year: 1926, month: 1, day: 1),
+      );
+      expect(outcome, isA<OrderFilled>());
+      final fill = (outcome as OrderFilled).fill;
+      expect(fill.tradeValueCents, 100000);
+      expect(fill.commissionCents, 250);
+      expect(engine.firmPortfolio.cashCents, 1000000 - 100250);
+      // The standing execution on the same morning prices at
+      // February, unchanged: the asOf road is taken only when a
+      // caller names it.
+      final standing = engine.execute(const Order(
+          side: OrderSide.buy, companyID: 'steady-rail', shares: 10));
+      expect((standing as OrderFilled).fill.tradeValueCents, 110000);
+    });
   });
 }

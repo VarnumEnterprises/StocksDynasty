@@ -92,6 +92,7 @@ import 'rivals_state.dart';
 import 'saves.dart';
 import 'settings.dart';
 import 'staffing.dart';
+import 'technology.dart';
 import 'trading.dart';
 import 'tray.dart';
 import 'tray_state.dart';
@@ -3377,6 +3378,17 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           banks: banks,
           firmSeed: engine.config.seed,
         );
+        // The fixture leases settle after the payroll in the
+        // same chain (the era's order: wages before rent), on
+        // their monthly cadence (lib/house.dart).
+        settleFixtureLeases(
+          engine: engine,
+          house: house,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        );
       }
     };
     // The firm's bankruptcy record is seated beside the
@@ -4220,6 +4232,81 @@ class _OfficePageState extends State<OfficePage> {
   /// and Quit to Menu without saving — and the player chooses
   /// at the door each time. Staying stands as the third plaque,
   /// the way back into the room.
+  /// The Trans-Lux screen's two lines of print: the tape's
+  /// stream as the screen shows it — the names the tape has
+  /// printed, with their printed prices, in the pack's order,
+  /// read at the printed tape's date (lib/technology.dart), so
+  /// the screen never shows a price the tape has not reached.
+  /// Between prints the screen stands at the last one; the
+  /// room reads the standing morning's tape whole.
+  List<String> _screenLines(GameEngine engine) {
+    final List<String> prints = <String>[];
+    for (final Company company in engine.pack.companies) {
+      final PricePoint? point = tapePriceOf(
+        engine: engine,
+        companyID: company.id,
+        house: _session.house,
+      );
+      if (point != null) {
+        prints.add(
+          '${company.eraAbbreviation ?? company.name} '
+          '${point.closeEighths.displayString}',
+        );
+      }
+    }
+    if (prints.isEmpty) {
+      return const <String>['', ''];
+    }
+    final int split = (prints.length + 1) ~/ 2;
+    return <String>[
+      prints.sublist(0, split).join('   '),
+      prints.sublist(split).join('   '),
+    ];
+  }
+
+  /// Opens one desk drawer's egg (ruled Dec 12, 2026): the
+  /// drawer's own small hidden surprise, stated in a card in
+  /// the exit card's dress, and closed by its own plaque. The
+  /// eggs move nothing and charge nothing; the drawer can be
+  /// opened again as often as the player likes.
+  Future<void> _openDrawerEgg(int index) async {
+    final DrawerEgg egg = kDrawerEggs[index];
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          key: const ValueKey<String>('drawer-egg-dialog'),
+          backgroundColor: kPaperCream,
+          title: Text(
+            egg.title,
+            style: brandSerif(
+              fontSize: 22,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                egg.body,
+                style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.45),
+              ),
+              const SizedBox(height: 18),
+              _PlaqueButton(
+                label: 'Close the Drawer',
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _presentExit() async {
     await showDialog<void>(
       context: context,
@@ -4331,6 +4418,22 @@ class _OfficePageState extends State<OfficePage> {
                         date.year,
                       ),
                       unreadCount: unread,
+                      // The room's technology standing
+                      // (the technology pass): the board's
+                      // chalk under the board law, the
+                      // screen's print, and which machines
+                      // stand in the room.
+                      boardEntries: quotationsBoardEntries(
+                        engine: engine,
+                        house: _session.house,
+                      ),
+                      screenLines: _screenLines(engine),
+                      transLuxStanding: transLuxStanding(_session.house),
+                      blackBoxStanding: blackBoxStanding(_session.house),
+                      radioStanding: radioStanding(_session.house),
+                      onDrawerEgg: (int index) {
+                        unawaited(_openDrawerEgg(index));
+                      },
                       onExit: () {
                         unawaited(_presentExit());
                       },
@@ -4431,6 +4534,10 @@ class _OfficePageState extends State<OfficePage> {
                           _OfficeLine(
                             label: 'Broker Pay',
                             value: brokerPayOfficeLine(_session.house!, date),
+                          ),
+                          _OfficeLine(
+                            label: 'Ticker Service',
+                            value: tickerServiceOfficeLine(_session.house!),
                           ),
                           _OfficeLine(
                             label: 'Office Fixtures',
@@ -4617,24 +4724,6 @@ GameDate _previousLanding(GameDate date, StepGranularity pace) {
   }
 }
 
-/// "16th" for a day of the month: the calendar card's own form,
-/// in the manner of the approved drawing ("Saturday the 16th").
-String _ordinalDay(int day) {
-  if (day >= 11 && day <= 13) {
-    return '${day}th';
-  }
-  switch (day % 10) {
-    case 1:
-      return '${day}st';
-    case 2:
-      return '${day}nd';
-    case 3:
-      return '${day}rd';
-    default:
-      return '${day}th';
-  }
-}
-
 /// The wood tones of the room: the desk and the door, in the
 /// era palette's browns against the constant navy and brass.
 const Color _kWoodDark = Color(0xFF3A2614);
@@ -4657,6 +4746,12 @@ class _OfficeRoom extends StatelessWidget {
     required this.assistantLook,
     required this.assistantAgeYears,
     required this.unreadCount,
+    required this.boardEntries,
+    required this.screenLines,
+    required this.transLuxStanding,
+    required this.blackBoxStanding,
+    required this.radioStanding,
+    required this.onDrawerEgg,
     required this.onExit,
     required this.onTradingFloor,
     required this.onNewspaper,
@@ -4678,6 +4773,37 @@ class _OfficeRoom extends StatelessWidget {
   /// calendar from her seated character (Decision 38).
   final int assistantAgeYears;
   final int unreadCount;
+
+  /// The quotations board's chalk: the firm's own names under
+  /// the board law (lib/technology.dart), holdings first,
+  /// then watched names, to the board's measure.
+  final List<BoardEntry> boardEntries;
+
+  /// The Trans-Lux screen's two lines of print: the tape's
+  /// stream, as the screen shows it while it stands.
+  final List<String> screenLines;
+
+  /// Whether the Trans-Lux screen stands in the room
+  /// (technology State 1): the board hangs lower and smaller
+  /// beneath it, and the screen joins the Trading Floor
+  /// door's faces.
+  final bool transLuxStanding;
+
+  /// Whether the black box stands on the ticker service
+  /// (State 4): the machine beneath the staff board is the
+  /// box, not the dome.
+  final bool blackBoxStanding;
+
+  /// Whether the radio console stands in the room
+  /// (State 5): the staff board rises above it, per the
+  /// staff-board placement rule, and the left lamp shortens
+  /// to clear the risen board.
+  final bool radioStanding;
+
+  /// Opens one desk drawer's egg, by the drawers' order in
+  /// kDrawerEggs.
+  final void Function(int drawerIndex) onDrawerEgg;
+
   final VoidCallback onExit;
   final VoidCallback onTradingFloor;
   final VoidCallback onNewspaper;
@@ -4694,8 +4820,28 @@ class _OfficeRoom extends StatelessWidget {
   // width, height.
   static const Rect _exitRect = Rect.fromLTWH(0.032, 0.19, 0.115, 0.46);
   static const Rect _staffRect = Rect.fromLTWH(0.174, 0.175, 0.12, 0.205);
+
+  /// The staff board risen for the radio (the staff-board
+  /// placement rule): the same board, hung higher by the
+  /// painting's measured rise, so the set standing beneath
+  /// it leaves every pinned card whole.
+  static const Rect _staffRectRisen = Rect.fromLTWH(0.174, 0.128, 0.12, 0.205);
   static const Rect _boardRect = Rect.fromLTWH(0.306, 0.18, 0.386, 0.275);
+
+  /// The board beneath the standing screen: the same board,
+  /// hung lower and tighter, the screen taking the wall
+  /// above it (Mockup 29 v7's settled composition).
+  static const Rect _boardRectUnderScreen =
+      Rect.fromLTWH(0.306, 0.284, 0.386, 0.171);
+
+  /// The Trans-Lux screen's place: high on the wall over the
+  /// board, one slim border even on all four sides.
+  static const Rect _screenRect = Rect.fromLTWH(0.316, 0.168, 0.366, 0.104);
   static const Rect _tickerRect = Rect.fromLTWH(0.205, 0.44, 0.09, 0.19);
+
+  /// The radio console's place: on the floor beneath the
+  /// staff board, between the glazed door and the ticker.
+  static const Rect _radioRect = Rect.fromLTWH(0.148, 0.428, 0.054, 0.197);
   static const Rect _clockRect = Rect.fromLTWH(0.768, 0.17, 0.11, 0.30);
   static const Rect _paperRect = Rect.fromLTWH(0.172, 0.575, 0.19, 0.13);
   static const Rect _trayRect = Rect.fromLTWH(0.376, 0.515, 0.145, 0.18);
@@ -4703,6 +4849,24 @@ class _OfficeRoom extends StatelessWidget {
   static const Rect _bookRect = Rect.fromLTWH(0.786, 0.525, 0.078, 0.17);
   static const Rect _assistantRect = Rect.fromLTWH(0.852, 0.305, 0.143, 0.39);
   static const Rect _settingsRect = Rect.fromLTWH(0.735, 0.755, 0.20, 0.21);
+
+  // The desk drawers that carry eggs: the left bank's three
+  // and the shallow drawer over the kneehole, in the order
+  // of kDrawerEggs. The drawn fronts stand at these same
+  // rects in the desk front below, so the door and the
+  // drawing are one measure.
+  static const List<Rect> _drawerRects = <Rect>[
+    Rect.fromLTWH(0.065, 0.705, 0.185, 0.077),
+    Rect.fromLTWH(0.065, 0.790, 0.185, 0.077),
+    Rect.fromLTWH(0.065, 0.875, 0.185, 0.075),
+    Rect.fromLTWH(0.30, 0.705, 0.40, 0.07),
+  ];
+  static const List<String> _drawerLabels = <String>[
+    'The Top Drawer',
+    'The Middle Drawer',
+    'The Bottom Drawer',
+    'The Shallow Drawer',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -4768,9 +4932,17 @@ class _OfficeRoom extends StatelessWidget {
                             color: kBrassGold.withValues(alpha: 0.5),
                           ),
                         ),
-                        // The pendant lamps.
+                        // The pendant lamps. The left lamp's
+                        // cord shortens while the radio stands,
+                        // so its lantern clears the staff board
+                        // the placement rule has risen.
                         at(
-                          const Rect.fromLTWH(0.222, 0, 0.055, 0.175),
+                          Rect.fromLTWH(
+                            0.222,
+                            0,
+                            0.055,
+                            radioStanding ? 0.115 : 0.175,
+                          ),
                           const _PendantLamp(),
                         ),
                         at(
@@ -4779,8 +4951,24 @@ class _OfficeRoom extends StatelessWidget {
                         ),
                         // The wall furniture.
                         at(_exitRect, const _WallDoor()),
-                        at(_staffRect, const _StaffBoard()),
-                        at(_boardRect, const _QuotationBoard()),
+                        at(
+                          radioStanding ? _staffRectRisen : _staffRect,
+                          const _StaffBoard(),
+                        ),
+                        if (transLuxStanding)
+                          at(
+                            _screenRect,
+                            _TransLuxScreen(lines: screenLines),
+                          ),
+                        at(
+                          transLuxStanding
+                              ? _boardRectUnderScreen
+                              : _boardRect,
+                          _QuotationBoard(
+                            entries: boardEntries,
+                            compact: transLuxStanding,
+                          ),
+                        ),
                         at(_clockRect, _ClockCalendar(date: date)),
                         // The assistant stands at the desk's
                         // right end, behind the desk front.
@@ -4792,8 +4980,18 @@ class _OfficeRoom extends StatelessWidget {
                           ),
                         ),
                         // The ticker on its stand, beneath the
-                        // staff board, its tape spilling.
-                        at(_tickerRect, const _TickerMachine()),
+                        // staff board, its tape spilling — the
+                        // glass dome of the founding service, or
+                        // the black box after the conversion.
+                        at(
+                          _tickerRect,
+                          _TickerMachine(blackBox: blackBoxStanding),
+                        ),
+                        // The radio console on the floor
+                        // beneath the staff board, while the
+                        // firm holds the set.
+                        if (radioStanding)
+                          at(_radioRect, const _RadioConsole()),
                         // The desk: its surface slab, then the
                         // front with its panels, and the drawer
                         // bank standing in the front's right
@@ -4815,19 +5013,53 @@ class _OfficeRoom extends StatelessWidget {
                             color: _kWoodMid,
                             child: Stack(
                               children: <Widget>[
+                                // The left bank: three honest
+                                // drawers with brass cup pulls —
+                                // the drawers that carry the
+                                // eggs (their doors stand at
+                                // _drawerRects, the same
+                                // measures).
+                                for (int i = 0; i < 3; i++)
+                                  Positioned(
+                                    left: size.width *
+                                        (_drawerRects[i].left - 0.045),
+                                    top: size.height *
+                                        (_drawerRects[i].top - 0.67),
+                                    width: size.width * _drawerRects[i].width,
+                                    height:
+                                        size.height * _drawerRects[i].height,
+                                    child: const _DeskDrawerFront(),
+                                  ),
+                                // The shallow drawer over the
+                                // kneehole, the fourth egg's
+                                // drawer.
                                 Positioned(
-                                  left: size.width * 0.02,
-                                  top: size.height * 0.035,
-                                  width: size.width * 0.185,
-                                  height: size.height * 0.245,
-                                  child: const _DeskPanel(),
+                                  left: size.width *
+                                      (_drawerRects[3].left - 0.045),
+                                  top: size.height *
+                                      (_drawerRects[3].top - 0.67),
+                                  width: size.width * _drawerRects[3].width,
+                                  height: size.height * _drawerRects[3].height,
+                                  child: const _DeskDrawerFront(),
                                 ),
+                                // The kneehole: the dark recess
+                                // the desk is sat at, beneath
+                                // the shallow drawer.
                                 Positioned(
-                                  left: size.width * 0.255,
-                                  top: size.height * 0.035,
-                                  width: size.width * 0.40,
-                                  height: size.height * 0.245,
-                                  child: const _DeskPanel(),
+                                  left: size.width * 0.285,
+                                  top: size.height * 0.115,
+                                  width: size.width * 0.34,
+                                  height: size.height * 0.165,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2A1A0D),
+                                      border: Border.all(
+                                        color: const Color(0xFF4A2F18),
+                                        width: 2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
                                 ),
                                 Positioned(
                                   left: size.width * 0.67,
@@ -4839,6 +5071,13 @@ class _OfficeRoom extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
+                        // The swivel chair at the kneehole:
+                        // the desk is sittable, and the chair
+                        // stands where the sitter sits.
+                        at(
+                          const Rect.fromLTWH(0.415, 0.79, 0.17, 0.205),
+                          const _SwivelChair(),
                         ),
                         at(_settingsRect, const _DrawerBank()),
                         // The desk's dressing and its doors'
@@ -4885,7 +5124,19 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Trading Floor',
                             onPressed: onTradingFloor,
                             size: size,
-                            rects: const <Rect>[_boardRect, _tickerRect],
+                            // The door's faces: the screen
+                            // while it stands, the board at
+                            // its standing place, and the
+                            // ticker beneath the staff board —
+                            // one door between them, as the
+                            // mapping has always carried it.
+                            rects: <Rect>[
+                              if (transLuxStanding) _screenRect,
+                              transLuxStanding
+                                  ? _boardRectUnderScreen
+                                  : _boardRect,
+                              _tickerRect,
+                            ],
                             order: 1,
                             anchorKey: const ValueKey<String>(
                               'room-door-trading-floor',
@@ -4954,7 +5205,13 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Staffing',
                             onPressed: onStaffing,
                             size: size,
-                            rects: const <Rect>[_staffRect],
+                            // The door follows its board: at
+                            // the standing place, and at the
+                            // risen place while the radio
+                            // stands (the placement rule).
+                            rects: <Rect>[
+                              radioStanding ? _staffRectRisen : _staffRect,
+                            ],
                             order: 7,
                             anchorKey: const ValueKey<String>(
                               'room-door-staffing',
@@ -4992,6 +5249,25 @@ class _OfficeRoom extends StatelessWidget {
                             labelAlign: _RoomLabelAlign.start,
                             anchorKey: const ValueKey<String>('room-door-exit'),
                           ),
+                          // The desk drawers' eggs (ruled
+                          // Dec 12, 2026): each drawer works,
+                          // and each conceals its own small
+                          // surprise. They stand last in the
+                          // room's order — play, after the
+                          // house's business and the way out.
+                          for (int i = 0; i < _drawerRects.length; i++)
+                            _RoomDoor(
+                              label: _drawerLabels[i],
+                              semanticsLabel:
+                                  '${_drawerLabels[i]} — a desk drawer',
+                              onPressed: () {
+                                onDrawerEgg(i);
+                              },
+                              size: size,
+                              rects: <Rect>[_drawerRects[i]],
+                              order: 11.0 + i,
+                              anchorKey: ValueKey<String>('room-drawer-$i'),
+                            ),
                         ],
                       ),
                     ),
@@ -5484,53 +5760,127 @@ class _StaffCard extends StatelessWidget {
 }
 
 /// The quotation board: the framed chalk board headed
-/// QUOTATIONS, its rows drawn as chalk lines only — set
-/// dressing carried from Mockup 1, carrying no figures and no
-/// information, as the drawing rules.
+/// QUOTATIONS, chalking the firm's own names under the board
+/// law (ruled Dec 12, 2026; lib/technology.dart) — holdings
+/// first, then watched names, to the board's measure, each
+/// with the standing price the tape has printed. The board
+/// is the Trading Floor door's face, and its chalk is the
+/// room's own information, drawn inside the room's excluded
+/// semantics: the door carries the name, and the floor
+/// carries the figures in full. A firm holding and watching
+/// nothing yet chalks the ruled lines alone, as the board
+/// stood in Mockup 1 — the board boy has nothing to write.
 class _QuotationBoard extends StatelessWidget {
-  const _QuotationBoard();
+  const _QuotationBoard({required this.entries, required this.compact});
+
+  /// The board's chalk, under the board law.
+  final List<BoardEntry> entries;
+
+  /// Whether the board hangs in its tighter place beneath
+  /// the standing screen: the chalk runs smaller to the
+  /// board's measure.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final double nameSize = compact ? 11.5 : 13;
+    final int split = (entries.length + 1) ~/ 2;
+    List<Widget> column(int from, int to) {
+      return <Widget>[
+        for (int i = from; i < to; i++) ...<Widget>[
+          if (i > from) const SizedBox(height: 3),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  entries[i].chalkName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: brandSerif(
+                    fontSize: nameSize,
+                    color: kPaperCream,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                entries[i].priceText,
+                style: brandSerif(
+                  fontSize: nameSize,
+                  color: kPaperCream,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          Container(
+            height: 1,
+            color: kPaperCream.withValues(alpha: 0.28),
+          ),
+        ],
+      ];
+    }
+
     return Container(
+      key: const ValueKey<String>('room-quotations-board'),
       decoration: BoxDecoration(
         color: _kChalkBoard,
         border: Border.all(color: _kWoodDark, width: 4),
         borderRadius: BorderRadius.circular(3),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      padding: EdgeInsets.fromLTRB(14, compact ? 5 : 8, 14, compact ? 6 : 10),
       child: Column(
         children: <Widget>[
           Text(
             'QUOTATIONS',
             style: brandSerif(
-              fontSize: 14,
+              fontSize: compact ? 12 : 14,
               color: kPaperCream,
               letterSpacing: 5,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: compact ? 4 : 8),
           Expanded(
-            child: Row(
-              children: <Widget>[
-                for (int col = 0; col < 3; col++) ...<Widget>[
-                  if (col > 0) const SizedBox(width: 18),
-                  Expanded(
-                    child: Column(
-                      children: <Widget>[
-                        for (int row = 0; row < 5; row++) ...<Widget>[
-                          if (row > 0) const Spacer(),
-                          Container(
-                            height: 2,
-                            color: kPaperCream.withValues(alpha: 0.5),
+            child: entries.isEmpty
+                ? Row(
+                    children: <Widget>[
+                      for (int col = 0; col < 3; col++) ...<Widget>[
+                        if (col > 0) const SizedBox(width: 18),
+                        Expanded(
+                          child: Column(
+                            children: <Widget>[
+                              for (int row = 0; row < 5; row++) ...<Widget>[
+                                if (row > 0) const Spacer(),
+                                Container(
+                                  height: 2,
+                                  color: kPaperCream.withValues(alpha: 0.5),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: column(0, split),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: column(split, entries.length),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
           ),
         ],
       ),
@@ -5538,29 +5888,328 @@ class _QuotationBoard extends StatelessWidget {
   }
 }
 
+/// The Trans-Lux screen (technology State 1): the cabinet
+/// hung high on the wall, one slim border even on all four
+/// sides, and the ground glass carrying the tape's print in
+/// two lines, crawling as the tape prints. The screen
+/// streams the trades; the board below it keeps the
+/// standings — the room's two faces of the one tape.
+class _TransLuxScreen extends StatelessWidget {
+  const _TransLuxScreen({required this.lines});
+
+  /// The print as it stands on the glass: the step's prints,
+  /// in two lines, standing at the last one between prints.
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-trans-lux-screen'),
+      decoration: BoxDecoration(
+        color: _kWoodDark,
+        border: Border.all(color: const Color(0xFF2A1A0D), width: 2),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      padding: const EdgeInsets.all(5),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[Color(0xFFF3EDCF), Color(0xFFE4DCAE)],
+          ),
+          border: Border.all(color: kBrassDeep, width: 1),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              for (final String line in lines)
+                Text(
+                  line,
+                  maxLines: 1,
+                  style: brandSerif(
+                    fontSize: 13,
+                    color: const Color(0xFF33301F),
+                    letterSpacing: 1.1,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The radio console (technology State 5): a floor-standing
+/// walnut cabinet of the Philco console class — the speaker
+/// grille's vertical bars over their cloth, the round
+/// tuning dial and its knobs beneath, on small feet. It
+/// stands beneath the staff board, which the placement rule
+/// has risen to leave it whole.
+class _RadioConsole extends StatelessWidget {
+  const _RadioConsole();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-radio-console'),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFF7A4E26), Color(0xFF5A3A1E)],
+        ),
+        border: Border.all(color: const Color(0xFF3A2410), width: 2),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(10),
+          topRight: Radius.circular(10),
+          bottomLeft: Radius.circular(3),
+          bottomRight: Radius.circular(3),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(5, 6, 5, 3),
+      child: Column(
+        children: <Widget>[
+          // The grille: vertical bars over the speaker cloth.
+          Expanded(
+            flex: 5,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFC9A86A),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: <Widget>[
+                  for (int bar = 0; bar < 5; bar++)
+                    Container(width: 3, color: const Color(0xFF5A3A1E)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          // The dial and its knobs.
+          Expanded(
+            flex: 3,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF2A1A0D),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                Container(
+                  width: 15,
+                  height: 15,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E3B0),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: kBrassDeep, width: 2),
+                  ),
+                ),
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF2A1A0D),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // The feet.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Container(width: 5, height: 4, color: const Color(0xFF3A2410)),
+              Container(width: 5, height: 4, color: const Color(0xFF3A2410)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One drawer front of the office desk: an inset wooden
+/// panel with a brass cup pull, an honest drawer in the
+/// desk's own manner — the fronts of the drawers that carry
+/// the eggs.
+class _DeskDrawerFront extends StatelessWidget {
+  const _DeskDrawerFront();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _kWoodLight,
+        border: Border.all(color: const Color(0xFF4A2F18), width: 2),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Center(
+        child: Container(
+          width: 26,
+          height: 9,
+          decoration: const BoxDecoration(
+            color: kBrassDeep,
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(9),
+              bottomRight: Radius.circular(9),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The swivel chair at the desk's kneehole: its back — a
+/// curved top rail on slats over the seat — standing where
+/// the sitter sits, in front of the desk front.
+class _SwivelChair extends StatelessWidget {
+  const _SwivelChair();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        // The back: the curved rail and its slats.
+        Expanded(
+          flex: 6,
+          child: Container(
+            decoration: BoxDecoration(
+              color: _kWoodDark,
+              border: Border.all(color: const Color(0xFF2A1A0D), width: 2),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(26),
+                topRight: Radius.circular(26),
+                bottomLeft: Radius.circular(4),
+                bottomRight: Radius.circular(4),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                for (int slat = 0; slat < 3; slat++)
+                  Container(width: 5, color: _kWoodLight),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        // The seat.
+        Container(
+          height: 10,
+          decoration: BoxDecoration(
+            color: _kLeather,
+            border: Border.all(color: const Color(0xFF2A1A0D), width: 1.5),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        // The post.
+        Container(width: 7, height: 12, color: _kWoodDark),
+      ],
+    );
+  }
+}
+
 /// The ticker machine on its wooden stand, beneath the staff
 /// board: brass works under a glass dome, its tape spilling
 /// down the stand's face. The Trading Floor's second fixture.
+/// After the conversion (technology State 4) the machine in
+/// the same standing place is the black box: Western Union's
+/// high-speed printer in its black japanned case, the brass
+/// maker's plate on its face, its tape feeding from the top
+/// slot — the machine Mockup 30 draws on the desk, standing
+/// here in the code room's own measure, where the room's
+/// ticker has always stood.
 class _TickerMachine extends StatelessWidget {
-  const _TickerMachine();
+  const _TickerMachine({this.blackBox = false});
+
+  /// Whether the machine is the black box rather than the
+  /// glass dome.
+  final bool blackBox;
 
   @override
   Widget build(BuildContext context) {
     // The machine is drawn at its natural measure and scaled
     // to its place on the wall, so the fixture stands at any
     // size the room is shown.
-    return const FittedBox(
+    return FittedBox(
       fit: BoxFit.contain,
       child: SizedBox(
         width: 60,
         height: 130,
         child: Column(
           children: <Widget>[
-            _TickerHead(),
-            _TickerTape(),
+            if (blackBox) const _BlackBoxHead() else const _TickerHead(),
+            const _TickerTape(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The black box's case and plate, at the machine's natural
+/// measure (see _TickerMachine): the black japanned box, its
+/// brass Western Union plate, and the tape at its slot.
+class _BlackBoxHead extends StatelessWidget {
+  const _BlackBoxHead();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Container(
+          key: const ValueKey<String>('room-black-box'),
+          width: 48,
+          height: 36,
+          decoration: BoxDecoration(
+            color: const Color(0xFF1B1B1E),
+            border: Border.all(color: const Color(0xFF000000), width: 2),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(width: 26, height: 3, color: kPaperCream),
+              const SizedBox(height: 5),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: kBrassDeep,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Text(
+                  'W.U.',
+                  style: brandSerif(
+                    fontSize: 8,
+                    color: const Color(0xFFFBF5E3),
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(height: 6, width: 52, color: _kWoodDark),
+      ],
     );
   }
 }
@@ -5632,11 +6281,13 @@ class _TickerTape extends StatelessWidget {
 /// The clock and the calendar, one furniture piece: the
 /// brass-rimmed wall clock at five past nine (the morning of
 /// the drawing) and beneath it the calendar card, which states
-/// the standing date in the drawing's own form — the month,
-/// the year, and the weekday with its day. The calendar is an
-/// object of the room, and its text stands as the nameplate's
-/// does; the date also stands in the nameplate's line and the
-/// office record below, where assistive technology reads it.
+/// the standing date in the ruled form (Dec 12, 2026): the
+/// month in its band, the day large as a plain number, the
+/// weekday plainly with no "the" after it, and the year on
+/// the smallest line. The calendar is an object of the room,
+/// and its text stands as the nameplate's does; the date also
+/// stands in the nameplate's line and the office record
+/// below, where assistive technology reads it.
 class _ClockCalendar extends StatelessWidget {
   const _ClockCalendar({required this.date});
 
@@ -5652,6 +6303,7 @@ class _ClockCalendar extends StatelessWidget {
         const SizedBox(height: 6),
         Expanded(
           child: Container(
+            key: const ValueKey<String>('room-calendar'),
             width: double.infinity,
             decoration: BoxDecoration(
               color: kPaperCream,
@@ -5687,23 +6339,42 @@ class _ClockCalendar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${date.year}',
-                    style: brandSerif(
-                      fontSize: 21,
-                      color: kInkBrown,
-                      fontWeight: FontWeight.w700,
+                // The ruled calendar form (Dec 12, 2026): the
+                // day stands large as a plain number in the
+                // deep rust, the weekday reads plainly beneath
+                // it with no "the" after it, and the year
+                // takes the smallest line. The three lines
+                // stand in one fitted block, so the card
+                // carries the form whole at any size the room
+                // is shown.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Text(
+                          '${date.day}',
+                          style: brandSerif(
+                            fontSize: 30,
+                            color: kEraDeepRust,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          weekday,
+                          style: brandSerif(
+                            fontSize: 12.5,
+                            color: kInkBrown,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${date.year}',
+                          style: brandSerif(fontSize: 11, color: kInkBrown),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '$weekday the ${_ordinalDay(date.day)}',
-                    style: brandSerif(fontSize: 11.5, color: kInkBrown),
                   ),
                 ),
               ],

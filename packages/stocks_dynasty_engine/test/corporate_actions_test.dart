@@ -228,5 +228,79 @@ void main() {
           CorporateActionKind.cashDividend);
       expect(restored.firmPortfolio.sharesOf('action-co'), 20);
     });
+
+    // The externalRights kind (DATA-DECISIONS-2026-12-12-v49,
+    // commissioned by the Data lane): subscription rights for
+    // the shares of a DIFFERENT company, recorded-only exactly
+    // as rights are. The Pennroad form: the issuer's holders
+    // receive rights at one share of the other company for
+    // each two shares held.
+    MarketDataPack externalRightsPack() {
+      final companies = [Fixtures.company(id: 'rail-co')];
+      final series = [
+        PriceSeries(
+            companyID: 'rail-co',
+            points: Fixtures.points(
+                [(1, 1, 800), (2, 1, 800), (3, 1, 800), (4, 1, 800)]))
+      ];
+      final log = CorporateActionLog(companyID: 'rail-co', actions: [
+        CorporateAction(
+            date: const GameDate(year: 1926, month: 3, day: 1),
+            kind: CorporateActionKind.externalRights,
+            ratioNumerator: 1,
+            ratioDenominator: 2,
+            verification: VerificationStatus.placeholder,
+            note: 'Test fixture: rights to another company.'),
+      ]);
+      return MarketDataPack(
+        packID: 'fixture-external-rights-pack',
+        packVersion: 1,
+        companies: companies,
+        series: series,
+        events: [],
+        corporateActions: [log],
+        dataStatus: VerificationStatus.placeholder,
+      );
+    }
+
+    test('testExternalRightsPackDecodesFromJson', () {
+      // The acceptance the Data lane's reissue waits on: a pack
+      // whose JSON carries the token decodes whole, the kind
+      // reads back as externalRights, and the entry round-trips.
+      final pack = externalRightsPack();
+      final decoded = MarketDataPack.fromJson(pack.toJson());
+      expect(decoded, pack);
+      final action = decoded.corporateActions.single.actions.single;
+      expect(action.kind, CorporateActionKind.externalRights);
+      expect(action.kind.rawValue, 'externalRights');
+      expect(action.ratioNumerator, 1);
+      expect(action.ratioDenominator, 2);
+      expect(action.isMechanicallyApplied, isFalse);
+    });
+
+    test('testExternalRightsCrossingIsRecordedOnly', () {
+      final engine = Fixtures.engine(pack: externalRightsPack());
+      engine.execute(const Order(
+          side: OrderSide.buy, companyID: 'rail-co', shares: 10));
+      final cashBefore = engine.firmPortfolio.cashCents;
+      final basisBefore =
+          engine.firmPortfolio.positionFor('rail-co')?.totalCostCents;
+      engine.step(); // February: nothing crosses.
+      final report = engine.step(); // March: the rights cross.
+      expect(report.corporateActions.length, 1);
+      final applied = report.corporateActions[0];
+      expect(applied.action.kind, CorporateActionKind.externalRights);
+      // Recorded-only, in the standing rights shape: shares,
+      // cash, and cost basis all stand exactly as they stood.
+      expect(applied.sharesBefore, 10);
+      expect(applied.sharesAfter, 10);
+      expect(applied.cashPaidCents, 0);
+      expect(applied.realizedGainCents, 0);
+      expect(engine.firmPortfolio.sharesOf('rail-co'), 10);
+      expect(engine.firmPortfolio.cashCents, cashBefore);
+      expect(engine.firmPortfolio.positionFor('rail-co')?.totalCostCents,
+          basisBefore);
+      expect(engine.corporateActionHistory.length, 1);
+    });
   });
 }

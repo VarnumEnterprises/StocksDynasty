@@ -325,8 +325,17 @@ class GameEngine {
 
   /// Executes one market order for the firm portfolio at the latest
   /// price a broker could have known on the current date.
-  OrderOutcome execute(Order order) {
-    return executeOn(order, _firmPortfolio);
+  ///
+  /// [asOf] prices the order at the latest price a broker could
+  /// have known on that earlier date instead: the tape-lag
+  /// execution the app layer works on the crash days of October
+  /// 1929, when the tape had not yet printed the day's own
+  /// business and the only actable prices were the ones it had
+  /// printed (the technology pass, 0.4.x). No standing caller
+  /// passes it, and the golden scenarios never do: with [asOf]
+  /// null the execution is the standing one, unchanged.
+  OrderOutcome execute(Order order, {GameDate? asOf}) {
+    return executeOn(order, _firmPortfolio, asOf: asOf);
   }
 
   /// Executes one market order against any portfolio the engine
@@ -340,7 +349,14 @@ class GameEngine {
   /// the account's cash movement here and paid over to the firm
   /// by the desk that worked the order, which is the moment
   /// client money becomes firm money.
-  OrderOutcome executeOn(Order order, Portfolio portfolio) {
+  ///
+  /// [asOf] prices the order at an earlier date's latest known
+  /// price, as [execute] describes; the tradability and the
+  /// commission schedule still read the clock's own date — the
+  /// day the order is worked is today, and only the tape's
+  /// printed price lags.
+  OrderOutcome executeOn(Order order, Portfolio portfolio,
+      {GameDate? asOf}) {
     if (order.shares <= 0) {
       return const OrderRejected(OrderRejection.nonPositiveShares);
     }
@@ -352,7 +368,7 @@ class GameEngine {
     if (!company.isTradable(on: today)) {
       return const OrderRejected(OrderRejection.notTradableOnDate);
     }
-    final point = pack.priceOf(order.companyID, asOf: today);
+    final point = pack.priceOf(order.companyID, asOf: asOf ?? today);
     if (point == null) {
       return const OrderRejected(OrderRejection.noVisiblePrice);
     }
@@ -624,6 +640,7 @@ class GameEngine {
           realizedGainCents: 0,
         );
       case CorporateActionKind.rights:
+      case CorporateActionKind.externalRights:
       case CorporateActionKind.merger:
       case CorporateActionKind.nameChange:
         return AppliedCorporateAction(

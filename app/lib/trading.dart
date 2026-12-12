@@ -69,6 +69,7 @@ import 'brand.dart';
 import 'company.dart';
 import 'founding.dart';
 import 'saves.dart';
+import 'technology.dart';
 import 'tutorial.dart';
 
 /// The lighter paper of the order ticket and the step notice slip,
@@ -394,9 +395,25 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     super.dispose();
   }
 
+  /// The late-tape day standing on this morning, where the
+  /// tape runs late (State 3 of the technology pass): the
+  /// day whose documented lag binds the floor's prices to
+  /// the printed tape. Null on every ordinary morning.
+  TapeLagDay? get _lagDay =>
+      tapeLagOn(engine: _engine, house: _session.house);
+
+  /// The date the floor's prices read: the last completed
+  /// tape's date on a late-tape day, and the morning's own
+  /// date everywhere else. Every price on this page — the
+  /// board, the ticket, the holdings value — reads this one
+  /// date, so the floor never shows a price the tape has not
+  /// printed on a day it runs late.
+  GameDate get _priceDate =>
+      tapeAsOf(engine: _engine, house: _session.house) ?? _today;
+
   String? _firstPricedCompanyID() {
     for (final Company company in _engine.pack.companies) {
-      if (_engine.pack.priceOf(company.id, asOf: _today) != null) {
+      if (_visiblePoint(company.id) != null) {
         return company.id;
       }
     }
@@ -406,20 +423,28 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   }
 
   PricePoint? _visiblePoint(String companyID) {
-    return _engine.pack.priceOf(companyID, asOf: _today);
+    return tapePriceOf(
+      engine: _engine,
+      companyID: companyID,
+      house: _session.house,
+    );
   }
 
   /// The point before the visible one: the change on the board is
-  /// measured against it, and only where one exists.
+  /// measured against it, and only where one exists. On a
+  /// late-tape day both points stand on the printed tape: the
+  /// change is the tape's own movement, never a step into a
+  /// price the tape has not printed.
   PricePoint? _previousPoint(String companyID) {
     final PriceSeries? series = _engine.pack.seriesFor(companyID);
     if (series == null) {
       return null;
     }
+    final GameDate asOf = _priceDate;
     PricePoint? previous;
     PricePoint? current;
     for (final PricePoint point in series.points) {
-      if (point.date > _today) {
+      if (point.date > asOf) {
         break;
       }
       previous = current;
@@ -585,8 +610,13 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     if (company == null) {
       return;
     }
+    // On a late-tape day the order fills at the printed
+    // tape's price: the only price the house could have
+    // known (State 3). On every other morning the asOf
+    // stands null and the execution is the standing one.
     final OrderOutcome outcome = _engine.execute(
       Order(side: side, companyID: companyID, shares: _quantity),
+      asOf: tapeAsOf(engine: _engine, house: _session.house),
     );
     // A filled order is the walk's Buy step completing — and a
     // player who trades ahead of the plaque carries the walk
@@ -653,6 +683,60 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     }
   }
 
+  /// The late tape's standing notice (State 3): the day's
+  /// documented lag, stated in the era's figures, and the
+  /// floor's working rule under it — the board trades at the
+  /// prices the tape has printed. A live region, as the
+  /// floor's own result lines are: the notice is the day's
+  /// news, and it is announced as the day is met.
+  Widget _lagNotice(TapeLagDay lag) {
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: 'The tape is running late. ${lag.lagStatement} '
+          'The board trades at the prices the tape has '
+          'printed, the last completed tape of '
+          '${formatFullDate(_priceDate)}.',
+      child: ExcludeSemantics(
+        child: Container(
+          key: const ValueKey<String>('tape-lag-notice'),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFBF5E3),
+            border: Border.all(color: kEraDeepRust, width: 1.5),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'The Tape Is Running Late',
+                style: brandSerif(
+                  fontSize: 18,
+                  color: kEraDeepRust,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${lag.lagStatement} The board trades at the '
+                'prices the tape has printed — the last '
+                'completed tape, of ${formatFullDate(_priceDate)}. '
+                'No order can be worked at a price the tape has '
+                'not reached.',
+                style: brandSerif(
+                  fontSize: 15.5,
+                  color: kInkBrown,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -695,7 +779,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                           value: formatCents(
                             _engine.firmPortfolio.marketValueCents(
                               pack: _engine.pack,
-                              asOf: _today,
+                              asOf: _priceDate,
                             ),
                           ),
                         ),
@@ -729,6 +813,10 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                         }
                       },
                     ),
+                    if (_lagDay != null) ...<Widget>[
+                      const SizedBox(height: 18),
+                      _lagNotice(_lagDay!),
+                    ],
                     const SizedBox(height: 22),
                     LayoutBuilder(
                       builder:

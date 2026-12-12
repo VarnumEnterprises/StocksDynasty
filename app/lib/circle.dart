@@ -1447,6 +1447,7 @@ class _CircleMemberPageState extends State<CircleMemberPage> {
       final ClientTicketQuote? quote = quoteClientTicket(
         engine: _engine,
         ticket: ticket,
+        house: _session.house,
       );
       if (quote == null) {
         children.add(

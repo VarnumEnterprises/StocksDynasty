@@ -61,6 +61,7 @@ import 'house_state.dart';
 import 'rivals_state.dart';
 import 'staffing.dart' show keyLoadForBroker;
 import 'staffing_state.dart' show kKeyClientsPerBroker;
+import 'technology.dart';
 import 'tray_state.dart';
 import 'variation.dart';
 
@@ -1529,7 +1530,8 @@ CounselFollowResult followCounsel({
     sourceItemID: offer.id,
     origin: TicketOrigin.instruction,
   );
-  if (quoteClientTicket(engine: engine, ticket: ticket) == null) {
+  if (quoteClientTicket(engine: engine, ticket: ticket, house: house) ==
+      null) {
     return const CounselFollowResult(
       outcome: CounselFollowOutcome.noVisiblePrice,
     );
@@ -1542,6 +1544,9 @@ CounselFollowResult followCounsel({
       shares: offer.shares,
     ),
     portfolio,
+    // A counsel order worked on a late-tape day fills at
+    // the printed tape, as every order does (State 3).
+    asOf: tapeAsOf(engine: engine, house: house),
   );
   if (outcome is OrderRejected) {
     return CounselFollowResult(
