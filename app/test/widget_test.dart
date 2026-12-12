@@ -103,7 +103,23 @@
 // parser strict, the seeding counts to Decision 18, the
 // reconciliation to its dates — a later face never early, a
 // closing never before its morning — the conduct law to its
-// tempering, and the book's JSON to a round trip.
+// tempering, and the book's JSON to a round trip. The tray
+// tests (Decisions 89, 94, 96, 97, and 98) open the Message
+// Tray from the office and the Client Book on a founded firm:
+// the tray fills with the mornings — house memoranda at the
+// joining, correspondence on its schedule, letters of color on
+// theirs — its counts standing in words, and a letter read
+// where it stands; a hand-set changed-instruction letter
+// answered in the tray lands in the client's standing through
+// the conduct law and in the detail page's Standing
+// Instructions; the assistant's conversation shows a drafted
+// reply that moves nothing until its own Send is pressed, and
+// a prepared ticket that executes nothing at all; and the
+// tray's state persists beside the firm and restores by
+// Continue. The plain tests hold the line banks strict, the
+// variation engine seeded — the same firm dealt the same
+// lines, another firm dealt differently — and the tray's
+// generation, answering, neglect, and JSON to the same laws.
 
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -117,6 +133,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/client_state.dart';
 import 'package:stocks_dynasty/clients.dart';
 import 'package:stocks_dynasty/company.dart';
+import 'package:stocks_dynasty/conversation.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/founding.dart';
 import 'package:stocks_dynasty/links.dart';
@@ -124,6 +141,10 @@ import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
 import 'package:stocks_dynasty/saves.dart';
 import 'package:stocks_dynasty/trading.dart';
+import 'package:stocks_dynasty/tray.dart';
+import 'package:stocks_dynasty/tray_state.dart';
+import 'package:stocks_dynasty/variation.dart';
+import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
@@ -4287,6 +4308,629 @@ void main() {
     );
     expect(restored, standard);
   });
+
+  // The line banks (Decision 89): strictly parsed, and the
+  // engine over them seeded — a firm's text stable under its
+  // seed, and varied across firms.
+  test('Line banks parse strictly, and the variation engine is seeded', () {
+    final LineBanks banks = parseLineBanks(
+      '{"banks":{"a":["One","Two for {firm}"],"b":["Solo"]}}',
+    );
+    expect(banks.bank('a').length, 2);
+    expect(banks.bank('b').single, 'Solo');
+    expect(() => banks.bank('missing'), throwsStateError);
+    // Strict shapes: an empty bank, an unknown slot, an unclosed
+    // slot, and a missing banks object all fail the parse.
+    expect(
+      () => parseLineBanks('{"banks":{"a":[]}}'),
+      throwsFormatException,
+    );
+    expect(
+      () => parseLineBanks('{"banks":{"a":["Bad {nope}"]}}'),
+      throwsFormatException,
+    );
+    expect(
+      () => parseLineBanks('{"banks":{"a":["Bad {firm"]}}'),
+      throwsFormatException,
+    );
+    expect(() => parseLineBanks('{"items":[]}'), throwsFormatException);
+    // Determinism: the same seed and key choose the same line,
+    // every time.
+    const List<String> lines = <String>['L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
+    for (int i = 0; i < 20; i++) {
+      expect(
+        variationPick(lines, seed: 42, key: 'key-$i'),
+        variationPick(lines, seed: 42, key: 'key-$i'),
+      );
+    }
+    // Variation across firms: two seeds deal differently
+    // somewhere across forty keys.
+    bool differs = false;
+    for (int i = 0; i < 40; i++) {
+      if (variationPick(lines, seed: 42, key: 'key-$i') !=
+          variationPick(lines, seed: 99, key: 'key-$i')) {
+        differs = true;
+      }
+    }
+    expect(differs, isTrue);
+    // Fill: slots substitute, and an unfilled slot is an error.
+    expect(variationFill('Dear {firm}.', <String, String>{'firm': 'Acme'}),
+        'Dear Acme.');
+    expect(
+      () => variationFill('Dear {firm}.', <String, String>{}),
+      throwsFormatException,
+    );
+  });
+
+  // The tray's own laws (Decisions 94 and 96): generation on
+  // its schedule, an answer landing through the conduct law, an
+  // unanswered letter drawing neglect once, and the state
+  // round-tripping through its canonical bytes.
+  test('Tray generation, answering, neglect, and the round trip', () {
+    final ClientRoster roster = parseClientRoster(
+      '{"clients":['
+      '{"id":"alpha","name":"Alpha Aames","pronoun":"he",'
+      '"investsIn":"Railroads","controlStyle":"mandate",'
+      '"style":"Measured.","instruction":"Alpha instruction.",'
+      '"patience":"measured","startingStanding":50,'
+      '"spanStart":"1926-01","spanEnd":"1936-12",'
+      '"exitDate":null,"exitLine":null,'
+      '"bio":[{"from":"1926-01","text":"Alpha stands."}]},'
+      '{"id":"bravo","name":"Bravo Boone","pronoun":"she",'
+      '"investsIn":"Pictures","controlStyle":"advisory",'
+      '"style":"Quick.","instruction":"Bravo instruction.",'
+      '"patience":"quick","startingStanding":60,'
+      '"spanStart":"1926-01","spanEnd":"1936-12",'
+      '"exitDate":null,"exitLine":null,'
+      '"bio":[{"from":"1926-01","text":"Bravo stands."}]}'
+      '],"openingCounts":{"classroom":3,"standard":2,"hardcore":1},'
+      '"pooledSeeds":{'
+      '"classroom":{"clientCount":30,"combinedFundsCents":900000,"standing":60},'
+      '"standard":{"clientCount":20,"combinedFundsCents":600000,"standing":60},'
+      '"hardcore":{"clientCount":12,"combinedFundsCents":360000,"standing":60}},'
+      '"pooledFlavor":"Small savers."}',
+    );
+    final LineBanks banks = _trayTestBanks();
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final TrayWorld world = TrayWorld(
+      firmSeed: 42,
+      firmName: 'Test and Co.',
+      firmCashCents: 1000000,
+      pack: pack,
+    );
+    bool reconcile(GameDate today) => reconcileTray(
+          tray: tray,
+          book: book,
+          roster: roster,
+          banks: banks,
+          world: world,
+          today: today,
+        );
+
+    // At the opening morning: a house memorandum for each
+    // seated client, and nothing else — and the pass is
+    // idempotent at the same morning.
+    expect(reconcile(opened), isTrue);
+    expect(tray.items.length, 2);
+    expect(
+      tray.items.every((TrayItem i) => i.kind == TrayItemKind.memorandum),
+      isTrue,
+    );
+    expect(reconcile(opened), isFalse);
+
+    // By January 20 the opening letters (due the eleventh) and
+    // the first letters of color (due the eighteenth) stand.
+    reconcile(GameDate(year: 1926, month: 1, day: 20));
+    final List<TrayItem> correspondence = tray.items
+        .where((TrayItem i) => i.kind == TrayItemKind.correspondence)
+        .toList();
+    expect(correspondence.length, 2);
+    expect(
+      correspondence.every((TrayItem i) => i.decisionKind == null),
+      isTrue,
+    );
+    expect(
+      tray.items.where((TrayItem i) => i.kind == TrayItemKind.color).length,
+      2,
+    );
+    expect(tray.unreadCount, tray.items.length);
+
+    // The same firm, rebuilt from its seed, is dealt the same
+    // letters: the tray's text is stable for a firm.
+    final ClientBookState bookAgain = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    final MessageTrayState trayAgain = seedMessageTray(openedOn: opened);
+    reconcileTray(
+      tray: trayAgain,
+      book: bookAgain,
+      roster: roster,
+      banks: banks,
+      world: world,
+      today: GameDate(year: 1926, month: 1, day: 20),
+    );
+    expect(
+      trayAgain.items.map((TrayItem i) => i.subject).toList(),
+      tray.items.map((TrayItem i) => i.subject).toList(),
+    );
+
+    // Walk forward until a changed-instruction letter stands
+    // open, and accept it: the instruction lands on the
+    // account, and standing moves by tempered attention plus
+    // execution (measured 10, slow 5, quick 15).
+    TrayItem? instruction;
+    GameDate cursor = GameDate(year: 1926, month: 1, day: 20);
+    for (int i = 0; i < 60 && instruction == null; i++) {
+      cursor = cursor.addingDays(7);
+      reconcile(cursor);
+      for (final TrayItem item in tray.pendingDecisions) {
+        if (item.decisionKind == TrayDecisionKind.changedInstruction) {
+          instruction = item;
+          break;
+        }
+      }
+    }
+    expect(instruction, isNotNull);
+    final ClientAccountState account = book.accountFor(instruction!.clientID!)!;
+    final ClientPerson person = roster.forClient(instruction.clientID!)!;
+    final int standingBefore = account.standing;
+    expect(
+      answerTrayItem(
+        tray: tray,
+        book: book,
+        roster: roster,
+        item: instruction,
+        choiceID: 'accept',
+        today: cursor,
+      ),
+      isTrue,
+    );
+    expect(account.instructionOverride, instruction.instructionText);
+    final int expectedMove = switch (person.temperament) {
+      ClientTemperament.measured => 10,
+      ClientTemperament.slow => 5,
+      ClientTemperament.quick => 15,
+    };
+    expect(account.standing, standingBefore + expectedMove);
+    expect(
+      account.history.any(
+        (ClientHistoryEntry e) => e.text == kTrayAcceptedInstructionLine,
+      ),
+      isTrue,
+    );
+    expect(instruction.answeredChoice, 'accept');
+    // A second answer is refused.
+    expect(
+      answerTrayItem(
+        tray: tray,
+        book: book,
+        roster: roster,
+        item: instruction,
+        choiceID: 'decline',
+        today: cursor,
+      ),
+      isFalse,
+    );
+
+    // Walk until another decision stands open, then past its
+    // patience: neglect lands once, tempered (measured −3,
+    // slow −1, quick −4), and the item closes.
+    TrayItem? second;
+    for (int i = 0; i < 60 && second == null; i++) {
+      cursor = cursor.addingDays(7);
+      reconcile(cursor);
+      for (final TrayItem item in tray.pendingDecisions) {
+        if (item.id != instruction.id) {
+          second = item;
+          break;
+        }
+      }
+    }
+    expect(second, isNotNull);
+    final ClientAccountState secondAccount =
+        book.accountFor(second!.clientID!)!;
+    final ClientPerson secondPerson = roster.forClient(second.clientID!)!;
+    final int beforeNeglect = secondAccount.standing;
+    reconcile(second.deadline!.addingDays(1));
+    expect(second.expired, isTrue);
+    final int expectedNeglect = switch (secondPerson.temperament) {
+      ClientTemperament.measured => -3,
+      ClientTemperament.slow => -1,
+      ClientTemperament.quick => -4,
+    };
+    expect(secondAccount.standing, beforeNeglect + expectedNeglect);
+    expect(
+      secondAccount.history.any(
+        (ClientHistoryEntry e) => e.text == kTrayUnansweredLine,
+      ),
+      isTrue,
+    );
+    // Neglect does not land twice.
+    final int afterNeglect = secondAccount.standing;
+    reconcile(second.deadline!.addingDays(30));
+    expect(secondAccount.standing, afterNeglect);
+
+    // The tray round-trips through its canonical bytes.
+    final MessageTrayState restored = MessageTrayState.fromJson(
+      parseJson(tray.encodeCanonical()),
+    );
+    expect(restored, tray);
+  });
+
+  // The Message Tray (Decision 96): founded through the real
+  // flow, the tray fills with the mornings — memoranda at the
+  // joining, correspondence and letters of color on their
+  // schedules — its counts stand in words, and a letter reads
+  // where it stands.
+  testWidgets('The tray fills with the mornings and reads from the office',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+
+    // The tray's own file stands beside the firm from the
+    // founding write.
+    await _settleUntil(tester, () => _messageTrayOnDisk(documents) != null);
+    expect(_messageTrayOnDisk(documents), isNotNull);
+
+    // The office carries the tray's door and the assistant's.
+    final Finder office = find.byType(OfficePage);
+    expect(
+      find.descendant(of: office, matching: find.text('The Message Tray')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.text('Talk to Your Assistant'),
+      ),
+      findsOneWidget,
+    );
+
+    // Three weeks on: three joining memoranda, three opening
+    // letters (due the eleventh), and three letters of color
+    // (due the eighteenth) — nine items, all unread.
+    for (int i = 0; i < 3; i++) {
+      await _tapOfficeAdvance(tester);
+    }
+    await _openTray(tester);
+    expect(find.text('9 items stand unread.'), findsOneWidget);
+    expect(find.text('Correspondence'), findsOneWidget);
+    expect(find.text('House Memoranda'), findsOneWidget);
+    expect(find.text('Letters of Color'), findsOneWidget);
+    expect(find.textContaining('From Babe Ruff'), findsWidgets);
+
+    // A letter opens and reads where it stands, and the count
+    // follows it home.
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(MessageTrayPage),
+            matching: find.textContaining('From Babe Ruff • Unread'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TrayItemPage), findsOneWidget);
+    expect(find.text('Back to the Tray'), findsOneWidget);
+    expect(find.textContaining('account'), findsWidgets);
+    await tester.ensureVisible(find.text('Back to the Tray'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to the Tray'));
+    await tester.pumpAndSettle();
+    expect(find.text('8 items stand unread.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(OfficePage),
+        matching: find.text('8 unread in the tray.'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // A correspondence decision landing (Decisions 94 and 96): a
+  // hand-set changed-instruction letter, answered in the tray,
+  // moves the client's standing through the conduct law and
+  // stands in the detail page's Standing Instructions.
+  testWidgets('A correspondence decision lands in the client systems',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000003',
+      services: SaveServices.inDirectory(documents),
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'clara-bowtie',
+          joinedOn: const GameDate(year: 1926, month: 1, day: 2),
+          standing: 78,
+          history: <ClientHistoryEntry>[
+            const ClientHistoryEntry(
+              date: GameDate(year: 1926, month: 1, day: 2),
+              text: 'The account opened with the firm.',
+            ),
+          ],
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(openedOn: GameDate(year: 1926, month: 1, day: 2));
+    const String proposal =
+        'Hold a reserve in cash at all times, so that a good chance '
+        'never finds the account empty.';
+    tray.items.add(
+      TrayItem(
+        id: 'clara-bowtie-c2',
+        kind: TrayItemKind.correspondence,
+        date: GameDate(year: 1926, month: 1, day: 2),
+        clientID: 'clara-bowtie',
+        subject: 'A Change in the Instruction on My Account',
+        body: 'Dear Sirs,\n\nI write to ask a change. $proposal\n\n'
+            'Yours truly,\nClara Bowtie',
+        decisionKind: TrayDecisionKind.changedInstruction,
+        deadline: GameDate(year: 1926, month: 1, day: 30),
+        instructionText: proposal,
+      ),
+    );
+    session.messageTray = tray;
+
+    await tester.pumpWidget(MaterialApp(home: MessageTrayPage(session: session)));
+    await _settleUntil(
+      tester,
+      () => find
+          .text('A Change in the Instruction on My Account')
+          .evaluate()
+          .isNotEmpty,
+    );
+    await tester.tap(find.text('A Change in the Instruction on My Account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TrayItemPage), findsOneWidget);
+    await tester.ensureVisible(find.text('Accept the New Instruction'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Accept the New Instruction'));
+    // The answer's record stands once the save chain lands.
+    await _settleUntil(
+      tester,
+      () => find
+          .textContaining('Answered on January 2, 1926')
+          .evaluate()
+          .isNotEmpty,
+    );
+
+    // The answer stands on the item, the instruction stands on
+    // the account, and standing moved by tempered attention
+    // plus execution — Clara Bowtie is measured: 78 + 4 + 6.
+    final TrayItem item = tray.itemFor('clara-bowtie-c2')!;
+    expect(item.answeredChoice, 'accept');
+    final ClientAccountState account = book.accountFor('clara-bowtie')!;
+    expect(account.instructionOverride, proposal);
+    expect(account.standing, 88);
+    expect(
+      account.history.any(
+        (ClientHistoryEntry e) => e.text == kTrayAcceptedInstructionLine,
+      ),
+      isTrue,
+    );
+    expect(find.textContaining('Answered on January 2, 1926'), findsOneWidget);
+
+    // The detail page speaks the changed instruction. The key
+    // stands the app fresh: the tray's route stack does not
+    // carry into the new tree.
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: ClientDetailPage(session: session, clientID: 'clara-bowtie'),
+      ),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('Standing Instructions').evaluate().isNotEmpty,
+    );
+    await _scrollDetailTo(tester, find.text('Standing Instructions'));
+    expect(find.text(proposal), findsOneWidget);
+    expect(
+      find.textContaining('Changed by letter'),
+      findsOneWidget,
+    );
+  });
+
+  // The assistant's preparations (Decision 97): a drafted reply
+  // moves nothing until its own Send is pressed, and a
+  // prepared ticket executes nothing at all — the firm's cash
+  // and the client's account stand exactly as they stood.
+  testWidgets('The assistant prepares, and only the player completes',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000004',
+      services: SaveServices.inDirectory(documents),
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: const GameDate(year: 1926, month: 1, day: 2),
+          standing: 52,
+          history: <ClientHistoryEntry>[
+            const ClientHistoryEntry(
+              date: GameDate(year: 1926, month: 1, day: 2),
+              text: 'The account opened with the firm.',
+            ),
+          ],
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(openedOn: GameDate(year: 1926, month: 1, day: 2));
+    tray.items.add(
+      TrayItem(
+        id: 'henry-fjord-c2',
+        kind: TrayItemKind.correspondence,
+        date: GameDate(year: 1926, month: 1, day: 2),
+        clientID: 'henry-fjord',
+        subject: 'A Word About the Care of My Account',
+        body: 'Dear Sirs,\n\nMy statements have come late twice '
+            'running.\n\nYours truly,\nHenry Fjord',
+        decisionKind: TrayDecisionKind.complaint,
+        deadline: GameDate(year: 1926, month: 2, day: 15),
+      ),
+    );
+    tray.preparations.add(
+      PreparedTicket(
+        id: 'ticket-henry-fjord-c3',
+        clientID: 'henry-fjord',
+        companyID: 'united-states-steel',
+        shares: 20,
+        createdOn: GameDate(year: 1926, month: 1, day: 2),
+        sourceItemID: 'henry-fjord-c3',
+      ),
+    );
+    session.messageTray = tray;
+    final int firmCashBefore = engine.firmPortfolio.cashCents;
+
+    await tester.pumpWidget(
+      MaterialApp(home: AssistantConversationPage(session: session)),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('A Drafted Reply').evaluate().isNotEmpty,
+    );
+    await tester.scrollUntilVisible(
+      find.text('A Drafted Reply'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(AssistantConversationPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The draft stands addressed and signed, and nothing has
+    // moved: the complaint is unanswered and standing is 52.
+    expect(find.textContaining('Dear Mr. Fjord,'), findsOneWidget);
+    expect(find.textContaining('Chen & Co.'), findsWidgets);
+    expect(tray.itemFor('henry-fjord-c2')!.answeredChoice, isNull);
+    expect(book.accountFor('henry-fjord')!.standing, 52);
+
+    // The ticket stands prepared, naming its honest wait: the
+    // account holds no funds placed yet.
+    await tester.scrollUntilVisible(
+      find.text('A Ticket Made Out'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(AssistantConversationPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Buy 20 shares of United States Steel'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('The account holds no funds placed yet'),
+      findsOneWidget,
+    );
+
+    // The reply's own Send completes it: tempered attention
+    // lands — Henry Fjord is slow: 52 + 2 — and the draft
+    // leaves the desk.
+    await tester.scrollUntilVisible(
+      find.text('Send the Reply'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(AssistantConversationPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send the Reply'));
+    // The sent line stands once the save chain lands.
+    await _settleUntil(
+      tester,
+      () => find
+          .textContaining('Sent. Henry Fjord has the answer')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(tray.itemFor('henry-fjord-c2')!.answeredChoice, 'reply');
+    expect(book.accountFor('henry-fjord')!.standing, 54);
+    expect(
+      find.textContaining('Sent. Henry Fjord has the answer'),
+      findsOneWidget,
+    );
+    expect(find.text('A Drafted Reply'), findsNothing);
+
+    // And nothing executed anywhere: the firm's cash and the
+    // client's account stand exactly as they stood.
+    expect(engine.firmPortfolio.cashCents, firmCashBefore);
+    final ClientAccountState fjord = book.accountFor('henry-fjord')!;
+    expect(fjord.cashCents, 0);
+    expect(fjord.holdings, isEmpty);
+  });
+
+  // Tray persistence (Decisions 96 and 80): the tray's file
+  // stands in the saves folder beside the firm, and a firm
+  // returned to by Continue finds its tray standing as it was
+  // left.
+  testWidgets('Tray state persists beside the firm and restores',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+
+    // Two weeks on: three joining memoranda and the three
+    // opening letters stand in the tray's file.
+    await _tapOfficeAdvance(tester);
+    await _tapOfficeAdvance(tester);
+    await _settleUntil(
+      tester,
+      () => _messageTrayOnDisk(documents)?.items.length == 6,
+    );
+    expect(_messageTrayOnDisk(documents)?.items.length, 6);
+
+    await _leaveOfficeToTitle(tester);
+    await _continueToOffice(tester);
+    await _openTray(tester);
+    expect(find.text('6 items stand unread.'), findsOneWidget);
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -4463,6 +5107,95 @@ Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
   await _dismissPaperIfStanding(tester);
+}
+
+/// Opens the Message Tray from the office, by its plaque, and
+/// waits for the tray to stand. Stands in the office when called.
+Future<void> _openTray(WidgetTester tester) async {
+  final Finder office = find.byType(OfficePage);
+  final Finder door = find.descendant(
+    of: office,
+    matching: find.text('The Message Tray'),
+  );
+  await tester.ensureVisible(door);
+  await tester.pumpAndSettle();
+  await tester.tap(door);
+  await _settleUntil(
+    tester,
+    () => find.byType(MessageTrayPage).evaluate().isNotEmpty,
+  );
+  expect(find.byType(MessageTrayPage), findsOneWidget);
+}
+
+/// Reads the one message tray standing in the folder's saves,
+/// synchronously, or null when no tray file has landed yet or
+/// the folder holds more than one — the companion of
+/// [_clientBookOnDisk] for the tray that stands in the saves
+/// folder's trays folder beside the firm.
+MessageTrayState? _messageTrayOnDisk(Directory documents) {
+  final Directory trays = Directory(
+    '${documents.path}/saves/${FirmSaveStore.messageTraysFolderName}',
+  );
+  if (!trays.existsSync()) {
+    return null;
+  }
+  final List<File> files = trays
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return MessageTrayState.fromJson(parseJson(files.single.readAsStringSync()));
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The small line banks the plain tray test generates from:
+/// two lines in every bank the tray's makers touch, so the
+/// seeded engine has a choice to make in each.
+LineBanks _trayTestBanks() {
+  List<String> two(String a, String b) => <String>[a, b];
+  return LineBanks(<String, List<String>>{
+    'greetingHouse': two('Dear Sirs,', 'Gentlemen,'),
+    'closingClient': two('Yours truly,', 'Yours very truly,'),
+    'openingThanksBody': two(
+      'Thanks body one for {firm}.',
+      'Thanks body two for {firm}.',
+    ),
+    'subjectOpening': two('Opening Subject One', 'Opening Subject Two'),
+    'instructionLead': two('Lead one. {proposal}', 'Lead two. {proposal}'),
+    'instructionProposal': two('Proposal one stands.', 'Proposal two stands.'),
+    'instructionClose': two('Close one.', 'Close two.'),
+    'subjectInstruction': two(
+      'Instruction Subject One',
+      'Instruction Subject Two',
+    ),
+    'complaintBody': two('Complaint body one.', 'Complaint body two.'),
+    'complaintClose': two('Complaint close one.', 'Complaint close two.'),
+    'subjectComplaint': two('Complaint Subject One', 'Complaint Subject Two'),
+    'meetingBody': two('Meeting body one.', 'Meeting body two.'),
+    'meetingClose': two('Meeting close one.', 'Meeting close two.'),
+    'subjectMeeting': two('Meeting Subject One', 'Meeting Subject Two'),
+    'orderBody': two(
+      'Buy {shares} of {company}, one.',
+      'Buy {shares} of {company}, two.',
+    ),
+    'orderClose': two('Order close one.', 'Order close two.'),
+    'subjectOrder': two('Order Subject One', 'Order Subject Two'),
+    'plainBody': two('Plain body one.', 'Plain body two.'),
+    'subjectPlain': two('Plain Subject One', 'Plain Subject Two'),
+    'colorWarm': two('Warm body one.', 'Warm body two.'),
+    'colorSteady': two('Steady body one.', 'Steady body two.'),
+    'colorCool': two('Cool body one.', 'Cool body two.'),
+    'subjectColorWarm': two('Warm Subject One', 'Warm Subject Two'),
+    'subjectColorSteady': two('Steady Subject One', 'Steady Subject Two'),
+    'subjectColorCool': two('Cool Subject One', 'Cool Subject Two'),
+    'memoLead': two('House note —', 'Memorandum —'),
+  });
 }
 
 /// Opens the Client Book from the office, by its plaque, and

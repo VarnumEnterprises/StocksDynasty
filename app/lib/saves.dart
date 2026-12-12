@@ -42,6 +42,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
+import 'tray_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
 /// as approved in Mockup 16 (v3): Each Turn is the standard the game
@@ -174,6 +175,13 @@ class FirmSaveStore {
   /// which takes every file standing in it for a firm save —
   /// never meets a client book and calls it unreadable.
   static const String clientBooksFolderName = 'clients';
+
+  /// The folder inside the saves folder where the message
+  /// trays stand (the tray build, lib/tray_state.dart): one file
+  /// per firm, named for the firm as the saves are. A folder of
+  /// its own for the same reason as the client books': the firm
+  /// list's read of the saves folder never meets a tray.
+  static const String messageTraysFolderName = 'trays';
 
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
@@ -410,6 +418,103 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
     final File file = _clientBookFileFor(books, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  Future<Directory> _messageTraysDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory trays = Directory(
+      path.join(saves.path, messageTraysFolderName),
+    );
+    if (!await trays.exists()) {
+      await trays.create(recursive: true);
+    }
+    return trays;
+  }
+
+  File _messageTrayFileFor(Directory trays, String firmID) {
+    return File(path.join(trays.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's message tray beside its save, atomically,
+  /// the save's own way, inside the session's one save chain
+  /// immediately after the client book: firm, book, and tray are
+  /// never written by two hands at once.
+  Future<void> saveMessageTray(String firmID, MessageTrayState tray) async {
+    final String bytes;
+    try {
+      bytes = tray.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory trays;
+    try {
+      trays = await _messageTraysDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _messageTrayFileFor(trays, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's message tray back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means for
+  /// the firm (lib/firms.dart): a firm whose tray cannot be read
+  /// opens with a tray seated at its standing date, and the firm
+  /// itself is never refused for its tray's sake.
+  Future<MessageTrayState> loadMessageTray(String firmID) async {
+    final Directory trays;
+    try {
+      trays = await _messageTraysDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _messageTrayFileFor(trays, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return MessageTrayState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's message tray — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already gone
+  /// is not an error.
+  Future<void> deleteMessageTray(String firmID) async {
+    final Directory trays;
+    try {
+      trays = await _messageTraysDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _messageTrayFileFor(trays, firmID);
     try {
       if (await file.exists()) {
         await file.delete();
@@ -769,6 +874,14 @@ class FirmSession {
   /// always have.
   ClientBookState? clientBook;
 
+  /// The firm's message tray (lib/tray_state.dart), where one
+  /// stands: set beside the client book by the founding and the
+  /// restore, and written inside the same save chain immediately
+  /// after the book — firm, book, and tray land together or fail
+  /// together. The turn observer brings the tray forward with
+  /// the book, ahead of the write.
+  MessageTrayState? messageTray;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -838,6 +951,10 @@ class FirmSession {
       final ClientBookState? book = clientBook;
       if (book != null) {
         await services.store.saveClientBook(firmID, book);
+      }
+      final MessageTrayState? tray = messageTray;
+      if (tray != null) {
+        await services.store.saveMessageTray(firmID, tray);
       }
     } catch (_) {
       onSaveError?.call(

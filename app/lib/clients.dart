@@ -81,6 +81,8 @@ import 'company.dart';
 import 'founding.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
+import 'tray.dart';
+import 'tray_state.dart';
 
 /// The bundled client book file's asset path, as declared in
 /// the app pubspec.
@@ -849,6 +851,14 @@ class _ClientBookPageState extends State<ClientBookPage> {
       if (book != null) {
         reconcileClientBook(book, roster, _today);
       }
+      // The tray reconciles beside the book (the tray build):
+      // the door below states its unread count, and the count
+      // should stand at the morning the page opened on.
+      try {
+        await reconcileSessionTray(_session);
+      } catch (_) {
+        // The tray states its own standing on its own page.
+      }
       if (mounted) {
         setState(() {
           _roster = roster;
@@ -860,6 +870,20 @@ class _ClientBookPageState extends State<ClientBookPage> {
       // the page at its reading line rather than inventing a
       // book.
     }
+  }
+
+  void _openTray() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return MessageTrayPage(session: _session);
+        },
+      ),
+    ).then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   void _openClient(String clientID) {
@@ -979,6 +1003,20 @@ class _ClientBookPageState extends State<ClientBookPage> {
         const SizedBox(height: 12),
         _pooledCard(book, roster),
         const SizedBox(height: 28),
+        Center(
+          child: DeskPlaque(
+            label: 'The Message Tray',
+            width: 300,
+            onPressed: _openTray,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          trayUnreadLine(_session.messageTray),
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 14, color: kInkBrown),
+        ),
+        const SizedBox(height: 20),
         Center(
           child: DeskPlaque(
             label: 'Back to Office',
@@ -1331,6 +1369,14 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       if (book != null) {
         reconcileClientBook(book, roster, _today);
       }
+      // The tray reconciles beside the book, so the
+      // correspondence panel below reads the client's letters
+      // as they stand this morning.
+      try {
+        await reconcileSessionTray(_session);
+      } catch (_) {
+        // The panel states the tray's standing plainly.
+      }
       if (mounted) {
         setState(() {
           _roster = roster;
@@ -1578,11 +1624,25 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
             _panelHeading('Standing Instructions'),
             const SizedBox(height: 8),
             Text(
-              person.instructionLine,
+              account.instructionOverride ?? person.instructionLine,
               style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
             ),
+            if (account.instructionOverride != null) ...<Widget>[
+              const SizedBox(height: 6),
+              Text(
+                'Changed by letter, and accepted by the firm. '
+                'The record stands in the history above.',
+                style: brandSerif(
+                  fontSize: 14,
+                  color: kInkBrown.withValues(alpha: 0.85),
+                  height: 1.45,
+                ),
+              ),
+            ],
           ],
         ),
+        const SizedBox(height: 20),
+        _panel(children: _correspondencePanel(person)),
         const SizedBox(height: 20),
         _panel(children: _accountPanel(person, account)),
         const SizedBox(height: 28),
@@ -1597,6 +1657,95 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
         ),
       ],
     );
+  }
+
+  /// The correspondence panel (Decision 98, the tray build):
+  /// this client's letters and the house memoranda that concern
+  /// the account, standing on the client's own page — the
+  /// section Mockup 11 leaves for the tray. Each row is a door
+  /// to the item's page, where a decision the letter carries is
+  /// answered. Where no letter stands yet, the panel says so
+  /// plainly.
+  List<Widget> _correspondencePanel(ClientPerson person) {
+    final List<Widget> children = <Widget>[
+      _panelHeading('Correspondence'),
+      const SizedBox(height: 8),
+    ];
+    final MessageTrayState? tray = _session.messageTray;
+    final List<TrayItem> items = tray == null
+        ? const <TrayItem>[]
+        : tray.itemsForClient(person.id).reversed.toList();
+    if (items.isEmpty) {
+      children.add(
+        Text(
+          'No letters stand in the tray from ${person.name} yet. '
+          'What arrives will stand here and in the tray.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+      );
+      return children;
+    }
+    for (final TrayItem item in items) {
+      children.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Semantics(
+            button: true,
+            label:
+                '${item.kind.label}. ${item.subject}. '
+                '${formatFullDate(item.date)}. ${item.standingWord}.',
+            onTap: () {
+              _openTrayItem(item);
+            },
+            child: ExcludeSemantics(
+              child: InkWell(
+                onTap: () {
+                  _openTrayItem(item);
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '${formatFullDate(item.date)} • ${item.standingWord}',
+                      style: brandSerif(
+                        fontSize: 12.5,
+                        color: kInkBrown.withValues(alpha: 0.7),
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    Text(
+                      item.subject,
+                      style: brandSerif(
+                        fontSize: 16.5,
+                        color: kBrandNavy,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ).copyWith(decoration: TextDecoration.underline),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return children;
+  }
+
+  void _openTrayItem(TrayItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return TrayItemPage(session: _session, itemID: item.id);
+        },
+      ),
+    ).then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   /// The account panel: the plain statement of whose money it

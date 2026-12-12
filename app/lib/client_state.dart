@@ -222,6 +222,7 @@ class ClientAccountState {
     Map<String, ClientHolding>? holdings,
     this.closedOn,
     List<ClientHistoryEntry>? history,
+    this.instructionOverride,
   })  : holdings = holdings ?? <String, ClientHolding>{},
         history = history ?? <ClientHistoryEntry>[];
 
@@ -245,6 +246,15 @@ class ClientAccountState {
   /// span ended — a retirement, a death, a ruin — and the book
   /// keeps the name and the record (Decision 90).
   GameDate? closedOn;
+
+  /// The standing instruction as the client last changed it by
+  /// letter, where they have (the tray build, Decision 96): the
+  /// correspondence carried a decision, the firm accepted it,
+  /// and the new instruction stands here in place of the
+  /// roster's opening one, which the detail page prints where
+  /// this stands null. A book written before this field existed
+  /// reads it as null — the opening instruction stands.
+  String? instructionOverride;
 
   /// The relationship's record, in the order it accrued.
   final List<ClientHistoryEntry> history;
@@ -313,6 +323,9 @@ class ClientAccountState {
       closedOn: map['closedOn'] == null
           ? null
           : GameDate.fromJson(map['closedOn']),
+      instructionOverride: map['instructionOverride'] is String
+          ? map['instructionOverride'] as String
+          : null,
       history: <ClientHistoryEntry>[
         for (final Object? entry in asArray(map['history'], 'history'))
           ClientHistoryEntry.fromJson(entry),
@@ -332,6 +345,8 @@ class ClientAccountState {
               in holdings.entries)
             entry.key: entry.value.toJson(),
         },
+        if (instructionOverride != null)
+          'instructionOverride': instructionOverride,
         'joinedOn': joinedOn.toJson(),
         'standing': standing,
       };
@@ -344,6 +359,7 @@ class ClientAccountState {
       other.standing == standing &&
       other.cashCents == cashCents &&
       other.closedOn == closedOn &&
+      other.instructionOverride == instructionOverride &&
       _mapEquals(other.holdings, holdings) &&
       _listEquals(other.history, history);
 
@@ -354,6 +370,7 @@ class ClientAccountState {
         standing,
         cashCents,
         closedOn,
+        instructionOverride,
         Object.hashAll(
           holdings.entries.map(
             (MapEntry<String, ClientHolding> e) =>

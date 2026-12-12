@@ -107,6 +107,13 @@ flutter:
     # app-layer loader in lib/clients.dart and read by the Client
     # Book and Client Detail screens.
     - assets/clients/era1-clients.json
+    # The Era 1 line banks of the Decision 89 variation engine:
+    # the written lines the message tray and the assistant speak
+    # from, authored for this project in the period voice (see
+    # the file's own provenance note). Loaded by the app-layer
+    # loader in lib/variation.dart, proven at the founding gate,
+    # and read by the tray and the conversation.
+    - assets/text/era1-line-banks.json
     # The adopted master vector of the Negative Line Crown (master
     # v14, Marketing), rendered by the title screen's medallion.
     - assets/images/crown-mark.svg

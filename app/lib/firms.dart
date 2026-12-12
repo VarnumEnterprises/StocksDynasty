@@ -32,7 +32,9 @@ import 'company.dart';
 import 'founding.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'tray_state.dart';
 import 'tutorial.dart';
+import 'variation.dart';
 
 /// A plain era-dressed message dialog, in the founding flow's
 /// established form: a serif title, the message, and one way back.
@@ -113,6 +115,10 @@ Future<void> openSavedFirm(
   // same reason: a restored firm's client book is read against
   // it below, and its pages read it as they open.
   loadClientRoster().ignore();
+  // The line banks warm beside the roster, for the same reason:
+  // a restored firm's tray is read against them below, and the
+  // tray and the conversation draw every word from them.
+  loadLineBanks().ignore();
   if (save.packID != pack.packID || save.packVersion != pack.packVersion) {
     await showPlainMessage(
       context,
@@ -167,6 +173,56 @@ Future<void> openSavedFirm(
   } catch (_) {
     // The roster could not be read: the firm opens without a
     // book, as firms opened before this build.
+  }
+  // The restored firm's message tray stands beside its book
+  // (the tray build, lib/tray_state.dart), under the book's own
+  // discipline: the saved tray is read back as it was left; a
+  // firm whose save predates the tray — or whose tray cannot be
+  // read — opens with a tray seated at its standing date, empty,
+  // inventing no letters behind itself. A book or banks that
+  // cannot be read leaves the session without a tray rather
+  // than seat one from nothing; the tray's pages state a tray
+  // that is not standing plainly, and the firm is never refused
+  // for its tray's sake. Where the tray stands, the turn
+  // observer is extended to bring it forward with the book.
+  try {
+    final ClientBookState? book = session.clientBook;
+    if (book != null) {
+      final ClientRoster roster = await loadClientRoster();
+      final LineBanks banks = await loadLineBanks();
+      MessageTrayState? tray;
+      try {
+        tray = await services.store.loadMessageTray(save.firmID);
+      } catch (_) {
+        tray = null;
+      }
+      tray ??= seedMessageTray(openedOn: save.clock.currentDate);
+      session.messageTray = tray;
+      final void Function()? bookObserver = session.turnObserver;
+      session.turnObserver = () {
+        bookObserver?.call();
+        final ClientBookState? standingBook = session.clientBook;
+        final MessageTrayState? standingTray = session.messageTray;
+        if (standingBook != null && standingTray != null) {
+          reconcileTray(
+            tray: standingTray,
+            book: standingBook,
+            roster: roster,
+            banks: banks,
+            world: TrayWorld(
+              firmSeed: engine.config.seed,
+              firmName: save.firmName,
+              firmCashCents: engine.firmPortfolio.cashCents,
+              pack: pack,
+            ),
+            today: engine.clock.currentDate,
+          );
+        }
+      };
+    }
+  } catch (_) {
+    // The tray could not be seated: the firm opens without one,
+    // as firms opened before this build.
   }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
@@ -320,6 +376,14 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // is left rather than resurrect the firm over it.
     try {
       await _services.store.deleteClientBook(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's message tray goes with its book, on the same
+    // terms: best effort, and never a reason to resurrect the
+    // firm over a companion file.
+    try {
+      await _services.store.deleteMessageTray(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }

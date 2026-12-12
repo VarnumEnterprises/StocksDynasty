@@ -69,10 +69,14 @@ import 'brand.dart';
 import 'client_state.dart';
 import 'clients.dart';
 import 'company.dart';
+import 'conversation.dart';
 import 'news.dart';
 import 'saves.dart';
 import 'trading.dart';
+import 'tray.dart';
+import 'tray_state.dart';
 import 'tutorial.dart';
+import 'variation.dart';
 
 /// Era accents for 1926–29, from the adopted per-era palettes
 /// (Marketing brief v11): the deep green and the rust red that stand
@@ -1859,6 +1863,42 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The line banks are proven here beside the roster, under
+    // the same rule (the tray build): every word the tray and
+    // the assistant speak is drawn from them (Decision 89), the
+    // tray is seated from them at the founding, and a file that
+    // cannot be read opens no firm. The banks themselves are
+    // kept by their loader for the session the founding builds
+    // below.
+    final LineBanks banks;
+    try {
+      banks = await loadLineBanks();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('The Message Tray'),
+            content: const Text(
+              'The bundled letter banks could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -1944,10 +1984,36 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       difficulty: _founding.difficulty,
       openedOn: engine.clock.currentDate,
     );
+    // The firm's message tray is seated beside the book (the
+    // tray build, Decisions 96 and 97): empty at the founding,
+    // its schedule seating as the mornings come. The turn
+    // observer brings the book forward first and the tray after
+    // it — the tray's making reads the book as it stands at the
+    // turn's date — ahead of the turn's write, so the state the
+    // chain writes already stands at the new morning.
+    session.messageTray = seedMessageTray(
+      openedOn: engine.clock.currentDate,
+    );
     session.turnObserver = () {
       final ClientBookState? book = session.clientBook;
       if (book != null) {
         reconcileClientBook(book, roster, engine.clock.currentDate);
+      }
+      final MessageTrayState? tray = session.messageTray;
+      if (book != null && tray != null) {
+        reconcileTray(
+          tray: tray,
+          book: book,
+          roster: roster,
+          banks: banks,
+          world: TrayWorld(
+            firmSeed: engine.config.seed,
+            firmName: firmName,
+            firmCashCents: engine.firmPortfolio.cashCents,
+            pack: pack,
+          ),
+          today: engine.clock.currentDate,
+        );
       }
     };
     // The founding is where the assistant tour begins
@@ -2469,6 +2535,32 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openTray() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return MessageTrayPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _openConversation() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return AssistantConversationPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final GameEngine engine = widget.engine;
@@ -2586,6 +2678,31 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'Your Clients',
                         width: 300,
                         onPressed: _openClients,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'The Message Tray',
+                        width: 300,
+                        onPressed: _openTray,
+                      ),
+                    ),
+                    if (trayUnreadLine(widget.session.messageTray)
+                        .isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Text(
+                        trayUnreadLine(widget.session.messageTray),
+                        textAlign: TextAlign.center,
+                        style: brandSerif(fontSize: 14, color: kInkBrown),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'Talk to Your Assistant',
+                        width: 300,
+                        onPressed: _openConversation,
                       ),
                     ),
                   ],

@@ -1,0 +1,734 @@
+// Stocks Dynasty — the assistant conversation: the firm's
+// memory, asked and answered, and the desk where her
+// preparations wait for the player's hand.
+//
+// Decision 97 (Gregory, Dec 8, 2026): the assistant is the
+// firm's memory. Outside the tour the player may ask her for
+// the state of the house in her own words — the cash and the
+// book, which clients are content or cooling and why, what the
+// tray wants answered, what the paper says this morning — and
+// asking her how anything works is the help system, in
+// character. She also ACTS, in one bounded form: she prepares
+// the act and presents it at its real control for the player's
+// confirming hand — the reply drafted in the client's file for
+// approval, the ticket made out from a client's letter. She
+// executes nothing herself; nothing irreversible ever happens
+// on her reading of a sentence. Every figure she speaks is read
+// from the firm's real state at the morning she is asked, and
+// her framings are the variation engine's (Decision 89), seeded
+// by the firm and the day, so her voice is hers and steady.
+//
+// What stands on this page: her greeting; the four questions
+// the player may ask, as plaques, with her answers composed
+// beneath; and her preparations, standing always — the drafted
+// replies with their own Send, and the made-out tickets with
+// the plain statement of what they wait on. Sending a reply is
+// the player's act: it records the complaint's answer through
+// the conduct law (lib/tray_state.dart) and writes with the
+// session. A ticket, once made out, executes nothing by
+// standing here: the accounts of Era 1 hold no funds placed
+// yet, and working a client order is the client desk's own
+// build — the ticket waits, honestly labeled, for both.
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'advance.dart';
+import 'brand.dart';
+import 'client_state.dart';
+import 'clients.dart';
+import 'founding.dart' show formatCents;
+import 'news.dart';
+import 'saves.dart';
+import 'trading.dart' show formatFullDate;
+import 'tray.dart';
+import 'tray_state.dart';
+import 'variation.dart';
+
+/// The questions the player may ask her, in the order the desk
+/// offers them.
+enum AssistantTopic {
+  house('The State of the House'),
+  answering('Who Wants Answering'),
+  market('The Morning Paper'),
+  help('How Things Work');
+
+  const AssistantTopic(this.label);
+
+  final String label;
+}
+
+/// The conversation page: her greeting, the questions, her
+/// answers, and the preparations desk.
+class AssistantConversationPage extends StatefulWidget {
+  const AssistantConversationPage({
+    super.key,
+    required this.session,
+    this.focusItemID,
+  });
+
+  final FirmSession session;
+
+  /// The tray item the player came from, where they came from
+  /// one: a complaint whose drafted reply they came to review.
+  /// Its draft card stands first among the preparations and
+  /// carries the line that names the letter it answers.
+  final String? focusItemID;
+
+  @override
+  State<AssistantConversationPage> createState() =>
+      _AssistantConversationPageState();
+}
+
+class _AssistantConversationPageState extends State<AssistantConversationPage> {
+  FirmSession get _session => widget.session;
+  GameEngine get _engine => widget.session.engine;
+  GameDate get _today => _engine.clock.currentDate;
+
+  ClientRoster? _roster;
+  LineBanks? _banks;
+  NewsDeck? _deck;
+  AssistantTopic _topic = AssistantTopic.house;
+
+  /// The replies sent during this visit, by item id: the
+  /// preparations desk states each sending where it happened,
+  /// for the length of the visit.
+  final Set<String> _sentThisVisit = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      await reconcileSessionTray(_session);
+      final ClientRoster roster = await loadClientRoster();
+      final LineBanks banks = await loadLineBanks();
+      NewsDeck? deck;
+      try {
+        deck = await loadNewsDeck();
+      } catch (_) {
+        // Her read of the paper is the only thing the deck
+        // feeds here; without it she says the desk holds no
+        // paper, and the rest of the conversation stands.
+      }
+      if (mounted) {
+        setState(() {
+          _roster = roster;
+          _banks = banks;
+          _deck = deck;
+        });
+      }
+    } catch (_) {
+      // As on the tray page: a failed load leaves the page at
+      // its reading line rather than inventing a memory.
+    }
+  }
+
+  int get _seed => _engine.config.seed;
+  String get _assistantName =>
+      _engine.assistant.customization.displayName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'Your Assistant',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 28,
+                ),
+                child: _body(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    final ClientRoster? roster = _roster;
+    final LineBanks? banks = _banks;
+    if (roster == null || banks == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Text(
+          'Your assistant is gathering the book…',
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 17, color: kInkBrown),
+        ),
+      );
+    }
+    final List<Widget> children = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          '$_assistantName, ${assistantRoleTitle(forYear: _today.year)}',
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 26,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        banks.pick(
+          'assistantGreeting',
+          seed: _seed,
+          key: 'greeting:${_today.toString()}',
+        ),
+        textAlign: TextAlign.center,
+        style: brandSerif(fontSize: 16.5, color: kInkBrown, height: 1.55),
+      ),
+      const SizedBox(height: 22),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 10,
+        runSpacing: 10,
+        children: <Widget>[
+          for (final AssistantTopic topic in AssistantTopic.values)
+            DeskOptionPlaque(
+              label: topic.label,
+              selected: _topic == topic,
+              onPressed: () {
+                setState(() {
+                  _topic = topic;
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      _topicPanel(roster, banks),
+    ];
+    children.addAll(_preparations(roster, banks));
+    children.addAll(<Widget>[
+      const SizedBox(height: 28),
+      Center(
+        child: DeskPlaque(
+          label: 'Back to Office',
+          width: 300,
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
+      ),
+    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  /// Her answer to the standing question, composed from the
+  /// firm's real state at this morning: no figure stands in it
+  /// that the book, the tray, the engine, or the paper does not
+  /// carry.
+  Widget _topicPanel(ClientRoster roster, LineBanks banks) {
+    final List<String> paragraphs;
+    switch (_topic) {
+      case AssistantTopic.house:
+        paragraphs = _houseAnswer(roster, banks);
+      case AssistantTopic.answering:
+        paragraphs = _answeringAnswer(roster, banks);
+      case AssistantTopic.market:
+        paragraphs = _marketAnswer(banks);
+      case AssistantTopic.help:
+        paragraphs = _helpAnswer();
+    }
+    return _panel(
+      children: <Widget>[
+        _panelHeading(_topic.label),
+        for (final String paragraph in paragraphs)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              paragraph,
+              style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
+            ),
+          ),
+        if (_topic == AssistantTopic.answering)
+          ..._answeringDoors(roster),
+      ],
+    );
+  }
+
+  /// The state of the house: the two purses kept apart in
+  /// words, the firm's own position, and the book read in its
+  /// two directions — contentment first, then the cooling.
+  List<String> _houseAnswer(ClientRoster roster, LineBanks banks) {
+    final ClientBookState? book = _session.clientBook;
+    final Portfolio portfolio = _engine.firmPortfolio;
+    final int heldCompanies = portfolio.positions.values
+        .where((Position position) => position.shares > 0)
+        .length;
+    final List<String> lines = <String>[
+      banks.pick('assistantHouseFrame', seed: _seed, key: 'house:frame'),
+      'The firm holds ${formatCents(portfolio.cashCents)} of its '
+          'own cash, and shares in $heldCompanies '
+          '${heldCompanies == 1 ? 'company' : 'companies'}.',
+    ];
+    if (book == null) {
+      lines.add('No client book stands with the firm yet.');
+      return lines;
+    }
+    lines.add(
+      'For the clients, the firm holds '
+      '${formatCents(book.clientCashHeldCents)} apart — their '
+      'money, never the money of the firm. The pooled book '
+      'counts ${book.pooled.clientCount} clients investing '
+      'together, standing ${clientStandingWord(book.pooled.standing)}.',
+    );
+    final List<ClientAccountState> open = book.openAccounts;
+    final List<String> content = <String>[];
+    final List<String> cooling = <String>[];
+    for (final ClientAccountState account in open) {
+      final ClientPerson? person = roster.forClient(account.clientID);
+      if (person == null) {
+        continue;
+      }
+      final String word = clientStandingWord(account.standing);
+      if (word == 'Shaky') {
+        cooling.add(
+          '${person.name} stands Shaky. ${_coolingReason(account)}',
+        );
+      } else {
+        content.add('${person.name} stands $word.');
+      }
+    }
+    if (content.isNotEmpty) {
+      lines.add(
+        '${banks.pick('assistantContentFrame', seed: _seed, key: 'house:content')} '
+        '${content.join(' ')}',
+      );
+    }
+    if (cooling.isNotEmpty) {
+      lines.add(
+        '${banks.pick('assistantCoolingFrame', seed: _seed, key: 'house:cooling')} '
+        '${cooling.join(' ')}',
+      );
+    }
+    if (content.isEmpty && cooling.isEmpty) {
+      lines.add('The book stands empty this morning.');
+    }
+    return lines;
+  }
+
+  /// Why a cooling client cools, from the relationship's own
+  /// record: the latest line of the account's history that the
+  /// tray's conduct wrote, or the plain standing where the
+  /// record gives no plainer cause.
+  String _coolingReason(ClientAccountState account) {
+    for (final ClientHistoryEntry entry in account.history.reversed) {
+      if (entry.text == kTrayUnansweredLine) {
+        return 'A letter went unanswered past its patience, and '
+            'the standing felt it.';
+      }
+    }
+    return 'The standing has been slipping, and a letter of '
+        'attention would do no harm.';
+  }
+
+  /// What the tray wants answered: the open decisions in the
+  /// order their patience runs out, each with its morning
+  /// named — and the doors to their letters beneath.
+  List<String> _answeringAnswer(ClientRoster roster, LineBanks banks) {
+    final MessageTrayState? tray = _session.messageTray;
+    final List<String> lines = <String>[
+      banks.pick('assistantTrayFrame', seed: _seed, key: 'tray:frame'),
+    ];
+    if (tray == null || tray.items.isEmpty) {
+      lines.add('The tray stands empty. Nothing wants answering.');
+      return lines;
+    }
+    final int unread = tray.unreadCount;
+    lines.add(
+      unread == 0
+          ? 'Every letter in the tray has been read.'
+          : '$unread ${unread == 1 ? 'letter stands' : 'letters stand'} '
+                'unread.',
+    );
+    final List<TrayItem> pending = tray.pendingDecisions;
+    if (pending.isEmpty) {
+      lines.add('No letter in the tray wants a decision today.');
+      return lines;
+    }
+    for (final TrayItem item in pending) {
+      final String sender = item.clientID == null
+          ? 'The House'
+          : (roster.forClient(item.clientID!)?.name ?? 'A client');
+      lines.add(
+        '${item.subject} — from $sender, wanting an answer by '
+        '${formatFullDate(item.deadline!)}.',
+      );
+    }
+    return lines;
+  }
+
+  /// The doors beneath the answering answer: each open decision
+  /// opens its own letter, where its answers stand.
+  List<Widget> _answeringDoors(ClientRoster roster) {
+    final MessageTrayState? tray = _session.messageTray;
+    if (tray == null) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      for (final TrayItem item in tray.pendingDecisions)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Center(
+            child: DeskPlaque(
+              label: 'Read: ${item.subject}',
+              width: 420,
+              onPressed: () {
+                unawaited(_openItem(item));
+              },
+            ),
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _openItem(TrayItem item) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return TrayItemPage(session: _session, itemID: item.id);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Her read of the paper: the latest issue on the desk, its
+  /// headlines in brief — her read, in date, a good clerk's
+  /// read, and never a word past the morning.
+  List<String> _marketAnswer(LineBanks banks) {
+    final NewsDeck? deck = _deck;
+    final List<String> lines = <String>[
+      banks.pick('assistantMarketFrame', seed: _seed, key: 'market:frame'),
+    ];
+    if (deck == null) {
+      lines.add('No paper stands on the desk for me to read.');
+      return lines;
+    }
+    final List<NewsItem> visible = deck.itemsOnOrBefore(_today);
+    if (visible.isEmpty) {
+      lines.add('No paper has reached the desk yet in this span.');
+      return lines;
+    }
+    final GameDate latest = visible.last.date;
+    final List<NewsItem> issue = <NewsItem>[
+      for (final NewsItem item in visible)
+        if (item.date == latest) item,
+    ];
+    lines.add('The latest paper on the desk is the issue of '
+        '${formatFullDate(latest)}:');
+    for (final NewsItem item in issue.take(3)) {
+      lines.add('${item.headline}.');
+    }
+    if (issue.length > 3) {
+      lines.add('The issue carries ${issue.length} items in all.');
+    }
+    return lines;
+  }
+
+  /// The help system, in character: three plain explanations,
+  /// in her voice, of the tray, the preparations, and standing.
+  List<String> _helpAnswer() {
+    return const <String>[
+      'The tray holds every letter the firm receives, in three '
+          'kinds: correspondence from the clients, memoranda of '
+          'the house, and letters of color, which ask nothing '
+          'and tell you how a client feels before any figure '
+          'moves. Reading costs the firm no time at all.',
+      'Some letters carry a decision. Answer before the '
+          'morning the letter names, and the client feels the '
+          'attention; leave one unanswered past that morning, '
+          'and the standing slips, as the book records. An '
+          'accepted instruction stands on the client page from '
+          'the day you accept it.',
+      'When a letter asks the firm to act, I prepare the act '
+          'and lay it here: a reply drafted for your review, a '
+          'ticket made out from the letter. I execute nothing. '
+          'The sending, and every order, wait on your own hand '
+          'at the real control — that is the rule of this desk, '
+          'and I keep it gladly.',
+    ];
+  }
+
+  /// The preparations desk: the drafted replies, each with its
+  /// own Send, and the made-out tickets, each with the plain
+  /// statement of what it waits on. The focused letter's draft
+  /// stands first, with the line that names it.
+  List<Widget> _preparations(ClientRoster roster, LineBanks banks) {
+    final MessageTrayState? tray = _session.messageTray;
+    final ClientBookState? book = _session.clientBook;
+    if (tray == null || book == null) {
+      return const <Widget>[];
+    }
+    final List<TrayItem> drafts = tray.openComplaints;
+    final List<PreparedTicket> tickets = tray.preparations;
+    final List<String> sentLines = <String>[];
+    for (final TrayItem item in tray.items) {
+      if (!_sentThisVisit.contains(item.id)) {
+        continue;
+      }
+      final String name = item.clientID == null
+          ? 'The client'
+          : (roster.forClient(item.clientID!)?.name ?? 'The client');
+      sentLines.add('Sent. $name has the answer, and the book records it.');
+    }
+    if (drafts.isEmpty && tickets.isEmpty && sentLines.isEmpty) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 26),
+      Semantics(
+        header: true,
+        child: Text(
+          'Preparations',
+          style: brandSerif(
+            fontSize: 20,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        banks.pick('assistantPrepFrame', seed: _seed, key: 'prep:frame'),
+        style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+      ),
+    ];
+    // The focused draft first, then the rest in tray order.
+    final List<TrayItem> orderedDrafts = <TrayItem>[
+      for (final TrayItem item in drafts)
+        if (item.id == widget.focusItemID) item,
+      for (final TrayItem item in drafts)
+        if (item.id != widget.focusItemID) item,
+    ];
+    for (final TrayItem item in orderedDrafts) {
+      children.add(const SizedBox(height: 14));
+      children.add(_draftCard(roster, banks, item));
+    }
+    for (final String line in sentLines) {
+      children.add(const SizedBox(height: 12));
+      children.add(
+        Text(
+          line,
+          style: brandSerif(
+            fontSize: 15,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+    for (final PreparedTicket ticket in tickets) {
+      children.add(const SizedBox(height: 14));
+      children.add(_ticketCard(roster, banks, ticket));
+    }
+    return children;
+  }
+
+  /// One drafted reply: the letter it answers, the draft whole,
+  /// and its own Send — the real control, and the only one.
+  Widget _draftCard(ClientRoster roster, LineBanks banks, TrayItem item) {
+    final ClientPerson? person =
+        item.clientID == null ? null : roster.forClient(item.clientID!);
+    final String draft = banks.compose(
+      'replyDraftBody',
+      seed: _seed,
+      key: '${item.id}:draft',
+      slots: <String, String>{
+        'address': person == null ? 'Sir or Madam' : formalAddressOf(person),
+        'firm': _session.firmName,
+      },
+    );
+    return _panel(
+      children: <Widget>[
+        _panelHeading('A Drafted Reply'),
+        const SizedBox(height: 6),
+        Text(
+          'Answering the letter of '
+          '${person?.name ?? 'a client'} — ${item.subject}, '
+          'received ${formatFullDate(item.date)}.',
+          style: brandSerif(fontSize: 14.5, color: kInkBrown, height: 1.45),
+        ),
+        const SizedBox(height: 10),
+        for (final String paragraph in draft.split('\n\n'))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              paragraph,
+              style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
+            ),
+          ),
+        const SizedBox(height: 4),
+        Center(
+          child: DeskPlaque(
+            label: 'Send the Reply',
+            width: 300,
+            onPressed: () {
+              unawaited(_sendReply(item));
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Or leave it standing. The letter waits until '
+          '${formatFullDate(item.deadline!)}.',
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 14, color: kInkBrown),
+        ),
+      ],
+    );
+  }
+
+  /// The player's own act on the real control: the reply is
+  /// sent, the complaint's answer records through the conduct
+  /// law, and the whole state writes with the session.
+  Future<void> _sendReply(TrayItem item) async {
+    final ClientBookState? book = _session.clientBook;
+    final MessageTrayState? tray = _session.messageTray;
+    final ClientRoster? roster = _roster;
+    if (book == null || tray == null || roster == null) {
+      return;
+    }
+    final bool sent = answerTrayItem(
+      tray: tray,
+      book: book,
+      roster: roster,
+      item: item,
+      choiceID: 'reply',
+      today: _today,
+    );
+    if (sent) {
+      _sentThisVisit.add(item.id);
+      await _session.saveNow();
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// One made-out ticket: its terms from the letter, her
+  /// framing, and the plain statement of what it waits on —
+  /// funds in the account, first of all, since an order the
+  /// account cannot pay for is a wish, not an order.
+  Widget _ticketCard(
+    ClientRoster roster,
+    LineBanks banks,
+    PreparedTicket ticket,
+  ) {
+    final ClientBookState? book = _session.clientBook;
+    final ClientPerson? person = roster.forClient(ticket.clientID);
+    final ClientAccountState? account =
+        book?.accountFor(ticket.clientID);
+    final String companyName =
+        _engine.pack.company(ticket.companyID)?.name ?? ticket.companyID;
+    final String frame = banks.pick(
+      'assistantTicketFrame',
+      seed: _seed,
+      key: '${ticket.id}:frame',
+    );
+    final String waiting = account == null || account.cashCents <= 0
+        ? 'The account holds no funds placed yet, so the order '
+              'cannot be worked. The ticket stands ready against '
+              'the day it does.'
+        : 'The ticket stands ready for the client desk to work.';
+    return _panel(
+      children: <Widget>[
+        _panelHeading('A Ticket Made Out'),
+        const SizedBox(height: 6),
+        Text(
+          'Buy ${ticket.shares} shares of $companyName, for the '
+          'account of ${person?.name ?? 'a client'}. Made out '
+          '${formatFullDate(ticket.createdOn)} from the letter '
+          'that asked for it.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          frame,
+          style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          waiting,
+          style: brandSerif(
+            fontSize: 15.5,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One panel of the conversation, in the client pages' dress:
+  /// the slip paper and a brass frame.
+  Widget _panel({required List<Widget> children}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF5E3),
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _panelHeading(String text) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: brandSerif(
+          fontSize: 20,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
