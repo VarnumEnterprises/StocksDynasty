@@ -16,11 +16,13 @@
 ///
 /// Every figure on the card is read from real state (the firm
 /// record, the client book, the circle, the house record, the
-/// bankruptcy record, and the dynasty's Legacy record); the
-/// brief rules no grading scale for the card (Decision 13 names
-/// the card's dimensions and no letters), so the card presents
-/// the figures themselves and the grading scale stands as open
-/// wiring for the user's ruling — nothing here invents one.
+/// bankruptcy record, and the dynasty's Legacy record). The
+/// card's scale is Decision 99's: the figures stay primary,
+/// and each of the card's five dimensions also carries a
+/// descriptive standing word in the firm's era voice — never
+/// a letter grade, never color alone. The words are settled
+/// per era in the vocabulary below; the thresholds that earn
+/// them stand in lib/era.dart, flagged TUNING there.
 ///
 /// The era spans are the roadmap's (Era 1 runs 1926–1936, and
 /// the century runs nine eras to 2026 in this record — the
@@ -31,9 +33,12 @@
 /// TUNING (all of it for 0.4.x, beside the record): nothing in
 /// this file is tuned — the retirement age is Decision 38's
 /// rule (65, at an era transition), the era spans are the
-/// roadmap's, and the card carries no scale to tune. The
-/// assistant departure reasons below are authored copy in the
-/// brief's own examples (Decision 39), one for each era left.
+/// roadmap's, and the report card vocabulary below is authored
+/// copy (Decision 99), settled per era. The thresholds that
+/// read the vocabulary stand in lib/era.dart and are TUNING
+/// there, for the 0.4.x balance pass. The assistant departure
+/// reasons below are authored copy in the brief's own
+/// examples (Decision 39), one for each era left.
 library;
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
@@ -141,6 +146,105 @@ EraSpan eraForYear(int year) {
     }
   }
   return year < kEraSpans.first.firstYear ? kEraSpans.first : kEraSpans.last;
+}
+
+/// Which of a dimension's three standing words a report earns
+/// (Decision 99): the strongest, the middling, or the weakest
+/// word of the era's set.
+enum StandingBand { strong, middle, weak }
+
+/// One dimension's three standing words for the report card
+/// (Decision 99), strongest first: the word the card prints
+/// beside the dimension's figures.
+class StandingWords {
+  const StandingWords({
+    required this.strong,
+    required this.middle,
+    required this.weak,
+  });
+
+  final String strong;
+  final String middle;
+  final String weak;
+
+  /// The word standing at [band].
+  String operator [](StandingBand band) {
+    return switch (band) {
+      StandingBand.strong => strong,
+      StandingBand.middle => middle,
+      StandingBand.weak => weak,
+    };
+  }
+}
+
+/// The report card's standing vocabulary for one era
+/// (Decision 99): one [StandingWords] for each of the card's
+/// five dimensions, in the firm's voice of that era. The
+/// vocabulary is settled per era, the way the newspaper's
+/// form is keyed to its date (Decision 91's pattern): each
+/// era's card speaks its own decade's words.
+class ReportCardVocabulary {
+  const ReportCardVocabulary({
+    required this.firm,
+    required this.clientBook,
+    required this.innerCircle,
+    required this.house,
+    required this.dynasty,
+  });
+
+  final StandingWords firm;
+  final StandingWords clientBook;
+  final StandingWords innerCircle;
+  final StandingWords house;
+  final StandingWords dynasty;
+}
+
+/// Era 1's standing vocabulary (Decision 99), in the period
+/// brokerage voice of 1926 to 1936: the firm dimension in the
+/// walk's own words, and the other four settled in the same
+/// register — plain words a young reader takes at first sight.
+const ReportCardVocabulary kEra1ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'Sound',
+        middle: 'Strained',
+        weak: 'Failing',
+      ),
+      clientBook: StandingWords(
+        strong: 'Strong',
+        middle: 'Fair',
+        weak: 'Weak',
+      ),
+      innerCircle: StandingWords(
+        strong: 'Close',
+        middle: 'Cordial',
+        weak: 'Distant',
+      ),
+      house: StandingWords(
+        strong: 'Full Strength',
+        middle: 'Short Handed',
+        weak: 'Single Handed',
+      ),
+      dynasty: StandingWords(
+        strong: 'Unbroken',
+        middle: 'Once Fallen',
+        weak: 'Oft Fallen',
+      ),
+    );
+
+/// The standing vocabulary of the era of the given index
+/// (Decision 99). Era 1's set is the only one authored so
+/// far; every later era reads Era 1's set until its own is
+/// authored, the way every date the game can currently reach
+/// reads the broadsheet newspaper (Decision 91's pattern) —
+/// each era's set slots into this one choice point as it is
+/// written, and the Legacy Report at 2026 reads its bands
+/// from the same point.
+ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
+  return switch (eraIndex) {
+    1 => kEra1ReportCardVocabulary,
+    _ => kEra1ReportCardVocabulary,
+  };
 }
 
 /// A character's age in a calendar year: the age they carried

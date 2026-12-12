@@ -169,6 +169,7 @@ import 'package:stocks_dynasty/client_trading.dart';
 import 'package:stocks_dynasty/clients.dart';
 import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/conversation.dart';
+import 'package:stocks_dynasty/credits.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/era.dart';
 import 'package:stocks_dynasty/era_state.dart';
@@ -8550,6 +8551,356 @@ void main() {
     }
   });
 
+  // The standing bands (Decision 99): each section of the
+  // card carries a standing word in Era 1's vocabulary,
+  // derived from the figures the card already computes — the
+  // firm entire against its opening, the pooled book's
+  // standing at the book's own cuts, the circle's best regard
+  // at the circle's own cuts, the brokers on staff, and the
+  // era's bankruptcy count.
+  test('The report card bands derive from the era figures', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final OrderOutcome bought = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-bands-01',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = house;
+    session.bankruptcy = BankruptcyState();
+    session.circle = circle;
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: circle,
+    );
+    session.era = era;
+
+    EraReport report() => computeEraReport(session: session);
+
+    // At the seating, the firm stands where it opened, the
+    // pooled book stands Steady at 60, the circle stands
+    // unmet (no warmth stands anywhere, so its word is the
+    // weakest), the head broker stands alone, and no judgment
+    // stands against the dynasty.
+    expect(report().firmBand, 'Strained');
+    expect(report().bookBand, 'Fair');
+    expect(report().circleBand, 'Distant');
+    expect(report().houseBand, 'Single Handed');
+    expect(report().dynastyBand, 'Unbroken');
+
+    // The book's word follows the pooled standing across the
+    // book's own cuts.
+    book.pooled.standing = 80;
+    expect(report().bookBand, 'Strong');
+    book.pooled.standing = 20;
+    expect(report().bookBand, 'Weak');
+    book.pooled.standing = 60;
+    expect(report().bookBand, 'Fair');
+
+    // The house's word follows the brokers on staff.
+    house.brokers.add(
+      StaffBroker(
+        brokerID: 'broker-ruth-vance',
+        name: 'Ruth Vance',
+        isHeadBroker: false,
+      ),
+    );
+    expect(report().houseBand, 'Short Handed');
+    house.brokers.add(
+      StaffBroker(
+        brokerID: 'broker-ada-whitfield',
+        name: 'Ada Whitfield',
+        isHeadBroker: false,
+      ),
+    );
+    expect(report().houseBand, 'Full Strength');
+
+    // The circle's word follows the best regard standing in
+    // it, at the circle's own cuts.
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'jesse-livermoor',
+        metOn: opened,
+        account: ClientAccountState(
+          clientID: 'jesse-livermoor',
+          joinedOn: opened,
+          standing: 45,
+          cashCents: 900000,
+        ),
+      ),
+    );
+    expect(report().circleBand, 'Cordial');
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'bernard-barook',
+        metOn: opened,
+        account: ClientAccountState(
+          clientID: 'bernard-barook',
+          joinedOn: opened,
+          standing: 80,
+          cashCents: 900000,
+        ),
+      ),
+    );
+    expect(report().circleBand, 'Close');
+    for (final CircleMemberState member in circle.members) {
+      member.account.standing = 10;
+    }
+    expect(report().circleBand, 'Distant');
+
+    // The firm's word follows the firm entire against its
+    // opening: doubled stands Sound, and fallen below the
+    // opening stands Failing.
+    final int startTotal =
+        era.firmCashAtStartCents + era.holdingsValueAtStartCents;
+    engine.firmPortfolio.creditCash(startTotal);
+    expect(report().firmBand, 'Sound');
+    engine.firmPortfolio.debitCash(startTotal);
+    expect(report().firmBand, 'Strained');
+    engine.firmPortfolio.debitCash(100000);
+    expect(report().firmBand, 'Failing');
+  });
+
+  // The standing bands on a closed era (Decision 99): the
+  // frozen record's card derives its words from the frozen
+  // figures — the firm entire at its closing, the pooled
+  // book's standing at the closing, the warmth handed on,
+  // the brokers on staff at the closing, and the era's
+  // bankruptcy count.
+  test('The closed era card carries its bands', () {
+    ClosedEraRecord recordWith({
+      required int firmEndCents,
+      required int pooledStanding,
+      required int? warmthOut,
+      required int brokerCount,
+      required int bankruptcies,
+    }) {
+      return ClosedEraRecord(
+        eraIndex: 1,
+        startedOn: const GameDate(year: 1926, month: 1, day: 2),
+        endedOn: const GameDate(year: 1937, month: 1, day: 4),
+        firmCashAtStartCents: 1000000,
+        firmCashAtEndCents: firmEndCents,
+        holdingsAtStartCents: 0,
+        holdingsAtEndCents: 0,
+        bookStandingAtStart: const <String, int>{},
+        bookStandingAtEnd: const <String, int>{},
+        accountsOpenedIDs: const <String>[],
+        accountsClosedIDs: const <String>[],
+        pooledAtStart: const EraPooledSnapshot(
+          accountCount: 20,
+          fundsCents: 600000,
+          standing: 60,
+        ),
+        pooledAtEnd: EraPooledSnapshot(
+          accountCount: 20,
+          fundsCents: 600000,
+          standing: pooledStanding,
+        ),
+        circleAtEnd: const <ClosedCircleEntry>[],
+        warmthCarriedIn: null,
+        warmthCarriedOut: warmthOut,
+        brokersOnStaffAtEnd: <String>[
+          for (int i = 0; i < brokerCount; i++) 'Broker $i',
+        ],
+        fixturesHeldAtEnd: const <String>[],
+        bankruptciesInEra: bankruptcies,
+        departedBrokerName: null,
+        departedAssistantName: 'Clara Doyle',
+        assistantDepartureReason:
+            'won a radio contest and is going on tour as a singer',
+        newBrokerName: 'Elias Chen',
+        newAssistantName: 'Ada Whitfield',
+      );
+    }
+
+    final EraReport strong = reportForClosedEra(
+      record: recordWith(
+        firmEndCents: 1300000,
+        pooledStanding: 75,
+        warmthOut: 80,
+        brokerCount: 3,
+        bankruptcies: 0,
+      ),
+    );
+    expect(strong.firmBand, 'Sound');
+    expect(strong.bookBand, 'Strong');
+    expect(strong.circleBand, 'Close');
+    expect(strong.houseBand, 'Full Strength');
+    expect(strong.dynastyBand, 'Unbroken');
+
+    final EraReport middle = reportForClosedEra(
+      record: recordWith(
+        firmEndCents: 1100000,
+        pooledStanding: 50,
+        warmthOut: 45,
+        brokerCount: 2,
+        bankruptcies: 1,
+      ),
+    );
+    expect(middle.firmBand, 'Strained');
+    expect(middle.bookBand, 'Fair');
+    expect(middle.circleBand, 'Cordial');
+    expect(middle.houseBand, 'Short Handed');
+    expect(middle.dynastyBand, 'Once Fallen');
+
+    final EraReport weak = reportForClosedEra(
+      record: recordWith(
+        firmEndCents: 900000,
+        pooledStanding: 10,
+        warmthOut: null,
+        brokerCount: 1,
+        bankruptcies: 2,
+      ),
+    );
+    expect(weak.firmBand, 'Failing');
+    expect(weak.bookBand, 'Weak');
+    expect(weak.circleBand, 'Distant');
+    expect(weak.houseBand, 'Single Handed');
+    expect(weak.dynastyBand, 'Oft Fallen');
+  });
+
+  // The Legacy Report at 2026 (Decisions 13 and 99): the
+  // card read in the century's last era carries the same
+  // bands by the same machinery, and the vocabulary stands
+  // keyed per era at its one choice point — Era 1's settled
+  // set, read by every era until its own is authored.
+  testWidgets('The Legacy Report at 2026 carries the bands', (
+    WidgetTester tester,
+  ) async {
+    expect(reportCardVocabularyForEra(1), same(kEra1ReportCardVocabulary));
+    expect(reportCardVocabularyForEra(1).firm.strong, 'Sound');
+    expect(reportCardVocabularyForEra(1).firm.middle, 'Strained');
+    expect(reportCardVocabularyForEra(1).firm.weak, 'Failing');
+    expect(
+      reportCardVocabularyForEra(9),
+      same(kEra1ReportCardVocabulary),
+    );
+
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 2026, month: 6, day: 1);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: opened,
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'bernard-barook',
+        metOn: opened,
+        account: ClientAccountState(
+          clientID: 'bernard-barook',
+          joinedOn: opened,
+          standing: 45,
+          cashCents: 900000,
+        ),
+      ),
+    );
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-bands-03',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = circle;
+    session.era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: circle,
+    );
+    expect(session.era!.eraIndex, 9);
+
+    final EraReport report = computeEraReport(session: session);
+    expect(report.eraIndex, 9);
+    expect(report.firmBand, 'Strained');
+    expect(report.bookBand, 'Fair');
+    expect(report.circleBand, 'Cordial');
+    expect(report.houseBand, 'Single Handed');
+    expect(report.dynastyBand, 'Unbroken');
+
+    await tester.pumpWidget(
+      MaterialApp(home: EraReportCardPage(session: session)),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('Standing: Unbroken.').evaluate().isNotEmpty,
+    );
+    expect(find.text('Standing: Strained.'), findsOneWidget);
+    expect(find.text('Standing: Fair.'), findsOneWidget);
+    expect(find.text('Standing: Cordial.'), findsOneWidget);
+    expect(find.text('Standing: Single Handed.'), findsOneWidget);
+    expect(find.text('Standing: Unbroken.'), findsOneWidget);
+  });
+
   // The boundary (the era report card build): a clock standing
   // in Era 1 sets nothing standing; a clock standing in Era 2
   // sets the changeover standing with the crossing morning as
@@ -10356,6 +10707,372 @@ void main() {
     final Color silvered = portraitHairColorFor(gray, 68);
     expect(silvered, isNot(gray));
     expect(silvered.computeLuminance(), greaterThan(gray.computeLuminance()));
+  });
+
+  // The Credits page (Gregory's ruling, Dec 11, 2026; Mockup
+  // 22): the record is composed of the standing carriers —
+  // the entries' sources, the descriptions file, the deck,
+  // the pack, and the engine's schedule — and shows the Era 1
+  // set exactly, each citation stated once, in the ruled
+  // order of groups.
+  testWidgets('The credits record is composed of the standing carriers', (
+    WidgetTester tester,
+  ) async {
+    late final CompanyDescriptions descriptions;
+    late final NewsDeck deck;
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      descriptions = await loadCompanyDescriptions();
+      deck = await loadNewsDeck();
+      pack = await loadStarterPack();
+    });
+    final CreditsRecord record = buildCreditsRecord(
+      descriptions: descriptions,
+      deck: deck,
+      pack: pack,
+    );
+    expect(
+      record.groups.map((CreditsGroup group) => group.heading),
+      <String>[
+        'Encyclopedia Entries',
+        'Company Profiles',
+        'News',
+        'Stock Prices',
+        'The Commission Schedule',
+      ],
+    );
+    CreditsGroup group(String heading) {
+      return record.groups.firstWhere(
+        (CreditsGroup group) => group.heading == heading,
+      );
+    }
+
+    expect(group('Encyclopedia Entries').citations, <String>[
+      "Moody's Manual, 1926",
+      'Commercial and Financial Chronicle, Oct 1926',
+    ]);
+    expect(
+      group('Encyclopedia Entries').blocks.single.line,
+      contains('rest on two records of the trade'),
+    );
+    expect(group('Company Profiles').citations, <String>[
+      "Moody's Manual, 1926",
+      'Commercial and Financial Chronicle, Jan 1926',
+    ]);
+    expect(
+      group('Company Profiles').blocks.single.line,
+      contains('thirty companies stand on the same pair of records'),
+    );
+    expect(group('News').citations, <String>[
+      'Commercial and Financial Chronicle, Jan 2, 1926 – Jul 3, 1926',
+    ]);
+    expect(
+      group('News').blocks.single.line,
+      contains('eighty items from twenty-seven issues'),
+    );
+    expect(group('Stock Prices').citations, <String>[
+      'The Annalist, 1926',
+      'Commercial and Financial Chronicle, 1926',
+      'New York Times, 1926',
+    ]);
+    expect(
+      group('Stock Prices').blocks.single.line,
+      contains('Three houses trade on the Curb'),
+    );
+    // No point in the shipped pack carries the cross-verified
+    // or benchmark-derived status, so neither family stands.
+    expect(group('Stock Prices').blocks, hasLength(1));
+    expect(group('The Commission Schedule').citations, <String>['Jones, 2002']);
+  });
+
+  // The generation, not a list: a fixture pack shipping a
+  // cross-verified point and a benchmark-derived point makes
+  // both families appear in the Stock Prices group, named from
+  // the citations the points themselves carry; a fixture
+  // schedule's note names its own citation the same way.
+  testWidgets('Fixture carriers raise the download-era families', (
+    WidgetTester tester,
+  ) async {
+    final Company fixtureCompany = Company(
+      id: 'fixture-company',
+      name: 'Fixture Company',
+      eraAbbreviation: 'FX',
+      eraAbbreviationVerification: VerificationStatus.unverified,
+      modernSymbol: 'FX',
+      modernSymbolVerification: VerificationStatus.unverified,
+      industry: 'Steel',
+      listingDate: GameDate(year: 2001, month: 1, day: 2),
+      delisting: null,
+      note: 'A fixture company, for the credits tests alone.',
+    );
+    CrossVerifiedRoute route(String name) {
+      return CrossVerifiedRoute(
+        routeName: name,
+        manifestEntryID: 'fixture-route',
+        pinnedFile: 'fixture.csv',
+        sha256: 'fixture-hash',
+        vintageDate: '2026-12-08',
+        series: 'Fixture close',
+      );
+    }
+
+    final MarketDataPack fixturePack = MarketDataPack(
+      packID: 'fixture-pack',
+      packVersion: 1,
+      companies: <Company>[fixtureCompany],
+      series: <PriceSeries>[
+        PriceSeries(
+          companyID: 'fixture-company',
+          points: <PricePoint>[
+            PricePoint(
+              date: GameDate(year: 2001, month: 6, day: 30),
+              closeEighths: PriceEighths(800),
+              verification: VerificationStatus.crossVerified,
+              crossVerifiedCitation: CrossVerifiedCitation(
+                routeA: route('Stooq'),
+                routeB: route('Tiingo'),
+                agreementEighths: 1,
+                period: '2001-06',
+              ),
+            ),
+            PricePoint(
+              date: GameDate(year: 2001, month: 7, day: 31),
+              closeEighths: PriceEighths(808),
+              verification: VerificationStatus.benchmarkDerived,
+              benchmarkCitation: const BenchmarkCitation(
+                benchmarkName: 'Ken French Data Library',
+                manifestEntryID: 'french-fixture',
+                pinnedFile: 'french/fixture.csv',
+                sha256: 'fixture-hash',
+                series: 'Fixture series',
+                period: '2001-07',
+              ),
+            ),
+          ],
+        ),
+      ],
+      events: const <MarketEvent>[],
+      dataStatus: VerificationStatus.unverified,
+    );
+    final CompanyDescriptions fixtureDescriptions =
+        CompanyDescriptions(<String, CompanyDescription>{
+          'fixture-company': CompanyDescription(
+            id: 'fixture-company',
+            name: 'Fixture Company',
+            asOf: GameDate(year: 2001, month: 1, day: 2),
+            text: 'A fixture description.',
+            citations: <String>['Fixture Source, 2001'],
+          ),
+        });
+    final NewsDeck fixtureDeck = NewsDeck(<NewsItem>[
+      NewsItem(
+        date: GameDate(year: 2001, month: 6, day: 30),
+        kind: 'market',
+        headline: 'A Fixture Headline',
+        body: 'A fixture body.',
+        companyIDs: const <String>[],
+        citations: <String>['Fixture Chronicle, Jun 30, 2001'],
+      ),
+    ]);
+    final CommissionSchedule fixtureSchedule = CommissionSchedule(
+      revisions: <CommissionRevision>[
+        CommissionRevision(
+          effectiveFrom: GameDate(year: 2001, month: 1, day: 2),
+          bands: const <CommissionBand>[
+            CommissionBand(
+              maxPriceEighths: null,
+              fixedCents: 100,
+              percentBasisPoints: 0,
+            ),
+          ],
+          note: 'A fixture revision. Fixture (1999), Appendix A.',
+        ),
+      ],
+    );
+    final CreditsRecord record = buildCreditsRecord(
+      descriptions: fixtureDescriptions,
+      deck: fixtureDeck,
+      pack: fixturePack,
+      schedule: fixtureSchedule,
+    );
+    CreditsGroup group(String heading) {
+      return record.groups.firstWhere(
+        (CreditsGroup group) => group.heading == heading,
+      );
+    }
+
+    expect(group('Company Profiles').citations, <String>[
+      'Fixture Source, 2001',
+    ]);
+    expect(group('News').citations, <String>[
+      'Fixture Chronicle, Jun 30, 2001',
+    ]);
+    final CreditsGroup prices = group('Stock Prices');
+    expect(prices.citations, contains('The Annalist, 2001'));
+    expect(prices.citations, contains('Stooq, 2026'));
+    expect(prices.citations, contains('Tiingo, 2026'));
+    expect(prices.citations, contains('Ken French Data Library, 2001'));
+    expect(
+      prices.blocks.map((CreditsBlock block) => block.line),
+      contains(contains('cross-verified')),
+    );
+    expect(
+      prices.blocks.map((CreditsBlock block) => block.line),
+      contains(contains('benchmark-derived')),
+    );
+    expect(group('The Commission Schedule').citations, <String>[
+      'Fixture, 1999',
+    ]);
+  });
+
+  // The page itself, reached from the article page's footer —
+  // the encyclopedia's own navigation — showing the Era 1 set
+  // in the book's dress. A citation renders as a link only
+  // where the project holds an address for its source: the
+  // Moody's Manual and the Chronicle are links; The Annalist,
+  // the New York Times, and Jones stand in plain type, never
+  // dressed as links.
+  testWidgets('The credits page stands in the book and links only held addresses', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(() async {
+      await loadCompanyDescriptions();
+      await loadNewsDeck();
+      await loadStarterPack();
+    });
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final Company steel = pack.companies.firstWhere(
+      (Company company) => company.id == 'united-states-steel',
+    );
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trading Floor'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(ValueKey<String>('board-row-${steel.id}')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+    await tester.pumpAndSettle();
+    final Finder door = find.byKey(
+      const ValueKey<String>('ticket-company-detail'),
+    );
+    await tester.ensureVisible(door);
+    await tester.pumpAndSettle();
+    await tester.tap(door);
+    await tester.pumpAndSettle();
+    final Finder page = find.byType(CompanyDetailPage);
+    expect(page, findsOneWidget);
+    final Finder dividendLink = find.descendant(
+      of: page,
+      matching: find.text('Dividend'),
+    );
+    await tester.ensureVisible(dividendLink);
+    await tester.pumpAndSettle();
+    await tester.tap(dividendLink);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read the Full Article'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EncyclopediaArticlePage), findsOneWidget);
+
+    // The footer's Credits plaque opens the page.
+    final Finder articleList = find.descendant(
+      of: find.byType(EncyclopediaArticlePage),
+      matching: find.byType(ListView),
+    );
+    final Finder creditsPlaque = find.descendant(
+      of: find.byType(EncyclopediaArticlePage),
+      matching: find.text('Credits'),
+    );
+    for (int i = 0; i < 12 && creditsPlaque.evaluate().isEmpty; i++) {
+      await tester.drag(articleList, const Offset(0, -420));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(creditsPlaque);
+    await tester.pumpAndSettle();
+    await tester.tap(creditsPlaque);
+    await tester.pumpAndSettle();
+    expect(find.byType(EncyclopediaCreditsPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(EncyclopediaCreditsPage),
+        matching: find.text('Credits'),
+      ),
+      findsOneWidget,
+    );
+
+    // The whole page, group by group, scrolled into view.
+    final Finder creditsList = find.descendant(
+      of: find.byType(EncyclopediaCreditsPage),
+      matching: find.byType(ListView),
+    );
+    Future<void> reveal(Finder target) async {
+      for (int i = 0; i < 16 && target.evaluate().isEmpty; i++) {
+        await tester.drag(creditsList, const Offset(0, -420));
+        await tester.pumpAndSettle();
+      }
+      // Widgets, not one widget: the Moody's citation stands
+      // in two groups of the page, as the record carries it.
+      expect(target, findsWidgets);
+    }
+
+    // Link and plain, both ways, checked while each citation
+    // stands in view: a held destination renders the citation
+    // as a button; an unheld source stands as plain text with
+    // no button around it.
+    void expectLinked(String citation) {
+      expect(
+        find.ancestor(
+          of: find.text(citation).first,
+          matching: find.byType(TextButton),
+        ),
+        findsOneWidget,
+        reason: '$citation should render as a link',
+      );
+    }
+
+    void expectPlain(String citation) {
+      expect(
+        find.ancestor(
+          of: find.text(citation),
+          matching: find.byType(TextButton),
+        ),
+        findsNothing,
+        reason: '$citation should stand in plain type',
+      );
+    }
+
+    await reveal(find.text('Encyclopedia Entries'));
+    await reveal(find.text("Moody's Manual, 1926"));
+    expectLinked("Moody's Manual, 1926");
+    await reveal(find.text('Commercial and Financial Chronicle, Oct 1926'));
+    expectLinked('Commercial and Financial Chronicle, Oct 1926');
+    await reveal(find.text('Company Profiles'));
+    await reveal(find.text('Commercial and Financial Chronicle, Jan 1926'));
+    await reveal(find.text('News'));
+    await reveal(
+      find.text('Commercial and Financial Chronicle, Jan 2, 1926 – Jul 3, 1926'),
+    );
+    await reveal(find.text('Stock Prices'));
+    await reveal(find.text('The Annalist, 1926'));
+    expectPlain('The Annalist, 1926');
+    await reveal(find.text('Commercial and Financial Chronicle, 1926'));
+    expectLinked('Commercial and Financial Chronicle, 1926');
+    await reveal(find.text('New York Times, 1926'));
+    expectPlain('New York Times, 1926');
+    await reveal(find.text('The Commission Schedule'));
+    await reveal(find.text('Jones, 2002'));
+    expectPlain('Jones, 2002');
   });
 }
 

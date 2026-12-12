@@ -11,11 +11,14 @@
 /// regard and the warmth it carries, the house's brokers and
 /// fixtures, and the dynasty's own record of bankruptcies,
 /// Legacy closings, and the generations who have served.
-/// Closed eras read their frozen records. The brief rules no
-/// grading scale for the card (Decision 13 names its
-/// dimensions and no letters), so the card presents the
-/// figures themselves, without letter grades; the grading
-/// scale stands as open wiring for the user's ruling.
+/// Closed eras read their frozen records. The card's scale
+/// is Decision 99's: the figures stay primary, and each of
+/// the five sections also carries a descriptive standing
+/// word in the firm's era voice, drawn from the per-era
+/// vocabulary of lib/era_state.dart — never a letter grade,
+/// and the word is text, never color alone. The Legacy
+/// Report at 2026 is this card read in the century's last
+/// era, and it carries the same bands by the same machinery.
 ///
 /// The changeover is the transition the clock triggers at an
 /// era boundary: the era record's reconciliation sets it
@@ -64,13 +67,15 @@ import 'variation.dart';
 
 // ---------------------------------------------------------------------------
 // The report: figures composed from real state, in the house's
-// words. No grading scale stands in the record, so the card
-// states the figures and invents no letters.
+// words, with Decision 99's standing word standing beside
+// each section's figures — a word in the era's voice, derived
+// from the figures themselves, never a letter grade.
 // ---------------------------------------------------------------------------
 
 /// One era's report, composed for the card: the era it covers,
-/// whether it stands complete, and the lines of each section,
-/// every figure read from the state it names.
+/// whether it stands complete, the lines of each section, and
+/// the standing word of each section (Decision 99), every
+/// figure read from the state it names.
 class EraReport {
   const EraReport({
     required this.eraIndex,
@@ -82,6 +87,11 @@ class EraReport {
     required this.circleLines,
     required this.houseLines,
     required this.dynastyLines,
+    required this.firmBand,
+    required this.bookBand,
+    required this.circleBand,
+    required this.houseBand,
+    required this.dynastyBand,
   });
 
   final int eraIndex;
@@ -94,7 +104,105 @@ class EraReport {
   final List<String> houseLines;
   final List<String> dynastyLines;
 
+  /// The standing word of each section (Decision 99), in the
+  /// era's vocabulary: the firm's, the client book's, the
+  /// inner circle's, the house's, and the dynasty's.
+  final String firmBand;
+  final String bookBand;
+  final String circleBand;
+  final String houseBand;
+  final String dynastyBand;
+
   EraSpan get span => eraSpan(eraIndex);
+}
+
+// ---------------------------------------------------------------------------
+// The standing bands (Decision 99). Every threshold below is
+// TUNING: the bands settle at the 0.4.x balance pass, beside
+// the bankruptcy figures. Each band reads only figures the
+// card already computes — no figure is invented for a band's
+// sake — and each cut below stands at a cut the game already
+// keeps where one exists: the client book's own standing cuts
+// and the circle's own regard cuts.
+// ---------------------------------------------------------------------------
+
+/// The firm's band, from the firm entire then and now
+/// (Decision 99): grown by a quarter or more over the era's
+/// opening stands at the strongest word; standing at or above
+/// the opening, short of that growth, stands at the middling
+/// word; below the opening stands at the weakest. TUNING.
+StandingBand firmStandingBand({
+  required int startCents,
+  required int nowCents,
+}) {
+  if (startCents <= 0) {
+    return nowCents > 0 ? StandingBand.strong : StandingBand.middle;
+  }
+  if (nowCents * 4 >= startCents * 5) {
+    return StandingBand.strong;
+  }
+  if (nowCents >= startCents) {
+    return StandingBand.middle;
+  }
+  return StandingBand.weak;
+}
+
+/// The client book's band, from the pooled book's standing
+/// (Decision 99), cut at the book's own standing cuts — the
+/// cuts clientStandingWord reads, 70 and 35. TUNING.
+StandingBand bookStandingBand({required int pooledStanding}) {
+  if (pooledStanding >= 70) {
+    return StandingBand.strong;
+  }
+  if (pooledStanding >= 35) {
+    return StandingBand.middle;
+  }
+  return StandingBand.weak;
+}
+
+/// The inner circle's band, from a regard figure (Decision
+/// 99), cut at the circle's own regard cuts —
+/// kCircleRegardConfidant and kCircleRegardTrusted. A null
+/// figure (no warmth stands anywhere) reads the weakest word.
+/// TUNING.
+StandingBand circleStandingBand({required int? regard}) {
+  if (regard == null) {
+    return StandingBand.weak;
+  }
+  if (regard >= kCircleRegardConfidant) {
+    return StandingBand.strong;
+  }
+  if (regard >= kCircleRegardTrusted) {
+    return StandingBand.middle;
+  }
+  return StandingBand.weak;
+}
+
+/// The house's band, from the brokers on staff (Decision 99):
+/// three or more stand at the strongest word, two at the
+/// middling word, and the head broker alone — or no household
+/// at all — at the weakest. TUNING.
+StandingBand houseStandingBand({required int brokerCount}) {
+  if (brokerCount >= 3) {
+    return StandingBand.strong;
+  }
+  if (brokerCount == 2) {
+    return StandingBand.middle;
+  }
+  return StandingBand.weak;
+}
+
+/// The dynasty's band, from the era's bankruptcy judgments
+/// (Decision 99): none stands at the strongest word, one at
+/// the middling word, and two or more at the weakest. TUNING.
+StandingBand dynastyStandingBand({required int bankruptciesInEra}) {
+  if (bankruptciesInEra <= 0) {
+    return StandingBand.strong;
+  }
+  if (bankruptciesInEra == 1) {
+    return StandingBand.middle;
+  }
+  return StandingBand.weak;
 }
 
 String _moneyMovement(int startCents, int nowCents) {
@@ -350,6 +458,24 @@ EraReport computeEraReport({
     );
   }
 
+  // The standing words (Decision 99), each derived from the
+  // figures composed above. The circle's figure is the warmth
+  // the era would hand on, read the way the changeover reads
+  // it: the best regard standing in the circle, and never
+  // less than the warmth the era opened on.
+  final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(
+    era.eraIndex,
+  );
+  int? circleBandFigure = era.warmthCarriedIn;
+  if (circle != null) {
+    for (final CircleMemberState member in circle.members) {
+      if (circleBandFigure == null ||
+          member.account.standing > circleBandFigure) {
+        circleBandFigure = member.account.standing;
+      }
+    }
+  }
+
   return EraReport(
     eraIndex: era.eraIndex,
     complete: era.pendingChangeover != null,
@@ -360,6 +486,28 @@ EraReport computeEraReport({
     circleLines: circleLines,
     houseLines: houseLines,
     dynastyLines: dynastyLines,
+    firmBand:
+        vocabulary.firm[firmStandingBand(
+          startCents:
+              era.firmCashAtStartCents + era.holdingsValueAtStartCents,
+          nowCents: cashNow + holdingsNow,
+        )],
+    bookBand:
+        vocabulary.clientBook[bookStandingBand(
+          pooledStanding: book?.pooled.standing ?? 0,
+        )],
+    circleBand:
+        vocabulary.innerCircle[circleStandingBand(
+          regard: circleBandFigure,
+        )],
+    houseBand:
+        vocabulary.house[houseStandingBand(
+          brokerCount: house?.brokers.length ?? 0,
+        )],
+    dynastyBand:
+        vocabulary.dynasty[dynastyStandingBand(
+          bankruptciesInEra: falls.length,
+        )],
   );
 }
 
@@ -490,6 +638,15 @@ EraReport reportForClosedEra({
       '${record.newBrokerName} carried the firm across the turn.',
   ];
 
+  // The standing words (Decision 99), each derived from the
+  // frozen figures above: the firm entire at its closing, the
+  // pooled book's standing at the closing, the warmth the era
+  // handed on, the brokers on staff at the closing, and the
+  // era's bankruptcy count.
+  final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(
+    record.eraIndex,
+  );
+
   return EraReport(
     eraIndex: record.eraIndex,
     complete: true,
@@ -500,6 +657,28 @@ EraReport reportForClosedEra({
     circleLines: circleLines,
     houseLines: houseLines,
     dynastyLines: dynastyLines,
+    firmBand:
+        vocabulary.firm[firmStandingBand(
+          startCents:
+              record.firmCashAtStartCents + record.holdingsAtStartCents,
+          nowCents: record.firmCashAtEndCents + record.holdingsAtEndCents,
+        )],
+    bookBand:
+        vocabulary.clientBook[bookStandingBand(
+          pooledStanding: record.pooledAtEnd.standing,
+        )],
+    circleBand:
+        vocabulary.innerCircle[circleStandingBand(
+          regard: record.warmthCarriedOut,
+        )],
+    houseBand:
+        vocabulary.house[houseStandingBand(
+          brokerCount: record.brokersOnStaffAtEnd.length,
+        )],
+    dynastyBand:
+        vocabulary.dynasty[dynastyStandingBand(
+          bankruptciesInEra: record.bankruptciesInEra,
+        )],
   );
 }
 
@@ -1226,23 +1405,26 @@ class _EraReportCardPageState extends State<EraReportCardPage> {
         report.complete
             ? 'The era opened ${formatFullDate(report.startedOn)} '
                   'and closed ${formatFullDate(report.asOf)}. '
-                  'The card states the record as it stands; the '
-                  'house keeps no letter grades.'
+                  'The card states the record as it stands and '
+                  'gives each part of the house its standing word '
+                  'beside the figures; the house keeps no letter '
+                  'grades.'
             : 'The era opened ${formatFullDate(report.startedOn)}; '
                   'this card reads the era so far, to '
                   '${formatFullDate(report.asOf)}. The card '
-                  'states the record as it stands; the house '
-                  'keeps no letter grades.',
+                  'states the record as it stands and gives each '
+                  'part of the house its standing word beside the '
+                  'figures; the house keeps no letter grades.',
         textAlign: TextAlign.center,
         style: brandSerif(fontSize: 15, color: kInkBrown),
       ),
       const SizedBox(height: 14),
       Container(height: 2, color: kBrassGold.withValues(alpha: 0.8)),
-      _section('The Firm', report.firmLines),
-      _section('The Client Book', report.bookLines),
-      _section('The Inner Circle', report.circleLines),
-      _section('The House', report.houseLines),
-      _section('The Dynasty', report.dynastyLines),
+      _section('The Firm', report.firmLines, report.firmBand),
+      _section('The Client Book', report.bookLines, report.bookBand),
+      _section('The Inner Circle', report.circleLines, report.circleBand),
+      _section('The House', report.houseLines, report.houseBand),
+      _section('The Dynasty', report.dynastyLines, report.dynastyBand),
     ];
     if (closedRecord == null && era.closedEras.isNotEmpty) {
       sections.add(const _EraHeading('Closed Eras'));
@@ -1267,11 +1449,25 @@ class _EraReportCardPageState extends State<EraReportCardPage> {
     );
   }
 
-  Widget _section(String heading, List<String> lines) {
+  Widget _section(String heading, List<String> lines, String band) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _EraHeading(heading),
+        // The standing word (Decision 99) stands first in its
+        // section, as text beside the figures — the band is
+        // carried by the word itself, never by color alone.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Standing: $band.',
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         for (final String line in lines)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
