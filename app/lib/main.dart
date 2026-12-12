@@ -61,8 +61,53 @@ class StocksDynastyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: kBrandNavy),
       ),
+      // Reduce Motion (Decision 106, the 0.4.x accessibility
+      // build): the game authors no animation of its own, so
+      // the only motion a player meets is the framework's page
+      // transitions. Where the device's Reduce Motion setting
+      // stands on, the pages change instantly — the new page
+      // simply stands where the old one stood. The Settings
+      // page's Reading and Motion section states this plainly.
+      builder: (BuildContext context, Widget? child) {
+        if (child == null ||
+            !MediaQuery.of(context).disableAnimations) {
+          return child ?? const SizedBox.shrink();
+        }
+        return Theme(
+          data: Theme.of(context).copyWith(
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: <TargetPlatform, PageTransitionsBuilder>{
+                TargetPlatform.android: _InstantPageTransitionsBuilder(),
+                TargetPlatform.iOS: _InstantPageTransitionsBuilder(),
+                TargetPlatform.macOS: _InstantPageTransitionsBuilder(),
+                TargetPlatform.windows: _InstantPageTransitionsBuilder(),
+                TargetPlatform.linux: _InstantPageTransitionsBuilder(),
+                TargetPlatform.fuchsia: _InstantPageTransitionsBuilder(),
+              },
+            ),
+          ),
+          child: child,
+        );
+      },
       home: const TitleScreen(),
     );
+  }
+}
+
+/// The page transition of a Reduce Motion player: no slide, no
+/// fade — the incoming page stands in place of the outgoing one.
+class _InstantPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _InstantPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return child;
   }
 }
 
@@ -344,14 +389,10 @@ class _TitleButton extends StatelessWidget {
           height: 54,
           child: ElevatedButton(
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
+            style: housePlaqueStyle(
               backgroundColor: kPaperCream,
               foregroundColor: kInkBrown,
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
+              restingSide: const BorderSide(color: kBrassGold, width: 2),
               textStyle: brandSerif(fontSize: 19, letterSpacing: 1.2),
             ),
             child: Text(label),

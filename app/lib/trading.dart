@@ -891,7 +891,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                   textAlign: TextAlign.right,
                   style: brandSerif(
                     fontSize: 14,
-                    color: kInkBrown.withValues(alpha: 0.65),
+                    color: kInkBrown.withValues(alpha: 0.75),
                   ),
                 ),
               ),
@@ -918,23 +918,37 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         child: Container(
           decoration: BoxDecoration(
             color: selected ? kEraGreen.withValues(alpha: 0.13) : null,
-            border: Border(bottom: rule),
+            // The selected row's carrying mark (Decision 106):
+            // a 3px rule in the full era green at its left edge.
+            // The faint wash stays beneath it, as atmosphere;
+            // the rule is what a low-vision eye reads.
+            border: Border(
+              left: selected
+                  ? const BorderSide(color: kEraGreen, width: 3)
+                  : BorderSide.none,
+              bottom: rule,
+            ),
           ),
           child: ElevatedButton(
             key: ValueKey<String>('board-row-${company.id}'),
             onPressed: () {
               _select(company.id);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0x00000000),
-              foregroundColor: kInkBrown,
-              elevation: 0,
-              shadowColor: const Color(0x00000000),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(0),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
+            style:
+                housePlaqueStyle(
+                  backgroundColor: const Color(0x00000000),
+                  foregroundColor: kInkBrown,
+                  restingSide: BorderSide.none,
+                  borderRadius: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ).copyWith(
+                  shadowColor: const WidgetStatePropertyAll<Color?>(
+                    Color(0x00000000),
+                  ),
+                ),
             child: Row(
               children: <Widget>[
                 Expanded(child: _boardName(company, dimmed: false)),
@@ -968,7 +982,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   /// The company name on the board, with its era abbreviation set
   /// small beneath it, as the board of the era printed it.
   Widget _boardName(Company company, {required bool dimmed}) {
-    final Color ink = dimmed ? kInkBrown.withValues(alpha: 0.65) : kInkBrown;
+    final Color ink = dimmed ? kInkBrown.withValues(alpha: 0.75) : kInkBrown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -1014,8 +1028,12 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   }
 
   Color _changeColor(PricePoint? previous, PricePoint current) {
+    // The figure is a word the rust carries, so a fall prints
+    // in the deep rust of Decision 106; the muted ink of the
+    // unchanged and unrecorded figures stands at the passing
+    // shade the same decision settles.
     if (previous == null) {
-      return kInkBrown.withValues(alpha: 0.6);
+      return kInkBrown.withValues(alpha: 0.75);
     }
     final int diff =
         current.closeEighths.eighths - previous.closeEighths.eighths;
@@ -1023,9 +1041,9 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       return kEraGreen;
     }
     if (diff < 0) {
-      return kEraRust;
+      return kEraDeepRust;
     }
-    return kInkBrown.withValues(alpha: 0.6);
+    return kInkBrown.withValues(alpha: 0.75);
   }
 
   String _changeWords(PricePoint? previous, PricePoint current) {
@@ -1160,9 +1178,16 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
           const SizedBox(height: 16),
           Container(height: 1, color: kBrassGold.withValues(alpha: 0.8)),
           const SizedBox(height: 12),
-          Text(
-            _tradeMessage!,
-            style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.45),
+          // The trade's outcome is a live region (Decision
+          // 106): a screen reader hears the fill or the
+          // rejection as it lands, as the tutorial's plaques
+          // already speak.
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _tradeMessage!,
+              style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.45),
+            ),
           ),
         ],
       ],
@@ -1175,8 +1200,8 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   /// quantity between the buttons is a field as well as a step
   /// target — the player may type the number or step to it, and
   /// both routes move the one quantity the ticket's figures read.
-  /// The field carries no box of its own; a brass rule underlines
-  /// it only while it holds the focus.
+  /// The field carries no box of its own; the house focus rule
+  /// underlines it only while it holds the focus.
   Widget _buildStepper() {
     return Row(
       children: <Widget>[
@@ -1223,11 +1248,11 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
               decoration: InputDecoration(
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: kBrassGold.withValues(alpha: 0.7),
-                    width: 1.5,
-                  ),
+                // The field's focus mark is the house focus
+                // style itself (Decision 106): the era green at
+                // 2.5px, as the founding fields carry it.
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(color: kEraGreen, width: 2.5),
                 ),
                 isCollapsed: true,
                 contentPadding: EdgeInsets.zero,
@@ -1300,7 +1325,9 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
           child: DeskPlaque(
             label: 'Sell',
             height: 52,
-            fill: kEraRust,
+            // The plaque carries a word, so its fill is the
+            // deep rust of Decision 106, not the bright rust.
+            fill: kEraDeepRust,
             ink: kPaperCream,
             onPressed: canSell
                 ? () {
@@ -1330,6 +1357,7 @@ class _StepperButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: semanticsLabel,
       onTap: onPressed,
       child: ExcludeSemantics(
@@ -1338,16 +1366,13 @@ class _StepperButton extends StatelessWidget {
           height: 46,
           child: ElevatedButton(
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
+            style: housePlaqueStyle(
               backgroundColor: kPaperCream,
               foregroundColor: kInkBrown,
               disabledBackgroundColor: kPaperCream.withValues(alpha: 0.4),
               disabledForegroundColor: kInkBrown.withValues(alpha: 0.4),
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(23),
-              ),
+              restingSide: const BorderSide(color: kBrassGold, width: 2),
+              borderRadius: 23,
               padding: EdgeInsets.zero,
               textStyle: brandSerif(fontSize: 24),
             ),
@@ -1943,7 +1968,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
               ? kInkBrown
               : (gainCents > 0
                     ? kEraGreen
-                    : (gainCents < 0 ? kEraRust : kInkBrown)),
+                    : (gainCents < 0 ? kEraDeepRust : kInkBrown)),
         ),
         Center(
           child: DeskPlaque(

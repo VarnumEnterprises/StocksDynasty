@@ -738,7 +738,10 @@ class TrustMeter extends StatelessWidget {
             height: 12,
             margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 3),
             decoration: BoxDecoration(
-              color: i < filled ? kBrassGold : Colors.transparent,
+              // The fill is the deep brass of Decision 106:
+              // the bright brass reads under the floor
+              // against the unfilled segments beside it.
+              color: i < filled ? kBrassDeep : Colors.transparent,
               border: Border.all(
                 color: kInkBrown.withValues(alpha: 0.65),
                 width: 1,
@@ -1301,7 +1304,7 @@ class _ClientBookPageState extends State<ClientBookPage> {
                           '${formatMonthYear(account.closedOn!)}',
                           style: brandSerif(
                             fontSize: 14.5,
-                            color: kEraRust,
+                            color: kEraDeepRust,
                             fontWeight: FontWeight.w600,
                           ),
                         )
@@ -1616,7 +1619,7 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
                 'Account Closed • ${formatMonthYear(account.closedOn!)}',
                 style: brandSerif(
                   fontSize: 15.5,
-                  color: kEraRust,
+                  color: kEraDeepRust,
                   fontWeight: FontWeight.w600,
                 ),
               ),

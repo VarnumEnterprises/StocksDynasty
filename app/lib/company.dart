@@ -281,15 +281,18 @@ String _changeWords(PricePoint? previous, PricePoint current) {
 }
 
 Color _changeColor(PricePoint current, PricePoint previous) {
+  // As on the board (Decision 106): a fall prints in the deep
+  // rust, and the unchanged figure's muted ink stands at the
+  // passing shade.
   final int diff =
       current.closeEighths.eighths - previous.closeEighths.eighths;
   if (diff > 0) {
     return kEraGreen;
   }
   if (diff < 0) {
-    return kEraRust;
+    return kEraDeepRust;
   }
-  return kInkBrown.withValues(alpha: 0.6);
+  return kInkBrown.withValues(alpha: 0.75);
 }
 
 /// A citation for a span of the price record, in the Decision
@@ -774,7 +777,7 @@ class CompanyDetailPage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         color: previous == null
-                            ? kInkBrown.withValues(alpha: 0.5)
+                            ? kInkBrown.withValues(alpha: 0.75)
                             : _changeColor(point, previous),
                       ),
                     ),
@@ -856,7 +859,7 @@ class CompanyDetailPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: kInkBrown.withValues(alpha: 0.55),
+              color: kInkBrown.withValues(alpha: 0.75),
               letterSpacing: 1.1,
             ),
           ),

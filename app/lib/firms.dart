@@ -630,7 +630,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
               onPressed: () {
                 Navigator.of(dialogContext).pop(true);
               },
-              style: TextButton.styleFrom(foregroundColor: kEraRust),
+              style: TextButton.styleFrom(foregroundColor: kEraDeepRust),
               child: const Text('Remove'),
             ),
           ],
@@ -812,7 +812,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
                 : 'Some saved firms could not be read. Their files '
                       'have been left untouched.',
             textAlign: TextAlign.center,
-            style: brandSerif(fontSize: 15, color: kEraRust, height: 1.5),
+            style: brandSerif(fontSize: 15, color: kEraDeepRust, height: 1.5),
           ),
         ],
         const SizedBox(height: 28),
@@ -1017,7 +1017,9 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
                 width: 88,
                 height: 32,
                 fontSize: 13.5,
-                fill: kEraRust,
+                // The plaque carries a word, so its fill is
+                // the deep rust of Decision 106.
+                fill: kEraDeepRust,
                 ink: kPaperCream,
                 onPressed: () {
                   unawaited(_removeFirm(save));
@@ -1066,6 +1068,7 @@ class _FirmPlaque extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: semanticsLabel ?? label,
       onTap: onPressed,
       child: ExcludeSemantics(
@@ -1074,16 +1077,12 @@ class _FirmPlaque extends StatelessWidget {
           height: height,
           child: ElevatedButton(
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
+            style: housePlaqueStyle(
               backgroundColor: fill,
               foregroundColor: ink,
               disabledBackgroundColor: fill.withValues(alpha: 0.4),
               disabledForegroundColor: ink.withValues(alpha: 0.55),
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
+              restingSide: const BorderSide(color: kBrassGold, width: 2),
               padding: const EdgeInsets.symmetric(horizontal: 6),
               textStyle: brandSerif(fontSize: fontSize, letterSpacing: 0.8),
             ),

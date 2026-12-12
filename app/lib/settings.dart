@@ -17,8 +17,12 @@ import 'saves.dart';
 
 /// The Settings page, carrying the approved sections of Mockup 16
 /// (v3 form) — Links, Sound, Reading and Motion, Play, and Saving.
-/// Three sections still carry their placeholder notes; the controls
-/// themselves arrive with their own build steps. Links is real:
+/// Two sections still carry their placeholder notes (Sound and
+/// Play); the controls themselves arrive with their own build
+/// steps. Reading and Motion carries no control and promises
+/// none: its note states the standing facts — text size and
+/// Reduce Motion are the device's own settings, honored by the
+/// game (Decision 106). Links is real:
 /// the link destination choice of Decision 57 — Default Browser
 /// or In-Game Viewer — persisted in the app preferences
 /// (lib/saves.dart) and honored by every link in the game, the
@@ -131,7 +135,17 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const _SettingsSection(
             heading: 'Reading and Motion',
-            note: 'Text Size and Reduce Motion live in this section.',
+            // The section promises nothing it does not hold
+            // (Decision 106): both settings are the device's
+            // own, and the game honors them — the text size
+            // everywhere, and Reduce Motion in the instant
+            // page changes of lib/main.dart.
+            note:
+                'Text Size follows your device setting, and the '
+                'game honors it on every page. Reduce Motion '
+                'follows your device setting too: with it on, '
+                'page changes are instant — nothing slides or '
+                'fades.',
           ),
           const _SettingsSection(
             heading: 'Play',
@@ -322,13 +336,12 @@ class _SettingsOptionPlaque extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: selected ? kEraGreen : kPaperCream,
             foregroundColor: selected ? kPaperCream : kInkBrown,
-            elevation: 0,
-            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+            restingSide: BorderSide(
+              color: kBrassGold,
+              width: selected ? 2.5 : 1.5,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             textStyle: brandSerif(fontSize: 16),

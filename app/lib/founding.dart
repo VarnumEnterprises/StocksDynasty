@@ -104,8 +104,86 @@ import 'variation.dart';
 const Color kEraGreen = Color(0xFF256D5A);
 const Color kEraRust = Color(0xFFC4502F);
 
+/// The deep rust of the same palette — the rust that carries
+/// words and figures (Decision 106, the 0.4.x accessibility
+/// build). The bright rust above measures 3.84:1 under cream
+/// text and against the cream page, below the contrast floor
+/// wherever it carries a word or a figure; this deep rust —
+/// already the palette's own red hair color, below — measures
+/// 5.60:1 under cream and 6.20:1 on slip paper. The bright rust
+/// keeps the fills, borders, and painting that carry no words.
+const Color kEraDeepRust = Color(0xFF9E3B25);
+
+/// The deep brass of the room palette (below, among the wood
+/// tones): the brass that fills a state mark — the trust meter's
+/// filled segments (Decision 106), where the bright brass
+/// measures under the floor against the unfilled segments
+/// beside it. The bright brass keeps its frames and rules.
+const Color kBrassDeep = Color(0xFFA87F22);
+
 /// The portrait panel backdrop green of Mockup 4's drawing.
 const Color kPortraitGreen = Color(0xFF33523F);
+
+// ---------------------------------------------------------------------------
+// The one house focus style (Decision 106, the 0.4.x accessibility
+// build): a focused control trades its resting frame for the era
+// green at 2.5px — the founding fields' own focused border,
+// generalized to every plaque and button of the house family, so
+// a keyboard player meets the same mark on every control. The
+// office room's doors stand apart by their own equivalence: a
+// 3px brass outline at near-full strength with the label plate
+// appearing, on focus exactly as on hover — against the painted
+// room the brass is the mark that reads, and the plate is the
+// second carrier.
+// ---------------------------------------------------------------------------
+
+/// The frame a plaque carries in a given state: [resting] at
+/// rest, the house focus frame while the control holds the
+/// keyboard focus.
+BorderSide houseFocusSide(Set<WidgetState> states, BorderSide resting) {
+  if (states.contains(WidgetState.focused)) {
+    return const BorderSide(color: kEraGreen, width: 2.5);
+  }
+  return resting;
+}
+
+/// An [ElevatedButton] style in the house plaque form — flat,
+/// the rounded frame of the plaques — carrying the one house
+/// focus style: [restingSide] at rest, the era green at 2.5px
+/// under keyboard focus.
+ButtonStyle housePlaqueStyle({
+  required Color backgroundColor,
+  required Color foregroundColor,
+  required BorderSide restingSide,
+  Color? disabledBackgroundColor,
+  Color? disabledForegroundColor,
+  EdgeInsetsGeometry? padding,
+  TextStyle? textStyle,
+  double borderRadius = 6,
+  AlignmentGeometry? alignment,
+  Size? minimumSize,
+  MaterialTapTargetSize? tapTargetSize,
+}) {
+  return ElevatedButton.styleFrom(
+    backgroundColor: backgroundColor,
+    foregroundColor: foregroundColor,
+    disabledBackgroundColor: disabledBackgroundColor,
+    disabledForegroundColor: disabledForegroundColor,
+    elevation: 0,
+    padding: padding,
+    textStyle: textStyle,
+    alignment: alignment,
+    minimumSize: minimumSize,
+    tapTargetSize: tapTargetSize,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(borderRadius),
+    ),
+  ).copyWith(
+    side: WidgetStateProperty.resolveWith<BorderSide?>(
+      (Set<WidgetState> states) => houseFocusSide(states, restingSide),
+    ),
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Curated option lists. The interface layer owns these lists; the
@@ -402,7 +480,7 @@ Color hairColorValue(String name) {
     case 'Blond':
       return const Color(0xFFD9A441);
     case 'Red':
-      return const Color(0xFF9E3B25);
+      return kEraDeepRust;
     case 'Gray':
       return const Color(0xFF9A938A);
     case 'Black':
@@ -775,14 +853,10 @@ class _PlaqueButton extends StatelessWidget {
           height: 48,
           child: ElevatedButton(
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
+            style: housePlaqueStyle(
               backgroundColor: kPaperCream,
               foregroundColor: kInkBrown,
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
+              restingSide: const BorderSide(color: kBrassGold, width: 2),
               textStyle: brandSerif(fontSize: 17, letterSpacing: 0.8),
             ),
             child: Text(label),
@@ -817,13 +891,12 @@ class _OptionPlaque extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: selected ? kEraGreen : kPaperCream,
             foregroundColor: selected ? kPaperCream : kInkBrown,
-            elevation: 0,
-            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+            restingSide: BorderSide(
+              color: kBrassGold,
+              width: selected ? 2.5 : 1.5,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             textStyle: brandSerif(fontSize: 16),
@@ -987,17 +1060,13 @@ class _PortraitSwatch extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: kPaperCream,
             foregroundColor: kInkBrown,
-            elevation: 0,
             padding: const EdgeInsets.all(4),
-            side: BorderSide(
+            restingSide: BorderSide(
               color: selected ? kEraGreen : kBrassGold,
               width: selected ? 3 : 1.5,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
             ),
           ),
           child: ClipRRect(
@@ -2266,7 +2335,7 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
                     hintText: 'Type a name',
                     hintStyle: brandSerif(
                       fontSize: 16,
-                      color: kInkBrown.withValues(alpha: 0.45),
+                      color: kInkBrown.withValues(alpha: 0.75),
                     ),
                     border: const OutlineInputBorder(
                       borderSide: BorderSide(color: kBrassGold, width: 1.5),
@@ -2792,7 +2861,7 @@ class _ChangeoverDesignPageState extends State<ChangeoverDesignPage> {
                     hintText: 'Type a name',
                     hintStyle: brandSerif(
                       fontSize: 16,
-                      color: kInkBrown.withValues(alpha: 0.45),
+                      color: kInkBrown.withValues(alpha: 0.75),
                     ),
                     border: const OutlineInputBorder(
                       borderSide: BorderSide(color: kBrassGold, width: 1.5),
@@ -3457,7 +3526,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
                           hintText: 'Type a firm name',
                           hintStyle: brandSerif(
                             fontSize: 16,
-                            color: kInkBrown.withValues(alpha: 0.45),
+                            color: kInkBrown.withValues(alpha: 0.75),
                           ),
                           border: const OutlineInputBorder(
                             borderSide: BorderSide(
@@ -3713,15 +3782,14 @@ class _DifficultyCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: kPaperCream,
             foregroundColor: kInkBrown,
-            elevation: 0,
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            side: BorderSide(color: kBrassGold, width: selected ? 3 : 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+            restingSide: BorderSide(
+              color: kBrassGold,
+              width: selected ? 3 : 1.5,
             ),
           ),
           child: Row(
@@ -4573,7 +4641,6 @@ const Color _kWoodDark = Color(0xFF3A2614);
 const Color _kWoodMid = Color(0xFF6B4A2C);
 const Color _kWoodLight = Color(0xFF8A6136);
 const Color _kPlaster = Color(0xFFF5ECD6);
-const Color _kBrassDeep = Color(0xFFA87F22);
 const Color _kChalkBoard = Color(0xFF22302A);
 const Color _kLeather = Color(0xFF7A3B26);
 
@@ -5131,7 +5198,7 @@ class _RoomDoorState extends State<_RoomDoor> {
                                 Color(0xFFEFDFBC),
                               ],
                             ),
-                            border: Border.all(color: _kBrassDeep, width: 2.5),
+                            border: Border.all(color: kBrassDeep, width: 2.5),
                             borderRadius: BorderRadius.circular(7),
                             boxShadow: const <BoxShadow>[
                               BoxShadow(
@@ -5247,7 +5314,7 @@ class _PendantLamp extends StatelessWidget {
               gradient: const RadialGradient(
                 colors: <Color>[Color(0xFFFFE9A8), Color(0xFFD2A636)],
               ),
-              border: Border.all(color: _kBrassDeep, width: 2),
+              border: Border.all(color: kBrassDeep, width: 2),
               borderRadius: BorderRadius.circular(6),
               boxShadow: const <BoxShadow>[
                 BoxShadow(
@@ -5398,7 +5465,7 @@ class _StaffCard extends StatelessWidget {
         children: <Widget>[
           const Center(
             child: DecoratedBox(
-              decoration: BoxDecoration(color: _kBrassDeep, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: kBrassDeep, shape: BoxShape.circle),
               child: SizedBox(width: 4, height: 4),
             ),
           ),
@@ -5512,7 +5579,7 @@ class _TickerHead extends StatelessWidget {
           height: 34,
           decoration: BoxDecoration(
             color: const Color(0xFFD8C58F),
-            border: Border.all(color: _kBrassDeep, width: 2),
+            border: Border.all(color: kBrassDeep, width: 2),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(22),
               topRight: Radius.circular(22),
@@ -5523,7 +5590,7 @@ class _TickerHead extends StatelessWidget {
               width: 22,
               height: 12,
               decoration: BoxDecoration(
-                color: _kBrassDeep,
+                color: kBrassDeep,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -5602,7 +5669,10 @@ class _ClockCalendar extends StatelessWidget {
               children: <Widget>[
                 Container(
                   width: double.infinity,
-                  color: kEraRust,
+                  // The month band carries a word, so it takes
+                  // the deep rust of Decision 106, not the
+                  // bright rust of the painting.
+                  color: kEraDeepRust,
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -5683,7 +5753,7 @@ class _ClockFace extends StatelessWidget {
             decoration: BoxDecoration(
               color: kPaperCream,
               shape: BoxShape.circle,
-              border: Border.all(color: _kBrassDeep, width: 3),
+              border: Border.all(color: kBrassDeep, width: 3),
             ),
             child: Stack(
               children: <Widget>[
@@ -5710,7 +5780,7 @@ class _ClockFace extends StatelessWidget {
                 Center(
                   child: DecoratedBox(
                     decoration: const BoxDecoration(
-                      color: _kBrassDeep,
+                      color: kBrassDeep,
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox(width: side * 0.09, height: side * 0.09),
@@ -5810,7 +5880,7 @@ class _DrawerBank extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: kBrassGold,
                     borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: _kBrassDeep, width: 1),
+                    border: Border.all(color: kBrassDeep, width: 1),
                   ),
                 ),
               ),
@@ -5987,7 +6057,7 @@ class _LetterTray extends StatelessWidget {
                 ],
               ),
             ),
-            Container(height: 3, color: _kBrassDeep),
+            Container(height: 3, color: kBrassDeep),
             const SizedBox(height: 7),
             Expanded(
               child: Stack(
@@ -6017,20 +6087,20 @@ class _LetterTray extends StatelessWidget {
                 ],
               ),
             ),
-            Container(height: 3, color: _kBrassDeep),
+            Container(height: 3, color: kBrassDeep),
           ],
         ),
         const Positioned(
           left: 0,
           top: 0,
           bottom: 0,
-          child: SizedBox(width: 3, child: ColoredBox(color: _kBrassDeep)),
+          child: SizedBox(width: 3, child: ColoredBox(color: kBrassDeep)),
         ),
         const Positioned(
           right: 0,
           top: 0,
           bottom: 0,
-          child: SizedBox(width: 3, child: ColoredBox(color: _kBrassDeep)),
+          child: SizedBox(width: 3, child: ColoredBox(color: kBrassDeep)),
         ),
         Positioned(
           key: const ValueKey<String>('room-tray-badge'),
@@ -6046,7 +6116,7 @@ class _LetterTray extends StatelessWidget {
                 colors: <Color>[Color(0xFFE7C96B), Color(0xFFD2A636)],
               ),
               shape: BoxShape.circle,
-              border: Border.all(color: _kBrassDeep, width: 1.5),
+              border: Border.all(color: kBrassDeep, width: 1.5),
             ),
             child: unreadCount > 0
                 ? Center(
@@ -6086,8 +6156,8 @@ class _BankerLamp extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(child: Container(width: 3, color: _kBrassDeep)),
-        Container(height: 4, width: 22, color: _kBrassDeep),
+        Expanded(child: Container(width: 3, color: kBrassDeep)),
+        Container(height: 4, width: 22, color: kBrassDeep),
       ],
     );
   }

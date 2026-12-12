@@ -644,13 +644,12 @@ class NewspaperPage extends StatelessWidget {
                   onPressed: () {
                     _openCompanyDetail(context, companyID);
                   },
-                  style: ElevatedButton.styleFrom(
+                  style: housePlaqueStyle(
                     backgroundColor: const Color(0xFFFBF5E3),
                     foregroundColor: kInkBrown,
-                    elevation: 0,
-                    side: const BorderSide(color: kBrassGold, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+                    restingSide: const BorderSide(
+                      color: kBrassGold,
+                      width: 1.5,
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,

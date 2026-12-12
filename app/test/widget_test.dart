@@ -11385,6 +11385,138 @@ void main() {
     await reveal(find.text('Jones, 2002'));
     expectPlain('Jones, 2002');
   });
+
+  testWidgets(
+    'The core trading flow passes the accessibility guidelines',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(const StocksDynastyApp());
+      await _foundAndOpenOffice(tester);
+
+      await tester.ensureVisible(find.text('Trading Floor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trading Floor'));
+      await tester.pumpAndSettle();
+
+      // The mechanical gate of Decision 106 (the audit's
+      // finding F12): the floor as it stands — board, firm bar,
+      // and advance control — meets the text contrast and
+      // labeled tap target guidelines, so a failure of the
+      // F1 class fails here from now on, not at the next audit.
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      // The ticket open on Steel, its figures and plaques
+      // standing: the same gate over the flow's working state.
+      final Finder steelRow = find.byKey(
+        const ValueKey<String>('board-row-united-states-steel'),
+      );
+      await tester.ensureVisible(steelRow);
+      await tester.pumpAndSettle();
+      await tester.tap(steelRow);
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      // A trade made: its outcome stands in a live region, so
+      // a screen reader hears the fill (finding F3).
+      final Finder ticket = find.byKey(
+        const ValueKey<String>('order-ticket'),
+      );
+      await tester.ensureVisible(ticket);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: ticket,
+          matching: find.widgetWithText(ElevatedButton, 'Buy'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final Finder tradeMessage = find.textContaining('Bought 10 shares');
+      expect(tradeMessage, findsOneWidget);
+      expect(
+        tester
+            .getSemantics(tradeMessage)
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+        reason: 'the trade outcome is announced, not only printed',
+      );
+
+      // A step taken: the slip that reports it is a live region
+      // too (finding F4) — the settle half of the flow speaks
+      // its outcome as the trade half does.
+      await _tapAdvance(tester);
+      Finder slipLine = find.textContaining('touched the firm in this step');
+      if (slipLine.evaluate().isEmpty) {
+        slipLine = find.textContaining('Dividend Received');
+      }
+      expect(slipLine, findsOneWidget);
+      expect(
+        tester
+            .getSemantics(slipLine)
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+        reason: 'the step report is announced, not only printed',
+      );
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('Reduce Motion makes the page changes instant', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(() {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+    });
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump();
+
+    // The wiring of Decision 106 (finding F8): with the
+    // device's Reduce Motion standing on, the incoming page
+    // carries no transition animation at all — no fade, no
+    // scale — from its first frame.
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(SettingsPage),
+        matching: find.byType(FadeTransition),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(
+        of: find.byType(SettingsPage),
+        matching: find.byType(ScaleTransition),
+      ),
+      findsNothing,
+    );
+    await tester.pumpAndSettle();
+    // And the section states the standing facts, promising no
+    // control it does not hold.
+    expect(
+      find.textContaining('Reduce Motion follows your device setting'),
+      findsOneWidget,
+    );
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh

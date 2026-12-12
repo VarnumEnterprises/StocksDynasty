@@ -1195,7 +1195,7 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
             value,
             style: brandSerif(
               fontSize: 15.5,
-              color: rust ? kEraRust : kInkBrown,
+              color: rust ? kEraDeepRust : kInkBrown,
               fontWeight: FontWeight.w600,
             ),
           ),

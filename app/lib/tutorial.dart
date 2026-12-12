@@ -1043,14 +1043,10 @@ class _TourActionButton extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: filled ? kEraGreen : kPaperCream,
             foregroundColor: filled ? kPaperCream : kInkBrown,
-            elevation: 0,
-            side: const BorderSide(color: kBrassGold, width: 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-            ),
+            restingSide: const BorderSide(color: kBrassGold, width: 1.5),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             textStyle: brandSerif(fontSize: 15.5),
           ),

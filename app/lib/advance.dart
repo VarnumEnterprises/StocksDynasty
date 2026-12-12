@@ -97,6 +97,10 @@ class DeskPlaque extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      // The wrapper states the button's own standing, so a
+      // screen reader — and the contrast gate — reads a
+      // disabled plaque as disabled (Decision 106).
+      enabled: onPressed != null,
       label: semanticsLabel ?? label,
       onTap: onPressed,
       child: ExcludeSemantics(
@@ -105,16 +109,12 @@ class DeskPlaque extends StatelessWidget {
           height: height,
           child: ElevatedButton(
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(
+            style: housePlaqueStyle(
               backgroundColor: fill,
               foregroundColor: ink,
               disabledBackgroundColor: fill.withValues(alpha: 0.4),
               disabledForegroundColor: ink.withValues(alpha: 0.55),
-              elevation: 0,
-              side: const BorderSide(color: kBrassGold, width: 2),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
-              ),
+              restingSide: const BorderSide(color: kBrassGold, width: 2),
               textStyle: brandSerif(fontSize: fontSize, letterSpacing: 0.8),
             ),
             child: Text(label),
@@ -175,13 +175,12 @@ class DeskOptionPlaque extends StatelessWidget {
       child: ExcludeSemantics(
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
+          style: housePlaqueStyle(
             backgroundColor: selected ? kEraGreen : kPaperCream,
             foregroundColor: selected ? kPaperCream : kInkBrown,
-            elevation: 0,
-            side: BorderSide(color: kBrassGold, width: selected ? 2.5 : 1.5),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
+            restingSide: BorderSide(
+              color: kBrassGold,
+              width: selected ? 2.5 : 1.5,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             textStyle: brandSerif(fontSize: 16),
@@ -707,29 +706,36 @@ class _AdvanceControlState extends State<AdvanceControl> {
   /// Mockup 8's dividend slip — the floor's established form,
   /// standing now wherever the step was taken.
   Widget _buildStepSlip() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _kSlipPaper,
-        border: Border.all(color: kBrassGold, width: 1.5),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          for (int i = 0; i < _stepLines.length; i++)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
-              child: Text(
-                _stepLines[i],
-                style: brandSerif(
-                  fontSize: 15.5,
-                  color: kInkBrown,
-                  height: 1.45,
+    // The slip is a live region (Decision 106): the step's
+    // report — dividends, delistings, splits — is announced to
+    // a screen reader as it lands, the settle half of the core
+    // flow speaking its outcome as the trade half does.
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: _kSlipPaper,
+          border: Border.all(color: kBrassGold, width: 1.5),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (int i = 0; i < _stepLines.length; i++)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                child: Text(
+                  _stepLines[i],
+                  style: brandSerif(
+                    fontSize: 15.5,
+                    color: kInkBrown,
+                    height: 1.45,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

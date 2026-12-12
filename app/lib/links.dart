@@ -58,6 +58,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'brand.dart';
+import 'founding.dart' show housePlaqueStyle;
 import 'saves.dart';
 
 /// The bundled asset carrying the license text: the repository's
@@ -519,13 +520,12 @@ class _DestinationScaffold extends StatelessWidget {
                     height: 54,
                     child: ElevatedButton(
                       onPressed: onFollow,
-                      style: ElevatedButton.styleFrom(
+                      style: housePlaqueStyle(
                         backgroundColor: kPaperCream,
                         foregroundColor: kInkBrown,
-                        elevation: 0,
-                        side: const BorderSide(color: kBrassGold, width: 2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
+                        restingSide: const BorderSide(
+                          color: kBrassGold,
+                          width: 2,
                         ),
                         textStyle: brandSerif(fontSize: 18, letterSpacing: 1),
                       ),
