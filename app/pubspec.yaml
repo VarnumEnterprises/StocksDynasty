@@ -101,6 +101,12 @@ flutter:
     # loader in lib/company.dart and read by the Company Detail
     # screen.
     - assets/descriptions/company-descriptions-1926.json
+    # The Era 1 client book: the key-client roster derived from
+    # the project research record (ERA1-PEOPLE-RESEARCH-2026-12-08-v1),
+    # with the pooled book's seeded aggregates. Loaded by the
+    # app-layer loader in lib/clients.dart and read by the Client
+    # Book and Client Detail screens.
+    - assets/clients/era1-clients.json
     # The adopted master vector of the Negative Line Crown (master
     # v14, Marketing), rendered by the title screen's medallion.
     - assets/images/crown-mark.svg

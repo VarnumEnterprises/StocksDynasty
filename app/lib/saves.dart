@@ -22,6 +22,15 @@
 //
 // The engine package stays pure: nothing in this file is imported by
 // it, and no file code enters it.
+//
+// The clients build (Dec 8, 2026) adds one companion record to the
+// store: a firm's CLIENT BOOK (lib/client_state.dart), one file per
+// firm standing in a folder of its own inside the saves folder —
+// <documents>/saves/clients/<firmID>.json — written in the same
+// canonical form, atomically, inside the session's one save chain.
+// The book is app-layer state, not engine state: nothing in this
+// build reaches the engine, and the engine's save format — the
+// Swift oracle's, byte for byte — is untouched by it.
 
 import 'dart:async';
 import 'dart:io';
@@ -31,6 +40,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'client_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
 /// as approved in Mockup 16 (v3): Each Turn is the standard the game
@@ -155,6 +166,14 @@ class FirmSaveStore {
   final Future<Directory> Function() documentsDirectory;
 
   static const String savesFolderName = 'saves';
+
+  /// The folder inside the saves folder where the client books
+  /// stand (the clients build, lib/client_state.dart): one file
+  /// per firm, named for the firm as the saves are. A folder of
+  /// its own, so the firm list's read of the saves folder —
+  /// which takes every file standing in it for a firm save —
+  /// never meets a client book and calls it unreadable.
+  static const String clientBooksFolderName = 'clients';
 
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
@@ -292,6 +311,105 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
     final File file = _fileFor(saves, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  Future<Directory> _clientBooksDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory books = Directory(
+      path.join(saves.path, clientBooksFolderName),
+    );
+    if (!await books.exists()) {
+      await books.create(recursive: true);
+    }
+    return books;
+  }
+
+  File _clientBookFileFor(Directory books, String firmID) {
+    return File(path.join(books.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's client book beside its save, atomically,
+  /// the save's own way: the canonical bytes to a temporary file
+  /// in the same folder, and the rename as the commit. The
+  /// session calls this inside its one save chain, immediately
+  /// after the firm's own write, so a book and its firm are
+  /// never written by two hands at once.
+  Future<void> saveClientBook(String firmID, ClientBookState book) async {
+    final String bytes;
+    try {
+      bytes = book.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory books;
+    try {
+      books = await _clientBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _clientBookFileFor(books, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's client book back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means for
+  /// the firm (lib/firms.dart): a firm whose book cannot be
+  /// read opens with a book seated at its standing date, and
+  /// the firm itself is never refused for its book's sake.
+  Future<ClientBookState> loadClientBook(String firmID) async {
+    final Directory books;
+    try {
+      books = await _clientBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _clientBookFileFor(books, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return ClientBookState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's client book — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already gone
+  /// is not an error.
+  Future<void> deleteClientBook(String firmID) async {
+    final Directory books;
+    try {
+      books = await _clientBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _clientBookFileFor(books, firmID);
     try {
       if (await file.exists()) {
         await file.delete();
@@ -642,6 +760,25 @@ class FirmSession {
   /// rather than thrown — the next turn tries again.
   void Function(String message)? onSaveError;
 
+  /// The firm's client book (lib/client_state.dart), where one
+  /// stands: set by the founding and the restore before the
+  /// session opens, and written inside this session's save chain
+  /// on every write, immediately after the firm's own save, so
+  /// the book and the firm land together or fail together. A
+  /// session with no book writes its firm exactly as sessions
+  /// always have.
+  ClientBookState? clientBook;
+
+  /// Called as each turn completes, before the turn's write:
+  /// the founding and the restore set it to bring the client
+  /// book forward to the engine's new morning (arrivals and
+  /// closings, lib/clients.dart), so the state the chain is
+  /// about to write already stands at the turn's date. An
+  /// observer that fails never breaks the turn — the write
+  /// proceeds, and the book reconciles again at its next
+  /// reading.
+  void Function()? turnObserver;
+
   AutosaveMode _mode = AutosaveMode.eachTurn;
   Timer? _timer;
   bool _closed = false;
@@ -698,6 +835,10 @@ class FirmSession {
     try {
       final GameSave save = engine.makeSave(firmID: firmID, firmName: firmName);
       await services.store.saveFirm(save);
+      final ClientBookState? book = clientBook;
+      if (book != null) {
+        await services.store.saveClientBook(firmID, book);
+      }
     } catch (_) {
       onSaveError?.call(
         'The firm could not be saved just now. Play goes on, and '
@@ -711,8 +852,19 @@ class FirmSession {
   /// the Advance control (Decision 82) completes a turn exactly
   /// as one taken on the Trading Floor does: under Each Turn it
   /// writes at once; under the other cadences the turn alone
-  /// writes nothing.
+  /// writes nothing. The turn observer runs first, ahead of any
+  /// write, so the client book stands at the turn's date in the
+  /// state the chain writes.
   Future<void> noteTurnCompleted() async {
+    final void Function()? observer = turnObserver;
+    if (observer != null) {
+      try {
+        observer();
+      } catch (_) {
+        // The book reconciles again at its next reading; a
+        // failed reconciliation never breaks a turn.
+      }
+    }
     if (_mode == AutosaveMode.eachTurn) {
       await saveNow();
     }

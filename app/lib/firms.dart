@@ -26,6 +26,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'brand.dart';
+import 'client_state.dart';
+import 'clients.dart';
 import 'company.dart';
 import 'founding.dart';
 import 'news.dart';
@@ -107,6 +109,10 @@ Future<void> openSavedFirm(
   // reason: a restored firm's company pages read the file the
   // founding gate proved, and it stands ready for them.
   loadCompanyDescriptions().ignore();
+  // The client roster warms beside the descriptions, for the
+  // same reason: a restored firm's client book is read against
+  // it below, and its pages read it as they open.
+  loadClientRoster().ignore();
   if (save.packID != pack.packID || save.packVersion != pack.packVersion) {
     await showPlainMessage(
       context,
@@ -125,6 +131,43 @@ Future<void> openSavedFirm(
     firmID: save.firmID,
     services: services,
   );
+  // The restored firm's client book stands beside its save (the
+  // clients build, lib/client_state.dart): the saved book is read
+  // back and reconciled to the save's standing morning, so the
+  // clients stand exactly as they were left. A firm whose save
+  // predates the book — or whose book cannot be read — is never
+  // refused for its book's sake: it opens with a book seated at
+  // its standing date under its own difficulty, with no history
+  // invented behind it. A roster that cannot be read leaves the
+  // session without a book rather than seat one from nothing;
+  // the founding gate has already proven the file in any run
+  // that founded a firm, and the client pages state a book that
+  // is not standing plainly.
+  try {
+    final ClientRoster roster = await loadClientRoster();
+    ClientBookState? book;
+    try {
+      book = await services.store.loadClientBook(save.firmID);
+    } catch (_) {
+      book = null;
+    }
+    book ??= seedClientBook(
+      roster: roster,
+      difficulty: save.config.difficulty,
+      openedOn: save.clock.currentDate,
+    );
+    reconcileClientBook(book, roster, save.clock.currentDate);
+    session.clientBook = book;
+    session.turnObserver = () {
+      final ClientBookState? standing = session.clientBook;
+      if (standing != null) {
+        reconcileClientBook(standing, roster, engine.clock.currentDate);
+      }
+    };
+  } catch (_) {
+    // The roster could not be read: the firm opens without a
+    // book, as firms opened before this build.
+  }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
   // alongside the opening, the way the founding's does, and the
@@ -269,6 +312,16 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
         );
       }
       return;
+    }
+    // The firm's client book goes with its save: a book left
+    // standing for a firm that no longer stands would be read
+    // back by a later firm of the same name's id. The removal
+    // itself has already landed; a book that cannot be removed
+    // is left rather than resurrect the firm over it.
+    try {
+      await _services.store.deleteClientBook(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
     }
     if (mounted) {
       await _reload();

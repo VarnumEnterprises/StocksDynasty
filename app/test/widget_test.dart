@@ -86,6 +86,24 @@
 // leading on to the article page — the full Employees article
 // reached through See Also, an entry in preparation standing in
 // the same form for a term whose article is not yet written.
+// The client tests (Mockups 9 and 11, Decisions 18, 19, 43, 44,
+// 94, and 98) open the Client Book from the office on a Standard
+// founding and read the desk against the roster itself: the
+// opening three key clients standing as cards and the fourth
+// face absent, the pooled book standing as one summary card and
+// never a door, the firm's cash and the client funds held
+// standing in two named purses, and Clara Bowtie's own page
+// carrying her story as of the founding morning, her style and
+// temperament, her standing instructions, and her empty account
+// in the plain no-funds form. The persistence walk founds, reads
+// the client book file from the saves folder beside the firm,
+// grows the book by two monthly advances taken on the desk
+// itself, and returns by Continue to find the grown book
+// standing as it was left. The plain tests hold the roster
+// parser strict, the seeding counts to Decision 18, the
+// reconciliation to its dates — a later face never early, a
+// closing never before its morning — the conduct law to its
+// tempering, and the book's JSON to a round trip.
 
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
@@ -96,6 +114,8 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty/client_state.dart';
+import 'package:stocks_dynasty/clients.dart';
 import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/founding.dart';
@@ -3811,6 +3831,462 @@ void main() {
       throwsFormatException,
     );
   });
+
+  // The Client Book (Mockup 9 v2, Decisions 18, 19, and 98):
+  // the office door opens the relationship desk on a Standard
+  // founding — the opening three key clients standing as cards,
+  // the fourth era-open face not yet arrived, the pooled book
+  // standing as one summary card that is not a door, and the two
+  // purses named apart, the firm's cash against the client funds
+  // held. Clara Bowtie's card opens her own page (Mockup 11),
+  // carrying her story as of the founding morning and no later
+  // segment, her style and temperament, her standing
+  // instructions, and her account in its empty no-funds form.
+  testWidgets('Client book opens from the office and shows the desk', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await _openClientBook(tester);
+
+    final Finder book = find.byType(ClientBookPage);
+    Finder onBook(Finder matching) =>
+        find.descendant(of: book, matching: matching);
+    expect(onBook(find.text('Firm Cash')), findsOneWidget);
+    expect(onBook(find.text('\$10,000')), findsOneWidget);
+    expect(onBook(find.text('Client Funds Held')), findsOneWidget);
+    expect(onBook(find.text('\$6,000')), findsOneWidget);
+    expect(
+      onBook(
+        find.text(
+          'Client funds belong to the clients. The firm holds '
+          'them and trades with them only as each client allows; '
+          'they are never the money of the firm.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(onBook(find.text('Babe Ruff')), findsOneWidget);
+    expect(onBook(find.text('Clara Bowtie')), findsOneWidget);
+    expect(onBook(find.text('Henry Fjord')), findsOneWidget);
+    expect(onBook(find.text('Louie Strongarm')), findsNothing);
+    expect(onBook(find.text('20 clients investing together')), findsOneWidget);
+    expect(onBook(find.text('Combined Funds \$6,000')), findsOneWidget);
+    expect(
+      onBook(
+        find.text(
+          'Schoolteachers, shopkeepers, widows, and clerks, saving '
+          'in small lots.',
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    // The pooled card is a summary, not a person: pressing it
+    // opens no page.
+    await tester.ensureVisible(
+      onBook(find.text('20 clients investing together')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(onBook(find.text('20 clients investing together')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClientDetailPage), findsNothing);
+    expect(find.byType(ClientBookPage), findsOneWidget);
+
+    // Clara Bowtie's card is a door to her own page.
+    await tester.ensureVisible(onBook(find.text('Clara Bowtie')));
+    await tester.pumpAndSettle();
+    await tester.tap(onBook(find.text('Clara Bowtie')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ClientDetailPage), findsOneWidget);
+    final Finder detail = find.byType(ClientDetailPage);
+    Finder onDetail(Finder matching) =>
+        find.descendant(of: detail, matching: matching);
+    expect(onDetail(find.text('Her Story')), findsOneWidget);
+    expect(
+      onDetail(find.textContaining('Clara Bowtie grew up poor in Brooklyn')),
+      findsOneWidget,
+    );
+    // The July 1927 segment stands nowhere on a January 1926
+    // page: the biography is the biography as of the date.
+    expect(onDetail(find.textContaining('It Girl')), findsNothing);
+    await _scrollDetailTo(tester, onDetail(find.text('Her Style')));
+    expect(onDetail(find.text('Temperament: Even Tempered')), findsOneWidget);
+    await _scrollDetailTo(tester, onDetail(find.text('Standing Instructions')));
+    expect(
+      onDetail(find.text('Keep her earnings in steady dividend shares.')),
+      findsOneWidget,
+    );
+    await _scrollDetailTo(tester, onDetail(find.text('Her Account')));
+    expect(
+      onDetail(
+        find.text(
+          'These funds are hers, held with the firm. They are not '
+          'the money of the firm.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      onDetail(
+        find.text(
+          'No funds placed yet. Shares bought for her account will '
+          'stand here.',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // Client state persists beside the firm (Decisions 18 and 98):
+  // the founding write lands the book in the saves folder's
+  // clients folder; two monthly advances taken on the desk
+  // itself grow the book by the two next faces in arrival order;
+  // and a return by Continue finds the grown book standing as it
+  // was left, read back from its own file.
+  testWidgets('Client book persists, grows by the month, and restores', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The founding write carries the book with the firm.
+    await _settleUntil(tester, () => _clientBookOnDisk(documents) != null);
+    final ClientBookState founded = _clientBookOnDisk(documents)!;
+    expect(founded.difficulty, 'standard');
+    expect(
+      founded.openedOn,
+      const GameDate(year: 1926, month: 1, day: 2),
+    );
+    expect(founded.clients.length, 3);
+    expect(founded.pooled.clientCount, 20);
+    expect(founded.pooled.combinedFundsCents, 600000);
+
+    await _openClientBook(tester);
+    await _tapClientBookMonthlyAdvance(tester);
+    await _tapClientBookMonthlyAdvance(tester);
+    final Finder book = find.byType(ClientBookPage);
+    expect(
+      find.descendant(of: book, matching: find.text('Louie Strongarm')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: book, matching: find.text('Josie Bacon')),
+      findsOneWidget,
+    );
+    // The grown book is written with its turns.
+    await _settleUntil(
+      tester,
+      () => _clientBookOnDisk(documents)?.clients.length == 5,
+    );
+    expect(_clientBookOnDisk(documents)?.clients.length, 5);
+
+    // Leave to the title and return by Continue: the restored
+    // firm shows the book as saved, five faces standing.
+    await tester.ensureVisible(
+      find.descendant(of: book, matching: find.text('Back to Office')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: book, matching: find.text('Back to Office')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+    await _leaveOfficeToTitle(tester);
+    await _continueToOffice(tester);
+    await _openClientBook(tester);
+    final Finder restored = find.byType(ClientBookPage);
+    expect(
+      find.descendant(of: restored, matching: find.text('Louie Strongarm')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: restored, matching: find.text('Josie Bacon')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: restored,
+        matching: find.text('20 clients investing together'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // A client account with holdings (Decision 98): the detail
+  // page reads the account from the state itself — cash standing
+  // as client money, the holding in the portfolio's figures at
+  // the price visible on the in-game date, and the account value
+  // the sum of the two. The figures are read from the pack, the
+  // way the standing tests read theirs.
+  testWidgets('Client detail reads a holding from the account state', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+
+    late final MarketDataPack pack;
+    await tester.runAsync(() async {
+      pack = await loadStarterPack();
+    });
+    final GameEngine engine = _foundingEngine(pack);
+    final GameDate today = engine.clock.currentDate;
+    final PricePoint point = pack.priceOf(
+      'united-states-steel',
+      asOf: today,
+    )!;
+    final int valueCents = point.closeEighths.settlementCents(shares: 10);
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: Difficulty.standard.rawValue,
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'clara-bowtie',
+          joinedOn: today,
+          standing: 78,
+          cashCents: 12345,
+          holdings: <String, ClientHolding>{
+            'united-states-steel': ClientHolding(
+              shares: 10,
+              totalCostCents: valueCents - 500,
+            ),
+          },
+          history: <ClientHistoryEntry>[
+            ClientHistoryEntry(date: today, text: kClientJoinedLine),
+          ],
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000002',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.clientBook = book;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClientDetailPage(session: session, clientID: 'clara-bowtie'),
+      ),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('Her Account').evaluate().isNotEmpty,
+    );
+    final Finder detail = find.byType(ClientDetailPage);
+    Finder onDetail(Finder matching) =>
+        find.descendant(of: detail, matching: matching);
+    await _scrollDetailTo(tester, onDetail(find.text('Her Account')));
+    expect(onDetail(find.text('Cash')), findsOneWidget);
+    expect(onDetail(find.text('\$123.45')), findsOneWidget);
+    expect(
+      onDetail(find.text('United States Steel Corporation')),
+      findsOneWidget,
+    );
+    expect(
+      onDetail(
+        find.text(
+          '10 shares • ${point.closeEighths.displayString} • '
+          '${formatCents(valueCents)} • ▲ +\$5',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(onDetail(find.text('Account Value')), findsOneWidget);
+    expect(
+      onDetail(find.text(formatCents(12345 + valueCents))),
+      findsOneWidget,
+    );
+  });
+
+  // The client roster parses strictly, seeds by Decision 18,
+  // reconciles by its dates, tempers the conduct law per client,
+  // and round-trips through its canonical JSON (Decisions 18,
+  // 19, 44, and 94).
+  test('Client roster, seeding, reconciliation, and conduct law', () {
+    ClientRoster roster() {
+      return parseClientRoster(
+        '{"clients":['
+        '{"id":"alpha","name":"Alpha One","pronoun":"he",'
+        '"investsIn":"Railroads","controlStyle":"mandate",'
+        '"style":"Steady.","instruction":"Hold steady.",'
+        '"patience":"slow","startingStanding":50,'
+        '"spanStart":"1926-01","spanEnd":"1936-12",'
+        '"exitDate":null,"exitLine":null,'
+        '"bio":[{"from":"1926-01","text":"Alpha stands."}]},'
+        '{"id":"bravo","name":"Bravo Two","pronoun":"she",'
+        '"investsIn":"Pictures","controlStyle":"advisory",'
+        '"style":"Quick.","instruction":"Decide fast.",'
+        '"patience":"quick","startingStanding":60,'
+        '"spanStart":"1926-01","spanEnd":"1936-12",'
+        '"exitDate":null,"exitLine":null,'
+        '"bio":[{"from":"1926-01","text":"Bravo stands."}]},'
+        '{"id":"closing","name":"Closing Three","pronoun":"he",'
+        '"investsIn":"Bonds","controlStyle":"discretionary",'
+        '"style":"Brief.","instruction":"Trade on judgment.",'
+        '"patience":"measured","startingStanding":40,'
+        '"spanStart":"1926-01","spanEnd":"1936-12",'
+        '"exitDate":"1926-03","exitLine":"The account closed in March.",'
+        '"bio":[{"from":"1926-01","text":"Closing stands."}]},'
+        '{"id":"late","name":"Late Four","pronoun":"she",'
+        '"investsIn":"Aircraft","controlStyle":"mandate",'
+        '"style":"Late.","instruction":"Place in bonds.",'
+        '"patience":"measured","startingStanding":70,'
+        '"spanStart":"1927-12","spanEnd":"1936-12",'
+        '"exitDate":null,"exitLine":null,'
+        '"bio":[{"from":"1927-12","text":"Late stands."}]}'
+        '],"openingCounts":{"classroom":3,"standard":2,"hardcore":1},'
+        '"pooledSeeds":{'
+        '"classroom":{"clientCount":30,"combinedFundsCents":900000,"standing":60},'
+        '"standard":{"clientCount":20,"combinedFundsCents":600000,"standing":60},'
+        '"hardcore":{"clientCount":12,"combinedFundsCents":360000,"standing":60}},'
+        '"pooledFlavor":"Small savers."}',
+      );
+    }
+
+    final ClientRoster parsed = roster();
+    expect(parsed.people.length, 4);
+    expect(parsed.forClient('bravo')?.temperament, ClientTemperament.quick);
+    expect(
+      () => parseClientRoster('{"clients": 4}'),
+      throwsFormatException,
+    );
+    expect(
+      () => parseClientRoster(
+        '{"clients":[{"id":"alpha"}],"openingCounts":{},'
+        '"pooledSeeds":{},"pooledFlavor":"Small savers."}',
+      ),
+      throwsFormatException,
+    );
+
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState classroom = seedClientBook(
+      roster: parsed,
+      difficulty: Difficulty.classroom,
+      openedOn: opened,
+    );
+    expect(classroom.clients.length, 3);
+    expect(classroom.pooled.clientCount, 30);
+    final ClientBookState standard = seedClientBook(
+      roster: parsed,
+      difficulty: Difficulty.standard,
+      openedOn: opened,
+    );
+    expect(standard.clients.length, 2);
+    expect(standard.pooled.clientCount, 20);
+    final ClientBookState hardcore = seedClientBook(
+      roster: parsed,
+      difficulty: Difficulty.hardcore,
+      openedOn: opened,
+    );
+    expect(hardcore.clients.length, 1);
+    expect(hardcore.pooled.clientCount, 12);
+
+    // A later face never joins early, and joins on its morning.
+    final ClientBookState growing = seedClientBook(
+      roster: parsed,
+      difficulty: Difficulty.classroom,
+      openedOn: opened,
+    );
+    reconcileClientBook(
+      growing,
+      parsed,
+      const GameDate(year: 1927, month: 11, day: 30),
+    );
+    expect(growing.accountFor('late'), isNull);
+    reconcileClientBook(
+      growing,
+      parsed,
+      const GameDate(year: 1927, month: 12, day: 1),
+    );
+    expect(growing.accountFor('late'), isNotNull);
+    expect(
+      growing.accountFor('late')?.joinedOn,
+      const GameDate(year: 1927, month: 12, day: 1),
+    );
+
+    // A closing lands on its morning and not before: the March
+    // exit at month precision closes on the first of April.
+    final ClientBookState closing = seedClientBook(
+      roster: parsed,
+      difficulty: Difficulty.classroom,
+      openedOn: opened,
+    );
+    reconcileClientBook(
+      closing,
+      parsed,
+      const GameDate(year: 1926, month: 3, day: 31),
+    );
+    expect(closing.accountFor('closing')?.isClosed, isFalse);
+    reconcileClientBook(
+      closing,
+      parsed,
+      const GameDate(year: 1926, month: 4, day: 1),
+    );
+    expect(closing.accountFor('closing')?.isClosed, isTrue);
+    expect(
+      closing.accountFor('closing')?.history.last.text,
+      'The account closed in March.',
+    );
+
+    // The conduct law, tempered: attention lands whole on a
+    // measured client, half on a slow one, half again on a quick
+    // one; an urged loss costs most, and costs a slow client
+    // least.
+    ClientAccountState account(int standing) {
+      return ClientAccountState(
+        clientID: 'alpha',
+        joinedOn: opened,
+        standing: standing,
+      );
+    }
+
+    final ClientAccountState measured = account(50);
+    expect(
+      measured.applyConduct(
+        ClientConduct.attention,
+        ClientTemperament.measured,
+      ),
+      'Steady',
+    );
+    expect(measured.standing, 54);
+    final ClientAccountState slow = account(50);
+    slow.applyConduct(ClientConduct.attention, ClientTemperament.slow);
+    expect(slow.standing, 52);
+    final ClientAccountState quick = account(50);
+    quick.applyConduct(ClientConduct.attention, ClientTemperament.quick);
+    expect(quick.standing, 56);
+    final ClientAccountState urged = account(50);
+    urged.applyConduct(ClientConduct.urgedLoss, ClientTemperament.measured);
+    expect(urged.standing, 41);
+    final ClientAccountState urgedSlow = account(50);
+    urgedSlow.applyConduct(ClientConduct.urgedLoss, ClientTemperament.slow);
+    expect(urgedSlow.standing, 46);
+
+    // The book round-trips through its canonical bytes.
+    final ClientBookState restored = ClientBookState.fromJson(
+      parseJson(standard.encodeCanonical()),
+    );
+    expect(restored, standard);
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -3987,6 +4463,102 @@ Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
   await _dismissPaperIfStanding(tester);
+}
+
+/// Opens the Client Book from the office, by its plaque, and
+/// waits for the desk to stand. Stands in the office when called.
+Future<void> _openClientBook(WidgetTester tester) async {
+  final Finder office = find.byType(OfficePage);
+  final Finder door = find.descendant(
+    of: office,
+    matching: find.text('Your Clients'),
+  );
+  await tester.ensureVisible(door);
+  await tester.pumpAndSettle();
+  await tester.tap(door);
+  await tester.pumpAndSettle();
+  expect(find.byType(ClientBookPage), findsOneWidget);
+}
+
+/// Presses the Client Book's own Advance control once at the
+/// monthly pace (Decisions 82 and 98): the turning of the month
+/// taken from the desk itself, with the search standing on the
+/// book page. The morning paper the step prints is dismissed on
+/// the way back, as in _tapAdvance.
+Future<void> _tapClientBookMonthlyAdvance(WidgetTester tester) async {
+  final Finder book = find.byType(ClientBookPage);
+  await tester.ensureVisible(
+    find.descendant(
+      of: book,
+      matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: book,
+      matching: find.widgetWithText(ElevatedButton, 'Monthly'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(
+    find.descendant(
+      of: book,
+      matching: find.byKey(const ValueKey<String>('advance-control')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: book,
+      matching: find.widgetWithText(ElevatedButton, 'Advance One Month'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await _dismissPaperIfStanding(tester);
+  expect(find.byType(ClientBookPage), findsOneWidget);
+}
+
+/// Scrolls the Client Detail page until [finder] stands in view,
+/// the way a player reads down the page.
+Future<void> _scrollDetailTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    250,
+    scrollable: find.descendant(
+      of: find.byType(ClientDetailPage),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Reads the one client book standing in the folder's saves,
+/// synchronously, or null when no book file has landed yet or
+/// the folder holds more than one. A synchronous read can stand
+/// inside [_settleUntil]'s condition, where an awaited one could
+/// not — the companion of [_readOnlySavedFirm] for the book that
+/// stands in the saves folder's clients folder beside the firm.
+ClientBookState? _clientBookOnDisk(Directory documents) {
+  final Directory books = Directory(
+    '${documents.path}/saves/${FirmSaveStore.clientBooksFolderName}',
+  );
+  if (!books.existsSync()) {
+    return null;
+  }
+  final List<File> files = books
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return ClientBookState.fromJson(parseJson(files.single.readAsStringSync()));
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Dismisses the morning paper where one stands (Decision 83),

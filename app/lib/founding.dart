@@ -66,6 +66,8 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'client_state.dart';
+import 'clients.dart';
 import 'company.dart';
 import 'news.dart';
 import 'saves.dart';
@@ -1822,6 +1824,41 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The client book is proven here beside the descriptions,
+    // under the same rule (the clients build): the roster is the
+    // research record's own deliverable, the firm's book is
+    // seated from it at the founding, and a file that cannot be
+    // read opens no firm. The roster itself is kept by its
+    // loader for the session the founding builds below.
+    final ClientRoster roster;
+    try {
+      roster = await loadClientRoster();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('Client Book'),
+            content: const Text(
+              'The bundled client book could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -1893,6 +1930,24 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+    // The firm's client book is seated at the founding (the
+    // clients build, Decisions 18 and 98): the opening book for
+    // the firm's difficulty, seated as of the opening morning,
+    // with the turn observer bringing it forward as the engine's
+    // mornings come (lib/clients.dart). The founding write that
+    // follows carries the book with the firm, inside the one
+    // save chain.
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: _founding.difficulty,
+      openedOn: engine.clock.currentDate,
+    );
+    session.turnObserver = () {
+      final ClientBookState? book = session.clientBook;
+      if (book != null) {
+        reconcileClientBook(book, roster, engine.clock.currentDate);
       }
     };
     // The founding is where the assistant tour begins
@@ -2401,6 +2456,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openClients() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return ClientBookPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final GameEngine engine = widget.engine;
@@ -2510,6 +2578,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'Your Portfolio',
                         width: 300,
                         onPressed: _openPortfolio,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'Your Clients',
+                        width: 300,
+                        onPressed: _openClients,
                       ),
                     ),
                   ],

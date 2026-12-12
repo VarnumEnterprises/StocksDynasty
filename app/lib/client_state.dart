@@ -1,0 +1,513 @@
+// Stocks Dynasty — client state: the per-firm book of clients,
+// held in the app layer under the save store's discipline.
+//
+// Decisions 19 and 44 (Gregory, Dec 6, 2026) give the firm a
+// hybrid book: a few named KEY clients — characters with goals,
+// patience, and story — plus a POOLED book for the rest, kept as
+// one aggregate with one trust meter and no invented persons.
+// Decision 94 rules how a key client's standing moves: one
+// conduct law — attention, execution, and results on positions
+// the firm urged — tempered per client by the temperament their
+// biography carries. Decision 98 makes the book the relationship
+// desk, and holds the house's first accounting law over all of
+// it: the firm's money and the clients' money are distinct, and
+// stay visibly distinct everywhere.
+//
+// This file is the state of that book for one firm: which key
+// clients stand in it and since when, each one's standing, the
+// cash and holdings of the account the firm manages for them,
+// the dated history of the relationship as it accrues, and the
+// pooled book's aggregate standing. It carries no interface and
+// no market data; the roster the state is seeded from and the
+// screens that read it stand in lib/clients.dart.
+//
+// Why the state stands in the app layer, beside the save and
+// not inside it: the engine's GameSave is the Swift oracle's
+// format, byte for byte, and nothing in this build reaches the
+// engine — no client order is placed, no step settles a client
+// account, and no engine behavior reads a client's standing.
+// The state therefore persists the way the tour's records
+// persist, under the same discipline the save stands under: one
+// file per firm, written atomically, inside the session's one
+// serialized save chain, so a client book and its firm are
+// never written by two hands at once (lib/saves.dart). When
+// client trading lands and accounts become engine business, the
+// state moves into the engine with Swift parity and the goldens
+// regenerate by the established route; the file format here is
+// written to be read once and carried over, not to be a second
+// permanent home.
+//
+// The state's own JSON stands in the save's canonical form —
+// sorted keys, exact integers — through the engine package's
+// canonical encoder, so identical books write identical bytes.
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+/// Element-wise list equality, in the engine's own helper's
+/// shape; the engine keeps its copy for its saves, and the app
+/// layer keeps this one for the book.
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Key-wise map equality, the same shape.
+bool _mapEquals<K, V>(Map<K, V> a, Map<K, V> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final MapEntry<K, V> entry in a.entries) {
+    if (!b.containsKey(entry.key) || b[entry.key] != entry.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// How fast one client's standing moves under the conduct law
+/// (Decision 94): the temperament drawn from the client's
+/// biography, kept as data. A slow temperament halves every
+/// movement the law calls for; a quick one adds half again.
+enum ClientTemperament {
+  slow('slow', 'Slow to Move'),
+  measured('measured', 'Even Tempered'),
+  quick('quick', 'Quick to Move');
+
+  const ClientTemperament(this.storageName, this.label);
+
+  /// The value written in the roster file and the state file.
+  final String storageName;
+
+  /// The words the client page prints for the temperament.
+  final String label;
+
+  /// The share of a conduct movement that lands, in halves: a
+  /// slow client takes one half, a measured client the whole,
+  /// a quick client three halves.
+  int get movementHalves {
+    switch (this) {
+      case ClientTemperament.slow:
+        return 1;
+      case ClientTemperament.measured:
+        return 2;
+      case ClientTemperament.quick:
+        return 3;
+    }
+  }
+
+  static ClientTemperament fromStorageName(String name) {
+    for (final ClientTemperament value in ClientTemperament.values) {
+      if (value.storageName == name) {
+        return value;
+      }
+    }
+    throw FormatException('Unknown client temperament: $name');
+  }
+}
+
+/// The standing a client holds with the firm, read in the words
+/// the approved cards print (Mockups 9 and 11): Shaky, Steady,
+/// High. The figure stands behind the words in the state; the
+/// screens print the words and the meter, never the raw count.
+String clientStandingWord(int standing) {
+  if (standing >= 70) {
+    return 'High';
+  }
+  if (standing >= 35) {
+    return 'Steady';
+  }
+  return 'Shaky';
+}
+
+/// One movement of the conduct law (Decision 94), named for the
+/// driver the balance research calibrated: regard rises on
+/// attention and on execution, rises and falls on the results
+/// of positions the firm urged — a loss there costing more than
+/// the same gain earns, the documented patience-killer — and
+/// drains on neglect.
+enum ClientConduct {
+  attention(4),
+  execution(6),
+  urgedGain(5),
+  urgedLoss(-9),
+  neglect(-3);
+
+  const ClientConduct(this.baseMovement);
+
+  /// The movement before the client's temperament tempers it.
+  final int baseMovement;
+}
+
+/// One dated line in a client's history with the firm: the
+/// record of the relationship as it accrues — the joining, the
+/// closings, and, as the drivers of the conduct law arrive in
+/// play, the movements of standing they cause.
+class ClientHistoryEntry {
+  const ClientHistoryEntry({required this.date, required this.text});
+
+  final GameDate date;
+  final String text;
+
+  factory ClientHistoryEntry.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'ClientHistoryEntry');
+    return ClientHistoryEntry(
+      date: GameDate.fromJson(map['date']),
+      text: asString(map['text'], 'text'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'date': date.toJson(),
+        'text': text,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClientHistoryEntry && other.date == date && other.text == text;
+
+  @override
+  int get hashCode => Object.hash(date, text);
+}
+
+/// One holding in a client's account: shares of one company and
+/// what they cost, in the engine Portfolio's own fields, so the
+/// account reads in the portfolio's presentation (Decision 98).
+class ClientHolding {
+  const ClientHolding({
+    required this.shares,
+    required this.totalCostCents,
+  });
+
+  final int shares;
+  final int totalCostCents;
+
+  factory ClientHolding.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'ClientHolding');
+    return ClientHolding(
+      shares: asInt(map['shares'], 'shares'),
+      totalCostCents: asInt(map['totalCostCents'], 'totalCostCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'shares': shares,
+        'totalCostCents': totalCostCents,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClientHolding &&
+      other.shares == shares &&
+      other.totalCostCents == totalCostCents;
+
+  @override
+  int get hashCode => Object.hash(shares, totalCostCents);
+}
+
+/// One key client's standing in one firm's book: the account the
+/// firm manages, and the relationship's own record.
+class ClientAccountState {
+  ClientAccountState({
+    required this.clientID,
+    required this.joinedOn,
+    required this.standing,
+    this.cashCents = 0,
+    Map<String, ClientHolding>? holdings,
+    this.closedOn,
+    List<ClientHistoryEntry>? history,
+  })  : holdings = holdings ?? <String, ClientHolding>{},
+        history = history ?? <ClientHistoryEntry>[];
+
+  /// The roster id of the client (lib/clients.dart).
+  final String clientID;
+
+  /// The morning the client joined this firm's book.
+  final GameDate joinedOn;
+
+  /// The standing figure, 0 to 100, behind the printed word.
+  int standing;
+
+  /// Cash in the client's account, in cents. Client money: held
+  /// with the firm, never the money of the firm (Decision 98).
+  int cashCents;
+
+  /// Shares held in the client's account, by company id.
+  final Map<String, ClientHolding> holdings;
+
+  /// The morning the account closed, where it has: the client's
+  /// span ended — a retirement, a death, a ruin — and the book
+  /// keeps the name and the record (Decision 90).
+  GameDate? closedOn;
+
+  /// The relationship's record, in the order it accrued.
+  final List<ClientHistoryEntry> history;
+
+  bool get isClosed => closedOn != null;
+
+  /// The account's holdings value at the prices visible on
+  /// [asOf], in the portfolio's own arithmetic: an unpriced
+  /// holding carries no value, as on the firm's own page.
+  int holdingsValueCents({
+    required MarketDataPack pack,
+    required GameDate asOf,
+  }) {
+    int total = 0;
+    for (final MapEntry<String, ClientHolding> entry in holdings.entries) {
+      final PricePoint? point = pack.priceOf(entry.key, asOf: asOf);
+      if (point != null) {
+        total += point.closeEighths.settlementCents(shares: entry.value.shares);
+      }
+    }
+    return total;
+  }
+
+  /// The account's whole value: its cash and its holdings.
+  int accountValueCents({
+    required MarketDataPack pack,
+    required GameDate asOf,
+  }) {
+    return cashCents + holdingsValueCents(pack: pack, asOf: asOf);
+  }
+
+  /// Applies one movement of the conduct law (Decision 94),
+  /// tempered by this client's temperament, and returns the
+  /// standing word standing before the movement, so the caller
+  /// can record a crossing in the history where one happened.
+  /// The movement is rounded in halves: a slow client's +4
+  /// lands as +2, a quick client's as +6, and a movement that
+  /// tempers to less than one point still lands as one point in
+  /// its own direction — the law never reads as nothing.
+  String applyConduct(ClientConduct conduct, ClientTemperament temperament) {
+    final String before = clientStandingWord(standing);
+    final int halves = conduct.baseMovement * temperament.movementHalves;
+    int movement = halves ~/ 2;
+    if (movement == 0 && halves != 0) {
+      movement = halves > 0 ? 1 : -1;
+    }
+    standing = (standing + movement).clamp(0, 100);
+    return before;
+  }
+
+  factory ClientAccountState.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'ClientAccountState');
+    final Map<String, ClientHolding> holdings = <String, ClientHolding>{};
+    final Object? rawHoldings = map['holdings'];
+    if (rawHoldings is Map<String, Object?>) {
+      for (final MapEntry<String, Object?> entry in rawHoldings.entries) {
+        holdings[entry.key] = ClientHolding.fromJson(entry.value);
+      }
+    }
+    return ClientAccountState(
+      clientID: asString(map['clientID'], 'clientID'),
+      joinedOn: GameDate.fromJson(map['joinedOn']),
+      standing: asInt(map['standing'], 'standing'),
+      cashCents: asInt(map['cashCents'], 'cashCents'),
+      holdings: holdings,
+      closedOn: map['closedOn'] == null
+          ? null
+          : GameDate.fromJson(map['closedOn']),
+      history: <ClientHistoryEntry>[
+        for (final Object? entry in asArray(map['history'], 'history'))
+          ClientHistoryEntry.fromJson(entry),
+      ],
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'cashCents': cashCents,
+        'clientID': clientID,
+        if (closedOn != null) 'closedOn': closedOn!.toJson(),
+        'history': <Object?>[
+          for (final ClientHistoryEntry entry in history) entry.toJson(),
+        ],
+        'holdings': <String, Object?>{
+          for (final MapEntry<String, ClientHolding> entry
+              in holdings.entries)
+            entry.key: entry.value.toJson(),
+        },
+        'joinedOn': joinedOn.toJson(),
+        'standing': standing,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClientAccountState &&
+      other.clientID == clientID &&
+      other.joinedOn == joinedOn &&
+      other.standing == standing &&
+      other.cashCents == cashCents &&
+      other.closedOn == closedOn &&
+      _mapEquals(other.holdings, holdings) &&
+      _listEquals(other.history, history);
+
+  @override
+  int get hashCode => Object.hash(
+        clientID,
+        joinedOn,
+        standing,
+        cashCents,
+        closedOn,
+        Object.hashAll(
+          holdings.entries.map(
+            (MapEntry<String, ClientHolding> e) =>
+                Object.hash(e.key, e.value),
+          ),
+        ),
+        Object.hashAll(history),
+      );
+}
+
+/// The pooled book's aggregate standing (Decisions 19 and 44):
+/// a count of clients, their combined funds, and the one trust
+/// meter the summary card carries. No person stands in it, and
+/// no name is ever drawn from it.
+class PooledBookState {
+  PooledBookState({
+    required this.clientCount,
+    required this.combinedFundsCents,
+    required this.standing,
+  });
+
+  /// The number of pooled clients in the book.
+  int clientCount;
+
+  /// Their combined funds, in cents. Client money, held with
+  /// the firm (Decision 98).
+  int combinedFundsCents;
+
+  /// The book's standing figure, behind the printed word.
+  int standing;
+
+  factory PooledBookState.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'PooledBookState');
+    return PooledBookState(
+      clientCount: asInt(map['clientCount'], 'clientCount'),
+      combinedFundsCents: asInt(map['combinedFundsCents'], 'combinedFundsCents'),
+      standing: asInt(map['standing'], 'standing'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'clientCount': clientCount,
+        'combinedFundsCents': combinedFundsCents,
+        'standing': standing,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PooledBookState &&
+      other.clientCount == clientCount &&
+      other.combinedFundsCents == combinedFundsCents &&
+      other.standing == standing;
+
+  @override
+  int get hashCode => Object.hash(clientCount, combinedFundsCents, standing);
+}
+
+/// One firm's whole client book: the key clients standing in
+/// it, the pooled book, and the facts the book's own growth
+/// reads — the morning it opened and the difficulty whose
+/// starting position seated it (Decision 18).
+class ClientBookState {
+  ClientBookState({
+    required this.openedOn,
+    required this.difficulty,
+    required List<ClientAccountState> clients,
+    required this.pooled,
+  }) : clients = List<ClientAccountState>.of(clients);
+
+  /// The morning the book opened: the founding morning for a
+  /// founded firm; for a firm restored from a save that predates
+  /// the book, the morning of the restore that seated it.
+  final GameDate openedOn;
+
+  /// The difficulty the firm was founded under, by its engine
+  /// name — the starting position of Decision 18 reads it.
+  final String difficulty;
+
+  /// The key clients who have joined the book, in joining order.
+  final List<ClientAccountState> clients;
+
+  /// The pooled book's aggregate standing.
+  final PooledBookState pooled;
+
+  /// The account standing against one roster id, or null where
+  /// the client has not joined this firm's book.
+  ClientAccountState? accountFor(String clientID) {
+    for (final ClientAccountState account in clients) {
+      if (account.clientID == clientID) {
+        return account;
+      }
+    }
+    return null;
+  }
+
+  /// The key clients whose accounts stand open.
+  List<ClientAccountState> get openAccounts {
+    return <ClientAccountState>[
+      for (final ClientAccountState account in clients)
+        if (!account.isClosed) account,
+    ];
+  }
+
+  /// All client money held with the firm, in cents: every key
+  /// account's cash and the pooled book's combined funds. The
+  /// figure the book's money band prints against the firm's own
+  /// cash, so the two purses never blur (Decision 98).
+  int get clientCashHeldCents {
+    int total = pooled.combinedFundsCents;
+    for (final ClientAccountState account in clients) {
+      total += account.cashCents;
+    }
+    return total;
+  }
+
+  factory ClientBookState.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'ClientBookState');
+    return ClientBookState(
+      openedOn: GameDate.fromJson(map['openedOn']),
+      difficulty: asString(map['difficulty'], 'difficulty'),
+      clients: <ClientAccountState>[
+        for (final Object? entry in asArray(map['clients'], 'clients'))
+          ClientAccountState.fromJson(entry),
+      ],
+      pooled: PooledBookState.fromJson(map['pooled']),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'clients': <Object?>[
+          for (final ClientAccountState account in clients) account.toJson(),
+        ],
+        'difficulty': difficulty,
+        'openedOn': openedOn.toJson(),
+        'pooled': pooled.toJson(),
+      };
+
+  /// The canonical byte form of this book: the encoding the
+  /// store writes, identical for identical books.
+  String encodeCanonical() => canonicalJsonEncode(toJson());
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClientBookState &&
+      other.openedOn == openedOn &&
+      other.difficulty == difficulty &&
+      _listEquals(other.clients, clients) &&
+      other.pooled == pooled;
+
+  @override
+  int get hashCode => Object.hash(
+        openedOn,
+        difficulty,
+        Object.hashAll(clients),
+        pooled,
+      );
+}

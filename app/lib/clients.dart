@@ -1,0 +1,1795 @@
+// Stocks Dynasty — the client book: the relationship desk, and
+// each key client's own page.
+//
+// Decisions 43 and 44 (Gregory, Dec 6, 2026): the key clients
+// are affectionate twists on famous people of the era, and
+// tapping one opens their detail — who they are, what they like
+// to invest in, their trust in the firm, and a mock biography
+// retold from the real person's story, kindly, for learning as
+// much as amusement. Decision 19 keeps the rest of the firm's
+// clients as one POOLED book — an aggregate with one trust
+// meter, never a crowd of invented persons — and Decision 98
+// (Dec 8, 2026) makes this screen the relationship desk,
+// integrated with Your Portfolio: a client's account stands in
+// the portfolio's own presentation, with doors between a client
+// and their positions, while the firm's money and the clients'
+// money stay visibly distinct everywhere they appear together.
+//
+// The roster the desk is seeded from is the project research
+// record (ERA1-PEOPLE-RESEARCH-2026-12-08-v1.md and its machine
+// companion), carried here as a presentation file —
+// assets/clients/era1-clients.json — derived from that record:
+// names, spans, exits, control styles, and every fact in the
+// biography segments stand in the record, and the segments are
+// its notes cut at their dates, so a biography is always the
+// biography AS OF the in-game date (the People Rulings' own
+// rule, and the Fjord apology's standing example: the segment
+// that carries it is dated July 1927 and does not exist on his
+// page before that morning). The research file's apparatus —
+// sources per claim, the excluded candidates, the unverified
+// register — is not player-facing and is not carried past the
+// derivation, the way the news deck's grounding notes are not
+// carried past its parse.
+//
+// The book's growth follows the record. A firm opens with the
+// starting position of its difficulty (Decision 18: five key
+// clients in Classroom, three in Standard, two in Hardcore),
+// seated in the roster's arrival order from the faces standing
+// at the era open — for the settled six, their approved card
+// order (Mockup 9). The rest of the era-open faces arrive one
+// a month as the book grows, and a face whose span opens later
+// (the Duke in December 1927, Mae Westbrook in April 1928,
+// Amelia Airheart in June 1928) arrives on the morning its span
+// opens. An account closes on the morning its span ends — a
+// retirement, a death, a ruin, told plainly and kindly — and
+// the book keeps the name and the record (Decision 90). The
+// pooled book opens with its seeded aggregate, stated in the
+// file as draft tuning in Decision 18's own standing.
+//
+// The state itself stands in lib/client_state.dart, persisted
+// per firm under the save store's discipline (lib/saves.dart).
+// What this build does NOT carry, stated plainly: no client
+// order is placed and no commission is charged — client trading
+// and the researched commission schedule are the builds that
+// follow, and the drivers of the conduct law (Decision 94) land
+// with them and with the message tray; the law itself, and each
+// client's tempering of it, stand implemented in the state,
+// exercised by the tests, waiting on their drivers. The inner
+// circle of Decisions 84 to 90 has no accounts in this build —
+// winning them is its own mechanic — and the desk's circle row
+// stands ready in the design for the build that seats it.
+// Staffing (Decision 34) likewise stands unbuilt: the mockup's
+// brokers cell joins the summary strip when headcount exists.
+//
+// Accessibility, under the standing policy: every card and door
+// carries its whole meaning in words — name, interest, trust in
+// its word, and the meter behind a spoken figure — and trust is
+// never carried by the meter's fill alone. Headers carry header
+// semantics, and no surface here introduces animation.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'advance.dart';
+import 'brand.dart';
+import 'client_state.dart';
+import 'company.dart';
+import 'founding.dart';
+import 'saves.dart';
+import 'trading.dart' show formatFullDate;
+
+/// The bundled client book file's asset path, as declared in
+/// the app pubspec.
+const String kClientBookAsset = 'assets/clients/era1-clients.json';
+
+/// The history line every account opens with, dated the morning
+/// the client joined the book.
+const String kClientJoinedLine = 'Became a client of the firm.';
+
+/// The history line for an account that closes at the turn of
+/// an era, where the record carries no plainer words of its own.
+const String kClientEraCloseLine = 'The account closed at the turn of the era.';
+
+/// How one key client does business with the firm (Decision
+/// 20): the mix of all three styles, assigned per client — the
+/// roster's researched assignment, in which a client's style is
+/// part of the characterization (Alfred Sloane's written,
+/// numbered instructions are a mandate in the man's own hand).
+enum ClientControlStyle {
+  mandate(
+    'mandate',
+    'Mandate',
+    'The client sets the goals and the limits; the firm trades '
+        'inside them.',
+  ),
+  discretionary(
+    'discretionary',
+    'Discretionary',
+    'The firm trades on its own judgment; the client judges the '
+        'results.',
+  ),
+  advisory(
+    'advisory',
+    'Advisory',
+    'The client brings the trades; the firm advises and carries '
+        'them out.',
+  );
+
+  const ClientControlStyle(this.storageName, this.label, this.explainer);
+
+  /// The value written in the roster file.
+  final String storageName;
+
+  /// The style's name, as the detail page prints it.
+  final String label;
+
+  /// The style in one plain sentence (Decision 20's own terms).
+  final String explainer;
+
+  static ClientControlStyle fromStorageName(String name) {
+    for (final ClientControlStyle value in ClientControlStyle.values) {
+      if (value.storageName == name) {
+        return value;
+      }
+    }
+    throw FormatException('Unknown client control style: $name');
+  }
+}
+
+/// One dated piece of a client's biography: the facts that stand
+/// from its morning forward. The page prints every segment
+/// dated on or before the in-game date and no other — the
+/// biography as of the date, never a line early.
+class ClientBioSegment {
+  const ClientBioSegment({required this.from, required this.text});
+
+  /// The first morning the segment may be shown.
+  final GameDate from;
+
+  /// The segment's text, in the house voice.
+  final String text;
+}
+
+/// One key client of the era roster, as the client book file
+/// carries them: the twist name, the span the record gives
+/// them, and the presentation the screens read.
+class ClientPerson {
+  const ClientPerson({
+    required this.id,
+    required this.name,
+    required this.pronoun,
+    required this.investsIn,
+    required this.controlStyle,
+    required this.styleLine,
+    required this.instructionLine,
+    required this.temperament,
+    required this.startingStanding,
+    required this.spanStart,
+    required this.spanEnd,
+    required this.exitDate,
+    required this.exitDateIsDay,
+    required this.exitLine,
+    required this.bioSegments,
+  });
+
+  /// The roster id, stable across eras of the file format.
+  final String id;
+
+  /// The twist name (Decision 43).
+  final String name;
+
+  /// The pronoun the record's biography speaks in: she or he.
+  final String pronoun;
+
+  /// What the client likes to invest in, in the card's own
+  /// short form (Mockup 9).
+  final String investsIn;
+
+  /// The client's control style (Decision 20).
+  final ClientControlStyle controlStyle;
+
+  /// The style line of the detail page (Mockup 11's Her Style),
+  /// compressed from the record.
+  final String styleLine;
+
+  /// The standing instruction the detail page prints, in the
+  /// record's own facts.
+  final String instructionLine;
+
+  /// The temperament that tempers the conduct law (Decision 94).
+  final ClientTemperament temperament;
+
+  /// The standing the client opens with in a book they join at
+  /// its opening, behind the word the card prints.
+  final int startingStanding;
+
+  /// The first month of the client's span in the era, as a date
+  /// on its first day.
+  final GameDate spanStart;
+
+  /// The last month of the client's span, as a date on its
+  /// first day.
+  final GameDate spanEnd;
+
+  /// The dated exit the record carries, where it carries one at
+  /// day precision (a death) or month precision (a retirement):
+  /// the account closes on that morning, or on the first
+  /// morning after the exit month where the date is a month.
+  final GameDate? exitDate;
+
+  /// Whether the carried exit date stands at day precision.
+  /// (A field rather than a derivation from the date, because a
+  /// death on the first of a month would read as month
+  /// precision from the date alone.)
+  final bool exitDateIsDay;
+
+  /// The closing words the detail page adds to the story when
+  /// the account closes, where the record carries them.
+  final String? exitLine;
+
+  /// The biography, in dated segments.
+  final List<ClientBioSegment> bioSegments;
+
+  /// The morning the account closes: the exit date itself where
+  /// the record gives a day, else the first morning after the
+  /// exit month — or, where no exit stands in the record, the
+  /// first morning after the span's last month.
+  GameDate get closingDate {
+    final GameDate? exit = exitDate;
+    if (exit != null) {
+      return exitDateIsDay ? exit : addMonths(exit, 1);
+    }
+    return addMonths(spanEnd, 1);
+  }
+
+  /// The biography as of [date]: every segment dated on or
+  /// before it, in order.
+  List<ClientBioSegment> bioAsOf(GameDate date) {
+    return <ClientBioSegment>[
+      for (final ClientBioSegment segment in bioSegments)
+        if (segment.from <= date) segment,
+    ];
+  }
+
+  /// The possessive the page's headings speak in: Her or His.
+  String get possessiveHeading => pronoun == 'she' ? 'Her' : 'His';
+
+  /// The possessive pronoun of the account note: hers or his.
+  String get possessivePronoun => pronoun == 'she' ? 'hers' : 'his';
+
+  /// The objective pronoun: her or him.
+  String get objectivePronoun => pronoun == 'she' ? 'her' : 'him';
+}
+
+/// The pooled book's seeded opening, per difficulty: draft
+/// tuning in Decision 18's standing, stated in the file.
+class PooledSeed {
+  const PooledSeed({
+    required this.clientCount,
+    required this.combinedFundsCents,
+    required this.standing,
+  });
+
+  final int clientCount;
+  final int combinedFundsCents;
+  final int standing;
+}
+
+/// The whole era client book file: the roster in arrival order
+/// (span opening, then the record's own order — for the settled
+/// six, their approved card order), the opening counts of
+/// Decision 18, and the pooled book's seeds and flavor.
+class ClientRoster {
+  const ClientRoster({
+    required this.people,
+    required this.openingCounts,
+    required this.pooledSeeds,
+    required this.pooledFlavor,
+  });
+
+  /// The key clients, in arrival order.
+  final List<ClientPerson> people;
+
+  /// Key clients seated at a founding, by difficulty name.
+  final Map<String, int> openingCounts;
+
+  /// The pooled book's opening, by difficulty name.
+  final Map<String, PooledSeed> pooledSeeds;
+
+  /// The pooled card's flavor line, from the research record:
+  /// the kinds of households the book holds, naming no person.
+  final String pooledFlavor;
+
+  /// The roster record for [id], or null where the file carries
+  /// none.
+  ClientPerson? forClient(String id) {
+    for (final ClientPerson person in people) {
+      if (person.id == id) {
+        return person;
+      }
+    }
+    return null;
+  }
+}
+
+/// A month-precision date from the file ("1926-01") as a
+/// GameDate on its first day.
+GameDate _monthDate(String text, String field) {
+  final List<String> parts = text.split('-');
+  if (parts.length != 2) {
+    throw FormatException('Client book: $field is not a month: $text');
+  }
+  final int? year = int.tryParse(parts[0]);
+  final int? month = int.tryParse(parts[1]);
+  if (year == null || month == null || month < 1 || month > 12) {
+    throw FormatException('Client book: $field is not a month: $text');
+  }
+  return GameDate(year: year, month: month, day: 1);
+}
+
+/// An exit date from the file: a month ("1935-06") or a full
+/// date ("1935-08-15"), with the precision the record wrote.
+({GameDate date, bool dayPrecision}) _exitDate(String text) {
+  final List<String> parts = text.split('-');
+  if (parts.length == 2) {
+    return (date: _monthDate(text, 'exitDate'), dayPrecision: false);
+  }
+  if (parts.length == 3) {
+    final int? year = int.tryParse(parts[0]);
+    final int? month = int.tryParse(parts[1]);
+    final int? day = int.tryParse(parts[2]);
+    if (year == null ||
+        month == null ||
+        day == null ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 31) {
+      throw FormatException('Client book: exitDate is not a date: $text');
+    }
+    return (
+      date: GameDate(year: year, month: month, day: day),
+      dayPrecision: true,
+    );
+  }
+  throw FormatException('Client book: exitDate is not a date: $text');
+}
+
+/// The date [months] months after [date], the day clamped to
+/// the month it lands in. The book's growth reads it: the
+/// era-open faces arrive one a month from the opening morning.
+GameDate addMonths(GameDate date, int months) {
+  final int total = date.year * 12 + (date.month - 1) + months;
+  final int year = total ~/ 12;
+  final int month = total % 12 + 1;
+  const List<int> monthLengths = <int>[
+    31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+  ];
+  int length = monthLengths[month - 1];
+  if (month == 2 && (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))) {
+    length = 29;
+  }
+  final int day = date.day > length ? length : date.day;
+  return GameDate(year: year, month: month, day: day);
+}
+
+/// Parses the bundled client book file. The parser is strict in
+/// the descriptions parser's manner: a bundled asset that does
+/// not parse is a build fault, and the founding gate says so
+/// plainly rather than opening a firm on a broken file.
+ClientRoster parseClientRoster(String source) {
+  final Object? decoded = jsonDecode(source);
+  if (decoded is! Map<String, Object?>) {
+    throw const FormatException('Client book: the file is not a map.');
+  }
+  final Object? rawClients = decoded['clients'];
+  if (rawClients is! List<Object?>) {
+    throw const FormatException('Client book: the clients list is missing.');
+  }
+  final List<ClientPerson> people = <ClientPerson>[];
+  for (final Object? entry in rawClients) {
+    if (entry is! Map<String, Object?>) {
+      throw const FormatException('Client book: a record is not a map.');
+    }
+    final Object? id = entry['id'];
+    final Object? name = entry['name'];
+    final Object? pronoun = entry['pronoun'];
+    final Object? investsIn = entry['investsIn'];
+    final Object? controlStyle = entry['controlStyle'];
+    final Object? style = entry['style'];
+    final Object? instruction = entry['instruction'];
+    final Object? patience = entry['patience'];
+    final Object? startingStanding = entry['startingStanding'];
+    final Object? spanStart = entry['spanStart'];
+    final Object? spanEnd = entry['spanEnd'];
+    final Object? rawBio = entry['bio'];
+    if (id is! String ||
+        name is! String ||
+        pronoun is! String ||
+        investsIn is! String ||
+        controlStyle is! String ||
+        style is! String ||
+        instruction is! String ||
+        patience is! String ||
+        startingStanding is! int ||
+        spanStart is! String ||
+        spanEnd is! String ||
+        rawBio is! List<Object?>) {
+      throw const FormatException(
+        'Client book: a record is missing a field.',
+      );
+    }
+    final List<ClientBioSegment> segments = <ClientBioSegment>[];
+    for (final Object? rawSegment in rawBio) {
+      if (rawSegment is! Map<String, Object?>) {
+        throw const FormatException(
+          'Client book: a biography segment is not a map.',
+        );
+      }
+      final Object? from = rawSegment['from'];
+      final Object? text = rawSegment['text'];
+      if (from is! String || text is! String) {
+        throw const FormatException(
+          'Client book: a biography segment is missing a field.',
+        );
+      }
+      segments.add(
+        ClientBioSegment(from: _monthDate(from, 'bio.from'), text: text),
+      );
+    }
+    final Object? rawExit = entry['exitDate'];
+    final ({GameDate date, bool dayPrecision})? exit = rawExit == null
+        ? null
+        : _exitDate(rawExit as String);
+    final Object? exitLine = entry['exitLine'];
+    if (exitLine != null && exitLine is! String) {
+      throw const FormatException('Client book: an exit line is not text.');
+    }
+    people.add(
+      ClientPerson(
+        id: id,
+        name: name,
+        pronoun: pronoun,
+        investsIn: investsIn,
+        controlStyle: ClientControlStyle.fromStorageName(controlStyle),
+        styleLine: style,
+        instructionLine: instruction,
+        temperament: ClientTemperament.fromStorageName(patience),
+        startingStanding: startingStanding,
+        spanStart: _monthDate(spanStart, 'spanStart'),
+        spanEnd: _monthDate(spanEnd, 'spanEnd'),
+        exitDate: exit?.date,
+        exitDateIsDay: exit?.dayPrecision ?? false,
+        exitLine: exitLine as String?,
+        bioSegments: segments,
+      ),
+    );
+  }
+  final Object? rawCounts = decoded['openingCounts'];
+  if (rawCounts is! Map<String, Object?>) {
+    throw const FormatException(
+      'Client book: the opening counts are missing.',
+    );
+  }
+  final Map<String, int> openingCounts = <String, int>{};
+  for (final MapEntry<String, Object?> entry in rawCounts.entries) {
+    final Object? value = entry.value;
+    if (value is! int) {
+      throw const FormatException(
+        'Client book: an opening count is not a figure.',
+      );
+    }
+    openingCounts[entry.key] = value;
+  }
+  final Object? rawSeeds = decoded['pooledSeeds'];
+  if (rawSeeds is! Map<String, Object?>) {
+    throw const FormatException('Client book: the pooled seeds are missing.');
+  }
+  final Map<String, PooledSeed> pooledSeeds = <String, PooledSeed>{};
+  for (final MapEntry<String, Object?> entry in rawSeeds.entries) {
+    final Object? seed = entry.value;
+    if (seed is! Map<String, Object?>) {
+      throw const FormatException('Client book: a pooled seed is not a map.');
+    }
+    final Object? count = seed['clientCount'];
+    final Object? funds = seed['combinedFundsCents'];
+    final Object? standing = seed['standing'];
+    if (count is! int || funds is! int || standing is! int) {
+      throw const FormatException(
+        'Client book: a pooled seed is missing a figure.',
+      );
+    }
+    pooledSeeds[entry.key] = PooledSeed(
+      clientCount: count,
+      combinedFundsCents: funds,
+      standing: standing,
+    );
+  }
+  final Object? flavor = decoded['pooledFlavor'];
+  if (flavor is! String) {
+    throw const FormatException(
+      'Client book: the pooled flavor line is missing.',
+    );
+  }
+  return ClientRoster(
+    people: people,
+    openingCounts: openingCounts,
+    pooledSeeds: pooledSeeds,
+    pooledFlavor: flavor,
+  );
+}
+
+ClientRoster? _clientRoster;
+Future<ClientRoster>? _clientRosterLoad;
+
+/// The one load of the bundled client book file, shared by the
+/// founding gate and every client page, in the descriptions
+/// loader's manner: the parsed file is kept for the length of
+/// the run. A failed load is not kept — the next founding tries
+/// again, and the gate's dialog has already said the firm
+/// cannot open.
+Future<ClientRoster> loadClientRoster() {
+  final ClientRoster? ready = _clientRoster;
+  if (ready != null) {
+    return Future<ClientRoster>.value(ready);
+  }
+  final Future<ClientRoster>? inFlight = _clientRosterLoad;
+  if (inFlight != null) {
+    return inFlight;
+  }
+  final Future<ClientRoster> load = () async {
+    final String text = await rootBundle.loadString(kClientBookAsset);
+    final ClientRoster parsed = parseClientRoster(text);
+    _clientRoster = parsed;
+    return parsed;
+  }();
+  _clientRosterLoad = load;
+  unawaited(
+    load.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        if (identical(_clientRosterLoad, load)) {
+          _clientRosterLoad = null;
+        }
+      },
+    ),
+  );
+  return load;
+}
+
+/// The morning a roster client arrives in a book opened on
+/// [openedOn] under [difficulty]: the opening faces arrive on
+/// the opening morning itself; a face whose span opens later
+/// arrives on its span's first morning; the rest of the
+/// era-open faces arrive one a month, in arrival order, as the
+/// book grows. [openingIDs] and [remainderIndex] are the two
+/// facts of the roster walk the caller computes once.
+GameDate _arrivalDate(
+  ClientPerson person, {
+  required GameDate openedOn,
+  required Set<String> openingIDs,
+  required int remainderIndex,
+}) {
+  if (openingIDs.contains(person.id)) {
+    return openedOn;
+  }
+  if (person.spanStart > openedOn) {
+    return person.spanStart;
+  }
+  return addMonths(openedOn, remainderIndex);
+}
+
+/// The opening faces of a book: the first faces in arrival
+/// order whose spans stand open on the opening morning, as many
+/// as the difficulty seats (Decision 18).
+Set<String> _openingIDs(
+  ClientRoster roster,
+  String difficulty,
+  GameDate openedOn,
+) {
+  final int count = roster.openingCounts[difficulty] ?? 0;
+  final Set<String> ids = <String>{};
+  for (final ClientPerson person in roster.people) {
+    if (ids.length >= count) {
+      break;
+    }
+    if (person.spanStart <= openedOn) {
+      ids.add(person.id);
+    }
+  }
+  return ids;
+}
+
+/// Seats a new firm's book (Decision 18): the opening faces
+/// joined on the opening morning at their starting standing,
+/// and the pooled book at its seeded aggregate.
+ClientBookState seedClientBook({
+  required ClientRoster roster,
+  required Difficulty difficulty,
+  required GameDate openedOn,
+}) {
+  final Set<String> opening = _openingIDs(
+    roster,
+    difficulty.rawValue,
+    openedOn,
+  );
+  final List<ClientAccountState> accounts = <ClientAccountState>[];
+  for (final ClientPerson person in roster.people) {
+    if (!opening.contains(person.id)) {
+      continue;
+    }
+    accounts.add(
+      ClientAccountState(
+        clientID: person.id,
+        joinedOn: openedOn,
+        standing: person.startingStanding,
+        history: <ClientHistoryEntry>[
+          ClientHistoryEntry(date: openedOn, text: kClientJoinedLine),
+        ],
+      ),
+    );
+  }
+  final PooledSeed seed =
+      roster.pooledSeeds[difficulty.rawValue] ??
+      const PooledSeed(clientCount: 0, combinedFundsCents: 0, standing: 60);
+  return ClientBookState(
+    openedOn: openedOn,
+    difficulty: difficulty.rawValue,
+    clients: accounts,
+    pooled: PooledBookState(
+      clientCount: seed.clientCount,
+      combinedFundsCents: seed.combinedFundsCents,
+      standing: seed.standing,
+    ),
+  );
+}
+
+/// Brings one firm's book forward to [today]: faces whose
+/// arrival morning has come join the book, and accounts whose
+/// closing morning has come close, each with its dated line in
+/// the history. Idempotent — a book already standing at [today]
+/// does not change — and returns whether anything moved, so a
+/// caller can tell a growth from a rest. The reconciliation is
+/// the book's whole clock discipline: nothing joins before its
+/// morning and nothing closes before its own, so no screen can
+/// show a face or a fact ahead of its date.
+bool reconcileClientBook(
+  ClientBookState book,
+  ClientRoster roster,
+  GameDate today,
+) {
+  bool changed = false;
+  final Set<String> opening = _openingIDs(
+    roster,
+    book.difficulty,
+    book.openedOn,
+  );
+  int remainder = 0;
+  for (final ClientPerson person in roster.people) {
+    final bool isOpening = opening.contains(person.id);
+    if (!isOpening && person.spanStart <= book.openedOn) {
+      remainder += 1;
+    }
+    final ClientAccountState? account = book.accountFor(person.id);
+    if (account == null) {
+      final GameDate arrival = _arrivalDate(
+        person,
+        openedOn: book.openedOn,
+        openingIDs: opening,
+        remainderIndex: remainder,
+      );
+      if (today >= arrival && today < person.closingDate) {
+        book.clients.add(
+          ClientAccountState(
+            clientID: person.id,
+            joinedOn: arrival,
+            standing: person.startingStanding,
+            history: <ClientHistoryEntry>[
+              ClientHistoryEntry(date: arrival, text: kClientJoinedLine),
+            ],
+          ),
+        );
+        changed = true;
+      }
+      continue;
+    }
+    if (!account.isClosed && today >= person.closingDate) {
+      account.closedOn = person.closingDate;
+      account.history.add(
+        ClientHistoryEntry(
+          date: person.closingDate,
+          text: person.exitLine ?? kClientEraCloseLine,
+        ),
+      );
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/// The trust meter of the approved cards: a row of segments,
+/// filled to the standing. The meter never stands alone — every
+/// place it appears, the standing's word stands beside it, and
+/// the semantics carry the whole statement.
+class TrustMeter extends StatelessWidget {
+  const TrustMeter({super.key, required this.standing, required this.segments});
+
+  final int standing;
+  final int segments;
+
+  @override
+  Widget build(BuildContext context) {
+    final int filled = (standing * segments / 100).round().clamp(0, segments);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        for (int i = 0; i < segments; i++)
+          Container(
+            width: 18,
+            height: 12,
+            margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 3),
+            decoration: BoxDecoration(
+              color: i < filled ? kBrassGold : Colors.transparent,
+              border: Border.all(
+                color: kInkBrown.withValues(alpha: 0.65),
+                width: 1,
+              ),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A client's medallion: the initials of the twist name in a
+/// brass-ringed navy circle — an original mark, not a likeness
+/// (Decision 43: the portraits are original characters; their
+/// painted forms are the art pass's work, and the medallion
+/// carries the card until then).
+class ClientMedallion extends StatelessWidget {
+  const ClientMedallion({super.key, required this.name, this.size = 54});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> words = name.split(' ');
+    final String initials = words.length == 1
+        ? words.first.substring(0, 1)
+        : '${words.first.substring(0, 1)}${words.last.substring(0, 1)}';
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: kBrandNavy,
+        shape: BoxShape.circle,
+        border: Border.all(color: kBrassGold, width: 2),
+      ),
+      child: Center(
+        child: Text(
+          initials,
+          style: brandSerif(
+            fontSize: size * 0.38,
+            color: kPaperCream,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section heading of the client pages, in the portfolio's
+/// form: navy serif with header semantics.
+class _ClientSectionHeading extends StatelessWidget {
+  const _ClientSectionHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: brandSerif(
+          fontSize: 22,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// The relationship desk (Mockup 9 v2, Decision 98): the book
+/// of one firm — its key clients as their cards, its pooled
+/// book as the one summary card, and over both the money band
+/// that keeps the two purses distinct.
+class ClientBookPage extends StatefulWidget {
+  const ClientBookPage({super.key, required this.session});
+
+  /// The open firm's session: the engine the band reads, and
+  /// the client book standing behind it (lib/saves.dart).
+  final FirmSession session;
+
+  @override
+  State<ClientBookPage> createState() => _ClientBookPageState();
+}
+
+class _ClientBookPageState extends State<ClientBookPage> {
+  FirmSession get _session => widget.session;
+  GameEngine get _engine => widget.session.engine;
+  GameDate get _today => _engine.clock.currentDate;
+
+  ClientRoster? _roster;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.onSaveError = (String message) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    };
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final ClientRoster roster = await loadClientRoster();
+      final ClientBookState? book = _session.clientBook;
+      if (book != null) {
+        reconcileClientBook(book, roster, _today);
+      }
+      if (mounted) {
+        setState(() {
+          _roster = roster;
+        });
+      }
+    } catch (_) {
+      // The founding gate proved the file in this run, and a
+      // restore warms it; a load that nevertheless fails leaves
+      // the page at its reading line rather than inventing a
+      // book.
+    }
+  }
+
+  void _openClient(String clientID) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return ClientDetailPage(session: _session, clientID: clientID);
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'Your Clients',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 920),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 24,
+                ),
+                child: _body(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body() {
+    final ClientRoster? roster = _roster;
+    final ClientBookState? book = _session.clientBook;
+    if (roster == null || book == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Text(
+          'Reading the client book…',
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 17, color: kInkBrown),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'In-Game Date • ${formatMonthYear(_today)}',
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 14,
+            color: kInkBrown.withValues(alpha: 0.8),
+            letterSpacing: 2.5,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _moneyBand(book),
+        const SizedBox(height: 12),
+        Text(
+          'Client funds belong to the clients. The firm holds '
+          'them and trades with them only as each client allows; '
+          'they are never the money of the firm.',
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 14.5,
+            color: kInkBrown.withValues(alpha: 0.85),
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 18),
+        AdvanceControl(
+          session: _session,
+          paperBackLabel: 'Back to Your Clients',
+          onChanged: () {
+            // A step may have brought a face to the book or
+            // closed an account: the book reconciles to the new
+            // morning before the page reads it again. The
+            // session's own turn observer reconciles ahead of
+            // the save; this one keeps the page itself current.
+            reconcileClientBook(book, roster, _today);
+            if (mounted) {
+              setState(() {});
+            }
+          },
+        ),
+        const SizedBox(height: 24),
+        _summaryStrip(book),
+        const SizedBox(height: 28),
+        const _ClientSectionHeading('Key Clients'),
+        const SizedBox(height: 12),
+        if (book.clients.isEmpty)
+          Text(
+            'No key clients stand in the book yet.',
+            style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+          )
+        else
+          _cardGrid(book, roster),
+        const SizedBox(height: 28),
+        const _ClientSectionHeading('Pooled Clients'),
+        const SizedBox(height: 12),
+        _pooledCard(book, roster),
+        const SizedBox(height: 28),
+        Center(
+          child: DeskPlaque(
+            label: 'Back to Office',
+            width: 300,
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The money band: the two purses side by side, each under
+  /// its own name — the firm's own cash from the engine, and
+  /// the client money the book holds — so the distinction
+  /// Decision 98 rules stands at the head of the desk.
+  Widget _moneyBand(ClientBookState book) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: _figureCell(
+              'Firm Cash',
+              formatCents(_engine.firmPortfolio.cashCents),
+            ),
+          ),
+          Container(width: 1.5, height: 44, color: kBrassGold),
+          Expanded(
+            child: _figureCell(
+              'Client Funds Held',
+              formatCents(book.clientCashHeldCents),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _figureCell(String label, String value) {
+    return Column(
+      children: <Widget>[
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 13,
+            color: kInkBrown.withValues(alpha: 0.75),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 2,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 21,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The mockup's summary strip, carrying the counts the state
+  /// supports: key clients standing in the book, and the pooled
+  /// book's count. (The strip's brokers cell waits on the
+  /// staffing build, Decision 34 — no headcount stands in the
+  /// state to print.)
+  Widget _summaryStrip(ClientBookState book) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: kInkBrown.withValues(alpha: 0.45),
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: _figureCell('Key Clients', '${book.clients.length}'),
+          ),
+          Container(
+            width: 1,
+            height: 40,
+            color: kInkBrown.withValues(alpha: 0.45),
+          ),
+          Expanded(
+            child: _figureCell(
+              'Pooled Clients',
+              '${book.pooled.clientCount}',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The key clients' cards, two abreast where the window
+  /// allows (Mockup 9's arrangement), one abreast where it does
+  /// not. A card is one door: its whole face opens the client's
+  /// page, and its semantics state the whole card.
+  Widget _cardGrid(ClientBookState book, ClientRoster roster) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final int columns = constraints.maxWidth >= 700 ? 2 : 1;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio: columns == 2 ? 2.55 : 2.9,
+          ),
+          itemCount: book.clients.length,
+          itemBuilder: (BuildContext context, int index) {
+            final ClientAccountState account = book.clients[index];
+            final ClientPerson? person = roster.forClient(account.clientID);
+            if (person == null) {
+              return const SizedBox.shrink();
+            }
+            return _clientCard(account, person);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _clientCard(ClientAccountState account, ClientPerson person) {
+    final String standingWord = clientStandingWord(account.standing);
+    final String statement = account.isClosed
+        ? '${person.name}. Invests in ${person.investsIn}. '
+              'Account closed ${formatMonthYear(account.closedOn!)}. '
+              'Open the client page.'
+        : '${person.name}. Invests in ${person.investsIn}. '
+              'Trust $standingWord. Open the client page.';
+    return Semantics(
+      button: true,
+      label: statement,
+      onTap: () {
+        _openClient(person.id);
+      },
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: () {
+            _openClient(person.id);
+          },
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFBF5E3),
+              border: Border.all(color: kBrassGold, width: 1.5),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                ClientMedallion(name: person.name),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        person.name,
+                        maxLines: 1,
+                        style: brandSerif(
+                          fontSize: 20,
+                          color: kInkBrown,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Invests in: ${person.investsIn}',
+                        maxLines: 1,
+                        style: brandSerif(fontSize: 15, color: kInkBrown),
+                      ),
+                      const SizedBox(height: 6),
+                      if (account.isClosed)
+                        Text(
+                          'Account Closed • '
+                          '${formatMonthYear(account.closedOn!)}',
+                          style: brandSerif(
+                            fontSize: 14.5,
+                            color: kEraRust,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
+                      else
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              'Trust:',
+                              style: brandSerif(
+                                fontSize: 14.5,
+                                color: kInkBrown,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            TrustMeter(standing: account.standing, segments: 5),
+                            const SizedBox(width: 8),
+                            Text(
+                              standingWord,
+                              style: brandSerif(
+                                fontSize: 14.5,
+                                color: kInkBrown,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The pooled book's one summary card (Decision 44): the
+  /// count investing together, the combined funds, the one
+  /// trust meter, and the record's flavor line. The card is not
+  /// a door — the pooled book is a book, not a person, and it
+  /// has no page.
+  Widget _pooledCard(ClientBookState book, ClientRoster roster) {
+    final PooledBookState pooled = book.pooled;
+    final String standingWord = clientStandingWord(pooled.standing);
+    return Semantics(
+      label:
+          'Pooled clients. ${pooled.clientCount} clients investing '
+          'together. Combined funds '
+          '${formatCents(pooled.combinedFundsCents)}. Trust '
+          '$standingWord.',
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFBF5E3),
+          border: Border.all(color: kBrassGold, width: 1.5),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              '${pooled.clientCount} clients investing together',
+              style: brandSerif(
+                fontSize: 19,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Combined Funds ${formatCents(pooled.combinedFundsCents)}',
+              style: brandSerif(fontSize: 17, color: kInkBrown),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                Text(
+                  'Trust:',
+                  style: brandSerif(
+                    fontSize: 14.5,
+                    color: kInkBrown,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TrustMeter(standing: pooled.standing, segments: 5),
+                const SizedBox(width: 8),
+                Text(
+                  standingWord,
+                  style: brandSerif(
+                    fontSize: 14.5,
+                    color: kInkBrown,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              roster.pooledFlavor,
+              style: brandSerif(
+                fontSize: 14.5,
+                color: kInkBrown.withValues(alpha: 0.85),
+                height: 1.45,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One key client's own page (Mockup 11, Decisions 44 and 98):
+/// the story as of the in-game date, the style, the standing
+/// and what has been moving it, the standing instructions, and
+/// the account — its cash and holdings in the portfolio's own
+/// presentation, under the plain statement that the money is
+/// the client's.
+class ClientDetailPage extends StatefulWidget {
+  const ClientDetailPage({
+    super.key,
+    required this.session,
+    required this.clientID,
+  });
+
+  final FirmSession session;
+  final String clientID;
+
+  @override
+  State<ClientDetailPage> createState() => _ClientDetailPageState();
+}
+
+class _ClientDetailPageState extends State<ClientDetailPage> {
+  FirmSession get _session => widget.session;
+  GameEngine get _engine => widget.session.engine;
+  GameDate get _today => _engine.clock.currentDate;
+
+  ClientRoster? _roster;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final ClientRoster roster = await loadClientRoster();
+      final ClientBookState? book = _session.clientBook;
+      if (book != null) {
+        reconcileClientBook(book, roster, _today);
+      }
+      if (mounted) {
+        setState(() {
+          _roster = roster;
+        });
+      }
+    } catch (_) {
+      // As on the book page: a failed load leaves the reading
+      // line standing rather than an invented client.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ClientRoster? roster = _roster;
+    final ClientPerson? person = roster?.forClient(widget.clientID);
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          person?.name ?? 'Client',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 28,
+                ),
+                child: _body(roster, person),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(ClientRoster? roster, ClientPerson? person) {
+    final ClientBookState? book = _session.clientBook;
+    final ClientAccountState? account = (book == null || person == null)
+        ? null
+        : book.accountFor(person.id);
+    if (roster == null || person == null || account == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Text(
+          'Reading the client page…',
+          textAlign: TextAlign.center,
+          style: brandSerif(fontSize: 17, color: kInkBrown),
+        ),
+      );
+    }
+    final String standingWord = clientStandingWord(account.standing);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
+            person.name,
+            textAlign: TextAlign.center,
+            style: brandSerif(
+              fontSize: 30,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Center(child: ClientMedallion(name: person.name, size: 76)),
+        const SizedBox(height: 20),
+        _panel(
+          children: <Widget>[
+            Text(
+              'Invests in:',
+              style: brandSerif(
+                fontSize: 14,
+                color: kInkBrown.withValues(alpha: 0.75),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              person.investsIn,
+              style: brandSerif(
+                fontSize: 22,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '${person.controlStyle.label} Client',
+              style: brandSerif(
+                fontSize: 16,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              person.controlStyle.explainer,
+              style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            Semantics(
+              label:
+                  'Trust meter: $standingWord, ${account.standing} of '
+                  '100.',
+              child: Row(
+                children: <Widget>[
+                  Text(
+                    'Trust Meter:',
+                    style: brandSerif(
+                      fontSize: 15.5,
+                      color: kInkBrown,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  TrustMeter(standing: account.standing, segments: 10),
+                  const SizedBox(width: 10),
+                  Text(
+                    standingWord,
+                    style: brandSerif(
+                      fontSize: 15.5,
+                      color: kInkBrown,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (account.isClosed) ...<Widget>[
+              const SizedBox(height: 10),
+              Text(
+                'Account Closed • ${formatMonthYear(account.closedOn!)}',
+                style: brandSerif(
+                  fontSize: 15.5,
+                  color: kEraRust,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 20),
+        _panel(
+          children: <Widget>[
+            _panelHeading('${person.possessiveHeading} Story'),
+            for (final ClientBioSegment segment in person.bioAsOf(_today))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  segment.text,
+                  style: brandSerif(
+                    fontSize: 16,
+                    color: kInkBrown,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+            if (account.isClosed && person.exitLine != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  person.exitLine!,
+                  style: brandSerif(
+                    fontSize: 16,
+                    color: kInkBrown,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _panel(
+          children: <Widget>[
+            _panelHeading('${person.possessiveHeading} Style'),
+            const SizedBox(height: 8),
+            Text(
+              person.styleLine,
+              style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Temperament: ${person.temperament.label}',
+              style: brandSerif(fontSize: 15, color: kInkBrown),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _panel(
+          children: <Widget>[
+            _panelHeading('Standing With the Firm'),
+            const SizedBox(height: 4),
+            Text(
+              'Client since ${formatFullDate(account.joinedOn)}.',
+              style: brandSerif(fontSize: 15, color: kInkBrown),
+            ),
+            for (final ClientHistoryEntry entry in account.history)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      formatFullDate(entry.date),
+                      style: brandSerif(
+                        fontSize: 12.5,
+                        color: kInkBrown.withValues(alpha: 0.7),
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    Text(
+                      entry.text,
+                      style: brandSerif(
+                        fontSize: 15.5,
+                        color: kInkBrown,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _panel(
+          children: <Widget>[
+            _panelHeading('Standing Instructions'),
+            const SizedBox(height: 8),
+            Text(
+              person.instructionLine,
+              style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.55),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _panel(children: _accountPanel(person, account)),
+        const SizedBox(height: 28),
+        Center(
+          child: DeskPlaque(
+            label: 'Back to Clients',
+            width: 300,
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The account panel: the plain statement of whose money it
+  /// is, then the cash and the holdings in the portfolio's own
+  /// presentation — the company name a door to the company's
+  /// page, as Decision 98 rules the doors between a client and
+  /// their positions.
+  List<Widget> _accountPanel(
+    ClientPerson person,
+    ClientAccountState account,
+  ) {
+    final List<Widget> children = <Widget>[
+      _panelHeading('${person.possessiveHeading} Account'),
+      const SizedBox(height: 6),
+      Text(
+        'These funds are ${person.possessivePronoun}, held with '
+        'the firm. They are not the money of the firm.',
+        style: brandSerif(
+          fontSize: 14.5,
+          color: kInkBrown.withValues(alpha: 0.85),
+          height: 1.45,
+        ),
+      ),
+      const SizedBox(height: 10),
+    ];
+    if (account.cashCents == 0 && account.holdings.isEmpty) {
+      children.add(
+        Text(
+          'No funds placed yet. Shares bought for '
+          '${person.objectivePronoun} account will stand here.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+      );
+      return children;
+    }
+    children.add(
+      _accountFigure('Cash', formatCents(account.cashCents)),
+    );
+    final List<MapEntry<String, ClientHolding>> holdings =
+        account.holdings.entries.toList()
+          ..sort(
+            (
+              MapEntry<String, ClientHolding> a,
+              MapEntry<String, ClientHolding> b,
+            ) {
+              return _companyName(a.key).compareTo(_companyName(b.key));
+            },
+          );
+    for (final MapEntry<String, ClientHolding> entry in holdings) {
+      children.add(const SizedBox(height: 12));
+      children.add(_holdingRow(entry.key, entry.value));
+    }
+    children.add(const SizedBox(height: 12));
+    children.add(
+      _accountFigure(
+        'Account Value',
+        formatCents(
+          account.accountValueCents(pack: _engine.pack, asOf: _today),
+        ),
+      ),
+    );
+    return children;
+  }
+
+  String _companyName(String companyID) {
+    return _engine.pack.company(companyID)?.name ?? companyID;
+  }
+
+  Widget _accountFigure(String label, String value) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            label,
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: brandSerif(
+            fontSize: 16,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One holding of the account, in the portfolio's figures:
+  /// the company (a door), the shares, the price as known
+  /// today, the value, and the gain against what the shares
+  /// cost — the whole row spoken as one statement.
+  Widget _holdingRow(String companyID, ClientHolding holding) {
+    final PricePoint? point = _engine.pack.priceOf(companyID, asOf: _today);
+    final int? valueCents = point?.closeEighths.settlementCents(
+      shares: holding.shares,
+    );
+    final int? gainCents = valueCents == null
+        ? null
+        : valueCents - holding.totalCostCents;
+    final String name = _companyName(companyID);
+    final String statement = valueCents == null
+        ? '$name. ${holding.shares} shares. No price recorded yet.'
+        : '$name. ${holding.shares} shares at '
+              '${point!.closeEighths.displayString}. Value '
+              '${formatCents(valueCents)}. '
+              '${gainCents! >= 0 ? 'Gain' : 'Loss'} '
+              '${formatCents(gainCents.abs())} against cost.';
+    return Semantics(
+      label: statement,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            button: true,
+            label: '$name — open the company page',
+            onTap: () {
+              _openCompany(companyID);
+            },
+            child: ExcludeSemantics(
+              child: InkWell(
+                onTap: () {
+                  _openCompany(companyID);
+                },
+                child: Text(
+                  name,
+                  style: brandSerif(
+                    fontSize: 16.5,
+                    color: kBrandNavy,
+                    fontWeight: FontWeight.w600,
+                  ).copyWith(decoration: TextDecoration.underline),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            valueCents == null
+                ? '${holding.shares} shares • No price recorded yet'
+                : '${holding.shares} shares • '
+                      '${point!.closeEighths.displayString} • '
+                      '${formatCents(valueCents)} • '
+                      '${gainCents! >= 0 ? '▲ +${formatCents(gainCents)}' : '▼ ${formatCents(gainCents)}'}',
+            style: brandSerif(fontSize: 15, color: kInkBrown),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openCompany(String companyID) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return CompanyDetailPage(session: _session, companyID: companyID);
+        },
+      ),
+    );
+  }
+
+  /// One panel of the detail page, in Mockup 11's dress: the
+  /// slip paper, a brass frame, and the reading serif.
+  Widget _panel({required List<Widget> children}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBF5E3),
+        border: Border.all(color: kBrassGold, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _panelHeading(String text) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: brandSerif(
+          fontSize: 20,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
