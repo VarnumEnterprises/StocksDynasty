@@ -1595,6 +1595,16 @@ class FirmSession {
   /// back into the book.
   bool _retired = false;
 
+  /// Whether the player has discarded the session at the
+  /// office door: Quit to Menu without saving (the Exit Door
+  /// Ruling, Design Brief v100) sets it through [discard], and
+  /// from that moment the session writes nothing more — not at
+  /// its closing, whenever the office's route completes, and
+  /// not from a write still standing in its chain. Play since
+  /// the last save the player could see is discarded, as the
+  /// option's plain meaning states.
+  bool _discarded = false;
+
   AutosaveMode _mode = AutosaveMode.eachTurn;
   Timer? _timer;
   bool _closed = false;
@@ -1646,9 +1656,12 @@ class FirmSession {
     // build): its book is closed, and a late save called on
     // it — by a closing office, by a chain settling behind
     // the restart — must not land its firm back in the book.
-    // A merely closed session is NOT barred here: close()
+    // A discarded session stands the same (the office-as-room
+    // build): the player chose to leave without saving, and
+    // no write of its stands to land after the choice. A
+    // merely closed session is NOT barred here: close()
     // itself makes the closing write through this door.
-    if (_retired) {
+    if (_retired || _discarded) {
       return Future<void>.value();
     }
     final Future<void> write = _saveChain.then((_) => _writeNow());
@@ -1657,6 +1670,13 @@ class FirmSession {
   }
 
   Future<void> _writeNow() async {
+    // A write chained before the player discarded the session
+    // at the door, and not yet begun when the choice landed,
+    // writes nothing: the discard stands from the moment of
+    // the choice, and the chain reads it as each turn comes.
+    if (_discarded) {
+      return;
+    }
     try {
       final GameSave save = engine.makeSave(firmID: firmID, firmName: firmName);
       await services.store.saveFirm(save);
@@ -1755,17 +1775,32 @@ class FirmSession {
     _timer = null;
   }
 
+  /// Discards the session at the player's own choice: Quit to
+  /// Menu without saving, at the office door (the Exit Door
+  /// Ruling). The timer stops, and the session writes nothing
+  /// more — the closing that follows the office's route, in
+  /// whichever caller's hands it lands, writes nothing either.
+  /// What stands in the book is the last save the player could
+  /// see, exactly as the choice stated.
+  void discard() {
+    _discarded = true;
+    _closed = true;
+    _timer?.cancel();
+    _timer = null;
+  }
+
   /// Closes the session as the office closes: the timer stops,
   /// and under Every 15 Minutes and Never the closing write lands,
   /// so the book holds the standing the player left. Under Each
   /// Turn the last turn already wrote it. A retired session
   /// closes in silence: its book is closed, and no write of
-  /// its stands to land.
+  /// its stands to land. A discarded session closes in the
+  /// same silence, by the player's own choice at the door.
   Future<void> close() async {
     _closed = true;
     _timer?.cancel();
     _timer = null;
-    if (_retired) {
+    if (_retired || _discarded) {
       return;
     }
     if (_mode != AutosaveMode.eachTurn) {

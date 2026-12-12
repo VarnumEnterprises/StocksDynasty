@@ -348,6 +348,24 @@ String _cashInLieuSuffix(AppliedCorporateAction applied) {
 /// player dismisses it and lands back here. [paperBackLabel]
 /// names this screen on the paper's dismissal plaque, so the
 /// player is told the place the dismissal returns to.
+/// A handle by which a host screen fires this control's one
+/// step from elsewhere in its own furniture: the office's clock
+/// and calendar (Mockup 20) are the Advance door of the room,
+/// and pressing them takes the very step this control takes —
+/// the same judgment checks, the same morning paper, the same
+/// turn hook — because the handle reaches the control's own
+/// advance, never a second copy of the machinery. A handle the
+/// control has not registered (its screen not standing) answers
+/// a press with nothing, as a clock in an empty office would.
+class AdvanceHandle {
+  void Function()? _advance;
+
+  /// Takes the step, where a control stands registered.
+  void advance() {
+    _advance?.call();
+  }
+}
+
 class AdvanceControl extends StatefulWidget {
   const AdvanceControl({
     super.key,
@@ -355,6 +373,7 @@ class AdvanceControl extends StatefulWidget {
     this.middle,
     this.onStep,
     this.onChanged,
+    this.handle,
     this.paperBackLabel = 'Back to Office',
   });
 
@@ -378,6 +397,10 @@ class AdvanceControl extends StatefulWidget {
   /// own figures from the engine.
   final VoidCallback? onChanged;
 
+  /// The handle through which the host's own furniture — the
+  /// office's clock and calendar — takes this control's step.
+  final AdvanceHandle? handle;
+
   GameEngine get engine => session.engine;
 
   @override
@@ -399,6 +422,9 @@ class _AdvanceControlState extends State<AdvanceControl> {
   @override
   void initState() {
     super.initState();
+    // The host's handle reaches this control's own advance for
+    // as long as the control stands (the office-as-room build).
+    widget.handle?._advance = _advance;
     // The morning paper's deck is warmed as the control first
     // stands, in the founding flow's own manner with the pack:
     // the load is an asset read that lands long before a player
@@ -408,6 +434,14 @@ class _AdvanceControlState extends State<AdvanceControl> {
     // lib/firms.dart; the step's own read below proceeds without
     // a paper rather than trouble a turn with it.
     loadNewsDeck().ignore();
+  }
+
+  @override
+  void dispose() {
+    if (widget.handle?._advance == _advance) {
+      widget.handle?._advance = null;
+    }
+    super.dispose();
   }
 
   Future<void> _advance() async {

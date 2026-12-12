@@ -135,11 +135,23 @@
 // opening with its tour settled, and the retired session
 // writing nothing back. The screen's figures are read against
 // the judgment itself, and the record stands on disk on both
-// sides of the choice.
+// sides of the choice. The office room tests (Mockup 20 v2,
+// the 0.4.x opener) hold the room to its mapping: every named
+// fixture is the door to its standing surface and reaches it;
+// the letter tray's badge and its spoken name carry the
+// unread count the tray itself holds, never color alone; the
+// furniture labels are hovers that rise on the pointer and on
+// keyboard focus alike, the doors carrying their names to
+// assistive technology and answering the keyboard in the
+// room's traversal order; the clock and calendar door turns
+// the week by the office's own Advance step; and the office
+// door offers both ways out under the Exit Door Ruling — Save
+// and Quit to Menu writes the firm's standing, Quit to Menu
+// leaves the saved firm exactly where it stood.
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show SemanticsAction;
+import 'dart:ui' show PointerDeviceKind, SemanticsAction;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
@@ -170,6 +182,7 @@ import 'package:stocks_dynasty/posture.dart';
 import 'package:stocks_dynasty/rivals.dart';
 import 'package:stocks_dynasty/rivals_state.dart';
 import 'package:stocks_dynasty/saves.dart';
+import 'package:stocks_dynasty/settings.dart';
 import 'package:stocks_dynasty/staffing.dart';
 import 'package:stocks_dynasty/staffing_state.dart';
 import 'package:stocks_dynasty/trading.dart';
@@ -309,9 +322,9 @@ void main() {
 
     // The back chain steps one page at a time. From the office, back
     // returns to firm naming, with the firm name field still carrying
-    // the chosen name.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    // the chosen name. The office's own step back goes by its route:
+    // the room carries no back button (Mockup 20).
+    await _backFromOffice(tester);
     expect(find.text('Found Your Firm'), findsOneWidget);
     expect(find.text('Name Your Firm'), findsOneWidget);
     final TextField firmNameField = tester.widget<TextField>(
@@ -815,11 +828,11 @@ void main() {
     expect(restored.config.difficulty, Difficulty.standard);
 
     // Back out to the title screen, one page at a time: floor,
-    // office, firm naming, character creation.
+    // office, firm naming, character creation. The office's step
+    // goes by its route: the room carries no back button.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _backFromOffice(tester);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.pageBack();
@@ -1473,13 +1486,7 @@ void main() {
     // Back out to the title screen, one page at a time, and
     // return by Continue: the restored office carries no offer —
     // the tour does not come back for this firm.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Continue'), findsOneWidget);
+    await _leaveOfficeToTitle(tester);
     await tester.tap(find.text('Continue'));
     await _settleUntil(
       tester,
@@ -1816,8 +1823,7 @@ void main() {
     expect(_tourProgressStepOnDisk(documents, firmID), isNull);
 
     // Back to the title and return once more: nothing is offered.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _backFromOffice(tester);
     expect(find.text('Continue'), findsOneWidget);
     await _continueToOffice(tester);
     await _pumpRealRounds(tester);
@@ -1888,8 +1894,7 @@ void main() {
 
     // Leave this return unanswering, and come back: the offer
     // stands again on the new return, once.
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _backFromOffice(tester);
     expect(find.text('Continue'), findsOneWidget);
     await _continueToOffice(tester);
     await _settleUntil(
@@ -4626,6 +4631,356 @@ void main() {
     expect(restored, tray);
   });
 
+  // The Office as a Room (Mockup 20 v2, approved; the 0.4.x
+  // opener): the office page is the room, and every named
+  // fixture is the door to its standing surface. The room
+  // reads the standing firm: the nameplate carries its name,
+  // its morning, and its cash.
+  testWidgets('The office stands as a room, and its doors reach their surfaces',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The nameplate stands as information, not a door: the
+    // firm, its morning, and its cash, read from the firm.
+    expect(find.text('Chen & Co.'), findsOneWidget);
+    expect(find.textContaining('Cash \$10,000'), findsOneWidget);
+
+    // Each door, tapped by the name its hover and its focus
+    // carry, opens the surface the mapping names; the way
+    // back lands in the room again.
+    Future<void> visit(String label, Type page) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(page), findsOneWidget, reason: label);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(OfficePage), findsOneWidget, reason: label);
+    }
+
+    await visit('Trading Floor', TradingFloorPage);
+    await visit('Your Portfolio', PortfolioPage);
+    await visit('Client Book', ClientBookPage);
+    await visit('Staffing', StaffingPage);
+    await visit('Settings', SettingsPage);
+
+    // The assistant is visited by her figure: her nameplate
+    // hangs at the room's edge, off the figure itself, so the
+    // walk taps the figure the mapping names.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('room-door-assistant')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('room-door-assistant')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AssistantConversationPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The letter tray opens as Messages.
+    await tester.ensureVisible(find.text('Messages'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Messages'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MessageTrayPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The morning paper opens as The Newspaper, standing with
+    // the founding edition, and its dismissal names the room.
+    await tester.ensureVisible(find.text('The Newspaper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Newspaper'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    expect(find.text('Back to Office'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+  });
+
+  // The letter tray's badge is a count, never color alone
+  // (Mockup 20 v2; the accessibility standard): the numeral
+  // on the tray, the count in the door's spoken name, and the
+  // office's own line all read the tray the session holds.
+  testWidgets('The letter tray door states the unread count the tray holds',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // At the founding the tray stands empty: the office
+    // carries no count line, the badge carries no numeral,
+    // and the door's spoken name is plain.
+    expect(find.textContaining('unread in the tray'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('room-tray-badge')),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(const ValueKey<String>('room-door-messages')),
+          )
+          .label,
+      'Messages',
+    );
+
+    // Three weeks of mornings fill the tray — twelve items,
+    // all unread, as the tray's own test walks them — and the
+    // room's three statements move with it, together.
+    for (int i = 0; i < 3; i++) {
+      await _tapOfficeAdvance(tester);
+    }
+    expect(find.text('12 unread in the tray.'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('room-tray-badge')),
+        matching: find.text('12'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(const ValueKey<String>('room-door-messages')),
+          )
+          .label,
+      'Messages, 12 unread',
+    );
+  });
+
+  // The furniture labels are hovers, not standing labels
+  // (Mockup 20 v2), and the same label rises on keyboard
+  // focus: hover/focus parity under the accessibility
+  // standard. The doors answer the keyboard in the room's
+  // traversal order, and Enter opens the focused door.
+  testWidgets('The room labels rise on hover and on focus alike',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The label plate's opacity for a door, read through its
+    // label text: at rest the plate stands clear (the label
+    // is a hover, not a standing sign); raised, it stands
+    // solid. The minimum over the label's Opacity ancestors
+    // is the plate's own — a page fade above it reads solid.
+    double labelOpacity(String label) {
+      final List<Opacity> opacities = tester
+          .widgetList<Opacity>(
+            find.ancestor(
+              of: find.text(label),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .toList();
+      return opacities
+          .map((Opacity opacity) => opacity.opacity)
+          .reduce((double a, double b) => a < b ? a : b);
+    }
+
+    expect(labelOpacity('Your Portfolio'), 0.0);
+
+    // The pointer raises the label; moving away lowers it.
+    final TestGesture pointer = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.addPointer(location: Offset.zero);
+    addTearDown(() async => pointer.removePointer());
+    await pointer.moveTo(
+      tester.getCenter(
+        find.byKey(const ValueKey<String>('room-door-portfolio')),
+      ),
+    );
+    await tester.pump();
+    expect(labelOpacity('Your Portfolio'), 1.0);
+    await pointer.moveTo(const Offset(24, 880));
+    await tester.pump();
+    expect(labelOpacity('Your Portfolio'), 0.0);
+
+    // The keyboard walks the doors in the room's order —
+    // Trading Floor, The Newspaper, Messages, Your
+    // Portfolio — and focus raises the same label the
+    // pointer raised.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(labelOpacity('Trading Floor'), 1.0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(labelOpacity('Your Portfolio'), 1.0);
+    expect(labelOpacity('Trading Floor'), 0.0);
+
+    // Enter on the focused door opens its surface.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(PortfolioPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+  });
+
+  // The clock and calendar are the office's Advance step
+  // itself (Mockup 20 v2; Decision 82): the door turns the
+  // week by the same step the standing control takes, and
+  // the control still stands in the office below the room.
+  testWidgets('The clock and calendar door turns the week',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    expect(
+      find.byKey(const ValueKey<String>('advance-control')),
+      findsOneWidget,
+    );
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    final GameDate opening = _readOnlySavedFirm(documents)!.clock.currentDate;
+
+    await tester.ensureVisible(find.text('Advance to Next Week'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advance to Next Week'));
+    await tester.pumpAndSettle();
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The week turned: the saved firm stands seven days on,
+    // and the room's datelines — the nameplate's line and
+    // the morning paper's — carry the new morning.
+    final GameDate weekOne = opening.addingDays(7);
+    await _settleUntilLong(tester, () {
+      final GameSave? saved = _readOnlySavedFirm(documents);
+      return saved != null && saved.clock.currentDate == weekOne;
+    });
+    expect(
+      find.textContaining(
+        '${kMonthNames[weekOne.month - 1]} ${weekOne.day}, ${weekOne.year}',
+      ),
+      findsNWidgets(2),
+    );
+  });
+
+  // The office door is the exit, and it offers both ways out
+  // (the Exit Door Ruling): Save and Quit to Menu writes the
+  // firm's standing; Quit to Menu leaves the saved firm
+  // exactly where it stood. The proof runs under Never, so
+  // nothing writes between the player's choices: a week
+  // played and not saved is there to be kept or left.
+  testWidgets('The office door offers both ways out, and each keeps its word',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.runAsync(() async {
+      await AppPreferences.inDirectory(documents)
+          .setAutosaveMode(AutosaveMode.never);
+    });
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    final GameDate opening = _readOnlySavedFirm(documents)!.clock.currentDate;
+    final GameDate weekOne = opening.addingDays(7);
+
+    // A week passes in the room; under Never nothing has
+    // written it to the book.
+    await _tapOfficeAdvance(tester);
+    await _pumpRealRounds(tester);
+    expect(_readOnlySavedFirm(documents)!.clock.currentDate, opening);
+
+    // The door offers both ways out, and Stay in the Office
+    // keeps the room.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Save and Quit to Menu'), findsOneWidget);
+    expect(find.text('Quit to Menu'), findsOneWidget);
+    await tester.tap(find.text('Stay in the Office'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // Save and Quit to Menu: the title stands, and the book
+    // now carries the week.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save and Quit to Menu'));
+    // The write is real file work: the title stands when it
+    // has landed and the room has closed behind it. The wait
+    // takes the long form, as every saved-file wait does.
+    await _settleUntilLong(
+      tester,
+      () => find.text('Continue').evaluate().isNotEmpty,
+    );
+    expect(find.text('Continue'), findsOneWidget);
+    await _settleUntilLong(tester, () {
+      final GameSave? saved = _readOnlySavedFirm(documents);
+      return saved != null && saved.clock.currentDate == weekOne;
+    });
+
+    // Return, play another week, and leave without saving:
+    // the book still stands at the saved week.
+    await _continueToOffice(tester);
+    await _tapOfficeAdvance(tester);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('room-door-exit')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quit to Menu'));
+    await _settleUntilLong(
+      tester,
+      () => find.text('Continue').evaluate().isNotEmpty,
+    );
+    expect(find.text('Continue'), findsOneWidget);
+    await _pumpRealRounds(tester);
+    final GameSave? standing = _readOnlySavedFirm(documents);
+    expect(standing, isNotNull);
+    expect(standing!.clock.currentDate, weekOne);
+  });
+
   // The Message Tray (Decision 96): founded through the real
   // flow, the tray fills with the mornings — memoranda at the
   // joining, correspondence and letters of color on their
@@ -4643,16 +4998,18 @@ void main() {
     await _settleUntilLong(tester, () => _messageTrayOnDisk(documents) != null);
     expect(_messageTrayOnDisk(documents), isNotNull);
 
-    // The office carries the tray's door and the assistant's.
+    // The office carries the tray's door and the assistant's:
+    // in the room's form (Mockup 20) the letter tray's name is
+    // Messages and the assistant's is Talk to the Assistant.
     final Finder office = find.byType(OfficePage);
     expect(
-      find.descendant(of: office, matching: find.text('The Message Tray')),
+      find.descendant(of: office, matching: find.text('Messages')),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: office,
-        matching: find.text('Talk to Your Assistant'),
+        matching: find.text('Talk to the Assistant'),
       ),
       findsOneWidget,
     );
@@ -7068,15 +7425,16 @@ void main() {
     await tester.pumpAndSettle();
     await _foundAndOpenOffice(tester);
 
-    // The office carries the firm's door.
+    // The office carries the firm's door: in the room's form
+    // (Mockup 20) the staff board's name is Staffing.
     final Finder office = find.byType(OfficePage);
     expect(
-      find.descendant(of: office, matching: find.text('Your Firm')),
+      find.descendant(of: office, matching: find.text('Staffing')),
       findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Your Firm'));
+    await tester.ensureVisible(find.text('Staffing'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Your Firm'));
+    await tester.tap(find.text('Staffing'));
     await tester.pumpAndSettle();
     expect(find.byType(StaffingPage), findsOneWidget);
 
@@ -10085,13 +10443,14 @@ Future<void> _tapPortfolioAdvance(WidgetTester tester) async {
   await _dismissPaperIfStanding(tester);
 }
 
-/// Opens the Message Tray from the office, by its plaque, and
-/// waits for the tray to stand. Stands in the office when called.
+/// Opens the Message Tray from the office, by its door — the
+/// room's letter tray, named Messages (Mockup 20) — and waits
+/// for the tray to stand. Stands in the office when called.
 Future<void> _openTray(WidgetTester tester) async {
   final Finder office = find.byType(OfficePage);
   final Finder door = find.descendant(
     of: office,
-    matching: find.text('The Message Tray'),
+    matching: find.text('Messages'),
   );
   await tester.ensureVisible(door);
   await tester.pumpAndSettle();
@@ -10174,13 +10533,14 @@ LineBanks _trayTestBanks() {
   });
 }
 
-/// Opens the Client Book from the office, by its plaque, and
+/// Opens the Client Book from the office, by its door — the
+/// room's green book, named Client Book (Mockup 20) — and
 /// waits for the desk to stand. Stands in the office when called.
 Future<void> _openClientBook(WidgetTester tester) async {
   final Finder office = find.byType(OfficePage);
   final Finder door = find.descendant(
     of: office,
-    matching: find.text('Your Clients'),
+    matching: find.text('Client Book'),
   );
   await tester.ensureVisible(door);
   await tester.pumpAndSettle();
@@ -10436,11 +10796,24 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
 /// creator, the head broker creator, title — the way the decline
 /// test walks it. Stands in the office when called.
 Future<void> _leaveOfficeToTitle(WidgetTester tester) async {
-  for (int i = 0; i < 3; i++) {
+  await _backFromOffice(tester);
+  for (int i = 0; i < 2; i++) {
     await tester.pageBack();
     await tester.pumpAndSettle();
   }
   expect(find.text('Continue'), findsOneWidget);
+}
+
+/// Steps back from the office by its route. The room carries
+/// no AppBar and no back button (Mockup 20: the screen is the
+/// room, and its door is the player's way out), so the
+/// harness's pageBack — which presses a back button — cannot
+/// stand here; the pop is the same motion the system back
+/// makes, and it lands where the office's back step always
+/// landed. Stands in the office when called.
+Future<void> _backFromOffice(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(OfficePage))).pop();
+  await tester.pumpAndSettle();
 }
 
 /// Returns to the firm by the title screen's Continue, and waits
