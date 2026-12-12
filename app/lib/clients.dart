@@ -1089,11 +1089,15 @@ class _ClientBookPageState extends State<ClientBookPage> {
   }
 
   /// The mockup's summary strip, carrying the counts the state
-  /// supports: key clients standing in the book, and the pooled
-  /// book's count. (The strip's brokers cell waits on the
-  /// staffing build, Decision 34 — no headcount stands in the
-  /// state to print.)
+  /// supports: key clients standing in the book, the pooled
+  /// book's count, and — since the house economics build seated
+  /// the roster (Decision 93) — the brokers on staff beside
+  /// them: the book is served by the brokers the firm pays,
+  /// and the count stands where the desk can see it. The full
+  /// staffing surfaces remain the staffing build's (Decision
+  /// 34); the count is this page's.
   Widget _summaryStrip(ClientBookState book) {
+    final int? brokersOnStaff = _session.house?.brokers.length;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
@@ -1119,6 +1123,16 @@ class _ClientBookPageState extends State<ClientBookPage> {
               '${book.pooled.clientCount}',
             ),
           ),
+          if (brokersOnStaff != null) ...<Widget>[
+            Container(
+              width: 1,
+              height: 40,
+              color: kInkBrown.withValues(alpha: 0.45),
+            ),
+            Expanded(
+              child: _figureCell('Brokers on Staff', '$brokersOnStaff'),
+            ),
+          ],
         ],
       ),
     );

@@ -1,0 +1,768 @@
+// Stocks Dynasty — house state: the firm's own household —
+// its brokers and their pay, and the fixtures the office
+// holds — held in the app layer under the save store's
+// discipline.
+//
+// Decision 93 (Gregory, Dec 8, 2026) rules the pay shape: a
+// broker costs a modest era salary PLUS a share of the
+// commissions on the accounts he serves — his book. Decision
+// 95 rules the upgrades: an era catalog of real fixtures at
+// researched prices, bought once and owned thereafter, their
+// standing shown in the office the clients see. Decision 98
+// holds the purses apart through all of it: pay and fixtures
+// are the FIRM's money moving, never the clients'.
+//
+// This file is that household's state for one firm: the
+// brokers on staff and what each is owed and has drawn, the
+// commissions each book has produced in the standing pay
+// period, the fixtures the office holds, and the last
+// payroll's itemized record. The pay rules and the fixture
+// catalog stand here as data, cited to the balance research
+// (BALANCE-RESEARCH-2026-12-08-v1) the way the commission
+// schedule stands cited in the engine. The settlement and the
+// buying stand in lib/house.dart; the screens that show the
+// household stand in the office, the client desk, and the
+// catalog page.
+//
+// Why the state stands in the app layer, beside the save and
+// not inside it: the engine's GameSave is the Swift oracle's
+// format, byte for byte, and nothing in this build reaches
+// the engine — payroll and purchases move the firm's cash
+// through the portfolio's standing mutation points, exactly
+// as a client trade's commission credits it, and no engine
+// behavior reads a broker's pay. The household therefore
+// persists the way the client book and the tray persist: one
+// file per firm in a folder of its own inside the saves
+// folder — saves/houses/<firmID>.json — in the save's
+// canonical form, written atomically inside the session's one
+// serialized save chain, after the tray.
+//
+// The book a broker serves (Decision 93): every key client's
+// account names the broker whose book it stands in (lib/
+// client_state.dart). Until the staffing build (Decision 34)
+// hires brokers of its own, the roster carries the head
+// broker alone, and the whole book — every key client, and
+// the pooled book with them — stands in the head broker's
+// book. The attribution is written so a hired broker's book
+// carries its own clients later without rework: an account
+// names its broker, and a commission follows the account.
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'client_state.dart';
+
+/// The stable id of the head broker's roster entry: the one
+/// broker every firm opens with, whose book is the firm's
+/// whole book until staffing hires land (Decision 34).
+const String kHeadBrokerID = 'head-broker';
+
+/// The broker whose book one client's account stands in: the
+/// account's own naming where it carries one, and the head
+/// broker where it does not — a book written before accounts
+/// named their brokers reads as the head broker's book, which
+/// is the only book there was to stand in.
+String brokerIDOfAccount(ClientAccountState account) {
+  return account.brokerID ?? kHeadBrokerID;
+}
+
+/// One dated form of the broker pay rules (Decision 93), in
+/// the commission schedule's own shape: the rules in force on
+/// a date are the last form whose morning has come. The
+/// figures are the balance research's, cited in each form's
+/// note; a figure the research does not carry does not stand
+/// here.
+class BrokerPayRule {
+  const BrokerPayRule({
+    required this.inForceFrom,
+    required this.weeklySalaryCents,
+    required this.shareNumerator,
+    required this.shareDenominator,
+    required this.note,
+  });
+
+  /// The first morning this form governs.
+  final GameDate inForceFrom;
+
+  /// The salary one broker draws for one week, in cents.
+  final int weeklySalaryCents;
+
+  /// The broker's share of his book's gross commissions, as
+  /// an exact fraction: numerator over denominator.
+  final int shareNumerator;
+  final int shareDenominator;
+
+  /// The citation the figures stand on, in the research's own
+  /// labels.
+  final String note;
+
+  /// The share of one period's commissions, in cents: the
+  /// exact fraction of the whole, rounded half-up to the cent
+  /// once — the schedule's own final-rounding discipline,
+  /// applied once per broker per settlement.
+  int shareOfCents(int commissionCents) {
+    final int scaled = commissionCents * shareNumerator;
+    return (2 * scaled + shareDenominator) ~/ (2 * shareDenominator);
+  }
+}
+
+/// The pay rules across the century, as the research carries
+/// them. Era 1 stands alone for now; a later era's form joins
+/// the list when its era builds, on its own research — the
+/// 1952 salary instance in the record (a customer's man at
+/// $50 per week, a documented court finding) is Era 3's
+/// anchor, and it does not stand here ahead of its era.
+const List<BrokerPayRule> kBrokerPayRules = <BrokerPayRule>[
+  BrokerPayRule(
+    inForceFrom: GameDate(year: 1926, month: 1, day: 1),
+    weeklySalaryCents: 1000,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: 'The salary stands at the record\'s one Era 1 '
+        'instance: a customer\'s man at 10 dollars per week '
+        '(Irving '
+        'M. Weiss, hired early 1929 at a midtown boutique '
+        'house; an anecdote in the record, labeled as such — '
+        'the research carries no Era 1 scale, and none is '
+        'drawn). The share stands at a third of the book\'s '
+        'gross commissions: the documented band is 33 to 45 '
+        'percent (the Tully Committee, 1995), and a period '
+        'official described the fixed-rate era\'s take as "a '
+        'third to a half" (Commissioner Sommer, 1975) — the '
+        'third is the band\'s documented floor, and the '
+        'band\'s upper reaches belong to the recruiting '
+        'market, which is the poaching build\'s ground.',
+  ),
+];
+
+/// The pay rules in force on [date]: the last form whose
+/// morning has come, or the first form for a date before any
+/// of them — the era opens under its own rules.
+BrokerPayRule brokerPayRuleOn(GameDate date) {
+  BrokerPayRule standing = kBrokerPayRules.first;
+  for (final BrokerPayRule rule in kBrokerPayRules) {
+    if (rule.inForceFrom <= date) {
+      standing = rule;
+    }
+  }
+  return standing;
+}
+
+/// The share of a pay rule, in words for the office line: a
+/// third, a half, or the plain fraction where the words have
+/// no shorter form.
+String payShareWords(BrokerPayRule rule) {
+  if (rule.shareNumerator == 1 && rule.shareDenominator == 3) {
+    return 'a third';
+  }
+  if (rule.shareNumerator == 1 && rule.shareDenominator == 2) {
+    return 'a half';
+  }
+  return '${rule.shareNumerator} of every '
+      '${rule.shareDenominator} parts';
+}
+
+/// One fixture of the era catalog (Decision 95): a real item
+/// a firm of the date could truly buy, at the price the
+/// research carries, with its source standing beside it. An
+/// item whose price the record carries only as a range, or
+/// not at all, does not stand in the catalog — the register
+/// of what was left out, and why, stands in the build report.
+class FixtureCatalogEntry {
+  const FixtureCatalogEntry({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.priceCents,
+    required this.availableFrom,
+    required this.sourceNote,
+  });
+
+  /// The fixture's stable id, the name its ownership stands
+  /// under in the house state.
+  final String id;
+
+  /// The fixture's full name, as the era's own trade named it.
+  final String name;
+
+  /// One plain line on what the fixture is and does in the
+  /// office's working life, from the record.
+  final String description;
+
+  /// The researched price, in cents: a one-time purchase,
+  /// charged once to firm cash and owned thereafter.
+  final int priceCents;
+
+  /// The first morning the fixture can be bought: the era of
+  /// its making. A fixture is never sold before its date —
+  /// no look-ahead in furniture any more than in prices.
+  final GameDate availableFrom;
+
+  /// The citation the price stands on.
+  final String sourceNote;
+
+  /// Whether a firm standing on [date] can buy this fixture.
+  bool availableOn(GameDate date) => date >= availableFrom;
+}
+
+/// The Era 1 fixture catalog: the Burroughs machines, the
+/// record's documented point prices for the era. Every other
+/// Era 1 fixture the research names stands outside the
+/// catalog for a stated reason — the ticker's 1926 retail
+/// rate unverified, the Trans-Lux and Teleregister boards
+/// documented in existence and not in price, the Class 6 and
+/// Class 20/30 machines carried only as price ranges — and
+/// the build report carries the register. No fixture in this
+/// catalog carries a mechanical effect: the record rules no
+/// effect for any of them, so each is standing and color —
+/// what the office holds, and what the clients see when they
+/// call.
+const List<FixtureCatalogEntry> kEra1FixtureCatalog =
+    <FixtureCatalogEntry>[
+  FixtureCatalogEntry(
+    id: 'burroughs-class-8',
+    name: 'Burroughs Class 8 Portable Adding Machine',
+    description: 'A portable adding machine for the house '
+        'books: the day totals, the client ledgers, and the '
+        'cash, figured at a desk instead of in a head.',
+    priceCents: 10000,
+    availableFrom: GameDate(year: 1925, day: 1, month: 1),
+    sourceNote: 'Burroughs collector reference '
+        '(burroughsinfo.com); the price of 100 dollars is '
+        'corroborated '
+        'by a Burroughs Magazine advertisement of May 1927.',
+  ),
+  FixtureCatalogEntry(
+    id: 'burroughs-class-9',
+    name: 'Burroughs Class 9 Portable Adding and '
+        'Subtracting Machine',
+    description: 'A portable machine that adds and subtracts: '
+        'an account that runs both ways is figured both ways, '
+        'at the desk where it stands.',
+    priceCents: 20000,
+    availableFrom: GameDate(year: 1926, month: 1, day: 1),
+    sourceNote: 'Burroughs collector reference '
+        '(burroughsinfo.com).',
+  ),
+  FixtureCatalogEntry(
+    id: 'burroughs-class-7',
+    name: 'Burroughs Class 7 Moon-Hopkins Bookkeeping '
+        'and Billing Machine',
+    description: 'A bookkeeping and billing machine: the '
+        'house statements and the client bills, struck by '
+        'machine instead of written out by hand.',
+    priceCents: 65000,
+    availableFrom: GameDate(year: 1923, month: 1, day: 1),
+    sourceNote: 'Burroughs collector reference '
+        '(burroughsinfo.com); the model stood in production '
+        'from 1923 to 1957.',
+  ),
+];
+
+/// The catalog entry standing against one id, or null.
+FixtureCatalogEntry? fixtureCatalogEntry(String id) {
+  for (final FixtureCatalogEntry entry in kEra1FixtureCatalog) {
+    if (entry.id == id) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+/// One broker on the firm's staff: the pay record Decision 93
+/// keeps for him — the commissions his book has produced in
+/// the standing pay period, and what stands owing to him from
+/// settlements the firm's cash could not cover in full.
+class StaffBroker {
+  StaffBroker({
+    required this.brokerID,
+    required this.name,
+    required this.isHeadBroker,
+    this.periodCommissionCents = 0,
+    this.salaryOwedCents = 0,
+    this.shareOwedCents = 0,
+  });
+
+  /// The broker's stable id: kHeadBrokerID for the head
+  /// broker; a hired broker's own id when staffing lands.
+  final String brokerID;
+
+  /// The broker's name, as the office prints it.
+  final String name;
+
+  /// Whether this entry is the firm's head broker — the
+  /// founding entry of every roster, and the book every
+  /// account stands in until hires divide it.
+  final bool isHeadBroker;
+
+  /// The gross commissions this broker's book has produced
+  /// since the last settlement, in cents: the tally the
+  /// settlement pays the share on, written at the working of
+  /// each client order (lib/house.dart), and read to zero at
+  /// each settlement — settled into pay or into owing, never
+  /// left standing twice.
+  int periodCommissionCents;
+
+  /// Salary that fell due at a settlement the firm's cash
+  /// could not cover, in cents: carried as owing, and paid
+  /// first at the next settlement, ahead of that period's
+  /// own share. Never hidden and never forgiven in silence —
+  /// the settlement's memorandum and the office line state
+  /// it while it stands.
+  int salaryOwedCents;
+
+  /// Commission share that fell due at a settlement the
+  /// firm's cash could not cover, in cents: carried as
+  /// owing beside the salary, and paid after salary — wages
+  /// before the split, the era's own order.
+  int shareOwedCents;
+
+  /// All that stands owing to this broker, in cents.
+  int get totalOwedCents => salaryOwedCents + shareOwedCents;
+
+  factory StaffBroker.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'StaffBroker');
+    return StaffBroker(
+      brokerID: asString(map['brokerID'], 'brokerID'),
+      name: asString(map['name'], 'name'),
+      isHeadBroker: map['isHeadBroker'] == true,
+      periodCommissionCents:
+          asInt(map['periodCommissionCents'], 'periodCommissionCents'),
+      salaryOwedCents: asInt(map['salaryOwedCents'], 'salaryOwedCents'),
+      shareOwedCents: asInt(map['shareOwedCents'], 'shareOwedCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'brokerID': brokerID,
+        'isHeadBroker': isHeadBroker,
+        'name': name,
+        'periodCommissionCents': periodCommissionCents,
+        'salaryOwedCents': salaryOwedCents,
+        'shareOwedCents': shareOwedCents,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is StaffBroker &&
+      other.brokerID == brokerID &&
+      other.name == name &&
+      other.isHeadBroker == isHeadBroker &&
+      other.periodCommissionCents == periodCommissionCents &&
+      other.salaryOwedCents == salaryOwedCents &&
+      other.shareOwedCents == shareOwedCents;
+
+  @override
+  int get hashCode => Object.hash(
+        brokerID,
+        name,
+        isHeadBroker,
+        periodCommissionCents,
+        salaryOwedCents,
+        shareOwedCents,
+      );
+}
+
+/// One fixture the office holds: the catalog item, the
+/// morning it was bought, and the price that was paid — the
+/// firm's standing, owned outright (Decision 95).
+class OwnedFixture {
+  const OwnedFixture({
+    required this.fixtureID,
+    required this.boughtOn,
+    required this.pricePaidCents,
+  });
+
+  /// The catalog id of the fixture (kEra1FixtureCatalog).
+  final String fixtureID;
+
+  /// The morning the firm bought it.
+  final GameDate boughtOn;
+
+  /// The price the firm paid, in cents: the catalog's price
+  /// on the morning of the buying.
+  final int pricePaidCents;
+
+  factory OwnedFixture.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'OwnedFixture');
+    return OwnedFixture(
+      fixtureID: asString(map['fixtureID'], 'fixtureID'),
+      boughtOn: GameDate.fromJson(map['boughtOn']),
+      pricePaidCents: asInt(map['pricePaidCents'], 'pricePaidCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'boughtOn': boughtOn.toJson(),
+        'fixtureID': fixtureID,
+        'pricePaidCents': pricePaidCents,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is OwnedFixture &&
+      other.fixtureID == fixtureID &&
+      other.boughtOn == boughtOn &&
+      other.pricePaidCents == pricePaidCents;
+
+  @override
+  int get hashCode => Object.hash(fixtureID, boughtOn, pricePaidCents);
+}
+
+/// One broker's line in one payroll settlement: what the
+/// settlement paid him, and what it left owing — the
+/// itemization the office and the memorandum state.
+class PayrollLine {
+  const PayrollLine({
+    required this.brokerID,
+    required this.name,
+    required this.salaryPaidCents,
+    required this.sharePaidCents,
+    required this.salaryOwedCents,
+    required this.shareOwedCents,
+  });
+
+  final String brokerID;
+  final String name;
+
+  /// The salary this settlement paid, in cents.
+  final int salaryPaidCents;
+
+  /// The commission share this settlement paid, in cents.
+  final int sharePaidCents;
+
+  /// The salary standing owing after this settlement.
+  final int salaryOwedCents;
+
+  /// The commission share standing owing after it.
+  final int shareOwedCents;
+
+  int get paidCents => salaryPaidCents + sharePaidCents;
+  int get owedCents => salaryOwedCents + shareOwedCents;
+
+  factory PayrollLine.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'PayrollLine');
+    return PayrollLine(
+      brokerID: asString(map['brokerID'], 'brokerID'),
+      name: asString(map['name'], 'name'),
+      salaryPaidCents: asInt(map['salaryPaidCents'], 'salaryPaidCents'),
+      sharePaidCents: asInt(map['sharePaidCents'], 'sharePaidCents'),
+      salaryOwedCents: asInt(map['salaryOwedCents'], 'salaryOwedCents'),
+      shareOwedCents: asInt(map['shareOwedCents'], 'shareOwedCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'brokerID': brokerID,
+        'name': name,
+        'salaryOwedCents': salaryOwedCents,
+        'salaryPaidCents': salaryPaidCents,
+        'shareOwedCents': shareOwedCents,
+        'sharePaidCents': sharePaidCents,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PayrollLine &&
+      other.brokerID == brokerID &&
+      other.name == name &&
+      other.salaryPaidCents == salaryPaidCents &&
+      other.sharePaidCents == sharePaidCents &&
+      other.salaryOwedCents == salaryOwedCents &&
+      other.shareOwedCents == shareOwedCents;
+
+  @override
+  int get hashCode => Object.hash(
+        brokerID,
+        name,
+        salaryPaidCents,
+        sharePaidCents,
+        salaryOwedCents,
+        shareOwedCents,
+      );
+}
+
+/// One settlement of the payroll: the morning it settled, the
+/// paydays it covered, and every broker's line — the record
+/// the office line reads and the save keeps.
+class PayrollRecord {
+  const PayrollRecord({
+    required this.date,
+    required this.weeks,
+    required this.lines,
+  });
+
+  /// The morning of the step that settled the payroll: the
+  /// turn's own morning, the morning the money moved.
+  final GameDate date;
+
+  /// The weekly paydays the settlement covered.
+  final int weeks;
+
+  /// Every broker's line, in roster order.
+  final List<PayrollLine> lines;
+
+  int get totalPaidCents {
+    int total = 0;
+    for (final PayrollLine line in lines) {
+      total += line.paidCents;
+    }
+    return total;
+  }
+
+  int get totalOwedCents {
+    int total = 0;
+    for (final PayrollLine line in lines) {
+      total += line.owedCents;
+    }
+    return total;
+  }
+
+  int get totalSalaryOwedCents {
+    int total = 0;
+    for (final PayrollLine line in lines) {
+      total += line.salaryOwedCents;
+    }
+    return total;
+  }
+
+  int get totalShareOwedCents {
+    int total = 0;
+    for (final PayrollLine line in lines) {
+      total += line.shareOwedCents;
+    }
+    return total;
+  }
+
+  factory PayrollRecord.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'PayrollRecord');
+    return PayrollRecord(
+      date: GameDate.fromJson(map['date']),
+      weeks: asInt(map['weeks'], 'weeks'),
+      lines: <PayrollLine>[
+        for (final Object? entry in asArray(map['lines'], 'lines'))
+          PayrollLine.fromJson(entry),
+      ],
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'date': date.toJson(),
+        'lines': <Object?>[
+          for (final PayrollLine line in lines) line.toJson(),
+        ],
+        'weeks': weeks,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is PayrollRecord &&
+      other.date == date &&
+      other.weeks == weeks &&
+      _payrollLinesEqual(other.lines, lines);
+
+  @override
+  int get hashCode => Object.hash(date, weeks, Object.hashAll(lines));
+}
+
+bool _payrollLinesEqual(List<PayrollLine> a, List<PayrollLine> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// One firm's whole household: the brokers on staff and their
+/// pay standing, the fixtures the office holds, the morning
+/// through which the payroll stands settled, and the last
+/// settlement's record.
+class HouseState {
+  HouseState({
+    required this.openedOn,
+    required this.lastSettledOn,
+    required List<StaffBroker> brokers,
+    List<OwnedFixture>? fixtures,
+    this.lastPayroll,
+  })  : brokers = List<StaffBroker>.of(brokers),
+        fixtures = fixtures ?? <OwnedFixture>[];
+
+  /// The morning the household opened: the founding morning,
+  /// or the standing morning of a firm whose save predates
+  /// the household — seated late, it invents no paydays
+  /// behind itself.
+  final GameDate openedOn;
+
+  /// The morning through which the weekly paydays stand
+  /// settled: the anchor the next settlement counts its
+  /// whole weeks from, so a monthly step settles the paydays
+  /// it crossed and no payday is ever settled twice or
+  /// skipped.
+  GameDate lastSettledOn;
+
+  /// The brokers on staff, in roster order: the head broker
+  /// first, and hired brokers after him when staffing lands.
+  final List<StaffBroker> brokers;
+
+  /// The fixtures the office holds, in the order they were
+  /// bought.
+  final List<OwnedFixture> fixtures;
+
+  /// The last settlement's itemized record, where one has
+  /// settled.
+  PayrollRecord? lastPayroll;
+
+  /// The roster entry standing against one broker id.
+  StaffBroker? brokerFor(String brokerID) {
+    for (final StaffBroker broker in brokers) {
+      if (broker.brokerID == brokerID) {
+        return broker;
+      }
+    }
+    return null;
+  }
+
+  /// The head broker's entry: every roster carries one, the
+  /// founding entry the seeding writes.
+  StaffBroker get headBroker {
+    for (final StaffBroker broker in brokers) {
+      if (broker.isHeadBroker) {
+        return broker;
+      }
+    }
+    return brokers.first;
+  }
+
+  /// Whether the office already holds one fixture.
+  bool ownsFixture(String fixtureID) {
+    for (final OwnedFixture fixture in fixtures) {
+      if (fixture.fixtureID == fixtureID) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The owned record of one fixture, where it stands.
+  OwnedFixture? fixtureFor(String fixtureID) {
+    for (final OwnedFixture fixture in fixtures) {
+      if (fixture.fixtureID == fixtureID) {
+        return fixture;
+      }
+    }
+    return null;
+  }
+
+  /// All that stands owing to the brokers, in cents: the
+  /// figure the office line states while any of it stands.
+  int get totalOwedCents {
+    int total = 0;
+    for (final StaffBroker broker in brokers) {
+      total += broker.totalOwedCents;
+    }
+    return total;
+  }
+
+  factory HouseState.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'HouseState');
+    return HouseState(
+      openedOn: GameDate.fromJson(map['openedOn']),
+      lastSettledOn: GameDate.fromJson(map['lastSettledOn']),
+      brokers: <StaffBroker>[
+        for (final Object? entry in asArray(map['brokers'], 'brokers'))
+          StaffBroker.fromJson(entry),
+      ],
+      fixtures: <OwnedFixture>[
+        for (final Object? entry in asArray(map['fixtures'], 'fixtures'))
+          OwnedFixture.fromJson(entry),
+      ],
+      lastPayroll: map['lastPayroll'] == null
+          ? null
+          : PayrollRecord.fromJson(map['lastPayroll']),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'brokers': <Object?>[
+          for (final StaffBroker broker in brokers) broker.toJson(),
+        ],
+        'fixtures': <Object?>[
+          for (final OwnedFixture fixture in fixtures) fixture.toJson(),
+        ],
+        if (lastPayroll != null) 'lastPayroll': lastPayroll!.toJson(),
+        'lastSettledOn': lastSettledOn.toJson(),
+        'openedOn': openedOn.toJson(),
+      };
+
+  /// The canonical byte form of this household: the encoding
+  /// the store writes, identical for identical households.
+  String encodeCanonical() => canonicalJsonEncode(toJson());
+
+  @override
+  bool operator ==(Object other) =>
+      other is HouseState &&
+      other.openedOn == openedOn &&
+      other.lastSettledOn == lastSettledOn &&
+      other.lastPayroll == lastPayroll &&
+      _staffBrokersEqual(other.brokers, brokers) &&
+      _ownedFixturesEqual(other.fixtures, fixtures);
+
+  @override
+  int get hashCode => Object.hash(
+        openedOn,
+        lastSettledOn,
+        lastPayroll,
+        Object.hashAll(brokers),
+        Object.hashAll(fixtures),
+      );
+}
+
+bool _staffBrokersEqual(List<StaffBroker> a, List<StaffBroker> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _ownedFixturesEqual(List<OwnedFixture> a, List<OwnedFixture> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Seats one firm's household at its opening: the roster
+/// holds the head broker alone — his name the founding
+/// character's own — with no tally, no owing, and no
+/// fixtures, and the payroll anchor stands on the opening
+/// morning, so the first payday falls a week into the firm's
+/// life and not a day before.
+HouseState seedHouseState({
+  required GameDate openedOn,
+  required String headBrokerName,
+}) {
+  return HouseState(
+    openedOn: openedOn,
+    lastSettledOn: openedOn,
+    brokers: <StaffBroker>[
+      StaffBroker(
+        brokerID: kHeadBrokerID,
+        name: headBrokerName,
+        isHeadBroker: true,
+      ),
+    ],
+  );
+}

@@ -137,6 +137,8 @@ import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/conversation.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/founding.dart';
+import 'package:stocks_dynasty/house.dart';
+import 'package:stocks_dynasty/house_state.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
@@ -572,13 +574,16 @@ void main() {
     );
 
     // Back to the office: its cash line has followed the engine,
-    // and the portfolio carries the holding.
+    // less the payroll the week's payday settled on the step
+    // (Decision 93, the house economics build) — the head
+    // broker's $10.00 salary, with no client commissions in the
+    // period to share — and the portfolio carries the holding.
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byType(OfficePage),
-        matching: find.text(formatCents(cashBefore - totalCost)),
+        matching: find.text(formatCents(cashBefore - totalCost - 1000)),
       ),
       findsOneWidget,
     );
@@ -1949,7 +1954,13 @@ void main() {
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk from the quiet offer and carry it onto the
-    // board, then leave the firm.
+    // board, then leave the firm. The offer is scrolled into
+    // view first, as the sibling walks do: the office grew by
+    // the house lines and the catalog plaque (the house
+    // economics build), and the plaque now stands below the
+    // fold of a first arrival.
+    await tester.ensureVisible(find.text('Begin the Walkthrough'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Begin the Walkthrough'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Trading Floor'));
@@ -1991,7 +2002,10 @@ void main() {
     expect(find.text('No Thank You'), findsOneWidget);
 
     // Take it up: the walk stands where it stopped, and the
-    // office points at the floor where it waits.
+    // office points at the floor where it waits. The offer is
+    // scrolled into view first, as above.
+    await tester.ensureVisible(find.text('Resume the Walkthrough'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resume the Walkthrough'));
     await tester.pumpAndSettle();
     expect(
@@ -2244,15 +2258,18 @@ void main() {
     }
 
     // The office's own month line followed the engine into
-    // February, and the saved firm's cash stands untouched —
-    // nothing was traded, only time was turned.
+    // February. Nothing was traded, only time was turned — and
+    // the payroll settled at each weekly payday (Decision 93,
+    // the house economics build): five paydays at the head
+    // broker's $10.00 salary, with no commissions in the period
+    // to share, is the whole of what the cash gave up.
     expect(
       find.descendant(of: office, matching: find.text('February 1926')),
       findsOneWidget,
     );
     expect(
       _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
-      Difficulty.standard.startingCapitalCents,
+      Difficulty.standard.startingCapitalCents - 5 * 1000,
     );
   });
 
@@ -2382,11 +2399,16 @@ void main() {
       findsOneWidget,
     );
     // ...the band's cash figure includes the dividend, to the
-    // cent...
+    // cent, less the payroll the weekly paydays settled along
+    // the way (Decision 93, the house economics build): the
+    // mirror carries no household, so its cash stands higher
+    // than the firm's by one $10.00 head-broker salary for
+    // every weekly step taken — no client traded in this flow,
+    // so no commission share stands beside the salary.
     expect(
       find.descendant(
         of: portfolio,
-        matching: find.text(formatCents(expectedCashCents)),
+        matching: find.text(formatCents(expectedCashCents - expectedSteps * 1000)),
       ),
       findsOneWidget,
     );
@@ -4601,13 +4623,15 @@ void main() {
     );
 
     // Three weeks on: three joining memoranda, three opening
-    // letters (due the eleventh), and three letters of color
-    // (due the eighteenth) — nine items, all unread.
+    // letters (due the eleventh), three letters of color
+    // (due the eighteenth), and the three weekly payroll
+    // memoranda (Decision 93, the house economics build) —
+    // twelve items, all unread.
     for (int i = 0; i < 3; i++) {
       await _tapOfficeAdvance(tester);
     }
     await _openTray(tester);
-    expect(find.text('9 items stand unread.'), findsOneWidget);
+    expect(find.text('12 items stand unread.'), findsOneWidget);
     expect(find.text('Correspondence'), findsOneWidget);
     expect(find.text('House Memoranda'), findsOneWidget);
     expect(find.text('Letters of Color'), findsOneWidget);
@@ -4631,13 +4655,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Back to the Tray'));
     await tester.pumpAndSettle();
-    expect(find.text('8 items stand unread.'), findsOneWidget);
+    expect(find.text('11 items stand unread.'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(
       find.descendant(
         of: find.byType(OfficePage),
-        matching: find.text('8 unread in the tray.'),
+        matching: find.text('11 unread in the tray.'),
       ),
       findsOneWidget,
     );
@@ -5352,20 +5376,486 @@ void main() {
     await tester.pumpAndSettle();
     await _foundAndOpenOffice(tester);
 
-    // Two weeks on: three joining memoranda and the three
-    // opening letters stand in the tray's file.
+    // Two weeks on: three joining memoranda, the three opening
+    // letters, and the two weekly payroll memoranda (Decision
+    // 93, the house economics build) stand in the tray's file.
     await _tapOfficeAdvance(tester);
     await _tapOfficeAdvance(tester);
     await _settleUntil(
       tester,
-      () => _messageTrayOnDisk(documents)?.items.length == 6,
+      () => _messageTrayOnDisk(documents)?.items.length == 8,
     );
-    expect(_messageTrayOnDisk(documents)?.items.length, 6);
+    expect(_messageTrayOnDisk(documents)?.items.length, 8);
 
     await _leaveOfficeToTitle(tester);
     await _continueToOffice(tester);
     await _openTray(tester);
-    expect(find.text('6 items stand unread.'), findsOneWidget);
+    expect(find.text('8 items stand unread.'), findsOneWidget);
+  });
+
+  // House economics (Decision 93): the payroll settles at the
+  // weekly payday — the salary and the share of the commissions
+  // on the book each broker serves, itemized per broker, the
+  // commissions attributed at the working to the book they came
+  // from. Two clients trade the same order on the founding
+  // morning; one stands in the head broker's book, the other in
+  // a second broker's, and each book's tally carries its own
+  // commission into the settlement.
+  test('Payroll settles at the payday, attributed by book', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-house-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000007',
+      services: services,
+    );
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: today,
+          standing: 52,
+          cashCents: 500000,
+        ),
+        ClientAccountState(
+          clientID: 'babe-ruff',
+          joinedOn: today,
+          standing: 55,
+          cashCents: 500000,
+          brokerID: 'broker-two',
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(openedOn: today);
+    session.messageTray = tray;
+    final HouseState house = HouseState(
+      openedOn: today,
+      lastSettledOn: today,
+      brokers: <StaffBroker>[
+        StaffBroker(
+          brokerID: kHeadBrokerID,
+          name: 'Elias Chen',
+          isHeadBroker: true,
+        ),
+        StaffBroker(
+          brokerID: 'broker-two',
+          name: 'Second Broker',
+          isHeadBroker: false,
+        ),
+      ],
+    );
+    session.house = house;
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+
+    // Each client buys ten shares of Steel by letter: the same
+    // order, the same morning, the same 250-cent commission —
+    // and each commission tallies to its own book.
+    for (final String clientID in <String>['henry-fjord', 'babe-ruff']) {
+      final PreparedTicket ticket = PreparedTicket(
+        id: 'ticket-$clientID-house',
+        clientID: clientID,
+        companyID: 'united-states-steel',
+        shares: 10,
+        createdOn: today,
+        sourceItemID: '$clientID-house',
+      );
+      tray.preparations.add(ticket);
+      final ClientTicketResult result = completePreparedTicket(
+        engine: engine,
+        book: book,
+        tray: tray,
+        roster: roster,
+        ticket: ticket,
+        today: today,
+        house: house,
+      );
+      expect(result.completed, isTrue);
+    }
+    expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 250);
+    expect(house.brokerFor('broker-two')?.periodCommissionCents, 250);
+    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+
+    // No payday has crossed yet: a settlement evaluated on the
+    // founding morning itself settles nothing.
+    expect(
+      settleHousePayroll(engine: engine, house: house, today: today),
+      isNull,
+    );
+
+    // The week turns, and the settlement pays each broker the
+    // $10.00 salary and a third of his book's 250 cents — 83
+    // cents, the exact fraction rounded half-up once.
+    engine.step();
+    final PayrollRecord? record = settleHousePayroll(
+      engine: engine,
+      house: house,
+      today: engine.clock.currentDate,
+    );
+    expect(record, isNotNull);
+    expect(record!.weeks, 1);
+    expect(record.lines.length, 2);
+    for (final PayrollLine line in record.lines) {
+      expect(line.salaryPaidCents, 1000);
+      expect(line.sharePaidCents, 83);
+      expect(line.owedCents, 0);
+    }
+    expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
+    expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 0);
+    expect(house.brokerFor('broker-two')?.periodCommissionCents, 0);
+    expect(house.totalOwedCents, 0);
+    expect(
+      house.lastSettledOn,
+      const GameDate(year: 1926, month: 1, day: 9),
+    );
+    expect(house.lastPayroll, record);
+
+    // The household round-trips through its canonical form.
+    expect(
+      HouseState.fromJson(parseJson(house.encodeCanonical())),
+      house,
+    );
+  });
+
+  // House economics (Decision 93): where the firm's cash cannot
+  // cover a settlement, the settlement pays what the cash
+  // covers — salary ahead of the share — and the remainder
+  // stands owing on the broker's entry and in the settlement's
+  // own words, paid first at the next settlement. Nothing goes
+  // silently negative, and nothing is forgiven in silence.
+  test('A short payroll stands owing, stated, and clears', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: today,
+          standing: 52,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: today);
+    final HouseState house = seedHouseState(
+      openedOn: today,
+      headBrokerName: 'Elias Chen',
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+
+    // The firm's cash is drawn down to $5.00, and one letter
+    // trade brings its 250-cent commission in: $7.50 stands
+    // against a $10.00 salary and an 83-cent share.
+    engine.firmPortfolio.debitCash(1000000 - 500);
+    final PreparedTicket ticket = PreparedTicket(
+      id: 'ticket-henry-fjord-short',
+      clientID: 'henry-fjord',
+      companyID: 'united-states-steel',
+      shares: 10,
+      createdOn: today,
+      sourceItemID: 'henry-fjord-short',
+    );
+    tray.preparations.add(ticket);
+    final ClientTicketResult result = completePreparedTicket(
+      engine: engine,
+      book: book,
+      tray: tray,
+      roster: roster,
+      ticket: ticket,
+      today: today,
+      house: house,
+    );
+    expect(result.completed, isTrue);
+    expect(engine.firmPortfolio.cashCents, 750);
+
+    engine.step();
+    final PayrollRecord? record = settleHousePayroll(
+      engine: engine,
+      house: house,
+      today: engine.clock.currentDate,
+    );
+    expect(record, isNotNull);
+    final PayrollLine line = record!.lines.single;
+    expect(line.salaryPaidCents, 750);
+    expect(line.sharePaidCents, 0);
+    expect(line.salaryOwedCents, 250);
+    expect(line.shareOwedCents, 83);
+    expect(engine.firmPortfolio.cashCents, 0);
+    final StaffBroker head = house.headBroker;
+    expect(head.salaryOwedCents, 250);
+    expect(head.shareOwedCents, 83);
+    // The owing stands in the settlement's own words, with its
+    // figure and its two parts named.
+    final String fact = payrollMemorandumFact(record);
+    expect(fact, contains('stands owing to the brokers'));
+    expect(fact, contains(formatCents(333)));
+    expect(fact, contains(formatCents(250)));
+    expect(fact, contains(formatCents(83)));
+
+    // Cash comes in, the next week turns, and the settlement
+    // pays the owing first: $2.50 of salary and 83 cents of
+    // share carried, $10.00 of new salary — $13.33 in all, and
+    // nothing left owing.
+    engine.firmPortfolio.creditCash(100000);
+    engine.step();
+    final PayrollRecord? second = settleHousePayroll(
+      engine: engine,
+      house: house,
+      today: engine.clock.currentDate,
+    );
+    expect(second, isNotNull);
+    expect(second!.lines.single.salaryPaidCents, 1250);
+    expect(second.lines.single.sharePaidCents, 83);
+    expect(second.lines.single.owedCents, 0);
+    expect(house.totalOwedCents, 0);
+    expect(engine.firmPortfolio.cashCents, 100000 - 1333);
+  });
+
+  // House economics (Decision 95): a fixture is bought once out
+  // of firm cash at its researched price and stands in the
+  // office thereafter; the buying refuses in its outcome where
+  // the cash cannot cover the price, where the fixture already
+  // stands, and where its date has not come — and the household,
+  // fixtures and payroll standing, stands through the save.
+  test('A fixture is bought once and stands through the save', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-fixtures-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000008',
+      services: services,
+    );
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: today,
+      headBrokerName: 'Elias Chen',
+    );
+    session.house = house;
+
+    final FixtureCatalogEntry class8 =
+        fixtureCatalogEntry('burroughs-class-8')!;
+    expect(
+      buyFixture(engine: engine, house: house, entry: class8, today: today),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 10000);
+    expect(house.ownsFixture('burroughs-class-8'), isTrue);
+    expect(
+      house.fixtureFor('burroughs-class-8')?.pricePaidCents,
+      10000,
+    );
+
+    // Bought once: a second buying is refused and debits
+    // nothing.
+    expect(
+      buyFixture(engine: engine, house: house, entry: class8, today: today),
+      FixturePurchaseOutcome.alreadyOwned,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 10000);
+
+    // The cash short: the Class 7 machine at $650.00 against
+    // $50.00 standing refuses, and nothing is owned.
+    engine.firmPortfolio.debitCash(1000000 - 10000 - 5000);
+    expect(engine.firmPortfolio.cashCents, 5000);
+    final FixtureCatalogEntry class7 =
+        fixtureCatalogEntry('burroughs-class-7')!;
+    expect(
+      buyFixture(engine: engine, house: house, entry: class7, today: today),
+      FixturePurchaseOutcome.insufficientFunds,
+    );
+    expect(house.ownsFixture('burroughs-class-7'), isFalse);
+    expect(engine.firmPortfolio.cashCents, 5000);
+
+    // Not yet of the date: the Class 9 machine is a 1926
+    // machine, and a firm standing in December 1925 cannot buy
+    // it, cash or no cash.
+    engine.firmPortfolio.creditCash(100000);
+    final FixtureCatalogEntry class9 =
+        fixtureCatalogEntry('burroughs-class-9')!;
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: class9,
+        today: const GameDate(year: 1925, month: 12, day: 30),
+      ),
+      FixturePurchaseOutcome.notYetAvailable,
+    );
+    expect(house.ownsFixture('burroughs-class-9'), isFalse);
+
+    // A payday settles, and the household — the fixture
+    // standing, the payroll record standing — stands through
+    // the save whole.
+    engine.step();
+    final PayrollRecord? record = settleHousePayroll(
+      engine: engine,
+      house: house,
+      today: engine.clock.currentDate,
+    );
+    expect(record, isNotNull);
+    await session.saveNow();
+    final HouseState restored =
+        await services.store.loadHouseState('firm-test00000008');
+    expect(restored, house);
+    expect(restored.ownsFixture('burroughs-class-8'), isTrue);
+    expect(restored.lastPayroll?.lines.single.salaryPaidCents, 1000);
+  });
+
+  // House economics on the screens (Decisions 93 and 95): the
+  // office states the broker pay and the office fixtures beside
+  // the firm cash; the catalog page sells the Class 8 machine at
+  // its plaque; the bought machine stands on the office line;
+  // and a week turned at the office settles the first payday
+  // into the house file on disk.
+  testWidgets('The office states the pay, and the catalog sells a fixture',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+
+    final Finder office = find.byType(OfficePage);
+    expect(
+      find.descendant(of: office, matching: find.text('Broker Pay')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.textContaining('a third of the commissions'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.textContaining('No payday has settled yet.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: office, matching: find.text('Office Fixtures')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: office, matching: find.text('None yet.')),
+      findsOneWidget,
+    );
+
+    // The catalog: the three machines stand at their researched
+    // prices, and the Class 8 is bought at its plaque.
+    await tester.ensureVisible(find.text('The Fixture Catalog'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Fixture Catalog'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FixturesPage), findsOneWidget);
+    expect(
+      find.text('Burroughs Class 8 Portable Adding Machine'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Burroughs Class 9 Portable'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Burroughs Class 7 Moon-Hopkins'),
+      findsOneWidget,
+    );
+    final Finder buyPlaque = find.text('Buy for ${formatCents(10000)}');
+    await tester.ensureVisible(buyPlaque);
+    await tester.pumpAndSettle();
+    await tester.tap(buyPlaque);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('stands in the office.'),
+      findsOneWidget,
+    );
+    await _settleUntil(
+      tester,
+      () => _houseStateOnDisk(documents)
+              ?.ownsFixture('burroughs-class-8') ==
+          true,
+    );
+
+    // Back at the office, the fixtures line names the machine.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: office,
+        matching: find.textContaining('Burroughs Class 8 Portable'),
+      ),
+      findsOneWidget,
+    );
+
+    // A week turned at the office settles the first payday: the
+    // house file on disk carries the $10.00 salary, and the firm
+    // save carries the cash after the machine and the pay —
+    // $10,000.00 less $100.00 less $10.00.
+    await _tapOfficeAdvance(tester);
+    await _settleUntil(
+      tester,
+      () => _houseStateOnDisk(documents)?.lastPayroll != null,
+    );
+    expect(
+      _houseStateOnDisk(documents)
+          ?.lastPayroll
+          ?.lines
+          .single
+          .salaryPaidCents,
+      1000,
+    );
+    expect(
+      _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
+      1000000 - 10000 - 1000,
+    );
   });
 }
 
@@ -5700,6 +6190,33 @@ Future<void> _scrollDetailTo(WidgetTester tester, Finder finder) async {
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Reads the one house state standing in the folder's saves,
+/// synchronously, or null when no house file has landed yet or
+/// the folder holds more than one — the companion of
+/// [_messageTrayOnDisk] for the household that stands in the
+/// saves folder's houses folder beside the firm.
+HouseState? _houseStateOnDisk(Directory documents) {
+  final Directory houses = Directory(
+    '${documents.path}/saves/${FirmSaveStore.houseStatesFolderName}',
+  );
+  if (!houses.existsSync()) {
+    return null;
+  }
+  final List<File> files = houses
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return HouseState.fromJson(parseJson(files.single.readAsStringSync()));
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Reads the one client book standing in the folder's saves,

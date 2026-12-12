@@ -843,6 +843,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       roster: roster,
       ticket: ticket,
       today: _today,
+      house: _session.house,
     );
     if (result.completed) {
       final OrderFill fill = result.fill!;

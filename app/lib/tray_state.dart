@@ -1249,6 +1249,38 @@ TrayItem _makeColorLetter({
   );
 }
 
+/// Lays one house memorandum in the tray, in the standing
+/// memorandum form — the banked lead over the fact — where an
+/// item of its id does not already stand. The tray's own
+/// reconciliation makes the book's memoranda; the house's own
+/// events reach the tray by this door (the payroll settled, a
+/// fixture bought — lib/house.dart), so every memorandum in
+/// the tray is made in the one shape and no event is ever
+/// noted twice.
+void addHouseMemorandum({
+  required MessageTrayState tray,
+  required LineBanks banks,
+  required int firmSeed,
+  required String id,
+  required GameDate date,
+  required String subject,
+  required String fact,
+}) {
+  if (tray.itemFor(id) != null) {
+    return;
+  }
+  tray.items.add(
+    _makeMemorandum(
+      banks: banks,
+      firmSeed: firmSeed,
+      id: id,
+      date: date,
+      subject: subject,
+      fact: fact,
+    ),
+  );
+}
+
 /// Makes one house memorandum: the banked lead over the facts
 /// of the event, in the office's own plain words. Memoranda
 /// duplicate neither the step slip nor the paper (Decision 96):

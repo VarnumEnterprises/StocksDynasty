@@ -70,6 +70,8 @@ import 'client_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'conversation.dart';
+import 'house.dart';
+import 'house_state.dart';
 import 'news.dart';
 import 'saves.dart';
 import 'trading.dart';
@@ -2016,6 +2018,33 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
         );
       }
     };
+    // The firm's house is seated beside the tray (the house
+    // economics build, Decisions 93 and 95): the roster holds
+    // the head broker alone, named for the founding character,
+    // the payroll anchor stands on the founding morning, and
+    // no fixture stands in the office yet. The turn settler
+    // stands ahead of the turn observer (lib/saves.dart), so
+    // the settlement's money has moved out of firm cash before
+    // the book and the tray state a figure for the turn, and
+    // the founding write that follows carries the household
+    // with the firm, inside the one save chain.
+    session.house = seedHouseState(
+      openedOn: engine.clock.currentDate,
+      headBrokerName: engine.headBroker.customization.displayName,
+    );
+    session.turnSettler = () {
+      final HouseState? house = session.house;
+      if (house != null) {
+        settleHousePayroll(
+          engine: engine,
+          house: house,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        );
+      }
+    };
     // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
     // guided first trade at its first office arrival. The tour is
@@ -2535,6 +2564,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openFixtures() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return FixturesPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openTray() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -2635,6 +2677,21 @@ class _OfficePageState extends State<OfficePage> {
                       label: 'Firm Cash',
                       value: formatCents(engine.firmPortfolio.cashCents),
                     ),
+                    // The house's standing stands with the firm's
+                    // money (Decisions 93 and 95): what the
+                    // brokers cost and draw, and what the office
+                    // holds — the two facts a client calling at
+                    // the office sees standing behind the firm.
+                    if (_session.house != null) ...<Widget>[
+                      _OfficeLine(
+                        label: 'Broker Pay',
+                        value: brokerPayOfficeLine(_session.house!, date),
+                      ),
+                      _OfficeLine(
+                        label: 'Office Fixtures',
+                        value: officeFixturesOfficeLine(_session.house!),
+                      ),
+                    ],
                     _OfficeLine(
                       label: 'Market Data',
                       value: marketDataSummary(engine.pack),
@@ -2678,6 +2735,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'Your Clients',
                         width: 300,
                         onPressed: _openClients,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'The Fixture Catalog',
+                        width: 300,
+                        onPressed: _openFixtures,
                       ),
                     ),
                     const SizedBox(height: 14),

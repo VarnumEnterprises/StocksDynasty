@@ -42,6 +42,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
+import 'house_state.dart';
 import 'tray_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
@@ -182,6 +183,14 @@ class FirmSaveStore {
   /// its own for the same reason as the client books': the firm
   /// list's read of the saves folder never meets a tray.
   static const String messageTraysFolderName = 'trays';
+
+  /// The folder inside the saves folder where the house
+  /// states stand (the house economics build, lib/
+  /// house_state.dart): one file per firm, named for the firm
+  /// as the saves are. A folder of its own for the same
+  /// reason as the trays': the firm list's read of the saves
+  /// folder never meets a household.
+  static const String houseStatesFolderName = 'houses';
 
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
@@ -515,6 +524,104 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
     final File file = _messageTrayFileFor(trays, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  Future<Directory> _houseStatesDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory houses = Directory(
+      path.join(saves.path, houseStatesFolderName),
+    );
+    if (!await houses.exists()) {
+      await houses.create(recursive: true);
+    }
+    return houses;
+  }
+
+  File _houseStateFileFor(Directory houses, String firmID) {
+    return File(path.join(houses.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's house state beside its save, atomically,
+  /// the save's own way, inside the session's one save chain
+  /// immediately after the message tray: firm, book, tray, and
+  /// household are never written by two hands at once.
+  Future<void> saveHouseState(String firmID, HouseState house) async {
+    final String bytes;
+    try {
+      bytes = house.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory houses;
+    try {
+      houses = await _houseStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _houseStateFileFor(houses, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's house state back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose household
+  /// cannot be read opens with a household seated at its
+  /// standing date, and the firm itself is never refused for
+  /// its household's sake.
+  Future<HouseState> loadHouseState(String firmID) async {
+    final Directory houses;
+    try {
+      houses = await _houseStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _houseStateFileFor(houses, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return HouseState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's house state — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already gone
+  /// is not an error.
+  Future<void> deleteHouseState(String firmID) async {
+    final Directory houses;
+    try {
+      houses = await _houseStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _houseStateFileFor(houses, firmID);
     try {
       if (await file.exists()) {
         await file.delete();
@@ -882,6 +989,15 @@ class FirmSession {
   /// the book, ahead of the write.
   MessageTrayState? messageTray;
 
+  /// The firm's house state (lib/house_state.dart), where one
+  /// stands: set beside the message tray by the founding and
+  /// the restore, and written inside the same save chain
+  /// immediately after the tray — firm, book, tray, and
+  /// household land together or fail together. The turn
+  /// settler brings the household's payroll forward ahead of
+  /// the turn's observers and its write.
+  HouseState? house;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -891,6 +1007,17 @@ class FirmSession {
   /// proceeds, and the book reconciles again at its next
   /// reading.
   void Function()? turnObserver;
+
+  /// Called as each turn completes, ahead of the turn
+  /// observer and the turn's write: the founding and the
+  /// restore set it to settle the house payroll for the
+  /// paydays the turn's step crossed (lib/house.dart), so the
+  /// money the settlement moves out of firm cash has moved
+  /// before any observer states a figure for the turn, and
+  /// before the chain writes. A settler that fails never
+  /// breaks the turn — the write proceeds, and the settlement
+  /// is evaluated again at the next turn, its anchor unmoved.
+  void Function()? turnSettler;
 
   AutosaveMode _mode = AutosaveMode.eachTurn;
   Timer? _timer;
@@ -956,6 +1083,10 @@ class FirmSession {
       if (tray != null) {
         await services.store.saveMessageTray(firmID, tray);
       }
+      final HouseState? standingHouse = house;
+      if (standingHouse != null) {
+        await services.store.saveHouseState(firmID, standingHouse);
+      }
     } catch (_) {
       onSaveError?.call(
         'The firm could not be saved just now. Play goes on, and '
@@ -969,10 +1100,23 @@ class FirmSession {
   /// the Advance control (Decision 82) completes a turn exactly
   /// as one taken on the Trading Floor does: under Each Turn it
   /// writes at once; under the other cadences the turn alone
-  /// writes nothing. The turn observer runs first, ahead of any
-  /// write, so the client book stands at the turn's date in the
-  /// state the chain writes.
+  /// writes nothing. The turn settler runs first of all, so the
+  /// payroll the step made due has settled out of firm cash
+  /// before the turn observer brings the book and the tray
+  /// forward — every figure they state for the turn already
+  /// carries the settlement — and the write that follows
+  /// carries them all.
   Future<void> noteTurnCompleted() async {
+    final void Function()? settler = turnSettler;
+    if (settler != null) {
+      try {
+        settler();
+      } catch (_) {
+        // The settlement is evaluated again at the next turn,
+        // its anchor unmoved; a failed settlement never breaks
+        // a turn.
+      }
+    }
     final void Function()? observer = turnObserver;
     if (observer != null) {
       try {

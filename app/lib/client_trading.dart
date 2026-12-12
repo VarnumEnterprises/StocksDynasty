@@ -46,6 +46,8 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'client_state.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents;
+import 'house.dart';
+import 'house_state.dart';
 import 'tray_state.dart';
 
 /// A share price in the era's own form: whole dollars as the
@@ -211,9 +213,13 @@ void writeClientPortfolioBack(ClientAccountState account, Portfolio portfolio) {
 /// lands in firm cash, the conduct law's execution driver
 /// lands tempered in the client's standing, the working stands
 /// in the account's history with its commission named, and the
-/// ticket leaves the tray's preparations. On any refusal —
-/// the style's bar, the shortfall, the missing price — nothing
-/// moves anywhere and the ticket stands.
+/// ticket leaves the tray's preparations. Where the firm's
+/// house state stands, the commission is also attributed to
+/// the book it came from (Decision 93, lib/house.dart): the
+/// tally the broker's pay share is drawn on at the settlement.
+/// On any refusal — the style's bar, the shortfall, the
+/// missing price — nothing moves anywhere and the ticket
+/// stands.
 ClientTicketResult completePreparedTicket({
   required GameEngine engine,
   required ClientBookState book,
@@ -221,6 +227,7 @@ ClientTicketResult completePreparedTicket({
   required ClientRoster roster,
   required PreparedTicket ticket,
   required GameDate today,
+  HouseState? house,
 }) {
   final ClientPerson? person = roster.forClient(ticket.clientID);
   final ClientAccountState? account = book.accountFor(ticket.clientID);
@@ -264,6 +271,16 @@ ClientTicketResult completePreparedTicket({
   // The commission lands in firm cash as revenue: the one
   // honest crossing of the purses (Decision 98).
   engine.firmPortfolio.creditCash(fill.commissionCents);
+  // And it is attributed to the book it came from (Decision
+  // 93): the broker who serves this account has produced it,
+  // and his share at the settlement is drawn on the tally.
+  if (house != null) {
+    attributeCommission(
+      house: house,
+      account: account,
+      commissionCents: fill.commissionCents,
+    );
+  }
   tray.preparations.remove(ticket);
   final String companyName =
       engine.pack.company(ticket.companyID)?.name ?? ticket.companyID;

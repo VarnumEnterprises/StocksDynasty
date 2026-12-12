@@ -30,6 +30,8 @@ import 'client_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'founding.dart';
+import 'house.dart';
+import 'house_state.dart';
 import 'news.dart';
 import 'saves.dart';
 import 'tray_state.dart';
@@ -224,6 +226,55 @@ Future<void> openSavedFirm(
     // The tray could not be seated: the firm opens without one,
     // as firms opened before this build.
   }
+  // The restored firm's house stands beside its tray (the
+  // house economics build, lib/house_state.dart), under the
+  // tray's own discipline: the saved household is read back as
+  // it was left; a firm whose save predates the household — or
+  // whose household cannot be read — opens with a household
+  // seated at its standing date, its roster holding the head
+  // broker alone, inventing no paydays, no owing, and no
+  // fixtures behind itself. The firm is never refused for its
+  // household's sake. Where the household stands, the turn
+  // settler settles its payroll ahead of the turn's observers
+  // — with the tray and its banks where they stand, for the
+  // settlement's memorandum, and without them where they do
+  // not: the settlement itself never waits on the tray.
+  try {
+    HouseState? house;
+    try {
+      house = await services.store.loadHouseState(save.firmID);
+    } catch (_) {
+      house = null;
+    }
+    house ??= seedHouseState(
+      openedOn: save.clock.currentDate,
+      headBrokerName: engine.headBroker.customization.displayName,
+    );
+    session.house = house;
+    LineBanks? banks;
+    try {
+      banks = await loadLineBanks();
+    } catch (_) {
+      banks = null;
+    }
+    final LineBanks? standingBanks = banks;
+    session.turnSettler = () {
+      final HouseState? standingHouse = session.house;
+      if (standingHouse != null) {
+        settleHousePayroll(
+          engine: engine,
+          house: standingHouse,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: standingBanks,
+          firmSeed: engine.config.seed,
+        );
+      }
+    };
+  } catch (_) {
+    // The household could not be seated: the firm opens without
+    // one, as firms opened before this build.
+  }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
   // alongside the opening, the way the founding's does, and the
@@ -384,6 +435,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // firm over a companion file.
     try {
       await _services.store.deleteMessageTray(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's house state goes with its tray, on the same
+    // terms.
+    try {
+      await _services.store.deleteHouseState(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }
