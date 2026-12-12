@@ -111,6 +111,12 @@ class CompanyDescriptions {
   CompanyDescription? forCompany(String id) {
     return _byID[id];
   }
+
+  /// Every record the file carries, in the file's own order.
+  /// The encyclopedia's Credits page reads the whole file's
+  /// citations from here, so the page is composed of the file
+  /// itself and never of a list kept beside it.
+  Iterable<CompanyDescription> get records => _byID.values;
 }
 
 /// Parses the bundled company descriptions file. The parser is

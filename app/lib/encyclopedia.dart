@@ -23,6 +23,14 @@
 // way onward is its own final line — "Read the Full Article" —
 // a link in smaller text, never folded into the summary.
 //
+// The book's back matter stands in the article page's
+// footer: the Credits page (lib/credits.dart), ruled by
+// Gregory on Dec 11, 2026 and approved with Mockup 22, where
+// every citation and source behind the entries, the company
+// profiles, the news, and the stock prices is listed and
+// linked — generated from the carriers themselves, never
+// hand-listed.
+//
 // The entries below are the seed of the 0.15.x encyclopedia
 // line: one full article (Employees, the article approved with
 // Mockup 19) and summaries for the terms the company detail
@@ -37,6 +45,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'credits.dart';
 import 'founding.dart';
 import 'links.dart';
 
@@ -828,15 +837,46 @@ class EncyclopediaArticlePage extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
               );
+              // The book's back matter stands in its footer:
+              // the Credits page, where every citation and
+              // source the book rests on is listed and linked
+              // (Gregory's ruling, Dec 11, 2026).
+              final Widget credits = DeskPlaque(
+                label: 'Credits',
+                semanticsLabel: 'Credits — the sources of this book',
+                width: 170,
+                height: 44,
+                fontSize: 15.5,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext pageContext) {
+                        return EncyclopediaCreditsPage(date: date);
+                      },
+                    ),
+                  );
+                },
+              );
               if (constraints.maxWidth < 560) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[line, const SizedBox(height: 12), back],
+                  children: <Widget>[
+                    line,
+                    const SizedBox(height: 12),
+                    credits,
+                    const SizedBox(height: 12),
+                    back,
+                  ],
                 );
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[Expanded(child: line), back],
+                children: <Widget>[
+                  Expanded(child: line),
+                  credits,
+                  const SizedBox(width: 12),
+                  back,
+                ],
               );
             },
           ),
