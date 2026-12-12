@@ -36,6 +36,7 @@ import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'staffing.dart';
 import 'tray_state.dart';
 import 'tutorial.dart';
 import 'variation.dart';
@@ -205,6 +206,26 @@ Future<void> openSavedFirm(
       final void Function()? bookObserver = session.turnObserver;
       session.turnObserver = () {
         bookObserver?.call();
+        // The staffing judgment stands between the book and
+        // the tray on the restore as at the founding (the
+        // staffing build, Decision 34): the household is read
+        // as it stands at the call — the house block below
+        // seats it before any turn is taken — and where no
+        // household stands, the judgment waits for the house
+        // block's own wiring.
+        final ClientBookState? staffedBook = session.clientBook;
+        final HouseState? staffedHouse = session.house;
+        if (staffedBook != null && staffedHouse != null) {
+          reconcileStaffing(
+            house: staffedHouse,
+            book: staffedBook,
+            roster: roster,
+            today: engine.clock.currentDate,
+            tray: session.messageTray,
+            banks: banks,
+            firmSeed: engine.config.seed,
+          );
+        }
         final ClientBookState? standingBook = session.clientBook;
         final MessageTrayState? standingTray = session.messageTray;
         if (standingBook != null && standingTray != null) {
@@ -291,6 +312,42 @@ Future<void> openSavedFirm(
       session.bankruptcy = BankruptcyState();
     }
     wireBankruptcyJudge(session, standingBanks);
+    // The staffing judgment's second door (the staffing
+    // build, Decision 34): the tray block above wires it
+    // ahead of the tray where the tray stands, and this
+    // wiring stands behind that one — the judgment is
+    // monthly and seats its month at its first running, so
+    // the second call of a turn reads the seated month and
+    // moves nothing. Where the tray never stood, this call
+    // is the judgment's only road, and it runs without the
+    // tray's memoranda, as the settlement runs without them:
+    // the capacity is judged, and only the noting waits.
+    ClientRoster? staffingRoster;
+    try {
+      staffingRoster = await loadClientRoster();
+    } catch (_) {
+      staffingRoster = null;
+    }
+    if (staffingRoster != null) {
+      final ClientRoster roster = staffingRoster;
+      final void Function()? standingObserver = session.turnObserver;
+      session.turnObserver = () {
+        standingObserver?.call();
+        final ClientBookState? book = session.clientBook;
+        final HouseState? standingHouse = session.house;
+        if (book != null && standingHouse != null) {
+          reconcileStaffing(
+            house: standingHouse,
+            book: book,
+            roster: roster,
+            today: engine.clock.currentDate,
+            tray: session.messageTray,
+            banks: standingBanks,
+            firmSeed: engine.config.seed,
+          );
+        }
+      };
+    }
   } catch (_) {
     // The household could not be seated: the firm opens without
     // one, as firms opened before this build.

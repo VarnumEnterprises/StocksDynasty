@@ -79,6 +79,7 @@ import 'brand.dart';
 import 'client_state.dart';
 import 'company.dart';
 import 'founding.dart';
+import 'house_state.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray.dart';
@@ -1604,6 +1605,18 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
               'Client since ${formatFullDate(account.joinedOn)}.',
               style: brandSerif(fontSize: 15, color: kInkBrown),
             ),
+            // The book the account stands in (Decisions 93
+            // and 34): the desk reads the serving broker where
+            // the relationship's facts stand, the name read
+            // from the household's roster.
+            if (_session.house?.brokerFor(
+                  brokerIDOfAccount(account),
+                ) !=
+                null)
+              Text(
+                'Served by ${_session.house!.brokerFor(brokerIDOfAccount(account))!.name}.',
+                style: brandSerif(fontSize: 15, color: kInkBrown),
+              ),
             for (final ClientHistoryEntry entry in account.history)
               Padding(
                 padding: const EdgeInsets.only(top: 10),

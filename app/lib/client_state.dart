@@ -288,8 +288,12 @@ class ClientAccountState {
   /// broker's book — the only book there was until staffing
   /// (Decision 34) hires brokers of its own — and a book
   /// written before accounts named their brokers reads null
-  /// here, the head broker's book by the same standing.
-  final String? brokerID;
+  /// here, the head broker's book by the same standing. The
+  /// naming is the player's to move (lib/staffing.dart): an
+  /// account joins the head broker's book as it arrives, and
+  /// stands where the player seats it thereafter — no arrival
+  /// and no restore ever moves it in silence.
+  String? brokerID;
 
   /// The relationship's record, in the order it accrued.
   final List<ClientHistoryEntry> history;
@@ -429,6 +433,7 @@ class PooledBookState {
     required this.clientCount,
     required this.combinedFundsCents,
     required this.standing,
+    this.brokerID,
   });
 
   /// The number of pooled clients in the book.
@@ -441,16 +446,26 @@ class PooledBookState {
   /// The book's standing figure, behind the printed word.
   int standing;
 
+  /// The broker whose book the pooled book stands in
+  /// (Decisions 93 and 34), under the key accounts' own
+  /// discipline: null stands for the head broker's book, a
+  /// book written before the pooled book named its broker
+  /// reads null here, and the naming is the player's to move
+  /// on the staffing page (lib/staffing.dart).
+  String? brokerID;
+
   factory PooledBookState.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'PooledBookState');
     return PooledBookState(
       clientCount: asInt(map['clientCount'], 'clientCount'),
       combinedFundsCents: asInt(map['combinedFundsCents'], 'combinedFundsCents'),
       standing: asInt(map['standing'], 'standing'),
+      brokerID: map['brokerID'] is String ? map['brokerID'] as String : null,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
+        if (brokerID != null) 'brokerID': brokerID,
         'clientCount': clientCount,
         'combinedFundsCents': combinedFundsCents,
         'standing': standing,
@@ -461,10 +476,12 @@ class PooledBookState {
       other is PooledBookState &&
       other.clientCount == clientCount &&
       other.combinedFundsCents == combinedFundsCents &&
-      other.standing == standing;
+      other.standing == standing &&
+      other.brokerID == brokerID;
 
   @override
-  int get hashCode => Object.hash(clientCount, combinedFundsCents, standing);
+  int get hashCode =>
+      Object.hash(clientCount, combinedFundsCents, standing, brokerID);
 }
 
 /// One firm's whole client book: the key clients standing in

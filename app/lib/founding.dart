@@ -76,6 +76,7 @@ import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'staffing.dart';
 import 'trading.dart';
 import 'tray.dart';
 import 'tray_state.dart';
@@ -2003,6 +2004,27 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       if (book != null) {
         reconcileClientBook(book, roster, engine.clock.currentDate);
       }
+      // The staffing judgment stands between the book and the
+      // tray (the staffing build, Decision 34): the book as it
+      // stands at the turn's date — arrivals seated — is
+      // judged against the staff's capacity, monthly, before
+      // the tray makes its memoranda of the turn, so a
+      // standing the strain moved is the standing the tray
+      // notes. The household is read as it stands at the call,
+      // the founding seating it below before any turn is
+      // taken.
+      final HouseState? house = session.house;
+      if (book != null && house != null) {
+        reconcileStaffing(
+          house: house,
+          book: book,
+          roster: roster,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        );
+      }
       final MessageTrayState? tray = session.messageTray;
       if (book != null && tray != null) {
         reconcileTray(
@@ -2599,6 +2621,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openStaffing() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return StaffingPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openTray() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -2757,6 +2792,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'Your Clients',
                         width: 300,
                         onPressed: _openClients,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'Your Firm',
+                        width: 300,
+                        onPressed: _openStaffing,
                       ),
                     ),
                     const SizedBox(height: 14),

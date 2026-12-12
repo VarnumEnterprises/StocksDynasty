@@ -162,6 +162,8 @@ import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
 import 'package:stocks_dynasty/saves.dart';
+import 'package:stocks_dynasty/staffing.dart';
+import 'package:stocks_dynasty/staffing_state.dart';
 import 'package:stocks_dynasty/trading.dart';
 import 'package:stocks_dynasty/tray.dart';
 import 'package:stocks_dynasty/tray_state.dart';
@@ -4077,10 +4079,16 @@ void main() {
       find.descendant(of: restored, matching: find.text('Josie Bacon')),
       findsOneWidget,
     );
+    // The pooled count stands at 22, not the founded 20: the
+    // two monthly advances crossed one staffing judgment
+    // (the staffing build, Decision 34) — the first seated
+    // its month silently, and the second grew the book by
+    // two into the room the one broker's capacity leaves
+    // over the founded twenty.
     expect(
       find.descendant(
         of: restored,
-        matching: find.text('20 clients investing together'),
+        matching: find.text('22 clients investing together'),
       ),
       findsOneWidget,
     );
@@ -5080,34 +5088,34 @@ void main() {
   // and not on an unurged one.
   test('Client trading works, refuses, gates, and settles urged', () {
     final ClientRoster roster = parseClientRoster(
-      '{\"clients\":['
-      '{\"id\":\"mandy\",\"name\":\"Mandy Mandel\",\"pronoun\":\"she\",'
-      '\"investsIn\":\"Railroads\",\"controlStyle\":\"mandate\",'
-      '\"style\":\"Measured.\",\"instruction\":\"Mandy instruction.\",'
-      '\"patience\":\"measured\",\"startingStanding\":50,'
-      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
-      '\"exitDate\":null,\"exitLine\":null,'
-      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Mandy stands.\"}]},'
-      '{\"id\":\"ada\",\"name\":\"Ada Advis\",\"pronoun\":\"she\",'
-      '\"investsIn\":\"Pictures\",\"controlStyle\":\"advisory\",'
-      '\"style\":\"Slow.\",\"instruction\":\"Ada instruction.\",'
-      '\"patience\":\"slow\",\"startingStanding\":60,'
-      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
-      '\"exitDate\":null,\"exitLine\":null,'
-      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Ada stands.\"}]},'
-      '{\"id\":\"desmond\",\"name\":\"Desmond Disc\",\"pronoun\":\"he\",'
-      '\"investsIn\":\"Bonds\",\"controlStyle\":\"discretionary\",'
-      '\"style\":\"Quick.\",\"instruction\":\"Desmond instruction.\",'
-      '\"patience\":\"quick\",\"startingStanding\":40,'
-      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
-      '\"exitDate\":null,\"exitLine\":null,'
-      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Desmond stands.\"}]}'
-      '],\"openingCounts\":{\"classroom\":3,\"standard\":2,\"hardcore\":1},'
-      '\"pooledSeeds\":{'
-      '\"classroom\":{\"clientCount\":30,\"combinedFundsCents\":900000,\"standing\":60},'
-      '\"standard\":{\"clientCount\":20,\"combinedFundsCents\":600000,\"standing\":60},'
-      '\"hardcore\":{\"clientCount\":12,\"combinedFundsCents\":360000,\"standing\":60}},'
-      '\"pooledFlavor\":\"Small savers.\"}',
+      '{"clients":['
+      '{"id":"mandy","name":"Mandy Mandel","pronoun":"she",'
+      '"investsIn":"Railroads","controlStyle":"mandate",'
+      '"style":"Measured.","instruction":"Mandy instruction.",'
+      '"patience":"measured","startingStanding":50,'
+      '"spanStart":"1926-01","spanEnd":"1936-12",'
+      '"exitDate":null,"exitLine":null,'
+      '"bio":[{"from":"1926-01","text":"Mandy stands."}]},'
+      '{"id":"ada","name":"Ada Advis","pronoun":"she",'
+      '"investsIn":"Pictures","controlStyle":"advisory",'
+      '"style":"Slow.","instruction":"Ada instruction.",'
+      '"patience":"slow","startingStanding":60,'
+      '"spanStart":"1926-01","spanEnd":"1936-12",'
+      '"exitDate":null,"exitLine":null,'
+      '"bio":[{"from":"1926-01","text":"Ada stands."}]},'
+      '{"id":"desmond","name":"Desmond Disc","pronoun":"he",'
+      '"investsIn":"Bonds","controlStyle":"discretionary",'
+      '"style":"Quick.","instruction":"Desmond instruction.",'
+      '"patience":"quick","startingStanding":40,'
+      '"spanStart":"1926-01","spanEnd":"1936-12",'
+      '"exitDate":null,"exitLine":null,'
+      '"bio":[{"from":"1926-01","text":"Desmond stands."}]}'
+      '],"openingCounts":{"classroom":3,"standard":2,"hardcore":1},'
+      '"pooledSeeds":{'
+      '"classroom":{"clientCount":30,"combinedFundsCents":900000,"standing":60},'
+      '"standard":{"clientCount":20,"combinedFundsCents":600000,"standing":60},'
+      '"hardcore":{"clientCount":12,"combinedFundsCents":360000,"standing":60}},'
+      '"pooledFlavor":"Small savers."}',
     );
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
@@ -6647,6 +6655,475 @@ void main() {
     unawaited(session.close());
     await _pumpRealRounds(tester);
   });
+
+  // Staffing (Decision 34, the staffing build): a broker
+  // hired from the candidate pool joins the roster and the
+  // payroll at the house pay, and the settlement pays him on
+  // his own book — the accounts the player seats with him —
+  // from the first payday after his hiring. The hiring takes
+  // its house memorandum, and a person is hired once.
+  test('A hired broker joins the payroll and settles on his own book',
+      () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-staffing-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000011',
+      services: services,
+    );
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    final ClientAccountState fjord = ClientAccountState(
+      clientID: 'henry-fjord',
+      joinedOn: today,
+      standing: 52,
+      cashCents: 500000,
+    );
+    final ClientAccountState ruff = ClientAccountState(
+      clientID: 'babe-ruff',
+      joinedOn: today,
+      standing: 55,
+      cashCents: 500000,
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[fjord, ruff],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(openedOn: today);
+    session.messageTray = tray;
+    final HouseState house = HouseState(
+      openedOn: today,
+      lastSettledOn: today,
+      brokers: <StaffBroker>[
+        StaffBroker(
+          brokerID: kHeadBrokerID,
+          name: 'Elias Chen',
+          isHeadBroker: true,
+        ),
+      ],
+    );
+    session.house = house;
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+
+    // The board of the month stands at three, is the same
+    // board asked twice, and offers no one already held.
+    final BrokerCandidate candidate = staffCandidateFor('margaret-ellison')!;
+    final List<BrokerCandidate> board = staffingBoard(
+      firmSeed: engine.config.seed,
+      date: today,
+      house: house,
+    );
+    expect(board.length, kStaffingBoardSize);
+    expect(
+      staffingBoard(
+        firmSeed: engine.config.seed,
+        date: today,
+        house: house,
+      ).map((BrokerCandidate c) => c.id),
+      board.map((BrokerCandidate c) => c.id),
+    );
+
+    // The hiring: the roster grows, the memorandum stands,
+    // and the board no longer offers her.
+    expect(
+      hireBroker(
+        house: house,
+        candidate: candidate,
+        today: today,
+        tray: tray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+      ),
+      BrokerHireOutcome.hired,
+    );
+    expect(house.brokers.length, 2);
+    expect(house.brokerFor('margaret-ellison')?.name, 'Margaret Ellison');
+    expect(
+      tray.items.any(
+        (TrayItem item) =>
+            item.id == 'memo-hire-margaret-ellison' &&
+            item.subject == 'A Broker Joins the Firm',
+      ),
+      isTrue,
+    );
+    expect(
+      staffingBoard(
+        firmSeed: engine.config.seed,
+        date: today,
+        house: house,
+      ).any((BrokerCandidate c) => c.id == 'margaret-ellison'),
+      isFalse,
+    );
+    expect(
+      hireBroker(
+        house: house,
+        candidate: candidate,
+        today: today,
+        tray: tray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+      ),
+      BrokerHireOutcome.alreadyOnStaff,
+    );
+    expect(house.brokers.length, 2);
+
+    // The seating: Ruff's account moves to the hire's book;
+    // Fjord's, seated with the head broker by name, keeps the
+    // standing null the old books read.
+    assignAccountToBroker(ruff, 'margaret-ellison');
+    expect(ruff.brokerID, 'margaret-ellison');
+    assignAccountToBroker(fjord, kHeadBrokerID);
+    expect(fjord.brokerID, isNull);
+
+    // Each client buys ten shares of Steel by letter: the
+    // same 250-cent commission, tallied to its own book.
+    for (final String clientID in <String>['henry-fjord', 'babe-ruff']) {
+      final PreparedTicket ticket = PreparedTicket(
+        id: 'ticket-$clientID-staffing',
+        clientID: clientID,
+        companyID: 'united-states-steel',
+        shares: 10,
+        createdOn: today,
+        sourceItemID: '$clientID-staffing',
+      );
+      tray.preparations.add(ticket);
+      final ClientTicketResult result = completePreparedTicket(
+        engine: engine,
+        book: book,
+        tray: tray,
+        roster: roster,
+        ticket: ticket,
+        today: today,
+        house: house,
+      );
+      expect(result.completed, isTrue);
+    }
+    expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 250);
+    expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 250);
+
+    // The week turns, and the settlement pays each broker the
+    // salary and a third of his own book's commissions.
+    engine.step();
+    final PayrollRecord? record = settleHousePayroll(
+      engine: engine,
+      house: house,
+      today: engine.clock.currentDate,
+    );
+    expect(record, isNotNull);
+    expect(record!.lines.length, 2);
+    for (final PayrollLine line in record.lines) {
+      expect(line.salaryPaidCents, 1000);
+      expect(line.sharePaidCents, 83);
+      expect(line.owedCents, 0);
+    }
+    expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
+    expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 0);
+
+    // The household and the book round-trip through their
+    // canonical forms, the seating standing in both.
+    expect(
+      HouseState.fromJson(parseJson(house.encodeCanonical())),
+      house,
+    );
+    final ClientBookState restoredBook = ClientBookState.fromJson(
+      parseJson(book.encodeCanonical()),
+    );
+    expect(restoredBook, book);
+    expect(
+      restoredBook.accountFor('babe-ruff')?.brokerID,
+      'margaret-ellison',
+    );
+  });
+
+  // Staffing (Decision 34): the monthly capacity judgment —
+  // a broker over his key capacity serves his book strained
+  // (the conduct law's neglect, in the account's own
+  // history), the pooled book over the staff's capacity
+  // drifts and takes the neglect on its standing, and the
+  // pooled book under its capacity grows at the roster
+  // seeds' own rate. The judgment seats its first month
+  // silently, and the household and book forms written
+  // before it read with their standing defaults.
+  test('Capacity judges the books monthly: strain, drift, and growth',
+      () async {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    const List<String> clientIDs = <String>[
+      'babe-ruff',
+      'clara-bowtie',
+      'henry-fjord',
+      'louie-strongarm',
+      'josie-bacon',
+      'charlie-chaplain',
+      'scott-fitzgarland',
+    ];
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        for (final String id in clientIDs)
+          ClientAccountState(
+            clientID: id,
+            joinedOn: opened,
+            standing: 60,
+            cashCents: 100000,
+          ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final HouseState house = HouseState(
+      openedOn: opened,
+      lastSettledOn: opened,
+      brokers: <StaffBroker>[
+        StaffBroker(
+          brokerID: kHeadBrokerID,
+          name: 'Elias Chen',
+          isHeadBroker: true,
+        ),
+      ],
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+
+    // The first sight seats the month silently: nothing is
+    // judged, and a second call in the month moves nothing.
+    expect(
+      reconcileStaffing(
+        house: house,
+        book: book,
+        roster: roster,
+        today: opened,
+        tray: tray,
+        banks: banks,
+        firmSeed: 42,
+      ),
+      isTrue,
+    );
+    expect(house.lastCapacityMonthKey, '1926-01');
+    expect(book.pooled.clientCount, 20);
+    for (final ClientAccountState account in book.clients) {
+      expect(account.standing, 60);
+    }
+    expect(
+      reconcileStaffing(
+        house: house,
+        book: book,
+        roster: roster,
+        today: const GameDate(year: 1926, month: 1, day: 20),
+        tray: tray,
+        banks: banks,
+        firmSeed: 42,
+      ),
+      isFalse,
+    );
+
+    // A hire joins, and one account is seated with her: the
+    // head broker's book stands at six — over his capacity of
+    // five — and hers at one, well within it.
+    hireBroker(
+      house: house,
+      candidate: staffCandidateFor('rosa-delgado')!,
+      today: opened,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+    );
+    assignAccountToBroker(book.accountFor('babe-ruff')!, 'rosa-delgado');
+    expect(keyLoadForBroker(book, kHeadBrokerID), 6);
+    expect(keyLoadForBroker(book, 'rosa-delgado'), 1);
+
+    // February judges: the strained book's six clients each
+    // lose standing with the strain line in their history;
+    // the hire's one client stands untouched; and the pooled
+    // book grows by two into the room two brokers make.
+    expect(
+      reconcileStaffing(
+        house: house,
+        book: book,
+        roster: roster,
+        today: const GameDate(year: 1926, month: 2, day: 2),
+        tray: tray,
+        banks: banks,
+        firmSeed: 42,
+      ),
+      isTrue,
+    );
+    for (final ClientAccountState account in book.clients) {
+      if (account.clientID == 'babe-ruff') {
+        expect(account.standing, 60);
+        expect(account.history, isEmpty);
+      } else {
+        expect(account.standing, lessThan(60));
+        expect(account.history.last.text, kCapacityStrainLine);
+      }
+    }
+    expect(book.pooled.clientCount, 22);
+    expect(book.pooled.combinedFundsCents, 660000);
+
+    // The pooled book seated with the hire stands in her
+    // book; the pooled book's own naming round-trips, and a
+    // book written without it reads the head broker's book.
+    assignPooledBookToBroker(book, 'rosa-delgado');
+    expect(brokerIDOfPooled(book.pooled), 'rosa-delgado');
+    final Map<String, Object?> bookJson =
+        parseJson(book.encodeCanonical()) as Map<String, Object?>;
+    (bookJson['pooled'] as Map<String, Object?>).remove('brokerID');
+    final ClientBookState oldBook = ClientBookState.fromJson(bookJson);
+    expect(oldBook.pooled.brokerID, isNull);
+    expect(brokerIDOfPooled(oldBook.pooled), kHeadBrokerID);
+    assignPooledBookToBroker(book, kHeadBrokerID);
+    expect(book.pooled.brokerID, isNull);
+
+    // A pooled book over the staff's capacity drifts: two
+    // brokers serve sixty, so sixty-two stands over — two
+    // drift away at the seeds' own rate, the standing takes
+    // the neglect whole, and the tray carries the warning.
+    book.pooled.clientCount = 62;
+    book.pooled.combinedFundsCents = 62 * kPooledFundsPerClientCents;
+    final int standingBefore = book.pooled.standing;
+    expect(
+      reconcileStaffing(
+        house: house,
+        book: book,
+        roster: roster,
+        today: const GameDate(year: 1926, month: 3, day: 2),
+        tray: tray,
+        banks: banks,
+        firmSeed: 42,
+      ),
+      isTrue,
+    );
+    expect(book.pooled.clientCount, 60);
+    expect(book.pooled.combinedFundsCents, 60 * kPooledFundsPerClientCents);
+    expect(
+      book.pooled.standing,
+      standingBefore + ClientConduct.neglect.baseMovement,
+    );
+    expect(
+      tray.items.any(
+        (TrayItem item) =>
+            item.id == 'memo-pooled-drift-1926-03' &&
+            item.subject == 'Clients Drift Away',
+      ),
+      isTrue,
+    );
+
+    // A household written before the judgment existed reads
+    // with no month seated, and seats at its standing month.
+    final Map<String, Object?> houseJson =
+        parseJson(house.encodeCanonical()) as Map<String, Object?>;
+    houseJson.remove('lastCapacityMonthKey');
+    final HouseState oldHouse = HouseState.fromJson(houseJson);
+    expect(oldHouse.lastCapacityMonthKey, isNull);
+    expect(oldHouse.brokers, house.brokers);
+  });
+
+  // Staffing (Decision 34, Mockup 5): the Your Firm page —
+  // a founded firm hires from the board the month deals, the
+  // roster and the capacity figures follow the hiring, a
+  // client is seated in the hire's book from the page, and
+  // the house file on disk carries the hire.
+  testWidgets('Your Firm hires from the board and seats the books',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+
+    // The office carries the firm's door.
+    final Finder office = find.byType(OfficePage);
+    expect(
+      find.descendant(of: office, matching: find.text('Your Firm')),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Your Firm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Your Firm'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StaffingPage), findsOneWidget);
+
+    // The founded firm stands as drawn: one broker, the
+    // capacity read against him, the board standing.
+    expect(find.text('Brokers on Staff'), findsOneWidget);
+    expect(find.text('Brokers Looking for a Place'), findsOneWidget);
+    expect(find.text('Client Capacity'), findsOneWidget);
+    expect(find.text('Key Clients: 3 of 5 served'), findsOneWidget);
+    expect(find.text('Pooled Clients: 20 of 30 served'), findsOneWidget);
+    expect(find.text('Hire'), findsNWidgets(kStaffingBoardSize));
+
+    // The hiring: the first name on the board joins, the
+    // notice states it, and the capacity follows the roster.
+    await tester.ensureVisible(find.text('Hire').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hire').first);
+    await tester.pumpAndSettle();
+    await _settleUntil(
+      tester,
+      () => (_houseStateOnDisk(documents)?.brokers.length ?? 0) == 2,
+    );
+    final HouseState house = _houseStateOnDisk(documents)!;
+    final StaffBroker hire = house.brokers.last;
+    expect(hire.isHeadBroker, isFalse);
+    expect(find.text('${hire.name} joined the firm.'), findsOneWidget);
+    expect(find.text('Pooled Clients: 20 of 60 served'), findsOneWidget);
+    expect(find.text('Hire'), findsNWidgets(kStaffingBoardSize));
+
+    // The seating: the first book's move plaque seats its
+    // client with the hire, and the book on disk follows.
+    await tester.ensureVisible(find.text('Move to ${hire.name}').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move to ${hire.name}').first);
+    await tester.pumpAndSettle();
+    await _settleUntil(
+      tester,
+      () =>
+          _clientBookStateOnDisk(documents)?.clients.any(
+            (ClientAccountState account) =>
+                account.brokerID == hire.brokerID,
+          ) ??
+          false,
+    );
+    final ClientBookState book = _clientBookStateOnDisk(documents)!;
+    expect(
+      book.clients
+          .where(
+            (ClientAccountState account) =>
+                account.brokerID == hire.brokerID,
+          )
+          .length,
+      1,
+    );
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -7004,6 +7481,33 @@ HouseState? _houseStateOnDisk(Directory documents) {
   }
   try {
     return HouseState.fromJson(parseJson(files.single.readAsStringSync()));
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The one client book standing in the documents folder's
+/// saves folder's clients folder beside the firm, read the
+/// way [_houseStateOnDisk] reads the household.
+ClientBookState? _clientBookStateOnDisk(Directory documents) {
+  final Directory books = Directory(
+    '${documents.path}/saves/${FirmSaveStore.clientBooksFolderName}',
+  );
+  if (!books.existsSync()) {
+    return null;
+  }
+  final List<File> files = books
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return ClientBookState.fromJson(
+      parseJson(files.single.readAsStringSync()),
+    );
   } catch (_) {
     return null;
   }

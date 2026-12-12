@@ -34,7 +34,21 @@ enum VerificationStatus {
   /// French and Shiller carry market-level series, not individual
   /// company prices, so in practice this status appears on the pack
   /// series that carry market-level data.
-  benchmarkDerived('benchmark-derived');
+  benchmarkDerived('benchmark-derived'),
+
+  /// The value was cross-checked in download form under the
+  /// two-routes standard (Century Ruling 4;
+  /// DATA-DECISIONS-2026-12-08-v20.md): two genuinely independent
+  /// free routes agree within one eighth of a dollar, the
+  /// company's corporate actions are corroborated in SEC EDGAR or
+  /// the era manuals, and both source files are hash-pinned to
+  /// dated vintages. A disagreement demotes the value to
+  /// unverified. The status is the project's founding two-readings
+  /// standard in download form; it never stands in for verified,
+  /// which stays reserved for two-pass era-source transcription.
+  /// A cross-verified price point carries a CrossVerifiedCitation,
+  /// and the status is used for price points only.
+  crossVerified('cross-verified');
 
   final String rawValue;
   const VerificationStatus(this.rawValue);
@@ -128,6 +142,130 @@ class BenchmarkCitation {
   @override
   int get hashCode => Object.hash(
       benchmarkName, manifestEntryID, pinnedFile, sha256, series, period);
+}
+
+/// One route of a cross-verified value: the download the value came
+/// from, pinned the way a benchmark pin is pinned.
+class CrossVerifiedRoute {
+  /// The route's name, for example the source the download came
+  /// from.
+  final String routeName;
+
+  /// The identifier of the route file's entry in the harness
+  /// manifest.
+  final String manifestEntryID;
+
+  /// The pinned file, as named in the manifest.
+  final String pinnedFile;
+
+  /// The SHA-256 hash of the pinned file, exactly as recorded in
+  /// the harness manifest.
+  final String sha256;
+
+  /// The date of the pinned vintage (the manifest entry's download
+  /// date), in ISO form, for example "2026-12-08".
+  final String vintageDate;
+
+  /// The series inside the file the value comes from, for example
+  /// the file's per-company price column.
+  final String series;
+
+  const CrossVerifiedRoute({
+    required this.routeName,
+    required this.manifestEntryID,
+    required this.pinnedFile,
+    required this.sha256,
+    required this.vintageDate,
+    required this.series,
+  });
+
+  factory CrossVerifiedRoute.fromJson(Object? json) {
+    final map = asObject(json, 'CrossVerifiedRoute');
+    return CrossVerifiedRoute(
+      routeName: asString(map['routeName'], 'routeName'),
+      manifestEntryID: asString(map['manifestEntryID'], 'manifestEntryID'),
+      pinnedFile: asString(map['pinnedFile'], 'pinnedFile'),
+      sha256: asString(map['sha256'], 'sha256'),
+      vintageDate: asString(map['vintageDate'], 'vintageDate'),
+      series: asString(map['series'], 'series'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'routeName': routeName,
+        'manifestEntryID': manifestEntryID,
+        'pinnedFile': pinnedFile,
+        'sha256': sha256,
+        'vintageDate': vintageDate,
+        'series': series,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CrossVerifiedRoute &&
+      other.routeName == routeName &&
+      other.manifestEntryID == manifestEntryID &&
+      other.pinnedFile == pinnedFile &&
+      other.sha256 == sha256 &&
+      other.vintageDate == vintageDate &&
+      other.series == series;
+
+  @override
+  int get hashCode => Object.hash(
+      routeName, manifestEntryID, pinnedFile, sha256, vintageDate, series);
+}
+
+/// The citation a cross-verified value carries: the two routes that
+/// agreed on it and the figure they agreed within.
+class CrossVerifiedCitation {
+  /// The primary route. Its close is the pack value.
+  final CrossVerifiedRoute routeA;
+
+  /// The witness route.
+  final CrossVerifiedRoute routeB;
+
+  /// The absolute difference between the two routes' closes for
+  /// this point, in eighths of a dollar. At most 1 under the
+  /// tolerance.
+  final int agreementEighths;
+
+  /// The period the value belongs to, for example "2015-06".
+  final String period;
+
+  const CrossVerifiedCitation({
+    required this.routeA,
+    required this.routeB,
+    required this.agreementEighths,
+    required this.period,
+  });
+
+  factory CrossVerifiedCitation.fromJson(Object? json) {
+    final map = asObject(json, 'CrossVerifiedCitation');
+    return CrossVerifiedCitation(
+      routeA: CrossVerifiedRoute.fromJson(map['routeA']),
+      routeB: CrossVerifiedRoute.fromJson(map['routeB']),
+      agreementEighths: asInt(map['agreementEighths'], 'agreementEighths'),
+      period: asString(map['period'], 'period'),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'routeA': routeA.toJson(),
+        'routeB': routeB.toJson(),
+        'agreementEighths': agreementEighths,
+        'period': period,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CrossVerifiedCitation &&
+      other.routeA == routeA &&
+      other.routeB == routeB &&
+      other.agreementEighths == agreementEighths &&
+      other.period == period;
+
+  @override
+  int get hashCode => Object.hash(routeA, routeB, agreementEighths, period);
 }
 
 /// Why a company left the market.
@@ -370,6 +508,12 @@ class PricePoint {
   /// Specification v3 decode unchanged.
   final BenchmarkCitation? benchmarkCitation;
 
+  /// The two-route citation for a cross-verified point. Present
+  /// only when verification is crossVerified; null for every other
+  /// status. Optional and additive, so packs written before
+  /// Specification v8 decode unchanged.
+  final CrossVerifiedCitation? crossVerifiedCitation;
+
   const PricePoint({
     required this.date,
     required this.closeEighths,
@@ -377,6 +521,7 @@ class PricePoint {
     this.monthLowEighths,
     required this.verification,
     this.benchmarkCitation,
+    this.crossVerifiedCitation,
   });
 
   factory PricePoint.fromJson(Object? json) {
@@ -394,6 +539,9 @@ class PricePoint {
       benchmarkCitation: map['benchmarkCitation'] == null
           ? null
           : BenchmarkCitation.fromJson(map['benchmarkCitation']),
+      crossVerifiedCitation: map['crossVerifiedCitation'] == null
+          ? null
+          : CrossVerifiedCitation.fromJson(map['crossVerifiedCitation']),
     );
   }
 
@@ -401,6 +549,8 @@ class PricePoint {
         if (benchmarkCitation != null)
           'benchmarkCitation': benchmarkCitation!.toJson(),
         'closeEighths': closeEighths.toJson(),
+        if (crossVerifiedCitation != null)
+          'crossVerifiedCitation': crossVerifiedCitation!.toJson(),
         'date': date.toJson(),
         if (monthHighEighths != null)
           'monthHighEighths': monthHighEighths!.toJson(),
@@ -417,11 +567,12 @@ class PricePoint {
       other.monthHighEighths == monthHighEighths &&
       other.monthLowEighths == monthLowEighths &&
       other.verification == verification &&
-      other.benchmarkCitation == benchmarkCitation;
+      other.benchmarkCitation == benchmarkCitation &&
+      other.crossVerifiedCitation == crossVerifiedCitation;
 
   @override
   int get hashCode => Object.hash(date, closeEighths, monthHighEighths,
-      monthLowEighths, verification, benchmarkCitation);
+      monthLowEighths, verification, benchmarkCitation, crossVerifiedCitation);
 }
 
 /// The price history of one company, sorted by date.

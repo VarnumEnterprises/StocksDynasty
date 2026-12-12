@@ -59,7 +59,7 @@ void main() {
     for (final entry in entries) {
       total += asInt(entry['caseCount'], 'caseCount');
     }
-    expect(total, 88, reason: 'the manifest promises 88 cases in total');
+    expect(total, 101, reason: 'the manifest promises 101 cases in total');
     final onDisk = goldenDir
         .listSync()
         .whereType<File>()
@@ -82,23 +82,14 @@ void main() {
     // here by name, on the record.
     expect(
         _pendingRegenerationFiles,
-        <String>{
-          'trading.json',
-          'corporate-actions.json',
-          'delisting.json',
-          'determinism.json',
-          'save-state.json',
-        },
-        reason: 'five golden files stand pending regeneration: the '
-            'commission schedule build (Dec 8, 2026) replaced the '
-            'prototype commission with the researched NYSE fixed '
-            'schedule, so every fixture carrying an order outcome '
-            'predates the change, and trading.json gains thirteen '
-            'commission cases (88 in the standing manifest, 101 '
-            'when the regenerated fixtures land). If a future '
-            'generator change ever holds a file back, add it to '
-            '_pendingRegenerationFiles by name and update this '
-            'expectation in the same change.');
+        <String>{},
+        reason: 'no golden files stand pending regeneration: the '
+            'five files held back by the commission schedule build '
+            '(Dec 8, 2026) were regenerated the same day and their '
+            'cases run again (101 cases in the standing manifest). '
+            'If a future generator change ever holds a file back, '
+            'add it to _pendingRegenerationFiles by name and update '
+            'this expectation in the same change.');
     for (final fileName in _pendingRegenerationFiles) {
       expect(entries.any((entry) => entry['file'] == fileName), isTrue,
           reason: '$fileName is named pending but is not in the manifest');
@@ -160,19 +151,18 @@ void main() {
 /// here: the prototype commission was replaced everywhere by the
 /// researched NYSE fixed schedule (Design Brief Decision 92), so
 /// every fixture carrying an order outcome — the trading
-/// scenarios and every scenario that buys or sells — predates
-/// the change, and trading.json gains thirteen commission cases
+/// scenarios and every scenario that buys or sells — predated
+/// the change, and trading.json gained thirteen commission cases
 /// (88 cases in the standing manifest; 101 when the regenerated
-/// fixtures land). The files are trading.json,
+/// fixtures landed). The files were trading.json,
 /// corporate-actions.json, delisting.json, determinism.json, and
-/// save-state.json. The other five files carry no order and run.
-const Set<String> _pendingRegenerationFiles = <String>{
-  'trading.json',
-  'corporate-actions.json',
-  'delisting.json',
-  'determinism.json',
-  'save-state.json',
-};
+/// save-state.json. The regenerated fixtures landed on
+/// Dec 8, 2026 (dump-golden on Gregory's Mac, manifest at 101
+/// cases, verified by the Swift engine suite at 86/0 in his
+/// hands), so the set stands EMPTY and every file runs. A future
+/// generator change adds its held-back files here by name, in
+/// the same change that changes the generator.
+const Set<String> _pendingRegenerationFiles = <String>{};
 
 Directory? _findGoldenDir() {
   var dir = Directory.current;
@@ -522,6 +512,7 @@ Object? runGoldenCase(String kind, Object? input) {
           'monthLowEighths': point.monthLowEighths?.eighths,
           'verification': point.verification.rawValue,
           'benchmarkCitation': point.benchmarkCitation?.toJson(),
+          'crossVerifiedCitation': point.crossVerifiedCitation?.toJson(),
         };
       }
     case 'statusEncoding':

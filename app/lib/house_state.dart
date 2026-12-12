@@ -39,13 +39,12 @@
 //
 // The book a broker serves (Decision 93): every key client's
 // account names the broker whose book it stands in (lib/
-// client_state.dart). Until the staffing build (Decision 34)
-// hires brokers of its own, the roster carries the head
-// broker alone, and the whole book — every key client, and
-// the pooled book with them — stands in the head broker's
-// book. The attribution is written so a hired broker's book
-// carries its own clients later without rework: an account
-// names its broker, and a commission follows the account.
+// client_state.dart). A firm opens with the head broker alone
+// on the roster, and the whole book — every key client, and
+// the pooled book with them — stands in his book until the
+// staffing build's hires (Decision 34; lib/staffing.dart)
+// divide it at the player's hand: an account names its
+// broker, and a commission follows the account.
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
@@ -53,7 +52,8 @@ import 'client_state.dart';
 
 /// The stable id of the head broker's roster entry: the one
 /// broker every firm opens with, whose book is the firm's
-/// whole book until staffing hires land (Decision 34).
+/// whole book until the player seats accounts in a hired
+/// broker's book (Decision 34; lib/staffing.dart).
 const String kHeadBrokerID = 'head-broker';
 
 /// The broker whose book one client's account stands in: the
@@ -63,6 +63,15 @@ const String kHeadBrokerID = 'head-broker';
 /// is the only book there was to stand in.
 String brokerIDOfAccount(ClientAccountState account) {
   return account.brokerID ?? kHeadBrokerID;
+}
+
+/// The broker whose book the pooled book stands in, under the
+/// key accounts' own resolution: the pooled book's own naming
+/// where it carries one, and the head broker where it does
+/// not — the pooled book stood in his book before it named
+/// one, as every account did.
+String brokerIDOfPooled(PooledBookState pooled) {
+  return pooled.brokerID ?? kHeadBrokerID;
 }
 
 /// One dated form of the broker pay rules (Decision 93), in
@@ -587,6 +596,7 @@ class HouseState {
     required List<StaffBroker> brokers,
     List<OwnedFixture>? fixtures,
     this.lastPayroll,
+    this.lastCapacityMonthKey,
   })  : brokers = List<StaffBroker>.of(brokers),
         fixtures = fixtures ?? <OwnedFixture>[];
 
@@ -614,6 +624,16 @@ class HouseState {
   /// The last settlement's itemized record, where one has
   /// settled.
   PayrollRecord? lastPayroll;
+
+  /// The month through which the staffing capacity judgment
+  /// stands made (Decision 34; lib/staffing.dart), in the
+  /// tray's own month-key form: the judgment is monthly, and
+  /// the key is what keeps it monthly — seated silently at
+  /// its first sight, so a household seated late judges no
+  /// month behind itself, and read defensively, so a
+  /// household written before the judgment existed reads
+  /// null here and seats at its standing month.
+  String? lastCapacityMonthKey;
 
   /// The roster entry standing against one broker id.
   StaffBroker? brokerFor(String brokerID) {
@@ -704,6 +724,9 @@ class HouseState {
       lastPayroll: map['lastPayroll'] == null
           ? null
           : PayrollRecord.fromJson(map['lastPayroll']),
+      lastCapacityMonthKey: map['lastCapacityMonthKey'] is String
+          ? map['lastCapacityMonthKey'] as String
+          : null,
     );
   }
 
@@ -714,6 +737,8 @@ class HouseState {
         'fixtures': <Object?>[
           for (final OwnedFixture fixture in fixtures) fixture.toJson(),
         ],
+        if (lastCapacityMonthKey != null)
+          'lastCapacityMonthKey': lastCapacityMonthKey,
         if (lastPayroll != null) 'lastPayroll': lastPayroll!.toJson(),
         'lastSettledOn': lastSettledOn.toJson(),
         'openedOn': openedOn.toJson(),
@@ -729,6 +754,7 @@ class HouseState {
       other.openedOn == openedOn &&
       other.lastSettledOn == lastSettledOn &&
       other.lastPayroll == lastPayroll &&
+      other.lastCapacityMonthKey == lastCapacityMonthKey &&
       _staffBrokersEqual(other.brokers, brokers) &&
       _ownedFixturesEqual(other.fixtures, fixtures);
 
@@ -737,6 +763,7 @@ class HouseState {
         openedOn,
         lastSettledOn,
         lastPayroll,
+        lastCapacityMonthKey,
         Object.hashAll(brokers),
         Object.hashAll(fixtures),
       );

@@ -45,8 +45,10 @@ import 'client_state.dart';
 import 'client_trading.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
+import 'house_state.dart';
 import 'news.dart';
 import 'saves.dart';
+import 'staffing.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray.dart';
 import 'tray_state.dart';
@@ -336,6 +338,10 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       'counts ${book.pooled.clientCount} clients investing '
       'together, standing ${clientStandingWord(book.pooled.standing)}.',
     );
+    final HouseState? house = _session.house;
+    if (house != null) {
+      lines.add(_staffingLine(book, house));
+    }
     final List<ClientAccountState> open = book.openAccounts;
     final List<String> content = <String>[];
     final List<String> cooling = <String>[];
@@ -370,6 +376,33 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     }
     lines.addAll(_bankruptcyLines());
     return lines;
+  }
+
+  /// The staff of the house, from the household's own record
+  /// (Decisions 34 and 97: she states the roster as it stands
+  /// — who serves, what book each one carries, and the strain
+  /// where the book stands over the staff's capacity).
+  String _staffingLine(ClientBookState book, HouseState house) {
+    final List<String> parts = <String>[];
+    for (final StaffBroker broker in house.brokers) {
+      final int load = keyLoadForBroker(book, broker.brokerID);
+      String part =
+          '${broker.name} serves $load '
+          '${load == 1 ? 'key client' : 'key clients'}';
+      if (brokerIDOfPooled(book.pooled) == broker.brokerID) {
+        part = '$part and the pooled book';
+      }
+      parts.add(part);
+    }
+    String line =
+        'The staff stands at ${house.brokers.length}: '
+        '${parts.join('; ')}.';
+    if (bookOverCapacity(house: house, book: book)) {
+      line =
+          '$line The book stands larger than the staff can '
+          'serve well, and the strain will tell on standing.';
+    }
+    return line;
   }
 
   /// Her recollection of the name's falls, from the real
