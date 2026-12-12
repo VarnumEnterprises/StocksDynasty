@@ -1260,7 +1260,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     );
     final int commission = _engine.commissions.commissionCentsOn(
       _today,
-      tradeValueCents: tradeValue,
+      priceEighths: point.closeEighths,
       shares: _quantity,
     );
     return Column(

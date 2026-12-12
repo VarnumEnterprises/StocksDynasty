@@ -183,32 +183,56 @@ class ClientHolding {
   const ClientHolding({
     required this.shares,
     required this.totalCostCents,
+    this.urgedShares = 0,
+    this.urgedCostCents = 0,
   });
 
   final int shares;
   final int totalCostCents;
+
+  /// The shares of this holding the firm urged on the client
+  /// (Decision 94: results on positions the firm urged move
+  /// standing by their own terms), and the cost those shares
+  /// carry of the holding's whole cost. Zero where no urging
+  /// stands — every lot the client's own letters bought stands
+  /// at zero, and a book written before these fields existed
+  /// reads them as zero. The urging itself is recorded by the
+  /// counsel that does it (lib/client_trading.dart); no surface
+  /// in this build marks a lot urged, so in play the fields
+  /// stand at zero until the urging mechanic lands.
+  final int urgedShares;
+  final int urgedCostCents;
 
   factory ClientHolding.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'ClientHolding');
     return ClientHolding(
       shares: asInt(map['shares'], 'shares'),
       totalCostCents: asInt(map['totalCostCents'], 'totalCostCents'),
+      urgedShares:
+          map['urgedShares'] is int ? map['urgedShares'] as int : 0,
+      urgedCostCents:
+          map['urgedCostCents'] is int ? map['urgedCostCents'] as int : 0,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
         'shares': shares,
         'totalCostCents': totalCostCents,
+        if (urgedShares != 0) 'urgedCostCents': urgedCostCents,
+        if (urgedShares != 0) 'urgedShares': urgedShares,
       };
 
   @override
   bool operator ==(Object other) =>
       other is ClientHolding &&
       other.shares == shares &&
-      other.totalCostCents == totalCostCents;
+      other.totalCostCents == totalCostCents &&
+      other.urgedShares == urgedShares &&
+      other.urgedCostCents == urgedCostCents;
 
   @override
-  int get hashCode => Object.hash(shares, totalCostCents);
+  int get hashCode =>
+      Object.hash(shares, totalCostCents, urgedShares, urgedCostCents);
 }
 
 /// One key client's standing in one firm's book: the account the

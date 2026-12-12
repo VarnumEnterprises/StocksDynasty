@@ -82,13 +82,21 @@ void main() {
     // here by name, on the record.
     expect(
         _pendingRegenerationFiles,
-        <String>{},
-        reason: 'no golden file stands pending regeneration: the '
-            'three files held back under Post-Walk Ruling 7 '
-            '(corporate-actions.json, pack-model.json, save-state.json) '
-            'received their regenerated fixtures on Dec 7, 2026 — the '
-            'manifest now promises 88 cases and every file runs. If a '
-            'future generator change ever holds a file back, add it to '
+        <String>{
+          'trading.json',
+          'corporate-actions.json',
+          'delisting.json',
+          'determinism.json',
+          'save-state.json',
+        },
+        reason: 'five golden files stand pending regeneration: the '
+            'commission schedule build (Dec 8, 2026) replaced the '
+            'prototype commission with the researched NYSE fixed '
+            'schedule, so every fixture carrying an order outcome '
+            'predates the change, and trading.json gains thirteen '
+            'commission cases (88 in the standing manifest, 101 '
+            'when the regenerated fixtures land). If a future '
+            'generator change ever holds a file back, add it to '
             '_pendingRegenerationFiles by name and update this '
             'expectation in the same change.');
     for (final fileName in _pendingRegenerationFiles) {
@@ -103,10 +111,11 @@ void main() {
     final caseCount = asInt(entry['caseCount'], 'caseCount');
     final pendingReason = _pendingRegenerationFiles.contains(fileName)
         ? 'PENDING REGENERATION: $fileName — the fixtures on disk '
-            'predate Post-Walk Ruling 7 (the dividend amount field '
-            'renamed to cashPerShareEighthsOfCent, and three '
-            'fractional-dividend cases added to corporate-actions); '
-            'regenerate with dump-golden on the Mac.'
+            'predate the commission schedule build (Dec 8, 2026): '
+            'the prototype commission was replaced by the '
+            'researched NYSE fixed schedule, and trading.json '
+            'gains thirteen commission cases; regenerate with '
+            'dump-golden on the Mac.'
         : null;
     test('golden replay: $fileName ($module)', () {
       final tree = asObject(
@@ -140,14 +149,30 @@ void main() {
 /// land — the pending-report test pins the set so the removal
 /// cannot be forgotten.
 ///
-/// Post-Walk Ruling 7 (Dec 7, 2026) held three files here while the
-/// dividend amount field rename (cashPerShareCents →
+/// Post-Walk Ruling 7 (Dec 7, 2026) held three files here while
+/// the dividend amount field rename (cashPerShareCents →
 /// cashPerShareEighthsOfCent) and the three new fractional-dividend
-/// cases awaited regenerated fixtures: corporate-actions.json,
-/// pack-model.json, and save-state.json. The regenerated fixtures
-/// landed the same day (manifest at 88 cases) and the set stands
-/// EMPTY — every golden file runs.
-const Set<String> _pendingRegenerationFiles = {};
+/// cases awaited regenerated fixtures; the regenerated fixtures
+/// landed the same day (manifest at 88 cases) and the set stood
+/// empty until the commission schedule build.
+///
+/// The commission schedule build (Dec 8, 2026) holds five files
+/// here: the prototype commission was replaced everywhere by the
+/// researched NYSE fixed schedule (Design Brief Decision 92), so
+/// every fixture carrying an order outcome — the trading
+/// scenarios and every scenario that buys or sells — predates
+/// the change, and trading.json gains thirteen commission cases
+/// (88 cases in the standing manifest; 101 when the regenerated
+/// fixtures land). The files are trading.json,
+/// corporate-actions.json, delisting.json, determinism.json, and
+/// save-state.json. The other five files carry no order and run.
+const Set<String> _pendingRegenerationFiles = <String>{
+  'trading.json',
+  'corporate-actions.json',
+  'delisting.json',
+  'determinism.json',
+  'save-state.json',
+};
 
 Directory? _findGoldenDir() {
   var dir = Directory.current;
@@ -550,13 +575,13 @@ Object? runGoldenCase(String kind, Object? input) {
       {
         final map = _object(input, 'input');
         final schedule = _string(map['schedule'], 'schedule');
-        if (schedule != 'prototype') {
+        if (schedule != 'nyseFixed') {
           throw FormatException('Unsupported commission schedule: $schedule');
         }
         return {
-          'commissionCents': CommissionSchedule.prototype.commissionCentsOn(
+          'commissionCents': CommissionSchedule.nyseFixed.commissionCentsOn(
             _date(map['date']),
-            tradeValueCents: _int(map['tradeValueCents'], 'tradeValueCents'),
+            priceEighths: PriceEighths(_int(map['priceEighths'], 'priceEighths')),
             shares: _int(map['shares'], 'shares'),
           ),
         };

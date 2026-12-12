@@ -58,8 +58,10 @@ void main() {
       expect(engine.firmPortfolio.cashCents, cashBefore);
       expect(engine.firmPortfolio.sharesOf('doomed-bank'), 0);
       // The loss lands in realized gain: cost was 10 shares at 5000
-      // plus the 500 minimum commission, for a basis of 50500.
-      expect(resolution?.realizedGainCents, -50500);
+      // plus the 175 commission (the 1924 schedule's $10 to
+      // $99.875 band at $50, per 100 shares $17.50), for a basis
+      // of 50175.
+      expect(resolution?.realizedGainCents, -50175);
     });
 
     test('testExchangeMoveKeepsHoldingOpen', () {

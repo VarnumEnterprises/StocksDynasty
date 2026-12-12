@@ -131,6 +131,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/client_state.dart';
+import 'package:stocks_dynasty/client_trading.dart';
 import 'package:stocks_dynasty/clients.dart';
 import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/conversation.dart';
@@ -516,9 +517,9 @@ void main() {
     final int tradeValue = openingPoint.closeEighths.settlementCents(
       shares: shares,
     );
-    final int commission = CommissionSchedule.prototype.commissionCentsOn(
+    final int commission = CommissionSchedule.nyseFixed.commissionCentsOn(
       openingDay,
-      tradeValueCents: tradeValue,
+      priceEighths: openingPoint.closeEighths,
       shares: shares,
     );
     final int totalCost = tradeValue + commission;
@@ -616,9 +617,9 @@ void main() {
       final int tradeValue = openingPoint.closeEighths.settlementCents(
         shares: shares,
       );
-      final int commission = CommissionSchedule.prototype.commissionCentsOn(
+      final int commission = CommissionSchedule.nyseFixed.commissionCentsOn(
         openingDay,
-        tradeValueCents: tradeValue,
+        priceEighths: openingPoint.closeEighths,
         shares: shares,
       );
       return tradeValue + commission;
@@ -714,9 +715,9 @@ void main() {
     final int tradeValue = openingPoint.closeEighths.settlementCents(
       shares: shares,
     );
-    final int commission = CommissionSchedule.prototype.commissionCentsOn(
+    final int commission = CommissionSchedule.nyseFixed.commissionCentsOn(
       openingDay,
-      tradeValueCents: tradeValue,
+      priceEighths: openingPoint.closeEighths,
       shares: shares,
     );
     final int totalCost = tradeValue + commission;
@@ -4903,6 +4904,441 @@ void main() {
     final ClientAccountState fjord = book.accountFor('henry-fjord')!;
     expect(fjord.cashCents, 0);
     expect(fjord.holdings, isEmpty);
+  });
+
+  // Client trading at the desk (Decisions 20, 92, 94, 97, and
+  // 98): a funded ticket is worked at its own control — the
+  // order executes against the client's account at the morning
+  // price, the commission lands in firm cash, and the standing
+  // takes the execution driver.
+  testWidgets('A funded ticket is worked at the desk', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000005',
+      services: SaveServices.inDirectory(documents),
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: const GameDate(year: 1926, month: 1, day: 2),
+          standing: 52,
+          cashCents: 500000,
+          history: <ClientHistoryEntry>[
+            const ClientHistoryEntry(
+              date: GameDate(year: 1926, month: 1, day: 2),
+              text: 'The account opened with the firm.',
+            ),
+          ],
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(
+      openedOn: GameDate(year: 1926, month: 1, day: 2),
+    );
+    tray.preparations.add(
+      PreparedTicket(
+        id: 'ticket-henry-fjord-c3',
+        clientID: 'henry-fjord',
+        companyID: 'united-states-steel',
+        shares: 20,
+        createdOn: GameDate(year: 1926, month: 1, day: 2),
+        sourceItemID: 'henry-fjord-c3',
+      ),
+    );
+    session.messageTray = tray;
+
+    await tester.pumpWidget(
+      MaterialApp(home: AssistantConversationPage(session: session)),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('A Ticket Made Out').evaluate().isNotEmpty,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Work the Order'),
+      250,
+      scrollable: find.descendant(
+        of: find.byType(AssistantConversationPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The ticket quotes the morning price in era form and its
+    // figures whole: Steel stands at the December 30 point,
+    // $134⅝ in the era's own form, and 20 shares at it come to
+    // shares and $5 in commission under the 1924 schedule.
+    expect(
+      find.textContaining('At this morning price of \$134\u215D a share'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        '\$2,692.50 in shares and \$5 in commission, \$2,697.50 in all',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('client money becomes firm money'),
+      findsOneWidget,
+    );
+
+    // The player's hand works it: the account pays, the firm
+    // takes the commission, the standing takes the execution
+    // driver (Henry Fjord is slow: 52 + 3), and the ticket
+    // leaves the desk.
+    await tester.tap(find.text('Work the Order'));
+    await _settleUntil(
+      tester,
+      () => find
+          .textContaining('Worked. Henry Fjord now holds 20 shares')
+          .evaluate()
+          .isNotEmpty,
+    );
+    final ClientAccountState fjord = book.accountFor('henry-fjord')!;
+    expect(fjord.cashCents, 500000 - 269750);
+    expect(fjord.holdings['united-states-steel']?.shares, 20);
+    expect(fjord.holdings['united-states-steel']?.totalCostCents, 269750);
+    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+    expect(fjord.standing, 55);
+    expect(tray.preparations, isEmpty);
+    expect(
+      fjord.history.last.text,
+      contains('The commission stands to the firm.'),
+    );
+    // And the working stands in the book on disk, written with
+    // the session.
+    await _settleUntil(
+      tester,
+      () => _clientBookOnDisk(documents)
+              ?.accountFor('henry-fjord')
+              ?.cashCents ==
+          500000 - 269750,
+    );
+  });
+
+  // The client desk's own laws (Decisions 20, 92, and 94): a
+  // ticket the account cannot cover does not execute; a house
+  // ticket is barred for a mandate and an advisory account and
+  // works for a discretionary one; a letter's ticket works for
+  // every style; and the urged terms fire on an urged position
+  // and not on an unurged one.
+  test('Client trading works, refuses, gates, and settles urged', () {
+    final ClientRoster roster = parseClientRoster(
+      '{\"clients\":['
+      '{\"id\":\"mandy\",\"name\":\"Mandy Mandel\",\"pronoun\":\"she\",'
+      '\"investsIn\":\"Railroads\",\"controlStyle\":\"mandate\",'
+      '\"style\":\"Measured.\",\"instruction\":\"Mandy instruction.\",'
+      '\"patience\":\"measured\",\"startingStanding\":50,'
+      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
+      '\"exitDate\":null,\"exitLine\":null,'
+      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Mandy stands.\"}]},'
+      '{\"id\":\"ada\",\"name\":\"Ada Advis\",\"pronoun\":\"she\",'
+      '\"investsIn\":\"Pictures\",\"controlStyle\":\"advisory\",'
+      '\"style\":\"Slow.\",\"instruction\":\"Ada instruction.\",'
+      '\"patience\":\"slow\",\"startingStanding\":60,'
+      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
+      '\"exitDate\":null,\"exitLine\":null,'
+      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Ada stands.\"}]},'
+      '{\"id\":\"desmond\",\"name\":\"Desmond Disc\",\"pronoun\":\"he\",'
+      '\"investsIn\":\"Bonds\",\"controlStyle\":\"discretionary\",'
+      '\"style\":\"Quick.\",\"instruction\":\"Desmond instruction.\",'
+      '\"patience\":\"quick\",\"startingStanding\":40,'
+      '\"spanStart\":\"1926-01\",\"spanEnd\":\"1936-12\",'
+      '\"exitDate\":null,\"exitLine\":null,'
+      '\"bio\":[{\"from\":\"1926-01\",\"text\":\"Desmond stands.\"}]}'
+      '],\"openingCounts\":{\"classroom\":3,\"standard\":2,\"hardcore\":1},'
+      '\"pooledSeeds\":{'
+      '\"classroom\":{\"clientCount\":30,\"combinedFundsCents\":900000,\"standing\":60},'
+      '\"standard\":{\"clientCount\":20,\"combinedFundsCents\":600000,\"standing\":60},'
+      '\"hardcore\":{\"clientCount\":12,\"combinedFundsCents\":360000,\"standing\":60}},'
+      '\"pooledFlavor\":\"Small savers.\"}',
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    ClientAccountState account(String id, int standing, int cash) {
+      return ClientAccountState(
+        clientID: id,
+        joinedOn: today,
+        standing: standing,
+        cashCents: cash,
+      );
+    }
+
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        account('mandy', 50, 200000),
+        account('ada', 60, 200000),
+        account('desmond', 40, 200000),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: today);
+    PreparedTicket ticket(String id, String client, int shares,
+        TicketOrigin origin) {
+      final PreparedTicket made = PreparedTicket(
+        id: id,
+        clientID: client,
+        companyID: 'united-states-steel',
+        shares: shares,
+        createdOn: today,
+        sourceItemID: id,
+        origin: origin,
+      );
+      tray.preparations.add(made);
+      return made;
+    }
+
+    ClientTicketResult work(PreparedTicket made) {
+      return completePreparedTicket(
+        engine: engine,
+        book: book,
+        tray: tray,
+        roster: roster,
+        ticket: made,
+        today: today,
+      );
+    }
+
+    // Steel on the founding morning stands at 1077 eighths:
+    // 10 shares settle at 134625 cents, and the 1924 schedule
+    // charges 250 on them — 134875 in all.
+    final PreparedTicket big = ticket(
+      't-mandy-big',
+      'mandy',
+      50,
+      TicketOrigin.instruction,
+    );
+    final PreparedTicket mandyHouse = ticket(
+      't-mandy-house',
+      'mandy',
+      10,
+      TicketOrigin.house,
+    );
+    final PreparedTicket adaHouse = ticket(
+      't-ada-house',
+      'ada',
+      10,
+      TicketOrigin.house,
+    );
+    final PreparedTicket mandyLetter = ticket(
+      't-mandy-letter',
+      'mandy',
+      10,
+      TicketOrigin.instruction,
+    );
+    final PreparedTicket desmondHouse = ticket(
+      't-desmond-house',
+      'desmond',
+      10,
+      TicketOrigin.house,
+    );
+
+    // The account cannot cover the big order: nothing moves.
+    expect(work(big).outcome, ClientTicketOutcome.insufficientFunds);
+    expect(book.accountFor('mandy')!.cashCents, 200000);
+    expect(engine.firmPortfolio.cashCents, 1000000);
+    expect(tray.preparations, contains(big));
+
+    // A house ticket is barred where the client has not given
+    // the firm discretion: the mandate and the advisory alike.
+    expect(work(mandyHouse).outcome, ClientTicketOutcome.barredByStyle);
+    expect(work(adaHouse).outcome, ClientTicketOutcome.barredByStyle);
+    expect(book.accountFor('mandy')!.cashCents, 200000);
+    expect(book.accountFor('ada')!.cashCents, 200000);
+
+    // The letter's own ticket works for the mandate: the
+    // account pays, the firm takes the commission, the
+    // standing takes the tempered execution driver (measured:
+    // 50 + 6), and the lot stands unurged — her letter asked
+    // for it, and the firm urged nothing.
+    final ClientTicketResult letterResult = work(mandyLetter);
+    expect(letterResult.completed, isTrue);
+    expect(letterResult.fill?.commissionCents, 250);
+    final ClientAccountState mandy = book.accountFor('mandy')!;
+    expect(mandy.cashCents, 200000 - 134875);
+    expect(mandy.holdings['united-states-steel']?.shares, 10);
+    expect(mandy.holdings['united-states-steel']?.totalCostCents, 134875);
+    expect(mandy.holdings['united-states-steel']?.urgedShares, 0);
+    expect(engine.firmPortfolio.cashCents, 1000000 + 250);
+    expect(mandy.standing, 56);
+    expect(tray.preparations, isNot(contains(mandyLetter)));
+    expect(mandy.history.last.text, contains('in commission'));
+
+    // A house ticket works for the discretionary account, on
+    // the firm's own judgment (quick: 40 + 9).
+    expect(work(desmondHouse).completed, isTrue);
+    final ClientAccountState desmond = book.accountFor('desmond')!;
+    expect(desmond.cashCents, 200000 - 134875);
+    expect(desmond.standing, 49);
+    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+
+    // The firm-initiated lot draws no urged terms: nothing was
+    // urged, so a sale of it settles nothing.
+    expect(
+      settleUrgedSale(
+        account: desmond,
+        person: roster.forClient('desmond')!,
+        companyID: 'united-states-steel',
+        companyName: 'United States Steel',
+        soldShares: 10,
+        proceedsCents: 150000,
+        today: today,
+      ),
+      isNull,
+    );
+    expect(desmond.standing, 49);
+
+    // An urged lot settled at a gain draws the urged gain,
+    // tempered (quick: +5 lands as +7), and the urged record
+    // closes.
+    markClientHoldingUrged(
+      account: desmond,
+      companyID: 'united-states-steel',
+      shares: 10,
+      costCents: 134875,
+    );
+    final UrgedSettlement? gainSettlement = settleUrgedSale(
+      account: desmond,
+      person: roster.forClient('desmond')!,
+      companyID: 'united-states-steel',
+      companyName: 'United States Steel',
+      soldShares: 10,
+      proceedsCents: 150000,
+      today: today,
+    );
+    expect(gainSettlement?.driver, ClientConduct.urgedGain);
+    expect(gainSettlement?.gainCents, 15125);
+    expect(desmond.standing, 56);
+    expect(desmond.holdings['united-states-steel']?.urgedShares, 0);
+
+    // An urged lot settled at a loss draws the urged loss,
+    // tempered (measured: -9 lands whole).
+    markClientHoldingUrged(
+      account: mandy,
+      companyID: 'united-states-steel',
+      shares: 10,
+      costCents: 134875,
+    );
+    final UrgedSettlement? lossSettlement = settleUrgedSale(
+      account: mandy,
+      person: roster.forClient('mandy')!,
+      companyID: 'united-states-steel',
+      companyName: 'United States Steel',
+      soldShares: 10,
+      proceedsCents: 100000,
+      today: today,
+    );
+    expect(lossSettlement?.driver, ClientConduct.urgedLoss);
+    expect(lossSettlement?.gainCents, -34875);
+    expect(mandy.standing, 47);
+  });
+
+  // A settled client trade stands through the save: the book
+  // on disk carries the account as the working left it — cash,
+  // holding, standing, and the record — the tray on disk holds
+  // no worked ticket, and the firm save carries the commission
+  // in the firm's cash.
+  test('A settled client trade stands through save and restore', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-trading-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000006',
+      services: services,
+    );
+    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: today,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: today,
+          standing: 52,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.clientBook = book;
+    final MessageTrayState tray = seedMessageTray(openedOn: today);
+    final PreparedTicket made = PreparedTicket(
+      id: 'ticket-henry-fjord-c9',
+      clientID: 'henry-fjord',
+      companyID: 'united-states-steel',
+      shares: 20,
+      createdOn: today,
+      sourceItemID: 'henry-fjord-c9',
+    );
+    tray.preparations.add(made);
+    session.messageTray = tray;
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final ClientTicketResult result = completePreparedTicket(
+      engine: engine,
+      book: book,
+      tray: tray,
+      roster: roster,
+      ticket: made,
+      today: today,
+    );
+    expect(result.completed, isTrue);
+    await session.saveNow();
+
+    final ClientBookState? restoredBook = _clientBookOnDisk(documents);
+    expect(restoredBook, isNotNull);
+    final ClientAccountState fjord =
+        restoredBook!.accountFor('henry-fjord')!;
+    expect(fjord.cashCents, 500000 - 269750);
+    expect(fjord.holdings['united-states-steel']?.shares, 20);
+    expect(fjord.holdings['united-states-steel']?.totalCostCents, 269750);
+    expect(fjord.standing, 55);
+    expect(
+      fjord.history.last.text,
+      contains('The commission stands to the firm.'),
+    );
+    expect(_messageTrayOnDisk(documents)?.preparations, isEmpty);
+    final GameSave firmSave = await services.store
+        .loadFirm('firm-test00000006');
+    expect(firmSave.firmPortfolio.cashCents, 1000000 + 500);
   });
 
   // Tray persistence (Decisions 96 and 80): the tray's file

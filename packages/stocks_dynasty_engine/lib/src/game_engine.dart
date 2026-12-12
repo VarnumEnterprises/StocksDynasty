@@ -286,7 +286,7 @@ class GameEngine {
     CommissionSchedule? commissions,
     required this.headBroker,
     required this.assistant,
-  })  : commissions = commissions ?? CommissionSchedule.prototype,
+  })  : commissions = commissions ?? CommissionSchedule.nyseFixed,
         // Weekly steps are the normal speed (Decision 41). The player
         // may switch to monthly fast speed at any time.
         _clock = GameClock(
@@ -312,7 +312,7 @@ class GameEngine {
     required this.pack,
     CommissionSchedule? commissions,
   })  : config = save.config,
-        commissions = commissions ?? CommissionSchedule.prototype,
+        commissions = commissions ?? CommissionSchedule.nyseFixed,
         _clock = GameClock.fromJson(save.clock.toJson()),
         _firmPortfolio = Portfolio.fromJson(save.firmPortfolio.toJson()),
         _random = DeterministicRandom.fromJson(save.random.toJson()),
@@ -326,6 +326,21 @@ class GameEngine {
   /// Executes one market order for the firm portfolio at the latest
   /// price a broker could have known on the current date.
   OrderOutcome execute(Order order) {
+    return executeOn(order, _firmPortfolio);
+  }
+
+  /// Executes one market order against any portfolio the engine
+  /// prices — a client's account, held apart from the firm's own
+  /// money (Design Brief Decision 98) — at the latest price a
+  /// broker could have known on the current date. The validation,
+  /// the price, and the commission are the firm's own, charged by
+  /// the schedule in force today; the cash and the holdings that
+  /// move are the account's. The commission itself is the
+  /// caller's to settle: on a client order it is charged inside
+  /// the account's cash movement here and paid over to the firm
+  /// by the desk that worked the order, which is the moment
+  /// client money becomes firm money.
+  OrderOutcome executeOn(Order order, Portfolio portfolio) {
     if (order.shares <= 0) {
       return const OrderRejected(OrderRejection.nonPositiveShares);
     }
@@ -346,16 +361,16 @@ class GameEngine {
     // cents, rounded half-up on the whole transaction.
     final tradeValue = point.closeEighths.settlementCents(shares: order.shares);
     final commission = commissions.commissionCentsOn(today,
-        tradeValueCents: tradeValue, shares: order.shares);
+        priceEighths: point.closeEighths, shares: order.shares);
 
     switch (order.side) {
       case OrderSide.buy:
         final totalCost = tradeValue + commission;
-        if (_firmPortfolio.cashCents < totalCost) {
+        if (portfolio.cashCents < totalCost) {
           return const OrderRejected(OrderRejection.insufficientCash);
         }
-        _firmPortfolio.debitCash(totalCost);
-        _firmPortfolio.applyPurchase(
+        portfolio.debitCash(totalCost);
+        portfolio.applyPurchase(
             companyID: order.companyID,
             shares: order.shares,
             totalCostCents: totalCost);
@@ -368,15 +383,15 @@ class GameEngine {
           realizedGainCents: 0,
         ));
       case OrderSide.sell:
-        if (_firmPortfolio.sharesOf(order.companyID) < order.shares) {
+        if (portfolio.sharesOf(order.companyID) < order.shares) {
           return const OrderRejected(OrderRejection.insufficientShares);
         }
-        final basis = _firmPortfolio.applySale(
+        final basis = portfolio.applySale(
             companyID: order.companyID, shares: order.shares);
         final proceeds = tradeValue - commission;
-        _firmPortfolio.creditCash(proceeds);
+        portfolio.creditCash(proceeds);
         final gain = proceeds - basis;
-        _firmPortfolio.recordRealizedGain(gain);
+        portfolio.recordRealizedGain(gain);
         return OrderFilled(OrderFill(
           order: order,
           pricePerShare: point.closeEighths,

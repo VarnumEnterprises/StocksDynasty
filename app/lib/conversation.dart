@@ -22,13 +22,16 @@
 // the player may ask, as plaques, with her answers composed
 // beneath; and her preparations, standing always — the drafted
 // replies with their own Send, and the made-out tickets with
-// the plain statement of what they wait on. Sending a reply is
-// the player's act: it records the complaint's answer through
-// the conduct law (lib/tray_state.dart) and writes with the
-// session. A ticket, once made out, executes nothing by
-// standing here: the accounts of Era 1 hold no funds placed
-// yet, and working a client order is the client desk's own
-// build — the ticket waits, honestly labeled, for both.
+// their own Work the Order. Sending a reply and working a
+// ticket are the player's acts, on the preparations themselves:
+// the sending records the complaint's answer through the
+// conduct law (lib/tray_state.dart); the working executes the
+// order against the client's own account through the engine
+// (lib/client_trading.dart), its commission landing in firm
+// cash — and where the account cannot cover the order, or the
+// client's style gives the firm no word to work it on, the
+// ticket says so plainly and does not execute. Both write with
+// the session.
 
 import 'dart:async';
 
@@ -38,6 +41,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'client_trading.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents;
 import 'news.dart';
@@ -96,6 +100,12 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
   /// preparations desk states each sending where it happened,
   /// for the length of the visit.
   final Set<String> _sentThisVisit = <String>{};
+
+  /// The tickets worked during this visit, by ticket id, with
+  /// the line the desk states for each working: a worked ticket
+  /// leaves the preparations, and its line stands here for the
+  /// length of the visit, as a sent reply's line does.
+  final Map<String, String> _workedThisVisit = <String, String>{};
 
   @override
   void initState() {
@@ -512,7 +522,11 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           : (roster.forClient(item.clientID!)?.name ?? 'The client');
       sentLines.add('Sent. $name has the answer, and the book records it.');
     }
-    if (drafts.isEmpty && tickets.isEmpty && sentLines.isEmpty) {
+    final List<String> workedLines = _workedThisVisit.values.toList();
+    if (drafts.isEmpty &&
+        tickets.isEmpty &&
+        sentLines.isEmpty &&
+        workedLines.isEmpty) {
       return const <Widget>[];
     }
     final List<Widget> children = <Widget>[
@@ -546,6 +560,19 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       children.add(_draftCard(roster, banks, item));
     }
     for (final String line in sentLines) {
+      children.add(const SizedBox(height: 12));
+      children.add(
+        Text(
+          line,
+          style: brandSerif(
+            fontSize: 15,
+            color: kInkBrown,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+    for (final String line in workedLines) {
       children.add(const SizedBox(height: 12));
       children.add(
         Text(
@@ -647,9 +674,11 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
   }
 
   /// One made-out ticket: its terms from the letter, her
-  /// framing, and the plain statement of what it waits on —
-  /// funds in the account, first of all, since an order the
-  /// account cannot pay for is a wish, not an order.
+  /// framing, and its own control — Work the Order, standing
+  /// where the account can cover the order and the client's
+  /// style gives the firm the word for it. Where it cannot be
+  /// worked, the card says why in plain words, since an order
+  /// the account cannot pay for is a wish, not an order.
   Widget _ticketCard(
     ClientRoster roster,
     LineBanks banks,
@@ -657,8 +686,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
   ) {
     final ClientBookState? book = _session.clientBook;
     final ClientPerson? person = roster.forClient(ticket.clientID);
-    final ClientAccountState? account =
-        book?.accountFor(ticket.clientID);
+    final ClientAccountState? account = book?.accountFor(ticket.clientID);
     final String companyName =
         _engine.pack.company(ticket.companyID)?.name ?? ticket.companyID;
     final String frame = banks.pick(
@@ -666,11 +694,6 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       seed: _seed,
       key: '${ticket.id}:frame',
     );
-    final String waiting = account == null || account.cashCents <= 0
-        ? 'The account holds no funds placed yet, so the order '
-              'cannot be worked. The ticket stands ready against '
-              'the day it does.'
-        : 'The ticket stands ready for the client desk to work.';
     return _panel(
       children: <Widget>[
         _panelHeading('A Ticket Made Out'),
@@ -688,17 +711,154 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
         ),
         const SizedBox(height: 8),
-        Text(
-          waiting,
-          style: brandSerif(
-            fontSize: 15.5,
-            color: kInkBrown,
-            fontWeight: FontWeight.w600,
-            height: 1.5,
-          ),
-        ),
+        ..._ticketControl(ticket, person, account, companyName),
       ],
     );
+  }
+
+  /// The ticket's standing at its control: the figures and the
+  /// Work the Order plaque where the order can be worked, or
+  /// the plain statement of what bars it — the style's want of
+  /// the client's word, the morning's want of a price, the
+  /// account's shortfall.
+  List<Widget> _ticketControl(
+    PreparedTicket ticket,
+    ClientPerson? person,
+    ClientAccountState? account,
+    String companyName,
+  ) {
+    Text statement(String text) {
+      return Text(
+        text,
+        style: brandSerif(
+          fontSize: 15.5,
+          color: kInkBrown,
+          fontWeight: FontWeight.w600,
+          height: 1.5,
+        ),
+      );
+    }
+
+    if (account == null || person == null) {
+      return <Widget>[
+        statement(
+          'The account does not stand in the book this morning, '
+          'so the order cannot be worked.',
+        ),
+      ];
+    }
+    if (!ticketMayComplete(ticket: ticket, person: person)) {
+      return <Widget>[
+        statement(
+          person.controlStyle == ClientControlStyle.mandate
+              ? 'This ticket was made out by the house. '
+                  '${person.name} holds a mandate account: the '
+                  'firm trades only on the word of the client, '
+                  'and no word of theirs stands behind this '
+                  'ticket, so it cannot be worked.'
+              : 'This ticket was made out by the house. '
+                  '${person.name} holds an advisory account: the '
+                  'firm prepares, and the client answers through '
+                  'correspondence. No answer of theirs stands '
+                  'behind this ticket, so it cannot be worked.',
+        ),
+      ];
+    }
+    final ClientTicketQuote? quote =
+        quoteClientTicket(engine: _engine, ticket: ticket);
+    if (quote == null) {
+      return <Widget>[
+        statement(
+          'No price stands for $companyName this morning, so '
+          'the order cannot be worked today. The ticket stands.',
+        ),
+      ];
+    }
+    if (account.cashCents <= 0) {
+      return <Widget>[
+        statement(
+          'The account holds no funds placed yet, so the order '
+          'cannot be worked. The ticket stands ready against '
+          'the day it does.',
+        ),
+      ];
+    }
+    if (account.cashCents < quote.totalCostCents) {
+      return <Widget>[
+        statement(
+          'The order comes to ${formatCents(quote.totalCostCents)} '
+          'in all — ${formatCents(quote.tradeValueCents)} in '
+          'shares and ${formatCents(quote.commissionCents)} in '
+          'commission — and the account holds '
+          '${formatCents(account.cashCents)}. The account cannot '
+          'cover the order, so the ticket does not execute.',
+        ),
+      ];
+    }
+    return <Widget>[
+      Text(
+        'At this morning price of '
+        '${formatPriceEighths(quote.pricePerShare)} a share: '
+        '${formatCents(quote.tradeValueCents)} in shares and '
+        '${formatCents(quote.commissionCents)} in commission, '
+        '${formatCents(quote.totalCostCents)} in all, against '
+        '${formatCents(account.cashCents)} in the account.',
+        style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'The commission is charged to the account and stands to '
+        'the firm — the moment client money becomes firm money, '
+        'at the working of an order.',
+        style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+      ),
+      const SizedBox(height: 10),
+      Center(
+        child: DeskPlaque(
+          label: 'Work the Order',
+          width: 300,
+          onPressed: () {
+            unawaited(_workTicket(ticket));
+          },
+        ),
+      ),
+    ];
+  }
+
+  /// The player's own act on the real control: the ticket is
+  /// worked against the client's account through the engine,
+  /// the commission lands in firm cash, and the whole state
+  /// writes with the session.
+  Future<void> _workTicket(PreparedTicket ticket) async {
+    final ClientBookState? book = _session.clientBook;
+    final MessageTrayState? tray = _session.messageTray;
+    final ClientRoster? roster = _roster;
+    if (book == null || tray == null || roster == null) {
+      return;
+    }
+    final ClientTicketResult result = completePreparedTicket(
+      engine: _engine,
+      book: book,
+      tray: tray,
+      roster: roster,
+      ticket: ticket,
+      today: _today,
+    );
+    if (result.completed) {
+      final OrderFill fill = result.fill!;
+      final String name =
+          roster.forClient(ticket.clientID)?.name ?? 'The client';
+      final String companyName =
+          _engine.pack.company(ticket.companyID)?.name ?? ticket.companyID;
+      _workedThisVisit[ticket.id] =
+          'Worked. $name now holds ${ticket.shares} shares of '
+          '$companyName, and the commission of '
+          '${formatCents(fill.commissionCents)} stands to the firm.';
+      await _session.saveNow();
+    }
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   /// One panel of the conversation, in the client pages' dress:

@@ -11,10 +11,10 @@ void main() {
       final engine = Fixtures.engine(pack: Fixtures.actionPack());
       engine.execute(const Order(
           side: OrderSide.buy, companyID: 'action-co', shares: 10));
-      // 10 shares at 800 eighths settle at 100000 cents; the 1926
-      // prototype commission at 100 basis points is 1000; the total
-      // basis is 101000.
-      expect(engine.firmPortfolio.cashCents, 899000);
+      // 10 shares at 800 eighths settle at 100000 cents; the 1924
+      // schedule charges $25.00 per 100 shares in the $100 band,
+      // so the commission is 250 and the total basis is 100250.
+      expect(engine.firmPortfolio.cashCents, 899750);
       final report = engine.step();
       expect(report.newDate, const GameDate(year: 1926, month: 2, day: 1));
       expect(report.corporateActions.length, 1);
@@ -25,7 +25,7 @@ void main() {
       expect(applied.cashPaidCents, 0);
       expect(engine.firmPortfolio.sharesOf('action-co'), 20);
       expect(engine.firmPortfolio.positionFor('action-co')?.totalCostCents,
-          101000);
+          100250);
     });
 
     test('testCashDividendPaysPerShareInCents', () {
@@ -39,7 +39,7 @@ void main() {
       expect(applied.action.kind, CorporateActionKind.cashDividend);
       // 25 cents per share on 20 shares is 500 cents.
       expect(applied.cashPaidCents, 500);
-      expect(engine.firmPortfolio.cashCents, 899500);
+      expect(engine.firmPortfolio.cashCents, 900250);
       expect(engine.firmPortfolio.dividendIncomeCents, 500);
       // A dividend is income, not a sale: no realized gain.
       expect(engine.firmPortfolio.realizedGainCents, 0);
@@ -58,7 +58,7 @@ void main() {
       expect(report.corporateActions[0].sharesAfter, 22);
       expect(engine.firmPortfolio.sharesOf('action-co'), 22);
       expect(engine.firmPortfolio.positionFor('action-co')?.totalCostCents,
-          101000);
+          100250);
       expect(engine.corporateActionHistory.length, 3);
     });
 
@@ -100,24 +100,25 @@ void main() {
       final engine = Fixtures.engine(pack: fractionalPack());
       engine.execute(const Order(
           side: OrderSide.buy, companyID: 'frac-co', shares: 5));
-      // 5 shares at 800 eighths settle at 50000 cents; commission is
-      // the 500 minimum against 500 by value; total basis 50500.
-      expect(engine.firmPortfolio.cashCents, 949500);
+      // 5 shares at 800 eighths settle at 50000 cents; the 1924
+      // schedule charges $25.00 per 100 shares in the $100 band,
+      // so the commission is 125 and the total basis is 50125.
+      expect(engine.firmPortfolio.cashCents, 949875);
       final report = engine.step();
       expect(report.corporateActions.length, 1);
       final applied = report.corporateActions[0];
       // 3-for-2 on 5 shares is 7 whole shares plus a half share.
       // The half share at 100 dollars pays 5000 cents in lieu. The
-      // basis carried out is one fifteenth of 50500, which is 3366,
-      // so the recorded gain is 1634.
+      // basis carried out is one fifteenth of 50125, which is 3341,
+      // so the recorded gain is 1659.
       expect(applied.sharesBefore, 5);
       expect(applied.sharesAfter, 7);
       expect(applied.cashPaidCents, 5000);
-      expect(applied.realizedGainCents, 1634);
+      expect(applied.realizedGainCents, 1659);
       expect(engine.firmPortfolio.sharesOf('frac-co'), 7);
       expect(
-          engine.firmPortfolio.positionFor('frac-co')?.totalCostCents, 47134);
-      expect(engine.firmPortfolio.cashCents, 954500);
+          engine.firmPortfolio.positionFor('frac-co')?.totalCostCents, 46784);
+      expect(engine.firmPortfolio.cashCents, 954875);
     });
 
     test('testRecordedOnlyActionChangesNothingMechanical', () {

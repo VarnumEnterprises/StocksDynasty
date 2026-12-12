@@ -379,12 +379,41 @@ class TrayItem {
       );
 }
 
+/// Where a prepared ticket's word comes from (Decision 20):
+/// the client's own instruction, in their letter — or the
+/// house's preparation, made out on the firm's judgment where
+/// the client's style allows the firm to prepare at all. The
+/// origin governs whether the ticket may be completed at its
+/// control (lib/client_trading.dart): a ticket on the client's
+/// word may be worked for any style; a house ticket may be
+/// worked only for a discretionary account, whose client has
+/// given the firm its judgment to trade on.
+enum TicketOrigin {
+  instruction('instruction'),
+  house('house');
+
+  const TicketOrigin(this.storageName);
+
+  final String storageName;
+
+  static TicketOrigin fromStorageName(String name) {
+    for (final TicketOrigin value in TicketOrigin.values) {
+      if (value.storageName == name) {
+        return value;
+      }
+    }
+    throw FormatException('Unknown ticket origin: $name');
+  }
+}
+
 /// One ticket the assistant has made out (Decision 97): the
 /// terms of a client's order, prepared from the letter that
 /// asked for it, standing unfilled until the player's own hand
-/// can complete it. The preparation itself moves nothing — no
-/// cash, no shares, no standing beyond the letter's answer —
-/// and this record is the whole of what preparing makes.
+/// completes it at the ticket itself (the client trading build,
+/// lib/client_trading.dart). The preparation itself moves
+/// nothing — no cash, no shares, no standing beyond the
+/// letter's answer — and this record is the whole of what
+/// preparing makes.
 class PreparedTicket {
   const PreparedTicket({
     required this.id,
@@ -393,6 +422,7 @@ class PreparedTicket {
     required this.shares,
     required this.createdOn,
     required this.sourceItemID,
+    this.origin = TicketOrigin.instruction,
   });
 
   /// The preparation's stable id, minted from its letter's.
@@ -413,6 +443,12 @@ class PreparedTicket {
   /// The correspondence item the ticket was prepared from.
   final String sourceItemID;
 
+  /// Where the ticket's word comes from (Decision 20). A tray
+  /// written before this field existed reads it as the client's
+  /// instruction — every ticket the tray has ever made out was
+  /// made from a client's letter, so the reading is the record.
+  final TicketOrigin origin;
+
   factory PreparedTicket.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'PreparedTicket');
     return PreparedTicket(
@@ -422,6 +458,9 @@ class PreparedTicket {
       shares: asInt(map['shares'], 'shares'),
       createdOn: GameDate.fromJson(map['createdOn']),
       sourceItemID: asString(map['sourceItemID'], 'sourceItemID'),
+      origin: map['origin'] is String
+          ? TicketOrigin.fromStorageName(map['origin'] as String)
+          : TicketOrigin.instruction,
     );
   }
 
@@ -430,6 +469,7 @@ class PreparedTicket {
         'companyID': companyID,
         'createdOn': createdOn.toJson(),
         'id': id,
+        'origin': origin.storageName,
         'shares': shares,
         'sourceItemID': sourceItemID,
       };
@@ -442,11 +482,12 @@ class PreparedTicket {
       other.companyID == companyID &&
       other.shares == shares &&
       other.createdOn == createdOn &&
-      other.sourceItemID == sourceItemID;
+      other.sourceItemID == sourceItemID &&
+      other.origin == origin;
 
   @override
-  int get hashCode =>
-      Object.hash(id, clientID, companyID, shares, createdOn, sourceItemID);
+  int get hashCode => Object.hash(
+      id, clientID, companyID, shares, createdOn, sourceItemID, origin);
 }
 
 bool _trayListEquals<T>(List<T> a, List<T> b) {
@@ -877,6 +918,7 @@ bool answerTrayItem({
             shares: item.orderShares!,
             createdOn: today,
             sourceItemID: item.id,
+            origin: TicketOrigin.instruction,
           ),
         );
       } else if (choiceID == 'decline') {
@@ -889,6 +931,27 @@ bool answerTrayItem({
   item.answeredOn = today;
   item.read = true;
   return true;
+}
+
+/// Applies one conduct movement for the client desk outside
+/// the tray's answers — the working of an order, the settling
+/// of an urged position (lib/client_trading.dart) — through the
+/// same law and the same record as an answer here: the
+/// movement lands tempered, its dated line stands in the
+/// account's history, and a crossing of a standing word takes
+/// its note. Returns the standing word standing before the
+/// movement.
+String applyBookConduct({
+  required ClientAccountState account,
+  required ClientPerson person,
+  required ClientConduct driver,
+  required GameDate date,
+  required String line,
+}) {
+  final String before = account.applyConduct(driver, person.temperament);
+  account.history.add(ClientHistoryEntry(date: date, text: line));
+  _noteCrossing(account, person, before, date);
+  return before;
 }
 
 /// Applies a second conduct driver without a second history
