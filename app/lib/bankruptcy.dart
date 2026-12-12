@@ -8,10 +8,12 @@
 // button forms ruled final Dec 8, 2026) draws the moment:
 // "The Firm Cannot Meet Its Obligations" — the cash gone,
 // and the obligations coming due larger than everything the
-// firm can raise. The terms the roads run on are the
+// firm can raise. The terms the roads run on began as the
 // mockup's draft terms under Gregory's Away Ruling (Dec 8,
-// 2026), flagged as tuning where they stand (lib/
-// bankruptcy_state.dart) for the 0.4.x balance pass.
+// 2026); the 0.4.x balance pass has settled them where they
+// stand (lib/bankruptcy_state.dart): no reserve (Decision
+// 102), sacrifice prices (Decision 104), and the wage
+// priority (Decision 105).
 //
 // The judgment is the payroll's pressure come due. The house
 // economics build (Decisions 93 and 95) states a short
@@ -27,15 +29,20 @@
 // control presents the screen before any further step can
 // be taken (lib/advance.dart).
 //
-// Carry On (the draft terms): the firm's own holdings are
-// sold at the morning's prices — everything the firm can
-// raise, raised — the creditors take all above the small
-// reserve, the payroll owing is discharged, the fixtures
-// leave with the plainer rooms, and every client's standing
-// falls to the draft ceiling, the loss dated in each
-// account's own record. The dynasty, the date, and the
-// firm's history persist; the failure stands in the firm's
-// own record (the stain of Decision 85).
+// Carry On (the terms as settled): the firm's own holdings
+// are sold at sacrifice prices — nine tenths of the
+// morning's standing prices, the realization the judgment
+// itself was read at — the brokers are paid first from
+// what the sale raises under the wage priority (no broker
+// more than the statute's cap, and only the owing of the
+// last three months counting), the rest of the payroll
+// owing is discharged, the fixtures leave with the plainer
+// rooms, and every client's standing falls to the draft
+// ceiling, the loss dated in each account's own record. No
+// reserve stands anywhere in it: the firm keeps what
+// remains. The dynasty, the date, and the firm's history
+// persist; the failure stands in the firm's own record
+// (the stain of Decision 85).
 //
 // Begin Again: the old book closes into the dynasty's
 // Legacy record (lib/bankruptcy_state.dart), its files are
@@ -89,6 +96,141 @@ String bankruptcyDifficultyWord(Difficulty difficulty) {
   }
 }
 
+/// What one position raises at a bankruptcy sale, in
+/// cents: its value at the morning's standing price, less
+/// the sacrifice tenth (Decision 104). A holding with no
+/// price on the morning raises nothing and goes with the
+/// rest — the creditors take the book as it stands.
+int bankruptcyPositionProceedsCents({
+  required GameEngine engine,
+  required Position position,
+  required GameDate today,
+}) {
+  final PricePoint? point = engine.pack.priceOf(
+    position.companyID,
+    asOf: today,
+  );
+  if (point == null) {
+    return 0;
+  }
+  return bankruptcySacrificeCents(
+    point.closeEighths.settlementCents(shares: position.shares),
+  );
+}
+
+/// Everything the firm's own holdings raise at a
+/// bankruptcy sale, in cents: every position at its
+/// sacrifice realization (Decision 104). The judgment
+/// reads the holdings at this figure and the Carry On
+/// sale takes this figure, position by position through
+/// the one computation above, so what the judgment states
+/// the firm can raise and what the sale credits agree to
+/// the cent.
+int bankruptcyHoldingsRaisableCents({
+  required GameEngine engine,
+  required GameDate today,
+}) {
+  int total = 0;
+  for (final Position position
+      in engine.firmPortfolio.positions.values) {
+    total += bankruptcyPositionProceedsCents(
+      engine: engine,
+      position: position,
+      today: today,
+    );
+  }
+  return total;
+}
+
+/// One broker's wage-priority claim at a Carry On
+/// settlement (Decision 105), in cents: the owing the
+/// priority counts, under the statute's cap. The game's
+/// payroll runs on weekly paydays, and the settlement
+/// pays the standing owing down before new dues at every
+/// payday, so the owing standing at the judgment is the
+/// residue of the most recent paydays: the salary part
+/// counts up to thirteen paydays at the judgment
+/// morning's pay rule — the statute's three months,
+/// mapped onto the cadence (lib/bankruptcy_state.dart) —
+/// and the share part counts as it stands, the share
+/// being settled and read to zero at every payday, so
+/// what stands is the recent paydays' own residue. The
+/// cap itself is keyed by date in lib/bankruptcy_state.dart.
+int bankruptcyPriorityClaimCents({
+  required StaffBroker broker,
+  required GameDate judgedOn,
+}) {
+  final BrokerPayRule rule = brokerPayRuleOn(judgedOn);
+  final int salaryWindowCents =
+      kBankruptcyPriorityWindowWeeks * rule.weeklySalaryCents;
+  final int salaryEligible = broker.salaryOwedCents < salaryWindowCents
+      ? broker.salaryOwedCents
+      : salaryWindowCents;
+  final int eligible = salaryEligible + broker.shareOwedCents;
+  final int cap = bankruptcyWagePriorityCapCents(judgedOn);
+  return eligible < cap ? eligible : cap;
+}
+
+/// One broker's wage-priority payment at a Carry On
+/// settlement: the claim the priority allowed, and what
+/// the cash the sale raised actually paid of it.
+class BankruptcyPriorityPayment {
+  const BankruptcyPriorityPayment({
+    required this.brokerID,
+    required this.name,
+    required this.claimCents,
+    required this.paidCents,
+  });
+
+  /// The broker the payment stands against.
+  final String brokerID;
+
+  /// The broker's name, as the roster carries it.
+  final String name;
+
+  /// The claim the priority allowed, in cents.
+  final int claimCents;
+
+  /// What was paid of the claim, in cents.
+  final int paidCents;
+}
+
+/// The wage-priority payments a Carry On settlement makes
+/// (Decision 105): every broker's claim read by the one
+/// computation above, paid in roster order — the game's
+/// own settlement order — from the cash the sale raised,
+/// until the cash runs out. A claim the cash cannot reach
+/// is paid in part, and the rest of it is discharged with
+/// the owing beyond the priority, as the settlement
+/// itself does. The settlement and the screen both read
+/// these payments, so the figures agree.
+List<BankruptcyPriorityPayment> bankruptcyPriorityPayments({
+  required HouseState house,
+  required GameDate judgedOn,
+  required int availableCents,
+}) {
+  final List<BankruptcyPriorityPayment> payments =
+      <BankruptcyPriorityPayment>[];
+  int remaining = availableCents;
+  for (final StaffBroker broker in house.brokers) {
+    final int claim = bankruptcyPriorityClaimCents(
+      broker: broker,
+      judgedOn: judgedOn,
+    );
+    final int paid = claim < remaining ? claim : remaining;
+    remaining -= paid;
+    payments.add(
+      BankruptcyPriorityPayment(
+        brokerID: broker.brokerID,
+        name: broker.name,
+        claimCents: claim,
+        paidCents: paid,
+      ),
+    );
+  }
+  return payments;
+}
+
 /// Reads one turn's settlement for a bankruptcy, and records
 /// the judgment where the settlement has earned it. Called
 /// by the session's turn judge (lib/saves.dart) after the
@@ -99,15 +241,17 @@ String bankruptcyDifficultyWord(Difficulty difficulty) {
 /// The reading, in order: a judgment already standing is
 /// left alone — the choice is the only way forward from it.
 /// No owing, no watch and no judgment. An owing the firm can
-/// raise — its cash and its holdings at the morning's prices
-/// together covering what stands owing — clears the watch:
-/// the house is pressed, not fallen. An owing beyond
-/// everything the firm can raise starts the watch; only
-/// where a FURTHER payroll settlement has run since the
-/// watch began (the household's anchor advanced) and the
-/// owing still stands beyond raising does the judgment land
-/// — the draft patience of the terms, so a short payroll
-/// that clears within its cycle never meets this screen.
+/// raise — its cash and its holdings at their sacrifice
+/// realization (Decision 104) together covering what stands
+/// owing — clears the watch: the house is pressed, not
+/// fallen. An owing beyond everything the firm can raise
+/// starts the watch; only where a FURTHER payroll settlement
+/// has run since the watch began (the household's anchor
+/// advanced) and the owing still stands beyond raising does
+/// the judgment land — the draft patience of the terms, so a
+/// short payroll that clears within its cycle never meets
+/// this screen. No reserve stands anywhere in the reading
+/// (Decision 102): the insolvency test alone judges.
 bool evaluateBankruptcy({
   required GameEngine engine,
   required HouseState house,
@@ -127,9 +271,9 @@ bool evaluateBankruptcy({
     return false;
   }
   final Portfolio portfolio = engine.firmPortfolio;
-  final int holdingsValue = portfolio.marketValueCents(
-    pack: engine.pack,
-    asOf: today,
+  final int holdingsValue = bankruptcyHoldingsRaisableCents(
+    engine: engine,
+    today: today,
   );
   final int raisable = portfolio.cashCents + holdingsValue;
   if (raisable >= owing) {
@@ -171,7 +315,7 @@ bool evaluateBankruptcy({
           'and ${formatCents(house.totalShareOwedCents)} of '
           'commission share — the cash stands at '
           '${formatCents(portfolio.cashCents)}, and everything '
-          'the firm can raise, its holdings at the morning '
+          'the firm can raise, its holdings at sacrifice '
           'prices, comes to ${formatCents(raisable)}. The '
           'choice of roads stands in front of the firm.',
     );
@@ -201,15 +345,18 @@ void wireBankruptcyJudge(FirmSession session, LineBanks? banks) {
   };
 }
 
-/// Carries a judged firm on under its own name, on the draft
-/// terms of Mockup 18 (lib/bankruptcy_state.dart, TUNING):
-/// the firm's own holdings are sold at the morning's prices,
-/// the cash is cut to the small reserve, the payroll owing
-/// is discharged, the fixtures leave the office, and every
-/// client's standing falls to the draft ceiling. The event
-/// is recorded in the firm's own record, the judgment
-/// clears, and the house memorandum of the road is laid
-/// where the tray stands. Returns the recorded event.
+/// Carries a judged firm on under its own name, on the
+/// settled terms (lib/bankruptcy_state.dart): the firm's
+/// own holdings are sold at sacrifice prices (Decision
+/// 104), the brokers are paid first from what the sale
+/// raises under the wage priority (Decision 105), the rest
+/// of the payroll owing is discharged, the fixtures leave
+/// the office, and every client's standing falls to the
+/// draft ceiling. No reserve is held back (Decision 102):
+/// the firm opens with what remains. The event is recorded
+/// in the firm's own record, the judgment clears, and the
+/// house memorandum of the road is laid where the tray
+/// stands. Returns the recorded event.
 BankruptcyEvent applyCarryOn({
   required GameEngine engine,
   required BankruptcyState record,
@@ -227,20 +374,22 @@ BankruptcyEvent applyCarryOn({
   final BankruptcyJudgment judgment = standing;
   final Portfolio portfolio = engine.firmPortfolio;
   // Everything the firm can raise, raised: each holding is
-  // sold at the morning's standing price, its gain or loss
-  // recorded as the engine records a sale's. A holding with
-  // no price on the morning contributes nothing and goes
-  // with the rest — the creditors take the book as it
+  // sold at its sacrifice realization — nine tenths of the
+  // morning's standing price (Decision 104), the figure the
+  // judgment itself was read at, taken through the one
+  // computation the judgment reads — its gain or loss
+  // recorded as the engine records a sale's, and no
+  // commission taken: a settlement, not a trade. A holding
+  // with no price on the morning contributes nothing and
+  // goes with the rest — the creditors take the book as it
   // stands, and the reduced firm opens with no positions.
   final List<Position> positions = portfolio.positions.values.toList();
   for (final Position position in positions) {
-    final PricePoint? point = engine.pack.priceOf(
-      position.companyID,
-      asOf: today,
+    final int proceeds = bankruptcyPositionProceedsCents(
+      engine: engine,
+      position: position,
+      today: today,
     );
-    final int proceeds = point == null
-        ? 0
-        : point.closeEighths.settlementCents(shares: position.shares);
     final int basis = portfolio.applySale(
       companyID: position.companyID,
       shares: position.shares,
@@ -250,21 +399,35 @@ BankruptcyEvent applyCarryOn({
       portfolio.creditCash(proceeds);
     }
   }
-  // The capital is cut to the small reserve: what stands
-  // above it goes to the obligations, and a firm that raised
-  // less than the reserve keeps what it raised — the reserve
-  // is a ceiling on what is kept, never a grant.
-  final int reserve = bankruptcyReserveCents(engine.config.difficulty);
-  final int cash = portfolio.cashCents;
-  final int kept = cash < reserve ? cash : reserve;
-  if (cash > kept) {
-    portfolio.debitCash(cash - kept);
+  // The wage priority is paid first (Decision 105): every
+  // broker's claim — the owing of the last three months, up
+  // to the statute's cap — is paid from the cash the sale
+  // raised, in roster order, before the firm keeps
+  // anything. No reserve is held back (Decision 102): what
+  // remains after the priority is the reduced firm's
+  // opening capital.
+  int priorityPaidCents = 0;
+  if (house != null) {
+    final List<BankruptcyPriorityPayment> payments =
+        bankruptcyPriorityPayments(
+          house: house,
+          judgedOn: judgment.judgedOn,
+          availableCents: portfolio.cashCents,
+        );
+    for (final BankruptcyPriorityPayment payment in payments) {
+      priorityPaidCents += payment.paidCents;
+    }
+    if (priorityPaidCents > 0) {
+      portfolio.debitCash(priorityPaidCents);
+    }
   }
-  // The payroll owing is discharged in the judgment: the
-  // brokers took their loss with the house, and the reduced
-  // firm opens owing nothing. The fixtures go with the old
-  // rooms — the office steps down to plainer rooms, and what
-  // the office holds stands empty.
+  final int kept = portfolio.cashCents;
+  // The rest of the payroll owing is discharged in the
+  // judgment: what the priority did not pay does not follow
+  // the reduced firm, and it opens owing nothing. The
+  // fixtures go with the old rooms — the office steps down
+  // to plainer rooms, and what the office holds stands
+  // empty.
   if (house != null) {
     for (final StaffBroker broker in house.brokers) {
       broker.salaryOwedCents = 0;
@@ -297,6 +460,39 @@ BankruptcyEvent applyCarryOn({
   );
   record.events.add(event);
   record.pendingJudgment = null;
+  // The memorandum states the settlement plainly: what the
+  // priority paid, and what was discharged (Decision 105).
+  final int dischargedCents =
+      judgment.totalOwedCents - priorityPaidCents;
+  final String prioritySentence;
+  if (house == null) {
+    prioritySentence = 'The payroll owing of '
+        '${formatCents(judgment.totalOwedCents)} was '
+        'discharged.';
+  } else if (priorityPaidCents > 0 && dischargedCents > 0) {
+    prioritySentence = 'Of the payroll owing, '
+        '${formatCents(priorityPaidCents)} was paid to the '
+        'brokers first, under the wage priority — no broker '
+        'more than '
+        '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
+        'and only the owing of the last three months '
+        'counted — and the remaining '
+        '${formatCents(dischargedCents)} was discharged.';
+  } else if (priorityPaidCents > 0) {
+    prioritySentence = 'The whole payroll owing of '
+        '${formatCents(priorityPaidCents)} was paid to the '
+        'brokers first, under the wage priority — no broker '
+        'more than '
+        '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
+        'and only the owing of the last three months '
+        'counted.';
+  } else {
+    prioritySentence = 'The wage priority could not be '
+        'paid — the sale raised nothing — and the whole '
+        'payroll owing of '
+        '${formatCents(judgment.totalOwedCents)} was '
+        'discharged.';
+  }
   if (tray != null && banks != null) {
     addHouseMemorandum(
       tray: tray,
@@ -307,12 +503,11 @@ BankruptcyEvent applyCarryOn({
       subject: 'The Firm Carries On',
       fact:
           'The name over the door stays. The firm sold its '
-          'own holdings, the payroll owing of '
-          '${formatCents(judgment.totalOwedCents)} was '
-          'discharged, and the office stands in plainer '
-          'rooms. The capital stands at ${formatCents(kept)}, '
-          'and the standing with clients stands Shaky, to be '
-          'earned back.',
+          'own holdings at sacrifice prices. '
+          '$prioritySentence '
+          'The office stands in plainer rooms. The capital '
+          'stands at ${formatCents(kept)}, and the standing '
+          'with clients stands Shaky, to be earned back.',
     );
   }
   return event;
@@ -827,10 +1022,6 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
     final BankruptcyJudgment judgment = _judgment;
     final GameDate today = _engine.clock.currentDate;
     final Difficulty difficulty = _engine.config.difficulty;
-    final int reserve = bankruptcyReserveCents(difficulty);
-    final int kept = judgment.raisableCents < reserve
-        ? judgment.raisableCents
-        : reserve;
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -890,7 +1081,7 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
                       const SizedBox(height: 22),
                       _buildFacts(judgment, today),
                       const SizedBox(height: 26),
-                      _buildRoads(judgment, difficulty, reserve, kept),
+                      _buildRoads(judgment, difficulty),
                     ],
                   ),
                 ),
@@ -925,9 +1116,9 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
   }
 
   /// The state of the house, in words and figures: the cash,
-  /// the owing in its two parts, the holdings at the
-  /// morning's prices, everything the firm can raise, and
-  /// the shortfall the judgment stands on — every figure
+  /// the owing in its two parts, the holdings at their
+  /// sacrifice realization, everything the firm can raise,
+  /// and the shortfall the judgment stands on — every figure
   /// read from the judgment the settlement recorded, none
   /// recomputed for the screen.
   Widget _buildFacts(BankruptcyJudgment judgment, GameDate today) {
@@ -969,7 +1160,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
           ),
           _factRow(
             "The Firm's Holdings, at the Prices of "
-            '${formatFullDate(today)}',
+            '${formatFullDate(today)}, Less the Sacrifice '
+            'Tenth',
             formatCents(judgment.holdingsValueCents),
           ),
           _factRow(
@@ -1019,39 +1211,55 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
   Widget _buildRoads(
     BankruptcyJudgment judgment,
     Difficulty difficulty,
-    int reserve,
-    int kept,
   ) {
+    // The Carry On figures, read from the judgment and the
+    // house's own record by the settlement's one
+    // computation (Decision 105): what the wage priority
+    // pays, what is discharged, and what the firm opens
+    // with — the screen states the settlement the road
+    // will run, as the settlement will run it.
+    final HouseState? house = _session.house;
+    int priorityPaidCents = 0;
+    if (house != null) {
+      final List<BankruptcyPriorityPayment> payments =
+          bankruptcyPriorityPayments(
+            house: house,
+            judgedOn: judgment.judgedOn,
+            availableCents: judgment.raisableCents,
+          );
+      for (final BankruptcyPriorityPayment payment in payments) {
+        priorityPaidCents += payment.paidCents;
+      }
+    }
+    final int dischargedCents =
+        judgment.totalOwedCents - priorityPaidCents;
+    final int keptCents = judgment.raisableCents - priorityPaidCents;
     final Widget carryOn = _roadPanel(
       heading: 'Carry On With a Reduced Firm',
       body:
           'The name over the door stays, and the family '
-          'keeps the firm. The price is plain: capital is '
-          'cut to a small reserve, standing with clients '
-          'and with the street is lost, and the office '
-          'steps down to plainer rooms. The firm '
-          'continues, smaller and humbler, and earns its '
-          'way back.',
-      terms: judgment.raisableCents < reserve
-          ? 'The terms, in figures: everything the firm '
-                'can raise comes to '
-                '${formatCents(judgment.raisableCents)}, less '
-                'than the small reserve of '
-                '${formatCents(reserve)}, and the firm keeps '
-                'what it raised. The payroll owing of '
-                '${formatCents(judgment.totalOwedCents)} is '
-                'discharged, the fixtures leave with the old '
-                'rooms, and every client standing falls to '
-                'Shaky.'
-          : 'The terms, in figures: the firm keeps the '
-                'small reserve of ${formatCents(reserve)}, '
-                'one tenth of the '
-                '${formatCents(difficulty.startingCapitalCents)} '
-                'it was founded with. The payroll owing of '
-                '${formatCents(judgment.totalOwedCents)} is '
-                'discharged, the fixtures leave with the old '
-                'rooms, and every client standing falls to '
-                'Shaky.',
+          'keeps the firm. The price is plain: the firm\u2019s '
+          'own holdings are sold at sacrifice prices, '
+          'standing with clients and with the street is '
+          'lost, and the office steps down to plainer '
+          'rooms. The firm continues, smaller and humbler, '
+          'and earns its way back.',
+      terms:
+          'The terms, in figures: the firm\u2019s own holdings '
+          'are sold at sacrifice prices, nine tenths of the '
+          'morning\u2019s standing prices, and everything the '
+          'firm can raise comes to '
+          '${formatCents(judgment.raisableCents)}. Of the '
+          'payroll owing, ${formatCents(priorityPaidCents)} '
+          'is paid to the brokers first, under the wage '
+          'priority — no broker more than '
+          '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
+          'and only the owing of the last three months '
+          'counted — the remaining '
+          '${formatCents(dischargedCents)} is discharged, '
+          'and the firm opens with ${formatCents(keptCents)}. '
+          'The fixtures leave with the old rooms, and every '
+          'client standing falls to Shaky.',
       buttonLabel: 'Carry On',
       buttonSemantics: 'Carry On With a Reduced Firm',
       onPressed: _working ? null : _carryOn,

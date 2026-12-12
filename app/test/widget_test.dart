@@ -120,14 +120,18 @@
 // variation engine seeded — the same firm dealt the same
 // lines, another firm dealt differently — and the tray's
 // generation, answering, neglect, and JSON to the same laws.
-// The bankruptcy tests (Decision 8, Mockup 18, and the Away
-// Ruling's draft terms) hold the judgment to its settlement:
-// an owing beyond everything the firm can raise, standing
-// through a further payroll settlement — never at the first
-// short payroll, never where the owing clears or the holdings
-// can raise it. They hold Carry On to the draft terms exactly
-// — the holdings sold, the cash cut to the small reserve, the
-// owing discharged, the fixtures gone, every standing at the
+// The bankruptcy tests (Decision 8, Mockup 18, and the
+// settled terms of Decisions 102, 104, and 105) hold the
+// judgment to its settlement: an owing beyond everything the
+// firm can raise — holdings read at their sacrifice
+// realization, no reserve standing anywhere in the reading —
+// standing through a further payroll settlement, never at
+// the first short payroll, never where the owing clears or
+// the holdings can raise it. They hold Carry On to the
+// settled terms exactly — the holdings sold at sacrifice
+// prices, the wage priority paid first under its window and
+// cap, the rest of the owing discharged, the fixtures gone,
+// the firm opening with what remains, every standing at the
 // draft ceiling with the fall dated in the account's own
 // record — and Begin Again to its checkpoint: the old book
 // closed into the dynasty's Legacy record, its files gone,
@@ -6506,16 +6510,288 @@ void main() {
     expect(richRecord.pendingJudgment, isNull);
   });
 
-  // Bankruptcy (Decision 8, Mockup 18, the Away Ruling's draft
-  // terms): Carry On sells the firm's own holdings at the
-  // morning's prices, cuts the cash to the small reserve —
-  // one tenth of the founding capital at Standard, a ceiling
-  // and never a grant — discharges the payroll owing, takes
-  // the fixtures with the old rooms, and drops every standing
-  // to the draft ceiling, the fall dated in the account's own
-  // record. The event stands in the firm's own record, and
-  // the road stands in the tray.
-  test('Carry On applies the draft terms exactly', () {
+  // Bankruptcy (Decision 102): no reserve stands anywhere in
+  // the judgment. A Classroom firm — the posture whose draft
+  // reserve was the largest, $2,500 — whose owing stands
+  // beyond everything it can raise by far less than that old
+  // figure is judged on insolvency alone: the shortfall is
+  // small, and no reserve saves it.
+  test('A shortfall smaller than the old reserve still stands '
+      'judged, under Classroom', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      pack,
+      Difficulty.classroom,
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final BankruptcyState record = BankruptcyState();
+
+    bool judge() {
+      settleHousePayroll(
+        engine: engine,
+        house: house,
+        today: engine.clock.currentDate,
+      );
+      return evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: engine.clock.currentDate,
+        tray: tray,
+        firmSeed: 42,
+      );
+    }
+
+    // The cash is drawn to five dollars and the owing stands
+    // at $18.33: under the draft terms the firm would never
+    // have stood judged at all — the $2,500 reserve stood
+    // between it and the judgment. Under the settled terms
+    // the insolvency alone decides, and the shortfall the
+    // judgment records, $23.33 after the second settlement
+    // pays what the cash covers, is nowhere near the old
+    // reserve.
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents - 500);
+    house.headBroker.salaryOwedCents = 1833;
+    expect(judge(), isFalse);
+    expect(record.owingWatchSince, opened);
+    engine.step();
+    expect(judge(), isTrue);
+    final BankruptcyJudgment judgment = record.pendingJudgment!;
+    expect(judgment.judgedOn, const GameDate(year: 1926, month: 1, day: 9));
+    expect(judgment.shortfallCents, 2333);
+    expect(judgment.shortfallCents, lessThan(250000));
+    expect(judgment.cashCents, 0);
+  });
+
+  // Bankruptcy (Decision 102): a solvent firm is untouched by
+  // the reading. Its owing stands under everything it can
+  // raise, the settlement pays it as a solvent firm's
+  // settlement does, and no watch opens, no judgment stands,
+  // and no event is recorded.
+  test('A solvent firm is untouched by the judgment reading', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final BankruptcyState record = BankruptcyState();
+
+    bool judge() {
+      settleHousePayroll(
+        engine: engine,
+        house: house,
+        today: engine.clock.currentDate,
+      );
+      return evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: engine.clock.currentDate,
+        tray: tray,
+        firmSeed: 42,
+      );
+    }
+
+    // The cash stands at $10,000 against a payroll owing of
+    // $9,000: met by the cash alone at the first reading, and
+    // paid in full at the second, the week's new salary with
+    // it — $99.00 of cash left standing, nothing owing, and
+    // the bankruptcy record exactly as it stood.
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents - 1000000);
+    house.headBroker.salaryOwedCents = 900000;
+    expect(judge(), isFalse);
+    expect(record.owingWatchSince, isNull);
+    engine.step();
+    expect(judge(), isFalse);
+    expect(house.totalOwedCents, 0);
+    expect(engine.firmPortfolio.cashCents, 99000);
+    expect(record.owingWatchSince, isNull);
+    expect(record.pendingJudgment, isNull);
+    expect(record.events, isEmpty);
+  });
+
+  // Bankruptcy (Decision 104): the judgment reads the
+  // holdings at their sacrifice realization. A firm whose
+  // owing stands between the sacrifice value of its holdings
+  // and their full standing value — a firm the old reading
+  // would have called able to raise its owing — stands
+  // judged, and the judgment's own holdings figure is the
+  // sacrifice figure, the figure the Carry On sale will
+  // realize.
+  test('The judgment reads the holdings at sacrifice prices', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final BankruptcyState record = BankruptcyState();
+
+    bool judge() {
+      settleHousePayroll(
+        engine: engine,
+        house: house,
+        today: engine.clock.currentDate,
+      );
+      return evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: engine.clock.currentDate,
+        tray: tray,
+        firmSeed: 42,
+      );
+    }
+
+    final OrderOutcome bought = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
+    // The owing stands at $1,280.00: above the holdings'
+    // sacrifice realization and below their full standing
+    // value, both read at the opening morning.
+    final int fullValue = engine.firmPortfolio.marketValueCents(
+      pack: pack,
+      asOf: opened,
+    );
+    final int sacrificeValue = bankruptcyHoldingsRaisableCents(
+      engine: engine,
+      today: opened,
+    );
+    expect(sacrificeValue, lessThan(128000));
+    expect(128000, lessThan(fullValue));
+    expect(bankruptcySacrificeCents(fullValue), sacrificeValue);
+    house.headBroker.salaryOwedCents = 128000;
+    expect(judge(), isFalse);
+    expect(record.owingWatchSince, opened);
+    engine.step();
+    expect(judge(), isTrue);
+    final BankruptcyJudgment judgment = record.pendingJudgment!;
+    const GameDate morning = GameDate(year: 1926, month: 1, day: 9);
+    expect(judgment.judgedOn, morning);
+    expect(
+      judgment.holdingsValueCents,
+      bankruptcyHoldingsRaisableCents(engine: engine, today: morning),
+    );
+    expect(
+      judgment.holdingsValueCents,
+      lessThan(
+        engine.firmPortfolio.marketValueCents(pack: pack, asOf: morning),
+      ),
+    );
+    expect(judgment.salaryOwedCents, 129000);
+  });
+
+  // Bankruptcy (Decision 105): the wage priority claim of one
+  // broker — the salary owing of the last three months, read
+  // as thirteen weekly paydays at the pay rule of the
+  // judgment morning, plus the commission share standing,
+  // the whole under the statute's cap of $600 in Era 1 — and
+  // the payments the settlement makes of the claims, in
+  // roster order, until the cash raised runs out.
+  test('The wage priority pays the window and the cap, in '
+      'roster order', () {
+    const GameDate judgedOn = GameDate(year: 1926, month: 1, day: 2);
+    expect(bankruptcyWagePriorityCapCents(judgedOn), 60000);
+    final StaffBroker windowed = StaffBroker(
+      brokerID: 'broker-a',
+      name: 'Broker A',
+      isHeadBroker: true,
+      salaryOwedCents: 80000,
+    );
+    final StaffBroker capped = StaffBroker(
+      brokerID: 'broker-b',
+      name: 'Broker B',
+      isHeadBroker: false,
+      salaryOwedCents: 30000,
+      shareOwedCents: 55000,
+    );
+    final StaffBroker plain = StaffBroker(
+      brokerID: 'broker-c',
+      name: 'Broker C',
+      isHeadBroker: false,
+      salaryOwedCents: 5000,
+      shareOwedCents: 2000,
+    );
+    // The window binds the first: $800.00 of salary owing
+    // reads as the thirteen weekly salaries of the last
+    // three months, $130.00. The cap binds the second: the
+    // window's $130.00 plus a $550.00 share stands at
+    // $680.00 and reads as $600.00. Neither binds the third.
+    expect(
+      bankruptcyPriorityClaimCents(broker: windowed, judgedOn: judgedOn),
+      13000,
+    );
+    expect(
+      bankruptcyPriorityClaimCents(broker: capped, judgedOn: judgedOn),
+      60000,
+    );
+    expect(
+      bankruptcyPriorityClaimCents(broker: plain, judgedOn: judgedOn),
+      7000,
+    );
+    final HouseState house = HouseState(
+      openedOn: judgedOn,
+      lastSettledOn: judgedOn,
+      brokers: <StaffBroker>[windowed, capped, plain],
+    );
+    // Five hundred dollars raised pays the first claim
+    // whole, the second in part, and the third not at all —
+    // roster order, the game's own settlement order.
+    final List<BankruptcyPriorityPayment> short =
+        bankruptcyPriorityPayments(
+          house: house,
+          judgedOn: judgedOn,
+          availableCents: 50000,
+        );
+    expect(short.map((BankruptcyPriorityPayment p) => p.paidCents),
+        <int>[13000, 37000, 0]);
+    // Two thousand dollars raised pays every claim whole.
+    final List<BankruptcyPriorityPayment> full =
+        bankruptcyPriorityPayments(
+          house: house,
+          judgedOn: judgedOn,
+          availableCents: 200000,
+        );
+    expect(full.map((BankruptcyPriorityPayment p) => p.paidCents),
+        <int>[13000, 60000, 7000]);
+  });
+
+  // Bankruptcy (Decision 8, Mockup 18, and the settled terms
+  // of Decisions 102, 104, and 105): Carry On sells the
+  // firm's own holdings at sacrifice prices — nine tenths of
+  // the morning's standing prices, the realization the
+  // judgment itself was read at — pays the head broker's
+  // payroll owing first under the wage priority, the owing
+  // of the last three months up to the statute's cap of
+  // $600, discharges the rest, holds nothing back as a
+  // reserve, takes the fixtures with the old rooms, and
+  // drops every standing to the draft ceiling, the fall
+  // dated in the account's own record. The event stands in
+  // the firm's own record, and the road stands in the tray,
+  // its memorandum stating the payment and the discharge.
+  test('Carry On applies the settled terms exactly', () {
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
     );
@@ -6570,15 +6846,18 @@ void main() {
     );
     // The cash is drawn away entirely, two weeks turn, and
     // the judgment morning stands with the holdings alone
-    // raisable against a payroll owing beyond their worth.
+    // raisable against a payroll owing beyond their
+    // sacrifice realization.
     engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
     engine.step();
     engine.step();
     final GameDate morning = engine.clock.currentDate;
     expect(morning, const GameDate(year: 1926, month: 1, day: 16));
-    final int holdingsValue = engine.firmPortfolio.marketValueCents(
-      pack: pack,
-      asOf: morning,
+    // The holdings read at their sacrifice realization — the
+    // figure the judgment itself was read at (Decision 104).
+    final int holdingsValue = bankruptcyHoldingsRaisableCents(
+      engine: engine,
+      today: morning,
     );
     final int salaryOwed = holdingsValue + 5000;
     house.headBroker.salaryOwedCents = salaryOwed;
@@ -6603,12 +6882,18 @@ void main() {
       firmSeed: 42,
     );
 
-    // The reserve kept: what was raised, cut at the Standard
-    // small reserve of the draft terms — $1,000.00, one tenth
-    // of the founding capital.
-    final int expectedKept = holdingsValue < 100000
-        ? holdingsValue
-        : 100000;
+    // The wage priority paid first (Decision 105): the head
+    // broker's claim is the owing of the last three months —
+    // thirteen weekly salaries at the Era 1 rate, $130.00 —
+    // plus the commission share standing, $0.83, well under
+    // the $600 cap: $130.83 is paid. The rest of the owing
+    // stands beyond the window and is discharged, and the
+    // firm opens with what remains of what the sale raised.
+    // No reserve stands anywhere in the settlement
+    // (Decision 102).
+    const int expectedPaid = 13 * 1000 + 83;
+    final int expectedDischarged = salaryOwed + 83 - expectedPaid;
+    final int expectedKept = holdingsValue - expectedPaid;
     expect(engine.firmPortfolio.cashCents, expectedKept);
     expect(engine.firmPortfolio.positions, isEmpty);
     expect(house.totalOwedCents, 0);
@@ -6622,12 +6907,19 @@ void main() {
     expect(record.hasStain, isTrue);
     expect(event.road, BankruptcyRoad.carryOn);
     expect(record.events.single, event);
-    // The road stands in the tray as a house memorandum.
+    // The road stands in the tray as a house memorandum, and
+    // the memorandum states the payment and the discharge
+    // plainly.
     final TrayItem memo = tray.items.singleWhere(
       (TrayItem item) =>
           item.id == 'memo-bankruptcy-carry-on-${morning.serialDay}',
     );
     expect(memo.subject, 'The Firm Carries On');
+    expect(memo.body, contains(formatCents(expectedPaid)));
+    expect(memo.body, contains('was paid to the brokers first'));
+    expect(memo.body, contains(formatCents(expectedDischarged)));
+    expect(memo.body, contains('was discharged'));
+    expect(memo.body, contains(formatCents(expectedKept)));
     // The firm's record round-trips through its canonical form.
     expect(
       BankruptcyState.fromJson(parseJson(record.encodeCanonical())),
@@ -6831,7 +7123,8 @@ void main() {
     );
     // Ten shares of Steel of the firm's own and no cash at
     // all, against a payroll owing beyond the holdings'
-    // worth: the judgment stands as the office opens.
+    // sacrifice realization: the judgment stands as the
+    // office opens.
     final OrderOutcome bought = engine.execute(
       const Order(
         side: OrderSide.buy,
@@ -6841,9 +7134,9 @@ void main() {
     );
     expect(bought, isA<OrderFilled>());
     engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
-    final int holdingsValue = engine.firmPortfolio.marketValueCents(
-      pack: pack,
-      asOf: opened,
+    final int holdingsValue = bankruptcyHoldingsRaisableCents(
+      engine: engine,
+      today: opened,
     );
     final int salaryOwed = holdingsValue + 5000;
     session.house!.headBroker.salaryOwedCents = salaryOwed;
@@ -6904,7 +7197,8 @@ void main() {
     );
 
     // Carry On: the screen gives the firm back to its office,
-    // the reserve standing, the owing discharged.
+    // the wage priority paid first, the rest of the owing
+    // discharged, and nothing held back.
     final Finder carryOn = find.descendant(
       of: page,
       matching: find.text('Carry On'),
@@ -6918,9 +7212,10 @@ void main() {
     );
     expect(find.byType(BankruptcyPage), findsNothing);
     expect(find.byType(OfficePage), findsOneWidget);
-    final int expectedKept = holdingsValue < 100000
-        ? holdingsValue
-        : 100000;
+    // What remains of what the sale raised, after the head
+    // broker's wage priority claim: thirteen weekly salaries,
+    // the owing of the last three months, under the cap.
+    final int expectedKept = holdingsValue - 13 * 1000;
     expect(engine.firmPortfolio.cashCents, expectedKept);
     expect(engine.firmPortfolio.positions, isEmpty);
     expect(session.house!.totalOwedCents, 0);
@@ -10305,8 +10600,11 @@ void main() {
 
   // The difficulty wiring (Decisions 11 and 18): the posture
   // statement reads each difficulty its own figures from the
-  // seated difficulty itself — capital, guidance, and reserve
-  // all move with the posture and with nothing else.
+  // seated difficulty itself — capital and guidance move with
+  // the posture and with nothing else, and the failure
+  // reading moves with neither: insolvency alone judges the
+  // firm, at every posture alike, no reserve standing
+  // anywhere in it (Decision 102).
   test('The posture statement reads each difficulty its own figures', () {
     expect(postureWord(Difficulty.classroom), 'Classroom');
     expect(postureWord(Difficulty.standard), 'Standard');
@@ -10316,20 +10614,23 @@ void main() {
     expect(classroom, contains('the Classroom posture'));
     expect(classroom, contains('founded with \$25,000 of firm capital'));
     expect(classroom, contains('guidance stands at its fullest'));
-    expect(classroom, contains('a reserve of \$2,500'));
+    expect(classroom, contains('insolvency alone judges it'));
+    expect(classroom, isNot(contains('reserve')));
     expect(classroom, contains('chosen at the founding and does not change'));
 
     final String standard = postureOfficeStatement(Difficulty.standard);
     expect(standard, contains('the Standard posture'));
     expect(standard, contains('founded with \$10,000 of firm capital'));
     expect(standard, contains('guidance stands at its standard measure'));
-    expect(standard, contains('a reserve of \$1,000'));
+    expect(standard, contains('insolvency alone judges it'));
+    expect(standard, isNot(contains('reserve')));
 
     final String hardcore = postureOfficeStatement(Difficulty.hardcore);
     expect(hardcore, contains('the Hardcore posture'));
     expect(hardcore, contains('founded with \$5,000 of firm capital'));
     expect(hardcore, contains('guidance stands at its quietest'));
-    expect(hardcore, contains('a reserve of \$500'));
+    expect(hardcore, contains('insolvency alone judges it'));
+    expect(hardcore, isNot(contains('reserve')));
   });
 
   // The office states the posture it was founded under: a
@@ -10374,7 +10675,7 @@ void main() {
     // The line stands with the firm's standing facts, and the
     // terms under the lines carry the posture's own figures:
     // the capital it was founded with, the fullest guidance,
-    // and the reserve a failure would leave it.
+    // and what a failure would leave it.
     expect(find.text('Difficulty'), findsOneWidget);
     expect(find.text('Classroom'), findsOneWidget);
     expect(find.text('\$25,000'), findsOneWidget);
@@ -10386,15 +10687,18 @@ void main() {
       find.textContaining('guidance stands at its fullest'),
       findsOneWidget,
     );
-    expect(find.textContaining('a reserve of \$2,500'), findsOneWidget);
+    expect(
+      find.textContaining('insolvency alone judges it'),
+      findsOneWidget,
+    );
     expect(find.textContaining('does not change'), findsOneWidget);
     expect(find.textContaining('\$5,000'), findsNothing);
   });
 
   // The same office under a Hardcore founding states the
   // Hardcore terms — the posture-blind path that should differ
-  // and does: less capital, the quietest guidance, the smaller
-  // reserve.
+  // and does: less capital, the quietest guidance, and the
+  // same insolvency reading every posture carries.
   testWidgets('The office states the Hardcore posture it was founded under',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -10442,14 +10746,18 @@ void main() {
       find.textContaining('guidance stands at its quietest'),
       findsOneWidget,
     );
-    expect(find.textContaining('a reserve of \$500'), findsOneWidget);
+    expect(
+      find.textContaining('insolvency alone judges it'),
+      findsOneWidget,
+    );
     expect(find.textContaining('\$25,000'), findsNothing);
   });
 
   // The assistant states the posture from the record she
   // keeps (Decision 97): under a Hardcore seating her answer
   // carries the posture's own capital, its founding book's
-  // shape from the roster record, and its reserve.
+  // shape from the roster record, and what a failure would
+  // leave the firm.
   testWidgets('The assistant states the posture from the record',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -10516,7 +10824,10 @@ void main() {
       find.textContaining('My guidance stands at its quietest'),
       findsOneWidget,
     );
-    expect(find.textContaining('a reserve of \$500'), findsOneWidget);
+    expect(
+      find.textContaining('insolvency alone judges it'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('The posture does not change in play'),
       findsOneWidget,

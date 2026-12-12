@@ -33,32 +33,34 @@
 // book that begins again closes, and its closing stands
 // here, under the name that carries over.
 //
-// The terms the roads run on are Mockup 18's draft terms,
-// built under Gregory's Away Ruling (Dec 8, 2026): "Bankruptcy
-// builds on the draft terms. The Carry On arithmetic (the
-// small reserve, the standing lost, the office step-down)
-// builds on Mockup 18's draft figures, plainly flagged as
-// tuning in the build; the 0.4.x balance pass settles them
-// against a playing game." Every draft figure stands in the
-// TUNING block below, in one place, so the balance pass
-// finds them together. The machinery — the judgment, the
-// two roads, and the screen — stands in lib/bankruptcy.dart.
+// The terms the roads run on began as Mockup 18's draft
+// terms, built under Gregory's Away Ruling (Dec 8, 2026);
+// the 0.4.x balance pass has since settled them, one by
+// one, on the evidence of BANKRUPTCY-TERMS-RESEARCH-
+// 2026-12-11-v1.md. Decision 102 (Dec 11, 2026) removed
+// the draft reserve outright: no reserve stands anywhere
+// in the determination — the insolvency test alone
+// judges, and a firm that carries on keeps what it
+// raised, less what the wage priority pays. Decision 104
+// (Dec 11, 2026) set the liquidation at sacrifice prices:
+// the firm's own holdings realize nine tenths of the
+// judgment morning's standing prices, in the judgment
+// itself and in the sale alike. Decision 105 (Dec 11,
+// 2026) set the era's order for the payroll owing: the
+// brokers are paid first from what the sale raises, under
+// the wage priority below, and the rest of the owing is
+// discharged. The one figure that still stands as draft
+// tuning stands in the TUNING block below. The machinery
+// — the judgment, the two roads, and the screen — stands
+// in lib/bankruptcy.dart.
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 // ---------------------------------------------------------------------------
-// TUNING — the draft terms of Mockup 18 (Away Ruling, Dec 8,
-// 2026; the 0.4.x balance pass settles every figure here).
+// TUNING — the draft terms of Mockup 18 that still stand as
+// draft (Away Ruling, Dec 8, 2026; the 0.4.x balance pass
+// settles every figure here).
 // ---------------------------------------------------------------------------
-
-/// The small reserve a firm that carries on keeps: one tenth
-/// of the capital its difficulty founded it with (Decision
-/// 18) — $2,500 for a Classroom house, $1,000 for a Standard
-/// house, $500 for a Hardcore house. The reserve is a ceiling
-/// on what is kept, never a grant: a firm that can raise less
-/// than the reserve keeps what it raised.
-const int kBankruptcyReserveNumerator = 1;
-const int kBankruptcyReserveDenominator = 10;
 
 /// The standing no client stands above after a firm carries
 /// on: the mockup's "standing with clients and with the
@@ -69,11 +71,56 @@ const int kBankruptcyReserveDenominator = 10;
 /// book's with it.
 const int kBankruptcyStandingCeiling = 20;
 
-/// The reserve one difficulty's firm keeps on carrying on,
-/// in cents: the draft share of its founding capital above.
-int bankruptcyReserveCents(Difficulty difficulty) {
-  return difficulty.startingCapitalCents * kBankruptcyReserveNumerator ~/
-      kBankruptcyReserveDenominator;
+// ---------------------------------------------------------------------------
+// THE RULED TERMS — settled by Gregory's rulings of Dec 11,
+// 2026 (Decisions 102, 104, and 105), on the evidence of
+// BANKRUPTCY-TERMS-RESEARCH-2026-12-11-v1.md. No reserve
+// stands among them: Decision 102 removed the draft
+// reserve outright, and no figure in this file grants a
+// failing firm anything.
+// ---------------------------------------------------------------------------
+
+/// The share of a holding's standing price that its sale at
+/// a bankruptcy realizes (Decision 104): nine tenths — the
+/// era's sacrifice prices, the forced sale's own discount,
+/// which the terms research found the failed houses'
+/// attorneys pleading by that name. The judgment reads the
+/// firm's holdings at this realization and the sale takes
+/// it, position by position through the one computation
+/// below, so the two agree to the cent.
+const int kBankruptcySacrificeNumerator = 9;
+const int kBankruptcySacrificeDenominator = 10;
+
+/// What one figure raises at a bankruptcy sale, in cents:
+/// nine tenths of its standing value, settled round-half-up
+/// to the cent — the house's own settlement habit, the same
+/// rounding the engine's settlementCents settles by.
+int bankruptcySacrificeCents(int standingCents) {
+  return (standingCents * kBankruptcySacrificeNumerator +
+          kBankruptcySacrificeDenominator ~/ 2) ~/
+      kBankruptcySacrificeDenominator;
+}
+
+/// The wage priority's window, in weekly paydays (Decision
+/// 105): the era's statute counts the wages of the three
+/// months before the failure, and the game's payroll runs
+/// on weekly paydays — thirteen of them make the window.
+/// How the standing owing is read against it stands in
+/// lib/bankruptcy.dart, at the claim's computation.
+const int kBankruptcyPriorityWindowWeeks = 13;
+
+/// The wage priority's cap for one broker, in cents, keyed
+/// by the judgment's date at this one choice point
+/// (Decision 105): Era 1's figure is the era statute's own
+/// — six hundred dollars for wages earned within three
+/// months, the priority the terms research records under
+/// the Bankruptcy Act for this era. The statute changes in
+/// the eras ahead (the research maps the changes of 1938
+/// and 1970), and each later figure keys in here, at this
+/// one point, when its era lands; every date takes Era 1's
+/// figure until then.
+int bankruptcyWagePriorityCapCents(GameDate date) {
+  return 60000;
 }
 
 /// The road a judged firm took, in the record's own words:
@@ -124,8 +171,10 @@ class BankruptcyJudgment {
   /// settlement's remainder.
   final int cashCents;
 
-  /// The firm's own holdings at that morning's prices, in
-  /// cents: with the cash, everything the firm can raise.
+  /// The firm's own holdings at that morning's prices,
+  /// read at their sacrifice realization (Decision 104),
+  /// in cents: with the cash, everything the firm can
+  /// raise.
   final int holdingsValueCents;
 
   /// The payroll salary standing owing, in cents.

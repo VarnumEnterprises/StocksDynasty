@@ -342,7 +342,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
   /// under and what it governs — the founding capital, the
   /// founding book's shape from the roster record, the measure
   /// of her own guidance, the one commission law no posture
-  /// bends, and the reserve a failure would leave — closing
+  /// bends, and what a failure would leave — closing
   /// with the choice's permanence. Every figure is read from
   /// the seated difficulty and the roster at this morning,
   /// nothing invented.
@@ -359,12 +359,12 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           'Commissions follow the exchange\u2019s own published '
           'schedule at every posture — no house of this era may '
           'charge otherwise, and no posture bends the schedule.',
-      'Should the firm ever fail, it carries on with a '
-          'reserve of '
-          '${formatCents(bankruptcyReserveCents(difficulty))}, '
-          'one tenth of its founding capital. The posture does '
-          'not change in play: a firm that wants another '
-          'posture is a new firm, founded under it.',
+      'Should the firm ever fail, insolvency alone judges '
+          'it — what it owes against everything it can raise '
+          '— and it carries on with what remains of what it '
+          'raised. The posture does not change in play: a firm '
+          'that wants another posture is a new firm, founded '
+          'under it.',
     ];
   }
 

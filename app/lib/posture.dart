@@ -7,13 +7,10 @@
 // the assistant's conversation — so both speak from the same
 // record and no second figure is ever written down. The
 // figures named here are read from the seated difficulty
-// itself: its starting capital, its guidance level, and the
-// bankruptcy reserve the bankruptcy build derived from that
-// capital.
+// itself: its starting capital and its guidance level.
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
-import 'bankruptcy_state.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents;
 
@@ -46,17 +43,20 @@ String postureGuidanceWords(Difficulty difficulty) {
 
 /// The office's statement of the posture and what it governs:
 /// the capital the firm was founded with, the guidance the
-/// assistant stands at, and the reserve a failure would carry
-/// on with — closing on the posture's permanence, the brief
-/// being silent on any change of posture in play.
+/// assistant stands at, and what a failure would leave it —
+/// closing on the posture's permanence, the brief being
+/// silent on any change of posture in play. No reserve
+/// stands in the statement (Decision 102): a failure is
+/// judged on insolvency alone, at every posture alike.
 String postureOfficeStatement(Difficulty difficulty) {
   return 'The firm stands under the ${postureWord(difficulty)} '
       'posture: it was founded with '
       '${formatCents(difficulty.startingCapitalCents)} of firm '
       'capital, the assistant\u2019s guidance stands '
       '${postureGuidanceWords(difficulty)}, and should the firm '
-      'ever fail, it carries on with a reserve of '
-      '${formatCents(bankruptcyReserveCents(difficulty))}. '
+      'ever fail, insolvency alone judges it — what it owes '
+      'against everything it can raise — and it carries on '
+      'with what remains of what it raised. '
       'The posture is chosen at the founding and does not change.';
 }
 
