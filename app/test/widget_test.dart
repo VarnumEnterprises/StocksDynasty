@@ -10265,6 +10265,98 @@ void main() {
       expect(find.text(house.name), findsOneWidget);
     }
   });
+
+  test('The portrait presets stand distinct in their drawing facts', () {
+    // Mockup 21's production note: the picker row's faces are
+    // kept distinct from one another. The drawing-fact bundle a
+    // preset carries — skin tone, face shape, glasses, mustache,
+    // and its default hair and outfit — names no other preset.
+    final Set<String> bundles = <String>{};
+    for (final PortraitPreset preset in kPortraitPresets) {
+      final String bundle = <Object?>[
+        preset.skinTone,
+        preset.faceShape,
+        preset.glasses,
+        preset.mustache,
+        preset.defaultHairStyle,
+        preset.defaultHairColor,
+        preset.defaultOutfit,
+      ].join('|');
+      expect(bundles.add(bundle), isTrue, reason: preset.description);
+    }
+    expect(bundles, hasLength(kPortraitPresets.length));
+    // The row spans more than one face construction, and the
+    // mustache of the approved sample stands on the row: on the
+    // hero man's preset and the senior three-piece man's, and
+    // nowhere else.
+    expect(
+      kPortraitPresets.map((PortraitPreset p) => p.faceShape).toSet(),
+      hasLength(greaterThan(1)),
+    );
+    expect(
+      kPortraitPresets
+          .where((PortraitPreset p) => p.mustache)
+          .map((PortraitPreset p) => p.description),
+      containsAll(<String>[
+        'Portrait: European American man with glasses',
+        'Portrait: African American man with glasses',
+      ]),
+    );
+    expect(
+      kPortraitPresets.where((PortraitPreset p) => p.mustache),
+      hasLength(2),
+    );
+    // A seated look stands on its own preset: the pair of
+    // background and gender names it exactly.
+    for (final PortraitPreset preset in kPortraitPresets) {
+      final CharacterCustomization look = CharacterCustomization(
+        displayName: 'Test Person',
+        gender: preset.gender,
+        ethnicBackground: preset.ethnicBackground,
+        hairStyle: preset.defaultHairStyle,
+        hairColor: preset.defaultHairColor,
+        ageYears: 34,
+        outfit: preset.defaultOutfit,
+      );
+      expect(portraitPresetFor(look), same(preset));
+    }
+  });
+
+  test('Age writes on the same face by the one factor', () {
+    // The age factor: nothing at twenty-eight and under, the
+    // whole measure at sixty-eight and beyond, even between.
+    expect(portraitAgeFactor(22), 0);
+    expect(portraitAgeFactor(28), 0);
+    expect(portraitAgeFactor(48), 0.5);
+    expect(portraitAgeFactor(68), 1);
+    expect(portraitAgeFactor(80), 1);
+    // A young face keeps its chosen hair color exactly.
+    final Color black = hairColorValue('Black');
+    expect(portraitHairColorFor(black, 22), black);
+    expect(portraitHairColorFor(black, 28), black);
+    // The same head of hair, older: blended toward gray, and
+    // further at sixty-two than at fifty — the aged look derives
+    // from the founded look, never replaces it.
+    final Color atFifty = portraitHairColorFor(black, 50);
+    final Color atSixtyTwo = portraitHairColorFor(black, 62);
+    expect(atFifty, isNot(black));
+    expect(atSixtyTwo, isNot(atFifty));
+    final Color gray = hairColorValue('Gray');
+    double distanceToGray(Color color) {
+      final double dr = (color.r - gray.r) * 255;
+      final double dg = (color.g - gray.g) * 255;
+      final double db = (color.b - gray.b) * 255;
+      return dr * dr + dg * dg + db * db;
+    }
+
+    expect(distanceToGray(atSixtyTwo), lessThan(distanceToGray(atFifty)));
+    expect(distanceToGray(atFifty), lessThan(distanceToGray(black)));
+    // A color already gray lightens toward silver on the same
+    // measure, rather than standing still.
+    final Color silvered = portraitHairColorFor(gray, 68);
+    expect(silvered, isNot(gray));
+    expect(silvered.computeLuminance(), greaterThan(gray.computeLuminance()));
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
