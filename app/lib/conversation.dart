@@ -50,6 +50,7 @@ import 'era_state.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
 import 'house_state.dart';
 import 'news.dart';
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing.dart';
 import 'trading.dart' show formatFullDate;
@@ -64,7 +65,8 @@ enum AssistantTopic {
   answering('Who Wants Answering'),
   market('The Morning Paper'),
   help('How Things Work'),
-  circle('The Inner Circle');
+  circle('The Inner Circle'),
+  rivals('The Other Houses');
 
   const AssistantTopic(this.label);
 
@@ -311,6 +313,8 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
         paragraphs = _helpAnswer();
       case AssistantTopic.circle:
         paragraphs = _circleAnswer(roster, banks);
+      case AssistantTopic.rivals:
+        paragraphs = _rivalsAnswer();
     }
     return _panel(
       children: <Widget>[
@@ -388,9 +392,16 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           continue;
         }
         if (circle.isWithdrawn(investor.id, _today)) {
+          final String? withdrawnHouseID = circle.withdrawnTo[investor.id];
+          final RivalHouse? withdrawnHouse = withdrawnHouseID == null
+              ? null
+              : _session.rivals?.houseFor(withdrawnHouseID);
           wanting.add(
-            '${investor.name} has taken his account to another '
-            'house for now',
+            withdrawnHouse == null
+                ? '${investor.name} has taken his account to another '
+                    'house for now'
+                : '${investor.name} has taken his account to '
+                    '${withdrawnHouse.name} for now',
           );
           continue;
         }
@@ -416,6 +427,72 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       }
       if (wanting.isNotEmpty) {
         lines.add('${wanting.join('. ')}.');
+      }
+    }
+    return lines;
+  }
+
+  /// The other houses, from the street's own state (Decisions
+  /// 23, 88, and 97: she is the firm's memory, and the street
+  /// is part of what she keeps): who stands against the firm
+  /// and at what repute, and what neglect has sent each of
+  /// them — every word of it read from the rivals' state and
+  /// its ledger, nothing invented, and an empty street stated
+  /// as plainly as a full one.
+  List<String> _rivalsAnswer() {
+    final RivalsState? rivals = _session.rivals;
+    if (rivals == null) {
+      return <String>['No record of the other houses stands with the firm.'];
+    }
+    if (!rivals.hasRivals) {
+      if (rivals.seatedFromStandingConfig) {
+        return <String>[
+          'No rival houses stand against the firm. This firm was '
+              'founded before the street was dealt at a founding, '
+              'and its save carries no rivals, so the street '
+              'stands empty for it.',
+        ];
+      }
+      return <String>[
+        'No rival houses stand against the firm. None were '
+            'called for at the founding, and the street stands '
+            'quiet.',
+      ];
+    }
+    final List<String> lines = <String>[];
+    final List<String> parts = <String>[];
+    for (final RivalHouse house in rivals.houses) {
+      parts.add(
+        '${house.name} stands at ${clientStandingWord(house.standing)} '
+        'standing',
+      );
+    }
+    lines.add('The street against the firm: ${parts.join('; ')}.');
+    if (rivals.inheritances.isEmpty) {
+      lines.add(
+        'Nothing of the firm\'s has gone to them. What they '
+        'take, they take only where the firm lets it go — a '
+        'meeting declined, an introduction left waiting, a '
+        'book left unserved — and none of that stands on the '
+        'record yet.',
+      );
+    } else {
+      final List<String> taken = <String>[];
+      for (final RivalInheritance entry in rivals.inheritances) {
+        final RivalHouse? house = rivals.houseFor(entry.rivalID);
+        if (house == null) {
+          continue;
+        }
+        taken.add(
+          entry.count > 1
+              ? '${house.name} took ${entry.count} of the pooled '
+                  'book\'s clients in ${formatMonthYear(entry.date)}'
+              : '${house.name} took ${entry.subjectName} in '
+                  '${formatMonthYear(entry.date)}',
+        );
+      }
+      if (taken.isNotEmpty) {
+        lines.add('What neglect has sent them: ${taken.join('; ')}.');
       }
     }
     return lines;

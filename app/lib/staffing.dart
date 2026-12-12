@@ -59,6 +59,7 @@ import 'clients.dart';
 import 'founding.dart' show formatCents;
 import 'house.dart' show brokerPayOfficeLine;
 import 'house_state.dart';
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing_state.dart';
 import 'tray_state.dart';
@@ -258,6 +259,7 @@ bool reconcileStaffing({
   MessageTrayState? tray,
   LineBanks? banks,
   int firmSeed = 0,
+  RivalsState? rivals,
 }) {
   final String monthKey = trayMonthKey(today);
   final String? seated = house.lastCapacityMonthKey;
@@ -316,6 +318,28 @@ bool reconcileStaffing({
     pooled.standing =
         (pooled.standing + ClientConduct.neglect.baseMovement)
             .clamp(0, 100);
+    // Where a rival stands seated, the drift goes somewhere
+    // the morning can name (Decision 88, the rivals build):
+    // the house the dealing chooses takes the drifted
+    // clients, the memorandum names it, and the street's
+    // ledger keeps the count. With no rival seated, the
+    // drift stands as it always has — away, to no named
+    // house.
+    final RivalHouse? driftHouse = inheritingHouse(
+      rivals: rivals,
+      firmSeed: firmSeed,
+      key: 'drift-$monthKey',
+    );
+    if (driftHouse != null && rivals != null) {
+      recordInheritance(
+        rivals: rivals,
+        house: driftHouse,
+        date: today,
+        kind: RivalInheritanceKind.pooledDrift,
+        subjectName: 'The pooled book',
+        count: drift,
+      );
+    }
     if (tray != null && banks != null) {
       addHouseMemorandum(
         tray: tray,
@@ -324,11 +348,17 @@ bool reconcileStaffing({
         id: 'memo-pooled-drift-$monthKey',
         date: today,
         subject: 'Clients Drift Away',
-        fact: 'The pooled book stood larger than the staff '
-            'could serve well, and $drift of its clients '
-            'drifted away this month. The book now counts '
-            '${pooled.clientCount} clients, and its standing '
-            'felt the strain.',
+        fact: driftHouse == null
+            ? 'The pooled book stood larger than the staff '
+                'could serve well, and $drift of its clients '
+                'drifted away this month. The book now counts '
+                '${pooled.clientCount} clients, and its standing '
+                'felt the strain.'
+            : 'The pooled book stood larger than the staff '
+                'could serve well, and $drift of its clients '
+                'drifted away this month, to ${driftHouse.name}. '
+                'The book now counts ${pooled.clientCount} '
+                'clients, and its standing felt the strain.',
       );
     }
   } else if (pooled.clientCount < capacity) {

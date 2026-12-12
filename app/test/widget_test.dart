@@ -166,6 +166,8 @@ import 'package:stocks_dynasty/house_state.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
+import 'package:stocks_dynasty/rivals.dart';
+import 'package:stocks_dynasty/rivals_state.dart';
 import 'package:stocks_dynasty/saves.dart';
 import 'package:stocks_dynasty/staffing.dart';
 import 'package:stocks_dynasty/staffing_state.dart';
@@ -8892,6 +8894,764 @@ void main() {
     );
     expect(find.textContaining('retired at the turn'), findsWidgets);
   });
+
+  // The rivals (Decisions 23 and 88, the rivals build): the
+  // roster parses strictly, the dealing seats the player's
+  // count deterministically from the run's seed — none, some,
+  // and the full ten — the street round-trips through the one
+  // save chain, and a rivals file written before a field
+  // existed reads it at its standing default.
+  test('The street is dealt deterministically and saves whole', () async {
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+
+    final RivalsState none = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 0,
+      seatedOn: opened,
+    );
+    expect(none.houses, isEmpty);
+    expect(none.chosenCount, 0);
+    expect(none.hasRivals, isFalse);
+
+    final RivalsState three = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: opened,
+    );
+    expect(three.houses, hasLength(3));
+    final RivalsState threeAgain = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: opened,
+    );
+    expect(threeAgain.houses, three.houses);
+    expect(threeAgain.encodeCanonical(), three.encodeCanonical());
+
+    final RivalsState ten = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 10,
+      seatedOn: opened,
+    );
+    expect(ten.houses, hasLength(10));
+    expect(ten.houses.map((RivalHouse house) => house.id).toSet(),
+        hasLength(10));
+    // A count past the choice's range seats the range's end.
+    expect(
+      seatRivals(
+        roster: rivalRoster,
+        firmSeed: 42,
+        count: 14,
+        seatedOn: opened,
+      ).houses,
+      hasLength(10),
+    );
+
+    // The inheritance dealing is as deterministic as the
+    // seating: the same departure in the same run names the
+    // same house, and no departure names a house off the
+    // street.
+    final RivalHouse? picked = inheritingHouse(
+      rivals: three,
+      firmSeed: 42,
+      key: 'declined-billy-durand-1926-6-2',
+    );
+    expect(picked, isNotNull);
+    expect(three.houseFor(picked!.id), picked);
+    expect(
+      inheritingHouse(
+        rivals: three,
+        firmSeed: 42,
+        key: 'declined-billy-durand-1926-6-2',
+      ),
+      picked,
+    );
+    expect(
+      inheritingHouse(rivals: none, firmSeed: 42, key: 'anything'),
+      isNull,
+    );
+    expect(inheritingHouse(rivals: null, firmSeed: 42, key: 'x'), isNull);
+
+    // The save chain: the street, with an inheritance in its
+    // ledger, writes through the session and reads back whole.
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000008',
+      services: services,
+    );
+    recordInheritance(
+      rivals: three,
+      house: picked,
+      date: const GameDate(year: 1926, month: 6, day: 2),
+      kind: RivalInheritanceKind.circleDeclined,
+      subjectName: 'Billy Durand',
+    );
+    session.rivals = three;
+    await session.saveNow();
+    final RivalsState restored =
+        await services.store.loadRivalsState('firm-test00000008');
+    expect(restored.encodeCanonical(), three.encodeCanonical());
+    expect(restored.inheritances.single.rivalID, picked.id);
+
+    // A street written before the ledger existed reads it as
+    // empty, and one written before the count was kept reads
+    // the count as none.
+    final Map<String, Object?> json =
+        parseJson(three.encodeCanonical()) as Map<String, Object?>;
+    json.remove('houses');
+    json.remove('inheritances');
+    json.remove('chosenCount');
+    final RivalsState older = RivalsState.fromJson(json);
+    expect(older.houses, isEmpty);
+    expect(older.inheritances, isEmpty);
+    expect(older.chosenCount, 0);
+  });
+
+  // Inheritance of neglect (Decision 88): a declined meeting
+  // names its house — in the memorandum the departure already
+  // writes, in the circle's own record of the withdrawal, and
+  // in the street's ledger — deterministically; and with no
+  // rivals seated the departure stands exactly as it stood
+  // before this build, to another house, unnamed.
+  test('A declined meeting names its house, or none stands', () {
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final CircleInvestor durand = circleRoster.forInvestor('billy-durand')!;
+
+    (InnerCircleState, MessageTrayState, RivalsState) arrange(int count) {
+      final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+      circle.meetableSince['billy-durand'] = opened;
+      final MessageTrayState tray = seedMessageTray(openedOn: opened);
+      final RivalsState rivals = seatRivals(
+        roster: rivalRoster,
+        firmSeed: 42,
+        count: count,
+        seatedOn: opened,
+      );
+      return (circle, tray, rivals);
+    }
+
+    final (InnerCircleState circle, MessageTrayState tray, RivalsState rivals) =
+        arrange(3);
+    final RivalHouse? house = declineCircleMeeting(
+      circle: circle,
+      investor: durand,
+      today: opened,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+      rivals: rivals,
+    );
+    expect(house, isNotNull);
+    expect(rivals.houseFor(house!.id), house);
+    expect(circle.withdrawnTo['billy-durand'], house.id);
+    final TrayItem memo = tray.itemFor('memo-circle-declined-billy-durand')!;
+    expect(memo.subject, 'A Meeting Declined');
+    expect(memo.body, contains(house.name));
+    expect(rivals.inheritances, hasLength(1));
+    expect(rivals.inheritances.single.kind,
+        RivalInheritanceKind.circleDeclined);
+    expect(rivals.inheritances.single.rivalID, house.id);
+    expect(rivals.inheritances.single.subjectName, durand.name);
+
+    // The same decline in the same run names the same house.
+    final (InnerCircleState circle2, MessageTrayState tray2,
+        RivalsState rivals2) = arrange(3);
+    final RivalHouse? house2 = declineCircleMeeting(
+      circle: circle2,
+      investor: durand,
+      today: opened,
+      tray: tray2,
+      banks: banks,
+      firmSeed: 42,
+      rivals: rivals2,
+    );
+    expect(house2, house);
+    expect(
+      tray2.itemFor('memo-circle-declined-billy-durand')!.body,
+      memo.body,
+    );
+
+    // No rivals seated: the departure stands as it always has.
+    final (InnerCircleState circle0, MessageTrayState tray0,
+        RivalsState rivals0) = arrange(0);
+    final RivalHouse? noHouse = declineCircleMeeting(
+      circle: circle0,
+      investor: durand,
+      today: opened,
+      tray: tray0,
+      banks: banks,
+      firmSeed: 42,
+      rivals: rivals0,
+    );
+    expect(noHouse, isNull);
+    expect(circle0.withdrawnTo, isEmpty);
+    expect(rivals0.inheritances, isEmpty);
+    expect(
+      tray0.itemFor('memo-circle-declined-billy-durand')!.body,
+      contains('has taken his account to another house for now'),
+    );
+  });
+
+  // An emptied regard (Decision 88): the month's judgment
+  // closes the account, and the closing names its house in
+  // the account's own history, in the memorandum, in the
+  // circle's record, and in the ledger.
+  test('An emptied regard names the house it went to', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final RivalsState rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: opened,
+    );
+    final CircleInvestor durand = circleRoster.forInvestor('billy-durand')!;
+    acceptCircleMeeting(
+      circle: circle,
+      investor: durand,
+      today: opened,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+      firmName: 'Test and Co.',
+    );
+    final CircleMemberState member = circle.memberFor('billy-durand')!;
+    member.account.standing = 0;
+
+    bool reconcile(GameDate today) {
+      return reconcileInnerCircle(
+        circle: circle,
+        circleRoster: circleRoster,
+        book: book,
+        clientRoster: roster,
+        tray: tray,
+        banks: banks,
+        engine: engine,
+        house: null,
+        bankruptcy: null,
+        today: today,
+        rivals: rivals,
+      );
+    }
+
+    // February seats the month silently; March judges, and
+    // the emptied regard closes the account to a named house.
+    reconcile(const GameDate(year: 1926, month: 2, day: 2));
+    expect(member.account.isClosed, isFalse);
+    reconcile(const GameDate(year: 1926, month: 3, day: 2));
+    expect(member.account.isClosed, isTrue);
+    final String? houseID = circle.withdrawnTo['billy-durand'];
+    expect(houseID, isNotNull);
+    final RivalHouse house = rivals.houseFor(houseID!)!;
+    expect(
+      member.account.history.last.text,
+      'His regard emptied, and he took his account to ${house.name}.',
+    );
+    expect(
+      tray.itemFor('memo-circle-emptied-billy-durand-1926-3')!.body,
+      contains('taken his business to ${house.name}'),
+    );
+    expect(rivals.inheritances, hasLength(1));
+    expect(rivals.inheritances.single.kind,
+        RivalInheritanceKind.circleEmptied);
+    expect(rivals.inheritances.single.rivalID, house.id);
+  });
+
+  // An introduction missed (Decision 88): an investor left
+  // waiting past the delay grace takes his account to a named
+  // house, and the memorandum, the circle's record, and the
+  // ledger all carry the naming.
+  test('An introduction missed names the house it went to', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    // Sloane stands in the book at the bridge standing, so
+    // Barook — who bridges through him — stands meetable.
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'alfred-sloane',
+          joinedOn: opened,
+          standing: 60,
+          cashCents: 100000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final RivalsState rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: opened,
+    );
+    final CircleInvestor barook = circleRoster.forInvestor('bernard-barook')!;
+
+    bool reconcile(GameDate today) {
+      return reconcileInnerCircle(
+        circle: circle,
+        circleRoster: circleRoster,
+        book: book,
+        clientRoster: roster,
+        tray: tray,
+        banks: banks,
+        engine: engine,
+        house: null,
+        bankruptcy: null,
+        today: today,
+        rivals: rivals,
+      );
+    }
+
+    // The founding morning stamps him meetable; left waiting
+    // past the grace, he goes — to a named house.
+    reconcile(opened);
+    expect(circle.meetableSince['bernard-barook'], opened);
+    reconcile(const GameDate(year: 1926, month: 4, day: 15));
+    expect(circle.meetableSince.containsKey('bernard-barook'), isFalse);
+    final String? houseID = circle.withdrawnTo['bernard-barook'];
+    expect(houseID, isNotNull);
+    final RivalHouse house = rivals.houseFor(houseID!)!;
+    final TrayItem memo =
+        tray.itemFor('memo-circle-missed-bernard-barook-192604')!;
+    expect(memo.subject, 'An Introduction Missed');
+    expect(memo.body, contains('has taken his account to ${house.name}'));
+    expect(
+      rivals.inheritances.any(
+        (RivalInheritance entry) =>
+            entry.kind == RivalInheritanceKind.circleMissed &&
+            entry.rivalID == house.id &&
+            entry.subjectName == barook.name,
+      ),
+      isTrue,
+    );
+  });
+
+  // The pooled book's drift (Decisions 44 and 88): the one
+  // neglect departure of the client book names its house in
+  // the memorandum it already writes, and the ledger keeps
+  // the count; with no rivals seated the drift stands as it
+  // always has, away to no named house.
+  test('The pooled drift names its house, or none stands', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+
+    (HouseState, ClientBookState, MessageTrayState) arrange() {
+      final HouseState house = HouseState(
+        openedOn: opened,
+        lastSettledOn: opened,
+        brokers: <StaffBroker>[
+          StaffBroker(
+            brokerID: kHeadBrokerID,
+            name: 'Elias Chen',
+            isHeadBroker: true,
+          ),
+        ],
+      );
+      final ClientBookState book = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 32,
+          combinedFundsCents: 32 * kPooledFundsPerClientCents,
+          standing: 60,
+        ),
+      );
+      final MessageTrayState tray = seedMessageTray(openedOn: opened);
+      return (house, book, tray);
+    }
+
+    final (HouseState house, ClientBookState book, MessageTrayState tray) =
+        arrange();
+    final RivalsState rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: opened,
+    );
+    reconcileStaffing(
+      house: house,
+      book: book,
+      roster: roster,
+      today: opened,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+      rivals: rivals,
+    );
+    expect(book.pooled.clientCount, 32);
+    reconcileStaffing(
+      house: house,
+      book: book,
+      roster: roster,
+      today: const GameDate(year: 1926, month: 2, day: 2),
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+      rivals: rivals,
+    );
+    expect(book.pooled.clientCount, 30);
+    expect(rivals.inheritances, hasLength(1));
+    final RivalInheritance drift = rivals.inheritances.single;
+    expect(drift.kind, RivalInheritanceKind.pooledDrift);
+    expect(drift.count, 2);
+    final RivalHouse driftHouse = rivals.houseFor(drift.rivalID)!;
+    expect(
+      tray.itemFor('memo-pooled-drift-1926-02')!.body,
+      contains('drifted away this month, to ${driftHouse.name}.'),
+    );
+
+    // No rivals seated: the same drift, to no named house.
+    final (HouseState house0, ClientBookState book0, MessageTrayState tray0) =
+        arrange();
+    reconcileStaffing(
+      house: house0,
+      book: book0,
+      roster: roster,
+      today: opened,
+      tray: tray0,
+      banks: banks,
+      firmSeed: 42,
+    );
+    reconcileStaffing(
+      house: house0,
+      book: book0,
+      roster: roster,
+      today: const GameDate(year: 1926, month: 2, day: 2),
+      tray: tray0,
+      banks: banks,
+      firmSeed: 42,
+    );
+    expect(book0.pooled.clientCount, 30);
+    expect(
+      tray0.itemFor('memo-pooled-drift-1926-02')!.body,
+      contains('drifted away this month. The book now counts'),
+    );
+  });
+
+  // The Other Houses page states the street from real state:
+  // the seated houses by name and repute, and under one of
+  // them the inheritance the ledger carries; an empty street
+  // seated from a standing save says so in its own words.
+  testWidgets('The Other Houses page states the street as it stands',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-page-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000009',
+      services: SaveServices.inDirectory(documents),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final RivalsState rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    recordInheritance(
+      rivals: rivals,
+      house: rivals.houses.first,
+      date: const GameDate(year: 1926, month: 3, day: 2),
+      kind: RivalInheritanceKind.circleDeclined,
+      subjectName: 'Billy Durand',
+    );
+    session.rivals = rivals;
+
+    await tester.pumpWidget(
+      MaterialApp(home: RivalsPage(session: session)),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text(rivals.houses.first.name).evaluate().isNotEmpty,
+    );
+    for (final RivalHouse house in rivals.houses) {
+      expect(find.text(house.name), findsOneWidget);
+      expect(
+        find.textContaining('The street holds them at'),
+        findsWidgets,
+      );
+    }
+    expect(
+      find.textContaining(
+        'Billy Durand came to them in March 1926, when a meeting '
+        'was declined.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Nothing of this firm\'s has come to them.'),
+      findsWidgets,
+    );
+
+    // An empty street, seated at a restore from the standing
+    // save's own count, states its standing plainly.
+    session.rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 0,
+      seatedOn: const GameDate(year: 1926, month: 1, day: 2),
+      fromStandingConfig: true,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: RivalsPage(session: session)),
+    );
+    await _settleUntil(
+      tester,
+      () => find
+          .textContaining('founded before the street was dealt')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(
+      find.textContaining('its save carries no rivals, so none stand'),
+      findsOneWidget,
+    );
+  });
+
+  // The assistant states the rivals from real state (Decision
+  // 97): her Other Houses answer names the seated street and
+  // what neglect has sent it, read from the rivals' state.
+  testWidgets('The assistant states the other houses from the record',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-talk-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000010',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.clientBook = ClientBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    final RivalRoster rivalRoster = parseRivalRoster(
+      File('assets/clients/era1-rivals.json').readAsStringSync(),
+    );
+    final RivalsState rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: 42,
+      count: 3,
+      seatedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    recordInheritance(
+      rivals: rivals,
+      house: rivals.houses.first,
+      date: const GameDate(year: 1926, month: 3, day: 2),
+      kind: RivalInheritanceKind.circleMissed,
+      subjectName: 'Bernard Barook',
+    );
+    session.rivals = rivals;
+
+    await tester.pumpWidget(
+      MaterialApp(home: AssistantConversationPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The Other Houses').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('The Other Houses'));
+    await _settleUntilLong(
+      tester,
+      () => find
+          .textContaining('The street against the firm:')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(
+      find.textContaining('${rivals.houses.first.name} stands at'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'What neglect has sent them: ${rivals.houses.first.name} took '
+        'Bernard Barook in March 1926.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // The founding choice (Decision 23): the naming page's
+  // count stands in the run — a founding that picks three
+  // houses writes a street of three to the rivals file, and
+  // the office's Other Houses door opens on those very names.
+  testWidgets('The founding seats the street the player chose',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    await _settleUntilLong(
+      tester,
+      () => _rivalsStateOnDisk(documents) != null,
+    );
+    final RivalsState street = _rivalsStateOnDisk(documents)!;
+    expect(street.chosenCount, 3);
+    expect(street.houses, hasLength(3));
+    expect(street.seatedFromStandingConfig, isFalse);
+
+    await tester.ensureVisible(find.text('The Other Houses'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Other Houses'));
+    await _settleUntil(
+      tester,
+      () => find.byType(RivalsPage).evaluate().isNotEmpty,
+    );
+    for (final RivalHouse house in street.houses) {
+      expect(find.text(house.name), findsOneWidget);
+    }
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -9232,6 +9992,31 @@ Future<void> _scrollDetailTo(WidgetTester tester, Finder finder) async {
 /// the folder holds more than one — the companion of
 /// [_messageTrayOnDisk] for the household that stands in the
 /// saves folder's houses folder beside the firm.
+/// The one rival street standing in the documents folder's
+/// saves folder's rivals folder beside the firm, read the way
+/// [_houseStateOnDisk] reads the household.
+RivalsState? _rivalsStateOnDisk(Directory documents) {
+  final Directory rivals = Directory(
+    '${documents.path}/saves/${FirmSaveStore.rivalStatesFolderName}',
+  );
+  if (!rivals.existsSync()) {
+    return null;
+  }
+  final List<File> files = rivals
+      .listSync()
+      .whereType<File>()
+      .where((File file) => file.path.endsWith('.json'))
+      .toList();
+  if (files.length != 1) {
+    return null;
+  }
+  try {
+    return RivalsState.fromJson(parseJson(files.single.readAsStringSync()));
+  } catch (_) {
+    return null;
+  }
+}
+
 HouseState? _houseStateOnDisk(Directory documents) {
   final Directory houses = Directory(
     '${documents.path}/saves/${FirmSaveStore.houseStatesFolderName}',

@@ -37,6 +37,7 @@ import 'founding.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing.dart';
 import 'tray_state.dart';
@@ -226,6 +227,7 @@ Future<void> openSavedFirm(
             tray: session.messageTray,
             banks: banks,
             firmSeed: engine.config.seed,
+            rivals: session.rivals,
           );
         }
         final ClientBookState? standingBook = session.clientBook;
@@ -346,6 +348,7 @@ Future<void> openSavedFirm(
             tray: session.messageTray,
             banks: standingBanks,
             firmSeed: engine.config.seed,
+            rivals: session.rivals,
           );
         }
       };
@@ -411,6 +414,7 @@ Future<void> openSavedFirm(
             house: session.house,
             bankruptcy: session.bankruptcy,
             today: engine.clock.currentDate,
+            rivals: session.rivals,
           );
         }
       };
@@ -463,6 +467,48 @@ Future<void> openSavedFirm(
   } catch (_) {
     // The era record could not be seated: the firm opens
     // without one, as firms opened before this build.
+  }
+  // The restored firm's street stands beside its era record
+  // (the rivals build, lib/rivals_state.dart), under the
+  // circle's own discipline: the saved street is read back as
+  // it was left — its houses, its ledger of inheritances; a
+  // firm whose save predates the rivals — every firm founded
+  // before this build — opens with a street seated from the
+  // rival count its standing save already carries, none for
+  // every such firm, and the seating is marked as standing
+  // from the save's own count, so the Other Houses page
+  // states an empty street honestly. The firm is never
+  // refused for its street's sake, and the observers above
+  // read the street as it stands at the call, as they read
+  // the household.
+  try {
+    RivalsState? rivals;
+    try {
+      rivals = await services.store.loadRivalsState(save.firmID);
+    } catch (_) {
+      rivals = null;
+    }
+    if (rivals == null) {
+      RivalRoster? rivalRoster;
+      try {
+        rivalRoster = await loadRivalRoster();
+      } catch (_) {
+        rivalRoster = null;
+      }
+      if (rivalRoster != null) {
+        rivals = seatRivals(
+          roster: rivalRoster,
+          firmSeed: engine.config.seed,
+          count: engine.config.rivalCount,
+          seatedOn: save.clock.currentDate,
+          fromStandingConfig: true,
+        );
+      }
+    }
+    session.rivals = rivals;
+  } catch (_) {
+    // The street could not be seated: the firm opens without
+    // one, as firms opened before this build.
   }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
@@ -655,6 +701,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // same terms.
     try {
       await _services.store.deleteEraState(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's street goes with its era record, on the
+    // same terms.
+    try {
+      await _services.store.deleteRivalsState(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }

@@ -62,6 +62,7 @@ import 'firms.dart';
 import 'founding.dart';
 import 'house.dart';
 import 'house_state.dart';
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray_state.dart';
@@ -398,12 +399,22 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   } catch (_) {
     circleRoster = null;
   }
+  RivalRoster? rivalRoster;
+  try {
+    rivalRoster = await loadRivalRoster();
+  } catch (_) {
+    rivalRoster = null;
+  }
 
   final GameEngine engine = GameEngine(
     config: GameConfig(
       seed: entropySeed(),
       difficulty: oldSave.config.difficulty,
-      rivalCount: 0,
+      // The street stands across the dynasty's fall (the
+      // rivals build): the new book opens under the same
+      // count of rival houses the closed firm chose, dealt
+      // fresh from the new run's seed.
+      rivalCount: oldSave.config.rivalCount,
     ),
     pack: pack,
     headBroker: oldSave.headBroker,
@@ -472,6 +483,7 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         house: session.house,
         bankruptcy: session.bankruptcy,
         today: engine.clock.currentDate,
+        rivals: session.rivals,
       );
     }
     // The era record is brought forward last of all (the era
@@ -521,6 +533,20 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
     book: session.clientBook,
     circle: session.circle,
   );
+  // The restarted firm's street seats beside its era record
+  // (the rivals build): the same count the closed firm stood
+  // under, dealt from the new run's seed where the roster
+  // stands — the houses are the street's, not the fallen
+  // firm's, and their ledger opens empty with the new book.
+  final RivalRoster? standingRivalRoster = rivalRoster;
+  if (standingRivalRoster != null) {
+    session.rivals = seatRivals(
+      roster: standingRivalRoster,
+      firmSeed: engine.config.seed,
+      count: engine.config.rivalCount,
+      seatedOn: openedOn,
+    );
+  }
   await session.open();
 
   // The closing stands in the dynasty's record: the Legacy
@@ -592,6 +618,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteEraState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteRivalsState(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }

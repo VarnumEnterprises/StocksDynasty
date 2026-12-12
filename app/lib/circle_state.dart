@@ -58,6 +58,7 @@ import 'clients.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
 import 'house.dart' show attributeCommission;
 import 'house_state.dart';
+import 'rivals_state.dart';
 import 'staffing.dart' show keyLoadForBroker;
 import 'staffing_state.dart' show kKeyClientsPerBroker;
 import 'tray_state.dart';
@@ -817,10 +818,12 @@ class InnerCircleState {
     List<CircleMemberState>? members,
     Map<String, GameDate>? meetableSince,
     Map<String, GameDate>? withdrawnUntil,
+    Map<String, String>? withdrawnTo,
     this.lastMonthlyKey,
   })  : members = members ?? <CircleMemberState>[],
         meetableSince = meetableSince ?? <String, GameDate>{},
-        withdrawnUntil = withdrawnUntil ?? <String, GameDate>{};
+        withdrawnUntil = withdrawnUntil ?? <String, GameDate>{},
+        withdrawnTo = withdrawnTo ?? <String, String>{};
 
   /// The morning the firm's book opened: the circle's own
   /// anchor, and the count the seasons-survived route reads.
@@ -836,6 +839,16 @@ class InnerCircleState {
   /// The morning each withdrawn investor's door opens again,
   /// by investor id.
   final Map<String, GameDate> withdrawnUntil;
+
+  /// The house each withdrawn investor's business went to
+  /// (Decision 88, the rivals build), by investor id: the
+  /// seated rival the departure named, where one stood to
+  /// name. A withdrawal from before the rivals build — or
+  /// from a street with no rivals seated — carries no entry,
+  /// and every surface states it as it always has: another
+  /// house, unnamed. The entry falls with the withdrawal
+  /// itself, at the meeting taken or the season run out.
+  final Map<String, String> withdrawnTo;
 
   /// The month key of the last monthly circle judgment, in
   /// the staffing judgment's manner: the first sight of the
@@ -906,6 +919,15 @@ class InnerCircleState {
         withdrawn[entry.key] = GameDate.fromJson(entry.value);
       }
     }
+    final Map<String, String> withdrawnHouses = <String, String>{};
+    final Object? rawWithdrawnTo = map['withdrawnTo'];
+    if (rawWithdrawnTo is Map<String, Object?>) {
+      for (final MapEntry<String, Object?> entry in rawWithdrawnTo.entries) {
+        if (entry.value is String) {
+          withdrawnHouses[entry.key] = entry.value as String;
+        }
+      }
+    }
     return InnerCircleState(
       openedOn: GameDate.fromJson(map['openedOn']),
       members: map['members'] is List<Object?>
@@ -916,6 +938,7 @@ class InnerCircleState {
           : <CircleMemberState>[],
       meetableSince: meetable,
       withdrawnUntil: withdrawn,
+      withdrawnTo: withdrawnHouses,
       lastMonthlyKey:
           map['lastMonthlyKey'] is String ? map['lastMonthlyKey'] as String : null,
     );
@@ -937,6 +960,11 @@ class InnerCircleState {
             for (final MapEntry<String, GameDate> entry
                 in withdrawnUntil.entries)
               entry.key: entry.value.toJson(),
+          },
+        if (withdrawnTo.isNotEmpty)
+          'withdrawnTo': <String, Object?>{
+            for (final MapEntry<String, String> entry in withdrawnTo.entries)
+              entry.key: entry.value,
           },
         if (lastMonthlyKey != null) 'lastMonthlyKey': lastMonthlyKey,
       };
@@ -1190,6 +1218,7 @@ void acceptCircleMeeting({
   circle.members.add(member);
   circle.meetableSince.remove(investor.id);
   circle.withdrawnUntil.remove(investor.id);
+  circle.withdrawnTo.remove(investor.id);
   applyCircleRegard(
     member: member,
     investor: investor,
@@ -1210,22 +1239,75 @@ void acceptCircleMeeting({
   );
 }
 
+/// Names the house one withdrawal goes to (Decision 88, the
+/// rivals build): the seated rival the dealing chooses for
+/// this departure, recorded against the withdrawal in the
+/// circle and in the street's ledger in the same motion, and
+/// returned so the departure's own words — the history line,
+/// the memorandum — can name it. Null where no rival stands
+/// seated: the departure then stands as it stood before the
+/// rivals build, to another house, unnamed, and nothing is
+/// recorded anywhere.
+RivalHouse? _withdrawToRival({
+  required InnerCircleState circle,
+  required RivalsState? rivals,
+  required int firmSeed,
+  required CircleInvestor investor,
+  required GameDate today,
+  required RivalInheritanceKind kind,
+  required String key,
+}) {
+  if (rivals == null) {
+    return null;
+  }
+  final RivalHouse? house = inheritingHouse(
+    rivals: rivals,
+    firmSeed: firmSeed,
+    key: key,
+  );
+  if (house == null) {
+    return null;
+  }
+  circle.withdrawnTo[investor.id] = house.id;
+  recordInheritance(
+    rivals: rivals,
+    house: house,
+    date: today,
+    kind: kind,
+    subjectName: investor.name,
+  );
+  return house;
+}
+
 /// Declines the meeting (Decision 88): the investor takes his
 /// account to another house for a season, and the tray says so
-/// plainly. The door opens again when the withdrawal runs out;
-/// repair by conduct is the circle's standing law, and a
-/// declined man may be met when he returns.
-void declineCircleMeeting({
+/// plainly — naming the house where a rival stands seated to
+/// take it (the rivals build). The door opens again when the
+/// withdrawal runs out; repair by conduct is the circle's
+/// standing law, and a declined man may be met when he returns.
+/// Returns the house the account went to, where one was named.
+RivalHouse? declineCircleMeeting({
   required InnerCircleState circle,
   required CircleInvestor investor,
   required GameDate today,
   required MessageTrayState tray,
   required LineBanks banks,
   required int firmSeed,
+  RivalsState? rivals,
 }) {
   circle.meetableSince.remove(investor.id);
   circle.withdrawnUntil[investor.id] =
       today.addingDays(kCircleWithdrawalDays);
+  final RivalHouse? house = _withdrawToRival(
+    circle: circle,
+    rivals: rivals,
+    firmSeed: firmSeed,
+    investor: investor,
+    today: today,
+    kind: RivalInheritanceKind.circleDeclined,
+    key: 'declined-${investor.id}-'
+        '${today.year}-${today.month}-${today.day}',
+  );
   addHouseMemorandum(
     tray: tray,
     banks: banks,
@@ -1233,10 +1315,15 @@ void declineCircleMeeting({
     id: 'memo-circle-declined-${investor.id}',
     date: today,
     subject: 'A Meeting Declined',
-    fact: '${investor.name} was not met, and has taken his '
-        'account to another house for now. The door may open '
-        'again in ${formatMonthYear(today.addingDays(kCircleWithdrawalDays))}.',
+    fact: house == null
+        ? '${investor.name} was not met, and has taken his '
+            'account to another house for now. The door may open '
+            'again in ${formatMonthYear(today.addingDays(kCircleWithdrawalDays))}.'
+        : '${investor.name} was not met, and has taken his '
+            'account to ${house.name} for now. The door may open '
+            'again in ${formatMonthYear(today.addingDays(kCircleWithdrawalDays))}.',
   );
+  return house;
 }
 
 /// The line bank a member's counsel speaks from: his own
@@ -1609,6 +1696,7 @@ bool reconcileInnerCircle({
   required HouseState? house,
   required BankruptcyState? bankruptcy,
   required GameDate today,
+  RivalsState? rivals,
 }) {
   bool changed = false;
   final int firmSeed = engine.config.seed;
@@ -1737,11 +1825,23 @@ bool reconcileInnerCircle({
       // and the door stands shut for the withdrawal's season.
       if (member.account.standing <= 0) {
         member.account.closedOn = today;
+        final RivalHouse? house = _withdrawToRival(
+          circle: circle,
+          rivals: rivals,
+          firmSeed: firmSeed,
+          investor: investor,
+          today: today,
+          kind: RivalInheritanceKind.circleEmptied,
+          key: 'emptied-${investor.id}-$monthKey',
+        );
         member.account.history.add(
           ClientHistoryEntry(
             date: today,
-            text: 'His regard emptied, and he took his account '
-                'to another house.',
+            text: house == null
+                ? 'His regard emptied, and he took his account '
+                    'to another house.'
+                : 'His regard emptied, and he took his account '
+                    'to ${house.name}.',
           ),
         );
         circle.withdrawnUntil[investor.id] =
@@ -1753,10 +1853,15 @@ bool reconcileInnerCircle({
           id: 'memo-circle-emptied-${investor.id}-$monthKey',
           date: today,
           subject: 'A Regard Emptied',
-          fact: '${investor.name} has closed his account and '
-              'taken his business to another house. Repair by '
-              'conduct stands open to a future meeting, as the '
-              'circle law runs.',
+          fact: house == null
+              ? '${investor.name} has closed his account and '
+                  'taken his business to another house. Repair by '
+                  'conduct stands open to a future meeting, as the '
+                  'circle law runs.'
+              : '${investor.name} has closed his account and '
+                  'taken his business to ${house.name}. Repair by '
+                  'conduct stands open to a future meeting, as the '
+                  'circle law runs.',
         );
         changed = true;
         continue;
@@ -1885,6 +1990,16 @@ bool reconcileInnerCircle({
       changed = true;
     } else if (today.compareTo(since.addingDays(kCircleDelayGraceDays)) >= 0) {
       circle.meetableSince.remove(investor.id);
+      final RivalHouse? house = _withdrawToRival(
+        circle: circle,
+        rivals: rivals,
+        firmSeed: firmSeed,
+        investor: investor,
+        today: today,
+        kind: RivalInheritanceKind.circleMissed,
+        key: 'missed-${investor.id}-'
+            '${today.year}${today.month.toString().padLeft(2, '0')}',
+      );
       circle.withdrawnUntil[investor.id] =
           today.addingDays(kCircleWithdrawalDays);
       addHouseMemorandum(
@@ -1895,9 +2010,13 @@ bool reconcileInnerCircle({
             '${today.year}${today.month.toString().padLeft(2, '0')}',
         date: today,
         subject: 'An Introduction Missed',
-        fact: '${investor.name} waited on an introduction the '
-            'firm did not take, and has taken his account to '
-            'another house for now. The door may open again.',
+        fact: house == null
+            ? '${investor.name} waited on an introduction the '
+                'firm did not take, and has taken his account to '
+                'another house for now. The door may open again.'
+            : '${investor.name} waited on an introduction the '
+                'firm did not take, and has taken his account to '
+                '${house.name} for now. The door may open again.',
       );
       changed = true;
     }

@@ -45,7 +45,10 @@
 //     open and the failure is stated on the page; the engine never
 //     stands on invented data.
 //   * GameConfig carries a rival count. The founding mockups carry
-//     no rival control (rivals are a later line), so the count is 0.
+//     no rival control; the rivals build (Decisions 23 and 88)
+//     presents the choice on the naming page in the house dress —
+//     none to ten houses — and the count the player picks rides
+//     the config into the save and deals the street.
 //
 // State lives in memory for the length of the flow: going Back keeps
 // every entry. Persistence stands in lib/saves.dart: the office
@@ -79,6 +82,8 @@ import 'era_state.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
+import 'rivals.dart';
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing.dart';
 import 'trading.dart';
@@ -500,6 +505,13 @@ class FoundingState {
   final CharacterDraft assistantDraft;
   late final TextEditingController firmNameController;
   Difficulty difficulty = Difficulty.standard;
+
+  /// How many rival houses stand against the firm (Decision
+  /// 23): the player's own choice on the naming page, none to
+  /// ten, standing at none until the player says otherwise.
+  /// The count rides the engine's GameConfig into the save,
+  /// and the street is dealt from it at the founding.
+  int rivalCount = 0;
 
   void dispose() {
     brokerDraft.dispose();
@@ -1412,9 +1424,13 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
     // the parse is done long before the player reaches the office.
     // The founding call awaits the same load; a failure surfaces
     // there, not here. The news deck warms beside it, for the
-    // founding morning's paper (Decision 83, lib/news.dart).
+    // founding morning's paper (Decision 83, lib/news.dart), and
+    // the rival roster beside them (the rivals build): the
+    // founding gate awaits the same load, so the street's proof
+    // costs the opening nothing it has not already paid.
     loadStarterPack().ignore();
     loadNewsDeck().ignore();
+    loadRivalRoster().ignore();
   }
 
   CharacterDraft get _draft =>
@@ -2504,6 +2520,40 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The rival roster is proven here under the same rule
+    // (the rivals build, Decisions 23 and 88): the pool stands
+    // in it as authored, the street is dealt from it at the
+    // founding by the player's own count, and a file that
+    // cannot be read opens no firm.
+    final RivalRoster rivalRoster;
+    try {
+      rivalRoster = await loadRivalRoster();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('The Other Houses'),
+            content: const Text(
+              'The bundled rival houses could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -2513,7 +2563,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       config: GameConfig(
         seed: entropySeed(),
         difficulty: _founding.difficulty,
-        rivalCount: 0,
+        rivalCount: _founding.rivalCount,
       ),
       pack: pack,
       headBroker: OfficeCharacter(
@@ -2623,6 +2673,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           tray: session.messageTray,
           banks: banks,
           firmSeed: engine.config.seed,
+          rivals: session.rivals,
         );
       }
       final MessageTrayState? tray = session.messageTray;
@@ -2662,6 +2713,7 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           house: session.house,
           bankruptcy: session.bankruptcy,
           today: engine.clock.currentDate,
+          rivals: session.rivals,
         );
       }
       // The era record is brought forward last of all (the
@@ -2739,6 +2791,20 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       openedOn: engine.clock.currentDate,
       book: session.clientBook,
       circle: session.circle,
+    );
+    // The firm's street is seated beside the era record (the
+    // rivals build, Decisions 23 and 88): the houses the
+    // player's own count calls for, dealt from the roster by
+    // the run's seed, so the same seed seats the same street
+    // on every device. The founding write that follows carries
+    // the street with the firm, inside the one save chain, and
+    // the turn observer above names its houses where neglect
+    // sends business to them.
+    session.rivals = seatRivals(
+      roster: rivalRoster,
+      firmSeed: engine.config.seed,
+      count: engine.config.rivalCount,
+      seatedOn: engine.clock.currentDate,
     );
     // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
@@ -2921,6 +2987,51 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
                         color: kInkBrown.withValues(alpha: 0.85),
                         height: 1.5,
                       ),
+                    ),
+                    const SizedBox(height: 30),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'The Other Houses',
+                        style: brandSerif(
+                          fontSize: 24,
+                          color: kBrandNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Other houses stand on the street, and business '
+                      'the firm neglects may go to them. Choose how '
+                      'many stand against you — none at all, or up to '
+                      'ten. The choice stands for the run.',
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 15,
+                        color: kInkBrown.withValues(alpha: 0.85),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.center,
+                      children: <Widget>[
+                        for (int count = 0;
+                            count <= kMaxRivalHouses;
+                            count++)
+                          _OptionPlaque(
+                            label: count == 0 ? 'None' : '$count',
+                            selected: _founding.rivalCount == count,
+                            onPressed: () {
+                              setState(() {
+                                _founding.rivalCount = count;
+                              });
+                            },
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 22),
                     _PlaqueButton(
@@ -3316,6 +3427,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openRivals() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return RivalsPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openFixtures() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -3515,6 +3639,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'The Inner Circle',
                         width: 300,
                         onPressed: _openCircle,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'The Other Houses',
+                        width: 300,
+                        onPressed: _openRivals,
                       ),
                     ),
                     const SizedBox(height: 14),

@@ -46,6 +46,7 @@ import 'circle_state.dart';
 import 'client_state.dart';
 import 'era_state.dart';
 import 'house_state.dart';
+import 'rivals_state.dart';
 import 'tray_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
@@ -218,6 +219,14 @@ class FirmSaveStore {
   /// reason as the circles': the firm list's read of the
   /// saves folder never meets an era record.
   static const String eraStatesFolderName = 'eras';
+
+  /// The folder inside the saves folder where the rival
+  /// houses' states stand (the rivals build, lib/
+  /// rivals_state.dart): one file per firm, named for the
+  /// firm as the saves are. A folder of its own for the same
+  /// reason as the era records': the firm list's read of the
+  /// saves folder never meets a street.
+  static const String rivalStatesFolderName = 'rivals';
 
   /// The folder inside the saves folder where the dynasty's
   /// Legacy record stands (lib/bankruptcy_state.dart): one
@@ -968,6 +977,106 @@ class FirmSaveStore {
     }
   }
 
+  Future<Directory> _rivalStatesDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory rivals = Directory(
+      path.join(saves.path, rivalStatesFolderName),
+    );
+    if (!await rivals.exists()) {
+      await rivals.create(recursive: true);
+    }
+    return rivals;
+  }
+
+  File _rivalStateFileFor(Directory rivals, String firmID) {
+    return File(path.join(rivals.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's rival houses beside its save,
+  /// atomically, the save's own way, inside the session's one
+  /// save chain immediately after the era record: firm, book,
+  /// tray, household, bankruptcy record, circle, era record,
+  /// and street are never written by two hands at once.
+  Future<void> saveRivalsState(String firmID, RivalsState rivals) async {
+    final String bytes;
+    try {
+      bytes = rivals.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory rivalsDir;
+    try {
+      rivalsDir = await _rivalStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _rivalStateFileFor(rivalsDir, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's rival houses back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose street cannot
+  /// be read — every firm founded before the rivals build —
+  /// seats its street from the rival count its standing save
+  /// already carries, and the firm itself is never refused for
+  /// its street's sake.
+  Future<RivalsState> loadRivalsState(String firmID) async {
+    final Directory rivalsDir;
+    try {
+      rivalsDir = await _rivalStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _rivalStateFileFor(rivalsDir, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return RivalsState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's rival houses — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already
+  /// gone is not an error.
+  Future<void> deleteRivalsState(String firmID) async {
+    final Directory rivalsDir;
+    try {
+      rivalsDir = await _rivalStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _rivalStateFileFor(rivalsDir, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
   Future<File> _legacyRecordFile() async {
     final Directory saves = await _savesDirectory();
     final Directory legacy = Directory(
@@ -1434,6 +1543,16 @@ class FirmSession {
   /// and the circle have settled the morning.
   EraState? era;
 
+  /// The firm's rival houses (lib/rivals_state.dart), where
+  /// they stand: set beside the era record by the founding and
+  /// the restore, and written inside the same save chain
+  /// immediately after it — firm, book, tray, household,
+  /// bankruptcy record, circle, era record, and street land
+  /// together or fail together. The departures the circle and
+  /// the staffing judgments record name their houses from it
+  /// as the turns complete.
+  RivalsState? rivals;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1564,6 +1683,10 @@ class FirmSession {
       final EraState? standingEra = era;
       if (standingEra != null) {
         await services.store.saveEraState(firmID, standingEra);
+      }
+      final RivalsState? standingRivals = rivals;
+      if (standingRivals != null) {
+        await services.store.saveRivalsState(firmID, standingRivals);
       }
     } catch (_) {
       onSaveError?.call(

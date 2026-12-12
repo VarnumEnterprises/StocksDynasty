@@ -31,6 +31,7 @@ import 'client_state.dart';
 import 'client_trading.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
+import 'rivals_state.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray.dart';
@@ -70,6 +71,7 @@ Future<void> reconcileSessionCircle(FirmSession session) async {
     house: session.house,
     bankruptcy: session.bankruptcy,
     today: session.engine.clock.currentDate,
+    rivals: session.rivals,
   );
   if (changed) {
     // The write rides the session's chain unawaited, as the
@@ -467,11 +469,23 @@ class _InnerCirclePageState extends State<InnerCirclePage> {
       );
     }
     if (circle.isWithdrawn(investor.id, _today)) {
+      // The house his business went to, where the departure
+      // named one (the rivals build): stated from the
+      // circle's own record and the seated street, never
+      // invented on the page.
+      final String? withdrawnHouseID = circle.withdrawnTo[investor.id];
+      final RivalHouse? withdrawnHouse = withdrawnHouseID == null
+          ? null
+          : _session.rivals?.houseFor(withdrawnHouseID);
       lines.add(
         _circleText(
-          'He has taken his account to another house for now. '
-          'The door opens again in '
-          '${formatMonthYear(circle.withdrawnUntil[investor.id]!)}.',
+          withdrawnHouse == null
+              ? 'He has taken his account to another house for now. '
+                  'The door opens again in '
+                  '${formatMonthYear(circle.withdrawnUntil[investor.id]!)}.'
+              : 'He has taken his account to ${withdrawnHouse.name} '
+                  'for now. The door opens again in '
+                  '${formatMonthYear(circle.withdrawnUntil[investor.id]!)}.',
           size: 15,
         ),
       );
@@ -811,22 +825,29 @@ class _CircleMeetingPageState extends State<CircleMeetingPage> {
             label: 'Decline the Meeting',
             width: 300,
             onPressed: () async {
-              declineCircleMeeting(
+              final RivalHouse? house = declineCircleMeeting(
                 circle: circle,
                 investor: investor,
                 today: _today,
                 tray: tray,
                 banks: banks,
                 firmSeed: _session.engine.config.seed,
+                rivals: _session.rivals,
               );
               await _session.saveNow();
               if (mounted) {
                 setState(() {
-                  _outcomeLine = 'The meeting is declined. '
-                      '${investor.name} has taken his account to '
-                      'another house for now; the door may open '
-                      'again, and regard, when it comes, will be '
-                      'earned by conduct.';
+                  _outcomeLine = house == null
+                      ? 'The meeting is declined. '
+                          '${investor.name} has taken his account to '
+                          'another house for now; the door may open '
+                          'again, and regard, when it comes, will be '
+                          'earned by conduct.'
+                      : 'The meeting is declined. '
+                          '${investor.name} has taken his account to '
+                          '${house.name} for now; the door may open '
+                          'again, and regard, when it comes, will be '
+                          'earned by conduct.';
                 });
               }
             },

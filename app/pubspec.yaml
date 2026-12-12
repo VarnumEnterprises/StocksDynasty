@@ -108,6 +108,13 @@ flutter:
     # Book and Client Detail screens.
     - assets/clients/era1-clients.json
     - assets/clients/era1-circle.json
+    # The Era 1 rival houses: the authored pool the founding
+    # deals a firm's street from, by the player's own choice of
+    # none to ten (Decision 23), and the houses neglect sends
+    # business to (Decision 88). Loaded by the app-layer loader
+    # in lib/rivals_state.dart, proven at the founding gate, and
+    # read by the Other Houses page and the departures.
+    - assets/clients/era1-rivals.json
     # The Era 1 line banks of the Decision 89 variation engine:
     # the written lines the message tray and the assistant speak
     # from, authored for this project in the period voice (see
