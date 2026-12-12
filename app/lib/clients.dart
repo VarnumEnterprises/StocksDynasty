@@ -76,6 +76,8 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'circle.dart';
+import 'circle_state.dart';
 import 'client_state.dart';
 import 'company.dart';
 import 'founding.dart';
@@ -832,6 +834,7 @@ class _ClientBookPageState extends State<ClientBookPage> {
   GameDate get _today => _engine.clock.currentDate;
 
   ClientRoster? _roster;
+  CircleRoster? _circleRoster;
 
   @override
   void initState() {
@@ -860,6 +863,16 @@ class _ClientBookPageState extends State<ClientBookPage> {
       } catch (_) {
         // The tray states its own standing on its own page.
       }
+      // The circle reconciles beside the tray (the inner
+      // circle build): the row below states who stands in it,
+      // and the statement should stand at the morning the page
+      // opened on.
+      try {
+        _circleRoster = await loadCircleRoster();
+        await reconcileSessionCircle(_session);
+      } catch (_) {
+        // The circle states its own standing on its own page.
+      }
       if (mounted) {
         setState(() {
           _roster = roster;
@@ -878,6 +891,20 @@ class _ClientBookPageState extends State<ClientBookPage> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
           return MessageTrayPage(session: _session);
+        },
+      ),
+    ).then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  void _openCircle() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return InnerCirclePage(session: _session);
         },
       ),
     ).then((_) {
@@ -990,6 +1017,18 @@ class _ClientBookPageState extends State<ClientBookPage> {
         const SizedBox(height: 24),
         _summaryStrip(book),
         const SizedBox(height: 28),
+        const _ClientSectionHeading('The Inner Circle'),
+        const SizedBox(height: 12),
+        _circleRow(),
+        const SizedBox(height: 14),
+        Center(
+          child: DeskPlaque(
+            label: 'The Inner Circle',
+            width: 300,
+            onPressed: _openCircle,
+          ),
+        ),
+        const SizedBox(height: 28),
         const _ClientSectionHeading('Key Clients'),
         const SizedBox(height: 12),
         if (book.clients.isEmpty)
@@ -1028,6 +1067,40 @@ class _ClientBookPageState extends State<ClientBookPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// The circle's row on the desk (Decision 98: the inner
+  /// circle stands in its own row above the key clients): who
+  /// stands in it and at what regard, in the circle's words —
+  /// or the plain statement that no member stands with the
+  /// firm yet, the circle being won in play.
+  Widget _circleRow() {
+    final InnerCircleState? circle = _session.circle;
+    final CircleRoster? circleRoster = _circleRoster;
+    if (circle == null || circleRoster == null) {
+      return Text(
+        'The circle is read on its own page.',
+        style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+      );
+    }
+    final List<CircleMemberState> open = circle.openMembers;
+    if (open.isEmpty) {
+      return Text(
+        'No member of the circle stands with the firm yet. The '
+        'circle is won by standing and by introduction, on the '
+        'terms each investor states.',
+        style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+      );
+    }
+    final List<String> lines = <String>[
+      for (final CircleMemberState member in open)
+        '${circleRoster.forInvestor(member.investorID)?.name ?? member.investorID}'
+            ' — ${circleRegardWord(member.account.standing)}',
+    ];
+    return Text(
+      lines.join('\n'),
+      style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
     );
   }
 

@@ -29,6 +29,7 @@ import 'bankruptcy.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'founding.dart';
@@ -352,6 +353,71 @@ Future<void> openSavedFirm(
     // The household could not be seated: the firm opens without
     // one, as firms opened before this build.
   }
+  // The restored firm's inner circle stands beside its
+  // bankruptcy record (the inner circle build, lib/
+  // circle_state.dart), under the record's own discipline:
+  // the saved circle is read back as it was left — its
+  // members, their counsels, the introductions' stamps, the
+  // withdrawals; a firm whose save predates the circle — or
+  // whose circle cannot be read — opens with a fresh circle
+  // seated at its standing date, no member met and no
+  // introduction stamped behind itself. The firm is never
+  // refused for its circle's sake. Where the circle stands,
+  // the turn observer is extended to bring it forward after
+  // the tray, as at the founding; the reconciliation reads
+  // the book, the tray, and the household as they stand at
+  // the call, and waits where any of them does not stand.
+  try {
+    InnerCircleState? circle;
+    try {
+      circle = await services.store.loadCircleState(save.firmID);
+    } catch (_) {
+      circle = null;
+    }
+    circle ??= seedInnerCircle(openedOn: save.clock.currentDate);
+    session.circle = circle;
+    ClientRoster? clientRoster;
+    CircleRoster? circleRoster;
+    LineBanks? circleBanks;
+    try {
+      clientRoster = await loadClientRoster();
+      circleRoster = await loadCircleRoster();
+      circleBanks = await loadLineBanks();
+    } catch (_) {
+      clientRoster = null;
+      circleRoster = null;
+      circleBanks = null;
+    }
+    if (clientRoster != null && circleRoster != null && circleBanks != null) {
+      final ClientRoster standingClientRoster = clientRoster;
+      final CircleRoster standingCircleRoster = circleRoster;
+      final LineBanks standingBanks = circleBanks;
+      final void Function()? standingObserver = session.turnObserver;
+      session.turnObserver = () {
+        standingObserver?.call();
+        final ClientBookState? book = session.clientBook;
+        final MessageTrayState? tray = session.messageTray;
+        final InnerCircleState? standingCircle = session.circle;
+        if (book != null && tray != null && standingCircle != null) {
+          reconcileInnerCircle(
+            circle: standingCircle,
+            circleRoster: standingCircleRoster,
+            book: book,
+            clientRoster: standingClientRoster,
+            tray: tray,
+            banks: standingBanks,
+            engine: engine,
+            house: session.house,
+            bankruptcy: session.bankruptcy,
+            today: engine.clock.currentDate,
+          );
+        }
+      };
+    }
+  } catch (_) {
+    // The circle could not be seated: the firm opens without
+    // one, as firms opened before this build.
+  }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
   // alongside the opening, the way the founding's does, and the
@@ -529,6 +595,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // (lib/bankruptcy_state.dart).
     try {
       await _services.store.deleteBankruptcyState(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's inner circle goes with its bankruptcy
+    // record, on the same terms.
+    try {
+      await _services.store.deleteCircleState(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }

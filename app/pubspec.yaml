@@ -107,6 +107,7 @@ flutter:
     # app-layer loader in lib/clients.dart and read by the Client
     # Book and Client Detail screens.
     - assets/clients/era1-clients.json
+    - assets/clients/era1-circle.json
     # The Era 1 line banks of the Decision 89 variation engine:
     # the written lines the message tray and the assistant speak
     # from, authored for this project in the period voice (see

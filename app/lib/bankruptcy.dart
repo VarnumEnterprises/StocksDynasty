@@ -55,6 +55,7 @@ import 'advance.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'circle_state.dart';
 import 'clients.dart';
 import 'firms.dart';
 import 'founding.dart';
@@ -390,6 +391,12 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   final ClientRoster roster = await loadClientRoster();
   final LineBanks banks = await loadLineBanks();
+  CircleRoster? circleRoster;
+  try {
+    circleRoster = await loadCircleRoster();
+  } catch (_) {
+    circleRoster = null;
+  }
 
   final GameEngine engine = GameEngine(
     config: GameConfig(
@@ -442,6 +449,30 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         today: engine.clock.currentDate,
       );
     }
+    // The restarted firm's circle is brought forward with
+    // its tray (the inner circle build), where the circle
+    // roster stands: a fresh circle, as the book above is
+    // fresh, judged by the same reconciliation the founding
+    // runs.
+    final InnerCircleState? circle = session.circle;
+    final CircleRoster? standingCircleRoster = circleRoster;
+    if (book != null &&
+        tray != null &&
+        circle != null &&
+        standingCircleRoster != null) {
+      reconcileInnerCircle(
+        circle: circle,
+        circleRoster: standingCircleRoster,
+        book: book,
+        clientRoster: roster,
+        tray: tray,
+        banks: banks,
+        engine: engine,
+        house: session.house,
+        bankruptcy: session.bankruptcy,
+        today: engine.clock.currentDate,
+      );
+    }
   };
   session.house = seedHouseState(
     openedOn: openedOn,
@@ -462,6 +493,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   };
   session.bankruptcy = BankruptcyState();
   wireBankruptcyJudge(session, banks);
+  // The restarted firm's circle seats fresh beside its
+  // record (the inner circle build): the closed firm's
+  // circle closed with it, and the new firm's name in the
+  // circle is its own to make.
+  session.circle = seedInnerCircle(openedOn: openedOn);
   await session.open();
 
   // The closing stands in the dynasty's record: the Legacy
@@ -523,6 +559,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteBankruptcyState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteCircleState(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }

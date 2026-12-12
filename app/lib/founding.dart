@@ -69,6 +69,8 @@ import 'bankruptcy.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'circle.dart';
+import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'conversation.dart';
@@ -1904,6 +1906,40 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
       );
       return;
     }
+    // The circle roster is proven here beside the banks, under
+    // the same rule (the inner circle build, Decisions 84 to
+    // 90): the six of the era stand in it as the research
+    // record gives them, the circle is seated from it at the
+    // founding, and a file that cannot be read opens no firm.
+    final CircleRoster circleRoster;
+    try {
+      circleRoster = await loadCircleRoster();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: const Text('The Inner Circle'),
+            content: const Text(
+              'The bundled inner circle could not be loaded, so the '
+              'firm cannot open yet.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -2041,6 +2077,29 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           today: engine.clock.currentDate,
         );
       }
+      // The circle is brought forward after the tray (the
+      // inner circle build, Decisions 84 to 90): its
+      // reconciliation reads the book as the staffing judgment
+      // left it and lays its memoranda in the tray the tray's
+      // own reconciliation has just settled — exits, the
+      // bankruptcy fall, counsel lapses, the month's judgment,
+      // and the introductions' stamps — ahead of the turn's
+      // write, in the same discipline as the rest.
+      final InnerCircleState? circle = session.circle;
+      if (book != null && tray != null && circle != null) {
+        reconcileInnerCircle(
+          circle: circle,
+          circleRoster: circleRoster,
+          book: book,
+          clientRoster: roster,
+          tray: tray,
+          banks: banks,
+          engine: engine,
+          house: session.house,
+          bankruptcy: session.bankruptcy,
+          today: engine.clock.currentDate,
+        );
+      }
     };
     // The firm's house is seated beside the tray (the house
     // economics build, Decisions 93 and 95): the roster holds
@@ -2078,6 +2137,17 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // stands in the state the turn writes.
     session.bankruptcy = BankruptcyState();
     wireBankruptcyJudge(session, banks);
+    // The firm's inner circle is seated beside the bankruptcy
+    // record (the inner circle build, Decisions 84 to 90): no
+    // member met and no introduction pending at the founding —
+    // the circle is won in play, by standing and by
+    // introduction — and the turn observer above brings it
+    // forward with the book and the tray as the mornings come.
+    // The founding write that follows carries the circle with
+    // the firm, inside the one save chain.
+    session.circle = seedInnerCircle(
+      openedOn: engine.clock.currentDate,
+    );
     // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
     // guided first trade at its first office arrival. The tour is
@@ -2608,6 +2678,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openCircle() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return InnerCirclePage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openFixtures() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -2792,6 +2875,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'Your Clients',
                         width: 300,
                         onPressed: _openClients,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'The Inner Circle',
+                        width: 300,
+                        onPressed: _openCircle,
                       ),
                     ),
                     const SizedBox(height: 14),

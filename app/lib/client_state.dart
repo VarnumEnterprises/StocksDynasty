@@ -197,9 +197,10 @@ class ClientHolding {
   /// stands — every lot the client's own letters bought stands
   /// at zero, and a book written before these fields existed
   /// reads them as zero. The urging itself is recorded by the
-  /// counsel that does it (lib/client_trading.dart); no surface
-  /// in this build marks a lot urged, so in play the fields
-  /// stand at zero until the urging mechanic lands.
+  /// counsel that does it (lib/client_trading.dart); the
+  /// circle's counsel is the urging's live-play source (the
+  /// inner circle build, lib/circle_state.dart), and a book
+  /// client's lots stand at zero until a surface marks them.
   final int urgedShares;
   final int urgedCostCents;
 

@@ -42,6 +42,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'bankruptcy_state.dart';
+import 'circle_state.dart';
 import 'client_state.dart';
 import 'house_state.dart';
 import 'tray_state.dart';
@@ -200,6 +201,14 @@ class FirmSaveStore {
   /// same reason as the households': the firm list's read of
   /// the saves folder never meets a bankruptcy record.
   static const String bankruptcyStatesFolderName = 'bankruptcies';
+
+  /// The folder inside the saves folder where the inner
+  /// circle states stand (the inner circle build, lib/
+  /// circle_state.dart): one file per firm, named for the
+  /// firm as the saves are. A folder of its own for the same
+  /// reason as the bankruptcy records': the firm list's read
+  /// of the saves folder never meets a circle.
+  static const String circleStatesFolderName = 'circles';
 
   /// The folder inside the saves folder where the dynasty's
   /// Legacy record stands (lib/bankruptcy_state.dart): one
@@ -751,6 +760,108 @@ class FirmSaveStore {
     }
   }
 
+  Future<Directory> _circleStatesDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory circles = Directory(
+      path.join(saves.path, circleStatesFolderName),
+    );
+    if (!await circles.exists()) {
+      await circles.create(recursive: true);
+    }
+    return circles;
+  }
+
+  File _circleStateFileFor(Directory circles, String firmID) {
+    return File(path.join(circles.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's inner circle state beside its save,
+  /// atomically, the save's own way, inside the session's one
+  /// save chain immediately after the bankruptcy record: firm,
+  /// book, tray, household, bankruptcy record, and circle are
+  /// never written by two hands at once.
+  Future<void> saveCircleState(
+    String firmID,
+    InnerCircleState circle,
+  ) async {
+    final String bytes;
+    try {
+      bytes = circle.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory circles;
+    try {
+      circles = await _circleStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _circleStateFileFor(circles, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's inner circle state back. A missing file
+  /// is readFailed, as with a missing save; a file that does
+  /// not decode is decodingFailed, and the file is left exactly
+  /// as it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose circle cannot
+  /// be read opens with a fresh circle seated at its standing
+  /// date, and the firm itself is never refused for its
+  /// circle's sake.
+  Future<InnerCircleState> loadCircleState(String firmID) async {
+    final Directory circles;
+    try {
+      circles = await _circleStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _circleStateFileFor(circles, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return InnerCircleState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's inner circle state — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already gone
+  /// is not an error.
+  Future<void> deleteCircleState(String firmID) async {
+    final Directory circles;
+    try {
+      circles = await _circleStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _circleStateFileFor(circles, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
   Future<File> _legacyRecordFile() async {
     final Directory saves = await _savesDirectory();
     final Directory legacy = Directory(
@@ -1198,6 +1309,15 @@ class FirmSession {
   /// owing into it as the turns complete.
   BankruptcyState? bankruptcy;
 
+  /// The firm's inner circle (lib/circle_state.dart), where
+  /// one stands: set beside the bankruptcy record by the
+  /// founding and the restore, and written inside the same
+  /// save chain immediately after it — firm, book, tray,
+  /// household, bankruptcy record, and circle land together or
+  /// fail together. The turn observer brings the circle
+  /// forward with the book and the tray as the turns complete.
+  InnerCircleState? circle;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1320,6 +1440,10 @@ class FirmSession {
       final BankruptcyState? standingRecord = bankruptcy;
       if (standingRecord != null) {
         await services.store.saveBankruptcyState(firmID, standingRecord);
+      }
+      final InnerCircleState? standingCircle = circle;
+      if (standingCircle != null) {
+        await services.store.saveCircleState(firmID, standingCircle);
       }
     } catch (_) {
       onSaveError?.call(

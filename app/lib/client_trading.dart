@@ -37,9 +37,9 @@
 // client — and a position the client came to by their own
 // letter draws no urged terms, because none were urged. The
 // urging itself belongs to the counsel surfaces (Decisions 86
-// and 97); no surface in this build marks a lot urged, so the
-// settlement below is the law standing ready, proven by its
-// tests, and the report names the urging as open wiring.
+// and 97): the inner circle build landed them (lib/
+// circle_state.dart), and its workings mark the lots they buy
+// — the settlement below is the law those lots are judged by.
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
@@ -307,9 +307,10 @@ ClientTicketResult completePreparedTicket({
 /// 94): the record the urged settlement reads when the
 /// position's outcome becomes known. The urging itself is an
 /// act of counsel — the firm commending a position to the
-/// client — and belongs to the counsel surfaces when they
-/// land; this record is theirs to write, and the tests write
-/// it directly. The shares and the cost are capped at the
+/// client — and belongs to the counsel surfaces; the inner
+/// circle build landed them (lib/circle_state.dart), and its
+/// workings write this record at the working itself. The
+/// shares and the cost are capped at the
 /// holding's own, so the record can never claim more than the
 /// account holds.
 void markClientHoldingUrged({

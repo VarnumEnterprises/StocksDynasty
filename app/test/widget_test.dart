@@ -149,6 +149,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty/bankruptcy.dart';
 import 'package:stocks_dynasty/bankruptcy_state.dart';
+import 'package:stocks_dynasty/circle.dart';
+import 'package:stocks_dynasty/circle_state.dart';
 import 'package:stocks_dynasty/client_state.dart';
 import 'package:stocks_dynasty/client_trading.dart';
 import 'package:stocks_dynasty/clients.dart';
@@ -7123,6 +7125,836 @@ void main() {
           .length,
       1,
     );
+  });
+
+  // The inner circle (Decisions 84 to 90, the inner circle
+  // build): the introduction routes read the morning's real
+  // state — a bridge stands only at the ruled standing, the
+  // standing-alone road is barred by a bankruptcy stain at any
+  // figure, a market road stands on the firm's own holdings,
+  // and a man whose span has not opened is not meetable at
+  // all.
+  test('The circle introduction reads its routes from real state', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    ClientBookState bookWith(int rogersonStanding) {
+      return ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[
+          ClientAccountState(
+            clientID: 'will-rogerson',
+            joinedOn: opened,
+            standing: rogersonStanding,
+            cashCents: 100000,
+          ),
+        ],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+    }
+
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final CircleInvestor barook = circleRoster.forInvestor('bernard-barook')!;
+    const CircleFacts poor = CircleFacts(
+      netWorthCents: 0,
+      seasonsSurvived: 0,
+      hasStain: false,
+      firmCompanyIDs: <String>{},
+    );
+    // Rogerson at 55: the bridge is short of the ruled 60, and
+    // no other road stands — Barook is not meetable.
+    expect(
+      introductionStatus(
+        investor: barook,
+        circle: circle,
+        book: bookWith(55),
+        clientRoster: roster,
+        circleRoster: circleRoster,
+        facts: poor,
+      ).meetable,
+      isFalse,
+    );
+    // Rogerson at 75: the bridge carries the introduction.
+    final IntroductionStatus bridged = introductionStatus(
+      investor: barook,
+      circle: circle,
+      book: bookWith(75),
+      clientRoster: roster,
+      circleRoster: circleRoster,
+      facts: poor,
+    );
+    expect(bridged.meetable, isTrue);
+    expect(bridged.bridgeClient?.id, 'will-rogerson');
+
+    // Kenneday by standing alone: the figures stand ready, and
+    // a stain bars the road at any figure.
+    final CircleInvestor kenneday = circleRoster.forInvestor(
+      'joe-kenneday',
+    )!;
+    const CircleFacts rich = CircleFacts(
+      netWorthCents: 99999999,
+      seasonsSurvived: 9,
+      hasStain: false,
+      firmCompanyIDs: <String>{},
+    );
+    expect(
+      introductionStatus(
+        investor: kenneday,
+        circle: circle,
+        book: bookWith(0),
+        clientRoster: roster,
+        circleRoster: circleRoster,
+        facts: rich,
+      ).standingReady,
+      isTrue,
+    );
+    const CircleFacts stained = CircleFacts(
+      netWorthCents: 99999999,
+      seasonsSurvived: 9,
+      hasStain: true,
+      firmCompanyIDs: <String>{},
+    );
+    final IntroductionStatus barred = introductionStatus(
+      investor: kenneday,
+      circle: circle,
+      book: bookWith(0),
+      clientRoster: roster,
+      circleRoster: circleRoster,
+      facts: stained,
+    );
+    expect(barred.standingReady, isFalse);
+    expect(barred.meetable, isFalse);
+
+    // Meenan before his rise: the span itself is shut, whatever
+    // the routes say; in his span, the Radio road stands on the
+    // firm's own holdings.
+    final CircleInvestor meenan = circleRoster.forInvestor('mickey-meenan')!;
+    expect(
+      meenan.spanOpenOn(const GameDate(year: 1928, month: 2, day: 1)),
+      isFalse,
+    );
+    expect(
+      meenan.spanOpenOn(const GameDate(year: 1928, month: 3, day: 1)),
+      isTrue,
+    );
+    const CircleFacts radioHeld = CircleFacts(
+      netWorthCents: 0,
+      seasonsSurvived: 0,
+      hasStain: false,
+      firmCompanyIDs: <String>{'radio-corporation-of-america'},
+    );
+    expect(
+      introductionStatus(
+        investor: meenan,
+        circle: circle,
+        book: bookWith(0),
+        clientRoster: roster,
+        circleRoster: circleRoster,
+        facts: radioHeld,
+      ).meetable,
+      isTrue,
+    );
+    // Durand on the automobile road.
+    final CircleInvestor durand = circleRoster.forInvestor('billy-durand')!;
+    const CircleFacts autosHeld = CircleFacts(
+      netWorthCents: 0,
+      seasonsSurvived: 0,
+      hasStain: false,
+      firmCompanyIDs: <String>{'general-motors'},
+    );
+    expect(
+      introductionStatus(
+        investor: durand,
+        circle: circle,
+        book: bookWith(0),
+        clientRoster: roster,
+        circleRoster: circleRoster,
+        facts: autosHeld,
+      ).marketReady,
+      isTrue,
+    );
+  });
+
+  // The regard law (Decisions 86 and 94): the conduct law's
+  // drivers, tempered by temperament and halved again for the
+  // circle — a slow man's attention lands one point, a measured
+  // man's execution three, a quick man's neglect two, and a
+  // sub-point movement still lands one point in its direction.
+  // A crossing is noted in the circle's own words.
+  test('Regard moves as ruled: tempered twice, crossings noted', () {
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    const GameDate day = GameDate(year: 1926, month: 5, day: 4);
+    CircleMemberState memberFor(String id, int standing) {
+      return CircleMemberState(
+        investorID: id,
+        metOn: day,
+        account: ClientAccountState(
+          clientID: id,
+          joinedOn: day,
+          standing: standing,
+          cashCents: 100000,
+        ),
+      );
+    }
+
+    final CircleMemberState barook = memberFor('bernard-barook', 45);
+    applyCircleRegard(
+      member: barook,
+      investor: circleRoster.forInvestor('bernard-barook')!,
+      driver: ClientConduct.attention,
+      date: day,
+      line: 'Attention.',
+    );
+    expect(barook.account.standing, 46);
+
+    final CircleMemberState livermoor = memberFor('jesse-livermoor', 45);
+    applyCircleRegard(
+      member: livermoor,
+      investor: circleRoster.forInvestor('jesse-livermoor')!,
+      driver: ClientConduct.execution,
+      date: day,
+      line: 'Execution.',
+    );
+    expect(livermoor.account.standing, 48);
+
+    final CircleMemberState durand = memberFor('billy-durand', 45);
+    applyCircleRegard(
+      member: durand,
+      investor: circleRoster.forInvestor('billy-durand')!,
+      driver: ClientConduct.neglect,
+      date: day,
+      line: 'Neglect.',
+    );
+    expect(durand.account.standing, 43);
+
+    // A slow man's neglect tempers to nothing at the halving,
+    // and the book's own rule lands it as one point down.
+    final CircleMemberState cotton = memberFor('art-cotton', 45);
+    applyCircleRegard(
+      member: cotton,
+      investor: circleRoster.forInvestor('art-cotton')!,
+      driver: ClientConduct.neglect,
+      date: day,
+      line: 'Neglect.',
+    );
+    expect(cotton.account.standing, 44);
+
+    // The crossing into A Confidant is noted in his history.
+    final CircleMemberState climber = memberFor('jesse-livermoor', 69);
+    applyCircleRegard(
+      member: climber,
+      investor: circleRoster.forInvestor('jesse-livermoor')!,
+      driver: ClientConduct.attention,
+      date: day,
+      line: 'Attention.',
+    );
+    expect(climber.account.standing, 71);
+    expect(circleRegardWord(climber.account.standing), 'A Confidant');
+    expect(
+      climber.account.history.last.text,
+      'His regard for the firm rose to A Confidant.',
+    );
+  });
+
+  // The circle in play (Decisions 85 to 88 and 94): a meeting
+  // seats the account at the band's purse and the seated
+  // regard; the months of kept capacity climb the regard to A
+  // Confidant; counsel followed works the order against his
+  // account, marks the lot urged on his counsel, and pays the
+  // commission into firm cash; the urged settlement judges the
+  // lot at its sale; and counsel ignored lapses at its expiry
+  // with the neglect landing.
+  test('The circle in play: meeting, climb, counsel, urging, lapse',
+      () async {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final CircleInvestor durand = circleRoster.forInvestor('billy-durand')!;
+
+    bool reconcile(GameDate today) {
+      return reconcileInnerCircle(
+        circle: circle,
+        circleRoster: circleRoster,
+        book: book,
+        clientRoster: roster,
+        tray: tray,
+        banks: banks,
+        engine: engine,
+        house: null,
+        bankruptcy: null,
+        today: today,
+      );
+    }
+
+    // The meeting: seated at the firm-shaping purse, the
+    // seated regard, and the meeting's attention on top of it
+    // (a quick man's +4, tempered and halved: +3).
+    acceptCircleMeeting(
+      circle: circle,
+      investor: durand,
+      today: opened,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+      firmName: 'Test and Co.',
+    );
+    final CircleMemberState member = circle.memberFor('billy-durand')!;
+    expect(member.account.cashCents, kCircleSeatCashFirmShapingCents);
+    expect(member.account.standing, kCircleRegardSeated + 3);
+    expect(
+      tray.items.any((TrayItem item) => item.id == 'memo-circle-met-billy-durand'),
+      isTrue,
+    );
+
+    // The months climb: February seats the month silently,
+    // and each judged month of kept capacity lands a quick
+    // man's attention (+3) until the regard stands at A
+    // Confidant.
+    reconcile(const GameDate(year: 1926, month: 2, day: 2));
+    for (int month = 3; month <= 11; month++) {
+      reconcile(GameDate(year: 1926, month: month, day: 2));
+    }
+    expect(member.account.standing, greaterThanOrEqualTo(kCircleRegardConfidant));
+    expect(circleRegardWord(member.account.standing), 'A Confidant');
+
+    // The engine's own clock is brought to the counsel's
+    // morning, as it stands in play: a working prices at the
+    // engine's morning, and Chrysler carries no price the
+    // house could have known in January.
+    engine.setGranularity(StepGranularity.weekly);
+    while (engine.clock.currentDate.compareTo(
+          const GameDate(year: 1926, month: 11, day: 2),
+        ) <
+        0) {
+      engine.step();
+    }
+
+    // Counsel: standing open (his volunteered word, or dealt
+    // at the ask), and following it works the order.
+    CounselOffer? offer = member.standingOffer;
+    if (offer == null) {
+      offer = makeCounsel(
+        investor: durand,
+        member: member,
+        ask: CounselAsk.market,
+        banks: banks,
+        firmSeed: 42,
+        pack: pack,
+        today: const GameDate(year: 1926, month: 11, day: 2),
+        firmPortfolio: engine.firmPortfolio,
+      );
+      expect(offer, isNotNull);
+      member.counsels.add(offer!);
+    }
+    final CounselOffer standing = offer;
+    final int firmCashBefore = engine.firmPortfolio.cashCents;
+    final int hisCashBefore = member.account.cashCents;
+    final CounselFollowResult followed = followCounsel(
+      engine: engine,
+      member: member,
+      investor: durand,
+      offer: standing,
+      today: const GameDate(year: 1926, month: 11, day: 2),
+    );
+    expect(followed.outcome, CounselFollowOutcome.worked);
+    expect(standing.followedOn, const GameDate(year: 1926, month: 11, day: 2));
+    final ClientHolding holding = member.account.holdings[standing.companyID]!;
+    expect(holding.shares, standing.shares);
+    expect(holding.urgedShares, standing.shares);
+    expect(holding.urgedCostCents, followed.fill!.tradeValueCents);
+    expect(member.account.cashCents, lessThan(hisCashBefore));
+    expect(
+      engine.firmPortfolio.cashCents,
+      firmCashBefore + followed.fill!.commissionCents,
+    );
+    expect(
+      member.account.history.last.text,
+      contains('on the counsel of Billy Durand'),
+    );
+
+    // The urged settlement judges the lot at its sale: a gain
+    // lands the urged gain's regard, and the urged record
+    // closes.
+    final int regardBeforeSale = member.account.standing;
+    final UrgedSettlement? settlement = settleCircleUrgedSale(
+      member: member,
+      investor: durand,
+      companyID: standing.companyID,
+      companyName: standing.companyName,
+      soldShares: standing.shares,
+      proceedsCents: holding.urgedCostCents + 10000,
+      today: const GameDate(year: 1926, month: 11, day: 9),
+    );
+    expect(settlement, isNotNull);
+    expect(settlement!.driver, ClientConduct.urgedGain);
+    expect(settlement.gainCents, 10000);
+    expect(member.account.standing, regardBeforeSale + 3);
+    expect(
+      member.account.holdings[standing.companyID]!.urgedShares,
+      0,
+    );
+
+    // Counsel ignored: a fresh counsel lapses at its expiry
+    // morning, in the same month so no monthly judgment rides
+    // with it, and the neglect lands (a quick man's -2).
+    final CounselOffer second = makeCounsel(
+      investor: durand,
+      member: member,
+      ask: CounselAsk.company,
+      banks: banks,
+      firmSeed: 42,
+      pack: pack,
+      today: const GameDate(year: 1926, month: 11, day: 2),
+      firmPortfolio: engine.firmPortfolio,
+      companyID: 'general-motors',
+    )!;
+    member.counsels.add(second);
+    final int regardBeforeLapse = member.account.standing;
+    reconcile(second.expiresOn);
+    expect(second.ignoredOn, second.expiresOn);
+    expect(member.account.standing, regardBeforeLapse - 2);
+  });
+
+  // Meenan inverted (the People Rulings of Dec 8, 2026): his
+  // record states the contrary plainly, he alone of the six
+  // carries it, and following his counsel heeds the warning —
+  // no ticket, no lot marked, no money moved — with the
+  // attention landing for a warning heeded.
+  test('Meenan counsel runs contrary, and heeding moves no money', () {
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final CircleInvestor meenan = circleRoster.forInvestor('mickey-meenan')!;
+    expect(meenan.counselInverted, isTrue);
+    expect(meenan.contraryNote, isNotNull);
+    expect(meenan.contraryNote, contains('runs contrary'));
+    for (final CircleInvestor investor in circleRoster.investors) {
+      if (investor.id != 'mickey-meenan') {
+        expect(investor.counselInverted, isFalse, reason: investor.id);
+      }
+    }
+    const GameDate day = GameDate(year: 1928, month: 4, day: 2);
+    final CircleMemberState member = CircleMemberState(
+      investorID: 'mickey-meenan',
+      metOn: day,
+      account: ClientAccountState(
+        clientID: 'mickey-meenan',
+        joinedOn: day,
+        standing: 80,
+        cashCents: kCircleSeatCashFirmShapingCents,
+      ),
+    );
+    final CounselOffer offer = makeCounsel(
+      investor: meenan,
+      member: member,
+      ask: CounselAsk.market,
+      banks: banks,
+      firmSeed: 42,
+      pack: pack,
+      today: day,
+      firmPortfolio: engine.firmPortfolio,
+    )!;
+    member.counsels.add(offer);
+    final CounselFollowResult result = followCounsel(
+      engine: engine,
+      member: member,
+      investor: meenan,
+      offer: offer,
+      today: day,
+    );
+    expect(result.outcome, CounselFollowOutcome.heeded);
+    expect(offer.followedOn, day);
+    expect(member.account.cashCents, kCircleSeatCashFirmShapingCents);
+    expect(member.account.holdings, isEmpty);
+    expect(member.account.standing, 83);
+    expect(
+      member.account.history.last.text,
+      contains('stood away'),
+    );
+  });
+
+  // The historical exits (Decision 90): Livermoor's account
+  // closes on the record's day, Kenneday's on the first
+  // morning after the record's month, the tray carries both
+  // under their kinds' subjects, and the regard each carried
+  // away stands as the warmth the next era reads.
+  test('The circle exits land on the record dates', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate seated = GameDate(year: 1933, month: 6, day: 1);
+    final ClientBookState book = ClientBookState(
+      openedOn: seated,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final MessageTrayState tray = seedMessageTray(openedOn: seated);
+    final InnerCircleState circle = seedInnerCircle(openedOn: seated);
+    CircleMemberState seat(String id, int standing) {
+      final CircleMemberState member = CircleMemberState(
+        investorID: id,
+        metOn: seated,
+        account: ClientAccountState(
+          clientID: id,
+          joinedOn: seated,
+          standing: standing,
+          cashCents: 100000,
+        ),
+      );
+      circle.members.add(member);
+      return member;
+    }
+
+    final CircleMemberState livermoor = seat('jesse-livermoor', 55);
+    final CircleMemberState kenneday = seat('joe-kenneday', 60);
+    bool reconcile(GameDate today) {
+      return reconcileInnerCircle(
+        circle: circle,
+        circleRoster: circleRoster,
+        book: book,
+        clientRoster: roster,
+        tray: tray,
+        banks: banks,
+        engine: engine,
+        house: null,
+        bankruptcy: null,
+        today: today,
+      );
+    }
+
+    reconcile(const GameDate(year: 1934, month: 3, day: 6));
+    expect(livermoor.account.isClosed, isFalse);
+    reconcile(const GameDate(year: 1934, month: 3, day: 7));
+    expect(
+      livermoor.account.closedOn,
+      const GameDate(year: 1934, month: 3, day: 7),
+    );
+    expect(kenneday.account.isClosed, isFalse);
+    reconcile(const GameDate(year: 1934, month: 8, day: 1));
+    expect(
+      kenneday.account.closedOn,
+      const GameDate(year: 1934, month: 8, day: 1),
+    );
+    expect(
+      tray.items.any(
+        (TrayItem item) =>
+            item.id == 'memo-circle-exit-jesse-livermoor' &&
+            item.subject == 'A Fall in the Circle',
+      ),
+      isTrue,
+    );
+    expect(
+      tray.items.any(
+        (TrayItem item) =>
+            item.id == 'memo-circle-exit-joe-kenneday' &&
+            item.subject == 'A Chair in Washington',
+      ),
+      isTrue,
+    );
+    expect(circle.warmthCarried, 60);
+  });
+
+  // Persistence (the one save chain): a circle mid-play —
+  // a member with a followed and a standing counsel, an
+  // introduction stamped, a withdrawal standing — writes
+  // through the session's chain and reads back whole through
+  // the store; a firm with no circle file reads as the
+  // restore's fresh-seat case; and a circle written before a
+  // field existed reads it at its standing default.
+  test('The circle saves and restores mid-play through the chain',
+      () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-circle-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000007',
+      services: services,
+    );
+    const GameDate today = GameDate(year: 1926, month: 6, day: 2);
+    final InnerCircleState circle = seedInnerCircle(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'billy-durand',
+        metOn: const GameDate(year: 1926, month: 2, day: 2),
+        account: ClientAccountState(
+          clientID: 'billy-durand',
+          joinedOn: const GameDate(year: 1926, month: 2, day: 2),
+          standing: 63,
+          cashCents: 900000,
+          holdings: <String, ClientHolding>{
+            'general-motors': const ClientHolding(
+              shares: 25,
+              totalCostCents: 300000,
+              urgedShares: 25,
+              urgedCostCents: 300000,
+            ),
+          },
+          history: <ClientHistoryEntry>[
+            const ClientHistoryEntry(
+              date: GameDate(year: 1926, month: 2, day: 2),
+              text: 'The account opened with the firm.',
+            ),
+          ],
+        ),
+        counsels: <CounselOffer>[
+          CounselOffer(
+            id: 'counsel-billy-durand-1',
+            investorID: 'billy-durand',
+            dealtOn: const GameDate(year: 1926, month: 5, day: 2),
+            expiresOn: const GameDate(year: 1926, month: 5, day: 16),
+            ask: CounselAsk.market,
+            companyID: 'general-motors',
+            companyName: 'General Motors',
+            shares: 25,
+            text: 'Counsel as spoken.',
+            volunteered: false,
+            followedOn: const GameDate(year: 1926, month: 5, day: 4),
+          ),
+          CounselOffer(
+            id: 'counsel-billy-durand-2',
+            investorID: 'billy-durand',
+            dealtOn: today,
+            expiresOn: const GameDate(year: 1926, month: 6, day: 16),
+            ask: CounselAsk.company,
+            companyID: 'chrysler',
+            companyName: 'Chrysler',
+            shares: 10,
+            text: 'Counsel standing.',
+            volunteered: true,
+          ),
+        ],
+      ),
+    );
+    circle.meetableSince['bernard-barook'] = today;
+    circle.withdrawnUntil['art-cotton'] = const GameDate(
+      year: 1926,
+      month: 9,
+      day: 2,
+    );
+    session.circle = circle;
+    await session.saveNow();
+
+    final InnerCircleState restored = await services.store.loadCircleState(
+      'firm-test00000007',
+    );
+    final CircleMemberState member = restored.memberFor('billy-durand')!;
+    expect(member.account.standing, 63);
+    expect(member.account.holdings['general-motors']!.urgedShares, 25);
+    expect(member.counsels.length, 2);
+    expect(member.counsels.first.followedOn,
+        const GameDate(year: 1926, month: 5, day: 4));
+    expect(member.standingOffer?.id, 'counsel-billy-durand-2');
+    expect(restored.meetableSince['bernard-barook'], today);
+    expect(
+      restored.withdrawnUntil['art-cotton'],
+      const GameDate(year: 1926, month: 9, day: 2),
+    );
+    expect(restored.encodeCanonical(), circle.encodeCanonical());
+
+    // A firm with no circle file: the store states it, and
+    // the restore's answer is a fresh circle at the standing
+    // date (lib/firms.dart), never a refused firm.
+    await expectLater(
+      services.store.loadCircleState('firm-never-was'),
+      throwsA(isA<SaveStoreException>()),
+    );
+
+    // A circle written before the counsels list existed reads
+    // it as empty, and one written before the stamps existed
+    // reads them as none.
+    final Map<String, Object?> json =
+        parseJson(circle.encodeCanonical()) as Map<String, Object?>;
+    final Map<String, Object?> memberJson =
+        (json['members'] as List<Object?>).single as Map<String, Object?>;
+    memberJson.remove('counsels');
+    json.remove('meetableSince');
+    json.remove('withdrawnUntil');
+    final InnerCircleState older = InnerCircleState.fromJson(json);
+    expect(older.members.single.counsels, isEmpty);
+    expect(older.meetableSince, isEmpty);
+    expect(older.withdrawnUntil, isEmpty);
+  });
+
+  // The meeting walk (Decisions 85 and 98): the office
+  // carries the circle's door; the circle page states the
+  // era's names from real state — at the founding no meeting
+  // stands seekable, Rogerson not yet standing in the book —
+  // and the meeting page states Barook's terms and seats him
+  // above the book when they are accepted.
+  testWidgets('The office opens the circle, and a meeting is taken',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+
+    final Finder circleDoor = find.text('The Inner Circle');
+    await tester.ensureVisible(circleDoor);
+    await tester.pumpAndSettle();
+    await tester.tap(circleDoor);
+    // The circle page's opening reconciliation writes through
+    // the save chain where it moved anything — real file work,
+    // waited for the way the house's other waits run.
+    await _settleUntil(
+      tester,
+      () => find.text('Of the Circle').evaluate().isNotEmpty,
+    );
+    expect(find.byType(InnerCirclePage), findsOneWidget);
+    expect(find.text('Of the Circle'), findsOneWidget);
+    expect(find.text('Not Yet Met'), findsOneWidget);
+    expect(find.text('Bernard Barook'), findsWidgets);
+    // At the founding, no introduction stands ready: the
+    // bridges are not yet in the book, the firm holds no
+    // shares, and its standing is a new firm's standing.
+    expect(find.text('Seek the Meeting'), findsNothing);
+    expect(
+      find.textContaining('that name does not stand in your book'),
+      findsWidgets,
+    );
+
+    // The meeting itself, pushed for Barook as the circle
+    // page pushes it when his introduction stands ready: his
+    // terms stand stated, and accepting them seats him.
+    final InnerCirclePage circlePage = tester.widget(
+      find.byType(InnerCirclePage),
+    );
+    final NavigatorState navigator = Navigator.of(
+      tester.element(find.byType(InnerCirclePage)),
+    );
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) {
+            return CircleMeetingPage(
+              session: circlePage.session,
+              investorID: 'bernard-barook',
+            );
+          },
+        ),
+      ),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('His Terms').evaluate().isNotEmpty,
+    );
+    expect(find.byType(CircleMeetingPage), findsOneWidget);
+    await tester.tap(find.text('Accept His Terms'));
+    await _settleUntilLong(
+      tester,
+      () => find
+          .textContaining('The meeting is taken.')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(find.textContaining('The meeting is taken.'), findsOneWidget);
+    await tester.tap(find.text('Back to the Inner Circle'));
+    await tester.pumpAndSettle();
+    final Finder backToOffice = find.text('Back to Office');
+    await tester.ensureVisible(backToOffice);
+    await tester.pumpAndSettle();
+    await tester.tap(backToOffice);
+    await tester.pumpAndSettle();
+
+    // Re-entered, the circle page shows him of the circle.
+    final Finder circleDoorAgain = find.text('The Inner Circle');
+    await tester.ensureVisible(circleDoorAgain);
+    await tester.pumpAndSettle();
+    await tester.tap(circleDoorAgain);
+    await _settleUntil(
+      tester,
+      () =>
+          find.text('Meet With Bernard Barook').evaluate().isNotEmpty,
+    );
+    expect(find.text('Meet With Bernard Barook'), findsOneWidget);
+
+    // The circle file stands on disk beside the firm.
+    await _settleUntil(
+      tester,
+      () {
+        final Directory circles = Directory(
+          '${documents.path}/saves/circles',
+        );
+        return circles.existsSync() &&
+            circles
+                .listSync()
+                .whereType<File>()
+                .any((File file) => file.path.endsWith('.json'));
+      },
+    );
+    final Directory circles = Directory('${documents.path}/saves/circles');
+    expect(circles.existsSync(), isTrue);
   });
 }
 

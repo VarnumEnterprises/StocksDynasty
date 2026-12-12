@@ -42,6 +42,8 @@ import 'advance.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'circle.dart';
+import 'circle_state.dart';
 import 'client_trading.dart';
 import 'clients.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
@@ -60,7 +62,8 @@ enum AssistantTopic {
   house('The State of the House'),
   answering('Who Wants Answering'),
   market('The Morning Paper'),
-  help('How Things Work');
+  help('How Things Work'),
+  circle('The Inner Circle');
 
   const AssistantTopic(this.label);
 
@@ -97,6 +100,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
   ClientRoster? _roster;
   LineBanks? _banks;
   NewsDeck? _deck;
+  CircleRoster? _circleRoster;
   AssistantTopic _topic = AssistantTopic.house;
 
   /// The replies sent during this visit, by item id: the
@@ -148,12 +152,23 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
         // feeds here; without it she says the desk holds no
         // paper, and the rest of the conversation stands.
       }
+      // The circle reconciles beside the tray (the inner
+      // circle build), and its roster loads with the rest: her
+      // circle answer reads both, from real state.
+      CircleRoster? circleRoster;
+      try {
+        await reconcileSessionCircle(_session);
+        circleRoster = await loadCircleRoster();
+      } catch (_) {
+        circleRoster = null;
+      }
       if (mounted) {
         setState(() {
           _roster = roster;
           _banks = banks;
           _deck = deck;
           _legacy = legacy;
+          _circleRoster = circleRoster;
         });
       }
     } catch (_) {
@@ -293,6 +308,8 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
         paragraphs = _marketAnswer(banks);
       case AssistantTopic.help:
         paragraphs = _helpAnswer();
+      case AssistantTopic.circle:
+        paragraphs = _circleAnswer(roster, banks);
     }
     return _panel(
       children: <Widget>[
@@ -309,6 +326,98 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           ..._answeringDoors(roster),
       ],
     );
+  }
+
+  /// The inner circle, from its own state (Decisions 84 to
+  /// 90 and 97: she is the firm's memory, and the circle's
+  /// record is part of what she keeps): who stands in it and
+  /// at what regard, whose counsel stands open, and who is not
+  /// yet met and what introduction each one wants — every word
+  /// of it read from the circle's state and the morning's
+  /// facts, nothing invented.
+  List<String> _circleAnswer(ClientRoster roster, LineBanks banks) {
+    final InnerCircleState? circle = _session.circle;
+    final CircleRoster? circleRoster = _circleRoster;
+    final List<String> lines = <String>[
+      banks.pick('assistantCircleFrame', seed: _seed, key: 'circle:frame'),
+    ];
+    if (circle == null || circleRoster == null) {
+      lines.add('No circle stands with the firm yet.');
+      return lines;
+    }
+    final List<CircleMemberState> open = circle.openMembers;
+    if (open.isEmpty) {
+      lines.add('No member of the circle stands with the firm yet.');
+    } else {
+      final List<String> parts = <String>[];
+      for (final CircleMemberState member in open) {
+        final CircleInvestor? investor = circleRoster.forInvestor(
+          member.investorID,
+        );
+        if (investor == null) {
+          continue;
+        }
+        String part =
+            '${investor.name} holds the firm as '
+            '${circleRegardWord(member.account.standing)}';
+        final CounselOffer? offer = member.standingOffer;
+        if (offer != null) {
+          part = '$part, and his counsel over ${offer.companyName} '
+              'stands open on his page';
+        }
+        parts.add(part);
+      }
+      lines.add('Of the circle: ${parts.join('; ')}.');
+    }
+    final ClientBookState? book = _session.clientBook;
+    if (book != null) {
+      final CircleFacts facts = circleFacts(
+        engine: _engine,
+        circle: circle,
+        today: _today,
+        bankruptcy: _session.bankruptcy,
+      );
+      final List<String> wanting = <String>[];
+      for (final CircleInvestor investor in circleRoster.investors) {
+        final CircleMemberState? member = circle.memberFor(investor.id);
+        if (member != null && member.isOpen) {
+          continue;
+        }
+        if (!investor.spanOpenOn(_today)) {
+          continue;
+        }
+        if (circle.isWithdrawn(investor.id, _today)) {
+          wanting.add(
+            '${investor.name} has taken his account to another '
+            'house for now',
+          );
+          continue;
+        }
+        final IntroductionStatus status = introductionStatus(
+          investor: investor,
+          circle: circle,
+          book: book,
+          clientRoster: roster,
+          circleRoster: circleRoster,
+          facts: facts,
+        );
+        if (status.meetable) {
+          wanting.add(
+            '${investor.name} may be met now — the introduction '
+            'stands ready, and the meeting waits on your word',
+          );
+        } else {
+          wanting.add(
+            '${investor.name} is not yet met, and his '
+            'introduction is not yet earned',
+          );
+        }
+      }
+      if (wanting.isNotEmpty) {
+        lines.add('${wanting.join('. ')}.');
+      }
+    }
+    return lines;
   }
 
   /// The state of the house: the two purses kept apart in
