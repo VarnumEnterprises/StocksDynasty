@@ -82,6 +82,7 @@ import 'era_state.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
+import 'posture.dart';
 import 'rivals.dart';
 import 'rivals_state.dart';
 import 'saves.dart';
@@ -3562,6 +3563,16 @@ class _OfficePageState extends State<OfficePage> {
                           '${engine.assistant.customization.displayName}, '
                           '${assistantRoleTitle(forYear: date.year)}',
                     ),
+                    // The posture the firm was founded under
+                    // (Decisions 11 and 18) stands with the
+                    // firm's standing facts, and its terms are
+                    // stated under the lines below, where a
+                    // player looking for them — or for a way to
+                    // change them — would look.
+                    _OfficeLine(
+                      label: 'Difficulty',
+                      value: postureWord(engine.config.difficulty),
+                    ),
                     _OfficeLine(
                       label: 'Firm Cash',
                       value: formatCents(engine.firmPortfolio.cashCents),
@@ -3591,6 +3602,15 @@ class _OfficePageState extends State<OfficePage> {
                     _OfficeLine(
                       label: 'Market Data',
                       value: marketDataSummary(engine.pack),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      postureOfficeStatement(engine.config.difficulty),
+                      style: brandSerif(
+                        fontSize: 15,
+                        color: kInkBrown.withValues(alpha: 0.85),
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     AdvanceControl(

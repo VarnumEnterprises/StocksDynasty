@@ -50,6 +50,7 @@ import 'era_state.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
 import 'house_state.dart';
 import 'news.dart';
+import 'posture.dart';
 import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing.dart';
@@ -62,6 +63,7 @@ import 'variation.dart';
 /// offers them.
 enum AssistantTopic {
   house('The State of the House'),
+  posture('The Firm\u2019s Posture'),
   answering('Who Wants Answering'),
   market('The Morning Paper'),
   help('How Things Work'),
@@ -305,6 +307,8 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     switch (_topic) {
       case AssistantTopic.house:
         paragraphs = _houseAnswer(roster, banks);
+      case AssistantTopic.posture:
+        paragraphs = _postureAnswer(roster);
       case AssistantTopic.answering:
         paragraphs = _answeringAnswer(roster, banks);
       case AssistantTopic.market:
@@ -331,6 +335,37 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
           ..._answeringDoors(roster),
       ],
     );
+  }
+
+  /// The firm's posture, from the record she keeps (Decisions
+  /// 11, 18, and 97): the difficulty the firm was founded
+  /// under and what it governs — the founding capital, the
+  /// founding book's shape from the roster record, the measure
+  /// of her own guidance, the one commission law no posture
+  /// bends, and the reserve a failure would leave — closing
+  /// with the choice's permanence. Every figure is read from
+  /// the seated difficulty and the roster at this morning,
+  /// nothing invented.
+  List<String> _postureAnswer(ClientRoster roster) {
+    final Difficulty difficulty = _engine.config.difficulty;
+    return <String>[
+      'The firm stands under the ${postureWord(difficulty)} '
+          'posture, the choice made at its founding. It was '
+          'founded with '
+          '${formatCents(difficulty.startingCapitalCents)} of '
+          'firm capital. '
+          '${postureFoundingBookLine(difficulty, roster)}',
+      'My guidance stands ${postureGuidanceWords(difficulty)}. '
+          'Commissions follow the exchange\u2019s own published '
+          'schedule at every posture — no house of this era may '
+          'charge otherwise, and no posture bends the schedule.',
+      'Should the firm ever fail, it carries on with a '
+          'reserve of '
+          '${formatCents(bankruptcyReserveCents(difficulty))}, '
+          'one tenth of its founding capital. The posture does '
+          'not change in play: a firm that wants another '
+          'posture is a new firm, founded under it.',
+    ];
   }
 
   /// The inner circle, from its own state (Decisions 84 to

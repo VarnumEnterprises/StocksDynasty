@@ -166,6 +166,7 @@ import 'package:stocks_dynasty/house_state.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
+import 'package:stocks_dynasty/posture.dart';
 import 'package:stocks_dynasty/rivals.dart';
 import 'package:stocks_dynasty/rivals_state.dart';
 import 'package:stocks_dynasty/saves.dart';
@@ -760,7 +761,7 @@ void main() {
 
     // The founding write lands as the store answers: the book
     // holds the firm at its starting capital.
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     expect(_readOnlySavedFirm(documents)?.firmName, 'Chen & Co.');
     expect(_readOnlySavedFirm(documents)?.firmPortfolio.cashCents, cashBefore);
 
@@ -788,7 +789,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The turn's save lands with the post-trade cash.
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _readOnlySavedFirm(documents)?.firmPortfolio.cashCents ==
@@ -1347,7 +1348,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Step back to the office'), findsOneWidget);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 15,
@@ -1416,7 +1417,7 @@ void main() {
     // read waits for the record to stand on disk, the way the
     // save reads wait for theirs.
     final GameSave saved = _readOnlySavedFirm(documents)!;
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourSettledOnDisk(documents, saved.firmID),
     );
@@ -1456,9 +1457,9 @@ void main() {
     // The decline is written against the firm in the preferences;
     // the read waits for the record to stand on disk, as the
     // walk's closing read does.
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final GameSave saved = _readOnlySavedFirm(documents)!;
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourSettledOnDisk(documents, saved.firmID),
     );
@@ -1585,7 +1586,7 @@ void main() {
     );
 
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk and carry it to the Buy step: the floor, the
@@ -1615,7 +1616,7 @@ void main() {
 
     // The walk's standing stands recorded against the firm at the
     // Buy step — the record a return visit reads.
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == 'buy',
     );
@@ -1696,7 +1697,7 @@ void main() {
       find.textContaining('commission on the trade came to'),
       findsOneWidget,
     );
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
@@ -1740,8 +1741,8 @@ void main() {
     // The tour stands settled for the firm, and its progress
     // record went with the settling — no resume stands against a
     // finished walk.
-    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
-    await _settleUntil(
+    await _settleUntilLong(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == null,
     );
@@ -1763,7 +1764,7 @@ void main() {
 
     await tester.pumpWidget(const StocksDynastyApp());
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk and carry it onto the board, then leave.
@@ -1776,7 +1777,7 @@ void main() {
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Press any name on the board'), findsOneWidget);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == 'board',
     );
@@ -1807,8 +1808,8 @@ void main() {
     );
 
     // The settling stands on disk, and the progress went with it.
-    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
-    await _settleUntil(
+    await _settleUntilLong(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == null,
     );
@@ -1843,7 +1844,7 @@ void main() {
 
     await tester.pumpWidget(const StocksDynastyApp());
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk, carry it onto the board, and leave.
@@ -1855,7 +1856,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == 'board',
     );
@@ -1917,7 +1918,7 @@ void main() {
     // The first offer stands; leave it unanswered and put the
     // firm down. The founding write lands first — Continue reads
     // the book it stands in.
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     expect(find.text('Begin the Walkthrough'), findsOneWidget);
     await _leaveOfficeToTitle(tester);
 
@@ -1978,7 +1979,7 @@ void main() {
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk from the quiet offer and carry it onto the
@@ -1996,7 +1997,7 @@ void main() {
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Press any name on the board'), findsOneWidget);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == 'board',
     );
@@ -2066,7 +2067,7 @@ void main() {
     );
 
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk and carry it to the Buy step, then leave.
@@ -2091,7 +2092,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(quantityField, '15');
     await tester.pumpAndSettle();
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _tourProgressStepOnDisk(documents, firmID) == 'buy',
     );
@@ -2132,7 +2133,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Bought 5 shares'), findsOneWidget);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
@@ -2198,7 +2199,7 @@ void main() {
       find.byKey(const ValueKey<String>('assistant-plaque')),
       findsNothing,
     );
-    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntilLong(tester, () => _tourSettledOnDisk(documents, firmID));
   });
 
   // The turning of the week from the office itself (Decision 82):
@@ -2234,7 +2235,7 @@ void main() {
 
     // The founding write stands: the book holds the firm on
     // January 2, 1926.
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     expect(
       _readOnlySavedFirm(documents)?.clock.currentDate,
       const GameDate(year: 1926, month: 1, day: 2),
@@ -2273,7 +2274,7 @@ void main() {
           findsOneWidget,
         );
       }
-      await _settleUntil(
+      await _settleUntilLong(
         tester,
         () =>
             _readOnlySavedFirm(documents)?.clock.currentDate ==
@@ -2980,7 +2981,7 @@ void main() {
     );
 
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
 
     // Begin the walk and take it to the floor.
     await tester.ensureVisible(find.text('Begin the Walkthrough'));
@@ -3040,7 +3041,7 @@ void main() {
       find.textContaining('commission on the trade came to'),
       findsOneWidget,
     );
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 15,
@@ -3202,7 +3203,7 @@ void main() {
 
     await tester.pumpWidget(const StocksDynastyApp());
     await _foundAndOpenOffice(tester);
-    await _settleUntil(tester, () => _readOnlySavedFirm(documents) != null);
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
     final String firmID = _readOnlySavedFirm(documents)!.firmID;
 
     // Begin the walk: a step plaque stands in the office, with
@@ -3240,7 +3241,7 @@ void main() {
       find.byKey(const ValueKey<String>('assistant-plaque')),
       findsNothing,
     );
-    await _settleUntil(tester, () => _tourSettledOnDisk(documents, firmID));
+    await _settleUntilLong(tester, () => _tourSettledOnDisk(documents, firmID));
   });
 
   // The Company Detail page from the order ticket's plaque
@@ -4033,7 +4034,7 @@ void main() {
     await _foundAndOpenOffice(tester);
 
     // The founding write carries the book with the firm.
-    await _settleUntil(tester, () => _clientBookOnDisk(documents) != null);
+    await _settleUntilLong(tester, () => _clientBookOnDisk(documents) != null);
     final ClientBookState founded = _clientBookOnDisk(documents)!;
     expect(founded.difficulty, 'standard');
     expect(
@@ -4057,7 +4058,7 @@ void main() {
       findsOneWidget,
     );
     // The grown book is written with its turns.
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _clientBookOnDisk(documents)?.clients.length == 5,
     );
@@ -4639,7 +4640,7 @@ void main() {
 
     // The tray's own file stands beside the firm from the
     // founding write.
-    await _settleUntil(tester, () => _messageTrayOnDisk(documents) != null);
+    await _settleUntilLong(tester, () => _messageTrayOnDisk(documents) != null);
     expect(_messageTrayOnDisk(documents), isNotNull);
 
     // The office carries the tray's door and the assistant's.
@@ -5078,7 +5079,7 @@ void main() {
     );
     // And the working stands in the book on disk, written with
     // the session.
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _clientBookOnDisk(documents)
               ?.accountFor('henry-fjord')
@@ -5415,7 +5416,7 @@ void main() {
     // 93, the house economics build) stand in the tray's file.
     await _tapOfficeAdvance(tester);
     await _tapOfficeAdvance(tester);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _messageTrayOnDisk(documents)?.items.length == 8,
     );
@@ -5851,7 +5852,7 @@ void main() {
       find.textContaining('stands in the office.'),
       findsOneWidget,
     );
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _houseStateOnDisk(documents)
               ?.ownsFixture('burroughs-class-8') ==
@@ -5874,7 +5875,7 @@ void main() {
     // save carries the cash after the machine and the pay —
     // $10,000.00 less $100.00 less $10.00.
     await _tapOfficeAdvance(tester);
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _houseStateOnDisk(documents)?.lastPayroll != null,
     );
@@ -6499,7 +6500,7 @@ void main() {
     session.bankruptcy = record;
 
     unawaited(session.open());
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _readOnlySavedFirm(documents) != null,
     );
@@ -6617,7 +6618,7 @@ void main() {
     session.bankruptcy = record;
 
     unawaited(session.open());
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => _readOnlySavedFirm(documents) != null,
     );
@@ -7094,7 +7095,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hire').first);
     await tester.pumpAndSettle();
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () => (_houseStateOnDisk(documents)?.brokers.length ?? 0) == 2,
     );
@@ -7111,7 +7112,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Move to ${hire.name}').first);
     await tester.pumpAndSettle();
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () =>
           _clientBookStateOnDisk(documents)?.clients.any(
@@ -7945,7 +7946,7 @@ void main() {
     expect(find.text('Meet With Bernard Barook'), findsOneWidget);
 
     // The circle file stands on disk beside the firm.
-    await _settleUntil(
+    await _settleUntilLong(
       tester,
       () {
         final Directory circles = Directory(
@@ -9593,6 +9594,260 @@ void main() {
     );
   });
 
+  // The difficulty wiring (Decisions 11 and 18): the posture
+  // statement reads each difficulty its own figures from the
+  // seated difficulty itself — capital, guidance, and reserve
+  // all move with the posture and with nothing else.
+  test('The posture statement reads each difficulty its own figures', () {
+    expect(postureWord(Difficulty.classroom), 'Classroom');
+    expect(postureWord(Difficulty.standard), 'Standard');
+    expect(postureWord(Difficulty.hardcore), 'Hardcore');
+
+    final String classroom = postureOfficeStatement(Difficulty.classroom);
+    expect(classroom, contains('the Classroom posture'));
+    expect(classroom, contains('founded with \$25,000 of firm capital'));
+    expect(classroom, contains('guidance stands at its fullest'));
+    expect(classroom, contains('a reserve of \$2,500'));
+    expect(classroom, contains('chosen at the founding and does not change'));
+
+    final String standard = postureOfficeStatement(Difficulty.standard);
+    expect(standard, contains('the Standard posture'));
+    expect(standard, contains('founded with \$10,000 of firm capital'));
+    expect(standard, contains('guidance stands at its standard measure'));
+    expect(standard, contains('a reserve of \$1,000'));
+
+    final String hardcore = postureOfficeStatement(Difficulty.hardcore);
+    expect(hardcore, contains('the Hardcore posture'));
+    expect(hardcore, contains('founded with \$5,000 of firm capital'));
+    expect(hardcore, contains('guidance stands at its quietest'));
+    expect(hardcore, contains('a reserve of \$500'));
+  });
+
+  // The office states the posture it was founded under: a
+  // Classroom founding stands in the office with its own
+  // capital and its own terms, and no other posture's figures.
+  testWidgets('The office states the Classroom posture it was founded under',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Classroom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Classroom'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The line stands with the firm's standing facts, and the
+    // terms under the lines carry the posture's own figures:
+    // the capital it was founded with, the fullest guidance,
+    // and the reserve a failure would leave it.
+    expect(find.text('Difficulty'), findsOneWidget);
+    expect(find.text('Classroom'), findsOneWidget);
+    expect(find.text('\$25,000'), findsOneWidget);
+    expect(
+      find.textContaining('founded with \$25,000 of firm capital'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('guidance stands at its fullest'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('a reserve of \$2,500'), findsOneWidget);
+    expect(find.textContaining('does not change'), findsOneWidget);
+    expect(find.textContaining('\$5,000'), findsNothing);
+  });
+
+  // The same office under a Hardcore founding states the
+  // Hardcore terms — the posture-blind path that should differ
+  // and does: less capital, the quietest guidance, the smaller
+  // reserve.
+  testWidgets('The office states the Hardcore posture it was founded under',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hardcore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    expect(find.text('Difficulty'), findsOneWidget);
+    expect(find.text('Hardcore'), findsOneWidget);
+    expect(find.text('\$5,000'), findsOneWidget);
+    expect(
+      find.textContaining('founded with \$5,000 of firm capital'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('guidance stands at its quietest'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('a reserve of \$500'), findsOneWidget);
+    expect(find.textContaining('\$25,000'), findsNothing);
+  });
+
+  // The assistant states the posture from the record she
+  // keeps (Decision 97): under a Hardcore seating her answer
+  // carries the posture's own capital, its founding book's
+  // shape from the roster record, and its reserve.
+  testWidgets('The assistant states the posture from the record',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-posture-talk-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      pack,
+      Difficulty.hardcore,
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test00000011',
+      services: SaveServices.inDirectory(documents),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    session.clientBook = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.hardcore,
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    session.messageTray = seedMessageTray(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: AssistantConversationPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The Firm\u2019s Posture').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('The Firm\u2019s Posture'));
+    await _settleUntilLong(
+      tester,
+      () => find
+          .textContaining('stands under the Hardcore posture')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(
+      find.textContaining('founded with \$5,000 of firm capital'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'Its book opened with 2 key clients and 12 pooled households',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('My guidance stands at its quietest'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('a reserve of \$500'), findsOneWidget);
+    expect(
+      find.textContaining('The posture does not change in play'),
+      findsOneWidget,
+    );
+  });
+
+  // A restored firm keeps the posture it was founded under:
+  // the difficulty rides the save in the config, and the
+  // restored engine seats the same capital the founding did.
+  testWidgets('A restored firm keeps the posture it was founded under',
+      (WidgetTester tester) async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-posture-save-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    late final GameSave restored;
+    await tester.runAsync(() async {
+      final MarketDataPack pack = await loadStarterPack();
+      final GameEngine engine = _foundingEngineWithDifficulty(
+        pack,
+        Difficulty.hardcore,
+      );
+      final GameSave save = engine.makeSave(
+        firmID: 'firm-test00000012',
+        firmName: 'Chen & Co.',
+      );
+      await FirmSaveStore.inDirectory(documents).saveFirm(save);
+      restored = await FirmSaveStore.inDirectory(documents)
+          .loadFirm('firm-test00000012');
+    });
+    expect(restored.config.difficulty, Difficulty.hardcore);
+    expect(
+      restored.firmPortfolio.cashCents,
+      Difficulty.hardcore.startingCapitalCents,
+    );
+  });
+
   // The founding choice (Decision 23): the naming page's
   // count stands in the run — a founding that picks three
   // houses writes a street of three to the rivals file, and
@@ -10227,6 +10482,14 @@ Future<void> _settleUntil(
 /// dynasty's record, and the other firm's removals in a
 /// single passage — either can take more turns of the loop
 /// than the eighty the standing waits allow.
+///
+/// The standing rule since the difficulty wiring build: any
+/// wait whose condition reads a saved file takes this long
+/// form. A turn's save writes the firm and its eight
+/// companion files through the one serialized chain, and a
+/// read that polls for the landed file can need more turns
+/// of the loop than the eighty the short form allows — the
+/// short form stands for waits on the interface alone.
 Future<void> _settleUntilLong(
   WidgetTester tester,
   bool Function() condition,
@@ -10368,6 +10631,49 @@ GameEngine _foundingEngine(MarketDataPack pack) {
       difficulty: Difficulty.standard,
       rivalCount: 0,
     ),
+    pack: pack,
+    headBroker: OfficeCharacter(
+      role: CharacterRole.headBroker,
+      customization: CharacterCustomization(
+        displayName: 'Elias Chen',
+        gender: GenderOption.man,
+        ethnicBackground: 'Chinese American',
+        hairStyle: 'Side Part',
+        hairColor: 'Black',
+        ageYears: 34,
+        outfit: 'Three-Piece Suit',
+      ),
+      tenureStartYear: 1926,
+    ),
+    assistant: OfficeCharacter(
+      role: CharacterRole.assistant,
+      customization: CharacterCustomization(
+        displayName: 'Clara Doyle',
+        gender: GenderOption.woman,
+        ethnicBackground: 'Irish American',
+        hairStyle: 'Bob',
+        hairColor: 'Brown',
+        ageYears: 26,
+        outfit: 'Day Dress',
+      ),
+      tenureStartYear: 1926,
+    ),
+  );
+  engine.setGranularity(StepGranularity.daily);
+  engine.step();
+  engine.setGranularity(StepGranularity.weekly);
+  return engine;
+}
+
+/// The founding engine of [_foundingEngine] under another
+/// posture: the same seed, people, and first step, with the
+/// difficulty the posture tests seat.
+GameEngine _foundingEngineWithDifficulty(
+  MarketDataPack pack,
+  Difficulty difficulty,
+) {
+  final GameEngine engine = GameEngine(
+    config: GameConfig(seed: 42, difficulty: difficulty, rivalCount: 0),
     pack: pack,
     headBroker: OfficeCharacter(
       role: CharacterRole.headBroker,
