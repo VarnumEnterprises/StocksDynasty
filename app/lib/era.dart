@@ -117,9 +117,11 @@ class EraReport {
 }
 
 // ---------------------------------------------------------------------------
-// The standing bands (Decision 99). Every threshold below is
-// TUNING: the bands settle at the 0.4.x balance pass, beside
-// the bankruptcy figures. Each band reads only figures the
+// The standing bands (Decision 99). Every threshold below
+// stands settled as built by the user's ruling (Decision
+// 101, Dec 11, 2026) — the cuts were walked dimension by
+// dimension and kept exactly as built. Each band reads only
+// figures the
 // card already computes — no figure is invented for a band's
 // sake — and each cut below stands at a cut the game already
 // keeps where one exists: the client book's own standing cuts
@@ -130,7 +132,7 @@ class EraReport {
 /// (Decision 99): grown by a quarter or more over the era's
 /// opening stands at the strongest word; standing at or above
 /// the opening, short of that growth, stands at the middling
-/// word; below the opening stands at the weakest. TUNING.
+/// word; below the opening stands at the weakest.
 StandingBand firmStandingBand({
   required int startCents,
   required int nowCents,
@@ -149,7 +151,7 @@ StandingBand firmStandingBand({
 
 /// The client book's band, from the pooled book's standing
 /// (Decision 99), cut at the book's own standing cuts — the
-/// cuts clientStandingWord reads, 70 and 35. TUNING.
+/// cuts clientStandingWord reads, 70 and 35.
 StandingBand bookStandingBand({required int pooledStanding}) {
   if (pooledStanding >= 70) {
     return StandingBand.strong;
@@ -164,7 +166,6 @@ StandingBand bookStandingBand({required int pooledStanding}) {
 /// 99), cut at the circle's own regard cuts —
 /// kCircleRegardConfidant and kCircleRegardTrusted. A null
 /// figure (no warmth stands anywhere) reads the weakest word.
-/// TUNING.
 StandingBand circleStandingBand({required int? regard}) {
   if (regard == null) {
     return StandingBand.weak;
@@ -181,7 +182,7 @@ StandingBand circleStandingBand({required int? regard}) {
 /// The house's band, from the brokers on staff (Decision 99):
 /// three or more stand at the strongest word, two at the
 /// middling word, and the head broker alone — or no household
-/// at all — at the weakest. TUNING.
+/// at all — at the weakest.
 StandingBand houseStandingBand({required int brokerCount}) {
   if (brokerCount >= 3) {
     return StandingBand.strong;
@@ -194,7 +195,7 @@ StandingBand houseStandingBand({required int brokerCount}) {
 
 /// The dynasty's band, from the era's bankruptcy judgments
 /// (Decision 99): none stands at the strongest word, one at
-/// the middling word, and two or more at the weakest. TUNING.
+/// the middling word, and two or more at the weakest.
 StandingBand dynastyStandingBand({required int bankruptciesInEra}) {
   if (bankruptciesInEra <= 0) {
     return StandingBand.strong;

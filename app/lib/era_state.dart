@@ -22,7 +22,8 @@
 /// descriptive standing word in the firm's era voice — never
 /// a letter grade, never color alone. The words are settled
 /// per era in the vocabulary below; the thresholds that earn
-/// them stand in lib/era.dart, flagged TUNING there.
+/// them stand in lib/era.dart, settled there as built
+/// (Decision 101, Dec 11, 2026).
 ///
 /// The era spans are the roadmap's (Era 1 runs 1926–1936, and
 /// the century runs nine eras to 2026 in this record — the
@@ -30,15 +31,15 @@
 /// decade's split the roadmap folded into Era 1, and the
 /// roadmap's table governs the machinery).
 ///
-/// TUNING (all of it for 0.4.x, beside the record): nothing in
-/// this file is tuned — the retirement age is Decision 38's
-/// rule (65, at an era transition), the era spans are the
-/// roadmap's, and the report card vocabulary below is authored
-/// copy (Decision 99), settled per era. The thresholds that
-/// read the vocabulary stand in lib/era.dart and are TUNING
-/// there, for the 0.4.x balance pass. The assistant departure
-/// reasons below are authored copy in the brief's own
-/// examples (Decision 39), one for each era left.
+/// Nothing in this file is tuned — the retirement age is
+/// Decision 38's rule (65, at an era transition), the era
+/// spans are the roadmap's, and the report card vocabulary
+/// below is authored copy (Decision 99), settled per era. The
+/// thresholds that read the vocabulary stand in lib/era.dart,
+/// settled as built by the user's ruling (Decision 101,
+/// Dec 11, 2026). The assistant departure reasons below are
+/// authored copy in the brief's own examples (Decision 39),
+/// one for each era left.
 library;
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
