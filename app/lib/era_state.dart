@@ -1,0 +1,742 @@
+/// The era record: the state of the Era Report Card and the Era
+/// Changeover (the era report card build, the eighth build of
+/// the 0.3.x line) — the firm's own account of each era of the
+/// century, kept beside the firm save the way the client book,
+/// the house record, and the circle record stand beside it.
+///
+/// The record holds, for the era the firm stands in: the era's
+/// opening figures (the firm's cash and holdings value, the
+/// book's standings, the circle's regards, the pooled book's
+/// snapshot, and the warmth the last era's circle carried in),
+/// a pending changeover where the clock has crossed an era
+/// boundary unjudged, the closed eras frozen at their turns,
+/// and the generations of head brokers who have served the
+/// house (Decision 46's wall, kept as data from this build on;
+/// the Legacy surface that shows it is later work).
+///
+/// Every figure on the card is read from real state (the firm
+/// record, the client book, the circle, the house record, the
+/// bankruptcy record, and the dynasty's Legacy record); the
+/// brief rules no grading scale for the card (Decision 13 names
+/// the card's dimensions and no letters), so the card presents
+/// the figures themselves and the grading scale stands as open
+/// wiring for the user's ruling — nothing here invents one.
+///
+/// The era spans are the roadmap's (Era 1 runs 1926–1936, and
+/// the century runs nine eras to 2026 in this record — the
+/// roadmap's table; the brief's "ten eras" counts the founding
+/// decade's split the roadmap folded into Era 1, and the
+/// roadmap's table governs the machinery).
+///
+/// TUNING (all of it for 0.4.x, beside the record): nothing in
+/// this file is tuned — the retirement age is Decision 38's
+/// rule (65, at an era transition), the era spans are the
+/// roadmap's, and the card carries no scale to tune. The
+/// assistant departure reasons below are authored copy in the
+/// brief's own examples (Decision 39), one for each era left.
+library;
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'client_state.dart';
+import 'circle_state.dart';
+
+/// The age at which a head broker retires, at an era
+/// transition only (Decision 38).
+const int kRetirementAgeYears = 65;
+
+/// One era of the century: its index (one-based), its first
+/// and last calendar years, and its name, from the roadmap's
+/// table.
+class EraSpan {
+  const EraSpan({
+    required this.index,
+    required this.firstYear,
+    required this.lastYear,
+    required this.name,
+  });
+
+  final int index;
+  final int firstYear;
+  final int lastYear;
+  final String name;
+
+  /// The era's years as the card states them: "1926 to 1936".
+  String get yearsLabel => '$firstYear to $lastYear';
+}
+
+/// The century's eras (the roadmap's table, v16): Era 1 runs
+/// 1926–1936 and Era 9 closes the game at 2026.
+const List<EraSpan> kEraSpans = <EraSpan>[
+  EraSpan(
+    index: 1,
+    firstYear: 1926,
+    lastYear: 1936,
+    name: 'The Roaring Twenties, the Crash, and the Depression',
+  ),
+  EraSpan(
+    index: 2,
+    firstYear: 1937,
+    lastYear: 1949,
+    name: 'Recovery, the War Economy, and the Postwar Boom',
+  ),
+  EraSpan(index: 3, firstYear: 1950, lastYear: 1962, name: 'The Postwar Boom'),
+  EraSpan(
+    index: 4,
+    firstYear: 1963,
+    lastYear: 1974,
+    name: 'The Go-Go Years and the Oil Shock',
+  ),
+  EraSpan(
+    index: 5,
+    firstYear: 1975,
+    lastYear: 1987,
+    name: 'Discount Brokers and the 1987 Crash',
+  ),
+  EraSpan(
+    index: 6,
+    firstYear: 1988,
+    lastYear: 1999,
+    name: 'The Internet and the Dot-Com Boom',
+  ),
+  EraSpan(
+    index: 7,
+    firstYear: 2000,
+    lastYear: 2008,
+    name: 'The Dot-Com Bust and the Financial Crisis',
+  ),
+  EraSpan(
+    index: 8,
+    firstYear: 2009,
+    lastYear: 2019,
+    name: 'The Long Recovery and the Smartphone Age',
+  ),
+  EraSpan(
+    index: 9,
+    firstYear: 2020,
+    lastYear: 2026,
+    name: 'The Pandemic and the AI Era',
+  ),
+];
+
+/// The span of the given index, or Era 1 for an index the table
+/// does not carry (a record from a later shape of the game
+/// reads as the first era rather than failing).
+EraSpan eraSpan(int index) {
+  for (final EraSpan span in kEraSpans) {
+    if (span.index == index) {
+      return span;
+    }
+  }
+  return kEraSpans.first;
+}
+
+/// The era a calendar year stands in: years before 1926 read
+/// as Era 1 and years after 2026 as Era 9, the century's last —
+/// the clock never stands outside the table.
+EraSpan eraForYear(int year) {
+  for (final EraSpan span in kEraSpans) {
+    if (year >= span.firstYear && year <= span.lastYear) {
+      return span;
+    }
+  }
+  return year < kEraSpans.first.firstYear ? kEraSpans.first : kEraSpans.last;
+}
+
+/// A character's age in a calendar year: the age they carried
+/// into their tenure plus the years the tenure has run
+/// (Decision 38 — the broker ages with the calendar; the stored
+/// customization never changes, the age is read off the year).
+int brokerAgeInYear(OfficeCharacter character, int year) {
+  return character.customization.ageYears + (year - character.tenureStartYear);
+}
+
+/// Whether the head broker retires at the changeover closing
+/// the given era: they stand at or past the retirement age in
+/// the era's last year (Decision 38 — retirement is judged at
+/// era transitions only, so a broker who turns 65 mid-era
+/// serves the era out).
+bool brokerRetiresAt(OfficeCharacter broker, EraSpan closedEra) {
+  return brokerAgeInYear(broker, closedEra.lastYear) >= kRetirementAgeYears;
+}
+
+/// The fun departure of the assistant who leaves at an era's
+/// turn (Decision 39: a new assistant each era, the departure
+/// always a happy one — no deaths, no firings, no hard
+/// feelings). The reasons are the brief's own examples, one
+/// for the era being left; an era past the list reads the last.
+String assistantDepartureReason(int closedEraIndex) {
+  const List<String> reasons = <String>[
+    'won a radio contest and is going on tour as a singer',
+    'is leaving to open the diner long talked about at this desk',
+    'has been hired by a television studio',
+    'is leaving to start a rock band',
+    'has been accepted as an astronaut trainee',
+    'is leaving to found a computer company in a garage',
+    'retired early on one very lucky tip the firm once passed along',
+    'is leaving to write the great novel of the recovery',
+    'is leaving to teach the next generation everything the firm taught her',
+  ];
+  if (closedEraIndex < 1) {
+    return reasons.first;
+  }
+  if (closedEraIndex > reasons.length) {
+    return reasons.last;
+  }
+  return reasons[closedEraIndex - 1];
+}
+
+/// The firm's holdings valued at a morning's prices, in cents:
+/// every position at the pack's close for that morning, a
+/// position the pack carries no price for left out (the same
+/// reading the client accounts take of their own holdings).
+int firmHoldingsValueCents(GameEngine engine, GameDate asOf) {
+  int total = 0;
+  for (final Position position in engine.firmPortfolio.positions.values) {
+    final PricePoint? point = engine.pack.priceOf(
+      position.companyID,
+      asOf: asOf,
+    );
+    if (point != null) {
+      total += point.closeEighths.settlementCents(shares: position.shares);
+    }
+  }
+  return total;
+}
+
+/// The pooled book's snapshot at an era's opening: its account
+/// count, the funds it holds, and its standing, frozen so the
+/// card can state then and now.
+class EraPooledSnapshot {
+  const EraPooledSnapshot({
+    required this.accountCount,
+    required this.fundsCents,
+    required this.standing,
+  });
+
+  final int accountCount;
+  final int fundsCents;
+  final int standing;
+
+  factory EraPooledSnapshot.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return EraPooledSnapshot(
+      accountCount: _intOr(map['accountCount'], 0),
+      fundsCents: _intOr(map['fundsCents'], 0),
+      standing: _intOr(map['standing'], 0),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'accountCount': accountCount,
+    'fundsCents': fundsCents,
+    'standing': standing,
+  };
+}
+
+/// A changeover standing unjudged: the clock has crossed into
+/// a later era, and no step passes until the changeover is
+/// completed (the bankruptcy judgment's pattern — the game
+/// stops at the moment and the moment is presented).
+class EraPending {
+  const EraPending({required this.closedEraIndex, required this.boundaryOn});
+
+  /// The era the changeover closes.
+  final int closedEraIndex;
+
+  /// The boundary morning: the morning the clock crossed
+  /// into the new era — the first morning of the new era for
+  /// this firm, and the morning the changeover completes on.
+  /// An era's window for the card's counts is the morning it
+  /// opened to the morning the next one opens, so the
+  /// boundary morning belongs to the new era entire.
+  final GameDate boundaryOn;
+
+  factory EraPending.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return EraPending(
+      closedEraIndex: _intOr(map['closedEraIndex'], 1),
+      boundaryOn: _dateOr(map['boundaryOn'], const GameDate(year: 1937, month: 1, day: 1)),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'closedEraIndex': closedEraIndex,
+    'boundaryOn': boundaryOn.toJson(),
+  };
+}
+
+/// One head broker's completed tenure, kept for the dynasty's
+/// wall (Decision 46: the Legacy shows the player's own
+/// brokers, aged): the customization as it stood at the
+/// retirement, with the age read at the tenure's end, and the
+/// tenure's years.
+class BrokerGeneration {
+  const BrokerGeneration({
+    required this.customization,
+    required this.tenureStartYear,
+    required this.tenureEndYear,
+  });
+
+  final CharacterCustomization customization;
+  final int tenureStartYear;
+  final int tenureEndYear;
+
+  String get name => customization.displayName;
+
+  factory BrokerGeneration.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return BrokerGeneration(
+      customization: CharacterCustomization.fromJson(map['customization']),
+      tenureStartYear: _intOr(map['tenureStartYear'], 1926),
+      tenureEndYear: _intOr(map['tenureEndYear'], 1936),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'customization': customization.toJson(),
+    'tenureStartYear': tenureStartYear,
+    'tenureEndYear': tenureEndYear,
+  };
+}
+
+/// A circle member's standing at an era's close: the regard
+/// they held when the era turned, and whether their account
+/// had already closed inside the era.
+class ClosedCircleEntry {
+  const ClosedCircleEntry({
+    required this.investorID,
+    required this.regard,
+    required this.closedInEra,
+  });
+
+  final String investorID;
+  final int regard;
+  final bool closedInEra;
+
+  factory ClosedCircleEntry.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return ClosedCircleEntry(
+      investorID: _stringOr(map['investorID'], ''),
+      regard: _intOr(map['regard'], 0),
+      closedInEra: map['closedInEra'] == true,
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'investorID': investorID,
+    'regard': regard,
+    'closedInEra': closedInEra,
+  };
+}
+
+/// An era frozen at its turn: the figures the card states for
+/// a closed era, read from the living state on the changeover
+/// morning and never recomputed — the record of the era as it
+/// ended.
+class ClosedEraRecord {
+  const ClosedEraRecord({
+    required this.eraIndex,
+    required this.startedOn,
+    required this.endedOn,
+    required this.firmCashAtStartCents,
+    required this.firmCashAtEndCents,
+    required this.holdingsAtStartCents,
+    required this.holdingsAtEndCents,
+    required this.bookStandingAtStart,
+    required this.bookStandingAtEnd,
+    required this.accountsOpenedIDs,
+    required this.accountsClosedIDs,
+    required this.pooledAtStart,
+    required this.pooledAtEnd,
+    required this.circleAtEnd,
+    required this.warmthCarriedIn,
+    required this.warmthCarriedOut,
+    required this.brokersOnStaffAtEnd,
+    required this.fixturesHeldAtEnd,
+    required this.bankruptciesInEra,
+    required this.departedBrokerName,
+    required this.departedAssistantName,
+    required this.assistantDepartureReason,
+    required this.newBrokerName,
+    required this.newAssistantName,
+  });
+
+  final int eraIndex;
+  final GameDate startedOn;
+
+  /// The boundary morning the era closed on.
+  final GameDate endedOn;
+  final int firmCashAtStartCents;
+  final int firmCashAtEndCents;
+  final int holdingsAtStartCents;
+  final int holdingsAtEndCents;
+
+  /// Per-account standings (client book ids) at the era's
+  /// opening — an account that joined inside the era stands at
+  /// its joining standing — and at its close.
+  final Map<String, int> bookStandingAtStart;
+  final Map<String, int> bookStandingAtEnd;
+
+  /// The accounts that opened and that closed inside the era.
+  final List<String> accountsOpenedIDs;
+  final List<String> accountsClosedIDs;
+  final EraPooledSnapshot pooledAtStart;
+  final EraPooledSnapshot pooledAtEnd;
+
+  /// Every member the era's circle held at its close, met or
+  /// standing.
+  final List<ClosedCircleEntry> circleAtEnd;
+
+  /// The warmth the era opened with and the warmth it handed
+  /// on (Decision 90: reputation carries forward).
+  final int? warmthCarriedIn;
+  final int? warmthCarriedOut;
+
+  /// The house at the era's close: the brokers on staff and
+  /// the fixtures held, by name.
+  final List<String> brokersOnStaffAtEnd;
+  final List<String> fixturesHeldAtEnd;
+
+  /// The bankruptcy judgments the era carried.
+  final int bankruptciesInEra;
+
+  /// The changeover's own record: the retiring head broker
+  /// (null where the broker carried on), the departing
+  /// assistant and the reason (Decision 39), and the names
+  /// that opened the new era.
+  final String? departedBrokerName;
+  final String departedAssistantName;
+  final String assistantDepartureReason;
+  final String newBrokerName;
+  final String newAssistantName;
+
+  factory ClosedEraRecord.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return ClosedEraRecord(
+      eraIndex: _intOr(map['eraIndex'], 1),
+      startedOn: _dateOr(map['startedOn'], const GameDate(year: 1926, month: 1, day: 2)),
+      endedOn: _dateOr(map['endedOn'], const GameDate(year: 1937, month: 1, day: 1)),
+      firmCashAtStartCents: _intOr(map['firmCashAtStartCents'], 0),
+      firmCashAtEndCents: _intOr(map['firmCashAtEndCents'], 0),
+      holdingsAtStartCents: _intOr(map['holdingsAtStartCents'], 0),
+      holdingsAtEndCents: _intOr(map['holdingsAtEndCents'], 0),
+      bookStandingAtStart: _intMap(map['bookStandingAtStart']),
+      bookStandingAtEnd: _intMap(map['bookStandingAtEnd']),
+      accountsOpenedIDs: _stringList(map['accountsOpenedIDs']),
+      accountsClosedIDs: _stringList(map['accountsClosedIDs']),
+      pooledAtStart: EraPooledSnapshot.fromJson(map['pooledAtStart']),
+      pooledAtEnd: EraPooledSnapshot.fromJson(map['pooledAtEnd']),
+      circleAtEnd: <ClosedCircleEntry>[
+        for (final Object? entry in _listOr(map['circleAtEnd']))
+          ClosedCircleEntry.fromJson(entry),
+      ],
+      warmthCarriedIn: _nullableInt(map['warmthCarriedIn']),
+      warmthCarriedOut: _nullableInt(map['warmthCarriedOut']),
+      brokersOnStaffAtEnd: _stringList(map['brokersOnStaffAtEnd']),
+      fixturesHeldAtEnd: _stringList(map['fixturesHeldAtEnd']),
+      bankruptciesInEra: _intOr(map['bankruptciesInEra'], 0),
+      departedBrokerName: _nullableString(map['departedBrokerName']),
+      departedAssistantName: _stringOr(map['departedAssistantName'], ''),
+      assistantDepartureReason: _stringOr(map['assistantDepartureReason'], ''),
+      newBrokerName: _stringOr(map['newBrokerName'], ''),
+      newAssistantName: _stringOr(map['newAssistantName'], ''),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'eraIndex': eraIndex,
+    'startedOn': startedOn.toJson(),
+    'endedOn': endedOn.toJson(),
+    'firmCashAtStartCents': firmCashAtStartCents,
+    'firmCashAtEndCents': firmCashAtEndCents,
+    'holdingsAtStartCents': holdingsAtStartCents,
+    'holdingsAtEndCents': holdingsAtEndCents,
+    'bookStandingAtStart': bookStandingAtStart,
+    'bookStandingAtEnd': bookStandingAtEnd,
+    'accountsOpenedIDs': accountsOpenedIDs,
+    'accountsClosedIDs': accountsClosedIDs,
+    'pooledAtStart': pooledAtStart.toJson(),
+    'pooledAtEnd': pooledAtEnd.toJson(),
+    'circleAtEnd': <Object?>[
+      for (final ClosedCircleEntry entry in circleAtEnd) entry.toJson(),
+    ],
+    'warmthCarriedIn': warmthCarriedIn,
+    'warmthCarriedOut': warmthCarriedOut,
+    'brokersOnStaffAtEnd': brokersOnStaffAtEnd,
+    'fixturesHeldAtEnd': fixturesHeldAtEnd,
+    'bankruptciesInEra': bankruptciesInEra,
+    'departedBrokerName': departedBrokerName,
+    'departedAssistantName': departedAssistantName,
+    'assistantDepartureReason': assistantDepartureReason,
+    'newBrokerName': newBrokerName,
+    'newAssistantName': newAssistantName,
+  };
+}
+
+/// The firm's era record, kept per firm beside the firm save:
+/// the era the firm stands in and its opening figures, the
+/// changeover standing unjudged where one stands, the closed
+/// eras, and the generations who have served.
+class EraState {
+  EraState({
+    required this.eraIndex,
+    required this.eraStartedOn,
+    required this.firmCashAtStartCents,
+    required this.holdingsValueAtStartCents,
+    Map<String, int>? bookBaseline,
+    List<String>? bookSeatedIDs,
+    EraPooledSnapshot? pooledAtStart,
+    Map<String, int>? circleBaseline,
+    List<String>? circleSeatedIDs,
+    this.warmthCarriedIn,
+    this.pendingChangeover,
+    List<ClosedEraRecord>? closedEras,
+    List<BrokerGeneration>? generations,
+  }) : bookBaseline = bookBaseline ?? <String, int>{},
+       bookSeatedIDs = bookSeatedIDs ?? <String>[],
+       pooledAtStart =
+           pooledAtStart ??
+           const EraPooledSnapshot(accountCount: 0, fundsCents: 0, standing: 0),
+       circleBaseline = circleBaseline ?? <String, int>{},
+       circleSeatedIDs = circleSeatedIDs ?? <String>[],
+       closedEras = closedEras ?? <ClosedEraRecord>[],
+       generations = generations ?? <BrokerGeneration>[];
+
+  /// The era the firm stands in (the era of [eraStartedOn]).
+  int eraIndex;
+
+  /// The morning the current era opened for this firm: the
+  /// founding morning for Era 1, the boundary morning for every
+  /// era after. The boundary morning belongs to the new era —
+  /// an account that opens or closes on it is the new era's.
+  GameDate eraStartedOn;
+
+  /// The firm's cash and holdings value on the era's opening
+  /// morning, read from the living state at the era's seating.
+  int firmCashAtStartCents;
+  int holdingsValueAtStartCents;
+
+  /// Per-account standings at first sight in this era: the
+  /// seating snapshot for the accounts standing when the era
+  /// opened, extended by the reconciliation with each account
+  /// the era meets later, at the standing it arrived with.
+  final Map<String, int> bookBaseline;
+
+  /// The accounts standing when the era opened: an account in
+  /// the book today that is not among them opened in this era.
+  final List<String> bookSeatedIDs;
+
+  /// The pooled book's snapshot at the era's opening.
+  EraPooledSnapshot pooledAtStart;
+
+  /// Per-member regards at first sight in this era, the
+  /// circle's counterpart of [bookBaseline].
+  final Map<String, int> circleBaseline;
+
+  /// The members standing when the era opened.
+  final List<String> circleSeatedIDs;
+
+  /// The warmth the last era's circle handed this one
+  /// (Decision 90), or null where no member of any earlier
+  /// circle has yet left a regard to carry.
+  int? warmthCarriedIn;
+
+  /// The changeover standing unjudged, where the clock has
+  /// crossed an era boundary.
+  EraPending? pendingChangeover;
+
+  /// The eras this firm has closed, in order.
+  final List<ClosedEraRecord> closedEras;
+
+  /// The head brokers who have completed a tenure at this
+  /// house, in order (Decision 46's record).
+  final List<BrokerGeneration> generations;
+
+  /// The span of the era the firm stands in.
+  EraSpan get span => eraSpan(eraIndex);
+
+  factory EraState.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return EraState(
+      eraIndex: _intOr(map['eraIndex'], 1),
+      eraStartedOn: _dateOr(map['eraStartedOn'], const GameDate(year: 1926, month: 1, day: 2)),
+      firmCashAtStartCents: _intOr(map['firmCashAtStartCents'], 0),
+      holdingsValueAtStartCents: _intOr(map['holdingsValueAtStartCents'], 0),
+      bookBaseline: _intMap(map['bookBaseline']),
+      bookSeatedIDs: _stringList(map['bookSeatedIDs']),
+      pooledAtStart: EraPooledSnapshot.fromJson(map['pooledAtStart']),
+      circleBaseline: _intMap(map['circleBaseline']),
+      circleSeatedIDs: _stringList(map['circleSeatedIDs']),
+      warmthCarriedIn: _nullableInt(map['warmthCarriedIn']),
+      pendingChangeover: map['pendingChangeover'] == null
+          ? null
+          : EraPending.fromJson(map['pendingChangeover']),
+      closedEras: <ClosedEraRecord>[
+        for (final Object? entry in _listOr(map['closedEras']))
+          ClosedEraRecord.fromJson(entry),
+      ],
+      generations: <BrokerGeneration>[
+        for (final Object? entry in _listOr(map['generations']))
+          BrokerGeneration.fromJson(entry),
+      ],
+    );
+  }
+
+  /// The record as it stands on disk: canonical JSON, the
+  /// companions' own encoding.
+  String encodeCanonical() => canonicalJsonEncode(toJson());
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'eraIndex': eraIndex,
+    'eraStartedOn': eraStartedOn.toJson(),
+    'firmCashAtStartCents': firmCashAtStartCents,
+    'holdingsValueAtStartCents': holdingsValueAtStartCents,
+    'bookBaseline': bookBaseline,
+    'bookSeatedIDs': bookSeatedIDs,
+    'pooledAtStart': pooledAtStart.toJson(),
+    'circleBaseline': circleBaseline,
+    'circleSeatedIDs': circleSeatedIDs,
+    'warmthCarriedIn': warmthCarriedIn,
+    'pendingChangeover': pendingChangeover?.toJson(),
+    'closedEras': <Object?>[
+      for (final ClosedEraRecord record in closedEras) record.toJson(),
+    ],
+    'generations': <Object?>[
+      for (final BrokerGeneration generation in generations)
+        generation.toJson(),
+    ],
+  };
+}
+
+/// Seats a firm's era record on its opening morning: the era
+/// of the morning, the firm's figures as they stand, the book
+/// and the circle snapshotted as the baselines the card reads
+/// then-and-now against.
+EraState seedEraState({
+  required GameEngine engine,
+  required GameDate openedOn,
+  ClientBookState? book,
+  InnerCircleState? circle,
+}) {
+  final EraState era = EraState(
+    eraIndex: eraForYear(openedOn.year).index,
+    eraStartedOn: openedOn,
+    firmCashAtStartCents: engine.firmPortfolio.cashCents,
+    holdingsValueAtStartCents: firmHoldingsValueCents(engine, openedOn),
+  );
+  if (book != null) {
+    for (final ClientAccountState account in book.clients) {
+      if (account.closedOn == null) {
+        era.bookBaseline[account.clientID] = account.standing;
+        era.bookSeatedIDs.add(account.clientID);
+      }
+    }
+    era.pooledAtStart = EraPooledSnapshot(
+      accountCount: book.pooled.clientCount,
+      fundsCents: book.pooled.combinedFundsCents,
+      standing: book.pooled.standing,
+    );
+  }
+  if (circle != null) {
+    for (final CircleMemberState member in circle.members) {
+      if (member.account.closedOn == null) {
+        era.circleBaseline[member.investorID] = member.account.standing;
+        era.circleSeatedIDs.add(member.investorID);
+      }
+    }
+    era.warmthCarriedIn = circle.warmthCarried;
+  }
+  return era;
+}
+
+/// The era record's reconciliation, run last in the turn
+/// chain (after the book, the tray, and the circle have
+/// settled the morning): baselines are extended to any account
+/// or member the era meets for the first time, at the standing
+/// it arrived with, and a clock standing in a later era than
+/// the record's sets the changeover standing — no step passes
+/// the boundary unjudged, because the Advance control presents
+/// a standing changeover instead of stepping.
+void reconcileEraState({
+  required EraState era,
+  required GameEngine engine,
+  ClientBookState? book,
+  InnerCircleState? circle,
+}) {
+  if (book != null) {
+    for (final ClientAccountState account in book.clients) {
+      era.bookBaseline.putIfAbsent(account.clientID, () => account.standing);
+    }
+  }
+  if (circle != null) {
+    for (final CircleMemberState member in circle.members) {
+      era.circleBaseline.putIfAbsent(
+        member.investorID,
+        () => member.account.standing,
+      );
+    }
+  }
+  if (era.pendingChangeover == null) {
+    final GameDate today = engine.clock.currentDate;
+    final EraSpan span = eraForYear(today.year);
+    if (span.index > era.eraIndex) {
+      era.pendingChangeover = EraPending(
+        closedEraIndex: era.eraIndex,
+        boundaryOn: today,
+      );
+    }
+  }
+}
+
+Map<String, dynamic> _asMap(Object? json) {
+  if (json is Map<String, dynamic>) {
+    return json;
+  }
+  if (json is Map) {
+    return json.map((Object? k, Object? v) => MapEntry('$k', v));
+  }
+  return <String, dynamic>{};
+}
+
+int _intOr(Object? value, int fallback) => value is num ? value.toInt() : fallback;
+
+String _stringOr(Object? value, String fallback) =>
+    value is String ? value : fallback;
+
+int? _nullableInt(Object? value) => value is num ? value.toInt() : null;
+
+String? _nullableString(Object? value) => value is String ? value : null;
+
+GameDate _dateOr(Object? value, GameDate fallback) {
+  if (value is Map) {
+    try {
+      return GameDate.fromJson(value);
+    } catch (_) {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+Map<String, int> _intMap(Object? value) {
+  final Map<String, dynamic> map = _asMap(value);
+  return <String, int>{
+    for (final MapEntry<String, dynamic> entry in map.entries)
+      entry.key: _intOr(entry.value, 0),
+  };
+}
+
+List<String> _stringList(Object? value) {
+  if (value is List) {
+    return <String>[for (final Object? entry in value) '$entry'];
+  }
+  return <String>[];
+}
+
+List<Object?> _listOr(Object? value) {
+  if (value is List) {
+    return value;
+  }
+  return const <Object?>[];
+}

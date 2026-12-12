@@ -57,6 +57,7 @@ import 'brand.dart';
 import 'client_state.dart';
 import 'circle_state.dart';
 import 'clients.dart';
+import 'era_state.dart';
 import 'firms.dart';
 import 'founding.dart';
 import 'house.dart';
@@ -473,6 +474,17 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         today: engine.clock.currentDate,
       );
     }
+    // The era record is brought forward last of all (the era
+    // report card build), as at the founding.
+    final EraState? era = session.era;
+    if (era != null) {
+      reconcileEraState(
+        era: era,
+        engine: engine,
+        book: book,
+        circle: circle,
+      );
+    }
   };
   session.house = seedHouseState(
     openedOn: openedOn,
@@ -498,6 +510,17 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   // circle closed with it, and the new firm's name in the
   // circle is its own to make.
   session.circle = seedInnerCircle(openedOn: openedOn);
+  // The restarted firm's era record seats fresh beside its
+  // circle (the era report card build): the closed firm's eras
+  // closed with it — the dynasty's account of them stands in
+  // the Legacy record — and the new firm's first era opens on
+  // its founding morning with its own baselines.
+  session.era = seedEraState(
+    engine: engine,
+    openedOn: openedOn,
+    book: session.clientBook,
+    circle: session.circle,
+  );
   await session.open();
 
   // The closing stands in the dynasty's record: the Legacy
@@ -564,6 +587,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteCircleState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteEraState(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }

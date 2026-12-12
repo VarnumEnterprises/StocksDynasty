@@ -44,6 +44,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'bankruptcy_state.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
+import 'era_state.dart';
 import 'house_state.dart';
 import 'tray_state.dart';
 
@@ -209,6 +210,14 @@ class FirmSaveStore {
   /// reason as the bankruptcy records': the firm list's read
   /// of the saves folder never meets a circle.
   static const String circleStatesFolderName = 'circles';
+
+  /// The folder inside the saves folder where the era
+  /// records stand (the era report card build, lib/
+  /// era_state.dart): one file per firm, named for the firm
+  /// as the saves are. A folder of its own for the same
+  /// reason as the circles': the firm list's read of the
+  /// saves folder never meets an era record.
+  static const String eraStatesFolderName = 'eras';
 
   /// The folder inside the saves folder where the dynasty's
   /// Legacy record stands (lib/bankruptcy_state.dart): one
@@ -862,6 +871,103 @@ class FirmSaveStore {
     }
   }
 
+  Future<Directory> _eraStatesDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory eras = Directory(path.join(saves.path, eraStatesFolderName));
+    if (!await eras.exists()) {
+      await eras.create(recursive: true);
+    }
+    return eras;
+  }
+
+  File _eraStateFileFor(Directory eras, String firmID) {
+    return File(path.join(eras.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's era record beside its save, atomically,
+  /// the save's own way, inside the session's one save chain
+  /// immediately after the circle: firm, book, tray, household,
+  /// bankruptcy record, circle, and era record are never
+  /// written by two hands at once.
+  Future<void> saveEraState(String firmID, EraState era) async {
+    final String bytes;
+    try {
+      bytes = era.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory eras;
+    try {
+      eras = await _eraStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _eraStateFileFor(eras, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's era record back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose era record
+  /// cannot be read opens with a fresh record seated at its
+  /// standing date, and the firm itself is never refused for
+  /// its record's sake.
+  Future<EraState> loadEraState(String firmID) async {
+    final Directory eras;
+    try {
+      eras = await _eraStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _eraStateFileFor(eras, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return EraState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's era record — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already
+  /// gone is not an error.
+  Future<void> deleteEraState(String firmID) async {
+    final Directory eras;
+    try {
+      eras = await _eraStatesDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _eraStateFileFor(eras, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
   Future<File> _legacyRecordFile() async {
     final Directory saves = await _savesDirectory();
     final Directory legacy = Directory(
@@ -1318,6 +1424,16 @@ class FirmSession {
   /// forward with the book and the tray as the turns complete.
   InnerCircleState? circle;
 
+  /// The firm's era record (lib/era_state.dart), where one
+  /// stands: set beside the circle by the founding and the
+  /// restore, and written inside the same save chain
+  /// immediately after it — firm, book, tray, household,
+  /// bankruptcy record, circle, and era record land together
+  /// or fail together. The turn observer brings the era
+  /// record forward last of all, after the book, the tray,
+  /// and the circle have settled the morning.
+  EraState? era;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1444,6 +1560,10 @@ class FirmSession {
       final InnerCircleState? standingCircle = circle;
       if (standingCircle != null) {
         await services.store.saveCircleState(firmID, standingCircle);
+      }
+      final EraState? standingEra = era;
+      if (standingEra != null) {
+        await services.store.saveEraState(firmID, standingEra);
       }
     } catch (_) {
       onSaveError?.call(

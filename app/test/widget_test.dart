@@ -147,6 +147,7 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty/advance.dart';
 import 'package:stocks_dynasty/bankruptcy.dart';
 import 'package:stocks_dynasty/bankruptcy_state.dart';
 import 'package:stocks_dynasty/circle.dart';
@@ -157,6 +158,8 @@ import 'package:stocks_dynasty/clients.dart';
 import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/conversation.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
+import 'package:stocks_dynasty/era.dart';
+import 'package:stocks_dynasty/era_state.dart';
 import 'package:stocks_dynasty/founding.dart';
 import 'package:stocks_dynasty/house.dart';
 import 'package:stocks_dynasty/house_state.dart';
@@ -7956,6 +7959,939 @@ void main() {
     final Directory circles = Directory('${documents.path}/saves/circles');
     expect(circles.existsSync(), isTrue);
   });
+
+  // The era report card (the era report card build): the
+  // card's figures are the seated firm's real state — cash
+  // and holdings then and now, the book's openings, closings,
+  // and moved standings, the circle's meetings, leavings, and
+  // warmth, the house's staff and fixtures, and the dynasty's
+  // generations — stated in the house's words, with no letter
+  // grades anywhere on it.
+  test('The report card reads a seated firm\'s real state', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    // Ten shares of Steel of the firm's own, so the holdings
+    // figure stands in the card's first section.
+    final OrderOutcome bought = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'united-states-steel',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    final ClientAccountState fjord = ClientAccountState(
+      clientID: 'henry-fjord',
+      joinedOn: opened,
+      standing: 52,
+      cashCents: 500000,
+    );
+    final ClientAccountState strongarm = ClientAccountState(
+      clientID: 'louie-strongarm',
+      joinedOn: opened,
+      standing: 40,
+      cashCents: 300000,
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[fjord, strongarm],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    house.brokers.add(
+      StaffBroker(
+        brokerID: 'broker-ruth-vance',
+        name: 'Ruth Vance',
+        isHeadBroker: false,
+      ),
+    );
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'burroughs-class-8',
+        boughtOn: GameDate(year: 1926, month: 2, day: 2),
+        pricePaidCents: 10000,
+      ),
+    );
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-01',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = house;
+    session.bankruptcy = BankruptcyState();
+    session.circle = circle;
+    // The era seats at the founding, on the book and the
+    // circle as they stand; the era's story is then played
+    // onto the state the way the turns play it.
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: circle,
+    );
+    session.era = era;
+    final int cashAtStart = era.firmCashAtStartCents;
+    final int holdingsAtStart = era.holdingsValueAtStartCents;
+    expect(holdingsAtStart, greaterThan(0));
+    // An arrival joins, a founding account closes, a standing
+    // moves, the pooled book grows, the circle is met and
+    // left, and the firm's cash falls.
+    final ClientAccountState bacon = ClientAccountState(
+      clientID: 'josie-bacon',
+      joinedOn: const GameDate(year: 1926, month: 6, day: 1),
+      standing: 48,
+      cashCents: 200000,
+    );
+    book.clients.add(bacon);
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'bernard-barook',
+        metOn: const GameDate(year: 1926, month: 2, day: 2),
+        account: ClientAccountState(
+          clientID: 'bernard-barook',
+          joinedOn: const GameDate(year: 1926, month: 2, day: 2),
+          standing: 80,
+          cashCents: 900000,
+        ),
+      ),
+    );
+    final ClientAccountState livermoorAccount = ClientAccountState(
+      clientID: 'jesse-livermoor',
+      joinedOn: const GameDate(year: 1926, month: 2, day: 2),
+      standing: 75,
+      cashCents: 900000,
+    );
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'jesse-livermoor',
+        metOn: const GameDate(year: 1926, month: 2, day: 2),
+        account: livermoorAccount,
+      ),
+    );
+    reconcileEraState(era: era, engine: engine, book: book, circle: circle);
+    strongarm.closedOn = const GameDate(year: 1926, month: 3, day: 3);
+    strongarm.standing = 30;
+    livermoorAccount.closedOn = const GameDate(year: 1934, month: 3, day: 7);
+    fjord.standing = 75;
+    book.pooled.clientCount = 24;
+    book.pooled.combinedFundsCents = 650000;
+    book.pooled.standing = 55;
+    engine.firmPortfolio.debitCash(100000);
+
+    final EraReport report = computeEraReport(
+      session: session,
+      clientRoster: roster,
+      circleRoster: circleRoster,
+    );
+    expect(report.eraIndex, 1);
+    expect(report.complete, isFalse);
+    final String firm = report.firmLines.join('\n');
+    expect(firm, contains(formatCents(cashAtStart)));
+    expect(firm, contains(formatCents(cashAtStart - 100000)));
+    expect(firm, contains('a fall of ${formatCents(100000)}'));
+    expect(firm, contains(formatCents(holdingsAtStart)));
+    final String bookLines = report.bookLines.join('\n');
+    expect(bookLines, contains('Accounts opened in this era: Josie Bacon.'));
+    expect(
+      bookLines,
+      contains(
+        'Louie Strongarm closed the account in March 1926, '
+        'standing Shaky at the closing.',
+      ),
+    );
+    expect(
+      bookLines,
+      contains(
+        'Henry Fjord stood Steady when the era first saw the '
+        'account and stands High now.',
+      ),
+    );
+    expect(bookLines, contains('counted 20 clients'));
+    expect(bookLines, contains('counts 24'));
+    final String circleLines = report.circleLines.join('\n');
+    expect(circleLines, contains('No warmth was carried into this era'));
+    expect(
+      circleLines,
+      contains('Met in this era: Bernard Barook, Jesse Livermoor.'),
+    );
+    expect(
+      circleLines,
+      contains('Bernard Barook stands A Confidant with the house.'),
+    );
+    expect(
+      circleLines,
+      contains(
+        'Jesse Livermoor left the circle in March 1934, '
+        'carrying A Confidant away.',
+      ),
+    );
+    expect(
+      circleLines,
+      contains('The warmth this era would hand on today stands A Confidant.'),
+    );
+    final String houseLines = report.houseLines.join('\n');
+    expect(
+      houseLines,
+      contains(
+        'On staff: Elias Chen, Ruth Vance — the head broker '
+        'and 1 hired hand.',
+      ),
+    );
+    expect(
+      houseLines,
+      contains('Burroughs Class 8 Portable Adding Machine'),
+    );
+    final String dynasty = report.dynastyLines.join('\n');
+    expect(dynasty, contains('No bankruptcy judgment stands in this era.'));
+    expect(
+      dynasty,
+      contains('Head brokers of the house: Elias Chen, 1926 to today.'),
+    );
+    // No letter grades stand anywhere on the card: the brief
+    // rules no scale, and the card invents none.
+    for (final String line in <String>[
+      ...report.firmLines,
+      ...report.bookLines,
+      ...report.circleLines,
+      ...report.houseLines,
+      ...report.dynastyLines,
+    ]) {
+      expect(line, isNot(contains('Grade')));
+    }
+  });
+
+  // The boundary (the era report card build): a clock standing
+  // in Era 1 sets nothing standing; a clock standing in Era 2
+  // sets the changeover standing with the crossing morning as
+  // its boundary; the standing changeover saves and restores
+  // through the chain; and a record seated fresh at a standing
+  // date in Era 2 opens in Era 2 with nothing invented behind
+  // it (the older-save case).
+  test('The boundary sets the changeover standing, and the '
+      'record saves and restores', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    ClientBookState emptyBook() {
+      return ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+    }
+
+    final GameEngine engineDec = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1936, month: 12, day: 28),
+      headBroker: _eraBroker(ageYears: 62),
+      assistant: _eraAssistant(),
+    );
+    final ClientBookState book = emptyBook();
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    final EraState era = seedEraState(
+      engine: engineDec,
+      openedOn: opened,
+      book: book,
+      circle: circle,
+    );
+    expect(era.eraIndex, 1);
+    reconcileEraState(era: era, engine: engineDec, book: book, circle: circle);
+    expect(era.pendingChangeover, isNull);
+
+    // A step across the boundary, taken through the session's
+    // own turn chain, sets the changeover standing.
+    final FirmSession session = FirmSession(
+      engine: engineDec,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-02',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = circle;
+    session.era = era;
+    session.turnObserver = () {
+      reconcileEraState(
+        era: session.era!,
+        engine: engineDec,
+        book: session.clientBook,
+        circle: session.circle,
+      );
+    };
+    engineDec.step();
+    expect(
+      engineDec.clock.currentDate,
+      const GameDate(year: 1937, month: 1, day: 4),
+    );
+    await session.noteTurnCompleted();
+    expect(era.pendingChangeover, isNotNull);
+    expect(era.pendingChangeover!.closedEraIndex, 1);
+    expect(
+      era.pendingChangeover!.boundaryOn,
+      const GameDate(year: 1937, month: 1, day: 4),
+    );
+
+    // The standing changeover stands on the saved record.
+    await session.saveNow();
+    final EraState restored = await services.store.loadEraState(
+      'firm-era-test-02',
+    );
+    expect(restored.pendingChangeover, isNotNull);
+    expect(restored.pendingChangeover!.closedEraIndex, 1);
+    expect(restored.eraIndex, 1);
+    expect(restored.bookBaseline, equals(era.bookBaseline));
+
+    // The older-save case: a record seated fresh at a
+    // standing date already in Era 2 opens in Era 2, and no
+    // boundary is invented behind it.
+    final GameEngine engineJan = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 62),
+      assistant: _eraAssistant(),
+    );
+    final EraState fresh = seedEraState(
+      engine: engineJan,
+      openedOn: const GameDate(year: 1937, month: 1, day: 4),
+      book: emptyBook(),
+      circle: seedInnerCircle(
+        openedOn: const GameDate(year: 1937, month: 1, day: 4),
+      ),
+    );
+    expect(fresh.eraIndex, 2);
+    reconcileEraState(
+      era: fresh,
+      engine: engineJan,
+      book: emptyBook(),
+      circle: null,
+    );
+    expect(fresh.pendingChangeover, isNull);
+  });
+
+  // No step passes the boundary unjudged (the era report card
+  // build): with a changeover standing, the Advance control
+  // presents the changeover instead of stepping, and the clock
+  // does not move.
+  testWidgets('The Advance control presents a standing '
+      'changeover instead of stepping', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 62),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-03',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 1,
+      eraStartedOn: opened,
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+      pendingChangeover: const EraPending(
+        closedEraIndex: 1,
+        boundaryOn: GameDate(year: 1937, month: 1, day: 4),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: AdvanceControl(session: session),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advance One Week'));
+    await _settleUntilLong(
+      tester,
+      () => find.byType(EraChangeoverPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(EraChangeoverPage), findsOneWidget);
+    expect(
+      engine.clock.currentDate,
+      const GameDate(year: 1937, month: 1, day: 4),
+    );
+  });
+
+  // The retiring changeover (Decisions 38, 39, 46, 47, 48,
+  // and 90): a broker of 62 at the founding stands 72 at Era
+  // 1's end and retires at the turn; the descendant is offered
+  // first, of the family and the family name; the generation
+  // joins the wall at its aged look; the assistant departs on
+  // the brief's own happy reason; the circle reseats empty and
+  // the warmth carries; the tray is told; and the whole
+  // standing stands on the saved record.
+  test('The changeover retires a 65-year-old broker and '
+      'seats the new era', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final CircleRoster circleRoster = parseCircleRoster(
+      File('assets/clients/era1-circle.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 62),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: opened,
+          standing: 66,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'bernard-barook',
+        metOn: const GameDate(year: 1930, month: 5, day: 5),
+        account: ClientAccountState(
+          clientID: 'bernard-barook',
+          joinedOn: const GameDate(year: 1930, month: 5, day: 5),
+          standing: 80,
+          cashCents: 900000,
+        ),
+      ),
+    );
+    final ClientAccountState livermoorAccount = ClientAccountState(
+      clientID: 'jesse-livermoor',
+      joinedOn: const GameDate(year: 1930, month: 5, day: 5),
+      standing: 75,
+      cashCents: 900000,
+    );
+    livermoorAccount.closedOn = const GameDate(year: 1934, month: 3, day: 7);
+    circle.members.add(
+      CircleMemberState(
+        investorID: 'jesse-livermoor',
+        metOn: const GameDate(year: 1930, month: 5, day: 5),
+        account: livermoorAccount,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-04',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = circle;
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: circle,
+    );
+    session.era = era;
+    reconcileEraState(era: era, engine: engine, book: book, circle: circle);
+    expect(era.pendingChangeover, isNotNull);
+    expect(brokerRetiresAt(engine.headBroker, eraSpan(1)), isTrue);
+    expect(brokerAgeInYear(engine.headBroker, 1936), 72);
+
+    // The descendant stands first (Decision 48): the family
+    // name, the family's background, a young face.
+    final ({CharacterCustomization customization, int presetIndex}) offer =
+        descendantOfferFor(engine.headBroker, seed: 7);
+    expect(offer.customization.displayName, endsWith(' Chen'));
+    expect(offer.customization.ethnicBackground, 'Chinese American');
+    expect(offer.customization.ageYears, 22);
+
+    await completeChangeover(
+      session: session,
+      result: ChangeoverDesignResult(
+        successor: offer.customization,
+        assistant: CharacterCustomization(
+          displayName: 'Ada Whitfield',
+          gender: GenderOption.woman,
+          ethnicBackground: 'European American',
+          hairStyle: 'Bob / Cloche',
+          hairColor: 'Brown',
+          ageYears: 22,
+          outfit: 'Flapper Dress',
+        ),
+      ),
+      banks: banks,
+    );
+
+    final EraState now = session.era!;
+    expect(now.eraIndex, 2);
+    expect(now.eraStartedOn, const GameDate(year: 1937, month: 1, day: 4));
+    expect(now.pendingChangeover, isNull);
+    expect(now.closedEras, hasLength(1));
+    final ClosedEraRecord record = now.closedEras.single;
+    expect(record.departedBrokerName, 'Elias Chen');
+    expect(record.departedAssistantName, 'Clara Doyle');
+    expect(
+      record.assistantDepartureReason,
+      'won a radio contest and is going on tour as a singer',
+    );
+    expect(record.newBrokerName, offer.customization.displayName);
+    expect(record.newAssistantName, 'Ada Whitfield');
+    expect(record.warmthCarriedOut, 80);
+    expect(record.circleAtEnd, hasLength(2));
+    expect(now.warmthCarriedIn, 80);
+    expect(now.generations, hasLength(1));
+    expect(now.generations.single.name, 'Elias Chen');
+    expect(now.generations.single.customization.ageYears, 72);
+    expect(now.generations.single.tenureStartYear, 1926);
+    expect(now.generations.single.tenureEndYear, 1936);
+    expect(
+      engine.headBroker.customization.displayName,
+      offer.customization.displayName,
+    );
+    expect(engine.headBroker.tenureStartYear, 1937);
+    expect(engine.assistant.customization.displayName, 'Ada Whitfield');
+    expect(engine.assistant.tenureStartYear, 1937);
+    expect(session.house!.brokers.first.name, offer.customization.displayName);
+    expect(session.circle!.members, isEmpty);
+    expect(
+      session.circle!.openedOn,
+      const GameDate(year: 1937, month: 1, day: 4),
+    );
+    final List<String> memoIDs = <String>[
+      for (final TrayItem item in session.messageTray!.items) item.id,
+    ];
+    expect(memoIDs, contains('era-turn-2'));
+    expect(memoIDs, contains('era-broker-2'));
+    expect(memoIDs, contains('era-assistant-2'));
+    final TrayItem farewell = session.messageTray!.items.firstWhere(
+      (TrayItem item) => item.id == 'era-assistant-2',
+    );
+    expect(farewell.subject, 'A Farewell at the Desk');
+    // The closed era's frozen card tells the turn in its own
+    // dynasty section.
+    final EraReport closedReport = reportForClosedEra(
+      record: record,
+      circleRoster: circleRoster,
+    );
+    expect(closedReport.complete, isTrue);
+    expect(
+      closedReport.dynastyLines.join('\n'),
+      contains('Elias Chen retired at the turn'),
+    );
+    expect(
+      closedReport.circleLines.join('\n'),
+      contains('handed on warmth of A Confidant'),
+    );
+    // The whole standing stands on the saved record, and the
+    // firm save carries the successor.
+    final EraState restored = await services.store.loadEraState(
+      'firm-era-test-04',
+    );
+    expect(restored.eraIndex, 2);
+    expect(restored.closedEras, hasLength(1));
+    expect(restored.generations, hasLength(1));
+    expect(restored.warmthCarriedIn, 80);
+    final GameSave firmSave = await services.store.loadFirm(
+      'firm-era-test-04',
+    );
+    expect(
+      firmSave.headBroker.customization.displayName,
+      offer.customization.displayName,
+    );
+  });
+
+  // The continuing changeover (Decisions 38 and 40): a broker
+  // of 34 at the founding stands 44 at Era 1's end and carries
+  // on, aging with the calendar; of the look the design page
+  // hands back, the hair and the outfit are taken and nothing
+  // else — a hostile look that renames the broker, changes
+  // the age, the background, and the gender moves none of
+  // them.
+  test('A younger broker ages into the new era with only '
+      'hair and outfit changed', () async {
+    final Directory documents =
+        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 34),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-05',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: session.circle,
+    );
+    session.era = era;
+    reconcileEraState(
+      era: era,
+      engine: engine,
+      book: book,
+      circle: session.circle,
+    );
+    expect(era.pendingChangeover, isNotNull);
+    expect(brokerRetiresAt(engine.headBroker, eraSpan(1)), isFalse);
+
+    await completeChangeover(
+      session: session,
+      result: ChangeoverDesignResult(
+        continuingLook: CharacterCustomization(
+          displayName: 'Someone Else',
+          gender: GenderOption.woman,
+          ethnicBackground: 'Another Background',
+          hairStyle: 'Curly',
+          hairColor: 'Red',
+          ageYears: 22,
+          outfit: 'Flapper Dress',
+        ),
+        assistant: CharacterCustomization(
+          displayName: 'Ada Whitfield',
+          gender: GenderOption.woman,
+          ethnicBackground: 'European American',
+          hairStyle: 'Bob / Cloche',
+          hairColor: 'Brown',
+          ageYears: 22,
+          outfit: 'Flapper Dress',
+        ),
+      ),
+      banks: banks,
+    );
+
+    final CharacterCustomization look = engine.headBroker.customization;
+    expect(look.displayName, 'Elias Chen');
+    expect(look.ageYears, 34);
+    expect(look.ethnicBackground, 'Chinese American');
+    expect(look.gender, GenderOption.man);
+    expect(look.hairColor, 'Black');
+    expect(look.hairStyle, 'Curly');
+    expect(look.outfit, 'Flapper Dress');
+    expect(engine.headBroker.tenureStartYear, 1926);
+    expect(brokerAgeInYear(engine.headBroker, 1937), 45);
+    expect(engine.assistant.customization.displayName, 'Ada Whitfield');
+    final EraState now = session.era!;
+    expect(now.eraIndex, 2);
+    expect(now.generations, isEmpty);
+    expect(now.closedEras.single.departedBrokerName, isNull);
+    expect(now.closedEras.single.newBrokerName, 'Elias Chen');
+    final List<String> subjects = <String>[
+      for (final TrayItem item in session.messageTray!.items) item.subject,
+    ];
+    expect(subjects, contains('The Head Broker Carries On'));
+  });
+
+  // The changeover in the office (Mockup 6's celebration and
+  // Mockup 4's successor mode, Decisions 47 and 48): the
+  // office presents the standing changeover as it opens; the
+  // celebration names the departures and carries no creation
+  // controls; the design page opens on the labeled descendant;
+  // Done walks broker then assistant; and the office stands in
+  // the new era when the flow gives the firm back — with the
+  // closed era's card standing in the report card's own list.
+  testWidgets('The office presents the changeover, and the '
+      'new era seats through the design page',
+      (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 62),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era-test-06',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[
+        ClientAccountState(
+          clientID: 'henry-fjord',
+          joinedOn: opened,
+          standing: 66,
+          cashCents: 500000,
+        ),
+      ],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: session.clientBook,
+      circle: session.circle,
+    );
+    session.era = era;
+    reconcileEraState(
+      era: era,
+      engine: engine,
+      book: session.clientBook,
+      circle: session.circle,
+    );
+    expect(era.pendingChangeover, isNotNull);
+
+    unawaited(session.open());
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.byType(EraChangeoverPage).evaluate().isNotEmpty,
+    );
+    expect(find.byType(EraChangeoverPage), findsOneWidget);
+    expect(find.text('A Farewell to the Head Broker'), findsOneWidget);
+    expect(
+      find.textContaining('won a radio contest'),
+      findsOneWidget,
+    );
+    // The celebration carries no creation controls: the
+    // design page is a step forward, not a part of this one.
+    expect(find.byType(ChangeoverDesignPage), findsNothing);
+    expect(find.text('Randomize Look'), findsNothing);
+
+    // The closed era's card stands behind its plaque, stated
+    // complete.
+    final Finder celebrationCard = find.descendant(
+      of: find.byType(EraChangeoverPage),
+      matching: find.text('The Era Report Card'),
+    );
+    await tester.ensureVisible(celebrationCard);
+    await tester.tap(celebrationCard);
+    await _settleUntilLong(
+      tester,
+      () => find.byType(EraReportCardPage).evaluate().isNotEmpty,
+    );
+    expect(
+      find.textContaining('closed January 4, 1937'),
+      findsOneWidget,
+    );
+    expect(find.text('The Client Book'), findsOneWidget);
+    expect(find.text('The Dynasty'), findsOneWidget);
+    await tester.pageBack();
+    await _settleUntilLong(
+      tester,
+      () => find.byType(EraChangeoverPage).evaluate().isNotEmpty,
+    );
+
+    // Forward: the design page opens on the descendant,
+    // labeled as such.
+    await tester.ensureVisible(find.text('Meet the New Era'));
+    await tester.tap(find.text('Meet the New Era'));
+    await _settleUntilLong(
+      tester,
+      () => find.byType(ChangeoverDesignPage).evaluate().isNotEmpty,
+    );
+    expect(find.text('Create the Successor'), findsOneWidget);
+    expect(find.text('The Family Descendant'), findsOneWidget);
+    expect(find.textContaining('family descendant of Elias Chen'),
+        findsOneWidget);
+    // Done walks to the assistant creator, then completes.
+    final Finder donePlaque = find.descendant(
+      of: find.byType(ChangeoverDesignPage),
+      matching: find.text('Done'),
+    );
+    await tester.ensureVisible(donePlaque);
+    await tester.tap(donePlaque);
+    await _settleUntilLong(
+      tester,
+      () => find.text('Create Your Assistant').evaluate().isNotEmpty,
+    );
+    await tester.ensureVisible(donePlaque);
+    await tester.tap(donePlaque);
+    await _settleUntilLong(
+      tester,
+      () => find.byType(OfficePage).evaluate().isNotEmpty &&
+          find.byType(EraChangeoverPage).evaluate().isEmpty,
+    );
+    expect(find.byType(EraChangeoverPage), findsNothing);
+    expect(session.era!.eraIndex, 2);
+    expect(session.era!.closedEras, hasLength(1));
+    expect(
+      engine.headBroker.customization.displayName,
+      endsWith(' Chen'),
+    );
+    expect(engine.assistant.tenureStartYear, 1937);
+    expect(find.text('Era 2 — 1937 to 1949'), findsOneWidget);
+
+    // The report card now reads the new era, with the closed
+    // era standing in its own list.
+    await tester.ensureVisible(find.text('The Era Report Card'));
+    await tester.tap(find.text('The Era Report Card'));
+    await _settleUntilLong(
+      tester,
+      () => find.byType(EraReportCardPage).evaluate().isNotEmpty,
+    );
+    expect(
+      find.textContaining('The era opened January 4, 1937'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Era 1 Report Card'));
+    await tester.tap(find.text('Era 1 Report Card'));
+    await _settleUntilLong(
+      tester,
+      () => find.textContaining('retired at the turn')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(find.textContaining('retired at the turn'), findsWidgets);
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -8564,6 +9500,75 @@ Directory _tempSaveFolder(WidgetTester tester) {
 /// the default founding people, stepped onto January 2, 1926, and
 /// saved. Returns the firm's net worth at its saved date, computed
 /// from the save itself.
+/// A head broker for the era tests: the founding engine's own
+/// Elias Chen, at the age the test names, tenure from 1926.
+OfficeCharacter _eraBroker({required int ageYears}) {
+  return OfficeCharacter(
+    role: CharacterRole.headBroker,
+    customization: CharacterCustomization(
+      displayName: 'Elias Chen',
+      gender: GenderOption.man,
+      ethnicBackground: 'Chinese American',
+      hairStyle: 'Side Part',
+      hairColor: 'Black',
+      ageYears: ageYears,
+      outfit: 'Three-Piece Suit',
+    ),
+    tenureStartYear: 1926,
+  );
+}
+
+/// An assistant for the era tests: the founding engine's own
+/// Clara Doyle, tenure from 1926.
+OfficeCharacter _eraAssistant() {
+  return OfficeCharacter(
+    role: CharacterRole.assistant,
+    customization: CharacterCustomization(
+      displayName: 'Clara Doyle',
+      gender: GenderOption.woman,
+      ethnicBackground: 'Irish American',
+      hairStyle: 'Bob',
+      hairColor: 'Brown',
+      ageYears: 26,
+      outfit: 'Day Dress',
+    ),
+    tenureStartYear: 1926,
+  );
+}
+
+/// Builds an engine standing on a chosen morning, through the
+/// save-and-restore door: a founding engine's save re-seated
+/// with its clock on [date] and the people the test names. The
+/// era tests seat firms at the Era 1 boundary this way, the
+/// changeover machinery being built and proven at the boundary
+/// without a decade of play to reach it.
+GameEngine _engineStandingAt(
+  MarketDataPack pack, {
+  required GameDate date,
+  required OfficeCharacter headBroker,
+  required OfficeCharacter assistant,
+}) {
+  final GameSave base = _foundingEngine(pack).makeSave(
+    firmID: 'firm-era-test',
+    firmName: 'Test and Co.',
+  );
+  final GameSave save = GameSave(
+    firmID: base.firmID,
+    firmName: base.firmName,
+    packID: base.packID,
+    packVersion: base.packVersion,
+    config: base.config,
+    clock: GameClock(startDate: date, granularity: StepGranularity.weekly),
+    firmPortfolio: base.firmPortfolio,
+    random: base.random,
+    headBroker: headBroker,
+    assistant: assistant,
+    resolutionHistory: base.resolutionHistory,
+    corporateActionHistory: base.corporateActionHistory,
+  );
+  return GameEngine.restoring(save: save, pack: pack);
+}
+
 /// Builds an engine the way a founding builds it — the founding
 /// flow's own people at the Standard start, seed 42 — and steps
 /// it onto January 2, 1926, the first trading day (Decision 81),

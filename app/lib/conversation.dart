@@ -46,6 +46,7 @@ import 'circle.dart';
 import 'circle_state.dart';
 import 'client_trading.dart';
 import 'clients.dart';
+import 'era_state.dart';
 import 'founding.dart' show formatCents, formatMonthYear;
 import 'house_state.dart';
 import 'news.dart';
@@ -438,6 +439,7 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
     if (book == null) {
       lines.add('No client book stands with the firm yet.');
       lines.addAll(_bankruptcyLines());
+      lines.addAll(_eraLines());
       return lines;
     }
     lines.add(
@@ -484,6 +486,54 @@ class _AssistantConversationPageState extends State<AssistantConversationPage> {
       lines.add('The book stands empty this morning.');
     }
     lines.addAll(_bankruptcyLines());
+    lines.addAll(_eraLines());
+    return lines;
+  }
+
+  /// Her recounting of the eras before her own, from the era
+  /// record (Decision 97: the assistant is the firm's memory —
+  /// she speaks from the record handed to her, never from
+  /// invention; Decision 39: the departures she recounts were
+  /// happy ones). The latest closed era is told in full; the
+  /// eras before it stand counted, with the era report card in
+  /// the office keeping them all. A firm in its first era
+  /// hears nothing here.
+  List<String> _eraLines() {
+    final List<String> lines = <String>[];
+    final EraState? era = _session.era;
+    if (era == null || era.closedEras.isEmpty) {
+      return lines;
+    }
+    final ClosedEraRecord closed = era.closedEras.last;
+    final EraSpan span = eraSpan(closed.eraIndex);
+    lines.add(
+      'The books handed to me tell of the era before: '
+      '${span.name}, ${span.yearsLabel}. '
+      '${closed.departedAssistantName} kept this desk until '
+      '${formatMonthYear(closed.endedOn)}, and the leaving '
+      'was a happy one: ${closed.departedAssistantName} '
+      '${closed.assistantDepartureReason}.',
+    );
+    if (closed.departedBrokerName != null) {
+      lines.add(
+        '${closed.departedBrokerName} retired at that turn, '
+        'and ${closed.newBrokerName} holds the desk now.',
+      );
+    }
+    if (closed.warmthCarriedOut != null) {
+      lines.add(
+        'The regard the old circle left stands '
+        '${circleRegardWord(closed.warmthCarriedOut!)} — the '
+        'new circle will be judged against it.',
+      );
+    }
+    if (era.closedEras.length > 1) {
+      lines.add(
+        'The firm has closed ${era.closedEras.length} eras in '
+        'all; the era report card in the office keeps every '
+        'one of them.',
+      );
+    }
     return lines;
   }
 

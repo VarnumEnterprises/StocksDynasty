@@ -50,6 +50,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'bankruptcy.dart';
 import 'brand.dart';
+import 'era.dart';
 import 'founding.dart';
 import 'news.dart';
 import 'saves.dart';
@@ -427,6 +428,19 @@ class _AdvanceControlState extends State<AdvanceControl> {
       }
       return;
     }
+    // A changeover standing is presented the same way (the era
+    // report card build): the era has turned, the game has
+    // stopped at the turn, and no step passes the boundary
+    // unjudged. The bankruptcy above stands first where both
+    // stand — a judgment is resolved before an era turns.
+    if (_session.era?.pendingChangeover != null) {
+      await presentChangeover(context, _session);
+      if (mounted) {
+        setState(() {});
+        widget.onChanged?.call();
+      }
+      return;
+    }
     _stepping = true;
     try {
       final GameDate before = _engine.clock.currentDate;
@@ -492,6 +506,22 @@ class _AdvanceControlState extends State<AdvanceControl> {
           return;
         }
         await presentBankruptcy(context, _session);
+        if (mounted) {
+          setState(() {});
+          widget.onChanged?.call();
+        }
+      }
+      // A step that crossed an era boundary stops at the
+      // changeover (the era report card build): the turn's
+      // observer has set it standing, and it is presented as
+      // the step's last movement, after any judgment the step
+      // earned — the new era does not open until the
+      // changeover is completed.
+      if (_session.era?.pendingChangeover != null) {
+        if (!mounted) {
+          return;
+        }
+        await presentChangeover(context, _session);
         if (mounted) {
           setState(() {});
           widget.onChanged?.call();

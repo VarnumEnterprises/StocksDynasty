@@ -1,0 +1,1320 @@
+/// The Era Report Card and the Era Changeover: the surfaces
+/// and machinery of the era report card build (the eighth
+/// build of the 0.3.x line), reading the era record of
+/// lib/era_state.dart.
+///
+/// The report card is a surface the player opens from the
+/// office for the era SO FAR, at any standing date: every
+/// figure on it is read from real state — the firm's cash and
+/// holdings then and now, the client book's standings gained
+/// and lost and its accounts opened and closed, the circle's
+/// regard and the warmth it carries, the house's brokers and
+/// fixtures, and the dynasty's own record of bankruptcies,
+/// Legacy closings, and the generations who have served.
+/// Closed eras read their frozen records. The brief rules no
+/// grading scale for the card (Decision 13 names its
+/// dimensions and no letters), so the card presents the
+/// figures themselves, without letter grades; the grading
+/// scale stands as open wiring for the user's ruling.
+///
+/// The changeover is the transition the clock triggers at an
+/// era boundary: the era record's reconciliation sets it
+/// standing, the Advance control and the office present it
+/// instead of stepping (the bankruptcy judgment's pattern),
+/// and its completion seats the new era — departures
+/// celebrated (Decision 47), the successor offered with the
+/// family descendant first (Decision 48), a new assistant
+/// arriving (Decision 39), the continuing broker changed only
+/// in hair and outfit (Decisions 38 and 40), and the dynasty,
+/// the firm, the book, and the carried warmth persisting
+/// across the boundary.
+///
+/// No report-card or changeover mockup stands approved for
+/// these surfaces beyond Mockup 6's celebration form and
+/// Mockup 4's successor mode, so they are built
+/// STRUCTURE-FIRST under Away Ruling 1's spirit — the house
+/// pattern throughout, judged in play, with fidelity work at
+/// 0.4.x. The new era seats on the machinery the record
+/// provides: Era 2's data pack, circle roster, and client
+/// candidates are the Data line's and later builds', so the
+/// changeover reseats the circle EMPTY (each era keeps its
+/// own circle, Decision 90) and plays on with Era 1's standing
+/// content — the seam, named plainly, that the Data line
+/// closes when Era 2's content lands.
+library;
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'advance.dart';
+import 'bankruptcy_state.dart';
+import 'brand.dart';
+import 'circle_state.dart';
+import 'client_state.dart';
+import 'clients.dart';
+import 'era_state.dart';
+import 'founding.dart';
+import 'house_state.dart';
+import 'saves.dart';
+import 'trading.dart' show formatFullDate;
+import 'tray_state.dart';
+import 'variation.dart';
+
+// ---------------------------------------------------------------------------
+// The report: figures composed from real state, in the house's
+// words. No grading scale stands in the record, so the card
+// states the figures and invents no letters.
+// ---------------------------------------------------------------------------
+
+/// One era's report, composed for the card: the era it covers,
+/// whether it stands complete, and the lines of each section,
+/// every figure read from the state it names.
+class EraReport {
+  const EraReport({
+    required this.eraIndex,
+    required this.complete,
+    required this.startedOn,
+    required this.asOf,
+    required this.firmLines,
+    required this.bookLines,
+    required this.circleLines,
+    required this.houseLines,
+    required this.dynastyLines,
+  });
+
+  final int eraIndex;
+  final bool complete;
+  final GameDate startedOn;
+  final GameDate asOf;
+  final List<String> firmLines;
+  final List<String> bookLines;
+  final List<String> circleLines;
+  final List<String> houseLines;
+  final List<String> dynastyLines;
+
+  EraSpan get span => eraSpan(eraIndex);
+}
+
+String _moneyMovement(int startCents, int nowCents) {
+  if (nowCents == startCents) {
+    return 'unchanged across the era';
+  }
+  final int delta = nowCents - startCents;
+  return delta > 0
+      ? 'a gain of ${formatCents(delta)}'
+      : 'a fall of ${formatCents(-delta)}';
+}
+
+String _clientName(ClientRoster? roster, String clientID) {
+  return roster?.forClient(clientID)?.name ?? clientID;
+}
+
+String _investorName(CircleRoster? roster, String investorID) {
+  return roster?.forInvestor(investorID)?.name ?? investorID;
+}
+
+/// Composes the report of the era the firm stands in, from the
+/// living state: the era so far, or the era complete where a
+/// changeover stands unjudged.
+EraReport computeEraReport({
+  required FirmSession session,
+  ClientRoster? clientRoster,
+  CircleRoster? circleRoster,
+  LegacyRecord? legacy,
+}) {
+  final EraState era = session.era!;
+  final GameEngine engine = session.engine;
+  final GameDate today = engine.clock.currentDate;
+  final ClientBookState? book = session.clientBook;
+  final InnerCircleState? circle = session.circle;
+  final HouseState? house = session.house;
+
+  // The firm: cash and holdings then and now, and the two
+  // together.
+  final int cashNow = engine.firmPortfolio.cashCents;
+  final int holdingsNow = firmHoldingsValueCents(engine, today);
+  final List<String> firmLines = <String>[
+    'Firm cash stood at ${formatCents(era.firmCashAtStartCents)} '
+        'when the era opened and stands at ${formatCents(cashNow)} '
+        'now — ${_moneyMovement(era.firmCashAtStartCents, cashNow)}.',
+    'Holdings stood at ${formatCents(era.holdingsValueAtStartCents)} '
+        'and stand at ${formatCents(holdingsNow)} — '
+        '${_moneyMovement(era.holdingsValueAtStartCents, holdingsNow)}.',
+    'The firm entire stood at '
+        '${formatCents(era.firmCashAtStartCents + era.holdingsValueAtStartCents)} '
+        'and stands at ${formatCents(cashNow + holdingsNow)} — '
+        '${_moneyMovement(era.firmCashAtStartCents + era.holdingsValueAtStartCents, cashNow + holdingsNow)}.',
+  ];
+
+  // The client book: accounts opened and closed inside the
+  // era, the standings that moved, and the pooled book then
+  // and now. The boundary morning belongs to the new era, so
+  // the era's window runs from its opening morning to today.
+  final List<String> bookLines = <String>[];
+  if (book == null) {
+    bookLines.add('No client book stands with the firm.');
+  } else {
+    final List<ClientAccountState> opened = <ClientAccountState>[
+      for (final ClientAccountState account in book.clients)
+        if (account.joinedOn.compareTo(era.eraStartedOn) >= 0 &&
+            !era.bookSeatedIDs.contains(account.clientID))
+          account,
+    ];
+    if (opened.isEmpty) {
+      bookLines.add('No account has opened yet in this era.');
+    } else {
+      bookLines.add(
+        'Accounts opened in this era: '
+        '${<String>[for (final ClientAccountState a in opened) _clientName(clientRoster, a.clientID)].join(', ')}.',
+      );
+    }
+    final List<ClientAccountState> closed = <ClientAccountState>[
+      for (final ClientAccountState account in book.clients)
+        if (account.closedOn != null &&
+            account.closedOn!.compareTo(era.eraStartedOn) >= 0)
+          account,
+    ];
+    if (closed.isEmpty) {
+      bookLines.add('No account has closed in this era.');
+    } else {
+      for (final ClientAccountState account in closed) {
+        bookLines.add(
+          '${_clientName(clientRoster, account.clientID)} closed '
+          'the account in ${formatMonthYear(account.closedOn!)}, '
+          'standing ${clientStandingWord(account.standing)} at '
+          'the closing.',
+        );
+      }
+    }
+    bool anyMoved = false;
+    for (final ClientAccountState account in book.clients) {
+      final int? baseline = era.bookBaseline[account.clientID];
+      if (baseline == null || baseline == account.standing) {
+        continue;
+      }
+      if (account.closedOn != null &&
+          account.closedOn!.compareTo(era.eraStartedOn) < 0) {
+        continue;
+      }
+      anyMoved = true;
+      bookLines.add(
+        '${_clientName(clientRoster, account.clientID)} stood '
+        '${clientStandingWord(baseline)} when the era first saw '
+        'the account and stands '
+        '${clientStandingWord(account.standing)} now.',
+      );
+    }
+    if (!anyMoved) {
+      bookLines.add(
+        'Every standing in the book stands where the era found it.',
+      );
+    }
+    bookLines.add(
+      'The pooled book counted ${era.pooledAtStart.accountCount} '
+      'clients with ${formatCents(era.pooledAtStart.fundsCents)} '
+      'standing ${clientStandingWord(era.pooledAtStart.standing)} '
+      'at the opening; it counts ${book.pooled.clientCount} with '
+      '${formatCents(book.pooled.combinedFundsCents)} standing '
+      '${clientStandingWord(book.pooled.standing)} now.',
+    );
+  }
+
+  // The circle: the warmth carried in, the members met and
+  // lost, the regard standing, and the warmth that would be
+  // handed on today.
+  final List<String> circleLines = <String>[];
+  if (era.warmthCarriedIn != null) {
+    circleLines.add(
+      'The era opened on warmth carried from the last circle: '
+      '${circleRegardWord(era.warmthCarriedIn!)}.',
+    );
+  } else {
+    circleLines.add(
+      'No warmth was carried into this era: no earlier circle '
+      'has left a regard to carry.',
+    );
+  }
+  if (circle == null) {
+    circleLines.add('No circle stands with the firm.');
+  } else {
+    final List<CircleMemberState> met = <CircleMemberState>[
+      for (final CircleMemberState member in circle.members)
+        if (!era.circleSeatedIDs.contains(member.investorID)) member,
+    ];
+    if (met.isEmpty) {
+      circleLines.add('No member has been met yet in this era.');
+    } else {
+      circleLines.add(
+        'Met in this era: '
+        '${<String>[for (final CircleMemberState m in met) _investorName(circleRoster, m.investorID)].join(', ')}.',
+      );
+    }
+    for (final CircleMemberState member in circle.members) {
+      final ClientAccountState account = member.account;
+      if (account.closedOn == null) {
+        circleLines.add(
+          '${_investorName(circleRoster, member.investorID)} stands '
+          '${circleRegardWord(account.standing)} with the house.',
+        );
+      } else if (account.closedOn!.compareTo(era.eraStartedOn) >= 0) {
+        circleLines.add(
+          '${_investorName(circleRoster, member.investorID)} left '
+          'the circle in ${formatMonthYear(account.closedOn!)}, '
+          'carrying ${circleRegardWord(account.standing)} away.',
+        );
+      }
+    }
+    final int? warmthNow = circle.warmthCarried;
+    if (warmthNow != null) {
+      circleLines.add(
+        'The warmth this era would hand on today stands '
+        '${circleRegardWord(warmthNow)}.',
+      );
+    } else {
+      circleLines.add(
+        'No member has left yet, so no warmth stands to hand on.',
+      );
+    }
+  }
+
+  // The house: the brokers on staff and the fixtures held.
+  final List<String> houseLines = <String>[];
+  if (house == null) {
+    houseLines.add('No household stands with the firm.');
+  } else {
+    final List<String> names = <String>[
+      for (final StaffBroker broker in house.brokers) broker.name,
+    ];
+    if (names.length <= 1) {
+      houseLines.add('On staff: the head broker alone.');
+    } else {
+      houseLines.add(
+        'On staff: ${names.join(', ')} — the head broker and '
+        '${names.length - 1} hired '
+        '${names.length - 1 == 1 ? 'hand' : 'hands'}.',
+      );
+    }
+    if (house.fixtures.isEmpty) {
+      houseLines.add('The office holds no fixtures.');
+    } else {
+      houseLines.add(
+        'Fixtures held: '
+        '${<String>[for (final OwnedFixture fixture in house.fixtures) fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID].join(', ')}.',
+      );
+    }
+  }
+
+  // The dynasty: the era's bankruptcies, the Legacy closings
+  // under the firm's name, the generations who have served,
+  // and the eras closed.
+  final List<String> dynastyLines = <String>[];
+  final BankruptcyState? record = session.bankruptcy;
+  final List<BankruptcyEvent> falls = <BankruptcyEvent>[
+    if (record != null)
+      for (final BankruptcyEvent event in record.events)
+        if (event.judgment.judgedOn.compareTo(era.eraStartedOn) >= 0) event,
+  ];
+  if (falls.isEmpty) {
+    dynastyLines.add('No bankruptcy judgment stands in this era.');
+  } else {
+    dynastyLines.add(
+      'Bankruptcy judgments in this era: ${falls.length} '
+      '(${<String>[for (final BankruptcyEvent e in falls) formatMonthYear(e.judgment.judgedOn)].join(', ')}).',
+    );
+  }
+  if (legacy != null) {
+    final int closings = legacy.entries
+        .where((LegacyEntry entry) => entry.firmName == session.firmName)
+        .length;
+    if (closings > 0) {
+      dynastyLines.add(
+        'The dynasty Legacy record carries $closings '
+        '${closings == 1 ? 'closing' : 'closings'} under this '
+        'firm name.',
+      );
+    }
+  }
+  final List<String> served = <String>[
+    for (final BrokerGeneration generation in era.generations)
+      '${generation.name}, ${generation.tenureStartYear} to '
+          '${generation.tenureEndYear}',
+    '${engine.headBroker.customization.displayName}, '
+        '${engine.headBroker.tenureStartYear} to today',
+  ];
+  dynastyLines.add('Head brokers of the house: ${served.join('; ')}.');
+  if (era.closedEras.isNotEmpty) {
+    dynastyLines.add(
+      'Eras closed by this firm: ${era.closedEras.length}.',
+    );
+  }
+
+  return EraReport(
+    eraIndex: era.eraIndex,
+    complete: era.pendingChangeover != null,
+    startedOn: era.eraStartedOn,
+    asOf: today,
+    firmLines: firmLines,
+    bookLines: bookLines,
+    circleLines: circleLines,
+    houseLines: houseLines,
+    dynastyLines: dynastyLines,
+  );
+}
+
+/// Composes the report of a closed era from its frozen record:
+/// the figures as they stood on the changeover morning, never
+/// recomputed.
+EraReport reportForClosedEra({
+  required ClosedEraRecord record,
+  ClientRoster? clientRoster,
+  CircleRoster? circleRoster,
+}) {
+  final List<String> firmLines = <String>[
+    'Firm cash stood at ${formatCents(record.firmCashAtStartCents)} '
+        'when the era opened and at '
+        '${formatCents(record.firmCashAtEndCents)} at its closing — '
+        '${_moneyMovement(record.firmCashAtStartCents, record.firmCashAtEndCents)}.',
+    'Holdings stood at ${formatCents(record.holdingsAtStartCents)} '
+        'and at ${formatCents(record.holdingsAtEndCents)} — '
+        '${_moneyMovement(record.holdingsAtStartCents, record.holdingsAtEndCents)}.',
+    'The firm entire stood at '
+        '${formatCents(record.firmCashAtStartCents + record.holdingsAtStartCents)} '
+        'and closed at '
+        '${formatCents(record.firmCashAtEndCents + record.holdingsAtEndCents)} — '
+        '${_moneyMovement(record.firmCashAtStartCents + record.holdingsAtStartCents, record.firmCashAtEndCents + record.holdingsAtEndCents)}.',
+  ];
+
+  final List<String> bookLines = <String>[];
+  if (record.accountsOpenedIDs.isEmpty) {
+    bookLines.add('No account opened in this era.');
+  } else {
+    bookLines.add(
+      'Accounts opened in this era: '
+      '${<String>[for (final String id in record.accountsOpenedIDs) _clientName(clientRoster, id)].join(', ')}.',
+    );
+  }
+  if (record.accountsClosedIDs.isEmpty) {
+    bookLines.add('No account closed in this era.');
+  } else {
+    bookLines.add(
+      'Accounts closed in this era: '
+      '${<String>[for (final String id in record.accountsClosedIDs) _clientName(clientRoster, id)].join(', ')}.',
+    );
+  }
+  bool anyMoved = false;
+  for (final MapEntry<String, int> entry in record.bookStandingAtStart.entries) {
+    final int? end = record.bookStandingAtEnd[entry.key];
+    if (end == null || end == entry.value) {
+      continue;
+    }
+    anyMoved = true;
+    bookLines.add(
+      '${_clientName(clientRoster, entry.key)} stood '
+      '${clientStandingWord(entry.value)} when the era first saw '
+      'the account and ${clientStandingWord(end)} at its closing.',
+    );
+  }
+  if (!anyMoved) {
+    bookLines.add('Every standing in the book stood where the era found it.');
+  }
+  bookLines.add(
+    'The pooled book counted ${record.pooledAtStart.accountCount} '
+    'clients with ${formatCents(record.pooledAtStart.fundsCents)} '
+    'standing ${clientStandingWord(record.pooledAtStart.standing)} '
+    'at the opening and ${record.pooledAtEnd.accountCount} with '
+    '${formatCents(record.pooledAtEnd.fundsCents)} standing '
+    '${clientStandingWord(record.pooledAtEnd.standing)} at the '
+    'closing.',
+  );
+
+  final List<String> circleLines = <String>[];
+  if (record.warmthCarriedIn != null) {
+    circleLines.add(
+      'The era opened on warmth carried from the last circle: '
+      '${circleRegardWord(record.warmthCarriedIn!)}.',
+    );
+  } else {
+    circleLines.add(
+      'No warmth was carried into this era: no earlier circle '
+      'had left a regard to carry.',
+    );
+  }
+  if (record.circleAtEnd.isEmpty) {
+    circleLines.add('The era met no member of its circle.');
+  } else {
+    for (final ClosedCircleEntry entry in record.circleAtEnd) {
+      circleLines.add(
+        '${_investorName(circleRoster, entry.investorID)} '
+        '${entry.closedInEra ? 'left the circle in the era' : 'stood with the house at the turn'}, '
+        'carrying ${circleRegardWord(entry.regard)}.',
+      );
+    }
+  }
+  if (record.warmthCarriedOut != null) {
+    circleLines.add(
+      'The era handed on warmth of '
+      '${circleRegardWord(record.warmthCarriedOut!)}.',
+    );
+  } else {
+    circleLines.add('The era handed on no warmth.');
+  }
+
+  final List<String> houseLines = <String>[
+    if (record.brokersOnStaffAtEnd.length <= 1)
+      'On staff at the closing: the head broker alone.'
+    else
+      'On staff at the closing: '
+          '${record.brokersOnStaffAtEnd.join(', ')}.',
+    if (record.fixturesHeldAtEnd.isEmpty)
+      'The office held no fixtures at the closing.'
+    else
+      'Fixtures held at the closing: '
+          '${record.fixturesHeldAtEnd.join(', ')}.',
+  ];
+
+  final List<String> dynastyLines = <String>[
+    if (record.bankruptciesInEra == 0)
+      'No bankruptcy judgment stood in this era.'
+    else
+      'Bankruptcy judgments in this era: ${record.bankruptciesInEra}.',
+    'At the turn, the desk changed hands: '
+        '${record.departedAssistantName} '
+        '${record.assistantDepartureReason}, and '
+        '${record.newAssistantName} took the desk as assistant.',
+    if (record.departedBrokerName != null)
+      '${record.departedBrokerName} retired at the turn, and '
+          '${record.newBrokerName} took the desk.'
+    else
+      '${record.newBrokerName} carried the firm across the turn.',
+  ];
+
+  return EraReport(
+    eraIndex: record.eraIndex,
+    complete: true,
+    startedOn: record.startedOn,
+    asOf: record.endedOn,
+    firmLines: firmLines,
+    bookLines: bookLines,
+    circleLines: circleLines,
+    houseLines: houseLines,
+    dynastyLines: dynastyLines,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The changeover's completion: the closed era frozen, the new
+// era seated, the tray told — in that order, and written at
+// once, the way the bankruptcy's moment is written.
+// ---------------------------------------------------------------------------
+
+/// Completes the changeover standing against the session: the
+/// closed era is frozen from the living state, the retiring
+/// broker's generation is recorded and the successor seated
+/// (or the continuing broker's hair and outfit taken, and
+/// nothing else — Decision 40, enforced here whatever the
+/// page handed back), the new assistant seated, the circle
+/// reseated empty for the new era with the warmth carried
+/// across (Decision 90), the era record advanced and reseeded,
+/// the changeover written into the tray as house memoranda,
+/// and the whole standing written at once.
+Future<void> completeChangeover({
+  required FirmSession session,
+  required ChangeoverDesignResult result,
+  LineBanks? banks,
+}) async {
+  final EraState era = session.era!;
+  final EraPending pending = era.pendingChangeover!;
+  final GameEngine engine = session.engine;
+  final GameDate today = engine.clock.currentDate;
+  final EraSpan closedSpan = eraSpan(pending.closedEraIndex);
+  final EraSpan newSpan = eraForYear(pending.boundaryOn.year);
+  final ClientBookState? book = session.clientBook;
+  final InnerCircleState? circle = session.circle;
+  final HouseState? house = session.house;
+
+  final OfficeCharacter standingBroker = engine.headBroker;
+  final bool retiring = brokerRetiresAt(standingBroker, closedSpan);
+  final String reason = assistantDepartureReason(pending.closedEraIndex);
+  final String departedAssistantName =
+      engine.assistant.customization.displayName;
+
+  // The warmth the closed era hands on: the best regard any
+  // member of its circle holds at the turn, exited or standing
+  // — at the turn the circle closes as a body (Decision 90) —
+  // and never less than the warmth the era itself opened on:
+  // reputation, once won, is the floor the next era reads.
+  int? warmthOut = era.warmthCarriedIn;
+  if (circle != null) {
+    for (final CircleMemberState member in circle.members) {
+      if (warmthOut == null || member.account.standing > warmthOut) {
+        warmthOut = member.account.standing;
+      }
+    }
+  }
+
+  // The closed era frozen from the living state.
+  final ClosedEraRecord record = ClosedEraRecord(
+    eraIndex: pending.closedEraIndex,
+    startedOn: era.eraStartedOn,
+    endedOn: pending.boundaryOn,
+    firmCashAtStartCents: era.firmCashAtStartCents,
+    firmCashAtEndCents: engine.firmPortfolio.cashCents,
+    holdingsAtStartCents: era.holdingsValueAtStartCents,
+    holdingsAtEndCents: firmHoldingsValueCents(engine, today),
+    bookStandingAtStart: Map<String, int>.of(era.bookBaseline),
+    bookStandingAtEnd: <String, int>{
+      if (book != null)
+        for (final ClientAccountState account in book.clients)
+          account.clientID: account.standing,
+    },
+    accountsOpenedIDs: <String>[
+      if (book != null)
+        for (final ClientAccountState account in book.clients)
+          if (account.joinedOn.compareTo(era.eraStartedOn) >= 0 &&
+              account.joinedOn.compareTo(pending.boundaryOn) < 0 &&
+              !era.bookSeatedIDs.contains(account.clientID))
+            account.clientID,
+    ],
+    accountsClosedIDs: <String>[
+      if (book != null)
+        for (final ClientAccountState account in book.clients)
+          if (account.closedOn != null &&
+              account.closedOn!.compareTo(era.eraStartedOn) >= 0 &&
+              account.closedOn!.compareTo(pending.boundaryOn) < 0)
+            account.clientID,
+    ],
+    pooledAtStart: era.pooledAtStart,
+    pooledAtEnd: EraPooledSnapshot(
+      accountCount: book?.pooled.clientCount ?? 0,
+      fundsCents: book?.pooled.combinedFundsCents ?? 0,
+      standing: book?.pooled.standing ?? 0,
+    ),
+    circleAtEnd: <ClosedCircleEntry>[
+      if (circle != null)
+        for (final CircleMemberState member in circle.members)
+          ClosedCircleEntry(
+            investorID: member.investorID,
+            regard: member.account.standing,
+            closedInEra:
+                member.account.closedOn != null &&
+                member.account.closedOn!.compareTo(era.eraStartedOn) >= 0 &&
+                member.account.closedOn!.compareTo(pending.boundaryOn) < 0,
+          ),
+    ],
+    warmthCarriedIn: era.warmthCarriedIn,
+    warmthCarriedOut: warmthOut,
+    brokersOnStaffAtEnd: <String>[
+      if (house != null)
+        for (final StaffBroker broker in house.brokers) broker.name,
+    ],
+    fixturesHeldAtEnd: <String>[
+      if (house != null)
+        for (final OwnedFixture fixture in house.fixtures)
+          fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID,
+    ],
+    bankruptciesInEra: <int>[
+      if (session.bankruptcy != null)
+        for (final BankruptcyEvent event in session.bankruptcy!.events)
+          if (event.judgment.judgedOn.compareTo(era.eraStartedOn) >= 0 &&
+              event.judgment.judgedOn.compareTo(pending.boundaryOn) < 0)
+            1,
+    ].length,
+    departedBrokerName: retiring
+        ? standingBroker.customization.displayName
+        : null,
+    departedAssistantName: departedAssistantName,
+    assistantDepartureReason: reason,
+    newBrokerName: retiring
+        ? result.successor!.displayName
+        : standingBroker.customization.displayName,
+    newAssistantName: result.assistant.displayName,
+  );
+  era.closedEras.add(record);
+
+  // The retiring broker's generation joins the dynasty's wall
+  // (Decision 46): the look as it stood, the age read at the
+  // tenure's end.
+  if (retiring) {
+    final CharacterCustomization old = standingBroker.customization;
+    era.generations.add(
+      BrokerGeneration(
+        customization: CharacterCustomization(
+          displayName: old.displayName,
+          gender: old.gender,
+          ethnicBackground: old.ethnicBackground,
+          hairStyle: old.hairStyle,
+          hairColor: old.hairColor,
+          ageYears: brokerAgeInYear(standingBroker, closedSpan.lastYear),
+          outfit: old.outfit,
+        ),
+        tenureStartYear: standingBroker.tenureStartYear,
+        tenureEndYear: closedSpan.lastYear,
+      ),
+    );
+  }
+
+  // The characters of the new era are seated.
+  if (retiring) {
+    engine.headBroker = OfficeCharacter(
+      role: CharacterRole.headBroker,
+      customization: result.successor!,
+      tenureStartYear: newSpan.firstYear,
+    );
+    // The house roster's head broker takes the successor's
+    // name, the tallies and the owing standing as they stood.
+    if (house != null) {
+      final int index = house.brokers.indexWhere(
+        (StaffBroker broker) => broker.isHeadBroker,
+      );
+      if (index >= 0) {
+        final StaffBroker oldEntry = house.brokers[index];
+        house.brokers[index] = StaffBroker(
+          brokerID: oldEntry.brokerID,
+          name: result.successor!.displayName,
+          isHeadBroker: true,
+          periodCommissionCents: oldEntry.periodCommissionCents,
+          salaryOwedCents: oldEntry.salaryOwedCents,
+          shareOwedCents: oldEntry.shareOwedCents,
+        );
+      }
+    }
+  } else if (result.continuingLook != null) {
+    // Decision 40, enforced at the seating: of the continuing
+    // broker's edited look, the hair and the outfit are taken
+    // — and nothing else. The name, the age, the background,
+    // and the gender stand exactly as they stood.
+    standingBroker.customization.hairStyle = result.continuingLook!.hairStyle;
+    standingBroker.customization.outfit = result.continuingLook!.outfit;
+  }
+  engine.assistant = OfficeCharacter(
+    role: CharacterRole.assistant,
+    customization: result.assistant,
+    tenureStartYear: newSpan.firstYear,
+  );
+
+  // The new era's circle seats empty (Decision 90: each era
+  // keeps its own circle), and the era record advances: a
+  // fresh record on the boundary morning, its baselines read
+  // from the state as it stands, the closed eras and the
+  // generations carried across, and the warmth handed on.
+  session.circle = seedInnerCircle(openedOn: pending.boundaryOn);
+  final EraState fresh = seedEraState(
+    engine: engine,
+    openedOn: pending.boundaryOn,
+    book: book,
+    circle: session.circle,
+  );
+  fresh.closedEras.addAll(era.closedEras);
+  fresh.generations.addAll(era.generations);
+  fresh.warmthCarriedIn = warmthOut;
+  session.era = fresh;
+
+  // The tray is told, in the house's own memoranda.
+  final MessageTrayState? tray = session.messageTray;
+  if (tray != null && banks != null) {
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: engine.config.seed,
+      id: 'era-turn-${newSpan.index}',
+      date: today,
+      subject: 'A New Era',
+      fact:
+          'The era of ${closedSpan.name} (${closedSpan.yearsLabel}) '
+          'has closed, and a new era opens: ${newSpan.name} '
+          '(${newSpan.yearsLabel}). The era report card in the '
+          'office keeps the account of the era.',
+    );
+    if (retiring) {
+      addHouseMemorandum(
+        tray: tray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+        id: 'era-broker-${newSpan.index}',
+        date: today,
+        subject: 'A Retirement at the Firm',
+        fact:
+            '${standingBroker.customization.displayName} has '
+            'retired, after serving the firm since '
+            '${standingBroker.tenureStartYear}, at the age of '
+            '${brokerAgeInYear(standingBroker, closedSpan.lastYear)}. '
+            '${result.successor!.displayName} holds the desk '
+            'from this morning.',
+      );
+    } else {
+      addHouseMemorandum(
+        tray: tray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+        id: 'era-broker-${newSpan.index}',
+        date: today,
+        subject: 'The Head Broker Carries On',
+        fact:
+            '${standingBroker.customization.displayName} carries '
+            'the firm into the new era, aged '
+            '${brokerAgeInYear(standingBroker, newSpan.firstYear)} '
+            'in ${newSpan.firstYear}. Only the hair and the '
+            'outfit are new; the broker is the same.',
+      );
+    }
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: engine.config.seed,
+      id: 'era-assistant-${newSpan.index}',
+      date: today,
+      subject: 'A Farewell at the Desk',
+      fact:
+          '$departedAssistantName $reason. '
+          '${result.assistant.displayName} keeps the desk from '
+          'this morning.',
+    );
+  }
+
+  // The changeover is a moment the game stops at: it is
+  // written at once, the bankruptcy judgment's own discipline.
+  await session.saveNow();
+}
+
+/// Presents the changeover screen where one stands against
+/// the session's firm: the standing changeover is written
+/// first (the bankruptcy presentation's discipline), and the
+/// screen is pushed over whatever screen the step was taken
+/// from. No changeover, no screen — and a bankruptcy judgment
+/// standing is the first stop: the judgment is resolved before
+/// an era turns.
+Future<void> presentChangeover(BuildContext context, FirmSession session) async {
+  if (session.era?.pendingChangeover == null) {
+    return;
+  }
+  if (session.bankruptcy?.pendingJudgment != null) {
+    return;
+  }
+  await session.saveNow();
+  if (!context.mounted) {
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) {
+        return EraChangeoverPage(session: session);
+      },
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The changeover celebration (Mockup 6's form, Decision 47):
+// the departures celebrated on their own cards, no creation
+// controls anywhere on it, and a single forward button to the
+// character design page.
+// ---------------------------------------------------------------------------
+
+/// The era changeover screen: the closing era named, the
+/// departing head broker (where the broker retires) and the
+/// departing assistant celebrated, the continuing broker
+/// honored where they carry on, the closed era's report card
+/// offered, and the one forward plaque to the design page.
+/// The screen cannot be backed out of — time has stopped at
+/// the turn, as at a bankruptcy judgment.
+class EraChangeoverPage extends StatefulWidget {
+  const EraChangeoverPage({super.key, required this.session});
+
+  final FirmSession session;
+
+  @override
+  State<EraChangeoverPage> createState() => _EraChangeoverPageState();
+}
+
+class _EraChangeoverPageState extends State<EraChangeoverPage> {
+  FirmSession get _session => widget.session;
+  GameEngine get _engine => _session.engine;
+
+  /// The line banks, for the memoranda the completion writes:
+  /// a load that fails leaves the memoranda unmade and the
+  /// changeover itself untouched — the founding gate is where
+  /// a banks failure is stated (the fixture catalog's own
+  /// discipline).
+  LineBanks? _banks;
+
+  /// Whether the completion is being written: the forward
+  /// plaque rests while it lands.
+  bool _completing = false;
+
+  /// The descendant offered first, drawn once as the screen
+  /// opens so the offer stands steady across the visit
+  /// (Decision 48).
+  late final ({CharacterCustomization customization, int presetIndex})?
+  _descendant;
+
+  late final bool _retiring;
+  late final EraSpan _closedSpan;
+  late final EraSpan _newSpan;
+
+  @override
+  void initState() {
+    super.initState();
+    final EraPending pending = _session.era!.pendingChangeover!;
+    _closedSpan = eraSpan(pending.closedEraIndex);
+    _newSpan = eraForYear(pending.boundaryOn.year);
+    _retiring = brokerRetiresAt(_engine.headBroker, _closedSpan);
+    _descendant = _retiring
+        ? descendantOfferFor(_engine.headBroker, seed: entropySeed())
+        : null;
+    loadLineBanks().then(
+      (LineBanks banks) {
+        if (mounted) {
+          setState(() {
+            _banks = banks;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _openReportCard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return EraReportCardPage(session: _session);
+        },
+      ),
+    );
+  }
+
+  Future<void> _forward() async {
+    final ChangeoverDesignResult? result =
+        await Navigator.of(context).push<ChangeoverDesignResult>(
+          MaterialPageRoute<ChangeoverDesignResult>(
+            builder: (BuildContext context) {
+              return ChangeoverDesignPage(
+                broker: _engine.headBroker,
+                brokerRetires: _retiring,
+                descendant: _descendant?.customization,
+                descendantPresetIndex: _descendant?.presetIndex ?? 0,
+                newEraFirstYear: _newSpan.firstYear,
+              );
+            },
+          ),
+        );
+    if (result == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _completing = true;
+    });
+    await completeChangeover(
+      session: _session,
+      result: result,
+      banks: _banks,
+    );
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final OfficeCharacter broker = _engine.headBroker;
+    final OfficeCharacter assistant = _engine.assistant;
+    final String reason = assistantDepartureReason(_closedSpan.index);
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: kPaperCream,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: kBrandNavy,
+          foregroundColor: kBrassGold,
+          title: Text(
+            'A New Era',
+            style: brandSerif(
+              fontSize: 22,
+              color: kBrassGold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          _session.firmName,
+                          textAlign: TextAlign.center,
+                          style: brandSerif(
+                            fontSize: 30,
+                            color: kBrandNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'The era of ${_closedSpan.name} '
+                        '(${_closedSpan.yearsLabel}) has closed. '
+                        'A new era opens: ${_newSpan.name}, '
+                        '${_newSpan.yearsLabel}.',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(fontSize: 17, color: kInkBrown),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        height: 2,
+                        color: kBrassGold.withValues(alpha: 0.8),
+                      ),
+                      if (_retiring) ...<Widget>[
+                        const _EraHeading('A Farewell to the Head Broker'),
+                        Text(
+                          '${broker.customization.displayName} has '
+                          'led the firm since '
+                          '${broker.tenureStartYear} and retires at '
+                          'the age of '
+                          '${brokerAgeInYear(broker, _closedSpan.lastYear)} '
+                          'as the era turns. The firm thanks '
+                          '${broker.customization.displayName} for '
+                          'the years at the desk, and the dynasty '
+                          'keeps the name on its wall.',
+                          style: brandSerif(fontSize: 16, color: kInkBrown),
+                        ),
+                      ] else ...<Widget>[
+                        const _EraHeading('The Head Broker Carries On'),
+                        Text(
+                          '${broker.customization.displayName}, aged '
+                          '${brokerAgeInYear(broker, _newSpan.firstYear)} '
+                          'as the new era opens, carries the firm '
+                          'forward. At the design page only the '
+                          'hair and the outfit may change: the '
+                          'broker is the same person, older.',
+                          style: brandSerif(fontSize: 16, color: kInkBrown),
+                        ),
+                      ],
+                      const _EraHeading('A Farewell at the Desk'),
+                      Text(
+                        '${assistant.customization.displayName} '
+                        '$reason. The firm wishes '
+                        '${assistant.customization.displayName} '
+                        'every happiness, and the desk will keep '
+                        'the memory of the era in its books.',
+                        style: brandSerif(fontSize: 16, color: kInkBrown),
+                      ),
+                      const SizedBox(height: 26),
+                      Center(
+                        child: DeskPlaque(
+                          label: 'The Era Report Card',
+                          width: 300,
+                          onPressed: _openReportCard,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Center(
+                        child: DeskPlaque(
+                          label: 'Meet the New Era',
+                          semanticsLabel:
+                              'Continue to the character design page',
+                          width: 300,
+                          onPressed: _completing ? null : _forward,
+                        ),
+                      ),
+                      if (_completing) ...<Widget>[
+                        const SizedBox(height: 12),
+                        Text(
+                          'The new era is being seated.',
+                          textAlign: TextAlign.center,
+                          style: brandSerif(fontSize: 15, color: kInkBrown),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The report card page: the office's era surface, in the house
+// pattern — a navy band, the firm's name, and the sections of
+// the record, each figure stated in words.
+// ---------------------------------------------------------------------------
+
+/// The Era Report Card: the era so far for the era the firm
+/// stands in (or the era complete, where a changeover stands),
+/// and any closed era in full from its frozen record. Reached
+/// from the office's plaque and from the changeover screen.
+class EraReportCardPage extends StatefulWidget {
+  const EraReportCardPage({super.key, required this.session, this.closedEraIndex});
+
+  final FirmSession session;
+
+  /// The closed era to read, where one is named; null reads
+  /// the era the firm stands in.
+  final int? closedEraIndex;
+
+  @override
+  State<EraReportCardPage> createState() => _EraReportCardPageState();
+}
+
+class _EraReportCardPageState extends State<EraReportCardPage> {
+  ClientRoster? _clientRoster;
+  CircleRoster? _circleRoster;
+  LegacyRecord? _legacy;
+
+  @override
+  void initState() {
+    super.initState();
+    // The rosters and the Legacy record name the card's
+    // figures; a load that fails leaves the card reading ids
+    // in their place — the figures themselves never wait on a
+    // name.
+    loadClientRoster().then(
+      (ClientRoster roster) {
+        if (mounted) {
+          setState(() {
+            _clientRoster = roster;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+    loadCircleRoster().then(
+      (CircleRoster roster) {
+        if (mounted) {
+          setState(() {
+            _circleRoster = roster;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+    widget.session.services.store.loadLegacyRecord().then(
+      (LegacyRecord legacy) {
+        if (mounted) {
+          setState(() {
+            _legacy = legacy;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _openClosedEra(int eraIndex) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return EraReportCardPage(
+            session: widget.session,
+            closedEraIndex: eraIndex,
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final FirmSession session = widget.session;
+    final EraState? era = session.era;
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          'The Era Report Card',
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 32,
+                ),
+                child: era == null
+                    ? const Text(
+                        'No era record stands with this firm yet.',
+                      )
+                    : _card(era),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(EraState era) {
+    final FirmSession session = widget.session;
+    final int? closedIndex = widget.closedEraIndex;
+    final EraReport report;
+    final ClosedEraRecord? closedRecord;
+    if (closedIndex != null) {
+      ClosedEraRecord? found;
+      for (final ClosedEraRecord record in era.closedEras) {
+        if (record.eraIndex == closedIndex) {
+          found = record;
+        }
+      }
+      closedRecord = found;
+      if (closedRecord == null) {
+        return const Text('That era does not stand in the record.');
+      }
+      report = reportForClosedEra(
+        record: closedRecord,
+        clientRoster: _clientRoster,
+        circleRoster: _circleRoster,
+      );
+    } else {
+      closedRecord = null;
+      report = computeEraReport(
+        session: session,
+        clientRoster: _clientRoster,
+        circleRoster: _circleRoster,
+        legacy: _legacy,
+      );
+    }
+    final EraSpan span = report.span;
+    final List<Widget> sections = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          session.firmName,
+          textAlign: TextAlign.center,
+          style: brandSerif(
+            fontSize: 30,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Era ${span.index} — ${span.name}, ${span.yearsLabel}',
+        textAlign: TextAlign.center,
+        style: brandSerif(fontSize: 17, color: kInkBrown),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        report.complete
+            ? 'The era opened ${formatFullDate(report.startedOn)} '
+                  'and closed ${formatFullDate(report.asOf)}. '
+                  'The card states the record as it stands; the '
+                  'house keeps no letter grades.'
+            : 'The era opened ${formatFullDate(report.startedOn)}; '
+                  'this card reads the era so far, to '
+                  '${formatFullDate(report.asOf)}. The card '
+                  'states the record as it stands; the house '
+                  'keeps no letter grades.',
+        textAlign: TextAlign.center,
+        style: brandSerif(fontSize: 15, color: kInkBrown),
+      ),
+      const SizedBox(height: 14),
+      Container(height: 2, color: kBrassGold.withValues(alpha: 0.8)),
+      _section('The Firm', report.firmLines),
+      _section('The Client Book', report.bookLines),
+      _section('The Inner Circle', report.circleLines),
+      _section('The House', report.houseLines),
+      _section('The Dynasty', report.dynastyLines),
+    ];
+    if (closedRecord == null && era.closedEras.isNotEmpty) {
+      sections.add(const _EraHeading('Closed Eras'));
+      for (final ClosedEraRecord record in era.closedEras) {
+        sections.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Center(
+              child: DeskPlaque(
+                label: 'Era ${record.eraIndex} Report Card',
+                width: 300,
+                onPressed: () => _openClosedEra(record.eraIndex),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: sections,
+    );
+  }
+
+  Widget _section(String heading, List<String> lines) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _EraHeading(heading),
+        for (final String line in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              line,
+              style: brandSerif(fontSize: 16, color: kInkBrown),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A section heading in the house manner: a letterspaced serif
+/// label over a thin rule, announced as a header.
+class _EraHeading extends StatelessWidget {
+  const _EraHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              text,
+              style: brandSerif(
+                fontSize: 15,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(height: 1, color: kBrassGold.withValues(alpha: 0.7)),
+        ],
+      ),
+    );
+  }
+}

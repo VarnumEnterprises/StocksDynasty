@@ -74,6 +74,8 @@ import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'conversation.dart';
+import 'era.dart';
+import 'era_state.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
@@ -359,6 +361,55 @@ class CharacterDraft {
   void dispose() {
     nameController.dispose();
   }
+}
+
+/// The family descendant offered first to a retiring head
+/// broker's player (Decision 48 and Mockup 4's successor mode):
+/// generated on the character machinery as it stands — the
+/// retiring broker's family, the family surname as the name's
+/// second half, a younger face. Family resemblance is carried
+/// in the stored look: the same ethnic background, the same
+/// hairstyle, and the retiring broker's hair color where it is
+/// not the gray of age (a young descendant's hair stands in the
+/// family color, the matched portrait's default). The age
+/// opens at the Young option. The descendant is a suggestion,
+/// never an obligation: the design page's full machinery
+/// stands behind it, and Randomize stands beside it.
+({CharacterCustomization customization, int presetIndex}) descendantOfferFor(
+  OfficeCharacter retiring, {
+  required int seed,
+}) {
+  final DeterministicRandom rng = DeterministicRandom(seed: seed);
+  final CharacterCustomization old = retiring.customization;
+  int presetIndex = 0;
+  for (int i = 0; i < kPortraitPresets.length; i++) {
+    final PortraitPreset preset = kPortraitPresets[i];
+    if (preset.ethnicBackground == old.ethnicBackground &&
+        preset.gender == old.gender) {
+      presetIndex = i;
+      break;
+    }
+    if (preset.ethnicBackground == old.ethnicBackground) {
+      presetIndex = i;
+    }
+  }
+  final PortraitPreset preset = kPortraitPresets[presetIndex];
+  String surname = surnameOf(old.displayName);
+  if (surname.isEmpty) {
+    surname = rng.pick(kLastNames);
+  }
+  final CharacterCustomization customization = CharacterCustomization(
+    displayName: '${rng.pick(kFirstNames)} $surname',
+    gender: preset.gender,
+    ethnicBackground: old.ethnicBackground,
+    hairStyle: old.hairStyle,
+    hairColor: old.hairColor == 'Gray'
+        ? preset.defaultHairColor
+        : old.hairColor,
+    ageYears: 22,
+    outfit: rng.pick(kOutfits),
+  );
+  return (customization: customization, presetIndex: presetIndex);
 }
 
 /// The bundled starter pack's asset path, as declared in the app
@@ -1686,6 +1737,519 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
 }
 
 // ---------------------------------------------------------------------------
+// The era changeover's design page (Mockup 4 in its successor
+// mode, Mockup 6's second half; Decisions 47 and 48).
+// ---------------------------------------------------------------------------
+
+/// What the changeover design page hands back to the changeover
+/// (lib/era.dart): the successor where the head broker retired,
+/// the continuing broker's chosen look where they carry on
+/// (only its hair and outfit are read — Decision 40, enforced
+/// again at the completion), and the new assistant, always.
+class ChangeoverDesignResult {
+  const ChangeoverDesignResult({
+    this.successor,
+    this.continuingLook,
+    required this.assistant,
+  });
+
+  /// The successor's customization, in successor mode.
+  final CharacterCustomization? successor;
+
+  /// The continuing broker's edited look, in continuing mode:
+  /// only the hair and the outfit are ever taken from it.
+  final CharacterCustomization? continuingLook;
+
+  /// The new era's assistant (Decision 39).
+  final CharacterCustomization assistant;
+}
+
+/// The character design page as the era changeover opens it
+/// (Decision 47: the changeover's single forward button leads
+/// here; Decision 48 and Mockup 4's successor mode: where the
+/// head broker retires, the broker tab opens on the family
+/// descendant, labeled as such, with the page's full machinery
+/// standing behind the suggestion). Where the broker carries
+/// on, the broker tab offers the per-era change only — hair
+/// and outfit (Decisions 38 and 40): the name, the age, and
+/// the face stand as the same person, older, and no control on
+/// the tab can move them. The assistant tab is a full creation
+/// in both modes (Decision 39: a new assistant each era).
+/// Done walks the tabs in the founding's order — broker first,
+/// assistant second — and the page returns its result to the
+/// changeover, which seats the new era.
+class ChangeoverDesignPage extends StatefulWidget {
+  const ChangeoverDesignPage({
+    super.key,
+    required this.broker,
+    required this.brokerRetires,
+    required this.descendant,
+    required this.descendantPresetIndex,
+    required this.newEraFirstYear,
+  });
+
+  /// The head broker standing at the turn: the retiring broker
+  /// in successor mode, the continuing broker otherwise.
+  final OfficeCharacter broker;
+
+  /// Whether the broker retires at this turn (Decision 38).
+  final bool brokerRetires;
+
+  /// The family descendant offered first, in successor mode
+  /// (Decision 48); null where the broker carries on.
+  final CharacterCustomization? descendant;
+  final int descendantPresetIndex;
+
+  /// The first year of the era opening: the year the
+  /// continuing broker's age is read in.
+  final int newEraFirstYear;
+
+  @override
+  State<ChangeoverDesignPage> createState() => _ChangeoverDesignPageState();
+}
+
+class _ChangeoverDesignPageState extends State<ChangeoverDesignPage> {
+  int _activeTab = 0;
+  late final CharacterDraft _brokerDraft;
+  late final CharacterDraft _assistantDraft;
+
+  @override
+  void initState() {
+    super.initState();
+    final CharacterCustomization standing = widget.broker.customization;
+    if (widget.brokerRetires) {
+      final CharacterCustomization offered = widget.descendant!;
+      _brokerDraft = CharacterDraft(
+        presetIndex: widget.descendantPresetIndex,
+        name: offered.displayName,
+        ageYears: offered.ageYears,
+      );
+      _brokerDraft.customization.gender = offered.gender;
+      _brokerDraft.customization.ethnicBackground = offered.ethnicBackground;
+      _brokerDraft.customization.hairStyle = offered.hairStyle;
+      _brokerDraft.customization.hairColor = offered.hairColor;
+      _brokerDraft.customization.outfit = offered.outfit;
+    } else {
+      int presetIndex = 0;
+      for (int i = 0; i < kPortraitPresets.length; i++) {
+        final PortraitPreset preset = kPortraitPresets[i];
+        if (preset.ethnicBackground == standing.ethnicBackground &&
+            preset.gender == standing.gender) {
+          presetIndex = i;
+          break;
+        }
+        if (preset.ethnicBackground == standing.ethnicBackground) {
+          presetIndex = i;
+        }
+      }
+      _brokerDraft = CharacterDraft(
+        presetIndex: presetIndex,
+        name: standing.displayName,
+        ageYears: standing.ageYears,
+      );
+      _brokerDraft.customization.hairStyle = standing.hairStyle;
+      _brokerDraft.customization.hairColor = standing.hairColor;
+      _brokerDraft.customization.outfit = standing.outfit;
+    }
+    // The new assistant's first offer is drawn fresh, the
+    // founding's way: a preset and a name from the pools, the
+    // Young age — every part of it the player's to change.
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    _assistantDraft = CharacterDraft(
+      presetIndex: rng.nextInt(below: kPortraitPresets.length),
+      name: '${rng.pick(kFirstNames)} ${rng.pick(kLastNames)}',
+      ageYears: 22,
+    );
+  }
+
+  @override
+  void dispose() {
+    _brokerDraft.dispose();
+    _assistantDraft.dispose();
+    super.dispose();
+  }
+
+  CharacterDraft get _draft => _activeTab == 0 ? _brokerDraft : _assistantDraft;
+
+  String get _roleName => _activeTab == 0 ? 'Head Broker' : 'Assistant';
+
+  bool get _fullCreation => _activeTab == 1 || widget.brokerRetires;
+
+  void _randomizeLook() {
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    final CharacterDraft draft = _draft;
+    draft.applyPreset(rng.nextInt(below: kPortraitPresets.length));
+    draft.customization.hairStyle = rng.pick(kHairStyles);
+    draft.customization.hairColor = rng.pick(kHairColors);
+    draft.customization.outfit = rng.pick(kOutfits);
+    draft.customization.ageYears = rng.pick(kAgeOptions).years;
+    setState(() {});
+  }
+
+  void _randomizeName() {
+    final DeterministicRandom rng = DeterministicRandom(seed: entropySeed());
+    _draft.nameController.text =
+        '${rng.pick(kFirstNames)} ${rng.pick(kLastNames)}';
+    setState(() {});
+  }
+
+  void _syncNames() {
+    _brokerDraft.syncName();
+    _assistantDraft.syncName();
+  }
+
+  void _selectTab(int tab) {
+    if (tab == _activeTab) {
+      return;
+    }
+    _syncNames();
+    setState(() {
+      _activeTab = tab;
+    });
+  }
+
+  /// Done walks the page in the founding's order: on the head
+  /// broker it steps forward to the assistant creator; on the
+  /// assistant it hands the result back to the changeover.
+  void _done() {
+    _syncNames();
+    if (_activeTab == 0) {
+      setState(() {
+        _activeTab = 1;
+      });
+      return;
+    }
+    Navigator.of(context).pop(
+      ChangeoverDesignResult(
+        successor: widget.brokerRetires ? _brokerDraft.customization : null,
+        continuingLook: widget.brokerRetires ? null : _brokerDraft.customization,
+        assistant: _assistantDraft.customization,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CharacterDraft draft = _draft;
+    final CharacterCustomization look = draft.customization;
+    final String title;
+    if (_activeTab == 1) {
+      title = 'Create Your Assistant';
+    } else if (widget.brokerRetires) {
+      title = 'Create the Successor';
+    } else {
+      title = 'Your Head Broker, a New Era';
+    }
+    return Scaffold(
+      backgroundColor: kPaperCream,
+      appBar: AppBar(
+        backgroundColor: kBrandNavy,
+        foregroundColor: kBrassGold,
+        title: Text(
+          title,
+          style: brandSerif(
+            fontSize: 22,
+            color: kBrassGold,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1180),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 24,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _tabRow(),
+                    const SizedBox(height: 8),
+                    if (_activeTab == 0 && widget.brokerRetires)
+                      _descendantNote(),
+                    if (_activeTab == 0 && !widget.brokerRetires)
+                      _continuingNote(),
+                    LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints box) {
+                        final Widget controls = _fullCreation
+                            ? _controlsColumn(draft, look)
+                            : _continuingControls(look);
+                        final Widget portrait = _portraitColumn(draft);
+                        if (box.maxWidth >= 900) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Expanded(flex: 6, child: controls),
+                              const SizedBox(width: 36),
+                              Expanded(flex: 4, child: portrait),
+                            ],
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            portrait,
+                            const SizedBox(height: 12),
+                            controls,
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 26),
+                    if (_fullCreation) _nameRow(draft),
+                    if (_fullCreation) const SizedBox(height: 22),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _PlaqueButton(
+                        label: 'Done',
+                        width: 220,
+                        onPressed: _done,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabRow() {
+    return Row(
+      children: <Widget>[
+        _OptionPlaque(
+          label: 'Head Broker',
+          selected: _activeTab == 0,
+          onPressed: () => _selectTab(0),
+        ),
+        const SizedBox(width: 12),
+        _OptionPlaque(
+          label: 'Assistant',
+          selected: _activeTab == 1,
+          onPressed: () => _selectTab(1),
+        ),
+      ],
+    );
+  }
+
+  /// The descendant's label (Decision 48: the suggestion is
+  /// labeled as the family descendant, and it is never an
+  /// obligation).
+  Widget _descendantNote() {
+    final String retiree = widget.broker.customization.displayName;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const _SectionHeading('The Family Descendant'),
+        Text(
+          'The first option offered is a family descendant of '
+          '$retiree: the same family, the family name, a younger '
+          'face. Keep them, adjust them, or randomize and move '
+          'on — the choice is yours, and no obligation stands.',
+          style: brandSerif(fontSize: 16, color: kInkBrown),
+        ),
+      ],
+    );
+  }
+
+  /// The continuing broker's standing facts: the same person,
+  /// older, with the per-era change the only movement the tab
+  /// allows (Decisions 38 and 40).
+  Widget _continuingNote() {
+    final CharacterCustomization standing = widget.broker.customization;
+    final int age = brokerAgeInYear(widget.broker, widget.newEraFirstYear);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const _SectionHeading('The Same Broker, Older'),
+        Text(
+          '${standing.displayName} carries the firm into the new '
+          'era, aged $age in ${widget.newEraFirstYear}. At an era '
+          'turn only the hair and the outfit may change: the '
+          'name, the age, and the face are the same person, '
+          'older.',
+          style: brandSerif(fontSize: 16, color: kInkBrown),
+        ),
+      ],
+    );
+  }
+
+  Widget _portraitColumn(CharacterDraft draft) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        if (_fullCreation)
+          _PlaqueButton(label: 'Randomize Look', onPressed: _randomizeLook),
+        if (_fullCreation) const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.center,
+          child: _PortraitPanel(draft: draft, roleName: _roleName),
+        ),
+      ],
+    );
+  }
+
+  Widget _controlsColumn(CharacterDraft draft, CharacterCustomization look) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const _SectionHeading('Portraits'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (int i = 0; i < kPortraitPresets.length; i++)
+              _PortraitSwatch(
+                preset: kPortraitPresets[i],
+                selected: draft.presetIndex == i,
+                onPressed: () {
+                  setState(() {
+                    draft.applyPreset(i);
+                  });
+                },
+              ),
+          ],
+        ),
+        const _SectionHeading('Hairstyle'),
+        _hairRow(look),
+        const _SectionHeading('Age'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: <Widget>[
+            for (final option in kAgeOptions)
+              _OptionPlaque(
+                label: option.label,
+                selected: look.ageYears == option.years,
+                onPressed: () {
+                  setState(() {
+                    look.ageYears = option.years;
+                  });
+                },
+              ),
+          ],
+        ),
+        const _SectionHeading('Outfit'),
+        _outfitRow(look),
+      ],
+    );
+  }
+
+  /// The continuing broker's whole control set: the hairstyle
+  /// and the outfit, and nothing else (Decision 40).
+  Widget _continuingControls(CharacterCustomization look) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const _SectionHeading('Hairstyle'),
+        _hairRow(look),
+        const _SectionHeading('Outfit'),
+        _outfitRow(look),
+      ],
+    );
+  }
+
+  Widget _hairRow(CharacterCustomization look) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: <Widget>[
+        for (final String style in kHairStyles)
+          _OptionPlaque(
+            label: style,
+            selected: look.hairStyle == style,
+            onPressed: () {
+              setState(() {
+                look.hairStyle = style;
+              });
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _outfitRow(CharacterCustomization look) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: <Widget>[
+        for (final String outfit in kOutfits)
+          _OptionPlaque(
+            label: outfit,
+            selected: look.outfit == outfit,
+            onPressed: () {
+              setState(() {
+                look.outfit = outfit;
+              });
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _nameRow(CharacterDraft draft) {
+    final String fieldLabel = _activeTab == 0 ? 'Broker Name' : 'Assistant Name';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                fieldLabel,
+                style: brandSerif(
+                  fontSize: 14,
+                  color: kInkBrown,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Semantics(
+                label: fieldLabel,
+                child: TextField(
+                  controller: draft.nameController,
+                  textCapitalization: TextCapitalization.words,
+                  style: brandSerif(fontSize: 18, color: kInkBrown),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: const Color(0xFFFBF6E9),
+                    hintText: 'Type a name',
+                    hintStyle: brandSerif(
+                      fontSize: 16,
+                      color: kInkBrown.withValues(alpha: 0.45),
+                    ),
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kBrassGold, width: 1.5),
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kBrassGold, width: 1.5),
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kEraGreen, width: 2.5),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 14),
+        _PlaqueButton(label: 'Randomize Name', onPressed: _randomizeName),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Step 2 — Firm naming (Mockup 10, v2 form).
 // ---------------------------------------------------------------------------
 
@@ -2100,6 +2664,21 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           today: engine.clock.currentDate,
         );
       }
+      // The era record is brought forward last of all (the
+      // era report card build): its baselines extend to the
+      // accounts and members the morning settled, and a clock
+      // standing in a later era sets the changeover standing,
+      // ahead of the turn's write, in the same discipline as
+      // the rest.
+      final EraState? era = session.era;
+      if (era != null) {
+        reconcileEraState(
+          era: era,
+          engine: engine,
+          book: book,
+          circle: circle,
+        );
+      }
     };
     // The firm's house is seated beside the tray (the house
     // economics build, Decisions 93 and 95): the roster holds
@@ -2147,6 +2726,19 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // the firm, inside the one save chain.
     session.circle = seedInnerCircle(
       openedOn: engine.clock.currentDate,
+    );
+    // The firm's era record is seated beside the circle (the
+    // era report card build): Era 1 opens on the founding
+    // morning with the firm's figures as they stand, the book
+    // and the circle snapshotted as the baselines the card
+    // reads then-and-now against, and the founding write that
+    // follows carries the record with the firm, inside the one
+    // save chain.
+    session.era = seedEraState(
+      engine: engine,
+      openedOn: engine.clock.currentDate,
+      book: session.clientBook,
+      circle: session.circle,
     );
     // The founding is where the assistant tour begins
     // (lib/tutorial.dart): a newly founded firm is offered the
@@ -2600,7 +3192,27 @@ class _OfficePageState extends State<OfficePage> {
     // presents nothing where no judgment stands.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(presentBankruptcy(context, _session));
+        unawaited(() async {
+          await presentBankruptcy(context, _session);
+          // A changeover that stands as the office opens —
+          // the firm was restored across an era boundary, or
+          // the bankruptcy above was the first of two stops —
+          // is presented after it (the era report card build):
+          // the era has turned, and the changeover is the only
+          // way forward. The standing check presents nothing
+          // where no changeover stands.
+          if (mounted) {
+            await presentChangeover(context, _session);
+          }
+          // Either stop may have moved the firm's standing —
+          // a judgment resolved, an era turned, a new head
+          // broker and assistant seated: the office's lines
+          // read the engine again, the Advance control's own
+          // refresh on its hosts' behalf.
+          if (mounted) {
+            setState(() {});
+          }
+        }());
       }
     });
     // The founding morning opens with its paper (Decision 83):
@@ -2670,6 +3282,19 @@ class _OfficePageState extends State<OfficePage> {
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
           return ClientBookPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _openEraReportCard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return EraReportCardPage(session: _session);
         },
       ),
     );
@@ -2832,6 +3457,13 @@ class _OfficePageState extends State<OfficePage> {
                         value: officeFixturesOfficeLine(_session.house!),
                       ),
                     ],
+                    if (_session.era != null)
+                      _OfficeLine(
+                        label: 'Era',
+                        value:
+                            'Era ${_session.era!.eraIndex} — '
+                            '${_session.era!.span.yearsLabel}',
+                      ),
                     _OfficeLine(
                       label: 'Market Data',
                       value: marketDataSummary(engine.pack),
@@ -2883,6 +3515,14 @@ class _OfficePageState extends State<OfficePage> {
                         label: 'The Inner Circle',
                         width: 300,
                         onPressed: _openCircle,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: _PlaqueButton(
+                        label: 'The Era Report Card',
+                        width: 300,
+                        onPressed: _openEraReportCard,
                       ),
                     ),
                     const SizedBox(height: 14),

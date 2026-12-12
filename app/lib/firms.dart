@@ -32,6 +32,7 @@ import 'client_state.dart';
 import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
+import 'era_state.dart';
 import 'founding.dart';
 import 'house.dart';
 import 'house_state.dart';
@@ -418,6 +419,51 @@ Future<void> openSavedFirm(
     // The circle could not be seated: the firm opens without
     // one, as firms opened before this build.
   }
+  // The restored firm's era record stands beside its circle
+  // (the era report card build, lib/era_state.dart), under the
+  // circle's own discipline: the saved record is read back as
+  // it was left — its baselines, its closed eras, its
+  // generations, a changeover standing unjudged where one
+  // stands; a firm whose save predates the record — or whose
+  // record cannot be read — opens with a fresh record seated
+  // at its standing date, its baselines read from the state as
+  // it stands, so the card's era-so-far opens with the era the
+  // firm already stands in and no boundary is invented behind
+  // it. The firm is never refused for its record's sake. Where
+  // the record stands, the turn observer is extended to bring
+  // it forward last of all, after the circle, as at the
+  // founding.
+  try {
+    EraState? era;
+    try {
+      era = await services.store.loadEraState(save.firmID);
+    } catch (_) {
+      era = null;
+    }
+    era ??= seedEraState(
+      engine: engine,
+      openedOn: save.clock.currentDate,
+      book: session.clientBook,
+      circle: session.circle,
+    );
+    session.era = era;
+    final void Function()? standingObserver = session.turnObserver;
+    session.turnObserver = () {
+      standingObserver?.call();
+      final EraState? standingEra = session.era;
+      if (standingEra != null) {
+        reconcileEraState(
+          era: standingEra,
+          engine: engine,
+          book: session.clientBook,
+          circle: session.circle,
+        );
+      }
+    };
+  } catch (_) {
+    // The era record could not be seated: the firm opens
+    // without one, as firms opened before this build.
+  }
   // The restored firm's assistant tour, built against the
   // restored engine beside the session: its records read runs
   // alongside the opening, the way the founding's does, and the
@@ -602,6 +648,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // record, on the same terms.
     try {
       await _services.store.deleteCircleState(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's era record goes with its circle, on the
+    // same terms.
+    try {
+      await _services.store.deleteEraState(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }
