@@ -98,6 +98,7 @@ import 'tray.dart';
 import 'tray_state.dart';
 import 'tutorial.dart';
 import 'variation.dart';
+import 'venture_ledger.dart';
 import 'venture_state.dart';
 import 'ventures.dart';
 
@@ -4138,6 +4139,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openVentureLedger() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return VentureLedgerPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openStaffing() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -4518,7 +4532,8 @@ class _OfficePageState extends State<OfficePage> {
               // the tour's plaque where one stands, and the
               // doors that are not furniture of the room — the
               // Inner Circle, the Other Houses, the Era Report
-              // Card, the Fixture Catalog, and the Venture Desk.
+              // Card, the Fixture Catalog, the Venture Desk,
+              // and the Venture Ledger.
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
@@ -4664,6 +4679,14 @@ class _OfficePageState extends State<OfficePage> {
                             label: 'The Venture Desk',
                             width: 300,
                             onPressed: _openVentureDesk,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: _PlaqueButton(
+                            label: 'The Venture Ledger',
+                            width: 300,
+                            onPressed: _openVentureLedger,
                           ),
                         ),
                         if (trayUnreadLine(widget.session.messageTray)

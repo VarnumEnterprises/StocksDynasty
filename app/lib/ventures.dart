@@ -37,7 +37,7 @@
 // the page itself. The desk and the firm book's Venture
 // Ledger are one data model in two views (Decision 77): the
 // holdings table below is the ledger's own table, drawn from
-// the same book the ledger screen will read.
+// the same book the ledger screen reads.
 //
 // The help stands in the two layers of the standing rule:
 // the brief glosses on the page — what the role means, what

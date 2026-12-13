@@ -14,9 +14,13 @@
 // Desk is the working surface and the Venture Ledger the
 // book of record, one data model in two views — and this
 // state is that one model: the desk reads it to show the
-// offers and the holdings, and the ledger table on the desk
-// is drawn from the same holdings at their committed
-// amounts.
+// offers and the holdings, its ledger table is drawn from
+// the same holdings at their committed amounts, and the
+// firm book's Venture Ledger (lib/venture_ledger.dart)
+// reads it again for the book of record — each holding at
+// its committed amount, the stage it has reached, what its
+// landed stages settled into the firm's cash, and its
+// standing value.
 //
 // Why the state stands in the app layer, beside the save and
 // not inside it: the engine's GameSave is the Swift oracle's
@@ -105,6 +109,39 @@ class VentureHolding {
 
   /// What of the commitment still stands owing, in cents.
   int get unpaidCents => committedCents - paidCents;
+
+  /// What the holding's landed stages have paid into the
+  /// firm's cash, in cents — the Venture Ledger's Settled in
+  /// Cash column (Decision 77a): the fee of each landed fees
+  /// stage, and, where the final outcome has landed, the
+  /// last value it credited whole, which stands as the
+  /// holding's standing value from that landing on. A mark
+  /// pays nothing: it resets the standing value and moves no
+  /// cash. The figure reads what landed, in every mode: a
+  /// fee is the record's own figure under any deal (Decision
+  /// 51 never moves a fee), and a settled holding's standing
+  /// value is the dealt value where the deal dealt one — so
+  /// the Ledger states the run's own landings, as the desk
+  /// does.
+  int get settledInCashCents {
+    int total = 0;
+    final VentureRecord? standing = record;
+    if (standing != null) {
+      final int landed = stagesLanded < standing.stages.length
+          ? stagesLanded
+          : standing.stages.length;
+      for (int i = 0; i < landed; i++) {
+        final VentureStage stage = standing.stages[i];
+        if (stage.kind == VentureStageKind.feesAtClosing) {
+          total += stage.feeCents;
+        }
+      }
+    }
+    if (settled) {
+      total += valueCents;
+    }
+    return total;
+  }
 
   /// The record this holding stands under, or null where the
   /// catalog no longer carries it — a holding whose record is
@@ -257,6 +294,18 @@ class VentureBookState {
     int total = 0;
     for (final VentureHolding holding in holdings) {
       total += holding.valueCents;
+    }
+    return total;
+  }
+
+  /// The book's settled-in-cash total, in cents: what every
+  /// holding's landed stages have paid into the firm's cash
+  /// — the Ledger's second totals figure, and the second
+  /// line of its feed to the firm's totals.
+  int get totalSettledInCashCents {
+    int total = 0;
+    for (final VentureHolding holding in holdings) {
+      total += holding.settledInCashCents;
     }
     return total;
   }

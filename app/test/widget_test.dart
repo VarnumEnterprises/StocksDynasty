@@ -196,6 +196,7 @@ import 'package:stocks_dynasty/tray.dart';
 import 'package:stocks_dynasty/tray_state.dart';
 import 'package:stocks_dynasty/variation.dart';
 import 'package:stocks_dynasty/venture_catalog.dart';
+import 'package:stocks_dynasty/venture_ledger.dart';
 import 'package:stocks_dynasty/venture_state.dart';
 import 'package:stocks_dynasty/ventures.dart';
 import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
@@ -13248,6 +13249,359 @@ void main() {
     expect(find.text('Accept Participation'), findsOneWidget);
     expect(find.text('\$18,500'), findsOneWidget);
     expect(find.text('\$19,145'), findsOneWidget);
+  });
+
+  // ---------------------------------------------------------
+  // The Venture Ledger (Decision 77a, Mockup 32 as
+  // approved): the book of record in the firm book, reading
+  // the desk's one data model — each holding at its
+  // committed amount, the stage it has reached, what its
+  // landed stages settled into the firm's cash, and its
+  // standing value, in closing order, under the totals the
+  // firm's totals take. The settled-in-cash figure states
+  // what landed, in every mode: a fee is the record's own
+  // figure under any deal, and a settled holding's last
+  // value is the dealt one where the deal dealt one.
+  // Expectations are read from the catalog's own data,
+  // never worked out by hand.
+  // ---------------------------------------------------------
+
+  test('The Ledger reads settled in cash from the landed '
+      'stages', () {
+    final VentureBookState book = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    // At the founding standing, each seeded holding's
+    // settled-in-cash is the fees of the stages standing
+    // landed behind the founding, read from the records
+    // themselves; the book's total is their sum.
+    int expectedTotal = 0;
+    for (final VentureHolding holding in book.holdings) {
+      final VentureRecord record = holding.record!;
+      int expected = 0;
+      for (int i = 0; i < holding.stagesLanded; i++) {
+        final VentureStage stage = record.stages[i];
+        if (stage.kind == VentureStageKind.feesAtClosing) {
+          expected += stage.feeCents;
+        }
+      }
+      expect(holding.settledInCashCents, expected, reason: record.id);
+      expectedTotal += expected;
+    }
+    expect(book.totalSettledInCashCents, expectedTotal);
+    // The Caribbean Sugar Bonds stand not yet closed at the
+    // founding: nothing of theirs has settled into cash.
+    expect(
+      book.holdingFor('standing-caribbean-sugar')!.settledInCashCents,
+      0,
+    );
+    // The drawing's standing book: the three fees — forty,
+    // ninety, and fifty dollars — stand settled in cash.
+    expect(book.totalSettledInCashCents, 18000);
+    // The Caribbean closing lands its fees into the cash,
+    // and the Ledger's figure moves with the landing.
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState liveBook = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
+    final VentureRecord caribbean =
+        ventureRecordFor('standing-caribbean-sugar')!;
+    final VentureStage fees = caribbean.stages.firstWhere(
+      (VentureStage stage) =>
+          stage.kind == VentureStageKind.feesAtClosing,
+    );
+    reconcileVentures(
+      book: liveBook,
+      engine: engine,
+      today: caribbean.closingDate,
+      firmSeed: 42,
+    );
+    expect(
+      liveBook.holdingFor(caribbean.id)!.settledInCashCents,
+      fees.feeCents,
+    );
+    expect(liveBook.totalSettledInCashCents, 18000 + fees.feeCents);
+  });
+
+  test('The Ledger settles a final outcome into cash at '
+      'its last value', () {
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
+    final VentureRecord record =
+        ventureRecordFor('standing-midland-aviation')!;
+    final VentureStage fees = record.stages.firstWhere(
+      (VentureStage stage) =>
+          stage.kind == VentureStageKind.feesAtClosing,
+    );
+    final VentureStage finalStage = record.stages.last;
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: finalStage.date,
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.settled, isTrue);
+    // The two payments the venture ever made into the cash:
+    // the fees at its closing and its last value at the end.
+    // The marks between paid nothing, and the Ledger says so
+    // by carrying no more than these two.
+    expect(
+      holding.settledInCashCents,
+      fees.feeCents + finalStage.valueAfterCents,
+    );
+  });
+
+  test('The Ledger states the dealt outcome on Hardcore', () {
+    // The Lehman Corporation at seed 42 is dealt the Foshay
+    // Company's path: the book of record states the run's
+    // own landing — the record's fees, which the deal never
+    // moves, and the dealt last value, not the history's.
+    final VentureRecord record = ventureRecordFor('lehman-corporation')!;
+    final VentureStage fees = record.stages.firstWhere(
+      (VentureStage stage) =>
+          stage.kind == VentureStageKind.feesAtClosing,
+    );
+    final List<VentureStage> dealt = effectiveVentureStages(
+      record,
+      difficulty: Difficulty.hardcore,
+      firmSeed: 42,
+    );
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: book,
+        record: record,
+        today: record.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: dealt.last.date,
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.settled, isTrue);
+    expect(
+      holding.settledInCashCents,
+      fees.feeCents + dealt.last.valueAfterCents,
+    );
+    expect(
+      holding.settledInCashCents,
+      isNot(fees.feeCents + record.stages.last.valueAfterCents),
+    );
+  });
+
+  test('The Ledger carries the era-boundary holdings open '
+      'at their marks', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.classroom,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      expect(
+        acceptVenture(
+          engine: engine,
+          book: book,
+          record: record,
+          today: record.offerDate,
+        ),
+        VentureAcceptOutcome.accepted,
+        reason: id,
+      );
+    }
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1936, month: 12, day: 31),
+      firmSeed: 42,
+    );
+    // Ruling R-3, read through the book of record: the
+    // three stand open at their December 1936 marks, and
+    // what has settled into the firm's cash from each is no
+    // more than the fees its landed fees stages paid — the
+    // resolution stands in Era 2's book, not in this one.
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      final VentureHolding holding = book.holdingFor(id)!;
+      expect(holding.settled, isFalse, reason: id);
+      expect(
+        holding.valueCents,
+        record.stages.last.valueAfterCents,
+        reason: id,
+      );
+      int expectedFees = 0;
+      for (int i = 0; i < holding.stagesLanded; i++) {
+        final VentureStage stage = record.stages[i];
+        if (stage.kind == VentureStageKind.feesAtClosing) {
+          expectedFees += stage.feeCents;
+        }
+      }
+      expect(holding.settledInCashCents, expectedFees, reason: id);
+    }
+  });
+
+  test('The Ledger stands its holdings in closing order', () {
+    final VentureBookState book = VentureBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    // Taken out of closing order, the holdings stand on the
+    // Ledger in the order their ventures closed.
+    final List<VentureRecord> taken = <VentureRecord>[
+      ventureRecordFor('young-loan')!,
+      ventureRecordFor('great-lakes-shipping')!,
+      ventureRecordFor('republic-of-peru')!,
+    ];
+    for (final VentureRecord record in taken) {
+      book.holdings.add(
+        VentureHolding(
+          recordID: record.id,
+          committedCents: record.allottedCents,
+          paidCents: 0,
+          valueCents: record.allottedCents,
+          stagesLanded: 0,
+          acceptedOn: record.offerDate,
+        ),
+      );
+    }
+    final List<VentureRecord> byClosing = <VentureRecord>[...taken]
+      ..sort(
+        (VentureRecord a, VentureRecord b) =>
+            a.closingDate.compareTo(b.closingDate),
+      );
+    expect(
+      <String>[
+        for (final VentureHolding holding in ventureLedgerOrder(book))
+          holding.recordID,
+      ],
+      <String>[for (final VentureRecord record in byClosing) record.id],
+    );
+    // The book itself keeps the order taken: the Ledger's
+    // order is a reading, not a rearrangement.
+    expect(
+      <String>[
+        for (final VentureHolding holding in book.holdings)
+          holding.recordID,
+      ],
+      <String>[for (final VentureRecord record in taken) record.id],
+    );
+  });
+
+  testWidgets('The Venture Ledger opens from the office as '
+      'the book of record', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('The Venture Ledger'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Venture Ledger'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VentureLedgerPage), findsOneWidget);
+    expect(find.text('Holdings on the Book'), findsOneWidget);
+    // The standing book stands on the page at the drawing's
+    // standings.
+    expect(find.text('Radio Parts Underwriting'), findsOneWidget);
+    expect(find.text('Midland Aviation Syndicate'), findsOneWidget);
+    expect(find.text('Caribbean Sugar Bonds'), findsOneWidget);
+    expect(find.text('Continental Investment Trust'), findsOneWidget);
+    expect(find.text('Not Yet Closed'), findsOneWidget);
+    expect(find.text('Fees Settled'), findsNWidgets(2));
+    expect(find.text('Interim Mark'), findsOneWidget);
+    // The three figures stand in the totals row and again
+    // in the panel that carries them to the firm's totals;
+    // the standing value stands a third time in its plaque.
+    expect(find.text('\$18,500'), findsNWidgets(2));
+    expect(find.text('\$180'), findsNWidgets(2));
+    expect(find.text('\$19,145'), findsNWidgets(3));
+    expect(find.text('Standing Value'), findsNWidgets(2));
+    expect(find.text("Carried to the Firm's Totals"), findsOneWidget);
+    expect(find.text('Ventures Committed'), findsOneWidget);
+    expect(find.text('Stages Settled in Cash'), findsOneWidget);
+    expect(find.text('Ventures at Standing Value'), findsOneWidget);
+    // The two layers of help: the gloss on the page, and the
+    // dotted term at the Stage Reached column head.
+    expect(find.text('What the Columns Mean'), findsOneWidget);
+    expect(find.text('Stage Reached'), findsOneWidget);
+    // The era-turn carry and the pairing stand in their
+    // settled words, and the footer states the law.
+    expect(
+      find.textContaining('carried into the next era'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'The Venture Desk is where ventures are worked; this '
+        'Ledger is where they are accounted.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Ventures are carried on the capital of the firm alone. '
+        'Client money is never used for a venture.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Back to Office'), findsOneWidget);
+  });
+
+  testWidgets('The Venture Ledger passes the accessibility '
+      'guidelines', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 12));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-venture-ledger',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.ventures = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: VentureLedgerPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    // The Ledger is a core flow of the firm: the same
+    // automated gate the trading floor and the desk stand
+    // under (Decision 106).
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(
+      tester,
+      meetsGuideline(labeledTapTargetGuideline),
+    );
+    semantics.dispose();
   });
 }
 
