@@ -12774,6 +12774,481 @@ void main() {
     expect(loaded, book);
     expect(loaded.encodeCanonical(), book.encodeCanonical());
   });
+
+  // ---------------------------------------------------------
+  // Decision 51 — Hardcore venture randomization: on
+  // Classroom and Standard the outcomes land exactly as the
+  // catalog records them; on Hardcore each era band's outcome
+  // paths are dealt again among the band's own records from
+  // the run's seed — deterministic from the seed, Decision
+  // 50's counted mix preserved era by era, each record's own
+  // calendar and fees untouched, and the run's memoranda
+  // stating the dealt values, so the world the run presents
+  // is the world it dealt. The desk's page is the same page
+  // in every mode: nothing on it telegraphs an outcome, and a
+  // player who knows the record cannot know a venture's
+  // outcome in the run.
+  // ---------------------------------------------------------
+
+  test('Classroom and Standard keep the recorded outcomes', () {
+    for (final Difficulty difficulty in <Difficulty>[
+      Difficulty.classroom,
+      Difficulty.standard,
+    ]) {
+      for (final int seed in <int>[1, 42, 777]) {
+        for (final VentureRecord record in kEra1VentureCatalog) {
+          final List<VentureStage> stages = effectiveVentureStages(
+            record,
+            difficulty: difficulty,
+            firmSeed: seed,
+          );
+          expect(stages.length, record.stages.length, reason: record.id);
+          for (int i = 0; i < stages.length; i++) {
+            expect(stages[i].kind, record.stages[i].kind, reason: record.id);
+            expect(stages[i].date, record.stages[i].date, reason: record.id);
+            expect(
+              stages[i].valueAfterCents,
+              record.stages[i].valueAfterCents,
+              reason: record.id,
+            );
+            expect(
+              stages[i].feeCents,
+              record.stages[i].feeCents,
+              reason: record.id,
+            );
+            expect(stages[i].note, record.stages[i].note, reason: record.id);
+          }
+        }
+      }
+    }
+  });
+
+  test('Hardcore keeps each record its own calendar and fees', () {
+    for (final int seed in <int>[1, 42, 777]) {
+      for (final VentureRecord record in kEra1VentureCatalog) {
+        final List<VentureStage> stages = effectiveVentureStages(
+          record,
+          difficulty: Difficulty.hardcore,
+          firmSeed: seed,
+        );
+        // The deal moves values and statements only: the stage
+        // calendar — kinds, real dates, and the fees at the
+        // closing — is the record's own in every mode.
+        expect(stages.length, record.stages.length, reason: record.id);
+        for (int i = 0; i < stages.length; i++) {
+          expect(stages[i].kind, record.stages[i].kind, reason: record.id);
+          expect(stages[i].date, record.stages[i].date, reason: record.id);
+          expect(
+            stages[i].feeCents,
+            record.stages[i].feeCents,
+            reason: record.id,
+          );
+        }
+      }
+    }
+  });
+
+  test('The Hardcore deal is deterministic from the seed', () {
+    String dealOf(int seed) => <String>[
+          for (final VentureRecord record in kEra1VentureCatalog)
+            if (!record.seeded)
+              '${record.id}>${hardcoreVentureDonor(record, firmSeed: seed).id}',
+        ].join(' ');
+    // The same seed deals the same run, read as often as asked.
+    expect(dealOf(42), dealOf(42));
+    // A different seed deals the era again.
+    final Set<String> deals = <String>{
+      for (int seed = 1; seed <= 24; seed++) dealOf(seed),
+    };
+    expect(deals.length, greaterThan(1));
+    // A deal is a permutation: within each band every outcome
+    // path is lent exactly once, and no path leaves its band.
+    for (int seed = 1; seed <= 24; seed++) {
+      for (final String bandKey in <String>[
+        '1926',
+        '1927',
+        '1928',
+        '1929',
+        '1930-1932',
+        '1933-1936',
+      ]) {
+        final List<VentureRecord> band = ventureEraBand(bandKey);
+        final List<String> donors = <String>[
+          for (final VentureRecord record in band)
+            hardcoreVentureDonor(record, firmSeed: seed).id,
+        ]..sort();
+        expect(
+          donors,
+          <String>[for (final VentureRecord record in band) record.id]..sort(),
+          reason: '$bandKey at seed $seed',
+        );
+      }
+    }
+    // A shuffle has its fixed points: somewhere in the dealing
+    // a venture keeps its own history — and the deal does not
+    // even rule the record out, so knowing the record tells a
+    // player nothing either way.
+    bool anyKept = false;
+    bool anyDealt = false;
+    for (int seed = 1; seed <= 24; seed++) {
+      for (final VentureRecord record in kEra1VentureCatalog) {
+        if (record.seeded) {
+          continue;
+        }
+        if (hardcoreVentureDonor(record, firmSeed: seed).id == record.id) {
+          anyKept = true;
+        } else {
+          anyDealt = true;
+        }
+      }
+    }
+    expect(anyKept, isTrue);
+    expect(anyDealt, isTrue);
+  });
+
+  test('Hardcore preserves the counted mix, era by era', () {
+    // The research catalog's section 5 classification of the
+    // desk's records: paid or standing whole, failed or fallen
+    // to a fraction, and mixed — fees won and the stake carried
+    // through the marks. (The section counts nine whole with
+    // the serviced refunding class, which stands in the
+    // research as a class and not as a desk record; the desk's
+    // own twenty-three records count eight whole, ten failed,
+    // and five mixed.)
+    const Map<String, String> countedClass = <String, String>{
+      'great-lakes-shipping': 'failed',
+      'equipment-trust-1926': 'whole',
+      'province-of-ontario': 'whole',
+      'republic-of-peru': 'failed',
+      'german-municipal-loan': 'failed',
+      'radio-manufacturer': 'mixed',
+      'general-american-investors': 'whole',
+      'rko-formation': 'mixed',
+      'sponsored-trading-corporation': 'failed',
+      'utility-holding-debentures': 'failed',
+      'aviation-holding': 'failed',
+      'kreuger-and-toll': 'failed',
+      'leveraged-investment-trust': 'failed',
+      'lehman-corporation': 'whole',
+      'foshay-company': 'failed',
+      'crash-window-syndicate': 'failed',
+      'young-loan': 'mixed',
+      'equipment-trust-1931': 'whole',
+      'utility-operating-refunding': 'whole',
+      'utility-bond-1932': 'whole',
+      'registered-issue-1933': 'mixed',
+      'refunding-1935': 'whole',
+      'industrial-issue-1936': 'mixed',
+    };
+    const Map<String, Map<String, int>> countedByBand =
+        <String, Map<String, int>>{
+      '1926': <String, int>{'whole': 2, 'failed': 1, 'mixed': 0},
+      '1927': <String, int>{'whole': 1, 'failed': 2, 'mixed': 1},
+      '1928': <String, int>{'whole': 0, 'failed': 2, 'mixed': 1},
+      '1929': <String, int>{'whole': 1, 'failed': 5, 'mixed': 0},
+      '1930-1932': <String, int>{'whole': 3, 'failed': 0, 'mixed': 1},
+      '1933-1936': <String, int>{'whole': 1, 'failed': 0, 'mixed': 2},
+    };
+    // The classification table itself tallies to the counted
+    // mix, band by band.
+    for (final MapEntry<String, Map<String, int>> band
+        in countedByBand.entries) {
+      final Map<String, int> tally = <String, int>{
+        'whole': 0,
+        'failed': 0,
+        'mixed': 0,
+      };
+      for (final VentureRecord record in ventureEraBand(band.key)) {
+        tally[countedClass[record.id]!] = tally[countedClass[record.id]!]! + 1;
+      }
+      expect(tally, band.value, reason: band.key);
+    }
+    // And the deal preserves it: within each band, at any
+    // seed, the dealt paths' terminal standings are the band's
+    // own historical standings, re-dealt — the same multiset
+    // of outcomes, so the classes stand in their counted
+    // proportions whatever the seed.
+    double terminalFraction(List<VentureStage> stages, int allotted) {
+      final VentureStage last = stages.lastWhere(
+        (VentureStage stage) =>
+            stage.kind != VentureStageKind.feesAtClosing,
+      );
+      return last.valueAfterCents / allotted;
+    }
+
+    for (final int seed in <int>[1, 7, 42, 777, 20261212]) {
+      for (final String bandKey in countedByBand.keys) {
+        final List<VentureRecord> band = ventureEraBand(bandKey);
+        final List<double> historical = <double>[
+          for (final VentureRecord record in band)
+            terminalFraction(record.stages, record.allottedCents),
+        ]..sort();
+        final List<double> dealt = <double>[
+          for (final VentureRecord record in band)
+            terminalFraction(
+              effectiveVentureStages(
+                record,
+                difficulty: Difficulty.hardcore,
+                firmSeed: seed,
+              ),
+              record.allottedCents,
+            ),
+        ]..sort();
+        expect(dealt.length, historical.length, reason: bandKey);
+        for (int i = 0; i < dealt.length; i++) {
+          expect(
+            dealt[i],
+            closeTo(historical[i], 0.002),
+            reason: '$bandKey at seed $seed',
+          );
+        }
+      }
+    }
+  });
+
+  test('On Hardcore a venture settles at its dealt value', () {
+    // The Lehman Corporation, the record's documented winner:
+    // at seed 42 the deal lends it the Foshay Company's path,
+    // and in the run it settles at a fraction of its ticket —
+    // a player who knows the history cannot know it.
+    final VentureRecord record = ventureRecordFor('lehman-corporation')!;
+    expect(
+      hardcoreVentureDonor(record, firmSeed: 42).id,
+      'foshay-company',
+    );
+    final List<VentureStage> dealt = effectiveVentureStages(
+      record,
+      difficulty: Difficulty.hardcore,
+      firmSeed: 42,
+    );
+    expect(
+      dealt.last.valueAfterCents,
+      isNot(record.stages.last.valueAfterCents),
+    );
+
+    VentureBookState dealtBook(GameEngine engine) {
+      final VentureBookState book = VentureBookState(
+        openedOn: engine.clock.currentDate,
+      );
+      expect(
+        acceptVenture(
+          engine: engine,
+          book: book,
+          record: record,
+          today: record.offerDate,
+        ),
+        VentureAcceptOutcome.accepted,
+      );
+      return book;
+    }
+
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    final VentureBookState book = dealtBook(engine);
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: dealt.last.date,
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.settled, isTrue);
+    expect(holding.valueCents, dealt.last.valueAfterCents);
+    expect(holding.stageReachedLabel, 'Final Outcome');
+
+    // The same run stepped in two reconciliations lands
+    // exactly where the one long reconciliation landed: the
+    // deal is read fresh each time and deals the same.
+    final GameEngine steppedEngine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    final VentureBookState steppedBook = dealtBook(steppedEngine);
+    reconcileVentures(
+      book: steppedBook,
+      engine: steppedEngine,
+      today: const GameDate(year: 1933, month: 1, day: 15),
+      firmSeed: 42,
+    );
+    reconcileVentures(
+      book: steppedBook,
+      engine: steppedEngine,
+      today: dealt.last.date,
+      firmSeed: 42,
+    );
+    expect(steppedBook.holdingFor(record.id)!.valueCents, holding.valueCents);
+    expect(
+      steppedEngine.firmPortfolio.cashCents,
+      engine.firmPortfolio.cashCents,
+    );
+
+    // On Standard the same venture pays the record's own
+    // final value, untouched by any deal.
+    final GameEngine standardEngine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState standardBook = dealtBook(standardEngine);
+    reconcileVentures(
+      book: standardBook,
+      engine: standardEngine,
+      today: record.stages.last.date,
+      firmSeed: 42,
+    );
+    expect(
+      standardBook.holdingFor(record.id)!.valueCents,
+      record.stages.last.valueAfterCents,
+    );
+  });
+
+  test('The tray memoranda state the dealt outcome on Hardcore', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    final MessageTrayState tray = MessageTrayState(
+      openedOn: engine.clock.currentDate,
+      lastMonthlyMemoKey: '',
+    );
+    final LineBanks banks = parseLineBanks(
+      '{"banks":{"memoLead":["Word from the desk:"]}}',
+    );
+    final VentureRecord record = ventureRecordFor('lehman-corporation')!;
+    acceptVenture(
+      engine: engine,
+      book: book,
+      record: record,
+      today: record.offerDate,
+    );
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: record.stages.last.date,
+      tray: tray,
+      banks: banks,
+      firmSeed: 42,
+    );
+    // The run's news speaks of the outcome the run dealt: the
+    // settlement memorandum carries the dealt last value, and
+    // the historical value stands nowhere in the tray.
+    final TrayItem settlement = tray.items.lastWhere(
+      (TrayItem item) =>
+          item.id ==
+          'memo-venture-${record.id}-${record.stages.length - 1}',
+    );
+    expect(settlement.subject, 'A Venture Settled');
+    expect(
+      settlement.body,
+      contains(formatCents(25000)),
+    );
+    expect(
+      settlement.body,
+      isNot(contains(formatCents(record.stages.last.valueAfterCents))),
+    );
+  });
+
+  test('The era-boundary holdings stand open at dealt marks '
+      'on Hardcore', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    // Ruling R-3's three, seated paid in full: the deal moves
+    // their marks, never their standing — no ending is
+    // invented for them in any mode.
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      book.holdings.add(
+        VentureHolding(
+          recordID: record.id,
+          committedCents: record.allottedCents,
+          paidCents: record.allottedCents,
+          valueCents: record.allottedCents,
+          stagesLanded: 0,
+          acceptedOn: record.offerDate,
+        ),
+      );
+    }
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1936, month: 12, day: 31),
+      firmSeed: 42,
+    );
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      final VentureHolding holding = book.holdingFor(id)!;
+      final List<VentureStage> dealt = effectiveVentureStages(
+        record,
+        difficulty: Difficulty.hardcore,
+        firmSeed: 42,
+      );
+      expect(holding.settled, isFalse, reason: id);
+      expect(holding.valueCents, dealt.last.valueAfterCents, reason: id);
+      expect(
+        ventureNextStageLabel(holding),
+        'Carried into Era 2',
+        reason: id,
+      );
+    }
+    // The deal moved at least one of the three off its
+    // recorded mark: at seed 42 the German loan's path is
+    // lent by a trust that stood, and it stands at the dealt
+    // mark instead of the transfer suspension's.
+    final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
+    expect(
+      book.holdingFor(german.id)!.valueCents,
+      isNot(german.stages.last.valueAfterCents),
+    );
+  });
+
+  testWidgets('The Venture Desk on Hardcore shows the same page '
+      'as any mode', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.hardcore,
+    );
+    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 12));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-venture-hardcore',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.ventures = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: VentureDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    // Nothing on the page telegraphs: the October circular
+    // stands in its own words, and the standing book stands
+    // at the drawing's figures, exactly as on Standard — the
+    // deal is in the outcomes, never in the presentation.
+    expect(find.text('Current Offers'), findsOneWidget);
+    expect(find.text('Great Lakes Shipping Company'), findsOneWidget);
+    expect(find.text('Accept Participation'), findsOneWidget);
+    expect(find.text('\$18,500'), findsOneWidget);
+    expect(find.text('\$19,145'), findsOneWidget);
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh

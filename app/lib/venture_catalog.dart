@@ -54,6 +54,8 @@
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'variation.dart';
+
 /// The kind of one venture stage (Decision 76): the fees at
 /// the closing, a mark or event between, the final outcome.
 enum VentureStageKind {
@@ -1529,3 +1531,182 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
     ],
   ),
 ];
+
+// ------------------------------------------------------------
+// Decision 51 — Hardcore deals the era's outcomes again.
+//
+// In Hardcore mode the success or failure of any given firm
+// venture is random rather than drawn from the historical
+// record, and the run's world is modified in-run to stay
+// internally consistent with the outcomes it deals. The
+// dealing stands on three legs, all of them the brief's own:
+//
+// (1) THE ERA KEEPS ITS MIX. Within each era band — the
+// research catalog's own year groupings (section 4) — the
+// band's outcome paths are dealt again among the band's
+// records, whole paths for whole paths. A permutation can
+// neither invent an outcome nor lose one, so the run's
+// success–failure distribution is Decision 50's healthy mix
+// exactly, era by era, as section 5 counts it — the skew
+// stays the calendar's own (the boom bands deal mostly
+// failures because the boom's records mostly failed; the
+// regulated years deal mostly whole paths because theirs
+// mostly stood). No figure is tuned and no balance is
+// arranged.
+//
+// (2) THE DEAL IS THE RUN'S SEED. The band's order is shuffled
+// by the Decision 89 hash of the firm's seed, the band, and
+// each record's id: one seed and one catalog always deal the
+// same run, on every device, forever — and a different seed
+// deals the era again. A shuffle has natural fixed points, so
+// some ventures in a run live their own history; knowing the
+// record tells a player nothing about which ones.
+//
+// (3) THE RECORD KEEPS ITS OWN LIFE. A venture under the deal
+// keeps its own stage calendar — its kinds, its real dates,
+// and its fees at its closing, which are the syndicate's
+// economics and land in every class of outcome the record
+// knows. What the donor path lends is the path of values past
+// the closing: each mark and the final outcome take the
+// donor's standing at the corresponding place of its path,
+// scaled to this venture's ticket, and the donor's statement
+// travels with the figure, so the memoranda the landing lays
+// and every history the run presents speak of the outcome the
+// run actually dealt. Settlement itself stays the receiver's
+// own: a venture whose record ends in a final outcome settles
+// at its dealt value, and a venture whose record stands open
+// at the era's end (Ruling R-3's three among them) stands open
+// at its dealt mark — no ending is invented for it.
+//
+// The desk's four standing holdings stand outside the counted
+// mix, as the research sets them aside (section 5): on
+// Hardcore each draws its remaining path from the 1926 band's
+// pool by its own seeded draw. Their standings at the founding
+// are the approved drawing's fixtures and stand as drawn in
+// every mode — the deal governs what lands after.
+//
+// On Classroom and Standard nothing here is read at all:
+// outcomes land exactly as the catalog records them.
+// ------------------------------------------------------------
+
+/// The era band a record is dealt within on Hardcore: the
+/// research catalog's own year groupings (section 4), read
+/// from the morning its circular reaches the desk.
+String ventureEraBandKey(VentureRecord record) {
+  final int year = record.offerDate.year;
+  if (year <= 1926) {
+    return '1926';
+  }
+  if (year == 1927) {
+    return '1927';
+  }
+  if (year == 1928) {
+    return '1928';
+  }
+  if (year == 1929) {
+    return '1929';
+  }
+  if (year <= 1932) {
+    return '1930-1932';
+  }
+  return '1933-1936';
+}
+
+/// One era band's offer records, in the catalog's order: the
+/// pool the band's outcomes are dealt among. The seeded
+/// standing book never stands in a pool — it is set aside
+/// from the counted mix, and draws from the 1926 pool.
+List<VentureRecord> ventureEraBand(String bandKey) {
+  return <VentureRecord>[
+    for (final VentureRecord record in kEra1VentureCatalog)
+      if (!record.seeded && ventureEraBandKey(record) == bandKey) record,
+  ];
+}
+
+/// The record whose outcome path [record] lives on Hardcore
+/// under [firmSeed]: the band's records are set in the order
+/// the Decision 89 hash of the seed, the band, and each id
+/// deals them, and the record standing at [record]'s own place
+/// in the catalog's order lends its path. The deal is a pure
+/// function of the seed and the catalog — the same seed deals
+/// the same run everywhere, and no state is kept for it.
+VentureRecord hardcoreVentureDonor(
+  VentureRecord record, {
+  required int firmSeed,
+}) {
+  final String bandKey = ventureEraBandKey(record);
+  final List<VentureRecord> band = ventureEraBand(bandKey);
+  if (record.seeded) {
+    return variationPick(
+      band,
+      seed: firmSeed,
+      key: 'venture-hardcore-seeded|${record.id}',
+    );
+  }
+  final List<VentureRecord> dealt = List<VentureRecord>.of(band)
+    ..sort((VentureRecord a, VentureRecord b) {
+      final int hashA =
+          variationHash('$firmSeed|venture-hardcore|$bandKey|${a.id}');
+      final int hashB =
+          variationHash('$firmSeed|venture-hardcore|$bandKey|${b.id}');
+      if (hashA != hashB) {
+        return hashA.compareTo(hashB);
+      }
+      return a.id.compareTo(b.id);
+    });
+  return dealt[band.indexOf(record)];
+}
+
+/// The stages one venture's holding lives by in a run: the
+/// record's own stages, exactly as the catalog carries them,
+/// on Classroom and Standard — and on Hardcore the record's
+/// own stage calendar (kinds, dates, and the fees at its
+/// closing) carrying the donor path's values and statements
+/// past the closing, each scaled to this record's ticket.
+/// The list's length and order never change under the deal,
+/// so a holding's count of landed stages reads the same in
+/// every mode.
+List<VentureStage> effectiveVentureStages(
+  VentureRecord record, {
+  required Difficulty difficulty,
+  required int firmSeed,
+}) {
+  if (difficulty != Difficulty.hardcore) {
+    return record.stages;
+  }
+  final VentureRecord donor = hardcoreVentureDonor(record, firmSeed: firmSeed);
+  final List<VentureStage> donorPath = <VentureStage>[
+    for (final VentureStage stage in donor.stages)
+      if (stage.kind != VentureStageKind.feesAtClosing) stage,
+  ];
+  final List<VentureStage> ownPath = <VentureStage>[
+    for (final VentureStage stage in record.stages)
+      if (stage.kind != VentureStageKind.feesAtClosing) stage,
+  ];
+  final List<VentureStage> dealt = <VentureStage>[];
+  int pathIndex = 0;
+  for (final VentureStage stage in record.stages) {
+    if (stage.kind == VentureStageKind.feesAtClosing) {
+      dealt.add(stage);
+      continue;
+    }
+    final int donorIndex = ownPath.length == 1
+        ? donorPath.length - 1
+        : (pathIndex * (donorPath.length - 1)) ~/ (ownPath.length - 1);
+    final VentureStage donorStage = donorPath[donorIndex];
+    dealt.add(
+      VentureStage(
+        kind: stage.kind,
+        date: stage.date,
+        valueAfterCents: (donorStage.valueAfterCents *
+                record.allottedCents /
+                donor.allottedCents)
+            .round(),
+        feeCents: stage.feeCents,
+        note: donorStage.note,
+      ),
+    );
+    pathIndex += 1;
+  }
+  return dealt;
+}

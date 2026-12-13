@@ -23,7 +23,11 @@
 // invent (Decision 50): the circular speaks in its own day's
 // feelings (Decision 52), the citation stands under it
 // (Decision 56), and nothing on the page telegraphs an
-// outcome.
+// outcome. On Hardcore the outcomes themselves are dealt
+// again from the run's seed (Decision 51) — the calendar,
+// the fees, and the page stand exactly as they stand in
+// every mode; only the values the landings carry are the
+// run's own, and the memoranda state them as they land.
 //
 // The purses stay apart through all of it (Decisions 49 and
 // 98): a venture is carried on the capital of the firm alone,
@@ -151,6 +155,16 @@ List<VentureRecord> standingVentureOffers({
 /// landing itself untouched, the fixture buying's precedent.
 /// Nothing lands before its date, and nothing lands twice:
 /// the stages are counted on the holding as they land.
+///
+/// The stages a holding lands are its record's effective
+/// stages (Decision 51): the record's own on Classroom and
+/// Standard, and on Hardcore the same calendar carrying the
+/// outcome path the run's seed dealt it — so the values, the
+/// memoranda, and the ledger's standings all speak of the one
+/// outcome the run dealt, and the run's world stays consistent
+/// with itself. The deal is a pure function of the seed, read
+/// fresh at every reconciliation, so nothing is kept for it
+/// and a restored run deals exactly as the run left it.
 void reconcileVentures({
   required VentureBookState book,
   required GameEngine engine,
@@ -173,8 +187,13 @@ void reconcileVentures({
         holding.paidCents += payment;
       }
     }
-    while (!holding.settled && holding.stagesLanded < record.stages.length) {
-      final VentureStage stage = record.stages[holding.stagesLanded];
+    final List<VentureStage> stages = effectiveVentureStages(
+      record,
+      difficulty: engine.config.difficulty,
+      firmSeed: firmSeed,
+    );
+    while (!holding.settled && holding.stagesLanded < stages.length) {
+      final VentureStage stage = stages[holding.stagesLanded];
       if (stage.date > today) {
         break;
       }
