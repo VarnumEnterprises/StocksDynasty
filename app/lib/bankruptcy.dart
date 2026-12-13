@@ -75,6 +75,8 @@ import 'trading.dart' show formatFullDate;
 import 'tray_state.dart';
 import 'tutorial.dart';
 import 'variation.dart';
+import 'venture_state.dart';
+import 'ventures.dart';
 
 /// The line a bankruptcy leaves in a client's own record,
 /// dated on the morning it fell: the conduct record's plain
@@ -366,6 +368,7 @@ BankruptcyEvent applyCarryOn({
   MessageTrayState? tray,
   LineBanks? banks,
   int firmSeed = 0,
+  VentureBookState? ventures,
 }) {
   final BankruptcyJudgment? standing = record.pendingJudgment;
   if (standing == null) {
@@ -398,6 +401,31 @@ BankruptcyEvent applyCarryOn({
     if (proceeds > 0) {
       portfolio.creditCash(proceeds);
     }
+  }
+  // The ventures are realized with the firm's own book (the
+  // venture desk build): an open holding is worth what it
+  // stands marked at on the judgment morning, and that value
+  // is raised into the firm's cash before the wage priority
+  // is computed — the priority is paid from everything the
+  // firm can raise. A settled holding is history and raises
+  // nothing. A holding's unpaid pledge is discharged with
+  // the rest of the old book's debts: the claim stood against
+  // the firm as it was, and the reduced firm opens with no
+  // venture standing. The book is cleared, as the fixtures
+  // are cleared below.
+  int ventureRealizedCents = 0;
+  bool ventureBookStood = false;
+  if (ventures != null) {
+    ventureBookStood = ventures.holdings.isNotEmpty;
+    for (final VentureHolding holding in ventures.holdings) {
+      if (!holding.settled && holding.valueCents > 0) {
+        ventureRealizedCents += holding.valueCents;
+      }
+    }
+    if (ventureRealizedCents > 0) {
+      portfolio.creditCash(ventureRealizedCents);
+    }
+    ventures.holdings.clear();
   }
   // The wage priority is paid first (Decision 105): every
   // broker's claim — the owing of the last three months, up
@@ -493,6 +521,11 @@ BankruptcyEvent applyCarryOn({
         '${formatCents(judgment.totalOwedCents)} was '
         'discharged.';
   }
+  final String ventureSentence = ventureBookStood
+      ? 'The ventures were realized at their standing marks '
+          'for ${formatCents(ventureRealizedCents)}, and the '
+          'pledges unpaid were discharged with the rest. '
+      : '';
   if (tray != null && banks != null) {
     addHouseMemorandum(
       tray: tray,
@@ -505,6 +538,7 @@ BankruptcyEvent applyCarryOn({
           'The name over the door stays. The firm sold its '
           'own holdings at sacrifice prices. '
           '$prioritySentence '
+          '$ventureSentence'
           'The office stands in plainer rooms. The capital '
           'stands at ${formatCents(kept)}, and the standing '
           'with clients stands Shaky, to be earned back.',
@@ -681,6 +715,22 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         rivals: session.rivals,
       );
     }
+    // The restarted firm's venture book is brought forward
+    // after its circle and ahead of its era record (the
+    // venture desk build), as at the founding: a fresh book,
+    // as the book above is fresh, its closings called and
+    // its stages landed by the same reconciliation.
+    final VentureBookState? ventureBook = session.ventures;
+    if (ventureBook != null) {
+      reconcileVentures(
+        book: ventureBook,
+        engine: engine,
+        today: engine.clock.currentDate,
+        tray: session.messageTray,
+        banks: banks,
+        firmSeed: engine.config.seed,
+      );
+    }
     // The era record is brought forward last of all (the era
     // report card build), as at the founding.
     final EraState? era = session.era;
@@ -754,6 +804,12 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
       seatedOn: openedOn,
     );
   }
+  // The restarted firm's venture book seats fresh beside its
+  // street (the venture desk build): the closed firm's
+  // ventures closed with it — realized or discharged in its
+  // own settlement — and the new firm opens with the standing
+  // book of the drawing, as a founding does.
+  session.ventures = seedVentureBook(openedOn: openedOn);
   await session.open();
 
   // The closing stands in the dynasty's record: the Legacy
@@ -830,6 +886,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteRivalsState(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteVentureBook(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }
@@ -964,6 +1025,7 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
       tray: _session.messageTray,
       banks: _banks,
       firmSeed: _engine.config.seed,
+      ventures: _session.ventures,
     );
     // The resolution stands in the state at once, and its
     // write follows in the session's chain before the screen

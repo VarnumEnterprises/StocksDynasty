@@ -43,6 +43,8 @@ import 'staffing.dart';
 import 'tray_state.dart';
 import 'tutorial.dart';
 import 'variation.dart';
+import 'venture_state.dart';
+import 'ventures.dart';
 
 /// A plain era-dressed message dialog, in the founding flow's
 /// established form: a serif title, the message, and one way back.
@@ -433,6 +435,56 @@ Future<void> openSavedFirm(
     // The circle could not be seated: the firm opens without
     // one, as firms opened before this build.
   }
+  // The restored firm's venture book stands beside its
+  // circle (the venture desk build, lib/venture_state.dart),
+  // under the circle's own discipline: the saved book is read
+  // back as it was left — its holdings, their stages landed,
+  // the offers passed; a firm whose save predates the desk —
+  // or whose book cannot be read — opens with the standing
+  // book seated at its standing date, at the drawing's
+  // standings, inventing no landings behind itself: the
+  // seeded standing already carries the stages the date has
+  // earned, and the stages ahead of it land as their mornings
+  // come. The firm is never refused for its venture book's
+  // sake. Where the book stands, the turn observer is
+  // extended to bring it forward after the circle and ahead
+  // of the era record, as at the founding; the reconciliation
+  // lays its memoranda where the tray and the banks stand.
+  try {
+    VentureBookState? ventureBook;
+    try {
+      ventureBook = await services.store.loadVentureBook(save.firmID);
+    } catch (_) {
+      ventureBook = null;
+    }
+    ventureBook ??= seedVentureBook(openedOn: save.clock.currentDate);
+    session.ventures = ventureBook;
+    LineBanks? ventureBanks;
+    try {
+      ventureBanks = await loadLineBanks();
+    } catch (_) {
+      ventureBanks = null;
+    }
+    final LineBanks? standingVentureBanks = ventureBanks;
+    final void Function()? standingObserver = session.turnObserver;
+    session.turnObserver = () {
+      standingObserver?.call();
+      final VentureBookState? standingBook = session.ventures;
+      if (standingBook != null) {
+        reconcileVentures(
+          book: standingBook,
+          engine: engine,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: standingVentureBanks,
+          firmSeed: engine.config.seed,
+        );
+      }
+    };
+  } catch (_) {
+    // The venture book could not be seated: the firm opens
+    // without one, as firms opened before this build.
+  }
   // The restored firm's era record stands beside its circle
   // (the era report card build, lib/era_state.dart), under the
   // circle's own discipline: the saved record is read back as
@@ -718,6 +770,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // same terms.
     try {
       await _services.store.deleteRivalsState(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's venture book goes with its street, on the
+    // same terms.
+    try {
+      await _services.store.deleteVentureBook(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }

@@ -48,6 +48,7 @@ import 'era_state.dart';
 import 'house_state.dart';
 import 'rivals_state.dart';
 import 'tray_state.dart';
+import 'venture_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
 /// as approved in Mockup 16 (v3): Each Turn is the standard the game
@@ -227,6 +228,14 @@ class FirmSaveStore {
   /// reason as the era records': the firm list's read of the
   /// saves folder never meets a street.
   static const String rivalStatesFolderName = 'rivals';
+
+  /// The folder inside the saves folder where the venture
+  /// books stand (the venture desk build, lib/
+  /// venture_state.dart): one file per firm, named for the
+  /// firm as the saves are. A folder of its own for the same
+  /// reason as the streets': the firm list's read of the
+  /// saves folder never meets a venture book.
+  static const String ventureBooksFolderName = 'ventures';
 
   /// The folder inside the saves folder where the dynasty's
   /// Legacy record stands (lib/bankruptcy_state.dart): one
@@ -1077,6 +1086,107 @@ class FirmSaveStore {
     }
   }
 
+  Future<Directory> _ventureBooksDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory ventures = Directory(
+      path.join(saves.path, ventureBooksFolderName),
+    );
+    if (!await ventures.exists()) {
+      await ventures.create(recursive: true);
+    }
+    return ventures;
+  }
+
+  File _ventureBookFileFor(Directory ventures, String firmID) {
+    return File(path.join(ventures.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's venture book beside its save,
+  /// atomically, the save's own way, inside the session's one
+  /// save chain immediately after the street: firm, book,
+  /// tray, household, bankruptcy record, circle, era record,
+  /// street, and venture book are never written by two hands
+  /// at once.
+  Future<void> saveVentureBook(String firmID, VentureBookState book) async {
+    final String bytes;
+    try {
+      bytes = book.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory venturesDir;
+    try {
+      venturesDir = await _ventureBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _ventureBookFileFor(venturesDir, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's venture book back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose book cannot
+  /// be read — every firm founded before the venture desk
+  /// build — opens with the standing book seated at its
+  /// standing date, and the firm itself is never refused for
+  /// its venture book's sake.
+  Future<VentureBookState> loadVentureBook(String firmID) async {
+    final Directory venturesDir;
+    try {
+      venturesDir = await _ventureBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _ventureBookFileFor(venturesDir, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return VentureBookState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's venture book — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already
+  /// gone is not an error.
+  Future<void> deleteVentureBook(String firmID) async {
+    final Directory venturesDir;
+    try {
+      venturesDir = await _ventureBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _ventureBookFileFor(venturesDir, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
   Future<File> _legacyRecordFile() async {
     final Directory saves = await _savesDirectory();
     final Directory legacy = Directory(
@@ -1553,6 +1663,19 @@ class FirmSession {
   /// as the turns complete.
   RivalsState? rivals;
 
+  /// The firm's venture book (lib/venture_state.dart), where
+  /// one stands: set beside the street by the founding and
+  /// the restore, and written inside the same save chain
+  /// immediately after it — firm, book, tray, household,
+  /// bankruptcy record, circle, era record, street, and
+  /// venture book land together or fail together. The turn
+  /// observer brings the venture book forward with the
+  /// circle, ahead of the era record, as the turns complete:
+  /// a stage that lands moves firm cash alone, and no client
+  /// purse is ever read or touched by it (Decisions 49, 76,
+  /// and 98).
+  VentureBookState? ventures;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1707,6 +1830,10 @@ class FirmSession {
       final RivalsState? standingRivals = rivals;
       if (standingRivals != null) {
         await services.store.saveRivalsState(firmID, standingRivals);
+      }
+      final VentureBookState? standingVentures = ventures;
+      if (standingVentures != null) {
+        await services.store.saveVentureBook(firmID, standingVentures);
       }
     } catch (_) {
       onSaveError?.call(

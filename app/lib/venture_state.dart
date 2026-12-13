@@ -1,0 +1,362 @@
+// Stocks Dynasty — venture state: the firm's venture book —
+// its holdings on the Venture Desk, the stages they have
+// reached, and the offers it has passed — held in the app
+// layer under the save store's discipline, beside the house
+// state and on the same terms.
+//
+// Decisions 49 and 98 hold the purses apart through all of
+// it: a venture is carried on the capital of the firm alone,
+// and client money is never used for a venture — the desk's
+// money is the firm's cash, moved through the portfolio's
+// standing mutation points, exactly as the household's pay
+// and fixtures move it, and no client purse is ever read or
+// touched here. Decision 77 rules the placement: the Venture
+// Desk is the working surface and the Venture Ledger the
+// book of record, one data model in two views — and this
+// state is that one model: the desk reads it to show the
+// offers and the holdings, and the ledger table on the desk
+// is drawn from the same holdings at their committed
+// amounts.
+//
+// Why the state stands in the app layer, beside the save and
+// not inside it: the engine's GameSave is the Swift oracle's
+// format, byte for byte, and nothing in this build reaches
+// the engine — a venture's money moves the firm's cash
+// through the portfolio's mutation points, and no engine
+// behavior reads a syndicate book. The book therefore
+// persists the way the household persists: one file per firm
+// in a folder of its own inside the saves folder —
+// saves/ventures/<firmID>.json — in the save's canonical
+// form, written atomically inside the session's one
+// serialized save chain, after the street.
+//
+// A holding's life (Decisions 75 and 76): the offer states
+// the allotted participation and confers the role, and the
+// player's decision is take it or pass. Taking it pledges
+// the allotted sum from firm capital — the holding stands on
+// the book at its committed amount, Not Yet Closed — and the
+// money itself moves at the closing: the commitment is
+// called on the closing morning, and the fees land with it.
+// Each stage then lands on the record's real date as the
+// turns cross it (lib/ventures.dart): a mark resets the
+// holding's standing value, and the final outcome settles
+// the holding and pays its last value into firm cash. A
+// holding whose record carries no final outcome in the era
+// stands open at the era's end at its last mark — Peru and
+// the two German records by Ruling R-3, carried into Era 2's
+// book exactly as they stand.
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'venture_catalog.dart';
+
+/// One venture the firm holds: its record, its committed
+/// amount, what of the commitment stands paid, its standing
+/// value, the stages that have landed, and whether its final
+/// outcome has settled it.
+class VentureHolding {
+  VentureHolding({
+    required this.recordID,
+    required this.committedCents,
+    required this.paidCents,
+    required this.valueCents,
+    required this.stagesLanded,
+    required this.acceptedOn,
+    this.settled = false,
+  });
+
+  /// The catalog record this holding stands under
+  /// (lib/venture_catalog.dart).
+  final String recordID;
+
+  /// The allotted participation the firm pledged, in cents:
+  /// the record's fixed ticket, taken whole or not at all.
+  final int committedCents;
+
+  /// What of the commitment stands paid into the venture, in
+  /// cents: nothing before the closing, the whole commitment
+  /// at a covered closing, and a part where the firm's cash
+  /// could not cover the call in full — the remainder stands
+  /// owing on the holding and is paid as the cash stands at
+  /// later mornings, in the household owing's own discipline.
+  int paidCents;
+
+  /// The holding's standing value, in cents: its committed
+  /// amount before any stage lands, and the last landed
+  /// stage's mark thereafter.
+  int valueCents;
+
+  /// The stages of the record that have landed, counted from
+  /// the record's head: the next stage is the record's stage
+  /// at this count, and the standing reads from the last one
+  /// counted.
+  int stagesLanded;
+
+  /// The morning the firm took the participation. A standing
+  /// holding of the opening book carries the founding
+  /// morning.
+  final GameDate acceptedOn;
+
+  /// Whether the holding's final outcome has landed and
+  /// settled it: a settled holding stands in the ledger as
+  /// history, its last value paid, and no stage of it lands
+  /// again.
+  bool settled;
+
+  /// What of the commitment still stands owing, in cents.
+  int get unpaidCents => committedCents - paidCents;
+
+  /// The record this holding stands under, or null where the
+  /// catalog no longer carries it — a holding whose record is
+  /// gone states itself by its figures alone and lands no
+  /// further stage.
+  VentureRecord? get record => ventureRecordFor(recordID);
+
+  /// The standing the ledger's Stage Reached column states:
+  /// Not Yet Closed where no stage has landed, Fees Settled
+  /// where the last landed stage was the fees, Interim Mark
+  /// or Final Outcome after their own landings — the settled
+  /// words of the approved drawing.
+  String get stageReachedLabel {
+    if (stagesLanded <= 0) {
+      return 'Not Yet Closed';
+    }
+    final VentureRecord? standing = record;
+    if (standing == null || stagesLanded > standing.stages.length) {
+      return 'Not Yet Closed';
+    }
+    switch (standing.stages[stagesLanded - 1].kind) {
+      case VentureStageKind.feesAtClosing:
+        return 'Fees Settled';
+      case VentureStageKind.interimMark:
+        return 'Interim Mark';
+      case VentureStageKind.finalOutcome:
+        return 'Final Outcome';
+    }
+  }
+
+  /// The next stage the holding awaits, or null where none
+  /// stands in its record: a settled holding awaits nothing,
+  /// and an open holding whose record's stages have all
+  /// landed in the era is carried forward on the book.
+  VentureStage? get nextStage {
+    final VentureRecord? standing = record;
+    if (standing == null || settled) {
+      return null;
+    }
+    if (stagesLanded >= standing.stages.length) {
+      return null;
+    }
+    return standing.stages[stagesLanded];
+  }
+
+  factory VentureHolding.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'VentureHolding');
+    return VentureHolding(
+      recordID: asString(map['recordID'], 'recordID'),
+      committedCents: asInt(map['committedCents'], 'committedCents'),
+      paidCents: asInt(map['paidCents'], 'paidCents'),
+      valueCents: asInt(map['valueCents'], 'valueCents'),
+      stagesLanded: asInt(map['stagesLanded'], 'stagesLanded'),
+      acceptedOn: GameDate.fromJson(map['acceptedOn']),
+      settled: map['settled'] == true,
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'acceptedOn': acceptedOn.toJson(),
+        'committedCents': committedCents,
+        'paidCents': paidCents,
+        'recordID': recordID,
+        if (settled) 'settled': true,
+        'stagesLanded': stagesLanded,
+        'valueCents': valueCents,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is VentureHolding &&
+      other.recordID == recordID &&
+      other.committedCents == committedCents &&
+      other.paidCents == paidCents &&
+      other.valueCents == valueCents &&
+      other.stagesLanded == stagesLanded &&
+      other.acceptedOn == acceptedOn &&
+      other.settled == settled;
+
+  @override
+  int get hashCode => Object.hash(
+        recordID,
+        committedCents,
+        paidCents,
+        valueCents,
+        stagesLanded,
+        acceptedOn,
+        settled,
+      );
+}
+
+/// One firm's whole venture book: the holdings it stands
+/// behind, in the order they were taken, and the offers it
+/// has passed — a passed offer is passed for good, as a
+/// syndicate's books do not reopen for a house that declined.
+class VentureBookState {
+  VentureBookState({
+    required this.openedOn,
+    List<VentureHolding>? holdings,
+    List<String>? passedOfferIDs,
+  })  : holdings = holdings ?? <VentureHolding>[],
+        passedOfferIDs = passedOfferIDs ?? <String>[];
+
+  /// The morning the book opened: the founding morning, or
+  /// the standing morning of a firm whose save predates the
+  /// desk — seated late, it seats the standing book as the
+  /// drawing carries it and invents no landings behind
+  /// itself: stages dated before the seating stand landed in
+  /// the seeded standing, and stages ahead of it land as
+  /// their mornings come.
+  final GameDate openedOn;
+
+  /// The firm's venture holdings, in the order taken: the
+  /// standing book first, at the seeding, and participations
+  /// after, as the player takes them.
+  final List<VentureHolding> holdings;
+
+  /// The offers the player has passed, by record id.
+  final List<String> passedOfferIDs;
+
+  /// The holding standing against one record, or null.
+  VentureHolding? holdingFor(String recordID) {
+    for (final VentureHolding holding in holdings) {
+      if (holding.recordID == recordID) {
+        return holding;
+      }
+    }
+    return null;
+  }
+
+  /// Whether the firm holds one record's venture.
+  bool holdsRecord(String recordID) => holdingFor(recordID) != null;
+
+  /// Whether the player has passed one record's offer.
+  bool passedRecord(String recordID) => passedOfferIDs.contains(recordID);
+
+  /// The book's committed total, in cents: every holding at
+  /// its pledged amount, settled holdings included — the
+  /// ledger's totals row reads the book as it stands.
+  int get totalCommittedCents {
+    int total = 0;
+    for (final VentureHolding holding in holdings) {
+      total += holding.committedCents;
+    }
+    return total;
+  }
+
+  /// The book's standing value total, in cents.
+  int get totalValueCents {
+    int total = 0;
+    for (final VentureHolding holding in holdings) {
+      total += holding.valueCents;
+    }
+    return total;
+  }
+
+  factory VentureBookState.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'VentureBookState');
+    return VentureBookState(
+      openedOn: GameDate.fromJson(map['openedOn']),
+      holdings: <VentureHolding>[
+        for (final Object? entry in asArray(map['holdings'], 'holdings'))
+          VentureHolding.fromJson(entry),
+      ],
+      passedOfferIDs: <String>[
+        for (final Object? entry in asArray(
+            map['passedOfferIDs'] ?? const <Object?>[],
+            'passedOfferIDs'))
+          asString(entry, 'passedOfferIDs'),
+      ],
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'holdings': <Object?>[
+          for (final VentureHolding holding in holdings) holding.toJson(),
+        ],
+        'openedOn': openedOn.toJson(),
+        if (passedOfferIDs.isNotEmpty)
+          'passedOfferIDs': <Object?>[
+            for (final String id in passedOfferIDs) id,
+          ],
+      };
+
+  /// The canonical byte form of this book: the encoding the
+  /// store writes, identical for identical books.
+  String encodeCanonical() => canonicalJsonEncode(toJson());
+
+  @override
+  bool operator ==(Object other) =>
+      other is VentureBookState &&
+      other.openedOn == openedOn &&
+      _holdingsEqual(other.holdings, holdings) &&
+      _stringListsEqual(other.passedOfferIDs, passedOfferIDs);
+
+  @override
+  int get hashCode => Object.hash(
+        openedOn,
+        Object.hashAll(holdings),
+        Object.hashAll(passedOfferIDs),
+      );
+}
+
+bool _holdingsEqual(List<VentureHolding> a, List<VentureHolding> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _stringListsEqual(List<String> a, List<String> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Seats one firm's venture book at its opening: the four
+/// standing holdings of the approved drawing stand on it at
+/// their drawn standings — Radio Parts and the Continental
+/// Trust with their fees settled, Midland Aviation at its
+/// interim mark, the Caribbean Sugar Bonds not yet closed,
+/// its commitment still to be called at its January 1927
+/// closing — and no offer stands passed. The drawing's book
+/// totals stand as drawn: $18,500 committed, $19,145 in
+/// standing value.
+VentureBookState seedVentureBook({required GameDate openedOn}) {
+  final List<VentureHolding> seeded = <VentureHolding>[];
+  for (final VentureRecord record in kEra1VentureCatalog) {
+    if (!record.seeded) {
+      continue;
+    }
+    seeded.add(
+      VentureHolding(
+        recordID: record.id,
+        committedCents: record.allottedCents,
+        paidCents: record.seededPaidCents,
+        valueCents: record.seededValueCents,
+        stagesLanded: record.seededStagesLanded,
+        acceptedOn: openedOn,
+      ),
+    );
+  }
+  return VentureBookState(openedOn: openedOn, holdings: seeded);
+}

@@ -98,6 +98,8 @@ import 'tray.dart';
 import 'tray_state.dart';
 import 'tutorial.dart';
 import 'variation.dart';
+import 'venture_state.dart';
+import 'ventures.dart';
 
 /// Era accents for 1926–29, from the adopted per-era palettes
 /// (Marketing brief v11): the deep green and the rust red that stand
@@ -3270,6 +3272,16 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     session.messageTray = seedMessageTray(
       openedOn: engine.clock.currentDate,
     );
+    // The firm's venture book is seated beside the tray (the
+    // venture desk build, Decisions 49 to 77): the standing
+    // book of the approved drawing stands on it at its drawn
+    // standings, and the turn observer brings it forward with
+    // the circle — its closings called and its stages landed
+    // out of firm cash alone — ahead of the era record and
+    // the turn's write.
+    session.ventures = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
     session.turnObserver = () {
       final ClientBookState? book = session.clientBook;
       if (book != null) {
@@ -3335,6 +3347,25 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           bankruptcy: session.bankruptcy,
           today: engine.clock.currentDate,
           rivals: session.rivals,
+        );
+      }
+      // The venture book is brought forward after the circle
+      // and ahead of the era record (the venture desk build,
+      // Decisions 76 and 77): the closings the turn crossed
+      // call their commitments out of firm cash, the stages
+      // land on their dates, and their memoranda lay in the
+      // tray the tray's own reconciliation has settled — so
+      // the era record's baselines read the firm's cash as
+      // the ventures left it.
+      final VentureBookState? ventureBook = session.ventures;
+      if (ventureBook != null) {
+        reconcileVentures(
+          book: ventureBook,
+          engine: engine,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: banks,
+          firmSeed: engine.config.seed,
         );
       }
       // The era record is brought forward last of all (the
@@ -4094,6 +4125,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openVentureDesk() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return VentureDeskPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openStaffing() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -4474,7 +4518,7 @@ class _OfficePageState extends State<OfficePage> {
               // the tour's plaque where one stands, and the
               // doors that are not furniture of the room — the
               // Inner Circle, the Other Houses, the Era Report
-              // Card, and the Fixture Catalog.
+              // Card, the Fixture Catalog, and the Venture Desk.
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 680),
@@ -4612,6 +4656,14 @@ class _OfficePageState extends State<OfficePage> {
                             label: 'The Fixture Catalog',
                             width: 300,
                             onPressed: _openFixtures,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: _PlaqueButton(
+                            label: 'The Venture Desk',
+                            width: 300,
+                            onPressed: _openVentureDesk,
                           ),
                         ),
                         if (trayUnreadLine(widget.session.messageTray)

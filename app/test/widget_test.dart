@@ -195,6 +195,9 @@ import 'package:stocks_dynasty/trading.dart';
 import 'package:stocks_dynasty/tray.dart';
 import 'package:stocks_dynasty/tray_state.dart';
 import 'package:stocks_dynasty/variation.dart';
+import 'package:stocks_dynasty/venture_catalog.dart';
+import 'package:stocks_dynasty/venture_state.dart';
+import 'package:stocks_dynasty/ventures.dart';
 import 'package:stocks_dynasty_data/stocks_dynasty_data.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
@@ -12306,6 +12309,471 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Watch This Name'), findsOneWidget);
   });
+
+  // ---------------------------------------------------------
+  // The Venture Desk (the 0.5.x opening build, Decisions 49
+  // to 77 and Rulings R-1 to R-3): the catalog as ruled, the
+  // book's seeding at the approved drawing and its round
+  // trip, the closings called and the stages landed on their
+  // dates out of firm cash alone, the owing discipline where
+  // the cash cannot cover a call, and the desk page itself —
+  // its ledger at the drawing's standings, its October 1926
+  // circular, the accessibility gate over the desk, and the
+  // book written with the firm and read back whole.
+  // Expectations are read from the catalog's own data, never
+  // worked out by hand.
+  // ---------------------------------------------------------
+
+  test('The venture catalog carries the era as ruled', () {
+    // Twenty-seven desk records under the research catalog's
+    // twenty-four numbers, four of them the standing book.
+    expect(kEra1VentureCatalog.length, 27);
+    expect(
+      kEra1VentureCatalog
+          .map((VentureRecord record) => record.catalogRef)
+          .toSet()
+          .length,
+      24,
+    );
+    expect(
+      kEra1VentureCatalog
+          .where((VentureRecord record) => record.seeded)
+          .length,
+      4,
+    );
+    // Ruling R-1: the Young Loan stands at the $5,000
+    // standard ticket through the selling group.
+    expect(ventureRecordFor('young-loan')!.allottedCents, 500000);
+    // Ruling R-2: the famous names as drawn — Kreuger and the
+    // Lehman Corporation named; the trading corporation and
+    // the leveraged trust stripped of the names that are the
+    // trap.
+    expect(
+      ventureRecordFor('kreuger-and-toll')!.name,
+      contains('Kreuger'),
+    );
+    expect(
+      ventureRecordFor('lehman-corporation')!.name,
+      contains('Lehman'),
+    );
+    expect(
+      ventureRecordFor('sponsored-trading-corporation')!.name,
+      isNot(contains('Goldman')),
+    );
+    expect(
+      ventureRecordFor('leveraged-investment-trust')!.name,
+      isNot(contains('Shenandoah')),
+    );
+    // The era's drought honored: no circular is dated in
+    // 1934.
+    expect(
+      kEra1VentureCatalog.any(
+        (VentureRecord record) => record.offerDate.year == 1934,
+      ),
+      isFalse,
+    );
+    // Every record in its own order: the closing never
+    // precedes the circular, and the stages stand in date
+    // order.
+    for (final VentureRecord record in kEra1VentureCatalog) {
+      expect(
+        record.closingDate >= record.offerDate,
+        isTrue,
+        reason: record.id,
+      );
+      for (int i = 1; i < record.stages.length; i++) {
+        expect(
+          record.stages[i].date >= record.stages[i - 1].date,
+          isTrue,
+          reason: record.id,
+        );
+      }
+    }
+  });
+
+  test('The venture book seeds at the drawing and round-trips', () {
+    final VentureBookState book = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    expect(book.holdings.length, 4);
+    // The drawing's totals stand as drawn.
+    expect(book.totalCommittedCents, 1850000);
+    expect(book.totalValueCents, 1914500);
+    final VentureHolding caribbean =
+        book.holdingFor('standing-caribbean-sugar')!;
+    expect(caribbean.stageReachedLabel, 'Not Yet Closed');
+    expect(caribbean.paidCents, 0);
+    expect(
+      book.holdingFor('standing-radio-parts')!.stageReachedLabel,
+      'Fees Settled',
+    );
+    expect(
+      book.holdingFor('standing-midland-aviation')!.stageReachedLabel,
+      'Interim Mark',
+    );
+    expect(
+      ventureNextStageLabel(caribbean),
+      startsWith('Fees at Closing · '),
+    );
+    final VentureBookState restored = VentureBookState.fromJson(
+      parseJson(book.encodeCanonical()),
+    );
+    expect(restored, book);
+    expect(restored.encodeCanonical(), book.encodeCanonical());
+  });
+
+  test('Venture closings call and stages land on their dates', () {
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
+    final int cashAtOpen = engine.firmPortfolio.cashCents;
+    // Nothing lands before its date.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1926, month: 1, day: 30),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.cashCents, cashAtOpen);
+    // The Caribbean closing: the commitment is called out of
+    // firm cash and the fees land with it — the figures read
+    // from the record itself.
+    final VentureRecord record =
+        ventureRecordFor('standing-caribbean-sugar')!;
+    final VentureStage fees = record.stages.firstWhere(
+      (VentureStage stage) =>
+          stage.kind == VentureStageKind.feesAtClosing,
+    );
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: record.closingDate,
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.paidCents, record.allottedCents);
+    expect(holding.stagesLanded, 1);
+    expect(holding.stageReachedLabel, 'Fees Settled');
+    expect(
+      engine.firmPortfolio.cashCents,
+      cashAtOpen - record.allottedCents + fees.feeCents,
+    );
+    // A second reconcile at the same morning lands nothing
+    // twice.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: record.closingDate,
+      firmSeed: 42,
+    );
+    expect(
+      engine.firmPortfolio.cashCents,
+      cashAtOpen - record.allottedCents + fees.feeCents,
+    );
+    expect(holding.stagesLanded, 1);
+  });
+
+  test('A final outcome pays the last value and settles', () {
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
+    final VentureRecord record =
+        ventureRecordFor('standing-midland-aviation')!;
+    final VentureStage finalStage = record.stages.last;
+    expect(finalStage.kind, VentureStageKind.finalOutcome);
+    // The morning before the final: every earlier stage of
+    // the book has landed, and the holding still stands open.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: finalStage.date.addingDays(-1),
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.settled, isFalse);
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: finalStage.date,
+      firmSeed: 42,
+    );
+    expect(holding.settled, isTrue);
+    expect(holding.valueCents, finalStage.valueAfterCents);
+    expect(holding.stageReachedLabel, 'Final Outcome');
+    expect(ventureNextStageLabel(holding), 'Settled');
+    expect(
+      engine.firmPortfolio.cashCents,
+      cashBefore + finalStage.valueAfterCents,
+    );
+  });
+
+  test('A closing the cash cannot cover stands owing', () {
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    final VentureRecord record = ventureRecordFor('republic-of-peru')!;
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: book,
+        record: record,
+        today: record.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
+    // The pledge itself moves no money.
+    expect(
+      engine.firmPortfolio.cashCents,
+      Difficulty.standard.startingCapitalCents,
+    );
+    // The cash is drained below the commitment before the
+    // closing: the call pays what stands, the rest stands
+    // owing on the holding, and the fees still land.
+    const int leave = 100000;
+    engine.firmPortfolio.debitCash(
+      engine.firmPortfolio.cashCents - leave,
+    );
+    final VentureStage fees = record.stages.firstWhere(
+      (VentureStage stage) =>
+          stage.kind == VentureStageKind.feesAtClosing,
+    );
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: record.closingDate,
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor(record.id)!;
+    expect(holding.paidCents, leave);
+    expect(holding.unpaidCents, record.allottedCents - leave);
+    expect(engine.firmPortfolio.cashCents, fees.feeCents);
+    // Cash restored: the owing is paid at the next reconcile.
+    engine.firmPortfolio.creditCash(record.allottedCents);
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: record.closingDate.addingDays(1),
+      firmSeed: 42,
+    );
+    expect(holding.unpaidCents, 0);
+    expect(engine.firmPortfolio.cashCents, fees.feeCents + leave);
+  });
+
+  test('The era-boundary holdings stand open at their last marks', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.classroom,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    // Ruling R-3's three: Peru and the two German records.
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      expect(
+        acceptVenture(
+          engine: engine,
+          book: book,
+          record: record,
+          today: record.offerDate,
+        ),
+        VentureAcceptOutcome.accepted,
+        reason: id,
+      );
+    }
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1936, month: 12, day: 31),
+      firmSeed: 42,
+    );
+    for (final String id in <String>[
+      'republic-of-peru',
+      'german-municipal-loan',
+      'young-loan',
+    ]) {
+      final VentureRecord record = ventureRecordFor(id)!;
+      final VentureHolding holding = book.holdingFor(id)!;
+      expect(holding.settled, isFalse, reason: id);
+      expect(
+        holding.valueCents,
+        record.stages.last.valueAfterCents,
+        reason: id,
+      );
+      expect(
+        ventureNextStageLabel(holding),
+        'Carried into Era 2',
+        reason: id,
+      );
+    }
+  });
+
+  test('Offers stand between their dates and lapse at the closing', () {
+    final VentureBookState book = VentureBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    final VentureRecord record =
+        ventureRecordFor('great-lakes-shipping')!;
+    bool stands(GameDate date) => standingVentureOffers(
+      book: book,
+      today: date,
+    ).any((VentureRecord offer) => offer.id == record.id);
+    expect(stands(record.offerDate), isTrue);
+    expect(stands(record.closingDate), isTrue);
+    expect(stands(record.closingDate.addingDays(1)), isFalse);
+    passVenture(book: book, record: record);
+    expect(stands(record.offerDate), isFalse);
+  });
+
+  testWidgets('The Venture Desk opens from the office with the '
+      'standing book', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('The Venture Desk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Venture Desk'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VentureDeskPage), findsOneWidget);
+    expect(find.text('Firm Capital'), findsOneWidget);
+    expect(find.text('Venture Holdings'), findsOneWidget);
+    expect(find.text('Radio Parts Underwriting'), findsOneWidget);
+    expect(find.text('Midland Aviation Syndicate'), findsOneWidget);
+    expect(find.text('Caribbean Sugar Bonds'), findsOneWidget);
+    expect(find.text('Continental Investment Trust'), findsOneWidget);
+    expect(find.text('Not Yet Closed'), findsOneWidget);
+    expect(find.text('Fees Settled'), findsNWidgets(2));
+    expect(find.text('Interim Mark'), findsOneWidget);
+    expect(find.text('\$18,500'), findsOneWidget);
+    expect(find.text('\$19,145'), findsOneWidget);
+    expect(
+      find.text(
+        'Ventures are carried on the capital of the firm alone. '
+        'Client money is never used for a venture.',
+      ),
+      findsOneWidget,
+    );
+    // The four dotted terms of the desk stand on the page.
+    expect(find.text('Stage Reached'), findsOneWidget);
+  });
+
+  testWidgets('The October circular stands on the desk and a '
+      'taking pledges it', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 12));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-venture1',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.ventures = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: VentureDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Current Offers'), findsOneWidget);
+    expect(find.text('Great Lakes Shipping Company'), findsOneWidget);
+    expect(find.text('New Issue Offering'), findsOneWidget);
+    expect(find.text('Allotted Participation'), findsOneWidget);
+    expect(find.text('Participant'), findsOneWidget);
+    expect(find.text('Accept Participation'), findsOneWidget);
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    await tester.ensureVisible(find.text('Accept Participation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Accept Participation'));
+    await tester.pumpAndSettle();
+    // A taking pledges the allotment and moves no money: the
+    // commitment is called at the closing.
+    expect(engine.firmPortfolio.cashCents, cashBefore);
+    expect(session.ventures!.holdsRecord('great-lakes-shipping'), isTrue);
+    expect(
+      find.textContaining('stands behind the Great Lakes Shipping'),
+      findsOneWidget,
+    );
+    // The holding stands in the ledger, Not Yet Closed.
+    expect(find.text('Not Yet Closed'), findsNWidgets(2));
+  });
+
+  testWidgets('The Venture Desk passes the accessibility '
+      'guidelines', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 12));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-venture1',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.ventures = seedVentureBook(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: VentureDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    // The desk is a core flow of the firm: the same automated
+    // gate the trading floor stands under (Decision 106).
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(
+      tester,
+      meetsGuideline(labeledTapTargetGuideline),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('The venture book is written with the firm and '
+      'read back whole', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-venture2',
+      services: SaveServices.inDirectory(documents),
+    );
+    final VentureBookState book = seedVentureBook(
+      openedOn: engine.clock.currentDate,
+    );
+    session.ventures = book;
+    await tester.runAsync(() async {
+      await session.saveNow();
+    });
+    final File file = File(
+      '${documents.path}/saves/ventures/firm-test-venture2.json',
+    );
+    await _settleUntilLong(tester, () => file.existsSync());
+    late final VentureBookState loaded;
+    await tester.runAsync(() async {
+      loaded = await FirmSaveStore.inDirectory(
+        documents,
+      ).loadVentureBook('firm-test-venture2');
+    });
+    expect(loaded, book);
+    expect(loaded.encodeCanonical(), book.encodeCanonical());
+  });
 }
 
 /// Reads the preferences' settled-tour record through a fresh
@@ -13120,6 +13588,35 @@ GameEngine _foundingEngineWithDifficulty(
   engine.step();
   engine.setGranularity(StepGranularity.weekly);
   return engine;
+}
+
+/// A minimal pack for the venture tests: the desk's machinery
+/// reads no prices, so the pack carries one placeholder
+/// company and no series — the founding engine steps onto
+/// January 2, 1926 over it exactly as it does over the lag
+/// fixture's pack.
+MarketDataPack _ventureFixturePack() {
+  return MarketDataPack(
+    packID: 'venture-fixture-pack',
+    packVersion: 1,
+    companies: <Company>[
+      Company(
+        id: 'venture-co',
+        name: 'Venture Company',
+        eraAbbreviation: 'VEN',
+        eraAbbreviationVerification: VerificationStatus.placeholder,
+        modernSymbol: null,
+        modernSymbolVerification: VerificationStatus.placeholder,
+        industry: 'Testing',
+        listingDate: const GameDate(year: 1926, month: 1, day: 1),
+        delisting: null,
+        note: 'Test fixture.',
+      ),
+    ],
+    series: const <PriceSeries>[],
+    events: const <MarketEvent>[],
+    dataStatus: VerificationStatus.placeholder,
+  );
 }
 
 Future<int> _seedOneFirm(WidgetTester tester, Directory documents) async {

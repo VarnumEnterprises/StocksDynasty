@@ -214,6 +214,51 @@ const Map<String, EncyclopediaEntry> kEncyclopediaEntries =
             'something about itself that no single season can show.',
         seeAlso: <String>['Industry'],
       ),
+      'Allotted Participation': EncyclopediaEntry(
+        term: 'Allotted Participation',
+        summary:
+            'The allotted participation is the share of a new issue that '
+            'one house is invited to take, stated as a fixed sum before '
+            'the books open. The house does not choose the size of its '
+            'share and cannot take a part of it. The offer is the '
+            'allotment whole, or nothing, and the sum is pledged from the '
+            'capital of the firm alone.',
+        seeAlso: <String>['Participant', 'Syndicate', 'Stage Reached'],
+      ),
+      'Participant': EncyclopediaEntry(
+        term: 'Participant',
+        summary:
+            'A participant is a house that holds one allotted share in '
+            'the syndicate that brings an issue to market. The '
+            'participant pledges the allotted sum from its own capital '
+            'and shares in the result in that same proportion: the fees '
+            'at closing, the marks between, and the final outcome, '
+            'whether gain or loss. A participant does not manage the '
+            'offering and answers for no part of the issue beyond the '
+            'allotment named.',
+        seeAlso: <String>['Allotted Participation', 'Syndicate'],
+      ),
+      'Syndicate': EncyclopediaEntry(
+        term: 'Syndicate',
+        summary:
+            'A syndicate is a group of banking and brokerage houses that '
+            'joins together to bring one new issue to market. The '
+            'managers set the price and the terms, the members take their '
+            'allotted shares, and the profit or the loss of the offering '
+            'is divided among them in proportion to those shares. A '
+            'syndicate lasts only as long as its issue does, and then it '
+            'is dissolved.',
+        seeAlso: <String>['Participant', 'Allotted Participation'],
+      ),
+      'Stage Reached': EncyclopediaEntry(
+        term: 'Stage Reached',
+        summary:
+            'A venture does not settle all at once. Its fees land when '
+            'the deal closes, its value is marked again as the record '
+            'dates fall due, and the final outcome arrives only at the '
+            'end — each stage upon the very date the record names.',
+        seeAlso: <String>['Allotted Participation', 'Participant'],
+      ),
     };
 
 /// The entry for [term], or null where the term takes no link.
@@ -250,11 +295,17 @@ class EncyclopediaLink extends StatefulWidget {
     required this.term,
     required this.date,
     this.fontSize = 15.5,
+    this.label,
   });
 
   /// The encyclopedia term the link names; the visible text is
-  /// the term itself.
+  /// the term itself, unless [label] stands.
   final String term;
+
+  /// The visible text where it differs from the term — the
+  /// role gloss on the Venture Desk links the word syndicate
+  /// in its small form, mid-sentence, to the Syndicate entry.
+  final String? label;
 
   /// The in-game date, carried to the article page so its
   /// dateline and form follow the era the player stands in.
@@ -499,7 +550,7 @@ class _EncyclopediaLinkState extends State<EncyclopediaLink> {
     if (entry == null) {
       // A term with no entry takes no link (Decision 66); the
       // word stands as plain text.
-      return Text(widget.term);
+      return Text(widget.label ?? widget.term);
     }
     return CompositedTransformTarget(
       link: _layerLink,
@@ -535,7 +586,7 @@ class _EncyclopediaLinkState extends State<EncyclopediaLink> {
                 ),
               ),
               child: Text(
-                entry.term,
+                widget.label ?? entry.term,
                 style: TextStyle(
                   decoration: TextDecoration.underline,
                   decorationStyle: TextDecorationStyle.dotted,
