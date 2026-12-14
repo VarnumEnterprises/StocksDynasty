@@ -102,6 +102,13 @@ const String kClientBookAsset = 'assets/clients/era1-clients.json';
 /// the book of Era 2 is the same book carried on.
 const String kEra2ClientBookAsset = 'assets/clients/era2-clients.json';
 
+/// The Era 3 client file (the Era 3 transition build, Dec
+/// 14, 2026): the book's third-era people — the eleven
+/// carried clients as full records under their standing ids,
+/// and the era's five new clients. Loaded and merged on the
+/// Era 2 terms, the Era 3 record winning by id.
+const String kEra3ClientBookAsset = 'assets/clients/era3-clients.json';
+
 /// The history line every account opens with, dated the morning
 /// the client joined the book.
 const String kClientJoinedLine = 'Became a client of the firm.';
@@ -584,16 +591,20 @@ Future<ClientRoster> loadClientRoster() {
     final String era2Text = await rootBundle.loadString(
       kEra2ClientBookAsset,
     );
-    final List<ClientPerson> era2People = parseClientPeople(era2Text);
+    final String era3Text = await rootBundle.loadString(
+      kEra3ClientBookAsset,
+    );
     final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
-    for (final ClientPerson person in era2People) {
-      final int index = people.indexWhere(
-        (ClientPerson standing) => standing.id == person.id,
-      );
-      if (index >= 0) {
-        people[index] = person;
-      } else {
-        people.add(person);
+    for (final String eraText in <String>[era2Text, era3Text]) {
+      for (final ClientPerson person in parseClientPeople(eraText)) {
+        final int index = people.indexWhere(
+          (ClientPerson standing) => standing.id == person.id,
+        );
+        if (index >= 0) {
+          people[index] = person;
+        } else {
+          people.add(person);
+        }
       }
     }
     final ClientRoster merged = ClientRoster(

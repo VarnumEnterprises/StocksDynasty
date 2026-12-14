@@ -67,7 +67,8 @@ class VentureHolding {
     required this.stagesLanded,
     required this.acceptedOn,
     this.settled = false,
-  });
+    Map<int, bool>? electionChoices,
+  }) : electionChoices = electionChoices ?? <int, bool>{};
 
   /// The catalog record this holding stands under
   /// (lib/venture_catalog.dart).
@@ -106,6 +107,31 @@ class VentureHolding {
   /// history, its last value paid, and no stage of it lands
   /// again.
   bool settled;
+
+  /// The elections the player has decided on this holding,
+  /// by stage index (Decision 113): true where the player
+  /// took the offer, false where the player held out. An
+  /// election stage stands unlanded until its choice stands
+  /// here — the desk presents it, and the landing runs on
+  /// the branch chosen. Empty on every holding whose record
+  /// presents no election, and on every holding written
+  /// before the election machinery stood.
+  final Map<int, bool> electionChoices;
+
+  /// The election stage this holding stands at, where one
+  /// stands: the next stage, carrying an election the
+  /// player has not yet decided. Null where no election
+  /// waits — the ordinary standing of every holding.
+  VentureStage? get pendingElection {
+    final VentureStage? next = nextStage;
+    if (next == null || next.election == null) {
+      return null;
+    }
+    if (electionChoices.containsKey(stagesLanded)) {
+      return null;
+    }
+    return next;
+  }
 
   /// What of the commitment still stands owing, in cents.
   int get unpaidCents => committedCents - paidCents;
@@ -189,6 +215,15 @@ class VentureHolding {
 
   factory VentureHolding.fromJson(Object? json) {
     final Map<String, Object?> map = asObject(json, 'VentureHolding');
+    final Map<int, bool> choices = <int, bool>{};
+    final Object? rawChoices = map['electionChoices'];
+    if (rawChoices is List) {
+      for (final Object? entry in rawChoices) {
+        if (entry is List && entry.length == 2 && entry[0] is num) {
+          choices[(entry[0] as num).toInt()] = entry[1] == true;
+        }
+      }
+    }
     return VentureHolding(
       recordID: asString(map['recordID'], 'recordID'),
       committedCents: asInt(map['committedCents'], 'committedCents'),
@@ -197,12 +232,18 @@ class VentureHolding {
       stagesLanded: asInt(map['stagesLanded'], 'stagesLanded'),
       acceptedOn: GameDate.fromJson(map['acceptedOn']),
       settled: map['settled'] == true,
+      electionChoices: choices,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
         'acceptedOn': acceptedOn.toJson(),
         'committedCents': committedCents,
+        if (electionChoices.isNotEmpty)
+          'electionChoices': <Object?>[
+            for (final int index in electionChoices.keys.toList()..sort())
+              <Object?>[index, electionChoices[index]],
+          ],
         'paidCents': paidCents,
         'recordID': recordID,
         if (settled) 'settled': true,
@@ -219,7 +260,8 @@ class VentureHolding {
       other.valueCents == valueCents &&
       other.stagesLanded == stagesLanded &&
       other.acceptedOn == acceptedOn &&
-      other.settled == settled;
+      other.settled == settled &&
+      _electionChoicesEqual(other.electionChoices, electionChoices);
 
   @override
   int get hashCode => Object.hash(
@@ -230,7 +272,25 @@ class VentureHolding {
         stagesLanded,
         acceptedOn,
         settled,
+        Object.hashAll(
+          electionChoices.entries.map(
+            (MapEntry<int, bool> entry) =>
+                Object.hash(entry.key, entry.value),
+          ),
+        ),
       );
+}
+
+bool _electionChoicesEqual(Map<int, bool> a, Map<int, bool> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final MapEntry<int, bool> entry in a.entries) {
+    if (b[entry.key] != entry.value) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /// One firm's whole venture book: the holdings it stands

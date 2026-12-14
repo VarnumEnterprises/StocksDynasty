@@ -198,17 +198,35 @@ void reconcileVentures({
       if (stage.date > today) {
         break;
       }
+      // An election stage (Decision 113) does not land of
+      // itself: it stands at the desk until the player
+      // decides, and the reconciliation leaves it standing
+      // — the stages behind it wait with it, in the
+      // record's order.
+      final bool? electionChoice =
+          holding.electionChoices[holding.stagesLanded];
+      if (stage.election != null && electionChoice == null) {
+        break;
+      }
       final int stageIndex = holding.stagesLanded;
+      // The branch the landing runs on: an election stage
+      // decided takes its value and its statement from the
+      // branch chosen — the taken value and the taken
+      // statement, or the stage's own mark and note where
+      // the player held out.
+      final int landingValue = electionChoice == true
+          ? stage.election!.takenValueCents
+          : stage.valueAfterCents;
       switch (stage.kind) {
         case VentureStageKind.feesAtClosing:
           if (stage.feeCents > 0) {
             engine.firmPortfolio.creditCash(stage.feeCents);
           }
         case VentureStageKind.interimMark:
-          holding.valueCents = stage.valueAfterCents;
+          holding.valueCents = landingValue;
         case VentureStageKind.finalOutcome:
-          engine.firmPortfolio.creditCash(stage.valueAfterCents);
-          holding.valueCents = stage.valueAfterCents;
+          engine.firmPortfolio.creditCash(landingValue);
+          holding.valueCents = landingValue;
           holding.settled = true;
       }
       holding.stagesLanded += 1;
@@ -220,11 +238,47 @@ void reconcileVentures({
           id: 'memo-venture-${record.id}-$stageIndex',
           date: today,
           subject: _stageMemorandumSubject(stage.kind, record),
-          fact: _stageMemorandumFact(stage, record, holding),
+          fact: _stageMemorandumFact(
+            stage,
+            record,
+            holding,
+            electionChoice: electionChoice,
+          ),
         );
       }
     }
   }
+}
+
+/// Decides the election standing on one holding (Decision
+/// 113): the choice is recorded on the holding, and the
+/// stage lands at once on the branch chosen, by the same
+/// reconciliation that lands every stage — the memorandum
+/// laid, the value set, the count advanced. Returns false
+/// where no election stands undecided on the holding.
+bool decideVentureElection({
+  required VentureBookState book,
+  required GameEngine engine,
+  required VentureHolding holding,
+  required bool taken,
+  required GameDate today,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  required int firmSeed,
+}) {
+  if (holding.pendingElection == null) {
+    return false;
+  }
+  holding.electionChoices[holding.stagesLanded] = taken;
+  reconcileVentures(
+    book: book,
+    engine: engine,
+    today: today,
+    tray: tray,
+    banks: banks,
+    firmSeed: firmSeed,
+  );
+  return true;
 }
 
 String _stageMemorandumSubject(VentureStageKind kind, VentureRecord record) {
@@ -241,8 +295,18 @@ String _stageMemorandumSubject(VentureStageKind kind, VentureRecord record) {
 String _stageMemorandumFact(
   VentureStage stage,
   VentureRecord record,
-  VentureHolding holding,
-) {
+  VentureHolding holding, {
+  bool? electionChoice,
+}) {
+  // An election landing states its branch (Decision 113):
+  // the taken statement where the player took the offer,
+  // the holdout statement where the player held out — the
+  // stage's own words for each, in the memorandum's form.
+  if (stage.election != null && electionChoice != null) {
+    return electionChoice
+        ? stage.election!.takenNote
+        : stage.note;
+  }
   switch (stage.kind) {
     case VentureStageKind.feesAtClosing:
       final String paidStanding = holding.paidCents >= holding.committedCents
@@ -311,6 +375,10 @@ String ventureNextStageLabel(VentureHolding holding) {
   if (next == null) {
     return 'Carried into Era 2';
   }
+  if (holding.pendingElection != null) {
+    return 'An Election Stands · '
+        '${_kShortMonths[next.date.month - 1]} ${next.date.year}';
+  }
   return '${next.kind.label} · '
       '${_kShortMonths[next.date.month - 1]} ${next.date.year}';
 }
@@ -341,6 +409,62 @@ class _VentureDeskPageState extends State<VentureDeskPage> {
   /// The last taking's or passing's outcome, stated on the
   /// page in plain words until the next one.
   String? _notice;
+
+  /// The line banks, for the memorandum an election's
+  /// landing lays: a load that fails leaves the memorandum
+  /// unmade and the landing itself untouched.
+  LineBanks? _banks;
+
+  @override
+  void initState() {
+    super.initState();
+    loadLineBanks().then(
+      (LineBanks banks) {
+        if (mounted) {
+          setState(() {
+            _banks = banks;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+  }
+
+  /// Decides the election standing on one holding
+  /// (Decision 113): the stage lands on the branch chosen,
+  /// and the page states the landing in plain words.
+  void _decideElection(VentureHolding holding, bool taken) {
+    final VentureBookState? book = _session.ventures;
+    if (book == null) {
+      return;
+    }
+    final VentureRecord? record = holding.record;
+    final bool decided = decideVentureElection(
+      book: book,
+      engine: _engine,
+      holding: holding,
+      taken: taken,
+      today: _today,
+      tray: _session.messageTray,
+      banks: _banks,
+      firmSeed: _engine.config.seed,
+    );
+    if (decided && record != null) {
+      _notice = taken
+          ? 'The firm takes the offer on the ${record.name} '
+              'venture: the holding stands at '
+              '${formatCents(holding.valueCents)} on the new '
+              'terms.'
+          : 'The firm holds out on the ${record.name} '
+              'venture: the claim stands at '
+              '${formatCents(holding.valueCents)}, the '
+              'election\u2019s window passed.';
+      unawaited(_session.saveNow());
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   void _accept(VentureRecord record) {
     final VentureBookState? book = _session.ventures;
@@ -475,6 +599,11 @@ class _VentureDeskPageState extends State<VentureDeskPage> {
           ),
         ],
         const SizedBox(height: 26),
+        for (final VentureHolding holding in book.holdings)
+          if (holding.pendingElection != null) ...<Widget>[
+            _electionCard(holding),
+            const SizedBox(height: 26),
+          ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -553,6 +682,110 @@ class _VentureDeskPageState extends State<VentureDeskPage> {
         fontWeight: FontWeight.w600,
         letterSpacing: 0.6,
       ),
+    );
+  }
+
+  /// One standing election's card (Decision 113): the
+  /// adjustment's terms as the desk presents them — the
+  /// record's name, the election's own copy, and the two
+  /// plaques of the choice. The stage does not land until
+  /// the player decides, and the card stands here until
+  /// then, ahead of the desk's panels.
+  Widget _electionCard(VentureHolding holding) {
+    final VentureRecord record = holding.record!;
+    final VentureElection election = holding.pendingElection!.election!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _sectionHeading('An Election at the Desk'),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFBF4DF),
+            border: Border.all(color: kInkBrown, width: 1),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          padding: const EdgeInsets.all(3),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: kBrassGold, width: 1),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 18,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'An Adjustment Offered',
+                  textAlign: TextAlign.center,
+                  style: brandSerif(
+                    fontSize: 13,
+                    color: kEraDeepRust,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 2.6,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formatFullDate(holding.pendingElection!.date),
+                  textAlign: TextAlign.center,
+                  style: brandSerif(fontSize: 14.5, color: kInkBrown),
+                ),
+                const SizedBox(height: 12),
+                const Divider(color: kBrassGold, thickness: 1, height: 1),
+                const SizedBox(height: 14),
+                Text(
+                  record.name,
+                  style: brandSerif(
+                    fontSize: 19,
+                    color: kBrandNavy,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  record.instrumentLine,
+                  style: brandSerif(
+                    fontSize: 14.5,
+                    color: kInkBrown.withValues(alpha: 0.75),
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  election.offerCopy,
+                  style: brandSerif(
+                    fontSize: 15.5,
+                    color: kInkBrown,
+                    height: 1.55,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    DeskPlaque(
+                      label: 'Take the Offer',
+                      width: 260,
+                      onPressed: () => _decideElection(holding, true),
+                    ),
+                    DeskPlaque(
+                      label: 'Hold Out',
+                      width: 260,
+                      onPressed: () => _decideElection(holding, false),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

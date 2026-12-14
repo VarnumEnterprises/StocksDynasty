@@ -269,18 +269,57 @@ const ReportCardVocabulary kEra2ReportCardVocabulary =
       ),
     );
 
+/// Era 3's standing vocabulary (Decision 115), standing
+/// whole over Decision 101's thresholds unchanged: the
+/// fifties' own words for the same five bands — the firm in
+/// the launching pad's words, the book in the decade's
+/// plainest promise, the circle in the new street's words,
+/// the house in the full room's words, and the dynasty in
+/// the runner's words. The alternatives the research
+/// offered (Flying High, On Friendly Terms, Still Standing)
+/// were not taken.
+const ReportCardVocabulary kEra3ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'In Orbit',
+        middle: 'Holding Altitude',
+        weak: 'Grounded',
+      ),
+      clientBook: StandingWords(
+        strong: 'Rock Solid',
+        middle: 'Steady',
+        weak: 'Shaky',
+      ),
+      innerCircle: StandingWords(
+        strong: 'Close as Kin',
+        middle: 'Neighborly',
+        weak: 'Cool',
+      ),
+      house: StandingWords(
+        strong: 'Full House',
+        middle: 'Short a Hand',
+        weak: 'Solo Act',
+      ),
+      dynasty: StandingWords(
+        strong: 'Still Running',
+        middle: 'Tripped Once',
+        weak: 'Out of the Race',
+      ),
+    );
+
 /// The standing vocabulary of the era of the given index
-/// (Decision 99). Era 1's and Era 2's sets stand authored;
-/// every later era reads Era 1's set until its own is
-/// authored, the way every date the game can currently reach
-/// reads the broadsheet newspaper (Decision 91's pattern) —
-/// each era's set slots into this one choice point as it is
-/// written, and the Legacy Report at 2026 reads its bands
-/// from the same point.
+/// (Decision 99). Era 1's, Era 2's, and Era 3's sets stand
+/// authored; every later era reads Era 1's set until its own
+/// is authored, the way every date the game can currently
+/// reach reads the broadsheet newspaper (Decision 91's
+/// pattern) — each era's set slots into this one choice
+/// point as it is written, and the Legacy Report at 2026
+/// reads its bands from the same point.
 ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
   return switch (eraIndex) {
     1 => kEra1ReportCardVocabulary,
     2 => kEra2ReportCardVocabulary,
+    3 => kEra3ReportCardVocabulary,
     _ => kEra1ReportCardVocabulary,
   };
 }
@@ -379,20 +418,91 @@ const List<String> kEra2ArrivalPassage = <String>[
       'is glad to be counted among them.',
 ];
 
+/// The Era 2 assistant's departure passage, entire, as the
+/// changeover card 'The New Lights Across Town' carries it
+/// (Decision 114: the successor is Candidate Two, The
+/// Television Studio; the passage stands verbatim from
+/// ERA3-PEOPLE-RESEARCH-2026-12-14-v1, section 7.2).
+const List<String> kEra3DeparturePassage = <String>[
+  'The assistant has news, and it arrived by telephone from '
+      'a building with no windows and a tower on the roof. '
+      'The new television station across town begins '
+      'broadcasting this year, and the station needs a hand '
+      'who can keep a schedule, read a script at a glance, '
+      'and stay calm while a camera is watching. The '
+      'assistant has watched the test pattern every evening '
+      'for a month, and the answer is yes.',
+  'Nothing in this room is being left in disorder. The '
+      'ledgers are balanced. The tray is labeled. The new '
+      'hand who takes this desk will find every client file '
+      'in its place, and a note on the first page of each one '
+      'saying what that client cares about most.',
+  'The assistant asks one favor. When the station has its '
+      'first evening of programs, the office is to hear about '
+      'it the next morning in full \u2014 what the picture '
+      'looked like, what the announcer said, and whether the '
+      'future is as bright up close as it looks from this '
+      'side of the glass.',
+];
+
+/// The Era 3 assistant's arrival passage, entire, as the
+/// changeover card 'The New Hand at the Desk' carries it
+/// (Decision 114; the passage stands verbatim from
+/// ERA3-PEOPLE-RESEARCH-2026-12-14-v1, section 7.3).
+const List<String> kEra3ArrivalPassage = <String>[
+  'The new assistant arrives on the first morning of the new '
+      'era with the morning paper under one arm and a notebook '
+      'already open to a clean page. The new assistant has '
+      'read the client files, has learned the tray, and has '
+      'one question ready before any answer: what does this '
+      'house do for its clients that no other house does?',
+  'The new assistant keeps the same promise the old '
+      'assistant kept. Nothing is traded, signed, or sent on '
+      'the word of the assistant alone. The assistant '
+      'prepares, presents, and explains, and the hand that '
+      'confirms is the hand of the broker. That rule does not '
+      'change with the face at the desk.',
+  'The era will change the title on the door as the years '
+      'turn, and the work will grow with the title. The '
+      'welcome does not change. This house treats its people '
+      'well, and its people look after its clients, and the '
+      'new assistant is glad to be counted among them.',
+];
+
 /// The departure passage the changeover closing the given
 /// era carries, or null where the era's turn stands on the
 /// short built form (the one-line reason of
-/// [assistantDepartureReason]). Era 1's turn is the only one
-/// authored so far (Decision 111).
+/// [assistantDepartureReason]). Era 1's turn (Decision 111)
+/// and Era 2's turn (Decision 114) stand authored.
 List<String>? changeoverDeparturePassage(int closedEraIndex) {
-  return closedEraIndex == 1 ? kEra2DeparturePassage : null;
+  return switch (closedEraIndex) {
+    1 => kEra2DeparturePassage,
+    2 => kEra3DeparturePassage,
+    _ => null,
+  };
 }
 
 /// The arrival passage the changeover opening the era after
 /// the given closed era carries, or null where the turn
 /// stands on the short built form.
 List<String>? changeoverArrivalPassage(int closedEraIndex) {
-  return closedEraIndex == 1 ? kEra2ArrivalPassage : null;
+  return switch (closedEraIndex) {
+    1 => kEra2ArrivalPassage,
+    2 => kEra3ArrivalPassage,
+    _ => null,
+  };
+}
+
+/// The heading of the departure card the changeover closing
+/// the given era carries, where the era's turn stands on the
+/// authored passage form: Era 1's turn sings ('A Voice on
+/// the Air', Decision 111) and Era 2's turn lights the new
+/// station ('The New Lights Across Town', Decision 114).
+String changeoverDepartureHeading(int closedEraIndex) {
+  return switch (closedEraIndex) {
+    2 => 'The New Lights Across Town',
+    _ => 'A Voice on the Air',
+  };
 }
 
 /// The firm's holdings valued at a morning's prices, in cents:

@@ -155,6 +155,42 @@ String bankruptcyWagePriorityCitation(GameDate date) {
       : 'Section 64(b)';
 }
 
+/// The morning the wage priority's clause took its amended
+/// text: July 30, 1956, the Act of that date (70 Stat. 725)
+/// re-enacting Section 64(a)(2) as "wages and commissions"
+/// and widening the covered class once more at its salesman
+/// edge, adding the independent-contractor sentence for
+/// traveling and city salesmen (Decision 117, Dec 14,
+/// 2026). The amendment applies to proceedings commenced on
+/// or after that date; it moved neither the amount, nor the
+/// period, nor the rank — for the house's own brokers the
+/// widening changes nothing, exactly as the 1938 widening
+/// changed nothing — so at this one choice point only the
+/// clause's words key on the date, and the figure above
+/// does not move.
+const GameDate kWagePriorityAmendedFrom = GameDate(
+  year: 1956,
+  month: 7,
+  day: 30,
+);
+
+/// Whether a judgment morning stands under the amended
+/// clause: on or after July 30, 1956.
+bool wagePriorityAmendedApplies(GameDate date) {
+  return date.compareTo(kWagePriorityAmendedFrom) >= 0;
+}
+
+/// The wage priority's clause as a judgment's morning reads
+/// it (Decision 117): 'wages' before the amendment, 'wages
+/// and commissions' from July 30, 1956 — the words the
+/// judgment's terms state, keyed at this one point beside
+/// the Chandler Act's.
+String bankruptcyWagePriorityClause(GameDate date) {
+  return wagePriorityAmendedApplies(date)
+      ? 'wages and commissions'
+      : 'wages';
+}
+
 /// Whether a judgment's customers stand under Section
 /// 60(e)'s form (the section 60(e) ruling, Dec 13, 2026):
 /// from September 22, 1938, the customers of a failed stock
@@ -185,6 +221,72 @@ bool customerFundFormApplies(GameDate date) {
 /// The first morning the capital test is judged: January 1,
 /// 1943 (Decision 109).
 const GameDate kCapitalTestFrom = GameDate(year: 1943, month: 1, day: 1);
+
+// ---------------------------------------------------------------------------
+// THE CORPORATE FORM (Decision 116, Dec 14, 2026): from
+// 1953 the Exchange admits corporations as member firms,
+// and the house may take the form — a private corporation
+// only, no public stock (public ownership stands in 1970,
+// in Era 4). The election is announced in the deck on its
+// own morning under Decision 42 and stands open from that
+// morning until the house takes it or declines it; a
+// decline stands for the rest of the era. If the house
+// incorporates, later settlements on either test run
+// against the corporation's own capital and assets and stop
+// there — the dynasty's outside wealth is no longer the
+// backstop — and the build settles the shortfall's
+// consequence in that direction: a judged corporation does
+// not carry on, because there is nothing behind the
+// corporation to carry the reduced firm forward; the
+// corporation is wound up at the settlement and the book
+// closes on the Begin Again road, the dynasty's record
+// taking the closing and no more. No figure is tuned for
+// the form's sake — the consequence stands in the roads
+// themselves; the direction is the ruling's, documented
+// here.
+// ---------------------------------------------------------------------------
+
+/// The morning the corporate form first stands offered: the
+/// deck's announcement morning, June 27, 1953 — the month
+/// of the first admission (Woodcock, Hess & Co., Inc.,
+/// June 1953).
+const GameDate kIncorporationOfferFrom = GameDate(
+  year: 1953,
+  month: 6,
+  day: 27,
+);
+
+/// Whether the incorporation election stands open to the
+/// firm on [date]: the offer morning has come, and the
+/// house has neither taken the form nor declined it.
+bool incorporationOfferStanding(BankruptcyState state, GameDate date) {
+  return date.compareTo(kIncorporationOfferFrom) >= 0 &&
+      state.incorporatedOn == null &&
+      !state.incorporationDeclined;
+}
+
+/// Whether the Carry On road stands for a judged firm
+/// (Decision 116): a partnership carries on as built — the
+/// dynasty's continuity stands behind the settlement, as it
+/// has since the founding. An incorporated firm does not
+/// carry on: a judgment stands only where the firm's owing
+/// outruns everything it can raise, and a corporation's
+/// settlement stops at the corporation's own capital and
+/// assets — there is no backstop behind it to carry the
+/// reduced firm forward, so the corporation is wound up at
+/// the settlement (its assets realized on the standing
+/// terms, the wage priority paid first from what they
+/// raise, the rest discharged against the corporation
+/// alone) and the book closes on the Begin Again road, the
+/// dynasty's exposure ended at the corporation's door. The
+/// direction is the ruling's; the figures are the
+/// judgment's own, and none is tuned for the form's sake.
+bool corporateCarryOnStands(
+  BankruptcyState state,
+  BankruptcyJudgment judgment,
+) {
+  return !state.incorporatedOnDate(judgment.judgedOn);
+}
 
 /// The test's ceiling, in percent: aggregate indebtedness
 /// shall not exceed 2,000 percent of net capital (Rule
@@ -405,6 +507,8 @@ class BankruptcyState {
     this.owingWatchSettledThrough,
     this.pendingJudgment,
     this.capitalTestLastComputedYear = 0,
+    this.incorporatedOn,
+    this.incorporationDeclined = false,
     List<BankruptcyEvent>? events,
   }) : events = events ?? <BankruptcyEvent>[];
 
@@ -436,6 +540,30 @@ class BankruptcyState {
   /// reads zero, and computes at its next January.
   int capitalTestLastComputedYear;
 
+  /// The morning the house took the corporate form
+  /// (Decision 116), where it has: from June 1953 the
+  /// Exchange admits member corporations, and the house may
+  /// elect the form — a private corporation, no public
+  /// stock. Null on every firm that stands in the
+  /// partnership form, which is every record written before
+  /// the election was built and every firm that has not
+  /// taken it.
+  GameDate? incorporatedOn;
+
+  /// Whether the house has declined the corporate form
+  /// (Decision 116): a decline stands for the rest of the
+  /// era, the partnership form and its unlimited liability
+  /// standing as built. False where the election has not
+  /// been made — and on every record written before it.
+  bool incorporationDeclined;
+
+  /// Whether the house stands incorporated on [date]: it
+  /// took the form, and the morning stands on or after the
+  /// taking.
+  bool incorporatedOnDate(GameDate date) {
+    return incorporatedOn != null && date.compareTo(incorporatedOn!) >= 0;
+  }
+
   /// The resolved failures, in the order they fell.
   final List<BankruptcyEvent> events;
 
@@ -464,6 +592,10 @@ class BankruptcyState {
           map['capitalTestLastComputedYear'] is int
           ? map['capitalTestLastComputedYear'] as int
           : 0,
+      incorporatedOn: map['incorporatedOn'] == null
+          ? null
+          : GameDate.fromJson(map['incorporatedOn']),
+      incorporationDeclined: map['incorporationDeclined'] == true,
       events: <BankruptcyEvent>[
         for (final Object? entry in asArray(map['events'], 'events'))
           BankruptcyEvent.fromJson(entry),
@@ -483,6 +615,9 @@ class BankruptcyState {
           'owingWatchSince': owingWatchSince!.toJson(),
         if (pendingJudgment != null)
           'pendingJudgment': pendingJudgment!.toJson(),
+        if (incorporatedOn != null)
+          'incorporatedOn': incorporatedOn!.toJson(),
+        if (incorporationDeclined) 'incorporationDeclined': true,
       };
 
   /// The canonical byte form of this record: the encoding
@@ -496,6 +631,8 @@ class BankruptcyState {
       other.owingWatchSettledThrough == owingWatchSettledThrough &&
       other.pendingJudgment == pendingJudgment &&
       other.capitalTestLastComputedYear == capitalTestLastComputedYear &&
+      other.incorporatedOn == incorporatedOn &&
+      other.incorporationDeclined == incorporationDeclined &&
       _bankruptcyEventsEqual(other.events, events);
 
   @override
@@ -504,6 +641,8 @@ class BankruptcyState {
         owingWatchSettledThrough,
         pendingJudgment,
         capitalTestLastComputedYear,
+        incorporatedOn,
+        incorporationDeclined,
         Object.hashAll(events),
       );
 }

@@ -1,0 +1,276 @@
+{
+ "built": "2026-12-14",
+ "era": "Era 3, 1950 to 1962",
+ "investors": [
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1950-01",
+     "text": "Through the 1950s he crusaded against an inflationary economy, supported Dwight Eisenhower in the 1952 presidential election, and remained a national figure while growing increasingly detached from politics."
+    }
+   ],
+   "bridgesCircle": [],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 1: introductions made there do not need remaking here, and his threshold stands the highest of the circle.",
+   "contraryNote": null,
+   "counselCharacter": "Preservation, as Eras 1 and 2 wrote him, now at its furthest reach: the counsel of a man in his eighties and nineties, given from a park bench as much as from a desk, running to sound names, cash in hand, and a deep suspicion of any decade that believes it has outgrown caution.",
+   "counselTopics": [
+    "Patience",
+    "The Long View",
+    "Cash in a Panic"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "He ends Era 3 as he ended Eras 1 and 2, the elder, with reputation carrying forward under Decision 90.",
+   "id": "bernard-barook-3",
+   "knownFor": "The elder of the Street: adviser to Presidents, and the first acquaintance of Era 1.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Bernard Barook",
+   "pronoun": "he",
+   "spanEnd": "1962-12",
+   "spanStart": "1950-01",
+   "temperament": "slow",
+   "terms": "His acquaintance is not remade in Era 3; a house that holds it from the earlier eras holds it still."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1954-01",
+     "text": "In 1954 he hired Warren Buffett, who had studied under him at Columbia, as a securities analyst at Graham-Newman at a starting salary of $12,000 a year."
+    },
+    {
+     "from": "1956-01",
+     "text": "In 1956, at sixty-two, Graham retired from active money management; the Graham-Newman shareholders approved the corporation's liquidation on Aug 20, 1956, and he offered Buffett the chance to continue as junior partner to Howard Newman \u2014 an offer Buffett declined, returning to Omaha."
+    }
+   ],
+   "bridgesCircle": [
+    "warren-buffitt"
+   ],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 2: the teacher of the Street, whose book of 1949 the whole era reads.",
+   "contraryNote": null,
+   "counselCharacter": "Analysis over story, complete: counsel dated 1950\u20131956 carries the teacher at the height of his authority, with The Intelligent Investor of 1949 now the book a new client may already own.",
+   "counselTopics": [
+    "Margin of Safety",
+    "Mr. Market",
+    "Net Nets"
+   ],
+   "exitDate": null,
+   "exitKind": "retirement",
+   "exitLine": "Ben Grahame retired in 1956, his partnership wound up and his students gone out into the world carrying his method. The house keeps his counsel in the book he wrote for it.",
+   "id": "ben-grahame-3",
+   "knownFor": "The dean of security analysis; author of the textbook of the profession.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Ben Grahame",
+   "pronoun": "he",
+   "spanEnd": "1956-09",
+   "spanStart": "1950-01",
+   "temperament": "slow",
+   "terms": "His acquaintance is earned by demonstrated study and a margin of safety observed in the book of the house itself."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1950-04",
+     "text": "The firm had been renamed T. Rowe Price and Associates in 1947 and incorporated in 1950, and on Apr 11, 1950 it launched the T. Rowe Price Growth Stock Fund, its first mutual fund, carrying his growth method to any saver who could buy a share."
+    },
+    {
+     "from": "1960-01",
+     "text": "The New Horizons Fund followed in 1960, carrying the same doctrine to smaller growing companies."
+    }
+   ],
+   "bridgesCircle": [
+    "philip-fissher"
+   ],
+   "bridgesClients": [
+    "alfred-sloane"
+   ],
+   "connection": "He stands over from Era 2, his house and his fund grown with the era.",
+   "contraryNote": null,
+   "counselCharacter": "The long view, now with a completed cycle behind it: Era 2 priced his youth honestly, and Era 3 reprices the man \u2014 the growth counsel has been tested by the postwar market and has not been found wanting.",
+   "counselTopics": [
+    "Growth Shares",
+    "The Fertile Field",
+    "Holding On"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "None within the era; active at the close.",
+   "id": "t-rowe-pryce-3",
+   "knownFor": "The growth-stock man of Baltimore; founder of his own house in 1937.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "T. Rowe Pryce",
+   "pronoun": "he",
+   "spanEnd": "1962-12",
+   "spanStart": "1950-01",
+   "temperament": "measured",
+   "terms": "His acquaintance follows the Sloane bridge, or is earned by a book that visibly holds growing companies through a full cycle."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1954-11",
+     "text": "On Nov 29, 1954, he established the Templeton Growth Fund, incorporated in Canada, one of the earliest funds to hunt bargains in the securities of companies anywhere in the world rather than in one home market."
+    }
+   ],
+   "bridgesCircle": [
+    "warren-buffitt"
+   ],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 2, his map now the whole rebuilding world.",
+   "contraryNote": null,
+   "counselCharacter": "Courage with arithmetic, widened: the map is now the world, and his counsel in this era runs to the marked-down markets of countries rebuilding from the war \u2014 bought widely, held patiently, and judged against what pessimism has already assumed.",
+   "counselTopics": [
+    "Foreign Shares",
+    "Buying Fear",
+    "The Whole World"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "None within the era; active at the close.",
+   "id": "john-templetown-3",
+   "knownFor": "The globe-trotter of the funds; buyer of a hundred and four companies in 1939.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "John Templetown",
+   "pronoun": "he",
+   "spanEnd": "1962-12",
+   "spanStart": "1950-01",
+   "temperament": "measured",
+   "terms": "His acquaintance is earned by a book that looks past the borders of the country without flinching at them."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1952-01",
+     "text": "In 1952 the firm formed Merrill Lynch and Company as a holding company and officially incorporated."
+    },
+    {
+     "from": "1956-10",
+     "text": "Charles E. Merrill died on Oct 6, 1956, at Southampton, New York, aged seventy."
+    }
+   ],
+   "bridgesCircle": [],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 2: the broker of the people, his doctrine now the doctrine of the largest house in the country.",
+   "contraryNote": null,
+   "counselCharacter": "As Era 2 wrote him, doctrine held by his partners \u2014 and Era 3 is where that handling proves itself, because the doctrine outlives the man inside the era by six full years: salaried brokers, published reports, plain words, and the small investor treated as the house's future, all still taught at the firm that no longer has him.",
+   "counselTopics": [
+    "Main Street",
+    "The Customer First",
+    "Full Disclosure"
+   ],
+   "exitDate": "1956-10-06",
+   "exitKind": "death",
+   "exitLine": "Charles Merryll died on October 6, 1956. The house he built carried on under his doctrine, and this house keeps his name kindly.",
+   "id": "charles-merryll-3",
+   "knownFor": "The man who brought Wall Street to Main Street; builder of the largest brokerage in the country.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Charles Merryll",
+   "pronoun": "he",
+   "spanEnd": "1956-10",
+   "spanStart": "1950-01",
+   "temperament": "measured",
+   "terms": "His acquaintance follows the Fjord bridge, or is earned by a book visibly kept for small customers honestly."
+  },
+  {
+   "accountScaleBand": "firm_shaping",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1954-01",
+     "text": "In 1954 accepted Graham's offer of a securities analyst's post at Graham-Newman at $12,000 a year, working closely with Walter Schloss."
+    },
+    {
+     "from": "1956-05",
+     "text": "In May 1956 formed his first investment partnership with $105,000 from seven family members and friends and $100 of his own."
+    },
+    {
+     "from": "1959-01",
+     "text": "In 1959 he met Charles Munger, the man who would in time argue him toward better companies at fair prices; that argument belongs to later eras, and this era claims only the meeting."
+    },
+    {
+     "from": "1962-01",
+     "text": "By 1962 the partnerships' net asset value stood in excess of $7.2 million."
+    }
+   ],
+   "bridgesCircle": [
+    "ben-grahame-3",
+    "john-templetown-3"
+   ],
+   "bridgesClients": [],
+   "connection": "A firm standing high with Grahame before his retirement is introduced to Buffitt as a matter of the teacher's own regard; a firm that never won Grahame meets Buffitt by standing alone, at the pupil's own threshold.",
+   "contraryNote": null,
+   "counselCharacter": "Graham's method in a younger man's hurry: net working capital weighed against price, a margin of safety insisted on, and special situations worked patiently to their dates.",
+   "counselTopics": [
+    "Net Nets",
+    "Margin of Safety",
+    "Special Situations"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close.",
+   "id": "warren-buffitt",
+   "knownFor": "Ben Grahame\u2019s student, running a partnership out of Omaha on the master\u2019s method.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Warren Buffitt",
+   "pronoun": "he",
+   "spanEnd": "1962-12",
+   "spanStart": "1956-05",
+   "temperament": "measured",
+   "terms": "His acquaintance follows the Grahame bridge: a house that stood high with the teacher meets the student on the teacher\u2019s word."
+  },
+  {
+   "accountScaleBand": "firm_shaping",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1958-01",
+     "text": "In 1958 Harper and Brothers published Common Stocks and Uncommon Profits, setting out his fifteen points to look for in a common stock and his method of learning a company by asking everyone who knows it \u2014 the scuttlebutt method, in his own word."
+    }
+   ],
+   "bridgesCircle": [
+    "t-rowe-pryce-3"
+   ],
+   "bridgesClients": [],
+   "connection": "He enters on the strength of his book of 1958, which the reading houses of the Street passed hand to hand.",
+   "contraryNote": null,
+   "counselCharacter": "The qualitative pole of the era's counsel: find the rare great company \u2014 its research, its salesmanship, its management depth, its candor \u2014 pay a sensible price for it, and then hold it for years, almost never selling.",
+   "counselTopics": [
+    "Scuttlebutt",
+    "Great Companies",
+    "The Long Hold"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close.",
+   "id": "philip-fissher",
+   "knownFor": "The apostle of the great growth company; author of the scuttlebutt method.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Philip Fissher",
+   "pronoun": "he",
+   "spanEnd": "1962-12",
+   "spanStart": "1958-01",
+   "temperament": "slow",
+   "terms": "His acquaintance is earned by a book that holds a few great companies and knows them thoroughly."
+  }
+ ],
+ "source": "ERA3-PEOPLE-RESEARCH-2026-12-14-v1: four members stand over from Era 2 (two closing inside the era, in 1956), and two enter new on their record dates (Buffitt 1956, Fissher 1958; the founder's seat stands vacant from Oct 1956 to 1958 on the research's own statement). Carried members take era-suffixed ids on the Era 2 pattern. House and principal overlaps in the research stand as one fact, not two. Values the research does not carry stand as GAP placeholders and are registered in GAPS.md. No contractions appear in any player-facing line copied from the research. As placed by the Era 3 transition build (Dec 14, 2026): the fields the research left to construction (knownFor, terms, temperament, counsel topics for all seven; the connection lines of five; the exit lines of Grahame and Merryll; Grahame span closing month; Fissher span opening month) stand authored at the build in the Era 1 and Era 2 manner \u2014 the five carried members carry their own Era 2 lines forward \u2014 in the research own construction register (People Research Section 9).",
+ "title": "Stocks Dynasty \u2014 Era 3 Inner Circle, 1950 to 1962"
+}

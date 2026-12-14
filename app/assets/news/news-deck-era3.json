@@ -1,0 +1,531 @@
+{
+ "title": "Stocks Dynasty — Era 3 News Deck, 1950 to 1962",
+ "span": {
+  "first_game_date": "1950-01-07",
+  "last_game_date": "1962-12-29",
+  "issue_dates": "Dated items of the era, written from the record of their mornings (ERA3-NEWS-DECK-2026-12-14-v1)"
+ },
+ "built": "2026-12-14",
+ "rules": "Each item is dated by the morning its facts stood in print and is written only from knowledge in print by that morning. No contractions appear in any headline or body. Items carrying a marking state their kind: a Decision 42 announcement of a mechanic the date switches on, or the era's one Big-Event Day.",
+ "items": [
+  {
+   "date": "1950-01-07",
+   "kind": "economy",
+   "headline": "A New Decade Opens Upon a Nation at Work",
+   "body": "The nineteen fifties open upon a country at work and at peace, its factories turned to the goods of the home, its veterans in new houses along new streets, and its savings seeking employment in the shares of American industry. The recession of the reconversion ended in the autumn. What this decade asks of the Street, the year now beginning will start to say.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Jan 7, 1950"
+   ],
+   "grounding": "Verification: a survey item in the Era 1 deck manner, asserting only the settled shape of the turn of the decade carried by the Era 2 deck: the contraction of November 1948 to October 1949 in the National Bureau of Economic Research chronology, and the reconversion economy at work. No figure is printed in it. Weekday verified: January 7, 1950 was a Saturday, the first game date of the era."
+  },
+  {
+   "date": "1950-07-01",
+   "kind": "world",
+   "headline": "War in Korea; American Forces Ordered In",
+   "body": "Armies of North Korea crossed the thirty eighth parallel at dawn on Sunday and drove upon Seoul, and the United Nations called the invasion a breach of the peace. The President has ordered American air and sea forces to the aid of South Korea, and ground forces followed on Friday. A war no man in this house foresaw a week ago now stands upon the front page.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Jun 30, 1950"
+   ],
+   "grounding": "Verification: North Korea invaded South Korea on Sunday, June 25, 1950; the United Nations Security Council condemned the invasion; President Truman ordered air and naval support on June 27 and ground forces on June 30, 1950. Dated to the Saturday that closes the week."
+  },
+  {
+   "date": "1950-12-02",
+   "kind": "world",
+   "headline": "Chinese Armies Enter the Korean War",
+   "body": "Armies of Communist China have struck in great strength across the Yalu, falling upon the United Nations forces in the north of Korea and driving them back in bitter winter fighting. General MacArthur reports a wholly new war. The advance toward the river, which a month ago promised an early end, has become a retreat, and Washington weighs what answer a widening war requires.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Nov 28, 1950"
+   ],
+   "grounding": "Verification: Chinese forces opened their second phase offensive in late November 1950, striking United Nations forces in North Korea; General MacArthur reported an entirely new war at the end of November 1950."
+  },
+  {
+   "date": "1951-01-20",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Seventy Five Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to seventy five percent, effective January 17, for purchases and for short sales alike. The customer who bought upon fifty cents of his own money must now find seventy five. War in Korea has brought inflation back to the counter, and the Board tightens credit by the standing instrument. The ticket in this house carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jan 17, 1951"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8 and Background and Summary of Regulation T, margin table: effective January 17, 1951, margin stocks 75 percent, short sales 75 percent. One secondary digest gives January 16, the announcement day; the Board table governs, as the Method section states.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1951-02-03",
+   "kind": "economy",
+   "headline": "Price Ceilings Return Under a War Economy",
+   "body": "The Office of Price Stabilization has laid a general ceiling upon prices, rolling most goods back to the levels of the month before Christmas, and wage stabilization machinery stands beside it. Mobilization for Korea has done in seven months what the last war did in two years: the coupon and the ceiling are returning to American trade, and every seller in the nation reads a new rule book.",
+   "companies": [],
+   "citations": [
+    "Office of Price Stabilization, General Ceiling Price Regulation, Jan 26, 1951"
+   ],
+   "grounding": "Verification: the General Ceiling Price Regulation was issued on January 26, 1951, under the Defense Production Act of 1950, freezing most prices at the levels of December 19, 1950 to January 25, 1951."
+  },
+  {
+   "date": "1951-03-04",
+   "kind": "economy",
+   "headline": "Treasury and Reserve Board Reach Full Accord",
+   "body": "The Treasury and the Federal Reserve System have announced that they have reached full accord upon debt management and monetary policy, to finance the government and to hold down the making of money out of the public debt. The wartime peg upon government rates, held since 1942, ends with this sentence. The cash rate in this house, live upon the bill rate since 1934, runs unpegged from here.",
+   "companies": [],
+   "citations": [
+    "Joint Statement of the Treasury and the Federal Reserve System, Mar 4, 1951"
+   ],
+   "grounding": "Verification: Federal Reserve History, The Treasury-Fed Accord: on March 4, 1951 the Treasury and the Federal Reserve issued the joint statement quoted in substance here, ending the obligation to peg government security rates maintained since April 1942. Announcement under Decision 42: the Treasury bill cash rate stands live in the game from 1934 under Decision 42, and the Accord is the dated change in its terms — the rate runs unpegged from this morning. March 4, 1951 was a Sunday; the item carries the day itself.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1951-04-14",
+   "kind": "world",
+   "headline": "The President Relieves General MacArthur",
+   "body": "The President has relieved General MacArthur of his commands in the Far East, after the general made public his disagreement with the policy of a limited war in Korea, and General Ridgway takes the command. The dismissal of the most celebrated soldier of the age, by wire in the night, has shaken Washington and the country. The argument over the war now moves to the hearing rooms of the Senate.",
+   "companies": [],
+   "citations": [
+    "Statement of the President, Apr 11, 1951"
+   ],
+   "grounding": "Verification: President Truman relieved General MacArthur on April 11, 1951, and General Ridgway succeeded to the Far East command."
+  },
+  {
+   "date": "1952-11-08",
+   "kind": "world",
+   "headline": "General Eisenhower Elected President",
+   "body": "General Eisenhower has been elected President in a landslide, carrying state after state that the Democrats held for twenty years, and the Republicans take both houses of the Congress with him. Governor Stevenson conceded before midnight. The general promised in the campaign to go to Korea himself, and the nation now waits upon that journey. Twenty years of one party in the White House end in January.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Nov 4, 1952"
+   ],
+   "grounding": "Verification: the election of November 4, 1952: Dwight D. Eisenhower defeated Adlai Stevenson, and the Republican Party won control of both houses of Congress. Dated to the Saturday after the election."
+  },
+  {
+   "date": "1953-01-03",
+   "kind": "economy",
+   "headline": "The Young Loan Takes a New Rate",
+   "body": "Holders of the dollar bonds of the Young Loan will find their terms rewritten with the new year. Under the settlement now completing at London, the dollar tranche is converted to a rate of five percent from January 1, and the maturity of the loan is extended to 1980. A claim that has stood in default through two decades of this paper begins, at last, to pay upon written terms.",
+   "companies": [],
+   "citations": [
+    "Agreement on German External Debts, Terms of the Young Loan Conversion, Jan 1, 1953"
+   ],
+   "grounding": "Verification: the project record, fixed by Decision 112 and Decision 113 on the Era 2 venture catalog: the Young Loan dollar tranche converted to 5 percent from January 1, 1953, its maturity extended to 1980, its deferred interest tail running to October 3, 2010 in Era 9. The settlement lands as the agreement lands, with no election, under Decision 113."
+  },
+  {
+   "date": "1953-01-05",
+   "kind": "market",
+   "headline": "The Curb Takes a New Name",
+   "body": "The New York Curb Exchange takes a new name today, the sixth in its history: the American Stock Exchange. The old name, born of the curbstones of Broad Street, had grown too long for the headlines and too small for the market it has become. The letters upon the building in Trinity Place change with the name. The trading, the house will note, does not change at all.",
+   "companies": [],
+   "citations": [
+    "New York Times, Jan 5, 1953"
+   ],
+   "grounding": "Verification: New York Times, January 5, 1953, Sixth Name Taken by Curb Exchange: the New York Curb Exchange became the American Stock Exchange on January 5, 1953, and the signage on Trinity Place changed accordingly. Dated to the day itself."
+  },
+  {
+   "date": "1953-01-19",
+   "kind": "economy",
+   "headline": "Peru Offers New Bonds for Old",
+   "body": "The adjustment offer of the Republic of Peru stands effective today, and it is laid upon the desk of every holder as an election, to take or to leave. The holder who accepts takes new three percent bonds par for par against the old dollar bonds, his arrears settled at some ten percent in scrip and the balance cancelled. The holder who declines keeps his old claim, and his old wait.",
+   "companies": [],
+   "citations": [
+    "Republic of Peru, Adjustment Offer, Effective Jan 19, 1953"
+   ],
+   "grounding": "Verification: the project record, fixed by Decision 112 and ruled in form by Decision 113: the Peruvian agreement was signed November 14, 1951 and the adjustment offer stands effective January 19, 1953 — new 3 percent bonds par for par, arrears at some 10 percent in scrip, the balance cancelled. Under Decision 113 the item is written as the offer it was: the stage presents at the desk as an election, and the body says so in terms a holder of that morning could read. January 19, 1953 was a Monday; the item carries the effective day itself."
+  },
+  {
+   "date": "1953-02-21",
+   "kind": "economy",
+   "headline": "Margin Requirement Reduced to Fifty Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty percent, effective February 20, for purchases and short sales alike. Half the price of a share may again be borrowed in the ordinary way, after two years at seventy five. A new administration in Washington means to free prices and credit together, and the Board moves with the season. The ticket in this house carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Feb 20, 1953"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective February 20, 1953, margin stocks 50 percent, short sales 50 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1953-02-27",
+   "kind": "economy",
+   "headline": "The German Debt Agreement Is Signed at London",
+   "body": "The Agreement on German External Debts has been signed at London today, between the Federal Republic of Germany and the governments of its creditors, the United States among them. The debts of the Reich and of the German states and cities, in default since the nineteen thirties, are scaled and scheduled upon terms the creditors have accepted. Ratification remains, in Washington and in Bonn, before the agreement stands in force.",
+   "companies": [],
+   "citations": [
+    "Agreement on German External Debts, Signed at London, Feb 27, 1953"
+   ],
+   "grounding": "Verification: the Agreement on German External Debts was signed in London on February 27, 1953, by the Federal Republic of Germany and twenty creditor governments including the United States (treaty text, United Nations Treaty Series No. 4764). Dated to the day itself. The body names ratification as outstanding because it was: no look ahead to September."
+  },
+  {
+   "date": "1953-03-31",
+   "kind": "economy",
+   "headline": "German Municipal Service Resumes",
+   "body": "Service upon the German municipal dollar loans resumes today, under the London settlement, at seventy five percent of the contractual rate. Coupons that have gone unpaid since the defaults of the nineteen thirties are money again, at three quarters of their printed promise, paid upon a schedule agreed among governments. Holders in this house who carried the old bonds through twenty years of silence may read the notice twice.",
+   "companies": [],
+   "citations": [
+    "Agreement on German External Debts, Municipal Service Terms, Mar 31, 1953"
+   ],
+   "grounding": "Verification: the project record, fixed by Decision 112 and Decision 113 on the Era 2 venture catalog: under the London Agreement, municipal service resumed March 31, 1953 at 75 percent of the contractual rate. The settlement lands as the agreement lands, with no election, under Decision 113. March 31, 1953 was a Tuesday; the item carries the day itself."
+  },
+  {
+   "date": "1953-06-27",
+   "kind": "market",
+   "headline": "A Corporation Takes a Seat Upon the Exchange",
+   "body": "This month the Exchange admitted the first member corporation in its history, Woodcock, Hess and Company taking its membership in corporate form, where every house before it stood as a partnership of men personally bound. The change is quiet and the change is large: the capital of a house may now outlive the partners who raised it. What the form means for this firm, the partners will weigh in their own time.",
+   "companies": [],
+   "citations": [
+    "New York Stock Exchange, Admission of the First Member Corporation, Jun 1953"
+   ],
+   "grounding": "Verification: the NYSE company history record: in June 1953 the Exchange admitted its first member corporation, Woodcock, Hess and Co., expanding rules that had limited membership to partnerships. The sources read give the month and no day; the item stands on the last Saturday of June and says this month. Conditionality, stated plainly: this item carries a Decision 42 Announcement marking only in the conditional sense. Whether the admission switches on a mechanic in the game — the firm taking the corporate form, with what follows for failure — is Register Item 3 of the Era 3 design groundwork, which waits on the Era 3 bankruptcy terms research and has not been ruled. If the ruling makes the admission news and color only, the marking falls and the item stands as a market item.",
+   "marking": "Decision 42 Announcement (Conditional — See Grounding)"
+  },
+  {
+   "date": "1953-08-01",
+   "kind": "world",
+   "headline": "An Armistice Stills the Guns in Korea",
+   "body": "An armistice was signed at Panmunjom on Monday, and the guns in Korea have stopped after three years and one month of war. The line of battle becomes the line of division, near the parallel where the war began, and the prisoners are to be exchanged. No peace treaty stands behind the paper. The war ends the way it was fought, limited, and the republic it saved remains divided and garrisoned.",
+   "companies": [],
+   "citations": [
+    "Korean Armistice Agreement, Signed Jul 27, 1953"
+   ],
+   "grounding": "Verification: the Korean Armistice Agreement was signed at Panmunjom on July 27, 1953, ending the fighting that began on June 25, 1950. Dated to the Saturday after the signing."
+  },
+  {
+   "date": "1953-09-16",
+   "kind": "economy",
+   "headline": "The London Agreement Stands in Force",
+   "body": "The Agreement on German External Debts stands in force from today, the ratifications of the Federal Republic, France, the United Kingdom, and the United States now deposited. The settlements signed at London in February are law among the nations that signed them, and the German dollar bonds of the old Reich take their places upon the new schedules. A file this house opened in the nineteen twenties closes, in good order, this morning.",
+   "companies": [],
+   "citations": [
+    "Agreement on German External Debts, Entry Into Force, Sep 16, 1953"
+   ],
+   "grounding": "Verification: the Agreement entered into force on September 16, 1953, upon deposit of the ratifications of the Federal Republic of Germany, France, the United Kingdom, and the United States (treaty text, Article 35; United Nations Treaty Series No. 4764). Dated to the day itself, a Wednesday."
+  },
+  {
+   "date": "1954-02-13",
+   "kind": "market",
+   "headline": "The Exchange Invites the Monthly Buyer",
+   "body": "The Exchange has introduced a Monthly Investment Plan to the public, early in this year, by which a saver may buy listed shares out of regular income, paying as little as forty dollars a month or a quarter, and taking whole and fractional shares as the money reaches his broker. The plan asks the clerk and the schoolteacher to own American industry by installments. This house will keep such accounts gladly.",
+   "companies": [],
+   "citations": [
+    "New York Stock Exchange, The Exchange Magazine, Aug 1957"
+   ],
+   "grounding": "Verification: The Exchange, the magazine of the New York Stock Exchange, August 1957: the Monthly Investment Plan was first introduced to the public in early 1954, allowing listed stocks to be bought out of regular income with payments as low as forty dollars monthly or quarterly. The sources read give the season and no day; the item stands on a Saturday of February 1954 and says early in this year. Client-book color, as the commission directs; no mechanic is announced."
+  },
+  {
+   "date": "1954-06-05",
+   "kind": "economy",
+   "headline": "Business Steadies After a Mild Contraction",
+   "body": "The contraction that followed the Korean armistice appears to have run its course in the spring, ten months along, as inventories worked down and the Reserve Board eased credit into the slack. Defense orders fell away with the war, and the civilian economy took up the weight without breaking stride. Shares, which braced for worse in the winter, have climbed through the spring. A mild storm, weathered in good order.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Jun 5, 1954"
+   ],
+   "grounding": "Verification: National Bureau of Economic Research chronology: peak July 1953, trough May 1954, a contraction of ten months following the Korean armistice."
+  },
+  {
+   "date": "1954-11-27",
+   "kind": "market",
+   "headline": "The Industrials Pass the High of 1929",
+   "body": "On Tuesday the Dow Jones Industrial Average closed at 382.74, above the high of September 3, 1929, for the first time in twenty five years. The ghost that stood over every quotation board of this generation has been laid by an ordinary quiet session, on broad trading, without ceremony. Men who were clerks at the crash are partners now. The number is only a number, and the whole Street knows what it means.",
+   "companies": [],
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, Nov 23, 1954"
+   ],
+   "grounding": "Verification: the Dow Jones Industrial Average closed at 382.74 on Tuesday, November 23, 1954, its first close above the September 3, 1929 peak of 381.17, with a record 1,271 issues traded on the Exchange that day. Dated to the Saturday after the close."
+  },
+  {
+   "date": "1955-01-08",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Sixty Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to sixty percent, effective January 4, for purchases and short sales alike. The market has climbed for a year and passed the high of 1929, and the Board leans against the credit that climbs with it. Ten cents more of every dollar must now be the money of the buyer. The ticket in this house carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jan 4, 1955"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective January 4, 1955, margin stocks 60 percent, short sales 60 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1955-04-16",
+   "kind": "world",
+   "headline": "A Vaccine Against Polio Is Declared Safe",
+   "body": "The vaccine of Dr. Jonas Salk has been declared safe and effective against infantile paralysis, after trials upon more than a million schoolchildren, and the government has licensed it for general use on the day of the announcement. A disease that closed the swimming pools of every summer of this generation has met its answer in a laboratory. The licensing came on Tuesday, and the first shipments move already.",
+   "companies": [],
+   "citations": [
+    "Report of the Vaccine Evaluation Center, Apr 12, 1955"
+   ],
+   "grounding": "Verification: the Salk polio vaccine was announced as safe and effective and licensed on April 12, 1955, following the 1954 field trials. Dated to the Saturday after the announcement."
+  },
+  {
+   "date": "1955-04-23",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Seventy Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to seventy percent, effective today, for purchases and short sales alike, the second increase of this young year. The Board acts twice in four months against the same rising market, and the meaning is plain to any reader of the tape: Washington would rather slow this advance by rule than meet it later by rescue. The ticket carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Apr 23, 1955"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective April 23, 1955, margin stocks 70 percent, short sales 70 percent. April 23, 1955 was a Saturday, and the item carries the effective day itself.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1955-10-01",
+   "kind": "market",
+   "headline": "The Market Breaks on News From Denver",
+   "body": "President Eisenhower suffered a heart attack at Denver on Saturday last, and on Monday the market took its worst fall in fifteen years, the industrials dropping more than six percent and some fourteen billion dollars of quoted value vanishing in a day. Bulletins from the hospital have steadied the Street through the week, and prices have recovered part of the ground. The health of one man, the week has taught, is a market factor.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Sep 26, 1955"
+   ],
+   "grounding": "Verification: President Eisenhower suffered a heart attack in Denver on Saturday, September 24, 1955; on Monday, September 26, the Dow Jones Industrial Average fell 6.54 percent, about fourteen billion dollars in value, the worst session since the fall of France in 1940, with recovery beginning as medical bulletins reported the President resting."
+  },
+  {
+   "date": "1956-06-30",
+   "kind": "economy",
+   "headline": "The President Signs the Great Road Program",
+   "body": "The President has signed the Federal Aid Highway Act, and the nation undertakes to build forty one thousand miles of interstate highway over thirteen years, paid from taxes upon fuel and tires gathered into a trust fund. It is the largest public work since the railroads, and the cement, steel, and machinery shares read it as an order book. The map of American trade will be redrawn in concrete.",
+   "companies": [],
+   "citations": [
+    "Federal Aid Highway Act of 1956, Signed Jun 29, 1956"
+   ],
+   "grounding": "Verification: the Federal-Aid Highway Act of 1956 was signed on June 29, 1956, authorizing the Interstate Highway System of some 41,000 miles financed through the Highway Trust Fund."
+  },
+  {
+   "date": "1957-03-09",
+   "kind": "market",
+   "headline": "A Yardstick of Five Hundred Shares",
+   "body": "A new yardstick of the market stands upon the financial page this week: an index of five hundred common stocks, gathered across the industries of the nation and weighted by the value of each company, computed by electronic machine and published from Monday. The old gauges counted ninety shares, and then thirty. The market has grown wider than its measures, and the measures have now grown with it.",
+   "companies": [],
+   "citations": [
+    "Library of Congress, This Month in Business History, Mar 1957"
+   ],
+   "grounding": "Verification: Library of Congress, This Month in Business History: the index of 500 common stocks published by the Standard and Poor corporation was introduced on March 4, 1957, representing more than 90 percent of the value of common stocks of the New York Stock Exchange, its computation made possible by an electronic computer. The body avoids the possessive form of the corporate name to hold the no-apostrophe rule of the deck."
+  },
+  {
+   "date": "1957-10-05",
+   "kind": "world",
+   "headline": "A Soviet Moon Circles the Earth",
+   "body": "The Soviet Union has placed a satellite in orbit around the earth, a polished sphere of one hundred eighty four pounds whose radio signals cross the night sky of every continent, announced from Moscow on Friday. American rockets have not yet done what this one has done. Every schoolboy with a receiver can hear the new age passing overhead. What it means for the defense of this country, Washington begins today to reckon.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Oct 4, 1957"
+   ],
+   "grounding": "Verification: Sputnik 1 was launched on Friday, October 4, 1957, a satellite of about 184 pounds whose transmitter signals were heard worldwide. Dated to the Saturday morning after the launch."
+  },
+  {
+   "date": "1958-01-18",
+   "kind": "economy",
+   "headline": "Margin Requirement Reduced to Fifty Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty percent, effective January 16, for purchases and short sales alike. Business has cooled since the summer, shares have fallen with it, and the Board eases credit as it once tightened it, by the same instrument and in the same plain manner. Half the price of a share may again be borrowed in the ordinary way. The ticket carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jan 16, 1958"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective January 16, 1958, margin stocks 50 percent, short sales 50 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1958-08-09",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Seventy Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to seventy percent, effective August 5, for purchases and short sales alike. The recession has ended, the market has run ahead of the recovery, and the Board moves against the credit feeding the advance, half a year after it eased for the opposite reason. The instrument turns both ways, and this house turns the ticket with it, as of the effective date.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Aug 5, 1958"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective August 5, 1958, margin stocks 70 percent, short sales 70 percent. The recession of the item body is the contraction of August 1957 to April 1958 in the National Bureau of Economic Research chronology.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1958-10-04",
+   "kind": "world",
+   "headline": "A Civil Agency for the Heavens Opens Its Doors",
+   "body": "The National Aeronautics and Space Administration has begun its work, taking over the laboratories and the people of the old aeronautics committee under a civil charter signed in July. A year after the Soviet satellite crossed the sky, the American answer stands organized: rockets and research in the open, under a civilian seal. Appropriations will follow the ambition. The space race, as every newspaper now calls it, has an American address.",
+   "companies": [],
+   "citations": [
+    "National Aeronautics and Space Act, Signed Jul 29, 1958"
+   ],
+   "grounding": "Verification: the National Aeronautics and Space Act was signed on July 29, 1958, and the National Aeronautics and Space Administration began operations on October 1, 1958, absorbing the National Advisory Committee for Aeronautics. Dated to the Saturday after operations began."
+  },
+  {
+   "date": "1958-10-18",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Ninety Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to ninety percent, effective October 16, for purchases and short sales alike, the highest level since the cash market of 1946. The advance since the spring has outrun every caution in Washington, and the Board now all but closes the credit window upon it. Nine dollars of every ten must be the money of the buyer. The ticket in this house says so.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Oct 16, 1958"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective October 16, 1958, margin stocks 90 percent, short sales 90 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1959-08-22",
+   "kind": "world",
+   "headline": "Hawaii Becomes the Fiftieth State",
+   "body": "The President has proclaimed Hawaii the fiftieth state of the Union, eight months after Alaska took the forty ninth place upon the flag. The islands of the Pacific, a territory since 1898 and the doorway of the war of 1941, now send senators and representatives to Washington. A republic that began with thirteen states upon one coast now closes its count upon an island chain half an ocean beyond the other.",
+   "companies": [],
+   "citations": [
+    "Proclamation of the President, Aug 21, 1959"
+   ],
+   "grounding": "Verification: Hawaii was admitted to the Union by presidential proclamation on August 21, 1959, following the admission of Alaska on January 3, 1959."
+  },
+  {
+   "date": "1960-05-21",
+   "kind": "world",
+   "headline": "The Summit Collapses Over a Fallen Aircraft",
+   "body": "The conference of the great powers at Paris has collapsed, after Premier Khrushchev demanded an apology for the flight of an American reconnaissance aircraft brought down deep inside the Soviet Union on the first of this month. The President took responsibility for the flight and would not apologize for it. The meeting that was to ease the cold war has ended by deepening it, and the delegates have gone home.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, May 16, 1960"
+   ],
+   "grounding": "Verification: an American U-2 reconnaissance aircraft was shot down over the Soviet Union on May 1, 1960, and the Paris summit collapsed on May 16, 1960, after the Soviet demand for an apology. Dated to the Saturday after the collapse."
+  },
+  {
+   "date": "1960-07-30",
+   "kind": "economy",
+   "headline": "Margin Requirement Reduced to Seventy Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to seventy percent, effective July 28, for purchases and short sales alike. The near cash terms of 1958 end after twenty one months, business having cooled through the spring and shares with it. Credit returns to the market in measured part, by the standing instrument, and the ticket in this house carries the new terms from the effective date.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jul 28, 1960"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective July 28, 1960, margin stocks 70 percent, short sales 70 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1960-09-03",
+   "kind": "market",
+   "headline": "A Machine That Answers the Tape",
+   "body": "A new machine stands in the offices of the Street this year, and brokers are leasing it as fast as the maker can install it. The Quotron keeps the whole ticker line upon magnetic tape, and a broker who keys a symbol at his desk receives the last sale of that share, printed before him, without waiting upon the tape to come round again. The board keeps the standings. The asking has grown faster.",
+   "companies": [],
+   "citations": [
+    "Scantlin Electronics, Quotron Installation Record, 1960"
+   ],
+   "grounding": "Verification: the stock market data systems record of the Securities and Exchange Commission historical materials: the first Quotron units, built by Scantlin Electronics, were installed in 1960 and were an immediate success, brokers leasing units in some 800 offices serving some 2,500 desk units by the end of 1961; a contemporary description has the company marketing the device by August 29, 1960. The sources read fix the year and no month of first installation; the item stands on the first Saturday of September 1960. Conditionality, stated plainly: this item is a market item on the arrival of the machine. Its standing as a Decision 42 Announcement — the first desk screen standing in the fixture catalog as a purchasable upgrade — is conditional on the Era 3 fixture research finding and pricing the lease rate (Era 3 design groundwork, Register Item 5). The rate stands unverified today: if no rate surfaces, the screen waits in the register, the marking falls, and the item stands as a market item only.",
+   "marking": "Decision 42 Announcement (Conditional — See Grounding)"
+  },
+  {
+   "date": "1961-03-04",
+   "kind": "economy",
+   "headline": "Business Reaches Its Low Under a New President",
+   "body": "The contraction that began last spring appears to have reached its low in February, ten months along, the mildest recession of the three this era has carried. A new administration in Washington promises action to lift the recovery, and the Reserve Board has eased into the slack. Shares turned upward before the factories did, as shares will. The expansion now beginning will be believed when orders confirm it.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Mar 4, 1961"
+   ],
+   "grounding": "Verification: National Bureau of Economic Research chronology: peak April 1960, trough February 1961, a contraction of ten months."
+  },
+  {
+   "date": "1961-05-06",
+   "kind": "world",
+   "headline": "An American Rides a Rocket Into the Sky",
+   "body": "Commander Alan Shepard rode a rocket one hundred sixteen miles above the earth on Friday morning and came down safely in the Atlantic, the first American in space, three weeks after a Soviet major circled the globe. The flight lasted fifteen minutes and the whole nation watched it upon television. The race the Soviet satellite opened in 1957 now has an American runner upon the track, and the country means to keep him there.",
+   "companies": [],
+   "citations": [
+    "National Aeronautics and Space Administration, Flight Report, May 5, 1961"
+   ],
+   "grounding": "Verification: Alan Shepard flew the first American spaceflight on May 5, 1961, a suborbital flight of about fifteen minutes reaching about 116 miles, following the orbital flight of Yuri Gagarin on April 12, 1961. Dated to the Saturday after the flight."
+  },
+  {
+   "date": "1961-06-17",
+   "kind": "company",
+   "headline": "The Conglomerate Gathers Its Companies",
+   "body": "A new kind of company gathers upon the lists: the conglomerate, a house that owns houses in trades that share nothing but a balance sheet. Ling-Temco-Vought stands assembled this year from electronics, steel, and aircraft concerns joined under one management and one ticker. The men who build such structures promise that earnings, managed as a portfolio, will outrun the fortunes of any single trade. The Street watches the arithmetic with interest, and with care.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Jun 17, 1961"
+   ],
+   "grounding": "Verification: Ling-Temco-Vought was formed in 1961 by the merger of Ling-Temco Electronics and the Chance Vought aircraft company, joining electronics and aircraft concerns under one management; the conglomerate form it exemplifies gathered through the decade that followed. The sources read give the year of the merger and no day; the item stands on a Saturday of June 1961 and says this year."
+  },
+  {
+   "date": "1961-08-19",
+   "kind": "world",
+   "headline": "A Wall Rises Across Berlin",
+   "body": "The East German authorities sealed the border between the sectors of Berlin in the night of Sunday last, first with wire and now with masonry, and the stream of refugees that had run west for years is stopped at a wall. The western powers protest and reinforce their garrisons, and no shot has been fired. A city that stood divided in law stands divided in concrete, and Europe reads the new map without surprise and without comfort.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Aug 13, 1961"
+   ],
+   "grounding": "Verification: East Germany sealed the sector border in Berlin beginning in the night of August 12 to 13, 1961, and construction of the Berlin Wall followed. Dated to the Saturday after the sealing."
+  },
+  {
+   "date": "1962-02-24",
+   "kind": "world",
+   "headline": "Colonel Glenn Circles the Earth Three Times",
+   "body": "Lieutenant Colonel John Glenn circled the earth three times on Tuesday, in a capsule named Friendship 7, and came down in the Atlantic to the cheers of a nation that had waited upon the weather for weeks. The Soviet Union has orbited two men before him, and the race stands open still. Wall Street took the afternoon in good humor. The heavens, the papers agree, are now a place Americans go.",
+   "companies": [],
+   "citations": [
+    "National Aeronautics and Space Administration, Flight Report, Feb 20, 1962"
+   ],
+   "grounding": "Verification: John Glenn flew the first American orbital spaceflight on February 20, 1962, completing three orbits in Friendship 7. Dated to the Saturday after the flight."
+  },
+  {
+   "date": "1962-04-14",
+   "kind": "economy",
+   "headline": "The Steel Increase Is Withdrawn",
+   "body": "The great steel companies have withdrawn the increase of six dollars a ton announced on Tuesday, after three days of open war with the White House. The President called the increase an unjustifiable defiance of the public interest, the government moved its orders and its inquiries toward the companies that had raised prices, and on Friday Bethlehem and then United States Steel gave way. The price of steel stands where it stood. The standing of business in Washington does not.",
+   "companies": [],
+   "citations": [
+    "News Conference of the President, Apr 11, 1962"
+   ],
+   "grounding": "Verification: United States Steel announced an increase of about six dollars a ton on April 10, 1962, other majors following; President Kennedy condemned the increase at his news conference of April 11; on April 13, after Inland and Kaiser declined to raise prices, Bethlehem Steel rescinded and United States Steel revoked its increase the same evening. Dated to the Saturday that closes the week."
+  },
+  {
+   "date": "1962-05-28",
+   "kind": "market",
+   "headline": "Shares Break in the Heaviest Selling of the Year",
+   "body": "The market broke hard today, the industrials falling 34.95 points, some 5.7 percent, in the second largest point decline on record, on volume so heavy that the ticker ran far behind the floor and finished its work long after the close. No single piece of news explains the day. The slide that began in December has gathered the steel quarrel, a cooling trade, and its own momentum, and today it ran downhill all at once.",
+   "companies": [],
+   "citations": [
+    "New York Stock Exchange, Trading Record, May 28, 1962"
+   ],
+   "grounding": "Verification: the Securities and Exchange Commission museum timeline and the daily record: on Monday, May 28, 1962 the Dow Jones Industrial Average fell 5.7 percent, down 34.95 points, the second largest point decline then on record, with volume so heavy the ticker did not finish reporting until about two hours after the close. Dated to the day itself."
+  },
+  {
+   "date": "1962-07-14",
+   "kind": "economy",
+   "headline": "Margin Requirement Reduced to Fifty Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty percent, effective July 10, for purchases and short sales alike, six weeks after the May break. The President had asked what the government could do for a fallen market, and this is part of the answer that arrived. Half the price of a share may again be borrowed in the ordinary way. The ticket in this house carries the new terms.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jul 10, 1962"
+   ],
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective July 10, 1962, margin stocks 50 percent, short sales 50 percent. The presidential interest in measures after the May break is carried in the record of the Kennedy Slide; the item asserts no causal claim beyond the sequence its dates show.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1962-07-14",
+   "kind": "world",
+   "headline": "A Satellite Carries the Voice Across the Ocean",
+   "body": "The Telstar satellite, placed in orbit on Tuesday, has relayed television pictures and telephone calls between America and Europe, the first private enterprise venture in the heavens, built by the telephone company and launched by the government rocket. A picture of the flag at Andover crossed the ocean by way of the sky and came down in Brittany. The distance that ruled every market report of the last century grows smaller by the season.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Jul 11, 1962"
+   ],
+   "grounding": "Verification: Telstar 1 was launched on July 10, 1962, and relayed the first live transatlantic television signals, including a picture of the American flag at the Andover ground station received in France, on July 10 and 11, 1962."
+  },
+  {
+   "date": "1962-10-22",
+   "kind": "world",
+   "headline": "The President Quarantines Cuba",
+   "body": "The President addressed the nation tonight and laid the photographs before it: Soviet missile sites stand under construction in Cuba, ninety miles from Florida, built for offensive weapons aimed at this hemisphere. The United States will quarantine the island against further shipments of arms, and demand the removal of the weapons already there. The fleets are moving as this paper goes to press. Every plan made in this house on Friday belongs to another world.",
+   "companies": [],
+   "citations": [
+    "Address of the President to the Nation, Oct 22, 1962"
+   ],
+   "grounding": "Verification: President Kennedy addressed the nation on the evening of Monday, October 22, 1962, announcing the discovery of Soviet offensive missile sites in Cuba and a naval quarantine of the island. Marking: the era closing under the crisis, at the era standard big-event day daily-step treatment, as the commission directs; the item knows nothing of the settlement of October 28, which a later item of this deck may record and this one may not.",
+   "marking": "Big-Event Day — Daily Steps"
+  },
+  {
+   "date": "1962-12-29",
+   "kind": "economy",
+   "headline": "The Era Closes With the Missiles Gone From Cuba",
+   "body": "The year closes with the Soviet missiles withdrawn from Cuba under inspection at sea, the quarantine lifted, and the republic standing down from the edge it approached in October. The market, which broke in May and steadied through the autumn, ends the year below the high of last December and above the low of June. Thirteen years of boom, war, and cold war stand behind this house. What the next era asks, the new year will begin to say.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Dec 29, 1962"
+   ],
+   "grounding": "Verification: a closing survey item in the Era 1 deck manner: the Soviet Union agreed on October 28, 1962 to withdraw the missiles from Cuba, the quarantine was lifted on November 20, 1962, and the market record of the year — the December 1961 high, the May 28, 1962 break, and the June low of the Kennedy Slide — is carried by the items before it in this deck. Weekday verified: December 29, 1962 was a Saturday, the last game date of the era."
+  }
+ ]
+}

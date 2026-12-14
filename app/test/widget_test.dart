@@ -1299,10 +1299,7 @@ void main() {
     // The clarity pass (Gregory's direction, Dec 8, 2026): every
     // line of the walk carries its next action, named as the game
     // labels it. The offer names its own button.
-    expect(
-      find.textContaining('Press Begin the Walkthrough'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Press Begin the Walkthrough'), findsOneWidget);
     expect(find.text('Begin the Walkthrough'), findsOneWidget);
     expect(find.text('No Thank You'), findsOneWidget);
 
@@ -1325,10 +1322,7 @@ void main() {
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     expect(find.textContaining('eighths of a dollar'), findsOneWidget);
-    expect(
-      find.textContaining('Press any name on the board'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Press any name on the board'), findsOneWidget);
 
     // Choose Steel on the board: the walk moves to the ticket,
     // carrying the chosen name.
@@ -1568,10 +1562,7 @@ void main() {
       find.textContaining('A guided first trade stands ready'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('press Begin the Walkthrough'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('press Begin the Walkthrough'), findsOneWidget);
     expect(find.text('Begin the Walkthrough'), findsOneWidget);
     expect(find.text('No Thank You'), findsOneWidget);
   });
@@ -1717,8 +1708,7 @@ void main() {
     await _settleUntilLong(
       tester,
       () =>
-          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
-          15,
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 15,
     );
 
     // The walk runs home from the step it resumed at: the
@@ -2038,10 +2028,7 @@ void main() {
       find.textContaining('the board on the Trading Floor'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('press Resume the Walkthrough'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('press Resume the Walkthrough'), findsOneWidget);
     expect(find.text('Resume the Walkthrough'), findsOneWidget);
     expect(find.text('No Thank You'), findsOneWidget);
 
@@ -2151,8 +2138,7 @@ void main() {
     await _settleUntilLong(
       tester,
       () =>
-          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) ==
-          5,
+          _readOnlySavedFirm(documents)?.firmPortfolio.sharesOf(steel.id) == 5,
     );
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -2458,8 +2444,9 @@ void main() {
     expect(
       find.descendant(
         of: portfolio,
-        matching:
-            find.text(formatCents(expectedCashCents - expectedSteps * 1000 - 2500)),
+        matching: find.text(
+          formatCents(expectedCashCents - expectedSteps * 1000 - 2500),
+        ),
       ),
       findsOneWidget,
     );
@@ -3356,7 +3343,9 @@ void main() {
     // morning, and the section says so plainly.
     final Finder newsLine = find.descendant(
       of: page,
-      matching: find.text('No story in the paper has touched this company yet.'),
+      matching: find.text(
+        'No story in the paper has touched this company yet.',
+      ),
     );
     await tester.ensureVisible(newsLine);
     await tester.pumpAndSettle();
@@ -3461,9 +3450,7 @@ void main() {
       find.byKey(ValueKey<String>('board-row-${electric.id}')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(ValueKey<String>('board-row-${electric.id}')),
-    );
+    await tester.tap(find.byKey(ValueKey<String>('board-row-${electric.id}')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(door);
     await tester.pumpAndSettle();
@@ -3922,7 +3909,10 @@ void main() {
       '"citations":["Moody\'s Manual, 1926"]}]}',
     );
     expect(book.forCompany('alpha')?.text, 'Alpha makes things.');
-    expect(book.forCompany('alpha')?.asOf, const GameDate(year: 1926, month: 1, day: 2));
+    expect(
+      book.forCompany('alpha')?.asOf,
+      const GameDate(year: 1926, month: 1, day: 2),
+    );
     expect(book.forCompany('missing'), isNull);
     expect(
       () => parseCompanyDescriptions('{"descriptions": 4}'),
@@ -4067,10 +4057,7 @@ void main() {
     await _settleUntilLong(tester, () => _clientBookOnDisk(documents) != null);
     final ClientBookState founded = _clientBookOnDisk(documents)!;
     expect(founded.difficulty, 'standard');
-    expect(
-      founded.openedOn,
-      const GameDate(year: 1926, month: 1, day: 2),
-    );
+    expect(founded.openedOn, const GameDate(year: 1926, month: 1, day: 2));
     expect(founded.clients.length, 3);
     expect(founded.pooled.clientCount, 20);
     expect(founded.pooled.combinedFundsCents, 600000);
@@ -4152,10 +4139,7 @@ void main() {
     });
     final GameEngine engine = _foundingEngine(pack);
     final GameDate today = engine.clock.currentDate;
-    final PricePoint point = pack.priceOf(
-      'united-states-steel',
-      asOf: today,
-    )!;
+    final PricePoint point = pack.priceOf('united-states-steel', asOf: today)!;
     final int valueCents = point.closeEighths.settlementCents(shares: 10);
     final ClientBookState book = ClientBookState(
       openedOn: today,
@@ -4274,10 +4258,7 @@ void main() {
     final ClientRoster parsed = roster();
     expect(parsed.people.length, 4);
     expect(parsed.forClient('bravo')?.temperament, ClientTemperament.quick);
-    expect(
-      () => parseClientRoster('{"clients": 4}'),
-      throwsFormatException,
-    );
+    expect(() => parseClientRoster('{"clients": 4}'), throwsFormatException);
     expect(
       () => parseClientRoster(
         '{"clients":[{"id":"alpha"}],"openingCounts":{},'
@@ -4409,10 +4390,7 @@ void main() {
     expect(() => banks.bank('missing'), throwsStateError);
     // Strict shapes: an empty bank, an unknown slot, an unclosed
     // slot, and a missing banks object all fail the parse.
-    expect(
-      () => parseLineBanks('{"banks":{"a":[]}}'),
-      throwsFormatException,
-    );
+    expect(() => parseLineBanks('{"banks":{"a":[]}}'), throwsFormatException);
     expect(
       () => parseLineBanks('{"banks":{"a":["Bad {nope}"]}}'),
       throwsFormatException,
@@ -4442,8 +4420,10 @@ void main() {
     }
     expect(differs, isTrue);
     // Fill: slots substitute, and an unfilled slot is an error.
-    expect(variationFill('Dear {firm}.', <String, String>{'firm': 'Acme'}),
-        'Dear Acme.');
+    expect(
+      variationFill('Dear {firm}.', <String, String>{'firm': 'Acme'}),
+      'Dear Acme.',
+    );
     expect(
       () => variationFill('Dear {firm}.', <String, String>{}),
       throwsFormatException,
@@ -4496,13 +4476,13 @@ void main() {
       pack: pack,
     );
     bool reconcile(GameDate today) => reconcileTray(
-          tray: tray,
-          book: book,
-          roster: roster,
-          banks: banks,
-          world: world,
-          today: today,
-        );
+      tray: tray,
+      book: book,
+      roster: roster,
+      banks: banks,
+      world: world,
+      today: today,
+    );
 
     // At the opening morning: a house memorandum for each
     // seated client, and nothing else — and the pass is
@@ -4626,8 +4606,9 @@ void main() {
       }
     }
     expect(second, isNotNull);
-    final ClientAccountState secondAccount =
-        book.accountFor(second!.clientID!)!;
+    final ClientAccountState secondAccount = book.accountFor(
+      second!.clientID!,
+    )!;
     final ClientPerson secondPerson = roster.forClient(second.clientID!)!;
     final int beforeNeglect = secondAccount.standing;
     reconcile(second.deadline!.addingDays(1));
@@ -4661,86 +4642,89 @@ void main() {
   // fixture is the door to its standing surface. The room
   // reads the standing firm: the nameplate carries its name,
   // its morning, and its cash.
-  testWidgets('The office stands as a room, and its doors reach their surfaces',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'The office stands as a room, and its doors reach their surfaces',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    _tempSaveFolder(tester);
-    await tester.pumpWidget(const StocksDynastyApp());
-    await _foundAndOpenOffice(tester);
+      _tempSaveFolder(tester);
+      await tester.pumpWidget(const StocksDynastyApp());
+      await _foundAndOpenOffice(tester);
 
-    // The nameplate stands as information, not a door: the
-    // firm, its morning, and its cash, read from the firm.
-    expect(find.text('Chen & Co.'), findsOneWidget);
-    expect(find.textContaining('Cash \$10,000'), findsOneWidget);
+      // The nameplate stands as information, not a door: the
+      // firm, its morning, and its cash, read from the firm.
+      expect(find.text('Chen & Co.'), findsOneWidget);
+      expect(find.textContaining('Cash \$10,000'), findsOneWidget);
 
-    // Each door, tapped by the name its hover and its focus
-    // carry, opens the surface the mapping names; the way
-    // back lands in the room again.
-    Future<void> visit(String label, Type page) async {
-      await tester.ensureVisible(find.text(label));
+      // Each door, tapped by the name its hover and its focus
+      // carry, opens the surface the mapping names; the way
+      // back lands in the room again.
+      Future<void> visit(String label, Type page) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(find.byType(page), findsOneWidget, reason: label);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.byType(OfficePage), findsOneWidget, reason: label);
+      }
+
+      await visit('Trading Floor', TradingFloorPage);
+      await visit('Your Portfolio', PortfolioPage);
+      await visit('Client Book', ClientBookPage);
+      await visit('Staffing', StaffingPage);
+      await visit('Settings', SettingsPage);
+
+      // The assistant is visited by her figure: her nameplate
+      // hangs at the room's edge, off the figure itself, so the
+      // walk taps the figure the mapping names.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('room-door-assistant')),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('room-door-assistant')),
+      );
       await tester.pumpAndSettle();
-      expect(find.byType(page), findsOneWidget, reason: label);
+      expect(find.byType(AssistantConversationPage), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.byType(OfficePage), findsOneWidget, reason: label);
-    }
+      expect(find.byType(OfficePage), findsOneWidget);
 
-    await visit('Trading Floor', TradingFloorPage);
-    await visit('Your Portfolio', PortfolioPage);
-    await visit('Client Book', ClientBookPage);
-    await visit('Staffing', StaffingPage);
-    await visit('Settings', SettingsPage);
+      // The letter tray opens as Messages.
+      await tester.ensureVisible(find.text('Messages'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Messages'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MessageTrayPage), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(OfficePage), findsOneWidget);
 
-    // The assistant is visited by her figure: her nameplate
-    // hangs at the room's edge, off the figure itself, so the
-    // walk taps the figure the mapping names.
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('room-door-assistant')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('room-door-assistant')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(AssistantConversationPage), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.byType(OfficePage), findsOneWidget);
-
-    // The letter tray opens as Messages.
-    await tester.ensureVisible(find.text('Messages'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Messages'));
-    await tester.pumpAndSettle();
-    expect(find.byType(MessageTrayPage), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.byType(OfficePage), findsOneWidget);
-
-    // The morning paper opens as The Newspaper, standing with
-    // the founding edition, and its dismissal names the room.
-    await tester.ensureVisible(find.text('The Newspaper'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('The Newspaper'));
-    await tester.pumpAndSettle();
-    expect(find.byType(NewspaperPage), findsOneWidget);
-    expect(find.text('Back to Office'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
-    await tester.pumpAndSettle();
-    expect(find.byType(OfficePage), findsOneWidget);
-  });
+      // The morning paper opens as The Newspaper, standing with
+      // the founding edition, and its dismissal names the room.
+      await tester.ensureVisible(find.text('The Newspaper'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('The Newspaper'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewspaperPage), findsOneWidget);
+      expect(find.text('Back to Office'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byType(OfficePage), findsOneWidget);
+    },
+  );
 
   // The letter tray's badge is a count, never color alone
   // (Mockup 20 v2; the accessibility standard): the numeral
   // on the tray, the count in the door's spoken name, and the
   // office's own line all read the tray the session holds.
-  testWidgets('The letter tray door states the unread count the tray holds',
-      (WidgetTester tester) async {
+  testWidgets('The letter tray door states the unread count the tray holds', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -4798,8 +4782,9 @@ void main() {
   // focus: hover/focus parity under the accessibility
   // standard. The doors answer the keyboard in the room's
   // traversal order, and Enter opens the focused door.
-  testWidgets('The room labels rise on hover and on focus alike',
-      (WidgetTester tester) async {
+  testWidgets('The room labels rise on hover and on focus alike', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -4816,10 +4801,7 @@ void main() {
     double labelOpacity(String label) {
       final List<Opacity> opacities = tester
           .widgetList<Opacity>(
-            find.ancestor(
-              of: find.text(label),
-              matching: find.byType(Opacity),
-            ),
+            find.ancestor(of: find.text(label), matching: find.byType(Opacity)),
           )
           .toList();
       return opacities
@@ -4873,8 +4855,9 @@ void main() {
   // itself (Mockup 20 v2; Decision 82): the door turns the
   // week by the same step the standing control takes, and
   // the control still stands in the office below the room.
-  testWidgets('The clock and calendar door turns the week',
-      (WidgetTester tester) async {
+  testWidgets('The clock and calendar door turns the week', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -4919,8 +4902,9 @@ void main() {
   // exactly where it stood. The proof runs under Never, so
   // nothing writes between the player's choices: a week
   // played and not saved is there to be kept or left.
-  testWidgets('The office door offers both ways out, and each keeps its word',
-      (WidgetTester tester) async {
+  testWidgets('The office door offers both ways out, and each keeps its word', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -4948,9 +4932,7 @@ void main() {
       find.byKey(const ValueKey<String>('room-door-exit')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('room-door-exit')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('room-door-exit')));
     await tester.pumpAndSettle();
     expect(find.text('Save and Quit to Menu'), findsOneWidget);
     expect(find.text('Quit to Menu'), findsOneWidget);
@@ -4964,9 +4946,7 @@ void main() {
       find.byKey(const ValueKey<String>('room-door-exit')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('room-door-exit')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('room-door-exit')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save and Quit to Menu'));
     // The write is real file work: the title stands when it
@@ -4990,9 +4970,7 @@ void main() {
       find.byKey(const ValueKey<String>('room-door-exit')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('room-door-exit')),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('room-door-exit')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quit to Menu'));
     await _settleUntilLong(
@@ -5011,8 +4989,9 @@ void main() {
   // joining, correspondence and letters of color on their
   // schedules — its counts stand in words, and a letter reads
   // where it stands.
-  testWidgets('The tray fills with the mornings and reads from the office',
-      (WidgetTester tester) async {
+  testWidgets('The tray fills with the mornings and reads from the office', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.pumpAndSettle();
@@ -5032,10 +5011,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: office,
-        matching: find.text('Talk to the Assistant'),
-      ),
+      find.descendant(of: office, matching: find.text('Talk to the Assistant')),
       findsOneWidget,
     );
 
@@ -5088,8 +5064,9 @@ void main() {
   // hand-set changed-instruction letter, answered in the tray,
   // moves the client's standing through the conduct law and
   // stands in the detail page's Standing Instructions.
-  testWidgets('A correspondence decision lands in the client systems',
-      (WidgetTester tester) async {
+  testWidgets('A correspondence decision lands in the client systems', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
     final GameEngine engine = _foundingEngine(pack);
@@ -5122,7 +5099,9 @@ void main() {
       ),
     );
     session.clientBook = book;
-    final MessageTrayState tray = seedMessageTray(openedOn: GameDate(year: 1926, month: 1, day: 2));
+    final MessageTrayState tray = seedMessageTray(
+      openedOn: GameDate(year: 1926, month: 1, day: 2),
+    );
     const String proposal =
         'Hold a reserve in cash at all times, so that a good chance '
         'never finds the account empty.';
@@ -5133,7 +5112,8 @@ void main() {
         date: GameDate(year: 1926, month: 1, day: 2),
         clientID: 'clara-bowtie',
         subject: 'A Change in the Instruction on My Account',
-        body: 'Dear Sirs,\n\nI write to ask a change. $proposal\n\n'
+        body:
+            'Dear Sirs,\n\nI write to ask a change. $proposal\n\n'
             'Yours truly,\nClara Bowtie',
         decisionKind: TrayDecisionKind.changedInstruction,
         deadline: GameDate(year: 1926, month: 1, day: 30),
@@ -5142,7 +5122,9 @@ void main() {
     );
     session.messageTray = tray;
 
-    await tester.pumpWidget(MaterialApp(home: MessageTrayPage(session: session)));
+    await tester.pumpWidget(
+      MaterialApp(home: MessageTrayPage(session: session)),
+    );
     await _settleUntil(
       tester,
       () => find
@@ -5196,18 +5178,16 @@ void main() {
     );
     await _scrollDetailTo(tester, find.text('Standing Instructions'));
     expect(find.text(proposal), findsOneWidget);
-    expect(
-      find.textContaining('Changed by letter'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Changed by letter'), findsOneWidget);
   });
 
   // The assistant's preparations (Decision 97): a drafted reply
   // moves nothing until its own Send is pressed, and a
   // prepared ticket executes nothing at all — the firm's cash
   // and the client's account stand exactly as they stood.
-  testWidgets('The assistant prepares, and only the player completes',
-      (WidgetTester tester) async {
+  testWidgets('The assistant prepares, and only the player completes', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
     final GameEngine engine = _foundingEngine(pack);
@@ -5240,7 +5220,9 @@ void main() {
       ),
     );
     session.clientBook = book;
-    final MessageTrayState tray = seedMessageTray(openedOn: GameDate(year: 1926, month: 1, day: 2));
+    final MessageTrayState tray = seedMessageTray(
+      openedOn: GameDate(year: 1926, month: 1, day: 2),
+    );
     tray.items.add(
       TrayItem(
         id: 'henry-fjord-c2',
@@ -5248,7 +5230,8 @@ void main() {
         date: GameDate(year: 1926, month: 1, day: 2),
         clientID: 'henry-fjord',
         subject: 'A Word About the Care of My Account',
-        body: 'Dear Sirs,\n\nMy statements have come late twice '
+        body:
+            'Dear Sirs,\n\nMy statements have come late twice '
             'running.\n\nYours truly,\nHenry Fjord',
         decisionKind: TrayDecisionKind.complaint,
         deadline: GameDate(year: 1926, month: 2, day: 15),
@@ -5352,7 +5335,9 @@ void main() {
   // order executes against the client's account at the morning
   // price, the commission lands in firm cash, and the standing
   // takes the execution driver.
-  testWidgets('A funded ticket is worked at the desk', (WidgetTester tester) async {
+  testWidgets('A funded ticket is worked at the desk', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     final MarketDataPack pack = (await tester.runAsync(loadStarterPack))!;
     final GameEngine engine = _foundingEngine(pack);
@@ -5463,9 +5448,8 @@ void main() {
     // the session.
     await _settleUntilLong(
       tester,
-      () => _clientBookOnDisk(documents)
-              ?.accountFor('henry-fjord')
-              ?.cashCents ==
+      () =>
+          _clientBookOnDisk(documents)?.accountFor('henry-fjord')?.cashCents ==
           500000 - 269750,
     );
   });
@@ -5536,8 +5520,12 @@ void main() {
       ),
     );
     final MessageTrayState tray = seedMessageTray(openedOn: today);
-    PreparedTicket ticket(String id, String client, int shares,
-        TicketOrigin origin) {
+    PreparedTicket ticket(
+      String id,
+      String client,
+      int shares,
+      TicketOrigin origin,
+    ) {
       final PreparedTicket made = PreparedTicket(
         id: id,
         clientID: client,
@@ -5702,8 +5690,9 @@ void main() {
   // no worked ticket, and the firm save carries the commission
   // in the firm's cash.
   test('A settled client trade stands through save and restore', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-trading-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-trading-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -5766,8 +5755,7 @@ void main() {
 
     final ClientBookState? restoredBook = _clientBookOnDisk(documents);
     expect(restoredBook, isNotNull);
-    final ClientAccountState fjord =
-        restoredBook!.accountFor('henry-fjord')!;
+    final ClientAccountState fjord = restoredBook!.accountFor('henry-fjord')!;
     expect(fjord.cashCents, 500000 - 269750);
     expect(fjord.holdings['united-states-steel']?.shares, 20);
     expect(fjord.holdings['united-states-steel']?.totalCostCents, 269750);
@@ -5777,8 +5765,9 @@ void main() {
       contains('The commission stands to the firm.'),
     );
     expect(_messageTrayOnDisk(documents)?.preparations, isEmpty);
-    final GameSave firmSave = await services.store
-        .loadFirm('firm-test00000006');
+    final GameSave firmSave = await services.store.loadFirm(
+      'firm-test00000006',
+    );
     expect(firmSave.firmPortfolio.cashCents, 1000000 + 500);
   });
 
@@ -5786,8 +5775,9 @@ void main() {
   // stands in the saves folder beside the firm, and a firm
   // returned to by Continue finds its tray standing as it was
   // left.
-  testWidgets('Tray state persists beside the firm and restores',
-      (WidgetTester tester) async {
+  testWidgets('Tray state persists beside the firm and restores', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.pumpAndSettle();
@@ -5819,8 +5809,9 @@ void main() {
   // a second broker's, and each book's tally carries its own
   // commission into the settlement.
   test('Payroll settles at the payday, attributed by book', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-house-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-house-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -5942,17 +5933,11 @@ void main() {
     expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 0);
     expect(house.brokerFor('broker-two')?.periodCommissionCents, 0);
     expect(house.totalOwedCents, 0);
-    expect(
-      house.lastSettledOn,
-      const GameDate(year: 1926, month: 1, day: 9),
-    );
+    expect(house.lastSettledOn, const GameDate(year: 1926, month: 1, day: 9));
     expect(house.lastPayroll, record);
 
     // The household round-trips through its canonical form.
-    expect(
-      HouseState.fromJson(parseJson(house.encodeCanonical())),
-      house,
-    );
+    expect(HouseState.fromJson(parseJson(house.encodeCanonical())), house);
   });
 
   // House economics (Decision 93): where the firm's cash cannot
@@ -6068,8 +6053,9 @@ void main() {
   // stands, and where its date has not come — and the household,
   // fixtures and payroll standing, stands through the save.
   test('A fixture is bought once and stands through the save', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-fixtures-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-fixtures-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -6093,18 +6079,16 @@ void main() {
     );
     session.house = house;
 
-    final FixtureCatalogEntry class8 =
-        fixtureCatalogEntry('burroughs-class-8')!;
+    final FixtureCatalogEntry class8 = fixtureCatalogEntry(
+      'burroughs-class-8',
+    )!;
     expect(
       buyFixture(engine: engine, house: house, entry: class8, today: today),
       FixturePurchaseOutcome.bought,
     );
     expect(engine.firmPortfolio.cashCents, 1000000 - 10000);
     expect(house.ownsFixture('burroughs-class-8'), isTrue);
-    expect(
-      house.fixtureFor('burroughs-class-8')?.pricePaidCents,
-      10000,
-    );
+    expect(house.fixtureFor('burroughs-class-8')?.pricePaidCents, 10000);
 
     // Bought once: a second buying is refused and debits
     // nothing.
@@ -6118,8 +6102,9 @@ void main() {
     // $50.00 standing refuses, and nothing is owned.
     engine.firmPortfolio.debitCash(1000000 - 10000 - 5000);
     expect(engine.firmPortfolio.cashCents, 5000);
-    final FixtureCatalogEntry class7 =
-        fixtureCatalogEntry('burroughs-class-7')!;
+    final FixtureCatalogEntry class7 = fixtureCatalogEntry(
+      'burroughs-class-7',
+    )!;
     expect(
       buyFixture(engine: engine, house: house, entry: class7, today: today),
       FixturePurchaseOutcome.insufficientFunds,
@@ -6131,8 +6116,9 @@ void main() {
     // machine, and a firm standing in December 1925 cannot buy
     // it, cash or no cash.
     engine.firmPortfolio.creditCash(100000);
-    final FixtureCatalogEntry class9 =
-        fixtureCatalogEntry('burroughs-class-9')!;
+    final FixtureCatalogEntry class9 = fixtureCatalogEntry(
+      'burroughs-class-9',
+    )!;
     expect(
       buyFixture(
         engine: engine,
@@ -6155,8 +6141,9 @@ void main() {
     );
     expect(record, isNotNull);
     await session.saveNow();
-    final HouseState restored =
-        await services.store.loadHouseState('firm-test00000008');
+    final HouseState restored = await services.store.loadHouseState(
+      'firm-test00000008',
+    );
     expect(restored, house);
     expect(restored.ownsFixture('burroughs-class-8'), isTrue);
     expect(restored.lastPayroll?.lines.single.salaryPaidCents, 1000);
@@ -6168,8 +6155,9 @@ void main() {
   // its plaque; the bought machine stands on the office line;
   // and a week turned at the office settles the first payday
   // into the house file on disk.
-  testWidgets('The office states the pay, and the catalog sells a fixture',
-      (WidgetTester tester) async {
+  testWidgets('The office states the pay, and the catalog sells a fixture', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -6217,10 +6205,7 @@ void main() {
       find.text('Burroughs Class 8 Portable Adding Machine'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('Burroughs Class 9 Portable'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Burroughs Class 9 Portable'), findsOneWidget);
     expect(
       find.textContaining('Burroughs Class 7 Moon-Hopkins'),
       findsOneWidget,
@@ -6230,14 +6215,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(buyPlaque);
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('stands in the office.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('stands in the office.'), findsOneWidget);
     await _settleUntilLong(
       tester,
-      () => _houseStateOnDisk(documents)
-              ?.ownsFixture('burroughs-class-8') ==
+      () =>
+          _houseStateOnDisk(documents)?.ownsFixture('burroughs-class-8') ==
           true,
     );
 
@@ -6262,11 +6244,7 @@ void main() {
       () => _houseStateOnDisk(documents)?.lastPayroll != null,
     );
     expect(
-      _houseStateOnDisk(documents)
-          ?.lastPayroll
-          ?.lines
-          .single
-          .salaryPaidCents,
+      _houseStateOnDisk(documents)?.lastPayroll?.lines.single.salaryPaidCents,
       1000,
     );
     expect(
@@ -6300,11 +6278,7 @@ void main() {
     // The short scene of the house tests: the firm's cash drawn
     // to $5.00, one Fjord letter trade worked for its 250-cent
     // commission — $7.50 standing against a $10.83 payroll.
-    ({
-      GameEngine engine,
-      HouseState house,
-      MessageTrayState tray,
-    })
+    ({GameEngine engine, HouseState house, MessageTrayState tray})
     shortScene() {
       final GameEngine engine = _foundingEngine(pack);
       const GameDate today = GameDate(year: 1926, month: 1, day: 2);
@@ -6405,10 +6379,7 @@ void main() {
     expect(fall.house.totalOwedCents, 1333);
     expect(judge(fall.engine, fall.house, record, fall.tray), isTrue);
     final BankruptcyJudgment judgment = record.pendingJudgment!;
-    expect(
-      judgment.judgedOn,
-      const GameDate(year: 1926, month: 1, day: 16),
-    );
+    expect(judgment.judgedOn, const GameDate(year: 1926, month: 1, day: 16));
     expect(judgment.cashCents, 0);
     expect(judgment.holdingsValueCents, 0);
     expect(judgment.salaryOwedCents, 1250);
@@ -6522,10 +6493,7 @@ void main() {
     );
     expect(richHouse.totalOwedCents, 333);
     final BankruptcyState richRecord = BankruptcyState();
-    expect(
-      judge(richEngine, richHouse, richRecord, richTray),
-      isFalse,
-    );
+    expect(judge(richEngine, richHouse, richRecord, richTray), isFalse);
     expect(richRecord.owingWatchSince, isNull);
     expect(richRecord.pendingJudgment, isNull);
   });
@@ -6779,23 +6747,27 @@ void main() {
     // Five hundred dollars raised pays the first claim
     // whole, the second in part, and the third not at all —
     // roster order, the game's own settlement order.
-    final List<BankruptcyPriorityPayment> short =
-        bankruptcyPriorityPayments(
-          house: house,
-          judgedOn: judgedOn,
-          availableCents: 50000,
-        );
-    expect(short.map((BankruptcyPriorityPayment p) => p.paidCents),
-        <int>[13000, 37000, 0]);
+    final List<BankruptcyPriorityPayment> short = bankruptcyPriorityPayments(
+      house: house,
+      judgedOn: judgedOn,
+      availableCents: 50000,
+    );
+    expect(short.map((BankruptcyPriorityPayment p) => p.paidCents), <int>[
+      13000,
+      37000,
+      0,
+    ]);
     // Two thousand dollars raised pays every claim whole.
-    final List<BankruptcyPriorityPayment> full =
-        bankruptcyPriorityPayments(
-          house: house,
-          judgedOn: judgedOn,
-          availableCents: 200000,
-        );
-    expect(full.map((BankruptcyPriorityPayment p) => p.paidCents),
-        <int>[13000, 60000, 7000]);
+    final List<BankruptcyPriorityPayment> full = bankruptcyPriorityPayments(
+      house: house,
+      judgedOn: judgedOn,
+      availableCents: 200000,
+    );
+    expect(full.map((BankruptcyPriorityPayment p) => p.paidCents), <int>[
+      13000,
+      60000,
+      7000,
+    ]);
   });
 
   // Bankruptcy (Decision 8, Mockup 18, and the settled terms
@@ -7171,13 +7143,8 @@ void main() {
     session.bankruptcy = record;
 
     unawaited(session.open());
-    await _settleUntilLong(
-      tester,
-      () => _readOnlySavedFirm(documents) != null,
-    );
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await _settleUntilLong(
       tester,
       () => find.byType(BankruptcyPage).evaluate().isNotEmpty,
@@ -7199,10 +7166,7 @@ void main() {
     // in the facts and in the Carry On terms, the shortfall
     // in the facts.
     expect(
-      find.descendant(
-        of: page,
-        matching: find.text(formatCents(salaryOwed)),
-      ),
+      find.descendant(of: page, matching: find.text(formatCents(salaryOwed))),
       findsWidgets,
     );
     expect(
@@ -7211,10 +7175,7 @@ void main() {
     );
     // The judgment stands on the saved record before the
     // choice is made.
-    expect(
-      _bankruptcyStateOnDisk(documents)?.pendingJudgment,
-      isNotNull,
-    );
+    expect(_bankruptcyStateOnDisk(documents)?.pendingJudgment, isNotNull);
 
     // Carry On: the screen gives the firm back to its office,
     // the wage priority paid first, the rest of the owing
@@ -7258,8 +7219,7 @@ void main() {
   // stepping — the game stops at the choice, and no step
   // moves time past it.
   testWidgets('An Advance taken with a judgment standing '
-      'presents the screen and moves no time',
-      (WidgetTester tester) async {
+      'presents the screen and moves no time', (WidgetTester tester) async {
     final Directory documents = _tempSaveFolder(tester);
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
@@ -7291,13 +7251,8 @@ void main() {
     session.bankruptcy = record;
 
     unawaited(session.open());
-    await _settleUntilLong(
-      tester,
-      () => _readOnlySavedFirm(documents) != null,
-    );
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
     expect(find.byType(BankruptcyPage), findsNothing);
 
@@ -7343,200 +7298,200 @@ void main() {
   // his own book — the accounts the player seats with him —
   // from the first payday after his hiring. The hiring takes
   // its house memorandum, and a person is hired once.
-  test('A hired broker joins the payroll and settles on his own book',
-      () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-staffing-');
-    addTearDown(() {
-      if (documents.existsSync()) {
-        documents.deleteSync(recursive: true);
-      }
-    });
-    final MarketDataPack pack = const PackLoader().loadFromJsonString(
-      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
-    );
-    final GameEngine engine = _foundingEngine(pack);
-    final SaveServices services = SaveServices.inDirectory(documents);
-    final FirmSession session = FirmSession(
-      engine: engine,
-      firmName: 'Test and Co.',
-      firmID: 'firm-test00000011',
-      services: services,
-    );
-    const GameDate today = GameDate(year: 1926, month: 1, day: 2);
-    final ClientAccountState fjord = ClientAccountState(
-      clientID: 'henry-fjord',
-      joinedOn: today,
-      standing: 52,
-      cashCents: 500000,
-    );
-    final ClientAccountState ruff = ClientAccountState(
-      clientID: 'babe-ruff',
-      joinedOn: today,
-      standing: 55,
-      cashCents: 500000,
-    );
-    final ClientBookState book = ClientBookState(
-      openedOn: today,
-      difficulty: 'standard',
-      clients: <ClientAccountState>[fjord, ruff],
-      pooled: PooledBookState(
-        clientCount: 20,
-        combinedFundsCents: 600000,
-        standing: 60,
-      ),
-    );
-    session.clientBook = book;
-    final MessageTrayState tray = seedMessageTray(openedOn: today);
-    session.messageTray = tray;
-    final HouseState house = HouseState(
-      openedOn: today,
-      lastSettledOn: today,
-      brokers: <StaffBroker>[
-        StaffBroker(
-          brokerID: kHeadBrokerID,
-          name: 'Elias Chen',
-          isHeadBroker: true,
-        ),
-      ],
-    );
-    session.house = house;
-    final ClientRoster roster = parseClientRoster(
-      File('assets/clients/era1-clients.json').readAsStringSync(),
-    );
-    final LineBanks banks = parseLineBanks(
-      File('assets/text/era1-line-banks.json').readAsStringSync(),
-    );
-
-    // The board of the month stands at three, is the same
-    // board asked twice, and offers no one already held.
-    final BrokerCandidate candidate = staffCandidateFor('margaret-ellison')!;
-    final List<BrokerCandidate> board = staffingBoard(
-      firmSeed: engine.config.seed,
-      date: today,
-      house: house,
-    );
-    expect(board.length, kStaffingBoardSize);
-    expect(
-      staffingBoard(
-        firmSeed: engine.config.seed,
-        date: today,
-        house: house,
-      ).map((BrokerCandidate c) => c.id),
-      board.map((BrokerCandidate c) => c.id),
-    );
-
-    // The hiring: the roster grows, the memorandum stands,
-    // and the board no longer offers her.
-    expect(
-      hireBroker(
-        house: house,
-        candidate: candidate,
-        today: today,
-        tray: tray,
-        banks: banks,
-        firmSeed: engine.config.seed,
-      ),
-      BrokerHireOutcome.hired,
-    );
-    expect(house.brokers.length, 2);
-    expect(house.brokerFor('margaret-ellison')?.name, 'Margaret Ellison');
-    expect(
-      tray.items.any(
-        (TrayItem item) =>
-            item.id == 'memo-hire-margaret-ellison' &&
-            item.subject == 'A Broker Joins the Firm',
-      ),
-      isTrue,
-    );
-    expect(
-      staffingBoard(
-        firmSeed: engine.config.seed,
-        date: today,
-        house: house,
-      ).any((BrokerCandidate c) => c.id == 'margaret-ellison'),
-      isFalse,
-    );
-    expect(
-      hireBroker(
-        house: house,
-        candidate: candidate,
-        today: today,
-        tray: tray,
-        banks: banks,
-        firmSeed: engine.config.seed,
-      ),
-      BrokerHireOutcome.alreadyOnStaff,
-    );
-    expect(house.brokers.length, 2);
-
-    // The seating: Ruff's account moves to the hire's book;
-    // Fjord's, seated with the head broker by name, keeps the
-    // standing null the old books read.
-    assignAccountToBroker(ruff, 'margaret-ellison');
-    expect(ruff.brokerID, 'margaret-ellison');
-    assignAccountToBroker(fjord, kHeadBrokerID);
-    expect(fjord.brokerID, isNull);
-
-    // Each client buys ten shares of Steel by letter: the
-    // same 250-cent commission, tallied to its own book.
-    for (final String clientID in <String>['henry-fjord', 'babe-ruff']) {
-      final PreparedTicket ticket = PreparedTicket(
-        id: 'ticket-$clientID-staffing',
-        clientID: clientID,
-        companyID: 'united-states-steel',
-        shares: 10,
-        createdOn: today,
-        sourceItemID: '$clientID-staffing',
+  test(
+    'A hired broker joins the payroll and settles on his own book',
+    () async {
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-dynasty-staffing-',
       );
-      tray.preparations.add(ticket);
-      final ClientTicketResult result = completePreparedTicket(
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final MarketDataPack pack = const PackLoader().loadFromJsonString(
+        File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+      );
+      final GameEngine engine = _foundingEngine(pack);
+      final SaveServices services = SaveServices.inDirectory(documents);
+      final FirmSession session = FirmSession(
         engine: engine,
-        book: book,
-        tray: tray,
-        roster: roster,
-        ticket: ticket,
-        today: today,
+        firmName: 'Test and Co.',
+        firmID: 'firm-test00000011',
+        services: services,
+      );
+      const GameDate today = GameDate(year: 1926, month: 1, day: 2);
+      final ClientAccountState fjord = ClientAccountState(
+        clientID: 'henry-fjord',
+        joinedOn: today,
+        standing: 52,
+        cashCents: 500000,
+      );
+      final ClientAccountState ruff = ClientAccountState(
+        clientID: 'babe-ruff',
+        joinedOn: today,
+        standing: 55,
+        cashCents: 500000,
+      );
+      final ClientBookState book = ClientBookState(
+        openedOn: today,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[fjord, ruff],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      session.clientBook = book;
+      final MessageTrayState tray = seedMessageTray(openedOn: today);
+      session.messageTray = tray;
+      final HouseState house = HouseState(
+        openedOn: today,
+        lastSettledOn: today,
+        brokers: <StaffBroker>[
+          StaffBroker(
+            brokerID: kHeadBrokerID,
+            name: 'Elias Chen',
+            isHeadBroker: true,
+          ),
+        ],
+      );
+      session.house = house;
+      final ClientRoster roster = parseClientRoster(
+        File('assets/clients/era1-clients.json').readAsStringSync(),
+      );
+      final LineBanks banks = parseLineBanks(
+        File('assets/text/era1-line-banks.json').readAsStringSync(),
+      );
+
+      // The board of the month stands at three, is the same
+      // board asked twice, and offers no one already held.
+      final BrokerCandidate candidate = staffCandidateFor('margaret-ellison')!;
+      final List<BrokerCandidate> board = staffingBoard(
+        firmSeed: engine.config.seed,
+        date: today,
         house: house,
       );
-      expect(result.completed, isTrue);
-    }
-    expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 250);
-    expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 250);
+      expect(board.length, kStaffingBoardSize);
+      expect(
+        staffingBoard(
+          firmSeed: engine.config.seed,
+          date: today,
+          house: house,
+        ).map((BrokerCandidate c) => c.id),
+        board.map((BrokerCandidate c) => c.id),
+      );
 
-    // The week turns, and the settlement pays each broker the
-    // salary and a third of his own book's commissions.
-    engine.step();
-    final PayrollRecord? record = settleHousePayroll(
-      engine: engine,
-      house: house,
-      today: engine.clock.currentDate,
-    );
-    expect(record, isNotNull);
-    expect(record!.lines.length, 2);
-    for (final PayrollLine line in record.lines) {
-      expect(line.salaryPaidCents, 1000);
-      expect(line.sharePaidCents, 83);
-      expect(line.owedCents, 0);
-    }
-    expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
-    expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 0);
+      // The hiring: the roster grows, the memorandum stands,
+      // and the board no longer offers her.
+      expect(
+        hireBroker(
+          house: house,
+          candidate: candidate,
+          today: today,
+          tray: tray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        ),
+        BrokerHireOutcome.hired,
+      );
+      expect(house.brokers.length, 2);
+      expect(house.brokerFor('margaret-ellison')?.name, 'Margaret Ellison');
+      expect(
+        tray.items.any(
+          (TrayItem item) =>
+              item.id == 'memo-hire-margaret-ellison' &&
+              item.subject == 'A Broker Joins the Firm',
+        ),
+        isTrue,
+      );
+      expect(
+        staffingBoard(
+          firmSeed: engine.config.seed,
+          date: today,
+          house: house,
+        ).any((BrokerCandidate c) => c.id == 'margaret-ellison'),
+        isFalse,
+      );
+      expect(
+        hireBroker(
+          house: house,
+          candidate: candidate,
+          today: today,
+          tray: tray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        ),
+        BrokerHireOutcome.alreadyOnStaff,
+      );
+      expect(house.brokers.length, 2);
 
-    // The household and the book round-trip through their
-    // canonical forms, the seating standing in both.
-    expect(
-      HouseState.fromJson(parseJson(house.encodeCanonical())),
-      house,
-    );
-    final ClientBookState restoredBook = ClientBookState.fromJson(
-      parseJson(book.encodeCanonical()),
-    );
-    expect(restoredBook, book);
-    expect(
-      restoredBook.accountFor('babe-ruff')?.brokerID,
-      'margaret-ellison',
-    );
-  });
+      // The seating: Ruff's account moves to the hire's book;
+      // Fjord's, seated with the head broker by name, keeps the
+      // standing null the old books read.
+      assignAccountToBroker(ruff, 'margaret-ellison');
+      expect(ruff.brokerID, 'margaret-ellison');
+      assignAccountToBroker(fjord, kHeadBrokerID);
+      expect(fjord.brokerID, isNull);
+
+      // Each client buys ten shares of Steel by letter: the
+      // same 250-cent commission, tallied to its own book.
+      for (final String clientID in <String>['henry-fjord', 'babe-ruff']) {
+        final PreparedTicket ticket = PreparedTicket(
+          id: 'ticket-$clientID-staffing',
+          clientID: clientID,
+          companyID: 'united-states-steel',
+          shares: 10,
+          createdOn: today,
+          sourceItemID: '$clientID-staffing',
+        );
+        tray.preparations.add(ticket);
+        final ClientTicketResult result = completePreparedTicket(
+          engine: engine,
+          book: book,
+          tray: tray,
+          roster: roster,
+          ticket: ticket,
+          today: today,
+          house: house,
+        );
+        expect(result.completed, isTrue);
+      }
+      expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 250);
+      expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 250);
+
+      // The week turns, and the settlement pays each broker the
+      // salary and a third of his own book's commissions.
+      engine.step();
+      final PayrollRecord? record = settleHousePayroll(
+        engine: engine,
+        house: house,
+        today: engine.clock.currentDate,
+      );
+      expect(record, isNotNull);
+      expect(record!.lines.length, 2);
+      for (final PayrollLine line in record.lines) {
+        expect(line.salaryPaidCents, 1000);
+        expect(line.sharePaidCents, 83);
+        expect(line.owedCents, 0);
+      }
+      expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
+      expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 0);
+
+      // The household and the book round-trip through their
+      // canonical forms, the seating standing in both.
+      expect(HouseState.fromJson(parseJson(house.encodeCanonical())), house);
+      final ClientBookState restoredBook = ClientBookState.fromJson(
+        parseJson(book.encodeCanonical()),
+      );
+      expect(restoredBook, book);
+      expect(
+        restoredBook.accountFor('babe-ruff')?.brokerID,
+        'margaret-ellison',
+      );
+    },
+  );
 
   // Staffing (Decision 34): the monthly capacity judgment —
   // a broker over his key capacity serves his book strained
@@ -7547,195 +7502,198 @@ void main() {
   // seeds' own rate. The judgment seats its first month
   // silently, and the household and book forms written
   // before it read with their standing defaults.
-  test('Capacity judges the books monthly: strain, drift, and growth',
-      () async {
-    final ClientRoster roster = parseClientRoster(
-      File('assets/clients/era1-clients.json').readAsStringSync(),
-    );
-    final LineBanks banks = parseLineBanks(
-      File('assets/text/era1-line-banks.json').readAsStringSync(),
-    );
-    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
-    const List<String> clientIDs = <String>[
-      'babe-ruff',
-      'clara-bowtie',
-      'henry-fjord',
-      'louie-strongarm',
-      'josie-bacon',
-      'charlie-chaplain',
-      'scott-fitzgarland',
-    ];
-    final ClientBookState book = ClientBookState(
-      openedOn: opened,
-      difficulty: 'standard',
-      clients: <ClientAccountState>[
-        for (final String id in clientIDs)
-          ClientAccountState(
-            clientID: id,
-            joinedOn: opened,
-            standing: 60,
-            cashCents: 100000,
-          ),
-      ],
-      pooled: PooledBookState(
-        clientCount: 20,
-        combinedFundsCents: 600000,
-        standing: 60,
-      ),
-    );
-    final HouseState house = HouseState(
-      openedOn: opened,
-      lastSettledOn: opened,
-      brokers: <StaffBroker>[
-        StaffBroker(
-          brokerID: kHeadBrokerID,
-          name: 'Elias Chen',
-          isHeadBroker: true,
+  test(
+    'Capacity judges the books monthly: strain, drift, and growth',
+    () async {
+      final ClientRoster roster = parseClientRoster(
+        File('assets/clients/era1-clients.json').readAsStringSync(),
+      );
+      final LineBanks banks = parseLineBanks(
+        File('assets/text/era1-line-banks.json').readAsStringSync(),
+      );
+      const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+      const List<String> clientIDs = <String>[
+        'babe-ruff',
+        'clara-bowtie',
+        'henry-fjord',
+        'louie-strongarm',
+        'josie-bacon',
+        'charlie-chaplain',
+        'scott-fitzgarland',
+      ];
+      final ClientBookState book = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[
+          for (final String id in clientIDs)
+            ClientAccountState(
+              clientID: id,
+              joinedOn: opened,
+              standing: 60,
+              cashCents: 100000,
+            ),
+        ],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
         ),
-      ],
-    );
-    final MessageTrayState tray = seedMessageTray(openedOn: opened);
+      );
+      final HouseState house = HouseState(
+        openedOn: opened,
+        lastSettledOn: opened,
+        brokers: <StaffBroker>[
+          StaffBroker(
+            brokerID: kHeadBrokerID,
+            name: 'Elias Chen',
+            isHeadBroker: true,
+          ),
+        ],
+      );
+      final MessageTrayState tray = seedMessageTray(openedOn: opened);
 
-    // The first sight seats the month silently: nothing is
-    // judged, and a second call in the month moves nothing.
-    expect(
-      reconcileStaffing(
+      // The first sight seats the month silently: nothing is
+      // judged, and a second call in the month moves nothing.
+      expect(
+        reconcileStaffing(
+          house: house,
+          book: book,
+          roster: roster,
+          today: opened,
+          tray: tray,
+          banks: banks,
+          firmSeed: 42,
+        ),
+        isTrue,
+      );
+      expect(house.lastCapacityMonthKey, '1926-01');
+      expect(book.pooled.clientCount, 20);
+      for (final ClientAccountState account in book.clients) {
+        expect(account.standing, 60);
+      }
+      expect(
+        reconcileStaffing(
+          house: house,
+          book: book,
+          roster: roster,
+          today: const GameDate(year: 1926, month: 1, day: 20),
+          tray: tray,
+          banks: banks,
+          firmSeed: 42,
+        ),
+        isFalse,
+      );
+
+      // A hire joins, and one account is seated with her: the
+      // head broker's book stands at six — over his capacity of
+      // five — and hers at one, well within it.
+      hireBroker(
         house: house,
-        book: book,
-        roster: roster,
+        candidate: staffCandidateFor('rosa-delgado')!,
         today: opened,
         tray: tray,
         banks: banks,
         firmSeed: 42,
-      ),
-      isTrue,
-    );
-    expect(house.lastCapacityMonthKey, '1926-01');
-    expect(book.pooled.clientCount, 20);
-    for (final ClientAccountState account in book.clients) {
-      expect(account.standing, 60);
-    }
-    expect(
-      reconcileStaffing(
-        house: house,
-        book: book,
-        roster: roster,
-        today: const GameDate(year: 1926, month: 1, day: 20),
-        tray: tray,
-        banks: banks,
-        firmSeed: 42,
-      ),
-      isFalse,
-    );
+      );
+      assignAccountToBroker(book.accountFor('babe-ruff')!, 'rosa-delgado');
+      expect(keyLoadForBroker(book, kHeadBrokerID), 6);
+      expect(keyLoadForBroker(book, 'rosa-delgado'), 1);
 
-    // A hire joins, and one account is seated with her: the
-    // head broker's book stands at six — over his capacity of
-    // five — and hers at one, well within it.
-    hireBroker(
-      house: house,
-      candidate: staffCandidateFor('rosa-delgado')!,
-      today: opened,
-      tray: tray,
-      banks: banks,
-      firmSeed: 42,
-    );
-    assignAccountToBroker(book.accountFor('babe-ruff')!, 'rosa-delgado');
-    expect(keyLoadForBroker(book, kHeadBrokerID), 6);
-    expect(keyLoadForBroker(book, 'rosa-delgado'), 1);
-
-    // February judges: the strained book's six clients each
-    // lose standing with the strain line in their history;
-    // the hire's one client stands untouched; and the pooled
-    // book grows by two into the room two brokers make.
-    expect(
-      reconcileStaffing(
-        house: house,
-        book: book,
-        roster: roster,
-        today: const GameDate(year: 1926, month: 2, day: 2),
-        tray: tray,
-        banks: banks,
-        firmSeed: 42,
-      ),
-      isTrue,
-    );
-    for (final ClientAccountState account in book.clients) {
-      if (account.clientID == 'babe-ruff') {
-        expect(account.standing, 60);
-        expect(account.history, isEmpty);
-      } else {
-        expect(account.standing, lessThan(60));
-        expect(account.history.last.text, kCapacityStrainLine);
+      // February judges: the strained book's six clients each
+      // lose standing with the strain line in their history;
+      // the hire's one client stands untouched; and the pooled
+      // book grows by two into the room two brokers make.
+      expect(
+        reconcileStaffing(
+          house: house,
+          book: book,
+          roster: roster,
+          today: const GameDate(year: 1926, month: 2, day: 2),
+          tray: tray,
+          banks: banks,
+          firmSeed: 42,
+        ),
+        isTrue,
+      );
+      for (final ClientAccountState account in book.clients) {
+        if (account.clientID == 'babe-ruff') {
+          expect(account.standing, 60);
+          expect(account.history, isEmpty);
+        } else {
+          expect(account.standing, lessThan(60));
+          expect(account.history.last.text, kCapacityStrainLine);
+        }
       }
-    }
-    expect(book.pooled.clientCount, 22);
-    expect(book.pooled.combinedFundsCents, 660000);
+      expect(book.pooled.clientCount, 22);
+      expect(book.pooled.combinedFundsCents, 660000);
 
-    // The pooled book seated with the hire stands in her
-    // book; the pooled book's own naming round-trips, and a
-    // book written without it reads the head broker's book.
-    assignPooledBookToBroker(book, 'rosa-delgado');
-    expect(brokerIDOfPooled(book.pooled), 'rosa-delgado');
-    final Map<String, Object?> bookJson =
-        parseJson(book.encodeCanonical()) as Map<String, Object?>;
-    (bookJson['pooled'] as Map<String, Object?>).remove('brokerID');
-    final ClientBookState oldBook = ClientBookState.fromJson(bookJson);
-    expect(oldBook.pooled.brokerID, isNull);
-    expect(brokerIDOfPooled(oldBook.pooled), kHeadBrokerID);
-    assignPooledBookToBroker(book, kHeadBrokerID);
-    expect(book.pooled.brokerID, isNull);
+      // The pooled book seated with the hire stands in her
+      // book; the pooled book's own naming round-trips, and a
+      // book written without it reads the head broker's book.
+      assignPooledBookToBroker(book, 'rosa-delgado');
+      expect(brokerIDOfPooled(book.pooled), 'rosa-delgado');
+      final Map<String, Object?> bookJson =
+          parseJson(book.encodeCanonical()) as Map<String, Object?>;
+      (bookJson['pooled'] as Map<String, Object?>).remove('brokerID');
+      final ClientBookState oldBook = ClientBookState.fromJson(bookJson);
+      expect(oldBook.pooled.brokerID, isNull);
+      expect(brokerIDOfPooled(oldBook.pooled), kHeadBrokerID);
+      assignPooledBookToBroker(book, kHeadBrokerID);
+      expect(book.pooled.brokerID, isNull);
 
-    // A pooled book over the staff's capacity drifts: two
-    // brokers serve sixty, so sixty-two stands over — two
-    // drift away at the seeds' own rate, the standing takes
-    // the neglect whole, and the tray carries the warning.
-    book.pooled.clientCount = 62;
-    book.pooled.combinedFundsCents = 62 * kPooledFundsPerClientCents;
-    final int standingBefore = book.pooled.standing;
-    expect(
-      reconcileStaffing(
-        house: house,
-        book: book,
-        roster: roster,
-        today: const GameDate(year: 1926, month: 3, day: 2),
-        tray: tray,
-        banks: banks,
-        firmSeed: 42,
-      ),
-      isTrue,
-    );
-    expect(book.pooled.clientCount, 60);
-    expect(book.pooled.combinedFundsCents, 60 * kPooledFundsPerClientCents);
-    expect(
-      book.pooled.standing,
-      standingBefore + ClientConduct.neglect.baseMovement,
-    );
-    expect(
-      tray.items.any(
-        (TrayItem item) =>
-            item.id == 'memo-pooled-drift-1926-03' &&
-            item.subject == 'Clients Drift Away',
-      ),
-      isTrue,
-    );
+      // A pooled book over the staff's capacity drifts: two
+      // brokers serve sixty, so sixty-two stands over — two
+      // drift away at the seeds' own rate, the standing takes
+      // the neglect whole, and the tray carries the warning.
+      book.pooled.clientCount = 62;
+      book.pooled.combinedFundsCents = 62 * kPooledFundsPerClientCents;
+      final int standingBefore = book.pooled.standing;
+      expect(
+        reconcileStaffing(
+          house: house,
+          book: book,
+          roster: roster,
+          today: const GameDate(year: 1926, month: 3, day: 2),
+          tray: tray,
+          banks: banks,
+          firmSeed: 42,
+        ),
+        isTrue,
+      );
+      expect(book.pooled.clientCount, 60);
+      expect(book.pooled.combinedFundsCents, 60 * kPooledFundsPerClientCents);
+      expect(
+        book.pooled.standing,
+        standingBefore + ClientConduct.neglect.baseMovement,
+      );
+      expect(
+        tray.items.any(
+          (TrayItem item) =>
+              item.id == 'memo-pooled-drift-1926-03' &&
+              item.subject == 'Clients Drift Away',
+        ),
+        isTrue,
+      );
 
-    // A household written before the judgment existed reads
-    // with no month seated, and seats at its standing month.
-    final Map<String, Object?> houseJson =
-        parseJson(house.encodeCanonical()) as Map<String, Object?>;
-    houseJson.remove('lastCapacityMonthKey');
-    final HouseState oldHouse = HouseState.fromJson(houseJson);
-    expect(oldHouse.lastCapacityMonthKey, isNull);
-    expect(oldHouse.brokers, house.brokers);
-  });
+      // A household written before the judgment existed reads
+      // with no month seated, and seats at its standing month.
+      final Map<String, Object?> houseJson =
+          parseJson(house.encodeCanonical()) as Map<String, Object?>;
+      houseJson.remove('lastCapacityMonthKey');
+      final HouseState oldHouse = HouseState.fromJson(houseJson);
+      expect(oldHouse.lastCapacityMonthKey, isNull);
+      expect(oldHouse.brokers, house.brokers);
+    },
+  );
 
   // Staffing (Decision 34, Mockup 5): the Your Firm page —
   // a founded firm hires from the board the month deals, the
   // roster and the capacity figures follow the hiring, a
   // client is seated in the hire's book from the page, and
   // the house file on disk carries the hire.
-  testWidgets('Your Firm hires from the board and seats the books',
-      (WidgetTester tester) async {
+  testWidgets('Your Firm hires from the board and seats the books', (
+    WidgetTester tester,
+  ) async {
     final Directory documents = _tempSaveFolder(tester);
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.pumpAndSettle();
@@ -7790,8 +7748,7 @@ void main() {
       tester,
       () =>
           _clientBookStateOnDisk(documents)?.clients.any(
-            (ClientAccountState account) =>
-                account.brokerID == hire.brokerID,
+            (ClientAccountState account) => account.brokerID == hire.brokerID,
           ) ??
           false,
     );
@@ -7799,8 +7756,7 @@ void main() {
     expect(
       book.clients
           .where(
-            (ClientAccountState account) =>
-                account.brokerID == hire.brokerID,
+            (ClientAccountState account) => account.brokerID == hire.brokerID,
           )
           .length,
       1,
@@ -7877,9 +7833,7 @@ void main() {
 
     // Kenneday by standing alone: the figures stand ready, and
     // a stain bars the road at any figure.
-    final CircleInvestor kenneday = circleRoster.forInvestor(
-      'joe-kenneday',
-    )!;
+    final CircleInvestor kenneday = circleRoster.forInvestor('joe-kenneday')!;
     const CircleFacts rich = CircleFacts(
       netWorthCents: 99999999,
       seasonsSurvived: 9,
@@ -8055,8 +8009,7 @@ void main() {
   // commission into firm cash; the urged settlement judges the
   // lot at its sale; and counsel ignored lapses at its expiry
   // with the neglect landing.
-  test('The circle in play: meeting, climb, counsel, urging, lapse',
-      () async {
+  test('The circle in play: meeting, climb, counsel, urging, lapse', () async {
     final ClientRoster roster = parseClientRoster(
       File('assets/clients/era1-clients.json').readAsStringSync(),
     );
@@ -8116,7 +8069,9 @@ void main() {
     expect(member.account.cashCents, kCircleSeatCashFirmShapingCents);
     expect(member.account.standing, kCircleRegardSeated + 3);
     expect(
-      tray.items.any((TrayItem item) => item.id == 'memo-circle-met-billy-durand'),
+      tray.items.any(
+        (TrayItem item) => item.id == 'memo-circle-met-billy-durand',
+      ),
       isTrue,
     );
 
@@ -8128,7 +8083,10 @@ void main() {
     for (int month = 3; month <= 11; month++) {
       reconcile(GameDate(year: 1926, month: month, day: 2));
     }
-    expect(member.account.standing, greaterThanOrEqualTo(kCircleRegardConfidant));
+    expect(
+      member.account.standing,
+      greaterThanOrEqualTo(kCircleRegardConfidant),
+    );
     expect(circleRegardWord(member.account.standing), 'A Confidant');
 
     // The engine's own clock is brought to the counsel's
@@ -8203,10 +8161,7 @@ void main() {
     expect(settlement!.driver, ClientConduct.urgedGain);
     expect(settlement.gainCents, 10000);
     expect(member.account.standing, regardBeforeSale + 3);
-    expect(
-      member.account.holdings[standing.companyID]!.urgedShares,
-      0,
-    );
+    expect(member.account.holdings[standing.companyID]!.urgedShares, 0);
 
     // Counsel ignored: a fresh counsel lapses at its expiry
     // morning, in the same month so no monthly judgment rides
@@ -8288,10 +8243,7 @@ void main() {
     expect(member.account.cashCents, kCircleSeatCashFirmShapingCents);
     expect(member.account.holdings, isEmpty);
     expect(member.account.standing, 83);
-    expect(
-      member.account.history.last.text,
-      contains('stood away'),
-    );
+    expect(member.account.history.last.text, contains('stood away'));
   });
 
   // The historical exits (Decision 90): Livermoor's account
@@ -8397,10 +8349,10 @@ void main() {
   // the store; a firm with no circle file reads as the
   // restore's fresh-seat case; and a circle written before a
   // field existed reads it at its standing default.
-  test('The circle saves and restores mid-play through the chain',
-      () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-circle-');
+  test('The circle saves and restores mid-play through the chain', () async {
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-circle-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -8490,8 +8442,10 @@ void main() {
     expect(member.account.standing, 63);
     expect(member.account.holdings['general-motors']!.urgedShares, 25);
     expect(member.counsels.length, 2);
-    expect(member.counsels.first.followedOn,
-        const GameDate(year: 1926, month: 5, day: 4));
+    expect(
+      member.counsels.first.followedOn,
+      const GameDate(year: 1926, month: 5, day: 4),
+    );
     expect(member.standingOffer?.id, 'counsel-billy-durand-2');
     expect(restored.meetableSince['bernard-barook'], today);
     expect(
@@ -8530,8 +8484,9 @@ void main() {
   // stands seekable, Rogerson not yet standing in the book —
   // and the meeting page states Barook's terms and seats him
   // above the book when they are accepted.
-  testWidgets('The office opens the circle, and a meeting is taken',
-      (WidgetTester tester) async {
+  testWidgets('The office opens the circle, and a meeting is taken', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -8593,10 +8548,7 @@ void main() {
     await tester.tap(find.text('Accept His Terms'));
     await _settleUntilLong(
       tester,
-      () => find
-          .textContaining('The meeting is taken.')
-          .evaluate()
-          .isNotEmpty,
+      () => find.textContaining('The meeting is taken.').evaluate().isNotEmpty,
     );
     expect(find.textContaining('The meeting is taken.'), findsOneWidget);
     await tester.tap(find.text('Back to the Inner Circle'));
@@ -8614,25 +8566,18 @@ void main() {
     await tester.tap(circleDoorAgain);
     await _settleUntil(
       tester,
-      () =>
-          find.text('Meet With Bernard Barook').evaluate().isNotEmpty,
+      () => find.text('Meet With Bernard Barook').evaluate().isNotEmpty,
     );
     expect(find.text('Meet With Bernard Barook'), findsOneWidget);
 
     // The circle file stands on disk beside the firm.
-    await _settleUntilLong(
-      tester,
-      () {
-        final Directory circles = Directory(
-          '${documents.path}/saves/circles',
-        );
-        return circles.existsSync() &&
-            circles
-                .listSync()
-                .whereType<File>()
-                .any((File file) => file.path.endsWith('.json'));
-      },
-    );
+    await _settleUntilLong(tester, () {
+      final Directory circles = Directory('${documents.path}/saves/circles');
+      return circles.existsSync() &&
+          circles.listSync().whereType<File>().any(
+            (File file) => file.path.endsWith('.json'),
+          );
+    });
     final Directory circles = Directory('${documents.path}/saves/circles');
     expect(circles.existsSync(), isTrue);
   });
@@ -8707,8 +8652,9 @@ void main() {
         pricePaidCents: 10000,
       ),
     );
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -8843,10 +8789,7 @@ void main() {
         'and 1 hired hand.',
       ),
     );
-    expect(
-      houseLines,
-      contains('Burroughs Class 8 Portable Adding Machine'),
-    );
+    expect(houseLines, contains('Burroughs Class 8 Portable Adding Machine'));
     final String dynasty = report.dynastyLines.join('\n');
     expect(dynasty, contains('No bankruptcy judgment stands in this era.'));
     expect(
@@ -8902,8 +8845,9 @@ void main() {
       openedOn: opened,
       headBrokerName: 'Elias Chen',
     );
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -9126,10 +9070,7 @@ void main() {
     expect(reportCardVocabularyForEra(1).firm.strong, 'Sound');
     expect(reportCardVocabularyForEra(1).firm.middle, 'Strained');
     expect(reportCardVocabularyForEra(1).firm.weak, 'Failing');
-    expect(
-      reportCardVocabularyForEra(9),
-      same(kEra1ReportCardVocabulary),
-    );
+    expect(reportCardVocabularyForEra(9), same(kEra1ReportCardVocabulary));
 
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
@@ -9164,8 +9105,9 @@ void main() {
         ),
       ),
     );
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -9225,8 +9167,9 @@ void main() {
   // it (the older-save case).
   test('The boundary sets the changeover standing, and the '
       'record saves and restores', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -9432,8 +9375,9 @@ void main() {
   // standing stands on the saved record.
   test('The changeover retires a 65-year-old broker and '
       'seats the new era', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -9620,9 +9564,7 @@ void main() {
     expect(restored.closedEras, hasLength(1));
     expect(restored.generations, hasLength(1));
     expect(restored.warmthCarriedIn, 80);
-    final GameSave firmSave = await services.store.loadFirm(
-      'firm-era-test-04',
-    );
+    final GameSave firmSave = await services.store.loadFirm('firm-era-test-04');
     expect(
       firmSave.headBroker.customization.displayName,
       offer.customization.displayName,
@@ -9638,8 +9580,9 @@ void main() {
   // them.
   test('A younger broker ages into the new era with only '
       'hair and outfit changed', () async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-era-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-era-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -9755,8 +9698,7 @@ void main() {
   // the new era when the flow gives the firm back — with the
   // closed era's card standing in the report card's own list.
   testWidgets('The office presents the changeover, and the '
-      'new era seats through the design page',
-      (WidgetTester tester) async {
+      'new era seats through the design page', (WidgetTester tester) async {
     final Directory documents = _tempSaveFolder(tester);
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
@@ -9815,9 +9757,7 @@ void main() {
     expect(era.pendingChangeover, isNotNull);
 
     unawaited(session.open());
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await _settleUntilLong(
       tester,
       () => find.byType(EraChangeoverPage).evaluate().isNotEmpty,
@@ -9849,10 +9789,7 @@ void main() {
       tester,
       () => find.byType(EraReportCardPage).evaluate().isNotEmpty,
     );
-    expect(
-      find.textContaining('closed January 4, 1937'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('closed January 4, 1937'), findsOneWidget);
     expect(find.text('The Client Book'), findsOneWidget);
     expect(find.text('The Dynasty'), findsOneWidget);
     await tester.pageBack();
@@ -9871,8 +9808,10 @@ void main() {
     );
     expect(find.text('Create the Successor'), findsOneWidget);
     expect(find.text('The Family Descendant'), findsOneWidget);
-    expect(find.textContaining('family descendant of Elias Chen'),
-        findsOneWidget);
+    expect(
+      find.textContaining('family descendant of Elias Chen'),
+      findsOneWidget,
+    );
     // Done walks to the assistant creator, then completes.
     final Finder donePlaque = find.descendant(
       of: find.byType(ChangeoverDesignPage),
@@ -9888,16 +9827,14 @@ void main() {
     await tester.tap(donePlaque);
     await _settleUntilLong(
       tester,
-      () => find.byType(OfficePage).evaluate().isNotEmpty &&
+      () =>
+          find.byType(OfficePage).evaluate().isNotEmpty &&
           find.byType(EraChangeoverPage).evaluate().isEmpty,
     );
     expect(find.byType(EraChangeoverPage), findsNothing);
     expect(session.era!.eraIndex, 2);
     expect(session.era!.closedEras, hasLength(1));
-    expect(
-      engine.headBroker.customization.displayName,
-      endsWith(' Chen'),
-    );
+    expect(engine.headBroker.customization.displayName, endsWith(' Chen'));
     expect(engine.assistant.tenureStartYear, 1937);
     expect(find.text('Era 2 — 1937 to 1949'), findsOneWidget);
 
@@ -9917,9 +9854,7 @@ void main() {
     await tester.tap(find.text('Era 1 Report Card'));
     await _settleUntilLong(
       tester,
-      () => find.textContaining('retired at the turn')
-          .evaluate()
-          .isNotEmpty,
+      () => find.textContaining('retired at the turn').evaluate().isNotEmpty,
     );
     expect(find.textContaining('retired at the turn'), findsWidgets);
   });
@@ -9969,8 +9904,10 @@ void main() {
       seatedOn: opened,
     );
     expect(ten.houses, hasLength(10));
-    expect(ten.houses.map((RivalHouse house) => house.id).toSet(),
-        hasLength(10));
+    expect(
+      ten.houses.map((RivalHouse house) => house.id).toSet(),
+      hasLength(10),
+    );
     // A count past the choice's range seats the range's end.
     expect(
       seatRivals(
@@ -10009,8 +9946,9 @@ void main() {
 
     // The save chain: the street, with an inheritance in its
     // ledger, writes through the session and reads back whole.
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-rivals-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -10036,8 +9974,9 @@ void main() {
     );
     session.rivals = three;
     await session.saveNow();
-    final RivalsState restored =
-        await services.store.loadRivalsState('firm-test00000008');
+    final RivalsState restored = await services.store.loadRivalsState(
+      'firm-test00000008',
+    );
     expect(restored.encodeCanonical(), three.encodeCanonical());
     expect(restored.inheritances.single.rivalID, picked.id);
 
@@ -10105,14 +10044,21 @@ void main() {
     expect(memo.subject, 'A Meeting Declined');
     expect(memo.body, contains(house.name));
     expect(rivals.inheritances, hasLength(1));
-    expect(rivals.inheritances.single.kind,
-        RivalInheritanceKind.circleDeclined);
+    expect(
+      rivals.inheritances.single.kind,
+      RivalInheritanceKind.circleDeclined,
+    );
     expect(rivals.inheritances.single.rivalID, house.id);
     expect(rivals.inheritances.single.subjectName, durand.name);
 
     // The same decline in the same run names the same house.
-    final (InnerCircleState circle2, MessageTrayState tray2,
-        RivalsState rivals2) = arrange(3);
+    final (
+      InnerCircleState circle2,
+      MessageTrayState tray2,
+      RivalsState rivals2,
+    ) = arrange(
+      3,
+    );
     final RivalHouse? house2 = declineCircleMeeting(
       circle: circle2,
       investor: durand,
@@ -10123,14 +10069,16 @@ void main() {
       rivals: rivals2,
     );
     expect(house2, house);
-    expect(
-      tray2.itemFor('memo-circle-declined-billy-durand')!.body,
-      memo.body,
-    );
+    expect(tray2.itemFor('memo-circle-declined-billy-durand')!.body, memo.body);
 
     // No rivals seated: the departure stands as it always has.
-    final (InnerCircleState circle0, MessageTrayState tray0,
-        RivalsState rivals0) = arrange(0);
+    final (
+      InnerCircleState circle0,
+      MessageTrayState tray0,
+      RivalsState rivals0,
+    ) = arrange(
+      0,
+    );
     final RivalHouse? noHouse = declineCircleMeeting(
       circle: circle0,
       investor: durand,
@@ -10236,8 +10184,7 @@ void main() {
       contains('taken his business to ${house.name}'),
     );
     expect(rivals.inheritances, hasLength(1));
-    expect(rivals.inheritances.single.kind,
-        RivalInheritanceKind.circleEmptied);
+    expect(rivals.inheritances.single.kind, RivalInheritanceKind.circleEmptied);
     expect(rivals.inheritances.single.rivalID, house.id);
   });
 
@@ -10317,8 +10264,9 @@ void main() {
     final String? houseID = circle.withdrawnTo['bernard-barook'];
     expect(houseID, isNotNull);
     final RivalHouse house = rivals.houseFor(houseID!)!;
-    final TrayItem memo =
-        tray.itemFor('memo-circle-missed-bernard-barook-192604')!;
+    final TrayItem memo = tray.itemFor(
+      'memo-circle-missed-bernard-barook-192604',
+    )!;
     expect(memo.subject, 'An Introduction Missed');
     expect(memo.body, contains('has taken his account to ${house.name}'));
     expect(
@@ -10447,13 +10395,15 @@ void main() {
   // the seated houses by name and repute, and under one of
   // them the inheritance the ledger carries; an empty street
   // seated from a standing save says so in its own words.
-  testWidgets('The Other Houses page states the street as it stands',
-      (WidgetTester tester) async {
+  testWidgets('The Other Houses page states the street as it stands', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-page-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-rivals-page-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -10487,19 +10437,14 @@ void main() {
     );
     session.rivals = rivals;
 
-    await tester.pumpWidget(
-      MaterialApp(home: RivalsPage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: RivalsPage(session: session)));
     await _settleUntil(
       tester,
       () => find.text(rivals.houses.first.name).evaluate().isNotEmpty,
     );
     for (final RivalHouse house in rivals.houses) {
       expect(find.text(house.name), findsOneWidget);
-      expect(
-        find.textContaining('The street holds them at'),
-        findsWidgets,
-      );
+      expect(find.textContaining('The street holds them at'), findsWidgets);
     }
     expect(
       find.textContaining(
@@ -10522,9 +10467,7 @@ void main() {
       seatedOn: const GameDate(year: 1926, month: 1, day: 2),
       fromStandingConfig: true,
     );
-    await tester.pumpWidget(
-      MaterialApp(home: RivalsPage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: RivalsPage(session: session)));
     await _settleUntil(
       tester,
       () => find
@@ -10541,13 +10484,15 @@ void main() {
   // The assistant states the rivals from real state (Decision
   // 97): her Other Houses answer names the seated street and
   // what neglect has sent it, read from the rivals' state.
-  testWidgets('The assistant states the other houses from the record',
-      (WidgetTester tester) async {
+  testWidgets('The assistant states the other houses from the record', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-rivals-talk-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-rivals-talk-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -10660,8 +10605,9 @@ void main() {
   // The office states the posture it was founded under: a
   // Classroom founding stands in the office with its own
   // capital and its own terms, and no other posture's figures.
-  testWidgets('The office states the Classroom posture it was founded under',
-      (WidgetTester tester) async {
+  testWidgets('The office states the Classroom posture it was founded under', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -10711,10 +10657,7 @@ void main() {
       find.textContaining('guidance stands at its fullest'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('insolvency alone judges it'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('insolvency alone judges it'), findsOneWidget);
     expect(find.textContaining('does not change'), findsOneWidget);
     expect(find.textContaining('\$5,000'), findsNothing);
   });
@@ -10723,8 +10666,9 @@ void main() {
   // Hardcore terms — the posture-blind path that should differ
   // and does: less capital, the quietest guidance, and the
   // same insolvency reading every posture carries.
-  testWidgets('The office states the Hardcore posture it was founded under',
-      (WidgetTester tester) async {
+  testWidgets('The office states the Hardcore posture it was founded under', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -10770,10 +10714,7 @@ void main() {
       find.textContaining('guidance stands at its quietest'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('insolvency alone judges it'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('insolvency alone judges it'), findsOneWidget);
     expect(find.textContaining('\$25,000'), findsNothing);
   });
 
@@ -10782,13 +10723,15 @@ void main() {
   // carries the posture's own capital, its founding book's
   // shape from the roster record, and what a failure would
   // leave the firm.
-  testWidgets('The assistant states the posture from the record',
-      (WidgetTester tester) async {
+  testWidgets('The assistant states the posture from the record', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-posture-talk-');
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-posture-talk-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -10848,10 +10791,7 @@ void main() {
       find.textContaining('My guidance stands at its quietest'),
       findsOneWidget,
     );
-    expect(
-      find.textContaining('insolvency alone judges it'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('insolvency alone judges it'), findsOneWidget);
     expect(
       find.textContaining('The posture does not change in play'),
       findsOneWidget,
@@ -10861,10 +10801,12 @@ void main() {
   // A restored firm keeps the posture it was founded under:
   // the difficulty rides the save in the config, and the
   // restored engine seats the same capital the founding did.
-  testWidgets('A restored firm keeps the posture it was founded under',
-      (WidgetTester tester) async {
-    final Directory documents =
-        Directory.systemTemp.createTempSync('stocks-dynasty-posture-save-');
+  testWidgets('A restored firm keeps the posture it was founded under', (
+    WidgetTester tester,
+  ) async {
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-posture-save-',
+    );
     addTearDown(() {
       if (documents.existsSync()) {
         documents.deleteSync(recursive: true);
@@ -10896,8 +10838,9 @@ void main() {
   // count stands in the run — a founding that picks three
   // houses writes a street of three to the rivals file, and
   // the office's Other Houses door opens on those very names.
-  testWidgets('The founding seats the street the player chose',
-      (WidgetTester tester) async {
+  testWidgets('The founding seats the street the player chose', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -10931,10 +10874,7 @@ void main() {
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
 
-    await _settleUntilLong(
-      tester,
-      () => _rivalsStateOnDisk(documents) != null,
-    );
+    await _settleUntilLong(tester, () => _rivalsStateOnDisk(documents) != null);
     final RivalsState street = _rivalsStateOnDisk(documents)!;
     expect(street.chosenCount, 3);
     expect(street.houses, hasLength(3));
@@ -11066,16 +11006,13 @@ void main() {
       deck: deck,
       pack: pack,
     );
-    expect(
-      record.groups.map((CreditsGroup group) => group.heading),
-      <String>[
-        'Encyclopedia Entries',
-        'Company Profiles',
-        'News',
-        'Stock Prices',
-        'The Commission Schedule',
-      ],
-    );
+    expect(record.groups.map((CreditsGroup group) => group.heading), <String>[
+      'Encyclopedia Entries',
+      'Company Profiles',
+      'News',
+      'Stock Prices',
+      'The Commission Schedule',
+    ]);
     CreditsGroup group(String heading) {
       return record.groups.firstWhere(
         (CreditsGroup group) => group.heading == heading,
@@ -11098,19 +11035,17 @@ void main() {
       group('Company Profiles').blocks.single.line,
       contains('thirty companies stand on the same pair of records'),
     );
-    // The News group spans both decks since the Era
-    // Transition build (Dec 13, 2026): the Era 2 deck's
-    // carriers stand in the record beside the Chronicle, each
-    // source cited once with the run of its issues.
-    expect(group('News').citations, hasLength(31));
+    // The News group spans all three decks since the Era 3
+    // transition build (Dec 14, 2026): the Era 2 and Era 3
+    // decks' carriers stand in the record beside the
+    // Chronicle, each source cited once with the run of its
+    // issues.
+    expect(group('News').citations, hasLength(47));
     expect(
       group('News').citations.first,
-      'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 31, 1949',
+      'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 29, 1962',
     );
-    expect(
-      group('News').citations,
-      contains('Maloney Act, Jun 25, 1938'),
-    );
+    expect(group('News').citations, contains('Maloney Act, Jun 25, 1938'));
     expect(
       group('News').citations,
       contains('SEC Net Capital Rule, Jan 2, 1943'),
@@ -11118,7 +11053,7 @@ void main() {
     expect(
       group('News').blocks.single.line,
       contains(
-        '134 items from seventy-eight issues of thirty-one '
+        '180 items from 123 issues of forty-seven '
         'chronicles of the trade',
       ),
     );
@@ -11206,16 +11141,17 @@ void main() {
       events: const <MarketEvent>[],
       dataStatus: VerificationStatus.unverified,
     );
-    final CompanyDescriptions fixtureDescriptions =
-        CompanyDescriptions(<String, CompanyDescription>{
-          'fixture-company': CompanyDescription(
-            id: 'fixture-company',
-            name: 'Fixture Company',
-            asOf: GameDate(year: 2001, month: 1, day: 2),
-            text: 'A fixture description.',
-            citations: <String>['Fixture Source, 2001'],
-          ),
-        });
+    final CompanyDescriptions fixtureDescriptions = CompanyDescriptions(
+      <String, CompanyDescription>{
+        'fixture-company': CompanyDescription(
+          id: 'fixture-company',
+          name: 'Fixture Company',
+          asOf: GameDate(year: 2001, month: 1, day: 2),
+          text: 'A fixture description.',
+          citations: <String>['Fixture Source, 2001'],
+        ),
+      },
+    );
     final NewsDeck fixtureDeck = NewsDeck(<NewsItem>[
       NewsItem(
         date: GameDate(year: 2001, month: 6, day: 30),
@@ -11284,236 +11220,234 @@ void main() {
   // Moody's Manual and the Chronicle are links; The Annalist,
   // the New York Times, and Jones stand in plain type, never
   // dressed as links.
-  testWidgets('The credits page stands in the book and links only held addresses', (
+  testWidgets(
+    'The credits page stands in the book and links only held addresses',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.runAsync(() async {
+        await loadCompanyDescriptions();
+        await loadNewsDeck();
+        await loadStarterPack();
+      });
+      late final MarketDataPack pack;
+      await tester.runAsync(() async {
+        pack = await loadStarterPack();
+      });
+      final Company steel = pack.companies.firstWhere(
+        (Company company) => company.id == 'united-states-steel',
+      );
+
+      await tester.pumpWidget(const StocksDynastyApp());
+      await _foundAndOpenOffice(tester);
+      await tester.ensureVisible(find.text('Trading Floor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trading Floor'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(ValueKey<String>('board-row-${steel.id}')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
+      await tester.pumpAndSettle();
+      final Finder door = find.byKey(
+        const ValueKey<String>('ticket-company-detail'),
+      );
+      await tester.ensureVisible(door);
+      await tester.pumpAndSettle();
+      await tester.tap(door);
+      await tester.pumpAndSettle();
+      final Finder page = find.byType(CompanyDetailPage);
+      expect(page, findsOneWidget);
+      final Finder dividendLink = find.descendant(
+        of: page,
+        matching: find.text('Dividend'),
+      );
+      await tester.ensureVisible(dividendLink);
+      await tester.pumpAndSettle();
+      await tester.tap(dividendLink);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read the Full Article'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EncyclopediaArticlePage), findsOneWidget);
+
+      // The footer's Credits plaque opens the page.
+      final Finder articleList = find.descendant(
+        of: find.byType(EncyclopediaArticlePage),
+        matching: find.byType(ListView),
+      );
+      final Finder creditsPlaque = find.descendant(
+        of: find.byType(EncyclopediaArticlePage),
+        matching: find.text('Credits'),
+      );
+      for (int i = 0; i < 12 && creditsPlaque.evaluate().isEmpty; i++) {
+        await tester.drag(articleList, const Offset(0, -420));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(creditsPlaque);
+      await tester.pumpAndSettle();
+      await tester.tap(creditsPlaque);
+      await tester.pumpAndSettle();
+      expect(find.byType(EncyclopediaCreditsPage), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(EncyclopediaCreditsPage),
+          matching: find.text('Credits'),
+        ),
+        findsOneWidget,
+      );
+
+      // The whole page, group by group, scrolled into view.
+      final Finder creditsList = find.descendant(
+        of: find.byType(EncyclopediaCreditsPage),
+        matching: find.byType(ListView),
+      );
+      Future<void> reveal(Finder target) async {
+        for (int i = 0; i < 16 && target.evaluate().isEmpty; i++) {
+          await tester.drag(creditsList, const Offset(0, -420));
+          await tester.pumpAndSettle();
+        }
+        // Widgets, not one widget: the Moody's citation stands
+        // in two groups of the page, as the record carries it.
+        expect(target, findsWidgets);
+      }
+
+      // Link and plain, both ways, checked while each citation
+      // stands in view: a held destination renders the citation
+      // as a button; an unheld source stands as plain text with
+      // no button around it.
+      void expectLinked(String citation) {
+        expect(
+          find.ancestor(
+            of: find.text(citation).first,
+            matching: find.byType(TextButton),
+          ),
+          findsOneWidget,
+          reason: '$citation should render as a link',
+        );
+      }
+
+      void expectPlain(String citation) {
+        expect(
+          find.ancestor(
+            of: find.text(citation),
+            matching: find.byType(TextButton),
+          ),
+          findsNothing,
+          reason: '$citation should stand in plain type',
+        );
+      }
+
+      await reveal(find.text('Encyclopedia Entries'));
+      await reveal(find.text("Moody's Manual, 1926"));
+      expectLinked("Moody's Manual, 1926");
+      await reveal(find.text('Commercial and Financial Chronicle, Oct 1926'));
+      expectLinked('Commercial and Financial Chronicle, Oct 1926');
+      await reveal(find.text('Company Profiles'));
+      await reveal(find.text('Commercial and Financial Chronicle, Jan 1926'));
+      await reveal(find.text('News'));
+      await reveal(
+        find.text(
+          'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 29, 1962',
+        ),
+      );
+      await reveal(find.text('Stock Prices'));
+      await reveal(find.text('The Annalist, 1926'));
+      expectPlain('The Annalist, 1926');
+      await reveal(find.text('Commercial and Financial Chronicle, 1926'));
+      expectLinked('Commercial and Financial Chronicle, 1926');
+      await reveal(find.text('New York Times, 1926'));
+      expectPlain('New York Times, 1926');
+      await reveal(find.text('The Commission Schedule'));
+      await reveal(find.text('Jones, 2002'));
+      expectPlain('Jones, 2002');
+    },
+  );
+
+  testWidgets('The core trading flow passes the accessibility guidelines', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-
-    await tester.runAsync(() async {
-      await loadCompanyDescriptions();
-      await loadNewsDeck();
-      await loadStarterPack();
-    });
-    late final MarketDataPack pack;
-    await tester.runAsync(() async {
-      pack = await loadStarterPack();
-    });
-    final Company steel = pack.companies.firstWhere(
-      (Company company) => company.id == 'united-states-steel',
-    );
+    final SemanticsHandle semantics = tester.ensureSemantics();
 
     await tester.pumpWidget(const StocksDynastyApp());
     await _foundAndOpenOffice(tester);
+
     await tester.ensureVisible(find.text('Trading Floor'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trading Floor'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(ValueKey<String>('board-row-${steel.id}')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey<String>('board-row-${steel.id}')));
-    await tester.pumpAndSettle();
-    final Finder door = find.byKey(
-      const ValueKey<String>('ticket-company-detail'),
-    );
-    await tester.ensureVisible(door);
-    await tester.pumpAndSettle();
-    await tester.tap(door);
-    await tester.pumpAndSettle();
-    final Finder page = find.byType(CompanyDetailPage);
-    expect(page, findsOneWidget);
-    final Finder dividendLink = find.descendant(
-      of: page,
-      matching: find.text('Dividend'),
-    );
-    await tester.ensureVisible(dividendLink);
-    await tester.pumpAndSettle();
-    await tester.tap(dividendLink);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Read the Full Article'));
-    await tester.pumpAndSettle();
-    expect(find.byType(EncyclopediaArticlePage), findsOneWidget);
 
-    // The footer's Credits plaque opens the page.
-    final Finder articleList = find.descendant(
-      of: find.byType(EncyclopediaArticlePage),
-      matching: find.byType(ListView),
+    // The mechanical gate of Decision 106 (the audit's
+    // finding F12): the floor as it stands — board, firm bar,
+    // and advance control — meets the text contrast and
+    // labeled tap target guidelines, so a failure of the
+    // F1 class fails here from now on, not at the next audit.
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // The ticket open on Steel, its figures and plaques
+    // standing: the same gate over the flow's working state.
+    final Finder steelRow = find.byKey(
+      const ValueKey<String>('board-row-united-states-steel'),
     );
-    final Finder creditsPlaque = find.descendant(
-      of: find.byType(EncyclopediaArticlePage),
-      matching: find.text('Credits'),
-    );
-    for (int i = 0; i < 12 && creditsPlaque.evaluate().isEmpty; i++) {
-      await tester.drag(articleList, const Offset(0, -420));
-      await tester.pumpAndSettle();
-    }
-    await tester.ensureVisible(creditsPlaque);
+    await tester.ensureVisible(steelRow);
     await tester.pumpAndSettle();
-    await tester.tap(creditsPlaque);
+    await tester.tap(steelRow);
     await tester.pumpAndSettle();
-    expect(find.byType(EncyclopediaCreditsPage), findsOneWidget);
-    expect(
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    // A trade made: its outcome stands in a live region, so
+    // a screen reader hears the fill (finding F3).
+    final Finder ticket = find.byKey(const ValueKey<String>('order-ticket'));
+    await tester.ensureVisible(ticket);
+    await tester.pumpAndSettle();
+    await tester.tap(
       find.descendant(
-        of: find.byType(EncyclopediaCreditsPage),
-        matching: find.text('Credits'),
-      ),
-      findsOneWidget,
-    );
-
-    // The whole page, group by group, scrolled into view.
-    final Finder creditsList = find.descendant(
-      of: find.byType(EncyclopediaCreditsPage),
-      matching: find.byType(ListView),
-    );
-    Future<void> reveal(Finder target) async {
-      for (int i = 0; i < 16 && target.evaluate().isEmpty; i++) {
-        await tester.drag(creditsList, const Offset(0, -420));
-        await tester.pumpAndSettle();
-      }
-      // Widgets, not one widget: the Moody's citation stands
-      // in two groups of the page, as the record carries it.
-      expect(target, findsWidgets);
-    }
-
-    // Link and plain, both ways, checked while each citation
-    // stands in view: a held destination renders the citation
-    // as a button; an unheld source stands as plain text with
-    // no button around it.
-    void expectLinked(String citation) {
-      expect(
-        find.ancestor(
-          of: find.text(citation).first,
-          matching: find.byType(TextButton),
-        ),
-        findsOneWidget,
-        reason: '$citation should render as a link',
-      );
-    }
-
-    void expectPlain(String citation) {
-      expect(
-        find.ancestor(
-          of: find.text(citation),
-          matching: find.byType(TextButton),
-        ),
-        findsNothing,
-        reason: '$citation should stand in plain type',
-      );
-    }
-
-    await reveal(find.text('Encyclopedia Entries'));
-    await reveal(find.text("Moody's Manual, 1926"));
-    expectLinked("Moody's Manual, 1926");
-    await reveal(find.text('Commercial and Financial Chronicle, Oct 1926'));
-    expectLinked('Commercial and Financial Chronicle, Oct 1926');
-    await reveal(find.text('Company Profiles'));
-    await reveal(find.text('Commercial and Financial Chronicle, Jan 1926'));
-    await reveal(find.text('News'));
-    await reveal(
-      find.text(
-        'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 31, 1949',
+        of: ticket,
+        matching: find.widgetWithText(ElevatedButton, 'Buy'),
       ),
     );
-    await reveal(find.text('Stock Prices'));
-    await reveal(find.text('The Annalist, 1926'));
-    expectPlain('The Annalist, 1926');
-    await reveal(find.text('Commercial and Financial Chronicle, 1926'));
-    expectLinked('Commercial and Financial Chronicle, 1926');
-    await reveal(find.text('New York Times, 1926'));
-    expectPlain('New York Times, 1926');
-    await reveal(find.text('The Commission Schedule'));
-    await reveal(find.text('Jones, 2002'));
-    expectPlain('Jones, 2002');
+    await tester.pumpAndSettle();
+    final Finder tradeMessage = find.textContaining('Bought 10 shares');
+    expect(tradeMessage, findsOneWidget);
+    expect(
+      tester
+          .getSemantics(tradeMessage)
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+      reason: 'the trade outcome is announced, not only printed',
+    );
+
+    // A step taken: the slip that reports it is a live region
+    // too (finding F4) — the settle half of the flow speaks
+    // its outcome as the trade half does.
+    await _tapAdvance(tester);
+    Finder slipLine = find.textContaining('touched the firm in this step');
+    if (slipLine.evaluate().isEmpty) {
+      slipLine = find.textContaining('Dividend Received');
+    }
+    expect(slipLine, findsOneWidget);
+    expect(
+      tester
+          .getSemantics(slipLine)
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+      reason: 'the step report is announced, not only printed',
+    );
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
   });
-
-  testWidgets(
-    'The core trading flow passes the accessibility guidelines',
-    (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1440, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      final SemanticsHandle semantics = tester.ensureSemantics();
-
-      await tester.pumpWidget(const StocksDynastyApp());
-      await _foundAndOpenOffice(tester);
-
-      await tester.ensureVisible(find.text('Trading Floor'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Trading Floor'));
-      await tester.pumpAndSettle();
-
-      // The mechanical gate of Decision 106 (the audit's
-      // finding F12): the floor as it stands — board, firm bar,
-      // and advance control — meets the text contrast and
-      // labeled tap target guidelines, so a failure of the
-      // F1 class fails here from now on, not at the next audit.
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-
-      // The ticket open on Steel, its figures and plaques
-      // standing: the same gate over the flow's working state.
-      final Finder steelRow = find.byKey(
-        const ValueKey<String>('board-row-united-states-steel'),
-      );
-      await tester.ensureVisible(steelRow);
-      await tester.pumpAndSettle();
-      await tester.tap(steelRow);
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-
-      // A trade made: its outcome stands in a live region, so
-      // a screen reader hears the fill (finding F3).
-      final Finder ticket = find.byKey(
-        const ValueKey<String>('order-ticket'),
-      );
-      await tester.ensureVisible(ticket);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: ticket,
-          matching: find.widgetWithText(ElevatedButton, 'Buy'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final Finder tradeMessage = find.textContaining('Bought 10 shares');
-      expect(tradeMessage, findsOneWidget);
-      expect(
-        tester
-            .getSemantics(tradeMessage)
-            .getSemanticsData()
-            .flagsCollection
-            .isLiveRegion,
-        isTrue,
-        reason: 'the trade outcome is announced, not only printed',
-      );
-
-      // A step taken: the slip that reports it is a live region
-      // too (finding F4) — the settle half of the flow speaks
-      // its outcome as the trade half does.
-      await _tapAdvance(tester);
-      Finder slipLine = find.textContaining('touched the firm in this step');
-      if (slipLine.evaluate().isEmpty) {
-        slipLine = find.textContaining('Dividend Received');
-      }
-      expect(slipLine, findsOneWidget);
-      expect(
-        tester
-            .getSemantics(slipLine)
-            .getSemanticsData()
-            .flagsCollection
-            .isLiveRegion,
-        isTrue,
-        reason: 'the step report is announced, not only printed',
-      );
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      semantics.dispose();
-    },
-  );
 
   testWidgets('Reduce Motion makes the page changes instant', (
     WidgetTester tester,
@@ -11738,7 +11672,10 @@ void main() {
     expect(transLux.isLease, isTrue);
     expect(transLux.monthlyLeaseCents, 5000);
     expect(transLux.priceCents, 0);
-    expect(transLux.availableFrom, const GameDate(year: 1927, month: 1, day: 1));
+    expect(
+      transLux.availableFrom,
+      const GameDate(year: 1927, month: 1, day: 1),
+    );
     final FixtureCatalogEntry radio = fixtureCatalogEntry('radio-console')!;
     expect(radio.isLease, isFalse);
     expect(radio.priceCents, 15000);
@@ -11751,8 +11688,10 @@ void main() {
       fixtureRegisterEntry('teleregister-board')?.name,
       'Teleregister Automatic Quotation Board',
     );
-    expect(fixtureRegisterEntry('board-enlargement')?.name,
-        'A Larger Quotations Board');
+    expect(
+      fixtureRegisterEntry('board-enlargement')?.name,
+      'A Larger Quotations Board',
+    );
 
     // The radio refuses before its year and sells in it, at
     // the list price, once.
@@ -11836,8 +11775,10 @@ void main() {
       priced[0].id, // Already held: it chalks once, as a holding.
       'no-such-company', // Not in the pack: it does not chalk.
     ]);
-    List<BoardEntry> entries =
-        quotationsBoardEntries(engine: engine, house: house);
+    List<BoardEntry> entries = quotationsBoardEntries(
+      engine: engine,
+      house: house,
+    );
     expect(
       entries.map((BoardEntry entry) => entry.companyID).toList(),
       <String>[priced[0].id, priced[1].id, priced[2].id],
@@ -11938,9 +11879,11 @@ void main() {
       const GameDate(year: 1929, month: 10, day: 23),
     );
     expect(
-      tapePriceOf(engine: engine, companyID: 'lag-co', house: house)
-          ?.closeEighths
-          .eighths,
+      tapePriceOf(
+        engine: engine,
+        companyID: 'lag-co',
+        house: house,
+      )?.closeEighths.eighths,
       880,
     );
     // And an order worked at the printed tape fills at its
@@ -12156,7 +12099,11 @@ void main() {
     // morning's action crosses.
     final GameEngine engine = _foundingEngine(loaded);
     engine.execute(
-      const Order(side: OrderSide.buy, companyID: 'general-electric', shares: 12),
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'general-electric',
+        shares: 12,
+      ),
     );
     engine.clock.moveTo(const GameDate(year: 1932, month: 12, day: 1));
     StepReport report = engine.step();
@@ -12219,9 +12166,7 @@ void main() {
     );
     unawaited(session.open());
     await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
 
     // The founding room: the dome's machine, no screen, no
@@ -12235,10 +12180,7 @@ void main() {
       find.byKey(const ValueKey<String>('room-radio-console')),
       findsNothing,
     );
-    expect(
-      find.byKey(const ValueKey<String>('room-black-box')),
-      findsNothing,
-    );
+    expect(find.byKey(const ValueKey<String>('room-black-box')), findsNothing);
     final Finder calendar = find.byKey(const ValueKey<String>('room-calendar'));
     expect(
       find.descendant(of: calendar, matching: find.text('2')),
@@ -12250,9 +12192,7 @@ void main() {
     );
     expect(find.text('Saturday the 2nd'), findsNothing);
     final double staffTopStanding = tester
-        .getTopLeft(
-          find.byKey(const ValueKey<String>('room-door-staffing')),
-        )
+        .getTopLeft(find.byKey(const ValueKey<String>('room-door-staffing')))
         .dy;
 
     // The fixtures stand: the screen's lease taken, the
@@ -12273,9 +12213,7 @@ void main() {
         pricePaidCents: 15000,
       ),
     );
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<String>('room-trans-lux-screen')),
@@ -12291,9 +12229,7 @@ void main() {
     );
     // The staff board's door has risen with its board.
     final double staffTopRisen = tester
-        .getTopLeft(
-          find.byKey(const ValueKey<String>('room-door-staffing')),
-        )
+        .getTopLeft(find.byKey(const ValueKey<String>('room-door-staffing')))
         .dy;
     expect(staffTopRisen, lessThan(staffTopStanding));
     // And the office record states the service in its new
@@ -12440,13 +12376,9 @@ void main() {
     // the Era 1 paper on the calendar card, the deep rust on
     // its band, the era green on the wainscot.
     engine.clock.moveTo(const GameDate(year: 1939, month: 12, day: 30));
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
-    final Finder calendar = find.byKey(
-      const ValueKey<String>('room-calendar'),
-    );
+    final Finder calendar = find.byKey(const ValueKey<String>('room-calendar'));
     expect(
       find.descendant(of: calendar, matching: find.text('30')),
       findsOneWidget,
@@ -12491,9 +12423,7 @@ void main() {
     // the deep red band, the olive wainscot — and its
     // technology standing as it stood, no machine added.
     engine.clock.moveTo(const GameDate(year: 1941, month: 10, day: 15));
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: calendar, matching: find.text('15')),
@@ -12582,9 +12512,7 @@ void main() {
     );
     unawaited(session.open());
     await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
-    await tester.pumpWidget(
-      MaterialApp(home: OfficePage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
     await tester.pumpAndSettle();
 
     // The top drawer's egg: the ticket stub.
@@ -12621,8 +12549,9 @@ void main() {
   // Trans-Lux does not stand before its year, and the
   // register states the two unpriced fixtures with no
   // control anywhere on them.
-  testWidgets('The catalog states the ticker service and the register',
-      (WidgetTester tester) async {
+  testWidgets('The catalog states the ticker service and the register', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -12638,10 +12567,7 @@ void main() {
 
     // The service's panel: the dome, at its documented rate.
     expect(find.text('The Ticker Service — the Glass Dome'), findsOneWidget);
-    expect(
-      find.textContaining('Lease — \$25 a month'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Lease — \$25 a month'), findsOneWidget);
     // The screen is a 1927 service: in January 1926 it does
     // not stand in the catalog.
     expect(find.text('Trans-Lux Projection Service'), findsNothing);
@@ -12654,10 +12580,15 @@ void main() {
     expect(find.text('Teleregister Automatic Quotation Board'), findsOneWidget);
     expect(find.text('A Larger Quotations Board'), findsOneWidget);
     expect(find.text('Dow Jones Broad Tape'), findsOneWidget);
+    // The Era 3 research added the Quotron desk unit and
+    // the Trans-Video to the register (Decision 118): five
+    // unpriced fixtures stand in it now.
+    expect(find.text('Quotron Desk Quotation System'), findsOneWidget);
     expect(
-      find.textContaining('Standing in the register'),
-      findsNWidgets(3),
+      find.text('Trans-Lux Trans-Video Closed-Circuit System'),
+      findsOneWidget,
     );
+    expect(find.textContaining('Standing in the register'), findsNWidgets(5));
   });
 
   // The watch control (the board law): a name marked at its
@@ -12730,9 +12661,7 @@ void main() {
       24,
     );
     expect(
-      kEra1VentureCatalog
-          .where((VentureRecord record) => record.seeded)
-          .length,
+      kEra1VentureCatalog.where((VentureRecord record) => record.seeded).length,
       4,
     );
     // Ruling R-1: the Young Loan stands at the $5,000
@@ -12742,14 +12671,8 @@ void main() {
     // Lehman Corporation named; the trading corporation and
     // the leveraged trust stripped of the names that are the
     // trap.
-    expect(
-      ventureRecordFor('kreuger-and-toll')!.name,
-      contains('Kreuger'),
-    );
-    expect(
-      ventureRecordFor('lehman-corporation')!.name,
-      contains('Lehman'),
-    );
+    expect(ventureRecordFor('kreuger-and-toll')!.name, contains('Kreuger'));
+    expect(ventureRecordFor('lehman-corporation')!.name, contains('Lehman'));
     expect(
       ventureRecordFor('sponsored-trading-corporation')!.name,
       isNot(contains('Goldman')),
@@ -12770,11 +12693,7 @@ void main() {
     // precedes the circular, and the stages stand in date
     // order.
     for (final VentureRecord record in kEra1VentureCatalog) {
-      expect(
-        record.closingDate >= record.offerDate,
-        isTrue,
-        reason: record.id,
-      );
+      expect(record.closingDate >= record.offerDate, isTrue, reason: record.id);
       for (int i = 1; i < record.stages.length; i++) {
         expect(
           record.stages[i].date >= record.stages[i - 1].date,
@@ -12793,8 +12712,9 @@ void main() {
     // The drawing's totals stand as drawn.
     expect(book.totalCommittedCents, 1850000);
     expect(book.totalValueCents, 1914500);
-    final VentureHolding caribbean =
-        book.holdingFor('standing-caribbean-sugar')!;
+    final VentureHolding caribbean = book.holdingFor(
+      'standing-caribbean-sugar',
+    )!;
     expect(caribbean.stageReachedLabel, 'Not Yet Closed');
     expect(caribbean.paidCents, 0);
     expect(
@@ -12805,10 +12725,7 @@ void main() {
       book.holdingFor('standing-midland-aviation')!.stageReachedLabel,
       'Interim Mark',
     );
-    expect(
-      ventureNextStageLabel(caribbean),
-      startsWith('Fees at Closing · '),
-    );
+    expect(ventureNextStageLabel(caribbean), startsWith('Fees at Closing · '));
     final VentureBookState restored = VentureBookState.fromJson(
       parseJson(book.encodeCanonical()),
     );
@@ -12833,11 +12750,9 @@ void main() {
     // The Caribbean closing: the commitment is called out of
     // firm cash and the fees land with it — the figures read
     // from the record itself.
-    final VentureRecord record =
-        ventureRecordFor('standing-caribbean-sugar')!;
+    final VentureRecord record = ventureRecordFor('standing-caribbean-sugar')!;
     final VentureStage fees = record.stages.firstWhere(
-      (VentureStage stage) =>
-          stage.kind == VentureStageKind.feesAtClosing,
+      (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     reconcileVentures(
       book: book,
@@ -12873,8 +12788,7 @@ void main() {
     final VentureBookState book = seedVentureBook(
       openedOn: engine.clock.currentDate,
     );
-    final VentureRecord record =
-        ventureRecordFor('standing-midland-aviation')!;
+    final VentureRecord record = ventureRecordFor('standing-midland-aviation')!;
     final VentureStage finalStage = record.stages.last;
     expect(finalStage.kind, VentureStageKind.finalOutcome);
     // The morning before the final: every earlier stage of
@@ -12928,12 +12842,9 @@ void main() {
     // closing: the call pays what stands, the rest stands
     // owing on the holding, and the fees still land.
     const int leave = 100000;
-    engine.firmPortfolio.debitCash(
-      engine.firmPortfolio.cashCents - leave,
-    );
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents - leave);
     final VentureStage fees = record.stages.firstWhere(
-      (VentureStage stage) =>
-          stage.kind == VentureStageKind.feesAtClosing,
+      (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     reconcileVentures(
       book: book,
@@ -12997,22 +12908,31 @@ void main() {
       final VentureRecord record = ventureRecordFor(id)!;
       final VentureHolding holding = book.holdingFor(id)!;
       expect(holding.settled, isFalse, reason: id);
+      // The records run on into the later eras' books (the
+      // Era 3 transition build appended their 1953 stages):
+      // at the era's end the holding stands at the last
+      // stage landed by December 1936.
       expect(
         holding.valueCents,
-        record.stages.last.valueAfterCents,
+        record.stages
+            .lastWhere(
+              (VentureStage stage) =>
+                  stage.date <= const GameDate(year: 1936, month: 12, day: 31),
+            )
+            .valueAfterCents,
         reason: id,
       );
       // Peru's book runs on into Era 2 (the Era Transition
       // build): its 1947 stage stands next. The two German
-      // records carry no stage between 1936 and Era 3, and
-      // read as carried.
-      expect(
-        ventureNextStageLabel(holding),
-        id == 'republic-of-peru'
-            ? 'Interim Mark · Jun 1947'
-            : 'Carried into Era 2',
-        reason: id,
-      );
+      // records carry no stage between 1936 and their 1953
+      // settlements (Decision 113): the Young Loan's
+      // conversion stands next, in January 1953, and the
+      // municipal loan's signing in February.
+      expect(ventureNextStageLabel(holding), switch (id) {
+        'republic-of-peru' => 'Interim Mark · Jun 1947',
+        'german-municipal-loan' => 'Interim Mark · Feb 1953',
+        _ => 'Interim Mark · Jan 1953',
+      }, reason: id);
     }
   });
 
@@ -13020,8 +12940,7 @@ void main() {
     final VentureBookState book = VentureBookState(
       openedOn: const GameDate(year: 1926, month: 1, day: 2),
     );
-    final VentureRecord record =
-        ventureRecordFor('great-lakes-shipping')!;
+    final VentureRecord record = ventureRecordFor('great-lakes-shipping')!;
     bool stands(GameDate date) => standingVentureOffers(
       book: book,
       today: date,
@@ -13137,10 +13056,7 @@ void main() {
     // The desk is a core flow of the firm: the same automated
     // gate the trading floor stands under (Decision 106).
     await expectLater(tester, meetsGuideline(textContrastGuideline));
-    await expectLater(
-      tester,
-      meetsGuideline(labeledTapTargetGuideline),
-    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantics.dispose();
   });
 
@@ -13167,9 +13083,8 @@ void main() {
     await _settleUntilLong(tester, () => file.existsSync());
     late final VentureBookState loaded;
     await tester.runAsync(() async {
-      loaded = await FirmSaveStore.inDirectory(
-        documents,
-      ).loadVentureBook('firm-test-venture2');
+      loaded = await FirmSaveStore.inDirectory(documents)
+          .loadVentureBook('firm-test-venture2');
     });
     expect(loaded, book);
     expect(loaded.encodeCanonical(), book.encodeCanonical());
@@ -13250,10 +13165,10 @@ void main() {
 
   test('The Hardcore deal is deterministic from the seed', () {
     String dealOf(int seed) => <String>[
-          for (final VentureRecord record in kEra1VentureCatalog)
-            if (!record.seeded)
-              '${record.id}>${hardcoreVentureDonor(record, firmSeed: seed).id}',
-        ].join(' ');
+      for (final VentureRecord record in kEra1VentureCatalog)
+        if (!record.seeded)
+          '${record.id}>${hardcoreVentureDonor(record, firmSeed: seed).id}',
+    ].join(' ');
     // The same seed deals the same run, read as often as asked.
     expect(dealOf(42), dealOf(42));
     // A different seed deals the era again.
@@ -13342,13 +13257,13 @@ void main() {
     };
     const Map<String, Map<String, int>> countedByBand =
         <String, Map<String, int>>{
-      '1926': <String, int>{'whole': 2, 'failed': 1, 'mixed': 0},
-      '1927': <String, int>{'whole': 1, 'failed': 2, 'mixed': 1},
-      '1928': <String, int>{'whole': 0, 'failed': 2, 'mixed': 1},
-      '1929': <String, int>{'whole': 1, 'failed': 5, 'mixed': 0},
-      '1930-1932': <String, int>{'whole': 3, 'failed': 0, 'mixed': 1},
-      '1933-1936': <String, int>{'whole': 1, 'failed': 0, 'mixed': 2},
-    };
+          '1926': <String, int>{'whole': 2, 'failed': 1, 'mixed': 0},
+          '1927': <String, int>{'whole': 1, 'failed': 2, 'mixed': 1},
+          '1928': <String, int>{'whole': 0, 'failed': 2, 'mixed': 1},
+          '1929': <String, int>{'whole': 1, 'failed': 5, 'mixed': 0},
+          '1930-1932': <String, int>{'whole': 3, 'failed': 0, 'mixed': 1},
+          '1933-1936': <String, int>{'whole': 1, 'failed': 0, 'mixed': 2},
+        };
     // The classification table itself tallies to the counted
     // mix, band by band.
     for (final MapEntry<String, Map<String, int>> band
@@ -13370,8 +13285,7 @@ void main() {
     // proportions whatever the seed.
     double terminalFraction(List<VentureStage> stages, int allotted) {
       final VentureStage last = stages.lastWhere(
-        (VentureStage stage) =>
-            stage.kind != VentureStageKind.feesAtClosing,
+        (VentureStage stage) => stage.kind != VentureStageKind.feesAtClosing,
       );
       return last.valueAfterCents / allotted;
     }
@@ -13412,10 +13326,7 @@ void main() {
     // and in the run it settles at a fraction of its ticket —
     // a player who knows the history cannot know it.
     final VentureRecord record = ventureRecordFor('lehman-corporation')!;
-    expect(
-      hardcoreVentureDonor(record, firmSeed: 42).id,
-      'foshay-company',
-    );
+    expect(hardcoreVentureDonor(record, firmSeed: 42).id, 'foshay-company');
     final List<VentureStage> dealt = effectiveVentureStages(
       record,
       difficulty: Difficulty.hardcore,
@@ -13535,14 +13446,10 @@ void main() {
     // the historical value stands nowhere in the tray.
     final TrayItem settlement = tray.items.lastWhere(
       (TrayItem item) =>
-          item.id ==
-          'memo-venture-${record.id}-${record.stages.length - 1}',
+          item.id == 'memo-venture-${record.id}-${record.stages.length - 1}',
     );
     expect(settlement.subject, 'A Venture Settled');
-    expect(
-      settlement.body,
-      contains(formatCents(25000)),
-    );
+    expect(settlement.body, contains(formatCents(25000)));
     expect(
       settlement.body,
       isNot(contains(formatCents(record.stages.last.valueAfterCents))),
@@ -13600,22 +13507,29 @@ void main() {
       // Peru's dealt path runs one stage past the boundary
       // (its 1947 stage, Era 2's book): at the era's end the
       // holding stands at the dealt value of its last landed
-      // stage, the fifth. The German records' paths end at
-      // the boundary, as they stood.
+      // stage, the fifth. The German records' dealt paths
+      // likewise stand at their last stages landed by the
+      // boundary — their 1953 stages stand in the records
+      // now (the Era 3 transition build), dealt like the
+      // rest, but no stage of 1953 has landed in 1936.
       expect(
         holding.valueCents,
         id == 'republic-of-peru'
             ? dealt[4].valueAfterCents
-            : dealt.last.valueAfterCents,
+            : dealt
+                  .lastWhere(
+                    (VentureStage stage) =>
+                        stage.date <=
+                        const GameDate(year: 1936, month: 12, day: 31),
+                  )
+                  .valueAfterCents,
         reason: id,
       );
-      expect(
-        ventureNextStageLabel(holding),
-        id == 'republic-of-peru'
-            ? 'Interim Mark · Jun 1947'
-            : 'Carried into Era 2',
-        reason: id,
-      );
+      expect(ventureNextStageLabel(holding), switch (id) {
+        'republic-of-peru' => 'Interim Mark · Jun 1947',
+        'german-municipal-loan' => 'Interim Mark · Feb 1953',
+        _ => 'Interim Mark · Jan 1953',
+      }, reason: id);
     }
     // The deal moved at least one of the three off its
     // recorded mark: at seed 42 the German loan's path is
@@ -13624,7 +13538,14 @@ void main() {
     final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
     expect(
       book.holdingFor(german.id)!.valueCents,
-      isNot(german.stages.last.valueAfterCents),
+      isNot(
+        german.stages
+            .lastWhere(
+              (VentureStage stage) =>
+                  stage.date <= const GameDate(year: 1936, month: 12, day: 31),
+            )
+            .valueAfterCents,
+      ),
     );
   });
 
@@ -13703,10 +13624,7 @@ void main() {
     expect(book.totalSettledInCashCents, expectedTotal);
     // The Caribbean Sugar Bonds stand not yet closed at the
     // founding: nothing of theirs has settled into cash.
-    expect(
-      book.holdingFor('standing-caribbean-sugar')!.settledInCashCents,
-      0,
-    );
+    expect(book.holdingFor('standing-caribbean-sugar')!.settledInCashCents, 0);
     // The drawing's standing book: the three fees — forty,
     // ninety, and fifty dollars — stand settled in cash.
     expect(book.totalSettledInCashCents, 18000);
@@ -13716,11 +13634,11 @@ void main() {
     final VentureBookState liveBook = seedVentureBook(
       openedOn: engine.clock.currentDate,
     );
-    final VentureRecord caribbean =
-        ventureRecordFor('standing-caribbean-sugar')!;
+    final VentureRecord caribbean = ventureRecordFor(
+      'standing-caribbean-sugar',
+    )!;
     final VentureStage fees = caribbean.stages.firstWhere(
-      (VentureStage stage) =>
-          stage.kind == VentureStageKind.feesAtClosing,
+      (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     reconcileVentures(
       book: liveBook,
@@ -13741,11 +13659,9 @@ void main() {
     final VentureBookState book = seedVentureBook(
       openedOn: engine.clock.currentDate,
     );
-    final VentureRecord record =
-        ventureRecordFor('standing-midland-aviation')!;
+    final VentureRecord record = ventureRecordFor('standing-midland-aviation')!;
     final VentureStage fees = record.stages.firstWhere(
-      (VentureStage stage) =>
-          stage.kind == VentureStageKind.feesAtClosing,
+      (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     final VentureStage finalStage = record.stages.last;
     reconcileVentures(
@@ -13773,8 +13689,7 @@ void main() {
     // moves, and the dealt last value, not the history's.
     final VentureRecord record = ventureRecordFor('lehman-corporation')!;
     final VentureStage fees = record.stages.firstWhere(
-      (VentureStage stage) =>
-          stage.kind == VentureStageKind.feesAtClosing,
+      (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     final List<VentureStage> dealt = effectiveVentureStages(
       record,
@@ -13851,7 +13766,8 @@ void main() {
     // three stand open at their December 1936 marks, and
     // what has settled into the firm's cash from each is no
     // more than the fees its landed fees stages paid — the
-    // resolution stands in Era 2's book, not in this one.
+    // resolutions stand in the later eras' books, not in
+    // this one.
     for (final String id in <String>[
       'republic-of-peru',
       'german-municipal-loan',
@@ -13862,7 +13778,12 @@ void main() {
       expect(holding.settled, isFalse, reason: id);
       expect(
         holding.valueCents,
-        record.stages.last.valueAfterCents,
+        record.stages
+            .lastWhere(
+              (VentureStage stage) =>
+                  stage.date <= const GameDate(year: 1936, month: 12, day: 31),
+            )
+            .valueAfterCents,
         reason: id,
       );
       int expectedFees = 0;
@@ -13915,8 +13836,7 @@ void main() {
     // order is a reading, not a rearrangement.
     expect(
       <String>[
-        for (final VentureHolding holding in book.holdings)
-          holding.recordID,
+        for (final VentureHolding holding in book.holdings) holding.recordID,
       ],
       <String>[for (final VentureRecord record in taken) record.id],
     );
@@ -13962,10 +13882,7 @@ void main() {
     expect(find.text('Stage Reached'), findsOneWidget);
     // The era-turn carry and the pairing stand in their
     // settled words, and the footer states the law.
-    expect(
-      find.textContaining('carried into the next era'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('carried into the next era'), findsOneWidget);
     expect(
       find.text(
         'The Venture Desk is where ventures are worked; this '
@@ -14009,10 +13926,7 @@ void main() {
     // automated gate the trading floor and the desk stand
     // under (Decision 106).
     await expectLater(tester, meetsGuideline(textContrastGuideline));
-    await expectLater(
-      tester,
-      meetsGuideline(labeledTapTargetGuideline),
-    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     semantics.dispose();
   });
 
@@ -14027,8 +13941,7 @@ void main() {
 
   test('Era 2 stands in its own vocabulary over the settled '
       'thresholds', () {
-    final ReportCardVocabulary vocabulary =
-        reportCardVocabularyForEra(2);
+    final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(2);
     expect(vocabulary.firm.strong, 'Shipshape');
     expect(vocabulary.firm.middle, 'Stretched Thin');
     expect(vocabulary.firm.weak, 'In Trouble');
@@ -14045,16 +13958,14 @@ void main() {
     expect(assistantRoleTitle(forYear: 1941), 'Office Clerk');
     expect(assistantRoleTitle(forYear: 1942), 'Office Secretary');
     expect(assistantRoleTitle(forYear: 1945), 'Office Secretary');
+    expect(assistantRoleTitle(forYear: 1946), 'Secretary and Analyst');
+    expect(assistantRoleTitle(forYear: 1949), 'Secretary and Analyst');
+    // Decision 114's keying governs 1950 onward (the Era 3
+    // transition build): the research assistant's title
+    // resumes in 1963.
+    expect(assistantRoleTitle(forYear: 1950), 'Secretary and Analyst');
     expect(
-      assistantRoleTitle(forYear: 1946),
-      'Secretary and Analyst',
-    );
-    expect(
-      assistantRoleTitle(forYear: 1949),
-      'Secretary and Analyst',
-    );
-    expect(
-      assistantRoleTitle(forYear: 1950),
+      assistantRoleTitle(forYear: 1963),
       'Secretary and Research Assistant',
     );
   });
@@ -14085,27 +13996,32 @@ void main() {
         );
       }
     }
-    // The combined catalog resolves both eras' records.
-    expect(kVentureCatalog.length, 50);
+    // The combined catalog resolves both eras' records
+    // (73 with Era 3's book, the Era 3 transition build).
+    expect(kVentureCatalog.length, 73);
     expect(
-      ventureRecordFor('philadelphia-electric-refunding')!
-          .catalogRef,
+      ventureRecordFor('philadelphia-electric-refunding')!.catalogRef,
       'E2-01',
     );
     // The bands stand on the Era 2 catalog's own groupings.
     expect(ventureEraBand('1937').length, 3);
     expect(ventureEraBand('1947-1949').length, 6);
     expect(
-      ventureEraBand('1937').any(
-        (VentureRecord record) => record.id == 'private-placement-unseen',
-      ),
+      ventureEraBand(
+        '1937',
+      ).any((VentureRecord record) => record.id == 'private-placement-unseen'),
       isFalse,
     );
     // Peru's Era 2 continuation: one stage of substance, in
-    // 1947, resolving nothing — the mark stands at $340.
+    // 1947, resolving nothing — the mark stands at $340. The
+    // Era 3 transition build carries the record on: the
+    // 1951 and 1952 narrative stages and the 1953 election
+    // stand after it in the same record.
     final VentureRecord peru = ventureRecordFor('republic-of-peru')!;
-    expect(peru.stages.length, 6);
-    expect(peru.stages.last.date.year, 1947);
+    expect(peru.stages.length, 9);
+    expect(peru.stages[5].date.year, 1947);
+    expect(peru.stages[5].valueAfterCents, 34000);
+    expect(peru.stages.last.date.year, 1953);
     expect(peru.stages.last.valueAfterCents, 34000);
   });
 
@@ -14140,10 +14056,7 @@ void main() {
       standingVentureOffers(
         book: book,
         today: const GameDate(year: 1944, month: 6, day: 30),
-      ).any(
-        (VentureRecord record) =>
-            record.id == 'private-placement-unseen',
-      ),
+      ).any((VentureRecord record) => record.id == 'private-placement-unseen'),
       isFalse,
     );
   });
@@ -14153,18 +14066,12 @@ void main() {
       File('assets/news/news-deck-era2.json').readAsStringSync(),
     );
     expect(deck.items.length, 54);
-    expect(
-      deck.items.where((NewsItem item) => item.isAnnouncement).length,
-      12,
-    );
+    expect(deck.items.where((NewsItem item) => item.isAnnouncement).length, 12);
     final List<NewsItem> bigDay = deck.items
         .where((NewsItem item) => item.isBigEventDay)
         .toList();
     expect(bigDay.length, 1);
-    expect(
-      bigDay.single.date,
-      const GameDate(year: 1941, month: 12, day: 7),
-    );
+    expect(bigDay.single.date, const GameDate(year: 1941, month: 12, day: 7));
     // The deck crosses 1937 whole and invents nothing in 1942
     // it does not carry: every item stands inside the era.
     for (final NewsItem item in deck.items) {
@@ -14187,15 +14094,11 @@ void main() {
       'Section 64(a)(2)',
     );
     expect(
-      customerFundFormApplies(
-        const GameDate(year: 1938, month: 9, day: 21),
-      ),
+      customerFundFormApplies(const GameDate(year: 1938, month: 9, day: 21)),
       isFalse,
     );
     expect(
-      customerFundFormApplies(
-        const GameDate(year: 1938, month: 9, day: 22),
-      ),
+      customerFundFormApplies(const GameDate(year: 1938, month: 9, day: 22)),
       isTrue,
     );
     // The cap's figure does not move at the line (Decision 110).
@@ -14340,29 +14243,24 @@ void main() {
 
   test('Era 2 fixtures stand priced and registered as '
       'researched', () {
-    final FixtureCatalogEntry burroughs =
-        fixtureCatalogEntry('burroughs-classes-20-30')!;
+    final FixtureCatalogEntry burroughs = fixtureCatalogEntry(
+      'burroughs-classes-20-30',
+    )!;
     expect(burroughs.priceCents, 155700);
     expect(
-      burroughs.availableOn(
-        const GameDate(year: 1941, month: 6, day: 30),
-      ),
+      burroughs.availableOn(const GameDate(year: 1941, month: 6, day: 30)),
       isFalse,
     );
     expect(
-      burroughs.availableOn(
-        const GameDate(year: 1941, month: 7, day: 1),
-      ),
+      burroughs.availableOn(const GameDate(year: 1941, month: 7, day: 1)),
       isTrue,
     );
-    final FixtureCatalogEntry line =
-        fixtureCatalogEntry('second-telephone-line')!;
+    final FixtureCatalogEntry line = fixtureCatalogEntry(
+      'second-telephone-line',
+    )!;
     expect(line.isLease, isTrue);
     expect(line.monthlyLeaseCents, 600);
-    expect(
-      fixtureCatalogEntry('burroughs-class-10')!.priceCents,
-      50000,
-    );
+    expect(fixtureCatalogEntry('burroughs-class-10')!.priceCents, 50000);
     // The broad tape stands in the register, unpriced, with
     // the Teleregister and the larger board.
     expect(fixtureRegisterEntry('dow-jones-broad-tape'), isNotNull);
@@ -14376,10 +14274,7 @@ void main() {
     // line: Era 2 opens in the room's standing dress, and
     // the forties dress stands from the turn (the Era 2
     // design groundwork, Section 4; Mockup 33).
-    expect(
-      kFortiesDressFrom,
-      const GameDate(year: 1940, month: 1, day: 1),
-    );
+    expect(kFortiesDressFrom, const GameDate(year: 1940, month: 1, day: 1));
     expect(
       fortiesDressStanding(const GameDate(year: 1937, month: 1, day: 4)),
       isFalse,
@@ -14415,7 +14310,10 @@ void main() {
     expect(clients.forClient('walt-dizney'), isNotNull);
     expect(clients.forClient('howard-hughs'), isNotNull);
     expect(clients.forClient('katharine-hepburne'), isNotNull);
-    expect(clients.people.length, 17);
+    // 22 with Era 3's book merged (the Era 3 transition
+    // build): the five new clients of the fifties stand in
+    // the same roster.
+    expect(clients.people.length, 22);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
@@ -14427,8 +14325,7 @@ void main() {
     ))!;
     expect(
       rivals.houses.any(
-        (RivalHouse house) =>
-            house.id == 'merrill-lynch-pierce-fenner-beane',
+        (RivalHouse house) => house.id == 'merrill-lynch-pierce-fenner-beane',
       ),
       isTrue,
     );
@@ -14527,19 +14424,10 @@ void main() {
     );
     // The header of the approved drawing.
     expect(find.textContaining('In-Game Date'), findsOneWidget);
-    expect(
-      find.textContaining('Era 2 Opens'),
-      findsWidgets,
-    );
+    expect(find.textContaining('Era 2 Opens'), findsWidgets);
     // The closing card in Era 1's dress, its feed beneath it.
-    expect(
-      find.text('Era 1 \u2014 The Report Card Closes'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Carried from the Venture Ledger'),
-      findsOneWidget,
-    );
+    expect(find.text('Era 1 \u2014 The Report Card Closes'), findsOneWidget);
+    expect(find.text('Carried from the Venture Ledger'), findsOneWidget);
     expect(find.text('Republic of Peru'), findsOneWidget);
     expect(find.text('Carried Open'), findsOneWidget);
     expect(find.text('\$17,500'), findsWidgets);
@@ -14549,14 +14437,9 @@ void main() {
     expect(find.text('The Head Broker Carries On'), findsOneWidget);
     expect(find.text('A Voice on the Air'), findsOneWidget);
     expect(find.text('The New Hand at the Desk'), findsOneWidget);
+    expect(find.textContaining('Shipshape'), findsOneWidget);
     expect(
-      find.textContaining('Shipshape'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining(
-        'The record of Era 1 stands closed',
-      ),
+      find.textContaining('The record of Era 1 stands closed'),
       findsOneWidget,
     );
     // The feed froze whole: the report of the standing era
@@ -14566,6 +14449,732 @@ void main() {
     expect(report.ventureFeedCommittedCents, 1750000);
     expect(report.ventureFeedValueCents, 509000);
     expect(report.ventureFeedSettledInCashCents, 28500);
+  });
+
+  // ---------------------------------------------------------
+  // The Era 3 Transition (0.7.x, Dec 14, 2026): Decision
+  // 115's vocabulary over Decision 101's thresholds, Decision
+  // 114's title keying, Decision 113's carried settlements —
+  // Peru's election and the German landings — Decision 116's
+  // corporate form, Decision 117's clause keying, Regulation
+  // T's nine resets, the palette's two turns, and Era 3's
+  // content wired: its catalog, its deck, its fixtures, and
+  // its rosters.
+  // ---------------------------------------------------------
+
+  test('Era 3 stands in its own vocabulary over the settled '
+      'thresholds', () {
+    final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(3);
+    expect(vocabulary.firm.strong, 'In Orbit');
+    expect(vocabulary.firm.middle, 'Holding Altitude');
+    expect(vocabulary.firm.weak, 'Grounded');
+    expect(vocabulary.clientBook.strong, 'Rock Solid');
+    expect(vocabulary.clientBook.middle, 'Steady');
+    expect(vocabulary.clientBook.weak, 'Shaky');
+    expect(vocabulary.innerCircle.strong, 'Close as Kin');
+    expect(vocabulary.innerCircle.middle, 'Neighborly');
+    expect(vocabulary.innerCircle.weak, 'Cool');
+    expect(vocabulary.house.strong, 'Full House');
+    expect(vocabulary.house.middle, 'Short a Hand');
+    expect(vocabulary.house.weak, 'Solo Act');
+    expect(vocabulary.dynasty.strong, 'Still Running');
+    expect(vocabulary.dynasty.middle, 'Tripped Once');
+    expect(vocabulary.dynasty.weak, 'Out of the Race');
+    // Era 2's set stands untouched beside it.
+    expect(reportCardVocabularyForEra(2).firm.strong, 'Shipshape');
+    // Decision 114's title keying.
+    expect(assistantRoleTitle(forYear: 1954), 'Secretary and Analyst');
+    expect(
+      assistantRoleTitle(forYear: 1955),
+      'Executive Secretary and Analyst',
+    );
+    expect(
+      assistantRoleTitle(forYear: 1959),
+      'Executive Secretary and Analyst',
+    );
+    expect(assistantRoleTitle(forYear: 1960), 'Secretary and Research Analyst');
+    expect(assistantRoleTitle(forYear: 1962), 'Secretary and Research Analyst');
+  });
+
+  test('The Era 3 catalog stands as researched', () {
+    expect(kEra3VentureCatalog.length, 23);
+    // Ruling R-1: the $5,000 ticket on every record.
+    for (final VentureRecord record in kEra3VentureCatalog) {
+      expect(record.allottedCents, 500000, reason: record.id);
+      // The stages stand in the research's own order — two
+      // records carry an event stage dated before a later
+      // stage in that order (Sputnik before the Hewlett-
+      // Packard closing; the first 914 shipped before the
+      // Haloid closing), and the record keeps the order.
+      if (record.id != 'hewlett-packard-offering' &&
+          record.id != 'haloid-xerox-participation') {
+        for (int i = 1; i < record.stages.length; i++) {
+          expect(
+            record.stages[i].date >= record.stages[i - 1].date,
+            isTrue,
+            reason: record.id,
+          );
+        }
+      }
+    }
+    // The bands stand on the Era 3 catalog's own groupings.
+    expect(ventureEraBand('1950-1952').length, 4);
+    expect(ventureEraBand('1953-1956').length, 6);
+    expect(ventureEraBand('1957-1959').length, 6);
+    expect(ventureEraBand('1960-1962').length, 7);
+    // The era's last record stands open at the era's end:
+    // no final outcome closes it in Era 3.
+    final VentureRecord trust = ventureRecordFor('equipment-trust-1962')!;
+    expect(
+      trust.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+    // The carried records' Era 3 stages (Decision 113):
+    // Peru's election stands last in its record; the German
+    // municipal loan's three landings stand in order; the
+    // Young Loan's tail stands in 2010, in Era 9's book.
+    final VentureRecord peru = ventureRecordFor('republic-of-peru')!;
+    expect(peru.stages.last.election, isNotNull);
+    expect(
+      peru.stages.last.date,
+      const GameDate(year: 1953, month: 1, day: 19),
+    );
+    final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
+    expect(german.stages.length, 7);
+    expect(german.stages[4].valueAfterCents, 200000);
+    expect(german.stages[5].valueAfterCents, 375000);
+    expect(
+      german.stages[5].date,
+      const GameDate(year: 1953, month: 3, day: 31),
+    );
+    expect(german.stages[6].valueAfterCents, 375000);
+    final VentureRecord young = ventureRecordFor('young-loan')!;
+    expect(young.stages.length, 7);
+    expect(young.stages[3].valueAfterCents, 400000);
+    expect(young.stages[4].valueAfterCents, 425000);
+    expect(young.stages.last.kind, VentureStageKind.finalOutcome);
+    expect(
+      young.stages.last.date,
+      const GameDate(year: 2010, month: 10, day: 3),
+    );
+    expect(young.stages.last.valueAfterCents, 500000);
+  });
+
+  test('Peru\u2019s election stands at the desk in 1953, and '
+      'both branches land', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.classroom,
+    );
+    VentureBookState bookWithPeru() {
+      final VentureBookState book = VentureBookState(
+        openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      );
+      book.holdings.add(
+        VentureHolding(
+          recordID: 'republic-of-peru',
+          committedCents: 750000,
+          paidCents: 750000,
+          valueCents: 34000,
+          stagesLanded: 8,
+          acceptedOn: const GameDate(year: 1927, month: 9, day: 12),
+          settled: false,
+        ),
+      );
+      return book;
+    }
+
+    // Undecided, the election stage does not land, and the
+    // stages behind it wait with it.
+    final VentureBookState book = bookWithPeru();
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1953, month: 1, day: 19),
+      firmSeed: 42,
+    );
+    final VentureHolding holding = book.holdingFor('republic-of-peru')!;
+    expect(holding.stagesLanded, 8);
+    expect(holding.valueCents, 34000);
+    expect(holding.pendingElection, isNotNull);
+    expect(ventureNextStageLabel(holding), 'An Election Stands · Jan 1953');
+    // Taken: the holding continues on the new bonds' terms
+    // at the election's value (TUNING T-7), the book open.
+    expect(
+      decideVentureElection(
+        book: book,
+        engine: engine,
+        holding: holding,
+        taken: true,
+        today: const GameDate(year: 1953, month: 1, day: 19),
+        firmSeed: 42,
+      ),
+      isTrue,
+    );
+    expect(holding.stagesLanded, 9);
+    expect(holding.valueCents, 450000);
+    expect(holding.settled, isFalse);
+    expect(holding.pendingElection, isNull);
+
+    // Held out: the old bonds stand at their mark in
+    // default, the window passed.
+    final VentureBookState book2 = bookWithPeru();
+    reconcileVentures(
+      book: book2,
+      engine: engine,
+      today: const GameDate(year: 1953, month: 1, day: 19),
+      firmSeed: 42,
+    );
+    final VentureHolding holding2 = book2.holdingFor('republic-of-peru')!;
+    expect(
+      decideVentureElection(
+        book: book2,
+        engine: engine,
+        holding: holding2,
+        taken: false,
+        today: const GameDate(year: 1953, month: 1, day: 19),
+        firmSeed: 42,
+      ),
+      isTrue,
+    );
+    expect(holding2.stagesLanded, 9);
+    expect(holding2.valueCents, 34000);
+    expect(holding2.settled, isFalse);
+  });
+
+  test('The German settlements land as the London Agreement '
+      'lands', () {
+    final GameEngine engine = _foundingEngineWithDifficulty(
+      _ventureFixturePack(),
+      Difficulty.classroom,
+    );
+    final VentureBookState book = VentureBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    book.holdings.addAll(<VentureHolding>[
+      VentureHolding(
+        recordID: 'german-municipal-loan',
+        committedCents: 500000,
+        paidCents: 500000,
+        valueCents: 200000,
+        stagesLanded: 4,
+        acceptedOn: const GameDate(year: 1927, month: 8, day: 8),
+        settled: false,
+      ),
+      VentureHolding(
+        recordID: 'young-loan',
+        committedCents: 500000,
+        paidCents: 500000,
+        valueCents: 275000,
+        stagesLanded: 3,
+        acceptedOn: const GameDate(year: 1930, month: 6, day: 2),
+        settled: false,
+      ),
+    ]);
+    // By April 1953 the signing and the resumption have
+    // landed for the municipal loan, and the conversion
+    // and the signing for the Young Loan — no election
+    // stands on either.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1953, month: 4, day: 1),
+      firmSeed: 42,
+    );
+    final VentureHolding german = book.holdingFor('german-municipal-loan')!;
+    expect(german.stagesLanded, 6);
+    expect(german.valueCents, 375000);
+    expect(german.pendingElection, isNull);
+    final VentureHolding young = book.holdingFor('young-loan')!;
+    expect(young.stagesLanded, 5);
+    expect(young.valueCents, 425000);
+    // The Agreement in force lands the last 1953 stage on
+    // both, and neither record closes in Era 3: the Young
+    // record expressly runs on to its 2010 tail.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: const GameDate(year: 1962, month: 12, day: 31),
+      firmSeed: 42,
+    );
+    expect(german.stagesLanded, 7);
+    expect(german.settled, isFalse);
+    expect(young.stagesLanded, 6);
+    expect(young.settled, isFalse);
+  });
+
+  test('The Era 3 deck carries its markings as data', () {
+    final NewsDeck deck = parseNewsDeck(
+      File('assets/news/news-deck-era3.json').readAsStringSync(),
+    );
+    expect(deck.items.length, 46);
+    expect(deck.items.where((NewsItem item) => item.isAnnouncement).length, 12);
+    // Two of the twelve stand conditional in the research's
+    // own words: the 1953 incorporation and the 1960
+    // Quotron.
+    expect(
+      deck.items
+          .where(
+            (NewsItem item) =>
+                item.marking != null && item.marking!.contains('Conditional'),
+          )
+          .length,
+      2,
+    );
+    final List<NewsItem> bigDay = deck.items
+        .where((NewsItem item) => item.isBigEventDay)
+        .toList();
+    expect(bigDay.length, 1);
+    expect(bigDay.single.date, const GameDate(year: 1962, month: 10, day: 22));
+    for (final NewsItem item in deck.items) {
+      expect(item.date.year, inInclusiveRange(1950, 1962));
+    }
+  });
+
+  test('The 1956 clause keying and Regulation T\u2019s Era 3 '
+      'resets stand as ruled', () {
+    // Decision 117: the clause widens on July 30, 1956;
+    // the cap's figure does not move.
+    expect(
+      bankruptcyWagePriorityClause(
+        const GameDate(year: 1956, month: 7, day: 29),
+      ),
+      'wages',
+    );
+    expect(
+      bankruptcyWagePriorityClause(
+        const GameDate(year: 1956, month: 7, day: 30),
+      ),
+      'wages and commissions',
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 1956, month: 7, day: 30),
+      ),
+      60000,
+    );
+    // Regulation T's nine resets of the era, with the
+    // entering value standing from March 31, 1949.
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1951, month: 1, day: 16),
+      ),
+      50,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1951, month: 1, day: 17),
+      ),
+      75,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1953, month: 2, day: 20),
+      ),
+      50,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1955, month: 1, day: 4),
+      ),
+      60,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1955, month: 4, day: 23),
+      ),
+      70,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1958, month: 1, day: 16),
+      ),
+      50,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1958, month: 8, day: 5),
+      ),
+      70,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1958, month: 10, day: 16),
+      ),
+      90,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1960, month: 7, day: 28),
+      ),
+      70,
+    );
+    expect(
+      regulationTInitialMarginPercent(
+        const GameDate(year: 1962, month: 7, day: 10),
+      ),
+      50,
+    );
+  });
+
+  test('The incorporation election stands from June 1953, '
+      'and the corporate settlement stops at the corporation', () {
+    final BankruptcyState partnership = BankruptcyState();
+    expect(
+      incorporationOfferStanding(
+        partnership,
+        const GameDate(year: 1953, month: 6, day: 26),
+      ),
+      isFalse,
+    );
+    expect(
+      incorporationOfferStanding(
+        partnership,
+        const GameDate(year: 1953, month: 6, day: 27),
+      ),
+      isTrue,
+    );
+    // Declined, the offer does not stand again; taken, it
+    // does not stand either.
+    final BankruptcyState declined = BankruptcyState(
+      incorporationDeclined: true,
+    );
+    expect(
+      incorporationOfferStanding(
+        declined,
+        const GameDate(year: 1953, month: 7, day: 1),
+      ),
+      isFalse,
+    );
+    final BankruptcyState incorporated = BankruptcyState(
+      incorporatedOn: const GameDate(year: 1953, month: 7, day: 1),
+    );
+    expect(
+      incorporationOfferStanding(
+        incorporated,
+        const GameDate(year: 1953, month: 7, day: 2),
+      ),
+      isFalse,
+    );
+    // The roads: a partnership carries on; a firm judged
+    // while incorporated does not; a firm incorporated
+    // after the judgment was judged as a partnership.
+    BankruptcyJudgment judgment(GameDate judgedOn) {
+      return BankruptcyJudgment(
+        judgedOn: judgedOn,
+        cashCents: 0,
+        holdingsValueCents: 0,
+        salaryOwedCents: 100000,
+        shareOwedCents: 0,
+      );
+    }
+
+    expect(
+      corporateCarryOnStands(
+        partnership,
+        judgment(const GameDate(year: 1955, month: 1, day: 3)),
+      ),
+      isTrue,
+    );
+    expect(
+      corporateCarryOnStands(
+        incorporated,
+        judgment(const GameDate(year: 1955, month: 1, day: 3)),
+      ),
+      isFalse,
+    );
+    final BankruptcyState incorporatedLater = BankruptcyState(
+      incorporatedOn: const GameDate(year: 1956, month: 1, day: 2),
+    );
+    expect(
+      corporateCarryOnStands(
+        incorporatedLater,
+        judgment(const GameDate(year: 1955, month: 1, day: 3)),
+      ),
+      isTrue,
+    );
+  });
+
+  test('The room dress turns on the first of January 1950 '
+      'and again on the first of January 1960', () {
+    expect(kFiftiesDressFrom, const GameDate(year: 1950, month: 1, day: 1));
+    expect(kSixtiesDressFrom, const GameDate(year: 1960, month: 1, day: 1));
+    expect(
+      fiftiesDressStanding(const GameDate(year: 1949, month: 12, day: 31)),
+      isFalse,
+    );
+    expect(
+      fiftiesDressStanding(const GameDate(year: 1950, month: 1, day: 1)),
+      isTrue,
+    );
+    expect(
+      fiftiesDressStanding(const GameDate(year: 1959, month: 12, day: 31)),
+      isTrue,
+    );
+    expect(
+      fiftiesDressStanding(const GameDate(year: 1960, month: 1, day: 1)),
+      isFalse,
+    );
+    expect(
+      sixtiesDressStanding(const GameDate(year: 1959, month: 12, day: 31)),
+      isFalse,
+    );
+    expect(
+      sixtiesDressStanding(const GameDate(year: 1960, month: 1, day: 1)),
+      isTrue,
+    );
+    expect(
+      sixtiesDressStanding(const GameDate(year: 1962, month: 12, day: 31)),
+      isTrue,
+    );
+  });
+
+  test('Era 3 fixtures stand priced and registered as '
+      'researched', () {
+    final FixtureCatalogEntry selectric = fixtureCatalogEntry('ibm-selectric')!;
+    expect(selectric.priceCents, 39500);
+    expect(
+      selectric.availableOn(const GameDate(year: 1961, month: 7, day: 30)),
+      isFalse,
+    );
+    expect(
+      selectric.availableOn(const GameDate(year: 1961, month: 7, day: 31)),
+      isTrue,
+    );
+    // Decision 118: the Quotron waits in the register — no
+    // desk screen is built, and no catalog entry prices it.
+    expect(fixtureRegisterEntry('quotron-desk-unit'), isNotNull);
+    expect(fixtureCatalogEntry('quotron-desk-unit'), isNull);
+    expect(fixtureRegisterEntry('trans-video'), isNotNull);
+    expect(fixtureCatalogEntry('trans-video'), isNull);
+  });
+
+  testWidgets('The merged rosters carry Era 3 people', (
+    WidgetTester tester,
+  ) async {
+    final ClientRoster clients = (await tester.runAsync(
+      () => loadClientRoster(),
+    ))!;
+    // The five new clients of the era stand in the book.
+    expect(clients.forClient('marilyn-monrowe'), isNotNull);
+    expect(
+      clients.forClient('marilyn-monrowe')!.exitDate,
+      const GameDate(year: 1962, month: 8, day: 5),
+    );
+    expect(clients.forClient('elvis-presly'), isNotNull);
+    expect(clients.forClient('grace-kellie'), isNotNull);
+    expect(clients.forClient('alan-sheperd'), isNotNull);
+    expect(clients.forClient('lucille-baul'), isNotNull);
+    final CircleRoster circle = (await tester.runAsync(
+      () => loadCircleRoster(),
+    ))!;
+    // The third-era circle: the carried five under their
+    // -3 ids, and the two new seats.
+    expect(circle.forInvestor('ben-grahame-3'), isNotNull);
+    expect(circle.forInvestor('warren-buffitt'), isNotNull);
+    expect(circle.forInvestor('philip-fissher'), isNotNull);
+    expect(circle.investors.length, 19);
+    final RivalRoster rivals = (await tester.runAsync(
+      () => loadRivalRoster(),
+    ))!;
+    expect(rivals.forHouse('dean-witter-company'), isNotNull);
+    expect(rivals.forHouse('aw-jones-company'), isNotNull);
+    expect(rivals.houses.length, 24);
+  });
+
+  // The changeover into Era 3, in Mockup 34's composition
+  // on the Era 3 build's terms: the retirement form stands
+  // FIRST at this boundary (Decisions 47–48 — a broker of
+  // 65 at Era 2's close retires as the era turns, the
+  // era's ordinary road), and the carry-on form beside it.
+  testWidgets('The Era 3 changeover stands with the '
+      'retirement handover', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1950, month: 1, day: 2),
+      headBroker: _eraBroker(ageYears: 42),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era3-changeover-retire',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 2,
+      eraStartedOn: const GameDate(year: 1937, month: 1, day: 4),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+      pendingChangeover: const EraPending(
+        closedEraIndex: 2,
+        boundaryOn: GameDate(year: 1950, month: 1, day: 2),
+      ),
+    );
+    // The three carried records stand open at their
+    // December 1949 marks, Peru's 1947 stage landed.
+    session.ventures = VentureBookState(
+      openedOn: opened,
+      holdings: <VentureHolding>[
+        VentureHolding(
+          recordID: 'republic-of-peru',
+          committedCents: 750000,
+          paidCents: 750000,
+          valueCents: 34000,
+          stagesLanded: 6,
+          acceptedOn: const GameDate(year: 1927, month: 9, day: 12),
+          settled: false,
+        ),
+        VentureHolding(
+          recordID: 'german-municipal-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 200000,
+          stagesLanded: 4,
+          acceptedOn: const GameDate(year: 1927, month: 8, day: 8),
+          settled: false,
+        ),
+        VentureHolding(
+          recordID: 'young-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 275000,
+          stagesLanded: 4,
+          acceptedOn: const GameDate(year: 1930, month: 6, day: 2),
+          settled: false,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EraChangeoverPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The New Lights Across Town').evaluate().isNotEmpty,
+    );
+    // Era 2's card closes in Decision 108's words, its feed
+    // beneath it.
+    expect(find.text('Era 2 \u2014 The Report Card Closes'), findsOneWidget);
+    expect(find.text('Carried from the Venture Ledger'), findsOneWidget);
+    expect(find.text('Republic of Peru'), findsOneWidget);
+    expect(find.text('Carried Open'), findsOneWidget);
+    // The turn: the broker of 65 retires at it, and the
+    // assistant leaves for the television studio.
+    expect(find.text('The Turn of the Era'), findsOneWidget);
+    expect(find.text('A Farewell to the Head Broker'), findsOneWidget);
+    expect(find.text('The Head Broker Carries On'), findsNothing);
+    expect(find.text('The New Lights Across Town'), findsOneWidget);
+    expect(find.text('The New Hand at the Desk'), findsOneWidget);
+    // Era 3 opens in the fifties dress, in Decision 115's
+    // words, with Decision 114's title line.
+    expect(find.textContaining('Era 3 Opens'), findsWidgets);
+    expect(find.text('The Postwar Boom, 1950 to 1962'), findsOneWidget);
+    expect(find.textContaining('In Orbit'), findsOneWidget);
+    expect(
+      find.textContaining('Executive Secretary and Analyst through 1959'),
+      findsOneWidget,
+    );
+    // The feed froze whole, as at the first turn.
+    final EraReport report = computeEraReport(session: session);
+    expect(report.ventureFeed.length, 3);
+    expect(report.ventureFeedCommittedCents, 1750000);
+    expect(report.ventureFeedValueCents, 509000);
+    expect(report.ventureFeedSettledInCashCents, 28500);
+  });
+
+  testWidgets('The Era 3 changeover stands with the head '
+      'broker carrying on', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1950, month: 1, day: 2),
+      headBroker: _eraBroker(ageYears: 34),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era3-changeover-carryon',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 2,
+      eraStartedOn: const GameDate(year: 1937, month: 1, day: 4),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+      pendingChangeover: const EraPending(
+        closedEraIndex: 2,
+        boundaryOn: GameDate(year: 1950, month: 1, day: 2),
+      ),
+    );
+    session.ventures = VentureBookState(
+      openedOn: opened,
+      holdings: <VentureHolding>[],
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EraChangeoverPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The New Lights Across Town').evaluate().isNotEmpty,
+    );
+    expect(find.text('The Head Broker Carries On'), findsOneWidget);
+    expect(find.text('A Farewell to the Head Broker'), findsNothing);
+    expect(find.text('The New Lights Across Town'), findsOneWidget);
+    expect(find.textContaining('Era 3 Opens'), findsWidgets);
   });
 }
 
@@ -14785,7 +15394,9 @@ MessageTrayState? _messageTrayOnDisk(Directory documents) {
     return null;
   }
   try {
-    return MessageTrayState.fromJson(parseJson(files.single.readAsStringSync()));
+    return MessageTrayState.fromJson(
+      parseJson(files.single.readAsStringSync()),
+    );
   } catch (_) {
     return null;
   }
@@ -14975,9 +15586,7 @@ ClientBookState? _clientBookStateOnDisk(Directory documents) {
     return null;
   }
   try {
-    return ClientBookState.fromJson(
-      parseJson(files.single.readAsStringSync()),
-    );
+    return ClientBookState.fromJson(parseJson(files.single.readAsStringSync()));
   } catch (_) {
     return null;
   }
@@ -15005,9 +15614,7 @@ BankruptcyState? _bankruptcyStateOnDisk(Directory documents) {
     return null;
   }
   try {
-    return BankruptcyState.fromJson(
-      parseJson(files.single.readAsStringSync()),
-    );
+    return BankruptcyState.fromJson(parseJson(files.single.readAsStringSync()));
   } catch (_) {
     return null;
   }
@@ -15271,10 +15878,8 @@ GameEngine _engineStandingAt(
   required OfficeCharacter headBroker,
   required OfficeCharacter assistant,
 }) {
-  final GameSave base = _foundingEngine(pack).makeSave(
-    firmID: 'firm-era-test',
-    firmName: 'Test and Co.',
-  );
+  final GameSave base = _foundingEngine(pack)
+      .makeSave(firmID: 'firm-era-test', firmName: 'Test and Co.');
   final GameSave save = GameSave(
     firmID: base.firmID,
     firmName: base.firmName,

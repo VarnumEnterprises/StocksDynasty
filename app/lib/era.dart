@@ -52,6 +52,23 @@
 /// right. Era 2's data packs land from the Data lane on the
 /// packs' standing format; no price data stands invented
 /// here.
+///
+/// The Era 3 transition build (0.7.x, Dec 14, 2026) walks
+/// the same seam one era on: the changeover from Era 2
+/// stands in Mockup 34's composition, Era 2's card closing
+/// in Decision 108's words, the departure under Decision
+/// 114's heading (The New Lights Across Town), and Era 3's
+/// opening in the fifties dress with Decision 115's standing
+/// words over the settled thresholds and Decision 114's
+/// title line. The retirement handover (Decisions 47–48)
+/// is the era's ordinary road, tested first at this
+/// boundary. Era 3's content stands wired on the same
+/// terms — its news deck, its people rosters, its venture
+/// catalog with Decision 113's carried settlements, and
+/// its fixtures — and its data packs land from the Data
+/// lane on the packs' standing format; no Era 3 pack
+/// stands in the tree, and no price data stands invented
+/// here.
 library;
 
 import 'dart:async';
@@ -1470,7 +1487,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         const _EraHeading('A Farewell at the Desk'),
         if (departure != null) ...<Widget>[
           Text(
-            'A Voice on the Air',
+            changeoverDepartureHeading(_closedSpan.index),
             style: brandSerif(
               fontSize: 17,
               color: kBrandNavy,
@@ -1513,15 +1530,26 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
       _newSpan.index,
     );
     final bool forties = _newSpan.index == 2;
+    final bool fifties = _newSpan.index == 3;
     final Color paper = forties
         ? const Color(0xFFEFE9DC)
+        : fifties
+        ? const Color(0xFFF6EFE3)
         : kPaperCream;
-    final Color ink = forties ? const Color(0xFF2E2A26) : kInkBrown;
+    final Color ink = forties
+        ? const Color(0xFF2E2A26)
+        : fifties
+        ? const Color(0xFF2B2B2B)
+        : kInkBrown;
     final Color frame = forties
         ? const Color(0xFF5B6236)
+        : fifties
+        ? const Color(0xFF1E7A78)
         : kBrassGold.withValues(alpha: 0.8);
     final Color eraLine = forties
         ? const Color(0xFF9E2B25)
+        : fifties
+        ? const Color(0xFFE07856)
         : kBrandNavy;
     Widget wordsRow(String label, StandingWords words) {
       return Padding(
@@ -1627,6 +1655,18 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               'the war, Secretary and Analyst from 1946.',
               style: brandSerif(fontSize: 15, color: ink),
             ),
+          ],
+          if (_newSpan.index == 3) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Secretary and Analyst to 1954, Executive '
+              'Secretary and Analyst through 1959, Secretary '
+              'and Research Analyst from 1960.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
+          if (_newSpan.index == 2 || _newSpan.index == 3) ...<Widget>[
             const SizedBox(height: 6),
             Text(
               'The venture book opens with the holdings carried '

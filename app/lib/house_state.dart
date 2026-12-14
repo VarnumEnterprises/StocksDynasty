@@ -400,6 +400,39 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
         'summer of 1938: two dollars and a half a month for '
         'an additional trunk on a private branch exchange.',
   ),
+  // ------------------------------------------------------------
+  // The Era 3 entry (ERA3 fixture research, Dec 14, 2026):
+  // the era's one new priced fixture. The description stands
+  // in the Era 1 manner, authored at the build on the
+  // research's record; the price and its date are the
+  // research's own.
+  // ------------------------------------------------------------
+  FixtureCatalogEntry(
+    id: 'ibm-selectric',
+    name: 'IBM Selectric Typewriter',
+    description: 'The electric typewriter in its new form: '
+        'a typing element in place of the typebars, and the '
+        'correspondence of the office struck clean at a '
+        'speed the hand machines never reached. The machine '
+        'the assistant\u2019s desk of 1961 onward actually '
+        'held.',
+    priceCents: 39500,
+    availableFrom: GameDate(year: 1961, month: 7, day: 31),
+    sourceNote: 'The IBM Selectric typewriter was '
+        'introduced on July 31, 1961. It sold for 395 '
+        'dollars; the wide-carriage model sold for 445 '
+        'dollars (contemporary newspaper account of the '
+        'unveiling, as carried in the Lexington History '
+        'Museum\u2019s record; the same 395 and 445 in the '
+        'period Popular Science account of November 1961, '
+        'and 395 in the technology press\u2019s '
+        'fiftieth-anniversary history). The compiled IBM '
+        'price table carries the standard model at 395 '
+        'dollars effective July 31, 1961, rising to 435 '
+        'dollars on January 2, 1962: the catalog figure is '
+        'the introduction price, and the January 1962 step '
+        'stands as this entry\u2019s own era note.',
+  ),
 ];
 
 /// The catalog entry standing against one id, or null.
@@ -516,7 +549,12 @@ const List<FixtureRegisterEntry> kFixtureRegister =
         'day\'s high and low, and the last price, kept current '
         'by wire. The board\'s existence and its monthly-lease '
         'form are documented; no rental figure for it was '
-        'found in any source searched. It stands out of the '
+        'found in any source searched — the Era 3 research '
+        'pass of Dec 14, 2026 searched the 1950 to 1962 '
+        'sources specifically, the board\'s third pass, and '
+        'found its form, its scale, and its charge structure '
+        'documented again and no rental figure for any year. '
+        'It stands out of the '
         'priced catalog, and out of the room, until a '
         'documented rental surfaces (the Teleregister wait, '
         'ruled Dec 11, 2026).',
@@ -545,6 +583,39 @@ const List<FixtureRegisterEntry> kFixtureRegister =
         '(Dec 13, 2026), so it stands in the register, '
         'unpriced and unoffered, until documented research '
         'prices it.',
+  ),
+  // The Era 3 register (ERA3 fixture research, Dec 14,
+  // 2026; Decision 118): the century's first desk screen
+  // waits here with the board — lease-only in form, its
+  // installations and office counts documented, and no
+  // dollar rate found in any source searched. The screen
+  // enters the priced catalog only on the day a dated lease
+  // figure surfaces, and Era 3's room is built without it.
+  FixtureRegisterEntry(
+    id: 'quotron-desk-unit',
+    name: 'Quotron Desk Quotation System',
+    standingNote: 'Scantlin Electronics\u2019 desk quotation '
+        'system: the century\u2019s first desk screen, its '
+        'first units installed in 1960 and brokers leasing '
+        'units in some eight hundred offices by the end of '
+        '1961. Its lease-only form, its office and unit '
+        'counts, and its charge structure are documented; '
+        'no lease rate was found in the trade press, the '
+        'Commission\u2019s record of the 1960 offering, the '
+        'court records, or the contemporary reporting of '
+        'the installations. It stands in the register under '
+        'Decision 118 (Dec 14, 2026), and the era builds '
+        'without it: a figure the record does not carry '
+        'does not stand as a price.',
+  ),
+  FixtureRegisterEntry(
+    id: 'trans-video',
+    name: 'Trans-Lux Trans-Video Closed-Circuit System',
+    standingNote: 'The closed-circuit video system of '
+        '1959: a small desk monitor carrying the tickers, '
+        'the era\u2019s documented office video. Its form is '
+        'documented and no price was found, so it stands in '
+        'the register beside the screen it preceded.',
   ),
 ];
 

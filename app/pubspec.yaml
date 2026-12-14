@@ -99,6 +99,10 @@ flutter:
     # (ERA2-NEWS-DECK-2026-12-13-v1), loaded with the Era 1
     # deck by lib/news.dart and merged in date order.
     - assets/news/news-deck-era2.json
+    # The Era 3 news deck: the forty-six dated items of 1950
+    # to 1962 (ERA3-NEWS-DECK-2026-12-14-v1), loaded with the
+    # earlier decks by lib/news.dart and merged in date order.
+    - assets/news/news-deck-era3.json
     # The company descriptions of Decision 60: the dataset line's
     # own file, bundled byte-identical from data-proof/starter-slice
     # (DESCRIPTIONS-REPORT-2026-12-07-v1). Loaded by the app-layer
@@ -120,6 +124,13 @@ flutter:
     - assets/clients/era2-clients.json
     - assets/clients/era2-circle.json
     - assets/clients/era2-rivals.json
+    # The Era 3 people rosters (ERA3-PEOPLE-RESEARCH-2026-12-14
+    # -v1): the carried and new clients, the third-era circle,
+    # and the era's rival houses, each loaded with its earlier
+    # files and merged by its own loader on the Era 2 terms.
+    - assets/clients/era3-clients.json
+    - assets/clients/era3-circle.json
+    - assets/clients/era3-rivals.json
     # The Era 1 rival houses: the authored pool the founding
     # deals a firm's street from, by the player's own choice of
     # none to ten (Decision 23), and the houses neglect sends

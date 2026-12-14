@@ -98,6 +98,33 @@ const GameDate kFortiesDressFrom = GameDate(year: 1940, month: 1, day: 1);
 bool fortiesDressStanding(GameDate date) =>
     date.compareTo(kFortiesDressFrom) >= 0;
 
+/// The first morning of the room's fifties dress: the
+/// palette turn of January 1, 1950, the Era 3 groundwork's
+/// first turn — Era 3 opens in the new set on its first
+/// morning (the groundwork, Section 4). The set: paper
+/// #F6EFE3, ink #2B2B2B, teal #1E7A78, and coral #E07856,
+/// navy and brass constant.
+const GameDate kFiftiesDressFrom = GameDate(year: 1950, month: 1, day: 1);
+
+/// The first morning of the room's sixties dress: the
+/// palette turn of January 1, 1960, the Era 3 groundwork's
+/// second turn, mid-era — the set changes under the same
+/// era, as the forties turn changed under Era 2. The set:
+/// paper #F4EFE6, ink #26221F, orange #D96C27, and olive
+/// green #6B7F3E, navy and brass constant.
+const GameDate kSixtiesDressFrom = GameDate(year: 1960, month: 1, day: 1);
+
+/// Whether the room stands in its fifties dress on [date]:
+/// from the turn of 1950 until the turn of 1960.
+bool fiftiesDressStanding(GameDate date) =>
+    date.compareTo(kFiftiesDressFrom) >= 0 &&
+    date.compareTo(kSixtiesDressFrom) < 0;
+
+/// Whether the room stands in its sixties dress on [date]:
+/// from the turn of 1960 on.
+bool sixtiesDressStanding(GameDate date) =>
+    date.compareTo(kSixtiesDressFrom) >= 0;
+
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series
 // ------------------------------------------------------------------
@@ -151,6 +178,51 @@ const List<RegulationTReset> kRegulationTSeries = <RegulationTReset>[
   ),
   RegulationTReset(
     from: GameDate(year: 1949, month: 3, day: 31),
+    percent: 50,
+  ),
+  // Era 3's nine resets (the Era 3 transition build, Dec
+  // 14, 2026): the Board of Governors' margin table as the
+  // Era 3 research carries it, verbatim — 75 in January
+  // 1951 (the Board's table gives January 17; a secondary
+  // digest's January 16 is the announcement day), 50 in
+  // February 1953, 60 and 70 in 1955, 50, 70, and 90 in
+  // 1958, 70 in July 1960, and 50 in July 1962. Each reset
+  // applies to purchases and short sales alike, and each
+  // stands announced in Era 3's deck on its own morning.
+  RegulationTReset(
+    from: GameDate(year: 1951, month: 1, day: 17),
+    percent: 75,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1953, month: 2, day: 20),
+    percent: 50,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1955, month: 1, day: 4),
+    percent: 60,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1955, month: 4, day: 23),
+    percent: 70,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1958, month: 1, day: 16),
+    percent: 50,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1958, month: 8, day: 5),
+    percent: 70,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1958, month: 10, day: 16),
+    percent: 90,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1960, month: 7, day: 28),
+    percent: 70,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1962, month: 7, day: 10),
     percent: 50,
   ),
 ];

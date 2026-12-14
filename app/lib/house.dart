@@ -55,6 +55,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
+import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
 import 'founding.dart' show formatCents;
@@ -627,6 +628,128 @@ class _FixturesPageState extends State<FixturesPage> {
     );
   }
 
+  /// Takes the corporate form (Decision 116): the house
+  /// incorporates on this morning, a private corporation
+  /// with no public stock, and its later settlements run
+  /// against the corporation's own capital and assets.
+  void _incorporate() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null ||
+        !incorporationOfferStanding(record, _today)) {
+      return;
+    }
+    record.incorporatedOn = _today;
+    _notice = 'The house stands incorporated from '
+        '${formatFullDate(_today)}: a private corporation, '
+        'its settlements to run against its own capital and '
+        'assets from this morning on.';
+    unawaited(_session.saveNow());
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Declines the corporate form (Decision 116): the
+  /// partnership form stands for the rest of the era, and
+  /// the election does not stand again.
+  void _declineIncorporation() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null ||
+        !incorporationOfferStanding(record, _today)) {
+      return;
+    }
+    record.incorporationDeclined = true;
+    _notice = 'The house remains a partnership: the '
+        'partners\u2019 liability stands unlimited, as it has '
+        'since the founding.';
+    unawaited(_session.saveNow());
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// The corporate form's place on this page (Decision
+  /// 116): the election, while it stands open — the form's
+  /// terms in plain words and the two plaques — and the
+  /// standing line after it is taken or declined. Nothing
+  /// stands here before the offer morning of June 27, 1953.
+  List<Widget> _incorporationPanel() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null) {
+      return const <Widget>[];
+    }
+    if (incorporationOfferStanding(record, _today)) {
+      return <Widget>[
+        _sectionHeading('The Corporate Form'),
+        const SizedBox(height: 10),
+        Text(
+          'Since June of this year the Exchange admits '
+          'corporations as member firms, and this house may '
+          'take the form: a private corporation, control held '
+          'by the house\u2019s own members, its capital locked '
+          'against withdrawal without the Exchange\u2019s '
+          'approval, and no public stock — public ownership '
+          'is not the era\u2019s to offer. If the house '
+          'incorporates, its later settlements run against '
+          'the corporation\u2019s own capital and assets and '
+          'stop there: the dynasty\u2019s wealth outside the '
+          'firm is no longer the backstop, and a judged '
+          'corporation is wound up at its settlement rather '
+          'than carried on. If the house declines, the '
+          'partnership form and its unlimited liability '
+          'stand for the rest of the era.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: <Widget>[
+            DeskPlaque(
+              label: 'Incorporate the House',
+              width: 300,
+              onPressed: _incorporate,
+            ),
+            DeskPlaque(
+              label: 'Remain a Partnership',
+              width: 300,
+              onPressed: _declineIncorporation,
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+      ];
+    }
+    if (record.incorporatedOn != null) {
+      return <Widget>[
+        _sectionHeading('The Corporate Form'),
+        const SizedBox(height: 10),
+        Text(
+          'The house stands incorporated from '
+          '${formatFullDate(record.incorporatedOn!)}: a '
+          'private corporation, its settlements running '
+          'against its own capital and assets.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 26),
+      ];
+    }
+    if (record.incorporationDeclined) {
+      return <Widget>[
+        _sectionHeading('The Corporate Form'),
+        const SizedBox(height: 10),
+        Text(
+          'The house stands in the partnership form by its '
+          'own election: the partners\u2019 liability stands '
+          'unlimited, as it has since the founding.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 26),
+      ];
+    }
+    return const <Widget>[];
+  }
+
   Future<void> _buy(FixtureCatalogEntry entry) async {
     final HouseState? house = _session.house;
     if (house == null) {
@@ -770,6 +893,7 @@ class _FixturesPageState extends State<FixturesPage> {
           },
         ),
         const SizedBox(height: 26),
+        ..._incorporationPanel(),
         _sectionHeading('What the Office Holds'),
         const SizedBox(height: 10),
         if (house.fixtures.isEmpty)

@@ -675,7 +675,8 @@ BankruptcyEvent applyCarryOn({
   final String termsSentence =
       'The wage priority stands at '
       '${bankruptcyWagePriorityCitation(judgment.judgedOn)} '
-      'of the Bankruptcy Act. '
+      'of the Bankruptcy Act, on '
+      '${bankruptcyWagePriorityClause(judgment.judgedOn)}. '
       '${customerFundFormApplies(judgment.judgedOn) ? 'The customers of the firm stand under Section 60(e): one class upon a single and separate fund, sharing ratably on their net equities as of the bankruptcy date, their identified property reclaimable outright \u2014 and no client holding entered this sale, the wall of this house standing as it has always stood. ' : ''}'
       '${judgment.capitalTest ? 'The judgment stands on the capital test of Rule X-15C3-1: aggregate indebtedness of ${formatCents(judgment.indebtednessCents)} against a net capital of ${formatCents(judgment.netCapitalCents)} at the annual computation. ' : ''}';
   if (tray != null && banks != null) {
@@ -1482,6 +1483,74 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
     final int dischargedCents =
         judgment.totalOwedCents - priorityPaidCents;
     final int keptCents = judgment.raisableCents - priorityPaidCents;
+    // The corporate form's consequence (Decision 116): a
+    // firm that stands incorporated at its judgment does not
+    // carry on — the settlement stops at the corporation's
+    // own capital and assets, the corporation is wound up,
+    // and the book closes on the Begin Again road alone.
+    final BankruptcyState? record = _session.bankruptcy;
+    final bool incorporated =
+        record != null && !corporateCarryOnStands(record, judgment);
+    if (incorporated) {
+      final Widget woundUp = _roadPanel(
+        heading: "Begin Again at the Era's Start",
+        body:
+            'The house stands incorporated, and the '
+            'settlement stops at the corporation\u2019s own '
+            'capital and assets: there is no backstop behind '
+            'the corporation to carry a reduced firm forward. '
+            'The corporation is wound up — its own holdings '
+            'are sold at sacrifice prices, the brokers are '
+            'paid first from what the sale raises under the '
+            'wage priority, and the rest of the owing is '
+            'discharged against the corporation alone. The '
+            'dynasty\u2019s exposure ends at the corporation\u2019s '
+            'door, and a new book opens in January 1926.',
+        terms:
+            'The terms, in figures: everything the '
+            'corporation can raise comes to '
+            '${formatCents(judgment.raisableCents)}. Of the '
+            'payroll owing, ${formatCents(priorityPaidCents)} '
+            'is paid to the brokers first, under the wage '
+            'priority — no broker more than '
+            '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
+            'and only the owing of the last three months '
+            'counted — and the remaining '
+            '${formatCents(dischargedCents)} is discharged '
+            'against the corporation alone. The new book '
+            'opens with '
+            '${formatCents(difficulty.startingCapitalCents)}, '
+            'the ${bankruptcyDifficultyWord(difficulty)} '
+            'starting capital.',
+        buttonLabel: 'Begin Again',
+        buttonSemantics: "Begin Again at the Era's Start",
+        onPressed: _working ? null : _beginAgain,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'The Corporate Form',
+            style: brandSerif(
+              fontSize: 17,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'This house took the corporate form, and its '
+            'failure is the corporation\u2019s failure and no '
+            'one else\u2019s. The Carry On road does not stand '
+            'for a corporation: the road below is the road '
+            'there is.',
+            style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+          ),
+          const SizedBox(height: 16),
+          woundUp,
+        ],
+      );
+    }
     final Widget carryOn = _roadPanel(
       heading: 'Carry On With a Reduced Firm',
       body:

@@ -69,6 +69,12 @@ const String kRivalRosterAsset = 'assets/clients/era1-rivals.json';
 /// and merged into the one roster the founding deals from.
 const String kEra2RivalRosterAsset = 'assets/clients/era2-rivals.json';
 
+/// The Era 3 rival file (the Era 3 transition build, Dec
+/// 14, 2026): the era's ten houses — the seven carried under
+/// their standing ids, their Era 3 records winning at load,
+/// and the era's three joining houses.
+const String kEra3RivalRosterAsset = 'assets/clients/era3-rivals.json';
+
 /// The most rival houses a founding may seat (Decision 23's
 /// draft range, 0 to 10).
 const int kMaxRivalHouses = 10;
@@ -217,12 +223,25 @@ Future<RivalRoster> loadRivalRoster() {
   return _rivalRosterLoad ??= Future.wait<String>(<Future<String>>[
     rootBundle.loadString(kRivalRosterAsset),
     rootBundle.loadString(kEra2RivalRosterAsset),
+    rootBundle.loadString(kEra3RivalRosterAsset),
   ]).then((List<String> texts) {
     final RivalRoster era1 = parseRivalRoster(texts[0]);
     final List<RivalHouse> era2Houses = parseRivalHouseList(texts[1]);
-    final RivalRoster roster = RivalRoster(
-      houses: <RivalHouse>[...era1.houses, ...era2Houses],
-    );
+    final List<RivalHouse> houses = <RivalHouse>[
+      ...era1.houses,
+      ...era2Houses,
+    ];
+    for (final RivalHouse house in parseRivalHouseList(texts[2])) {
+      final int index = houses.indexWhere(
+        (RivalHouse standing) => standing.id == house.id,
+      );
+      if (index >= 0) {
+        houses[index] = house;
+      } else {
+        houses.add(house);
+      }
+    }
+    final RivalRoster roster = RivalRoster(houses: houses);
     _rivalRoster = roster;
     return roster;
   });
