@@ -4781,6 +4781,16 @@ class _OfficeLine extends StatelessWidget {
 // own commissions; this build is the room's form and its
 // doors, and the assistant stands in her standing portrait
 // presentation (see _AssistantFigure).
+//
+// The Era 2 room (0.6.x; Mockup 33, approved Dec 13, 2026)
+// carries this same room into the next era: no door moves,
+// no machine is added and none is taken away — State 6
+// deepens in paper and practice, which the game's standing
+// date-keyed machinery carries — and the room's dress turns
+// with the decade on January 1, 1940 (the palette turn;
+// _RoomDress below). A firm still in Era 1, or standing in
+// Era 2's first three years, keeps the room exactly as the
+// Era 1 builds left it.
 // ---------------------------------------------------------------------------
 
 /// The landing a step at [pace] stepped FROM, standing at
@@ -4807,6 +4817,106 @@ const Color _kWoodLight = Color(0xFF8A6136);
 const Color _kPlaster = Color(0xFFF5ECD6);
 const Color _kChalkBoard = Color(0xFF22302A);
 const Color _kLeather = Color(0xFF7A3B26);
+
+/// The room's dress: the palette the room wears on a
+/// morning, resolved from the date at the one place the room
+/// builds (its key: lib/technology.dart, fortiesDressStanding).
+/// The fields are the room's own tones — the wall and its
+/// green field, the paper the room writes and chalks on, the
+/// brighter sheet of the morning paper and the ledger, the
+/// sheet beneath the tray's stack, the ink of the room's own
+/// lines, the red that carries the calendar's words, and the
+/// door nameplates' paper — each standing in its Era 1 value
+/// until the turn and in its forties value from it. The wood,
+/// the brass, and the navy do not turn, and neither do the
+/// chalkboard's green-black, the banker lamp's emerald shade,
+/// or the client book's plain green: the drawing keeps them
+/// (Mockup 33's brief names the lamp's emerald shade and the
+/// green book as they stand), and the palette table holds
+/// navy and brass constant in every era.
+class _RoomDress {
+  const _RoomDress({
+    required this.wall,
+    required this.wainscot,
+    required this.paper,
+    required this.paperBright,
+    required this.paperShade,
+    required this.ink,
+    required this.wordRed,
+    required this.plateLight,
+    required this.plateDeep,
+  });
+
+  /// The wall's plaster tone.
+  final Color wall;
+
+  /// The wainscot's green field: the era green of the
+  /// founding room, the olive of the forties.
+  final Color wainscot;
+
+  /// The room's paper tone: the staff cards, the board's
+  /// chalk, the clock's face, the calendar card, the tray's
+  /// letters, the telephone's dial, the ticker's tape.
+  final Color paper;
+
+  /// The brighter sheet: the morning paper, the ledger's
+  /// pages, the black box plate's letters.
+  final Color paperBright;
+
+  /// The sheet beneath the tray's standing stack.
+  final Color paperShade;
+
+  /// The ink of the room's own texture lines and words.
+  final Color ink;
+
+  /// The red that carries the calendar's words: Decision
+  /// 106's deep rust in the standing dress; the forties set's
+  /// own deep red past the turn, as Mockup 33 draws it.
+  final Color wordRed;
+
+  /// The door nameplates' paper, its light tone.
+  final Color plateLight;
+
+  /// The door nameplates' paper, its deep tone.
+  final Color plateDeep;
+}
+
+/// The room's standing dress: the Era 1 palette as built
+/// (the adopted table's 1926–29 set), worn from the founding
+/// morning until the turn.
+const _RoomDress _kRoomDressStanding = _RoomDress(
+  wall: _kPlaster,
+  wainscot: kEraGreen,
+  paper: kPaperCream,
+  paperBright: Color(0xFFFBF5E3),
+  paperShade: Color(0xFFE9DCBE),
+  ink: kInkBrown,
+  wordRed: kEraDeepRust,
+  plateLight: Color(0xFFF6ECD4),
+  plateDeep: Color(0xFFEFDFBC),
+);
+
+/// The room's forties dress (the adopted palette table's
+/// 1940s set; Mockup 33): the lighter warm ivory, the
+/// brown-black ink, and the war decade's olive and deep red
+/// where accent color stands in the room.
+const _RoomDress _kRoomDressForties = _RoomDress(
+  wall: Color(0xFFEFE9DC),
+  wainscot: Color(0xFF5B6236),
+  paper: Color(0xFFEFE9DC),
+  paperBright: Color(0xFFF8F4EA),
+  paperShade: Color(0xFFE2D8BF),
+  ink: Color(0xFF2E2A26),
+  wordRed: Color(0xFF9E2B25),
+  plateLight: Color(0xFFF8F4EA),
+  plateDeep: Color(0xFFEFE9DC),
+);
+
+/// The dress the room wears on [date]: the standing dress
+/// until the palette turn of January 1, 1940, the forties
+/// dress from it (lib/technology.dart, kFortiesDressFrom).
+_RoomDress _roomDressFor(GameDate date) =>
+    fortiesDressStanding(date) ? _kRoomDressForties : _kRoomDressStanding;
 
 /// The room itself: the composed scene and its doors. A pure
 /// presentation of the standing firm's state — every figure it
@@ -4945,6 +5055,11 @@ class _OfficeRoom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The room's dress on this morning: the standing dress,
+    // or the forties dress past the palette turn of
+    // January 1, 1940 (Mockup 33). Every tone the room turns
+    // reads from this one resolution.
+    final _RoomDress dress = _roomDressFor(date);
     return Container(
       // The standing window frame of the mockups: dark wood
       // around the scene, with the brass rule inside it.
@@ -4982,18 +5097,22 @@ class _OfficeRoom extends StatelessWidget {
                         // The wall: cream plaster over the deep
                         // green wainscot, a wood chair rail
                         // between them, and the picture rail's
-                        // thin brass line above.
+                        // thin brass line above. Both fields
+                        // take the room's dress: the plaster
+                        // turns to the forties ivory and the
+                        // wainscot to the war decade's olive
+                        // past the palette turn.
                         Positioned.fill(
                           child: Column(
                             children: <Widget>[
-                              const Expanded(
+                              Expanded(
                                 flex: 52,
-                                child: ColoredBox(color: _kPlaster),
+                                child: ColoredBox(color: dress.wall),
                               ),
                               Container(height: 5, color: _kWoodMid),
-                              const Expanded(
+                              Expanded(
                                 flex: 48,
-                                child: ColoredBox(color: kEraGreen),
+                                child: ColoredBox(color: dress.wainscot),
                               ),
                             ],
                           ),
@@ -5028,7 +5147,7 @@ class _OfficeRoom extends StatelessWidget {
                         at(_exitRect, const _WallDoor()),
                         at(
                           radioStanding ? _staffRectRisen : _staffRect,
-                          const _StaffBoard(),
+                          _StaffBoard(dress: dress),
                         ),
                         if (transLuxStanding)
                           at(
@@ -5042,9 +5161,13 @@ class _OfficeRoom extends StatelessWidget {
                           _QuotationBoard(
                             entries: boardEntries,
                             compact: transLuxStanding,
+                            dress: dress,
                           ),
                         ),
-                        at(_clockRect, _ClockCalendar(date: date)),
+                        at(
+                          _clockRect,
+                          _ClockCalendar(date: date, dress: dress),
+                        ),
                         // The assistant stands at the desk's
                         // right end, behind the desk front.
                         at(
@@ -5060,7 +5183,10 @@ class _OfficeRoom extends StatelessWidget {
                         // the black box after the conversion.
                         at(
                           _tickerRect,
-                          _TickerMachine(blackBox: blackBoxStanding),
+                          _TickerMachine(
+                            blackBox: blackBoxStanding,
+                            dress: dress,
+                          ),
                         ),
                         // The radio console on the floor
                         // beneath the staff board, while the
@@ -5159,16 +5285,25 @@ class _OfficeRoom extends StatelessWidget {
                         // objects.
                         at(
                           const Rect.fromLTWH(0.058, 0.555, 0.072, 0.11),
-                          const _Telephone(),
+                          _Telephone(dress: dress),
                         ),
-                        at(_paperRect, _MorningPaper(date: date)),
-                        at(_trayRect, _LetterTray(unreadCount: unreadCount)),
+                        at(
+                          _paperRect,
+                          _MorningPaper(date: date, dress: dress),
+                        ),
+                        at(
+                          _trayRect,
+                          _LetterTray(
+                            unreadCount: unreadCount,
+                            dress: dress,
+                          ),
+                        ),
                         at(
                           const Rect.fromLTWH(0.527, 0.545, 0.042, 0.125),
                           const _BankerLamp(),
                         ),
-                        at(_ledgerRect, const _OpenLedger()),
-                        at(_bookRect, const _GreenBook()),
+                        at(_ledgerRect, _OpenLedger(dress: dress)),
+                        at(_bookRect, _GreenBook(dress: dress)),
                       ],
                     ),
                   ),
@@ -5199,6 +5334,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Trading Floor',
                             onPressed: onTradingFloor,
                             size: size,
+                            dress: dress,
                             // The door's faces: the screen
                             // while it stands, the board at
                             // its standing place, and the
@@ -5222,6 +5358,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'The Newspaper',
                             onPressed: onNewspaper,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_paperRect],
                             order: 2,
                             anchorKey: const ValueKey<String>(
@@ -5235,6 +5372,7 @@ class _OfficeRoom extends StatelessWidget {
                                 : 'Messages',
                             onPressed: onMessages,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_trayRect],
                             order: 3,
                             anchorKey: const ValueKey<String>(
@@ -5246,6 +5384,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Your Portfolio',
                             onPressed: onPortfolio,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_ledgerRect],
                             order: 4,
                             anchorKey: const ValueKey<String>(
@@ -5257,6 +5396,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Client Book',
                             onPressed: onClientBook,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_bookRect],
                             order: 5,
                             anchorKey: const ValueKey<String>(
@@ -5268,6 +5408,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Talk to the Assistant',
                             onPressed: onAssistant,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_assistantRect],
                             order: 6,
                             labelAlign: _RoomLabelAlign.end,
@@ -5280,6 +5421,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Staffing',
                             onPressed: onStaffing,
                             size: size,
+                            dress: dress,
                             // The door follows its board: at
                             // the standing place, and at the
                             // risen place while the radio
@@ -5297,6 +5439,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Advance to Next Week',
                             onPressed: onAdvance,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_clockRect],
                             order: 8,
                             anchorKey: const ValueKey<String>(
@@ -5308,6 +5451,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Settings',
                             onPressed: onSettings,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_settingsRect],
                             order: 9,
                             anchorKey: const ValueKey<String>(
@@ -5319,6 +5463,7 @@ class _OfficeRoom extends StatelessWidget {
                             semanticsLabel: 'Leave the Office',
                             onPressed: onExit,
                             size: size,
+                            dress: dress,
                             rects: const <Rect>[_exitRect],
                             order: 10,
                             labelAlign: _RoomLabelAlign.start,
@@ -5339,6 +5484,7 @@ class _OfficeRoom extends StatelessWidget {
                                 onDrawerEgg(i);
                               },
                               size: size,
+                              dress: dress,
                               rects: <Rect>[_drawerRects[i]],
                               order: 11.0 + i,
                               anchorKey: ValueKey<String>('room-drawer-$i'),
@@ -5380,6 +5526,7 @@ class _RoomDoor extends StatefulWidget {
     required this.semanticsLabel,
     required this.onPressed,
     required this.size,
+    required this.dress,
     required this.rects,
     required this.order,
     this.labelAlign = _RoomLabelAlign.center,
@@ -5398,6 +5545,11 @@ class _RoomDoor extends StatefulWidget {
   /// The scene's size, against which the door's fractional
   /// regions are laid.
   final Size size;
+
+  /// The room's dress on the standing morning: the
+  /// nameplate's paper and ink take the room's tones, so the
+  /// plate turns with the room at the palette turn.
+  final _RoomDress dress;
 
   /// The door's regions, as fractions of the scene. The first
   /// is the anchor: the nameplate hangs on it, and the key the
@@ -5541,12 +5693,12 @@ class _RoomDoorState extends State<_RoomDoor> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: <Color>[
-                                Color(0xFFF6ECD4),
-                                Color(0xFFEFDFBC),
+                                widget.dress.plateLight,
+                                widget.dress.plateDeep,
                               ],
                             ),
                             border: Border.all(color: kBrassDeep, width: 2.5),
@@ -5565,7 +5717,7 @@ class _RoomDoorState extends State<_RoomDoor> {
                             softWrap: false,
                             style: brandSerif(
                               fontSize: 16.5,
-                              color: kInkBrown,
+                              color: widget.dress.ink,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
                             ),
@@ -5762,7 +5914,11 @@ class _WallDoor extends StatelessWidget {
 /// cards in two columns — the cards carry pins and ruled lines
 /// only, no invented names (the drawing's own discipline).
 class _StaffBoard extends StatelessWidget {
-  const _StaffBoard();
+  const _StaffBoard({required this.dress});
+
+  /// The room's dress: the pinned cards take the room's
+  /// paper and ink.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -5782,7 +5938,7 @@ class _StaffBoard extends StatelessWidget {
                 children: <Widget>[
                   for (int col = 0; col < 2; col++) ...<Widget>[
                     if (col > 0) const SizedBox(width: 6),
-                    const Expanded(child: _StaffCard()),
+                    Expanded(child: _StaffCard(dress: dress)),
                   ],
                 ],
               ),
@@ -5798,13 +5954,17 @@ class _StaffBoard extends StatelessWidget {
 /// pin, and two ruled lines where a name and a book would be
 /// written — texture, not information.
 class _StaffCard extends StatelessWidget {
-  const _StaffCard();
+  const _StaffCard({required this.dress});
+
+  /// The room's dress: the card's paper and its ruled lines'
+  /// ink.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: kPaperCream,
+        color: dress.paper,
         borderRadius: BorderRadius.circular(2),
         boxShadow: const <BoxShadow>[
           BoxShadow(color: Color(0x330F0803), blurRadius: 2, offset: Offset(0, 1)),
@@ -5821,12 +5981,12 @@ class _StaffCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Container(height: 2, color: kInkBrown.withValues(alpha: 0.55)),
+          Container(height: 2, color: dress.ink.withValues(alpha: 0.55)),
           const SizedBox(height: 2),
           FractionallySizedBox(
             widthFactor: 0.6,
             alignment: Alignment.centerLeft,
-            child: Container(height: 2, color: kInkBrown.withValues(alpha: 0.35)),
+            child: Container(height: 2, color: dress.ink.withValues(alpha: 0.35)),
           ),
         ],
       ),
@@ -5846,7 +6006,11 @@ class _StaffCard extends StatelessWidget {
 /// nothing yet chalks the ruled lines alone, as the board
 /// stood in Mockup 1 — the board boy has nothing to write.
 class _QuotationBoard extends StatelessWidget {
-  const _QuotationBoard({required this.entries, required this.compact});
+  const _QuotationBoard({
+    required this.entries,
+    required this.compact,
+    required this.dress,
+  });
 
   /// The board's chalk, under the board law.
   final List<BoardEntry> entries;
@@ -5855,6 +6019,11 @@ class _QuotationBoard extends StatelessWidget {
   /// the standing screen: the chalk runs smaller to the
   /// board's measure.
   final bool compact;
+
+  /// The room's dress: the chalk takes the room's paper
+  /// tone. The board itself — the green-black slate — does
+  /// not turn.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -5873,7 +6042,7 @@ class _QuotationBoard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: brandSerif(
                     fontSize: nameSize,
-                    color: kPaperCream,
+                    color: dress.paper,
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -5883,7 +6052,7 @@ class _QuotationBoard extends StatelessWidget {
                 entries[i].priceText,
                 style: brandSerif(
                   fontSize: nameSize,
-                  color: kPaperCream,
+                  color: dress.paper,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -5891,7 +6060,7 @@ class _QuotationBoard extends StatelessWidget {
           ),
           Container(
             height: 1,
-            color: kPaperCream.withValues(alpha: 0.28),
+            color: dress.paper.withValues(alpha: 0.28),
           ),
         ],
       ];
@@ -5911,7 +6080,7 @@ class _QuotationBoard extends StatelessWidget {
             'QUOTATIONS',
             style: brandSerif(
               fontSize: compact ? 12 : 14,
-              color: kPaperCream,
+              color: dress.paper,
               letterSpacing: 5,
             ),
           ),
@@ -5929,7 +6098,7 @@ class _QuotationBoard extends StatelessWidget {
                                 if (row > 0) const Spacer(),
                                 Container(
                                   height: 2,
-                                  color: kPaperCream.withValues(alpha: 0.5),
+                                  color: dress.paper.withValues(alpha: 0.5),
                                 ),
                               ],
                             ],
@@ -6213,11 +6382,16 @@ class _SwivelChair extends StatelessWidget {
 /// here in the code room's own measure, where the room's
 /// ticker has always stood.
 class _TickerMachine extends StatelessWidget {
-  const _TickerMachine({this.blackBox = false});
+  const _TickerMachine({this.blackBox = false, required this.dress});
 
   /// Whether the machine is the black box rather than the
   /// glass dome.
   final bool blackBox;
+
+  /// The room's dress: the tape is paper, and the black
+  /// box's slot strip and plate letters take the room's
+  /// paper tones.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6231,8 +6405,11 @@ class _TickerMachine extends StatelessWidget {
         height: 130,
         child: Column(
           children: <Widget>[
-            if (blackBox) const _BlackBoxHead() else const _TickerHead(),
-            const _TickerTape(),
+            if (blackBox)
+              _BlackBoxHead(dress: dress)
+            else
+              const _TickerHead(),
+            _TickerTape(dress: dress),
           ],
         ),
       ),
@@ -6244,7 +6421,11 @@ class _TickerMachine extends StatelessWidget {
 /// measure (see _TickerMachine): the black japanned box, its
 /// brass Western Union plate, and the tape at its slot.
 class _BlackBoxHead extends StatelessWidget {
-  const _BlackBoxHead();
+  const _BlackBoxHead({required this.dress});
+
+  /// The room's dress: the slot strip and the plate's
+  /// letters take the room's paper tones.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6262,7 +6443,7 @@ class _BlackBoxHead extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Container(width: 26, height: 3, color: kPaperCream),
+              Container(width: 26, height: 3, color: dress.paper),
               const SizedBox(height: 5),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -6274,7 +6455,7 @@ class _BlackBoxHead extends StatelessWidget {
                   'W.U.',
                   style: brandSerif(
                     fontSize: 8,
-                    color: const Color(0xFFFBF5E3),
+                    color: dress.paperBright,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
                   ),
@@ -6329,7 +6510,10 @@ class _TickerHead extends StatelessWidget {
 /// The ticker's tape and stand, at the machine's natural
 /// measure (see _TickerMachine).
 class _TickerTape extends StatelessWidget {
-  const _TickerTape();
+  const _TickerTape({required this.dress});
+
+  /// The room's dress: the tape takes the room's paper tone.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6341,7 +6525,7 @@ class _TickerTape extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 const SizedBox(width: 12),
-                Container(width: 9, color: kPaperCream),
+                Container(width: 9, color: dress.paper),
                 const Spacer(),
               ],
             ),
@@ -6364,9 +6548,16 @@ class _TickerTape extends StatelessWidget {
 /// stands in the nameplate's line and the office record
 /// below, where assistive technology reads it.
 class _ClockCalendar extends StatelessWidget {
-  const _ClockCalendar({required this.date});
+  const _ClockCalendar({required this.date, required this.dress});
 
   final GameDate date;
+
+  /// The room's dress: the card and the clock's face take
+  /// the room's paper, its lines the room's ink, and the
+  /// calendar's words the dress's red — Decision 106's deep
+  /// rust in the standing dress, the forties set's deep red
+  /// past the turn, as Mockup 33 draws it.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6374,14 +6565,14 @@ class _ClockCalendar extends StatelessWidget {
         kWeekdayNames[DateTime(date.year, date.month, date.day).weekday - 1];
     return Column(
       children: <Widget>[
-        const AspectRatio(aspectRatio: 1, child: _ClockFace()),
+        AspectRatio(aspectRatio: 1, child: _ClockFace(dress: dress)),
         const SizedBox(height: 6),
         Expanded(
           child: Container(
             key: const ValueKey<String>('room-calendar'),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: kPaperCream,
+              color: dress.paper,
               border: Border.all(color: _kWoodDark, width: 1.5),
               borderRadius: BorderRadius.circular(3),
               boxShadow: const <BoxShadow>[
@@ -6397,9 +6588,11 @@ class _ClockCalendar extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   // The month band carries a word, so it takes
-                  // the deep rust of Decision 106, not the
-                  // bright rust of the painting.
-                  color: kEraDeepRust,
+                  // the dress's word-carrying red — the deep
+                  // rust of Decision 106, not the bright rust
+                  // of the painting — which past the palette
+                  // turn is the forties set's own deep red.
+                  color: dress.wordRed,
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -6407,7 +6600,7 @@ class _ClockCalendar extends StatelessWidget {
                       kMonthNames[date.month - 1].toUpperCase(),
                       style: brandSerif(
                         fontSize: 12,
-                        color: kPaperCream,
+                        color: dress.paper,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 2,
                       ),
@@ -6432,7 +6625,7 @@ class _ClockCalendar extends StatelessWidget {
                           '${date.day}',
                           style: brandSerif(
                             fontSize: 30,
-                            color: kEraDeepRust,
+                            color: dress.wordRed,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -6440,13 +6633,13 @@ class _ClockCalendar extends StatelessWidget {
                           weekday,
                           style: brandSerif(
                             fontSize: 12.5,
-                            color: kInkBrown,
+                            color: dress.ink,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
                           '${date.year}',
-                          style: brandSerif(fontSize: 11, color: kInkBrown),
+                          style: brandSerif(fontSize: 11, color: dress.ink),
                         ),
                       ],
                     ),
@@ -6465,7 +6658,11 @@ class _ClockCalendar extends StatelessWidget {
 /// five past nine — the morning the firm opens, as the drawing
 /// sets them.
 class _ClockFace extends StatelessWidget {
-  const _ClockFace();
+  const _ClockFace({required this.dress});
+
+  /// The room's dress: the face takes the room's paper, the
+  /// hands and ticks its ink.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6484,7 +6681,7 @@ class _ClockFace extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: Container(
                 decoration: BoxDecoration(
-                  color: kInkBrown,
+                  color: dress.ink,
                   borderRadius: BorderRadius.circular(width / 2),
                 ),
               ),
@@ -6497,7 +6694,7 @@ class _ClockFace extends StatelessWidget {
             width: side,
             height: side,
             decoration: BoxDecoration(
-              color: kPaperCream,
+              color: dress.paper,
               shape: BoxShape.circle,
               border: Border.all(color: kBrassDeep, width: 3),
             ),
@@ -6513,12 +6710,12 @@ class _ClockFace extends StatelessWidget {
                         center.dy +
                         (side * 0.40) * math.sin((i * 30 - 90) * math.pi / 180) -
                         1.5,
-                    child: const DecoratedBox(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: kInkBrown,
+                        color: dress.ink,
                         shape: BoxShape.circle,
                       ),
-                      child: SizedBox(width: 3, height: 3),
+                      child: const SizedBox(width: 3, height: 3),
                     ),
                   ),
                 hand(272.5, side * 0.27, 4),
@@ -6641,7 +6838,10 @@ class _DrawerBank extends StatelessWidget {
 /// The black rotary telephone on the desk: dressing only, in
 /// the drawing's place at the desk's left end.
 class _Telephone extends StatelessWidget {
-  const _Telephone();
+  const _Telephone({required this.dress});
+
+  /// The room's dress: the dial takes the room's paper tone.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6667,7 +6867,7 @@ class _Telephone extends StatelessWidget {
               width: 17,
               height: 17,
               decoration: BoxDecoration(
-                color: kPaperCream,
+                color: dress.paper,
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFF1C1A18), width: 2),
               ),
@@ -6684,16 +6884,20 @@ class _Telephone extends StatelessWidget {
 /// drawing keeps both), its columns drawn as ruled texture —
 /// the items themselves stand in the paper the door opens.
 class _MorningPaper extends StatelessWidget {
-  const _MorningPaper({required this.date});
+  const _MorningPaper({required this.date, required this.dress});
 
   final GameDate date;
+
+  /// The room's dress: the sheet takes the dress's brighter
+  /// paper, its print the dress's ink.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFBF5E3),
-        border: Border.all(color: kInkBrown.withValues(alpha: 0.5), width: 1),
+        color: dress.paperBright,
+        border: Border.all(color: dress.ink.withValues(alpha: 0.5), width: 1),
         boxShadow: const <BoxShadow>[
           BoxShadow(color: Color(0x330F0803), blurRadius: 3, offset: Offset(0, 2)),
         ],
@@ -6709,7 +6913,7 @@ class _MorningPaper extends StatelessWidget {
               'The Morning Paper',
               style: brandSerif(
                 fontSize: 16,
-                color: kInkBrown,
+                color: dress.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -6722,13 +6926,13 @@ class _MorningPaper extends StatelessWidget {
               formatPaperDate(date).toUpperCase(),
               style: brandSerif(
                 fontSize: 9.5,
-                color: kInkBrown.withValues(alpha: 0.8),
+                color: dress.ink.withValues(alpha: 0.8),
                 letterSpacing: 1.5,
               ),
             ),
           ),
           const SizedBox(height: 5),
-          Container(height: 1.5, color: kInkBrown.withValues(alpha: 0.6)),
+          Container(height: 1.5, color: dress.ink.withValues(alpha: 0.6)),
           const SizedBox(height: 5),
           for (int i = 0; i < 3; i++) ...<Widget>[
             if (i > 0) const SizedBox(height: 4),
@@ -6737,14 +6941,14 @@ class _MorningPaper extends StatelessWidget {
                 Expanded(
                   child: Container(
                     height: 2,
-                    color: kInkBrown.withValues(alpha: 0.35),
+                    color: dress.ink.withValues(alpha: 0.35),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Container(
                     height: 2,
-                    color: kInkBrown.withValues(alpha: 0.35),
+                    color: dress.ink.withValues(alpha: 0.35),
                   ),
                 ),
               ],
@@ -6763,9 +6967,14 @@ class _MorningPaper extends StatelessWidget {
 /// (the drawing's rule). At a tray standing read, the badge
 /// stands plain: no count stands to state.
 class _LetterTray extends StatelessWidget {
-  const _LetterTray({required this.unreadCount});
+  const _LetterTray({required this.unreadCount, required this.dress});
 
   final int unreadCount;
+
+  /// The room's dress: the letters take the room's paper,
+  /// their edges its ink, and the sheet beneath the stack
+  /// its shaded paper.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6786,9 +6995,9 @@ class _LetterTray extends StatelessWidget {
                         alignment: Alignment.bottomCenter,
                         child: Container(
                           decoration: BoxDecoration(
-                          color: kPaperCream,
+                          color: dress.paper,
                           border: Border.all(
-                            color: kInkBrown.withValues(alpha: 0.35),
+                            color: dress.ink.withValues(alpha: 0.35),
                             width: 1,
                           ),
                           borderRadius: const BorderRadius.only(
@@ -6813,7 +7022,7 @@ class _LetterTray extends StatelessWidget {
                     right: 4,
                     top: 5,
                     bottom: 0,
-                    child: Container(color: const Color(0xFFE9DcBE)),
+                    child: Container(color: dress.paperShade),
                   ),
                   Positioned(
                     left: 0,
@@ -6822,9 +7031,9 @@ class _LetterTray extends StatelessWidget {
                     bottom: 5,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: kPaperCream,
+                        color: dress.paper,
                         border: Border.all(
-                          color: kInkBrown.withValues(alpha: 0.35),
+                          color: dress.ink.withValues(alpha: 0.35),
                           width: 1,
                         ),
                       ),
@@ -6913,13 +7122,17 @@ class _BankerLamp extends StatelessWidget {
 /// its lines carrying no figures (the drawing's discipline) —
 /// the firm's book, in the room's form.
 class _OpenLedger extends StatelessWidget {
-  const _OpenLedger();
+  const _OpenLedger({required this.dress});
+
+  /// The room's dress: the pages take the dress's brighter
+  /// paper, their ruled lines its ink.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
     Widget page(bool figures) {
       return Container(
-        color: const Color(0xFFFBF5E3),
+        color: dress.paperBright,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Column(
           children: <Widget>[
@@ -6930,7 +7143,7 @@ class _OpenLedger extends StatelessWidget {
                   Expanded(
                     child: Container(
                       height: 2,
-                      color: kInkBrown.withValues(alpha: 0.35),
+                      color: dress.ink.withValues(alpha: 0.35),
                     ),
                   ),
                   if (figures) ...<Widget>[
@@ -6938,7 +7151,7 @@ class _OpenLedger extends StatelessWidget {
                     Container(
                       width: 18,
                       height: 2,
-                      color: kInkBrown.withValues(alpha: 0.45),
+                      color: dress.ink.withValues(alpha: 0.45),
                     ),
                   ],
                 ],
@@ -6975,7 +7188,12 @@ class _OpenLedger extends StatelessWidget {
 /// portfolio). Its cover is plain green, as the revised
 /// drawing rules; the door's name is its hover.
 class _GreenBook extends StatelessWidget {
-  const _GreenBook();
+  const _GreenBook({required this.dress});
+
+  /// The room's dress: the book's cover stays its plain
+  /// green, as the drawing rules it; only the page edge at
+  /// its head takes the room's paper.
+  final _RoomDress dress;
 
   @override
   Widget build(BuildContext context) {
@@ -6990,7 +7208,7 @@ class _GreenBook extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          Container(height: 4, color: kPaperCream),
+          Container(height: 4, color: dress.paper),
           const SizedBox(height: 8),
           Container(height: 2, color: kBrassGold.withValues(alpha: 0.8)),
           const Spacer(),

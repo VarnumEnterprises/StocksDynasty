@@ -77,6 +77,27 @@ bool radioStanding(HouseState? house) =>
 /// the surfaces that state the room's standing.
 const GameDate kRegulatedRoomFrom = GameDate(year: 1934, month: 6, day: 6);
 
+/// The first morning of the room's forties dress: the
+/// palette turn of January 1, 1940. The adopted palette
+/// table keys its sets to the year, not to the era line —
+/// the thirties set runs through 1939 and the forties set
+/// from 1940 — so Era 2 opens in the room as it stands, and
+/// the room's colors turn three years in, on the same date
+/// key everything else in the game uses (the Era 2 design
+/// groundwork, Section 4; Mockup 33 draws the room past the
+/// turn). There is no separate era-palette switch to carry:
+/// the date is the switch.
+const GameDate kFortiesDressFrom = GameDate(year: 1940, month: 1, day: 1);
+
+/// Whether the room stands in its forties dress on [date]:
+/// the lighter warm ivory, the brown-black ink, and the war
+/// decade's olive and deep red where accent color stands in
+/// the room — navy and brass constant, as they stand in
+/// every era. The room's dress itself stands in
+/// lib/founding.dart (the room's own tones); this is its key.
+bool fortiesDressStanding(GameDate date) =>
+    date.compareTo(kFortiesDressFrom) >= 0;
+
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series
 // ------------------------------------------------------------------

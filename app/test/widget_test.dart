@@ -12305,6 +12305,248 @@ void main() {
     );
   });
 
+  // The Era 2 room (Mockup 33, approved Dec 13, 2026): the
+  // settled room carried into the era — the screen, the box,
+  // and the set standing as they stood, no machine added —
+  // and the dress turning with the decade: the standing
+  // dress through 1939, the forties ivory, olive, and deep
+  // red from January 1, 1940, the calendar in its ruled form
+  // at the drawing's own morning, Wednesday, October 15,
+  // 1941.
+  testWidgets('The room carries into Era 2 and its dress '
+      'turns with the decade', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1937, month: 1, day: 4),
+      headBroker: _eraBroker(ageYears: 34),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era2-room-01',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: session.circle,
+    );
+    session.era = era;
+    reconcileEraState(
+      era: era,
+      engine: engine,
+      book: book,
+      circle: session.circle,
+    );
+    expect(era.pendingChangeover, isNotNull);
+    // The changeover saves through the store's real file
+    // work, so it runs unawaited and the settle loop below
+    // pumps until its future completes — the standing
+    // widget-test form for real saves (a bare await would
+    // starve it).
+    final Future<void> turning = completeChangeover(
+      session: session,
+      result: ChangeoverDesignResult(
+        continuingLook: CharacterCustomization(
+          displayName: 'Elias Chen',
+          gender: GenderOption.man,
+          ethnicBackground: 'Chinese American',
+          hairStyle: 'Curly',
+          hairColor: 'Black',
+          ageYears: 34,
+          outfit: 'Three-Piece Suit',
+        ),
+        assistant: CharacterCustomization(
+          displayName: 'Ada Whitfield',
+          gender: GenderOption.woman,
+          ethnicBackground: 'European American',
+          hairStyle: 'Bob / Cloche',
+          hairColor: 'Brown',
+          ageYears: 22,
+          outfit: 'Flapper Dress',
+        ),
+      ),
+      banks: banks,
+    );
+    // The changeover's own save lands through the store's
+    // real file work on a future chained in the test's own
+    // zone: a bare await starves it, so the settle loop
+    // pumps until the future itself completes — the standing
+    // long-form settle, on the completion flag.
+    bool turned = false;
+    unawaited(
+      turning.whenComplete(() {
+        turned = true;
+      }),
+    );
+    await _settleUntilLong(tester, () => turned);
+    expect(session.era!.eraIndex, 2);
+
+    // The room's technology stands as it stood at the turn:
+    // the screen's lease held, the service converted, the
+    // set bought.
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'trans-lux',
+        boughtOn: GameDate(year: 1927, month: 2, day: 2),
+        pricePaidCents: 0,
+        monthlyLeaseCents: 5000,
+      ),
+    );
+    session.house!.tickerForm = TickerForm.blackBox;
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'radio-console',
+        boughtOn: GameDate(year: 1931, month: 2, day: 1),
+        pricePaidCents: 15000,
+      ),
+    );
+    unawaited(session.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+
+    // Era 2's first years: the room in its standing dress —
+    // the Era 1 paper on the calendar card, the deep rust on
+    // its band, the era green on the wainscot.
+    engine.clock.moveTo(const GameDate(year: 1939, month: 12, day: 30));
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    final Finder calendar = find.byKey(
+      const ValueKey<String>('room-calendar'),
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('30')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('Saturday')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('1939')),
+      findsOneWidget,
+    );
+    final Container standingCard = tester.widget<Container>(calendar);
+    expect(
+      (standingCard.decoration as BoxDecoration).color,
+      const Color(0xFFF3E9D2),
+    );
+    expect(
+      find.descendant(
+        of: calendar,
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is Container && w.color == const Color(0xFF9E3B25),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is ColoredBox && w.color == const Color(0xFF256D5A),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is ColoredBox && w.color == const Color(0xFF5B6236),
+      ),
+      findsNothing,
+    );
+
+    // The drawing's own morning, Wednesday, October 15,
+    // 1941: the room in its forties dress — the ivory card,
+    // the deep red band, the olive wainscot — and its
+    // technology standing as it stood, no machine added.
+    engine.clock.moveTo(const GameDate(year: 1941, month: 10, day: 15));
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: calendar, matching: find.text('15')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('Wednesday')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: calendar, matching: find.text('1941')),
+      findsOneWidget,
+    );
+    final Container turnedCard = tester.widget<Container>(calendar);
+    expect(
+      (turnedCard.decoration as BoxDecoration).color,
+      const Color(0xFFEFE9DC),
+    );
+    expect(
+      find.descendant(
+        of: calendar,
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is Container && w.color == const Color(0xFF9E2B25),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is ColoredBox && w.color == const Color(0xFF5B6236),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is ColoredBox && w.color == const Color(0xFF256D5A),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-trans-lux-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-radio-console')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-black-box')),
+      findsOneWidget,
+    );
+  });
+
   // The drawer eggs (ruled Dec 12, 2026): each desk drawer
   // works, and each conceals its own small surprise, closed
   // by its own plaque and found again on the next opening.
@@ -14127,6 +14369,37 @@ void main() {
     expect(fixtureRegisterEntry('teleregister-board'), isNotNull);
     expect(fixtureRegisterEntry('board-enlargement'), isNotNull);
     expect(fixtureCatalogEntry('dow-jones-broad-tape'), isNull);
+  });
+
+  test('The room dress turns on the first of January 1940', () {
+    // The adopted palette table keys by year, not by era
+    // line: Era 2 opens in the room's standing dress, and
+    // the forties dress stands from the turn (the Era 2
+    // design groundwork, Section 4; Mockup 33).
+    expect(
+      kFortiesDressFrom,
+      const GameDate(year: 1940, month: 1, day: 1),
+    );
+    expect(
+      fortiesDressStanding(const GameDate(year: 1937, month: 1, day: 4)),
+      isFalse,
+    );
+    expect(
+      fortiesDressStanding(const GameDate(year: 1939, month: 12, day: 31)),
+      isFalse,
+    );
+    expect(
+      fortiesDressStanding(const GameDate(year: 1940, month: 1, day: 1)),
+      isTrue,
+    );
+    expect(
+      fortiesDressStanding(const GameDate(year: 1941, month: 10, day: 15)),
+      isTrue,
+    );
+    expect(
+      fortiesDressStanding(const GameDate(year: 1949, month: 12, day: 31)),
+      isTrue,
+    );
   });
 
   testWidgets('The merged rosters carry Era 2 people', (
