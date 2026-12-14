@@ -12031,6 +12031,131 @@ void main() {
     );
   });
 
+  // The engine learns externalDistribution (the Data lane's
+  // commission, DATA-DECISIONS v55): a pack carrying the
+  // entry loads clean through the pack loader, and crossing
+  // it is recorded on the step slip with nothing applied —
+  // the acceptance the 1932 pack's reissue waits on. The
+  // entry is the first application, in the form the reissue
+  // carries it: General Electric, record December 16, 1932,
+  // one share of Radio Corporation of America for each six
+  // shares held, verified.
+  test('A pack carrying externalDistribution loads clean and plays '
+      'recorded-only', () {
+    final MarketDataPack pack = MarketDataPack(
+      packID: 'external-distribution-fixture-pack',
+      packVersion: 1,
+      companies: <Company>[
+        const Company(
+          id: 'general-electric',
+          name: 'General Electric Company',
+          eraAbbreviation: 'GE',
+          eraAbbreviationVerification: VerificationStatus.placeholder,
+          modernSymbol: null,
+          modernSymbolVerification: VerificationStatus.placeholder,
+          industry: 'Electrical Manufacturing',
+          listingDate: GameDate(year: 1926, month: 1, day: 1),
+          delisting: null,
+          note: 'Test fixture.',
+        ),
+        const Company(
+          id: 'radio-corporation-of-america',
+          name: 'Radio Corporation of America',
+          eraAbbreviation: 'RCA',
+          eraAbbreviationVerification: VerificationStatus.placeholder,
+          modernSymbol: null,
+          modernSymbolVerification: VerificationStatus.placeholder,
+          industry: 'Radio',
+          listingDate: GameDate(year: 1926, month: 1, day: 1),
+          delisting: null,
+          note: 'Test fixture.',
+        ),
+      ],
+      series: <PriceSeries>[
+        PriceSeries(
+          companyID: 'general-electric',
+          points: <PricePoint>[
+            const PricePoint(
+              date: GameDate(year: 1926, month: 1, day: 1),
+              closeEighths: PriceEighths(800),
+              verification: VerificationStatus.placeholder,
+            ),
+            const PricePoint(
+              date: GameDate(year: 1932, month: 12, day: 1),
+              closeEighths: PriceEighths(800),
+              verification: VerificationStatus.placeholder,
+            ),
+          ],
+        ),
+        PriceSeries(
+          companyID: 'radio-corporation-of-america',
+          points: <PricePoint>[
+            const PricePoint(
+              date: GameDate(year: 1926, month: 1, day: 1),
+              closeEighths: PriceEighths(800),
+              verification: VerificationStatus.placeholder,
+            ),
+          ],
+        ),
+      ],
+      events: const <MarketEvent>[],
+      corporateActions: <CorporateActionLog>[
+        CorporateActionLog(
+          companyID: 'general-electric',
+          actions: <CorporateAction>[
+            const CorporateAction(
+              date: GameDate(year: 1932, month: 12, day: 16),
+              kind: CorporateActionKind.externalDistribution,
+              ratioNumerator: 1,
+              ratioDenominator: 6,
+              successorCompanyID: 'radio-corporation-of-america',
+              verification: VerificationStatus.verified,
+              note: 'Test fixture: the General Electric distribution entry.',
+            ),
+          ],
+        ),
+      ],
+      dataStatus: VerificationStatus.placeholder,
+    );
+
+    // The pack as a file loads whole: the token decodes.
+    final MarketDataPack loaded = const PackLoader().loadFromJsonString(
+      canonicalJsonEncode(pack.toJson()),
+    );
+    expect(
+      loaded.corporateActions.single.actions.single.kind,
+      CorporateActionKind.externalDistribution,
+    );
+
+    // And crossing it records it, applying nothing. The
+    // founding engine steps at the weekly pace: stand the
+    // clock at December 1932 and step until the December 16
+    // morning's action crosses.
+    final GameEngine engine = _foundingEngine(loaded);
+    engine.execute(
+      const Order(side: OrderSide.buy, companyID: 'general-electric', shares: 12),
+    );
+    engine.clock.moveTo(const GameDate(year: 1932, month: 12, day: 1));
+    StepReport report = engine.step();
+    int guard = 0;
+    while (report.corporateActions.isEmpty && guard < 8) {
+      report = engine.step();
+      guard++;
+    }
+    expect(report.corporateActions.length, 1);
+    final AppliedCorporateAction applied = report.corporateActions.single;
+    expect(applied.sharesAfter, applied.sharesBefore);
+    expect(applied.cashPaidCents, 0);
+    expect(applied.realizedGainCents, 0);
+    expect(
+      stepReportLines(engine, report),
+      contains(
+        'Share Distribution — General Electric Company distributed '
+        'shares of Radio Corporation of America to its holders.',
+      ),
+    );
+  });
+
   // The room under the technology pass: the screen stands
   // when its lease is held, the black box stands in the
   // ticker's place after the conversion, the radio stands

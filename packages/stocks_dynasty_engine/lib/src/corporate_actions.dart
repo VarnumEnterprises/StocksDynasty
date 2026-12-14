@@ -1,6 +1,6 @@
 /// The corporate-action log: dated split, stock dividend, cash
-/// dividend, rights, external rights, merger, and name-change
-/// records.
+/// dividend, rights, external rights, external distribution,
+/// merger, and name-change records.
 ///
 /// Port of `CorporateActions.swift`; the Swift source is the
 /// specification.
@@ -46,6 +46,20 @@ enum CorporateActionKind {
   /// record the subscription ratio as information only.
   externalRights('externalRights'),
 
+  /// Shares of a DIFFERENT company distributed outright to the
+  /// company's holders, with no consideration and no
+  /// subscription (DATA-DECISIONS-2026-12-13-v55: the General
+  /// Electric case — holders of record December 16, 1932
+  /// received shares of Radio Corporation of America). Recorded
+  /// and reported by the engine, exactly as external rights
+  /// are: the distribution is of another company's shares, so
+  /// the entry carries no share-count, cash, or cost-basis
+  /// effect on the issuer's own line. The ratio fields record
+  /// the shares of the distributed company received per share
+  /// of the issuer held, as information only, and
+  /// successorCompanyID names the distributed company.
+  externalDistribution('externalDistribution'),
+
   /// The company merged into another. Recorded and reported; cash
   /// resolution of the holding is governed by the company's
   /// delisting record, never by this entry, so a merger is never
@@ -79,7 +93,10 @@ class CorporateAction {
   /// ratioNumerator divided by ratioDenominator. For
   /// externalRights: the subscription ratio — shares of the other
   /// company offered per share of the issuer held — recorded as
-  /// information only, with no mechanical effect. Null otherwise.
+  /// information only, with no mechanical effect. For
+  /// externalDistribution: the shares of the distributed company
+  /// received per share of the issuer held, likewise recorded as
+  /// information only. Null otherwise.
   final int? ratioNumerator;
   final int? ratioDenominator;
 
@@ -92,7 +109,9 @@ class CorporateAction {
   final int? cashPerShareEighthsOfCent;
 
   /// For merger: the stable identifier of the successor company.
-  /// For nameChange: not used. Null otherwise.
+  /// For externalDistribution: the stable identifier of the
+  /// distributed company. For nameChange: not used. Null
+  /// otherwise.
   final String? successorCompanyID;
 
   /// For nameChange: the name the company takes. Null otherwise.
@@ -146,8 +165,8 @@ class CorporateAction {
 
   /// True when the engine changes share counts or cash for this
   /// action: splits, stock dividends, and cash dividends. Rights,
-  /// external rights, mergers, and name changes are recorded and
-  /// reported only.
+  /// external rights, external distributions, mergers, and name
+  /// changes are recorded and reported only.
   bool get isMechanicallyApplied {
     switch (kind) {
       case CorporateActionKind.split:
@@ -156,6 +175,7 @@ class CorporateAction {
         return true;
       case CorporateActionKind.rights:
       case CorporateActionKind.externalRights:
+      case CorporateActionKind.externalDistribution:
       case CorporateActionKind.merger:
       case CorporateActionKind.nameChange:
         return false;

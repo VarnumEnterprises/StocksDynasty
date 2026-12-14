@@ -641,6 +641,7 @@ class GameEngine {
         );
       case CorporateActionKind.rights:
       case CorporateActionKind.externalRights:
+      case CorporateActionKind.externalDistribution:
       case CorporateActionKind.merger:
       case CorporateActionKind.nameChange:
         return AppliedCorporateAction(

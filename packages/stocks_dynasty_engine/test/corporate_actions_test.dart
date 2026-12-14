@@ -302,5 +302,102 @@ void main() {
           basisBefore);
       expect(engine.corporateActionHistory.length, 1);
     });
+
+    // The externalDistribution kind (DATA-DECISIONS-2026-12-13
+    // -v55, commissioned by the Data lane): an outright
+    // distribution of a DIFFERENT company's shares to the
+    // issuer's holders — no consideration, no subscription —
+    // recorded-only exactly as external rights are. The test
+    // entry is the first application, carried as the reissued
+    // 1932 pack will carry it: General Electric, record
+    // December 16, 1932, one share of Radio Corporation of
+    // America for each six shares held, verified.
+    MarketDataPack externalDistributionPack() {
+      final companies = [
+        Fixtures.company(id: 'general-electric'),
+        Fixtures.company(id: 'radio-corporation-of-america'),
+      ];
+      final series = [
+        PriceSeries(
+            companyID: 'general-electric',
+            points: Fixtures.points([(1, 1, 800)])),
+        PriceSeries(
+            companyID: 'radio-corporation-of-america',
+            points: Fixtures.points([(1, 1, 800)])),
+      ];
+      final log = CorporateActionLog(companyID: 'general-electric', actions: [
+        CorporateAction(
+            date: const GameDate(year: 1932, month: 12, day: 16),
+            kind: CorporateActionKind.externalDistribution,
+            ratioNumerator: 1,
+            ratioDenominator: 6,
+            successorCompanyID: 'radio-corporation-of-america',
+            verification: VerificationStatus.verified,
+            note: 'Test fixture: the General Electric distribution entry.'),
+      ]);
+      return MarketDataPack(
+        packID: 'fixture-external-distribution-pack',
+        packVersion: 1,
+        companies: companies,
+        series: series,
+        events: [],
+        corporateActions: [log],
+        dataStatus: VerificationStatus.placeholder,
+      );
+    }
+
+    test('testExternalDistributionPackDecodesFromJson', () {
+      // The acceptance the Data lane's 1932 reissue waits on: a
+      // pack whose JSON carries the token decodes whole, the
+      // kind reads back as externalDistribution with the
+      // entry's own fields intact, and the entry round-trips.
+      final pack = externalDistributionPack();
+      final decoded = MarketDataPack.fromJson(pack.toJson());
+      expect(decoded, pack);
+      final action = decoded.corporateActions.single.actions.single;
+      expect(action.kind, CorporateActionKind.externalDistribution);
+      expect(action.kind.rawValue, 'externalDistribution');
+      expect(action.date, const GameDate(year: 1932, month: 12, day: 16));
+      expect(action.ratioNumerator, 1);
+      expect(action.ratioDenominator, 6);
+      expect(action.successorCompanyID, 'radio-corporation-of-america');
+      expect(action.verification, VerificationStatus.verified);
+      expect(action.isMechanicallyApplied, isFalse);
+    });
+
+    test('testExternalDistributionCrossingIsRecordedOnly', () {
+      final engine = Fixtures.engine(pack: externalDistributionPack());
+      engine.execute(const Order(
+          side: OrderSide.buy, companyID: 'general-electric', shares: 12));
+      final cashBefore = engine.firmPortfolio.cashCents;
+      final basisBefore =
+          engine.firmPortfolio.positionFor('general-electric')?.totalCostCents;
+      // Monthly steps from January 1926: the step into January
+      // 1933 is the one that crosses December 16, 1932.
+      StepReport? report;
+      for (var i = 0; i < 100 && (report?.corporateActions.isEmpty ?? true);
+          i++) {
+        report = engine.step();
+      }
+      expect(report!.newDate, const GameDate(year: 1933, month: 1, day: 1));
+      expect(report.corporateActions.length, 1);
+      final applied = report.corporateActions[0];
+      expect(applied.action.kind, CorporateActionKind.externalDistribution);
+      // Recorded-only, in the standing external rights shape:
+      // shares, cash, and cost basis all stand exactly as they
+      // stood — and no Radio Corporation of America position
+      // appears on the issuer's line or anywhere else.
+      expect(applied.sharesBefore, 12);
+      expect(applied.sharesAfter, 12);
+      expect(applied.cashPaidCents, 0);
+      expect(applied.realizedGainCents, 0);
+      expect(engine.firmPortfolio.sharesOf('general-electric'), 12);
+      expect(engine.firmPortfolio.sharesOf('radio-corporation-of-america'), 0);
+      expect(engine.firmPortfolio.cashCents, cashBefore);
+      expect(
+          engine.firmPortfolio.positionFor('general-electric')?.totalCostCents,
+          basisBefore);
+      expect(engine.corporateActionHistory.length, 1);
+    });
   });
 }

@@ -66,6 +66,69 @@ void main() {
         PriceEighths(800));
   });
 
+  test('a pack carrying an externalDistribution entry loads whole', () {
+    // The acceptance the Data lane's 1932 reissue waits on
+    // (DATA-DECISIONS-2026-12-13-v55): the entry as the pack
+    // carries it — General Electric, record December 16, 1932,
+    // one share of Radio Corporation of America for each six
+    // shares held, verified — decodes through the loader with
+    // every field intact, recorded-only.
+    const text = '''
+{
+  "packID": "external-distribution-fixture",
+  "packVersion": 1,
+  "dataStatus": "verified",
+  "companies": [
+    {
+      "id": "general-electric",
+      "name": "General Electric Company",
+      "eraAbbreviationVerification": "verified",
+      "modernSymbolVerification": "verified",
+      "industry": "Electrical Manufacturing",
+      "listingDate": {"year": 1926, "month": 1, "day": 1},
+      "note": "Loader test fixture."
+    },
+    {
+      "id": "radio-corporation-of-america",
+      "name": "Radio Corporation of America",
+      "eraAbbreviationVerification": "verified",
+      "modernSymbolVerification": "verified",
+      "industry": "Radio",
+      "listingDate": {"year": 1926, "month": 1, "day": 1},
+      "note": "Loader test fixture."
+    }
+  ],
+  "series": [],
+  "events": [],
+  "corporateActions": [
+    {
+      "companyID": "general-electric",
+      "actions": [
+        {
+          "date": {"year": 1932, "month": 12, "day": 16},
+          "kind": "externalDistribution",
+          "verification": "verified",
+          "note": "Loader test fixture: the General Electric distribution entry.",
+          "ratioNumerator": 1,
+          "ratioDenominator": 6,
+          "successorCompanyID": "radio-corporation-of-america"
+        }
+      ]
+    }
+  ]
+}
+''';
+    final pack = loader.loadFromJsonString(text);
+    final action = pack.corporateActions.single.actions.single;
+    expect(action.kind, CorporateActionKind.externalDistribution);
+    expect(action.date, const GameDate(year: 1932, month: 12, day: 16));
+    expect(action.ratioNumerator, 1);
+    expect(action.ratioDenominator, 6);
+    expect(action.successorCompanyID, 'radio-corporation-of-america');
+    expect(action.verification, VerificationStatus.verified);
+    expect(action.isMechanicallyApplied, isFalse);
+  });
+
   test('a pack without the corporateActions key still loads', () {
     // The Swift initializer defaults the log list to empty and its
     // Codable synthesis falls back to the default.

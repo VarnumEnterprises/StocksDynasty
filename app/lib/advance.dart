@@ -281,6 +281,18 @@ String _actionLine(GameEngine engine, AppliedCorporateAction applied) {
       // record carries the terms.
       return 'Subscription Rights — $name issued its holders '
           'rights to shares of another company.';
+    case CorporateActionKind.externalDistribution:
+      // An outright distribution of another company's shares
+      // (the General Electric form): recorded on the slip as
+      // the external rights are, with nothing applied — the
+      // distributed shares are another company's, and the
+      // entry's own record carries the terms.
+      final String distributed = action.successorCompanyID == null
+          ? 'another company'
+          : (engine.pack.company(action.successorCompanyID!)?.name ??
+                action.successorCompanyID!);
+      return 'Share Distribution — $name distributed shares of '
+          '$distributed to its holders.';
     case CorporateActionKind.merger:
       final String successor = action.successorCompanyID == null
           ? 'another company'
