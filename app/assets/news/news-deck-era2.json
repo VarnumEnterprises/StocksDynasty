@@ -1,0 +1,621 @@
+{
+ "title": "Stocks Dynasty — Era 2 News Deck, 1937 to 1949",
+ "span": {
+  "first_game_date": "1937-01-02",
+  "last_game_date": "1949-12-31",
+  "issue_dates": "Dated items of the era, written from the record of their mornings (ERA2-NEWS-DECK-2026-12-13-v1)"
+ },
+ "built": "2026-12-13",
+ "rules": "Each item is dated by the morning its facts stood in print and is written only from knowledge in print by that morning. No contractions appear in any headline or body. Items carrying a marking state their kind: a Decision 42 announcement of a mechanic the date switches on, the era's one Big-Event Day, or era texture.",
+ "items": [
+  {
+   "date": "1937-01-02",
+   "kind": "economy",
+   "headline": "The New Year Opens With a New Deduction",
+   "body": "The pay envelopes of the nation carry a new line this month. Under the Social Security Act, one percent of wages up to three thousand dollars a year is now deducted for old age insurance, the employer matching the sum, and the Treasury gathering the fund against the retirements of the coming generation. Clerks in this house will see the deduction in their own envelopes. A promise made in 1935 begins to collect its premiums.",
+   "companies": [],
+   "citations": [
+    "Social Security Board, Notice of Wage Deductions, Jan 1937"
+   ],
+   "grounding": "Verification: Social Security Administration historical record: payroll tax collection under the Social Security Act began in January 1937, at one percent of wages up to 3,000 dollars a year, matched by the employer."
+  },
+  {
+   "date": "1937-09-04",
+   "kind": "economy",
+   "headline": "Trade Turns Down After a Strong Spring",
+   "body": "The advance that carried trade through the spring has spent itself. Factory output reached its high point in the summer and has begun to recede, steel operations are easing, and orders that came easily in March now require persuasion. No single failure explains the change. Money tightened earlier in the year, inventories grew heavy, and buyers have turned cautious all at once.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Sep 4, 1937"
+   ],
+   "grounding": "Verification: the National Bureau of Economic Research dates the business cycle peak to May 1937, and the Federal Reserve index of industrial production peaked in the summer of 1937 before falling steeply (Velde, The Recession of 1937, Federal Reserve Bank of Chicago, Economic Perspectives, 2009)."
+  },
+  {
+   "date": "1937-10-23",
+   "kind": "market",
+   "headline": "Shares Break Sharply in a Heavy Week",
+   "body": "The stock market took its hardest fall of the year this week, with leading shares breaking sharply on Tuesday under a flood of selling that the ticker could barely carry. Brokers who had called the autumn decline an ordinary reaction spoke more carefully by Friday. The break came upon a trade recession already under way, and the two now feed upon each other in the public mind.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Oct 23, 1937"
+   ],
+   "grounding": "Verification: share prices fell by more than 40 percent across the 1937 to 1938 contraction, with the sharpest breaks in the autumn of 1937 (Velde, 2009, above; National Bureau of Economic Research chronology, peak May 1937). No single day percentage is printed, because the sources read for this deck do not carry one cleanly."
+  },
+  {
+   "date": "1937-11-01",
+   "kind": "economy",
+   "headline": "Margin Requirement Set at Forty Percent",
+   "body": "The Board of Governors of the Federal Reserve System has reset the margin requirement under Regulation T, effective today. A customer buying registered shares must now put up forty percent of the purchase price in cash or margin, and short sales carry a requirement of fifty percent. The terms on the ticket in this house change with the rule, as of this morning, and not before.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Nov 1, 1937"
+   ],
+   "grounding": "Verification: Federal Reserve, Background and Summary of Regulation T, margin table: effective November 1, 1937, margin stocks 40 percent, short sales 50 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1938-03-08",
+   "kind": "market",
+   "headline": "Richard Whitney and Company Suspended for Insolvency",
+   "body": "Five minutes after the opening bell, President Gay mounted the rostrum of the Exchange and announced that Richard Whitney and Company had been suspended for insolvency, the firm having advised the Exchange that it could not meet its obligations. Charges of conduct contrary to just and equitable principles of trade stand against the house. Mr. Whitney presided over this Exchange for five terms. The floor received the news in silence.",
+   "companies": [],
+   "citations": [
+    "New York Stock Exchange Announcement, Mar 8, 1938"
+   ],
+   "grounding": "Verification: SEC, Report on Investigation in the Matter of Richard Whitney et al., 1938: on the morning of March 8, 1938, Charles R. Gay announced from the rostrum that the firm had been suspended for insolvency, and the firm filed in bankruptcy the same day. Note: one project record gives Monday, March 7; the SEC report is followed here, March 7 being the evening the Commission first received its information."
+  },
+  {
+   "date": "1938-03-19",
+   "kind": "market",
+   "headline": "Whitney Expelled From the Exchange",
+   "body": "The Exchange has expelled Richard Whitney from membership, and two of his partners stand suspended for three years, their seats to be sold for the benefit of creditors of the failed house. Indictments charging grand larceny stand against the former president in the courts of New York. A name that stood for the Exchange itself is now struck from its rolls, seventeen days after the suspension.",
+   "companies": [],
+   "citations": [
+    "New York Stock Exchange Announcement, Mar 17, 1938"
+   ],
+   "grounding": "Verification: SEC Whitney Report, 1938: on March 17, 1938, Richard Whitney was expelled and Edwin D. Morgan Jr. and Henry D. Mygatt were suspended for three years; Whitney had been arrested on two indictments charging grand larceny in the first degree."
+  },
+  {
+   "date": "1938-04-16",
+   "kind": "economy",
+   "headline": "The President Asks Congress for Three Billion Dollars",
+   "body": "President Roosevelt has asked Congress for a program of spending and lending amounting to some three billion dollars, meant to prime the pump of a recovery that has run backward since last summer. Works projects, housing, and loans to business stand in the request. The Street reads the message plainly: the Administration has chosen spending over further waiting, and the argument over the budget now begins in earnest.",
+   "companies": [],
+   "citations": [
+    "Message of the President to the Congress, Apr 14, 1938"
+   ],
+   "grounding": "Verification: the April 1938 recovery program is a standard dated fact of the recession record; the recession ended when the balanced budget policy was dropped and government spending increased (Velde, 2009, above). The item is dated to the Saturday after the April 14 message."
+  },
+  {
+   "date": "1938-06-25",
+   "kind": "economy",
+   "headline": "The Maloney Act Becomes Law",
+   "body": "The Maloney Act is law as of today. It amends the Securities Exchange Act to let associations of brokers and dealers register with the Securities and Exchange Commission as national securities associations, with power to make and enforce rules of fair practice, and it adds federal authority over the financial responsibility of brokers and dealers. The counter market gains a charter, and this house gains a new rule book.",
+   "companies": [],
+   "citations": [
+    "Maloney Act, Public Law 75-719, Jun 25, 1938"
+   ],
+   "grounding": "Verification: SEC Historical Society timeline: the Maloney Act was enacted on June 25, 1938, amending the Exchange Act to provide for a national association of brokers and dealers; SEC Historical Society, Preventive Enforcement: Section 15(c)(3), added in 1938, allowed the Commission to set financial responsibility standards.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1938-07-02",
+   "kind": "economy",
+   "headline": "Business Reaches Its Low and Turns",
+   "body": "The long slide that began last summer appears to have spent its force in June. Steel output has steadied, car loadings have improved, and shares have recovered a good part of the ground lost since March. Thirteen months of contraction have taught hard lessons about inventories and credit. The recovery now beginning will be believed on this Street when orders, and not hopes, confirm it.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Jul 2, 1938"
+   ],
+   "grounding": "Verification: National Bureau of Economic Research chronology: trough June 1938, ending a contraction of thirteen months from the May 1937 peak."
+  },
+  {
+   "date": "1938-09-24",
+   "kind": "economy",
+   "headline": "Customer Property Becomes One Separate Fund",
+   "body": "The Chandler Act took effect on September 22, and with it a new rule for the customers of a failed broker. Under Section 60(e), all property a stockbroker holds for customers forms a single and separate fund, shared ratably according to net equities, and a cash customer who can identify his own property reclaims it outright. The old lottery of reclamation is replaced by a fund with a rule.",
+   "companies": [],
+   "citations": [
+    "Bankruptcy Act of 1938, Chapter 575, Effective Sep 22, 1938"
+   ],
+   "grounding": "Verification: Chandler Act approved June 22, 1938, effective September 22, 1938 (In re Standard Gas and Electric Co., 119 F.2d 658); Section 60(e) text as quoted in In re McMillan, Rapp and Co., 123 F.2d 428 (3d Cir., 1941), carried in the project bankruptcy terms research.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1938-11-05",
+   "kind": "market",
+   "headline": "The Exchange Puts Its Member Houses Under Audit",
+   "body": "The Exchange, under new management and a new constitution, has set its member houses to a discipline none of them has known: regular financial reports and audits of member firms, pressed forward this autumn as part of a general reform program. The house that asks the public to trust its word will now open its books on a schedule. After March, no reader of this paper needs the reason explained.",
+   "companies": [],
+   "citations": [
+    "SEC Historical Society, Preventive Enforcement, 1938"
+   ],
+   "grounding": "Verification: SEC Historical Society, Preventive Enforcement: reforms followed Whitney, including the 1938 program of the New York Stock Exchange for member financial reports and audits; the same source records that in fall 1938 Chairman Douglas pressed a reform program including better audits and capital requirements. No single adoption day is carried in the sources read, so the item is dated to a Saturday within that autumn and its grounding says so.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1939-09-02",
+   "kind": "world",
+   "headline": "German Armies March Into Poland",
+   "body": "German armies crossed the Polish frontier at dawn on Friday, and German aircraft bombed Polish cities, in a war begun without a declaration. Warsaw reports heavy fighting along the whole frontier. Great Britain and France, bound by treaty to Poland, are mobilizing, and their governments confer through the day. What the weekend brings, no man on this Street will pretend to know. The Exchange closed the week under the shadow.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Sep 1, 1939"
+   ],
+   "grounding": "Verification: Germany invaded Poland on September 1, 1939. The item is deliberately dated Saturday, September 2, and says nothing of the British and French declarations, which came on September 3 and could not be known to a paper of September 2 (no-look-ahead rule)."
+  },
+  {
+   "date": "1939-09-09",
+   "kind": "world",
+   "headline": "Britain and France at War With Germany",
+   "body": "Great Britain declared war upon Germany on Sunday morning, and France followed within the day, the Polish invasion having brought both powers to the step their treaties required. Shares rose sharply in the first war sessions on expectations of war orders, then settled to watch. The President has proclaimed the neutrality of the United States and an embargo upon arms, while Congress prepares to debate the law.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Sep 3, 1939"
+   ],
+   "grounding": "Verification: Britain and France declared war on Germany on September 3, 1939; President Roosevelt proclaimed neutrality and the arms embargo followed under the Neutrality Acts. Dated to the Saturday after the declarations."
+  },
+  {
+   "date": "1939-11-04",
+   "kind": "world",
+   "headline": "Cash and Carry Becomes the Law of the Land",
+   "body": "The President has signed the new Neutrality Act, repealing the arms embargo and placing trade with belligerents upon a cash and carry footing: buyers pay cash, carry the goods in their own ships, and keep American vessels out of the war zones. British and French purchasing missions are expected to follow with orders for aircraft and materiel. The Street counts the shipyards and the aircraft shares with new attention.",
+   "companies": [],
+   "citations": [
+    "Neutrality Act of 1939, Signed Nov 4, 1939"
+   ],
+   "grounding": "Verification: the Neutrality Act of 1939 was signed on November 4, 1939, repealing the arms embargo and instituting cash and carry."
+  },
+  {
+   "date": "1940-06-29",
+   "kind": "world",
+   "headline": "France Signs an Armistice and Leaves the War",
+   "body": "France has signed an armistice with Germany at Compiègne, in the same railway carriage that carried the armistice of 1918, and French resistance has ended after six weeks of defeat. Great Britain fights on alone, and her prime minister promises battle on the beaches and in the fields. American defense appropriations grow by the week. The map of Europe that every broker learned in school no longer exists.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Jun 22, 1940"
+   ],
+   "grounding": "Verification: the Franco-German armistice was signed on June 22, 1940, at Compiègne, following the fall of France in May and June 1940."
+  },
+  {
+   "date": "1940-08-24",
+   "kind": "economy",
+   "headline": "Investment Companies Gain a Federal Charter",
+   "body": "The Investment Company Act of 1940 is signed into law. Investment companies and investment advisers must register with the Securities and Exchange Commission and conduct their affairs under federal rules on capital structure, custody, and dealings with affiliates, the main provisions taking effect on November 1. The mutual fund, a familiar presence in this market since the nineteen twenties, now stands under a charter written for it in Washington.",
+   "companies": [],
+   "citations": [
+    "Investment Company Act of 1940, Public Law 76-768, Aug 22, 1940"
+   ],
+   "grounding": "Verification: the Act was signed on August 22, 1940 (54 Stat. 847), and Section 53 sets November 1, 1940 as the effective date for provisions other than those on face amount certificates.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1941-03-15",
+   "kind": "world",
+   "headline": "Lend Lease Becomes Law",
+   "body": "The President has signed the Lend Lease Act, and the United States may now lend or lease arms and supplies to any nation whose defense the President deems vital to the defense of this country. Great Britain is the first and plainest beneficiary. The arsenal of democracy, a phrase of the President from December, now has a statute behind it, and American factories have a customer that pays in kind and in time.",
+   "companies": [],
+   "citations": [
+    "Lend Lease Act, Public Law 77-11, Mar 11, 1941"
+   ],
+   "grounding": "Verification: the Lend-Lease Act was signed on March 11, 1941."
+  },
+  {
+   "date": "1941-12-07",
+   "kind": "world",
+   "headline": "Pearl Harbor Attacked; the Nation Stands at War",
+   "body": "Japanese aircraft attacked the naval base at Pearl Harbor in Hawaii this morning, striking the Pacific Fleet at anchor and the airfields ashore, with heavy loss of ships and of life. Fires burn across the harbor as this paper goes to press, and further attacks are reported across the Pacific. The President will address the Congress tomorrow. Every plan made in this house on Friday belongs to another world.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Dec 7, 1941"
+   ],
+   "grounding": "Verification: the attack on Pearl Harbor took place on Sunday, December 7, 1941. Marking: the era standard big-event day, carried at the standard daily-step treatment, as the Era 2 design groundwork directs; the deepening of big-event days belongs to a later line.",
+   "marking": "Big-Event Day — Daily Steps"
+  },
+  {
+   "date": "1941-12-13",
+   "kind": "world",
+   "headline": "Germany and Italy Declare War Upon the United States",
+   "body": "Germany and Italy declared war upon the United States on Thursday, and the Congress answered the same day with declarations of its own, the vote in each house all but unanimous. The nation is now at war on two oceans and three continents. The Congress declared war upon Japan on Monday, after the address of the President, who named December 7 a date which will live in infamy.",
+   "companies": [],
+   "citations": [
+    "Declarations of War, Dec 8 and Dec 11, 1941"
+   ],
+   "grounding": "Verification: the United States declared war on Japan on December 8, 1941; Germany and Italy declared war on the United States on December 11, 1941, and the United States reciprocated the same day."
+  },
+  {
+   "date": "1942-01-31",
+   "kind": "economy",
+   "headline": "Congress Gives the Price Office Its Charter",
+   "body": "The President has signed the Emergency Price Control Act, and the Office of Price Administration now holds authority from Congress to set maximum prices on most goods and to control rents in defense areas. Tire rationing boards already sit in every county. The grocer, the landlord, and the broker alike will do business this year under ceilings, and the ceilings now rest upon a statute rather than a request.",
+   "companies": [],
+   "citations": [
+    "Emergency Price Control Act of 1942, Signed Jan 30, 1942"
+   ],
+   "grounding": "Verification: OPA Chronology (Historical Reports on War Administration, 1946): the Emergency Price Control Act was passed and signed on January 30, 1942; local boards to ration tires were set up from January 5, 1942."
+  },
+  {
+   "date": "1942-05-02",
+   "kind": "economy",
+   "headline": "General Max Puts a Lid Upon Prices",
+   "body": "The Office of Price Administration has issued its General Maximum Price Regulation, called General Max on every tongue, fixing the highest price a seller charged in March as the highest price he may charge now, across nearly the whole range of goods and services. Retail ceilings follow within the month. A nation that remembers the prices of the last war means to hold the line in this one.",
+   "companies": [],
+   "citations": [
+    "Office of Price Administration, General Maximum Price Regulation, Apr 28, 1942"
+   ],
+   "grounding": "Verification: the General Maximum Price Regulation was issued in April 1942, setting ceilings at the highest March 1942 prices, with retail sales coming under it in May 1942 (OPA publications; Encyclopedia.com, Managing the Finances of the Nation)."
+  },
+  {
+   "date": "1942-05-02",
+   "kind": "economy",
+   "headline": "The Treasury Bill Rate Stands Pegged",
+   "body": "Readers who watch the cash rate should know the ground it now stands upon. The Federal Reserve has committed itself, at the request of the Treasury, to buy Treasury bills at a rate of three eighths of one percent, and to hold long term government bonds near two and one half percent, so that war borrowing proceeds at steady and known cost. The bill rate will not wander while the peg stands.",
+   "companies": [],
+   "citations": [
+    "Federal Reserve History, The Treasury-Fed Accord Essay"
+   ],
+   "grounding": "Verification: Federal Reserve History: in April 1942 the Federal Reserve formally committed to maintain a peg of 3/8 percent on short term Treasury bills and capped long term bonds at 2.5 percent. Texture only: the Treasury bill cash rate itself stands live in the game from 1934 under Decision 42, as the Era 2 design groundwork records.",
+   "marking": "Era Texture — the Bill Rate Peg"
+  },
+  {
+   "date": "1942-12-05",
+   "kind": "economy",
+   "headline": "Gasoline Rationing Reaches the Whole Nation",
+   "body": "Gasoline rationing, in force in the East since spring, now covers the whole nation, the ordinary motorist drawing an A book good for a few gallons a week and a sticker for the windshield. The object is rubber as much as fuel: the tires of the nation must outlast the war. Sugar and coffee already stand rationed. The coupon book has become a second wallet in every household.",
+   "companies": [],
+   "citations": [
+    "Office of Price Administration, Chronology, Dec 1, 1942"
+   ],
+   "grounding": "Verification: OPA Chronology: gasoline rationing was extended nationwide on December 1, 1942, to conserve rubber, with the A coupon at four gallons; sugar rationing began in the spring of 1942 and coffee rationing at the end of November 1942."
+  },
+  {
+   "date": "1942-12-05",
+   "kind": "economy",
+   "headline": "The First War Loan Opens Its Books",
+   "body": "The Treasury has opened the First War Loan, asking nine billion dollars from the nation before Christmas, in bonds for the small saver and securities for the great institutions alike. Secretary Morgenthau calls the drive the financial front of the war. Every bank window and post office in the country is a recruiting station this month. This house sells the bonds of the United States as a duty, and takes no pride of inventory in them.",
+   "companies": [],
+   "citations": [
+    "United States Treasury, First War Loan, Nov 30, 1942"
+   ],
+   "grounding": "Verification: the First War Loan Drive ran from November 30 to December 23, 1942, with a goal of nine billion dollars, and raised about thirteen billion (Duke University Libraries, Ad Access research guide; Treasury drive records). The bonds are the Treasury drive of the nation, never the inventory of the player firm, as the commission directs."
+  },
+  {
+   "date": "1943-01-02",
+   "kind": "economy",
+   "headline": "Annual Reports of Financial Condition Begin",
+   "body": "Beginning this year, brokers and dealers report their financial condition to the Securities and Exchange Commission every year under Rule X-17A-5, adopted in November. The annual statement, once a matter between a house and its bankers, is now a filing in Washington. A firm that carries the accounts of the public will show its condition on a schedule, and this house will file with the rest.",
+   "companies": [],
+   "citations": [
+    "SEC Rule X-17A-5, Adopted Nov 1942"
+   ],
+   "grounding": "Verification: SEC Historical Society, Preventive Enforcement: in November 1942 the SEC adopted Rule X-17A-5, requiring annual reports of financial condition beginning in 1943. The item is dated to the first Saturday of 1943, the year the reports begin, because the sources read give the adoption month and no day.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1943-01-02",
+   "kind": "economy",
+   "headline": "A Federal Net Capital Rule Now Governs the Counter",
+   "body": "A federal net capital rule, adopted last year under the authority Congress granted in 1938, now sets a limit upon the indebtedness a broker or dealer may carry against his net capital. A house can therefore fall short of a capital test before it falls short of cash, and the examiners will measure both. The arithmetic of survival in this business has acquired a second column.",
+   "companies": [],
+   "citations": [
+    "SEC Net Capital Rule, Adopted 1942"
+   ],
+   "grounding": "Verification: SEC Historical Society, Preventive Enforcement: the Net Capital Rule, Rule 15c3-1, was adopted in 1942, under Section 15(c)(3) authority added in 1938, limiting the ratio of aggregate indebtedness to net capital. Dated with the Rule X-17A-5 item for the reason given there.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1943-04-03",
+   "kind": "economy",
+   "headline": "Meat and Processed Foods Join the Ration Books",
+   "body": "The housewife now shops with two currencies, money and points. Processed foods went upon the ration list on the first of March, and meat, cheese, and fats followed on March 29, each purchase charged against the point allowance of War Ration Book Two. Local boards sit in judgment upon hardship cases in every town. The war is fought in the kitchen as faithfully as in any factory.",
+   "companies": [],
+   "citations": [
+    "Office of Price Administration, Rationing Orders, Mar 1943"
+   ],
+   "grounding": "Verification: processed foods rationing began March 1, 1943, and meat rationing followed on March 29, 1943, under the OPA point system in War Ration Book Two (OPA records, standard home front chronology)."
+  },
+  {
+   "date": "1943-09-11",
+   "kind": "economy",
+   "headline": "The Third War Loan Asks Fifteen Billion",
+   "body": "The Third War Loan opened on Thursday under the slogan Back the Attack, asking fifteen billion dollars, the largest sum ever sought from a public in a single drive. The Treasury asks forty million citizens to hold at least one hundred dollars in bonds. The invasion of Italy gives the drive its argument. This house will work the telephones for the Treasury, as it did in the spring, without commission and without inventory.",
+   "companies": [],
+   "citations": [
+    "United States Treasury, Third War Loan, Sep 9, 1943"
+   ],
+   "grounding": "Verification: the Third War Loan Drive ran from September 9 to October 1, 1943, with a goal of fifteen billion dollars (Duke University Libraries, Ad Access research guide)."
+  },
+  {
+   "date": "1944-06-10",
+   "kind": "world",
+   "headline": "The Armies of the Allies Land in Normandy",
+   "body": "Allied armies landed in Normandy on Tuesday morning, from the sea and from the air, in the greatest amphibious operation of the war, and by the reports in hand the beachheads hold and the advance inland has begun. General Eisenhower told his troops that the eyes of the world were upon them. The Exchange marked the news with a pause for prayer, and then went back to work in a quieter room.",
+   "companies": [],
+   "citations": [
+    "Supreme Headquarters Allied Expeditionary Force, Communiqué, Jun 6, 1944"
+   ],
+   "grounding": "Verification: the Normandy landings took place on June 6, 1944."
+  },
+  {
+   "date": "1944-06-24",
+   "kind": "economy",
+   "headline": "The Servicemen Gain a Bill of Rights",
+   "body": "The President has signed the Servicemen Readjustment Act, known already as the G. I. Bill of Rights. It promises the returning serviceman schooling paid by the government, loans for a home, a farm, or a business guaranteed in part by the government, and a year of unemployment allowance while he finds his footing. Twelve million men and women in uniform are the beneficiaries named in advance. The peace, when it comes, will be built by them.",
+   "companies": [],
+   "citations": [
+    "Servicemen Readjustment Act of 1944, Signed Jun 22, 1944"
+   ],
+   "grounding": "Verification: the Servicemen Readjustment Act of 1944, the G. I. Bill, was signed on June 22, 1944."
+  },
+  {
+   "date": "1944-07-22",
+   "kind": "world",
+   "headline": "Forty Four Nations Sign at Bretton Woods",
+   "body": "The United Nations Monetary and Financial Conference closed today at Bretton Woods in New Hampshire, and delegates of forty four nations signed a Final Act creating an International Monetary Fund and an International Bank for Reconstruction and Development. Currencies are to hold par values against gold and the dollar, and the dollar against gold at thirty five dollars the ounce. The architects mean that the money of the peace shall not repeat the chaos of the nineteen thirties.",
+   "companies": [],
+   "citations": [
+    "Final Act of the Bretton Woods Conference, Jul 22, 1944"
+   ],
+   "grounding": "Verification: World Bank Archives: delegates of 44 nations met from July 1, 1944, and the Final Act, including the Articles of Agreement for the Fund and the Bank, was signed on July 22, 1944; the dollar was tied to gold at 35 dollars an ounce."
+  },
+  {
+   "date": "1944-11-25",
+   "kind": "economy",
+   "headline": "The Sixth War Loan Opens in a Hard Winter",
+   "body": "The Sixth War Loan opened on Monday, asking fourteen billion dollars as the armies close upon the German frontier and the fleet advances in the Pacific. The Treasury warns against any thought that the war is won and the bill paid. Bond tables stand in the lobbies of this house again, staffed by volunteers from the clerks. The drive runs to December 16, and the quotas of this district are posted where every customer may read them.",
+   "companies": [],
+   "citations": [
+    "United States Treasury, Sixth War Loan, Nov 20, 1944"
+   ],
+   "grounding": "Verification: the Sixth War Loan Drive ran from November 20 to December 16, 1944 (Duke University Libraries, Ad Access research guide; drive records)."
+  },
+  {
+   "date": "1945-02-10",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Fifty Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to fifty percent, effective February 5, for purchases and for short sales alike. The customer who bought upon forty cents of his own money must now find fifty. The Board speaks of restraining the use of credit in a market swollen with war wages and short of goods to buy. The ticket in this house carries the new terms from the effective date.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Feb 5, 1945"
+   ],
+   "grounding": "Verification: Federal Reserve, Background and Summary of Regulation T, margin table: effective February 5, 1945, margin stocks 50 percent, short sales 50 percent.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1945-04-14",
+   "kind": "world",
+   "headline": "President Roosevelt Is Dead; Mr. Truman Takes the Oath",
+   "body": "President Roosevelt died on Thursday afternoon at Warm Springs in Georgia, stricken without warning, and Vice President Truman took the oath of office in the evening at the White House. The nation loses the leader who carried it through depression and nearly through war, in the twelfth year of his presidency. The armies he raised stand within Germany. The Exchange closed in mourning, and this house joins a country in grief and in resolve.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Apr 12, 1945"
+   ],
+   "grounding": "Verification: President Franklin D. Roosevelt died on April 12, 1945, at Warm Springs, Georgia, and Harry S. Truman was sworn in the same day."
+  },
+  {
+   "date": "1945-05-12",
+   "kind": "world",
+   "headline": "Victory in Europe",
+   "body": "Germany surrendered unconditionally, the instrument signed at Reims on Monday and ratified in Berlin, and Tuesday stood as V-E Day in Washington and London. The war in Europe, begun in September of 1939, is ended after five years and eight months. Guns fell silent across a ruined continent. The Pacific war remains, and the Seventh War Loan opens Monday with its argument written by the fleets. This house gives thanks, and then turns back to work.",
+   "companies": [],
+   "citations": [
+    "Allied Expeditionary Force, Surrender at Reims, May 7, 1945"
+   ],
+   "grounding": "Verification: the German surrender was signed at Reims on May 7, 1945, and May 8, 1945 was observed as V-E Day; the Seventh War Loan Drive opened on May 14, 1945 (drive records)."
+  },
+  {
+   "date": "1945-05-19",
+   "kind": "economy",
+   "headline": "The Mighty Seventh War Loan Is Under Way",
+   "body": "The Seventh War Loan, called the Mighty Seventh, opened on Monday with a goal of fourteen billion dollars, half the European war won and the Pacific war still to pay for. The Treasury offers a special bond in memory of President Roosevelt. Ships still sail from both coasts loaded for the Pacific, and every bond sold here shortens no battle and pays for all of them. The drive runs through June 30.",
+   "companies": [],
+   "citations": [
+    "United States Treasury, Seventh War Loan, May 14, 1945"
+   ],
+   "grounding": "Verification: the Seventh War Loan Drive ran from May 14 to June 30, 1945, with a goal of fourteen billion dollars (Duke University Libraries, Ad Access research guide)."
+  },
+  {
+   "date": "1945-07-07",
+   "kind": "economy",
+   "headline": "Margin Requirement Raised to Seventy Five Percent",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to seventy five percent, effective July 5, for purchases and short sales alike. Three quarters of the price of a share must now be the money of the buyer. The Board acts against the inflationary pressure of a nation full of wages and savings and short of goods. The terms on the ticket in this house changed on the effective date, and the paper says so on the morning it reaches the player.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jul 5, 1945"
+   ],
+   "grounding": "Verification: Federal Reserve, Background and Summary of Regulation T, margin table: effective July 5, 1945, margin stocks 75 percent, short sales 75 percent. Correction to the commissioning groundwork, stated plainly: the groundwork and the commission named November 1945 for this reset; the Federal Reserve table gives July 5, 1945, and no November 1945 reset appears in the record. The item stands at the true date.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1945-08-18",
+   "kind": "world",
+   "headline": "Japan Accepts the Potsdam Terms",
+   "body": "Japan has accepted the terms of the Potsdam Declaration, and the President announced the news on Tuesday evening to a crowd that filled the streets before the White House. A new and terrible weapon, the atomic bomb, fell upon Hiroshima and Nagasaki in the week before, and the Soviet Union entered the Pacific war. Formal surrender awaits the ceremonies in Tokyo Bay. Six years of world war move toward their close.",
+   "companies": [],
+   "citations": [
+    "Proclamation of the President, Aug 14, 1945"
+   ],
+   "grounding": "Verification: Japan accepted the Potsdam terms on August 14, 1945, United States time, after the atomic bombings of August 6 and 9 and the Soviet entry into the war on August 9."
+  },
+  {
+   "date": "1945-09-08",
+   "kind": "world",
+   "headline": "The Surrender Is Signed in Tokyo Bay",
+   "body": "Japanese envoys signed the instrument of surrender on Sunday aboard the battleship Missouri in Tokyo Bay, General MacArthur presiding, and the Second World War ended in form as it had ended in fact. The fleets ride at anchor in the harbor of a beaten empire. Demobilization orders already move through the services. This house begins the work of the peace with the names of its own absent clerks first in mind.",
+   "companies": [],
+   "citations": [
+    "Instrument of Surrender, Tokyo Bay, Sep 2, 1945"
+   ],
+   "grounding": "Verification: the formal Japanese surrender was signed aboard USS Missouri in Tokyo Bay on September 2, 1945."
+  },
+  {
+   "date": "1945-11-03",
+   "kind": "economy",
+   "headline": "The Victory Loan Opens the Books of the Peace",
+   "body": "The eighth and last of the war loan drives, the Victory Loan, opened on October 29 with a goal of eleven billion dollars, the only drive asked of a nation at peace. The money brings the troops home, cares for the wounded, and carries the government into reconversion. A special Roosevelt bond of two hundred dollars marks the drive. The drive runs to December 8, and this house works it as it worked the seven before it.",
+   "companies": [],
+   "citations": [
+    "United States Treasury, Victory Loan, Oct 29, 1945"
+   ],
+   "grounding": "Verification: the Victory Loan Drive ran from October 29 to December 8, 1945, with a goal of eleven billion dollars and raised more than twenty one billion (Duke University Libraries, Ad Access research guide)."
+  },
+  {
+   "date": "1946-01-26",
+   "kind": "economy",
+   "headline": "Margin at One Hundred Percent; Shares for Cash",
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to one hundred percent, effective January 21. Listed shares are bought for cash in full, and short sales require the whole value in margin. The Board cites the dangerous inflationary pressures built up by war finance, the swollen money supply, and the great backlog of wants against short supplies. Credit leaves the stock market by order, until the Board orders otherwise.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jan 21, 1946"
+   ],
+   "grounding": "Verification: Federal Reserve, Background and Summary of Regulation T, margin table: effective January 21, 1946, margin stocks 100 percent, short sales 100 percent; the statement of Chairman Eccles, January 1947, gives the inflationary reasoning in the words paraphrased here.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1946-02-23",
+   "kind": "economy",
+   "headline": "The Employment Act Writes a Promise Into Law",
+   "body": "The President has signed the Employment Act, declaring it the continuing policy of the federal government to promote maximum employment, production, and purchasing power, and creating a Council of Economic Advisers to the President and a joint committee of the Congress to watch the work. The act promises no man a job in so many words. It promises that the government will mind the question, which no statute before it had said.",
+   "companies": [],
+   "citations": [
+    "Employment Act of 1946, Signed Feb 20, 1946"
+   ],
+   "grounding": "Verification: the Employment Act of 1946 was signed on February 20, 1946, creating the Council of Economic Advisers."
+  },
+  {
+   "date": "1946-07-06",
+   "kind": "economy",
+   "headline": "The Price Lid Comes Off, and Prices Jump",
+   "body": "The Office of Price Administration expired at the end of June when the Congress and the President failed to agree upon its renewal, and in the first days of freedom, prices of meat, butter, and rents in many places jumped as sellers tested the open air. A weakened renewal bill moves through Congress. Housewives picket the butchers in several cities. The nation is learning, at the counter, what the ceilings had been holding down since 1942.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Jul 1, 1946"
+   ],
+   "grounding": "Verification: OPA authority lapsed on June 30, 1946, after a vetoed extension bill, and prices rose sharply in the interval before a weaker act was signed on July 25, 1946 (OPA Chronology and standard record)."
+  },
+  {
+   "date": "1946-11-16",
+   "kind": "economy",
+   "headline": "The President Ends Most Price Controls",
+   "body": "President Truman has ended price and wage controls upon nearly everything but rent, sugar, and rice, declaring that the machinery of control could no longer hold against the pressure of the market. Meat came off the list in October, and the rest followed on November 9. The reconversion now proceeds at prices the market sets. Business wanted freedom and has received it, together with the bill for whatever freedom costs.",
+   "companies": [],
+   "citations": [
+    "Statement of the President, Nov 9, 1946"
+   ],
+   "grounding": "Verification: on November 9, 1946, President Truman terminated most remaining price and wage controls, retaining rent control and controls on sugar and rice; meat had been decontrolled in October 1946."
+  },
+  {
+   "date": "1947-02-01",
+   "kind": "economy",
+   "headline": "Margin Requirement Eased to Seventy Five Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to seventy five percent, effective today, restoring the level that stood from July of 1945 to January of 1946. Chairman Eccles judges that inflation has largely run its course and that the rise and fall of stock prices would have run wilder without the cash rule of the past year. Credit returns to the market in measured part, and the ticket in this house says so.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Feb 1, 1947"
+   ],
+   "grounding": "Verification: Federal Reserve Bank of New York Circular No. 3177, January 18, 1947: Regulations T and U amended to reduce margin requirements to 75 percent effective February 1, 1947, restoring the level in effect from July 5, 1945 to January 21, 1946, with the statement of Chairman Eccles.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1947-06-28",
+   "kind": "economy",
+   "headline": "Labor Law Rewritten Over a Veto",
+   "body": "The Congress has enacted the Labor Management Relations Act over the veto of the President, the Senate completing the override on Monday. The act, called Taft Hartley by friend and foe alike, restricts the closed shop, permits states to outlaw the union shop, and arms the government against strikes that imperil the national health or safety. Organized labor promises a campaign for repeal. The industrial peace of the reconversion will be kept, if it is kept, under new rules.",
+   "companies": [],
+   "citations": [
+    "Labor Management Relations Act, Enacted Jun 23, 1947"
+   ],
+   "grounding": "Verification: the Taft-Hartley Act was enacted on June 23, 1947, when the Senate overrode the veto of President Truman, following the House override of June 20."
+  },
+  {
+   "date": "1947-08-02",
+   "kind": "economy",
+   "headline": "The Bill Rate Peg Is Lifted",
+   "body": "The wartime peg upon the Treasury bill rate has been lifted this summer, and the rate on bills moves upward from three eighths of one percent for the first time since 1942. The Reserve System, which held the rate to finance the war at steady cost, now reaches for a tool against inflation. Long term government bonds still stand supported near their wartime ceiling. Readers of the cash rate column will see the bill rate wander again, within limits.",
+   "companies": [],
+   "citations": [
+    "Federal Open Market Committee, Historical Memorandum, 1942 to 1951"
+   ],
+   "grounding": "Verification: Federal Open Market Committee memorandum: the yield on Treasury bills was pegged at 3/8 percent until July 1947; the Federal Reserve raised the peg on the bill rate in the summer of 1947 (Federal Reserve Bank of St. Louis, What Is Yield Curve Control). Texture only, on the same footing as the 1942 peg item.",
+   "marking": "Era Texture — the Bill Rate Peg"
+  },
+  {
+   "date": "1948-04-10",
+   "kind": "world",
+   "headline": "The Marshall Plan Becomes Law",
+   "body": "The President has signed the Economic Cooperation Act, and the Marshall Plan is law. The United States will furnish billions in goods and credits to the nations of western Europe over the coming years, that they may rebuild their economies and stand upon their own feet. General Marshall proposed the work in a quiet speech at Harvard last June. The Street reads the act as orders for American farms and factories, and as a wall against chaos abroad.",
+   "companies": [],
+   "citations": [
+    "Economic Cooperation Act of 1948, Signed Apr 3, 1948"
+   ],
+   "grounding": "Verification: the Economic Cooperation Act, carrying the Marshall Plan, was signed on April 3, 1948; Secretary Marshall proposed the program in his Harvard address of June 5, 1947."
+  },
+  {
+   "date": "1948-06-26",
+   "kind": "world",
+   "headline": "Berlin Blockaded; the Airlift Begins",
+   "body": "The Soviet authorities have closed the roads, rails, and canals into the western sectors of Berlin, and the western powers answer by air, flying food and coal into the city in a procession of transport aircraft that grows by the day. Two million Berliners depend upon the sky for dinner. The confrontation is the gravest since the surrender. Markets watch Germany again, three years after the guns stopped, and do not care for what they see.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, Jun 24, 1948"
+   ],
+   "grounding": "Verification: the Soviet blockade of West Berlin began on June 24, 1948, and the Allied airlift began within days."
+  },
+  {
+   "date": "1949-04-02",
+   "kind": "economy",
+   "headline": "Margin Requirement Reduced to Fifty Percent",
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty percent, at the end of March, for purchases and short sales alike. Half the price of a share may again be borrowed in the ordinary way, after three years of cash and near cash terms. Business has cooled since the autumn, and the Board eases credit as it once tightened it, by the same instrument and in the same plain manner.",
+   "companies": [],
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Mar 1949"
+   ],
+   "grounding": "Verification: Federal Reserve, Initial Margin Requirements table: the requirement stood at 50 percent from the March 1949 change until January 1951. The sources read give the month; the item is dated to the first Saturday of April and its body says only at the end of March.",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "date": "1949-04-09",
+   "kind": "world",
+   "headline": "Twelve Nations Sign the Atlantic Pact",
+   "body": "Twelve nations, the United States and Canada among them, signed the North Atlantic Treaty in Washington on Monday, pledging that an armed attack against one shall be considered an attack against all. The Senate must still consent, and debate will run into the summer. The pact is the first peacetime alliance of the United States since the republic was young. The peace of 1945 is being rebuilt as an armed peace, and the paper records it without celebration.",
+   "companies": [],
+   "citations": [
+    "North Atlantic Treaty, Signed Apr 4, 1949"
+   ],
+   "grounding": "Verification: the North Atlantic Treaty was signed in Washington on April 4, 1949, by twelve nations."
+  },
+  {
+   "date": "1949-05-14",
+   "kind": "world",
+   "headline": "The Blockade of Berlin Is Lifted",
+   "body": "The Soviet Union lifted the blockade of Berlin at one minute past midnight on Thursday, and the first trucks and trains rolled into the western sectors before dawn, cheered along the roads. The airlift, which fed a city of two million for eleven months, will continue into the summer to build reserves. The West held, and held without a shot. A good morning, this, on which to open a newspaper in any free city.",
+   "companies": [],
+   "citations": [
+    "Associated Press Dispatches, May 12, 1949"
+   ],
+   "grounding": "Verification: the Berlin Blockade was lifted on May 12, 1949; the airlift continued afterward to build stockpiles."
+  },
+  {
+   "date": "1949-11-05",
+   "kind": "economy",
+   "headline": "Business Reaches Its Low and Turns Again",
+   "body": "The contraction that began last November appears to have reached its low in October, eleven months along. Inventories, piled too high in the boom, have been worked down, and production steadies at levels far above any prewar mark. The recession of the reconversion, so feared in 1946, came late and came mild. Shares, which declined into June, have recovered through the autumn. The postwar economy bends, and does not break.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Nov 5, 1949"
+   ],
+   "grounding": "Verification: National Bureau of Economic Research chronology: peak November 1948, trough October 1949, a contraction of eleven months."
+  },
+  {
+   "date": "1949-12-31",
+   "kind": "economy",
+   "headline": "The Decade Closes With the Nation at Work",
+   "body": "The nineteen forties close tonight upon a country transformed. The decade began in depression and neutrality, passed through total war and total mobilization, and ends with the nation at work, its factories converted to the goods of peace, its veterans in school and in new houses, and its responsibilities running around the world. Shares stand well above the levels of 1937. What the nineteen fifties ask of this house, the new year will begin to say on Monday.",
+   "companies": [],
+   "citations": [
+    "Commercial and Financial Chronicle, Dec 31, 1949"
+   ],
+   "grounding": "Verification: a closing survey item in the Era 1 deck manner, asserting only the settled shape of the decade carried by the items before it in this deck: the 1937 opening levels, the war, the reconversion, and the 1949 turn. No figure is printed in it."
+  }
+ ]
+}

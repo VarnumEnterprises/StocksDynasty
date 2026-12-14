@@ -123,6 +123,74 @@ int bankruptcyWagePriorityCapCents(GameDate date) {
   return 60000;
 }
 
+/// The morning the Chandler Act took effect: September 22,
+/// 1938. Two of the era's forms key on it at this one point
+/// (the Era Transition build, Dec 13, 2026): the wage
+/// priority's citation and order (Decision 110), and the
+/// customers' fund form of Section 60(e) (the section 60(e)
+/// ruling of the same date).
+const GameDate kChandlerActEffective = GameDate(
+  year: 1938,
+  month: 9,
+  day: 22,
+);
+
+/// Whether a judgment morning stands under the Chandler
+/// Act's forms: on or after September 22, 1938.
+bool chandlerActApplies(GameDate date) {
+  return date.compareTo(kChandlerActEffective) >= 0;
+}
+
+/// The wage priority's citation as a judgment's morning
+/// reads it (Decision 110): before the Chandler Act, the
+/// priority stands in the Act's older numbering as the
+/// research's headings carry it; from September 22, 1938,
+/// the Chandler Act renumbered it Section 64(a)(2), second
+/// in the order of payment, its scope widened to commission
+/// salesmen. The figure and the three-month window do not
+/// move at the line — only the citation and the order do.
+String bankruptcyWagePriorityCitation(GameDate date) {
+  return chandlerActApplies(date)
+      ? 'Section 64(a)(2)'
+      : 'Section 64(b)';
+}
+
+/// Whether a judgment's customers stand under Section
+/// 60(e)'s form (the section 60(e) ruling, Dec 13, 2026):
+/// from September 22, 1938, the customers of a failed stock
+/// broker stand as one class upon a single and separate
+/// fund, sharing ratably on their net equities as of the
+/// bankruptcy date, their identified property reclaimable
+/// outright. Decision 98's wall stands as built — no client
+/// holding enters the firm's liquidation and no client
+/// takes a ratable loss in this game — so the form changes
+/// the terms' language and legal shape only, and no figure
+/// moves at the line.
+bool customerFundFormApplies(GameDate date) {
+  return chandlerActApplies(date);
+}
+
+// ---------------------------------------------------------------------------
+// THE CAPITAL TEST (Decision 109, Dec 13, 2026): from
+// January 1, 1943, a broker or dealer shall not permit his
+// aggregate indebtedness to exceed 2,000 percent of his net
+// capital — Rule X-15C3-1, adopted October 27, 1942, its
+// operation delayed by its own paragraph (c) to not earlier
+// than January 1, 1943. The breach surfaces at a computation
+// point — the annual report computation of Rule X-17A-5 —
+// not at a missed settlement, and the era's rule carries no
+// cure window: a computation that fails is a judgment.
+// ---------------------------------------------------------------------------
+
+/// The first morning the capital test is judged: January 1,
+/// 1943 (Decision 109).
+const GameDate kCapitalTestFrom = GameDate(year: 1943, month: 1, day: 1);
+
+/// The test's ceiling, in percent: aggregate indebtedness
+/// shall not exceed 2,000 percent of net capital (Rule
+/// X-15C3-1).
+const int kCapitalTestMaxIndebtednessPercent = 2000;
+
 /// The road a judged firm took, in the record's own words:
 /// the dynasty carries on under its name, reduced — or the
 /// old book closes and a new one opens at the era's start.
@@ -159,6 +227,9 @@ class BankruptcyJudgment {
     required this.holdingsValueCents,
     required this.salaryOwedCents,
     required this.shareOwedCents,
+    this.capitalTest = false,
+    this.indebtednessCents = 0,
+    this.netCapitalCents = 0,
   });
 
   /// The morning the judgment landed: a step settlement's
@@ -183,6 +254,28 @@ class BankruptcyJudgment {
   /// The payroll commission share standing owing, in cents.
   final int shareOwedCents;
 
+  /// Whether this judgment stands on the capital test
+  /// (Decision 109) rather than the payroll's payment test:
+  /// the computation of an annual report morning found the
+  /// firm's aggregate indebtedness beyond 2,000 percent of
+  /// its net capital. A judgment of the standing form reads
+  /// false, and every record written before the test was
+  /// armed reads false with it.
+  final bool capitalTest;
+
+  /// The aggregate indebtedness the failing computation
+  /// read, in cents (the capital test's TUNING mapping,
+  /// stated at its computation in lib/bankruptcy.dart).
+  /// Zero on a judgment of the standing form.
+  final int indebtednessCents;
+
+  /// The net capital the failing computation read, in cents:
+  /// the firm's cash and its own holdings at the morning's
+  /// prices, less its aggregate indebtedness, the rule's
+  /// exclusions observed (no fixture, no seat, stands in
+  /// it). Zero on a judgment of the standing form.
+  final int netCapitalCents;
+
   /// All that stands owing to the brokers, in cents.
   int get totalOwedCents => salaryOwedCents + shareOwedCents;
 
@@ -205,13 +298,24 @@ class BankruptcyJudgment {
           asInt(map['holdingsValueCents'], 'holdingsValueCents'),
       salaryOwedCents: asInt(map['salaryOwedCents'], 'salaryOwedCents'),
       shareOwedCents: asInt(map['shareOwedCents'], 'shareOwedCents'),
+      capitalTest: map['capitalTest'] == true,
+      indebtednessCents: map['indebtednessCents'] is int
+          ? map['indebtednessCents'] as int
+          : 0,
+      netCapitalCents: map['netCapitalCents'] is int
+          ? map['netCapitalCents'] as int
+          : 0,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
         'cashCents': cashCents,
+        if (capitalTest) 'capitalTest': true,
         'holdingsValueCents': holdingsValueCents,
+        if (indebtednessCents != 0)
+          'indebtednessCents': indebtednessCents,
         'judgedOn': judgedOn.toJson(),
+        if (netCapitalCents != 0) 'netCapitalCents': netCapitalCents,
         'salaryOwedCents': salaryOwedCents,
         'shareOwedCents': shareOwedCents,
       };
@@ -223,7 +327,10 @@ class BankruptcyJudgment {
       other.cashCents == cashCents &&
       other.holdingsValueCents == holdingsValueCents &&
       other.salaryOwedCents == salaryOwedCents &&
-      other.shareOwedCents == shareOwedCents;
+      other.shareOwedCents == shareOwedCents &&
+      other.capitalTest == capitalTest &&
+      other.indebtednessCents == indebtednessCents &&
+      other.netCapitalCents == netCapitalCents;
 
   @override
   int get hashCode => Object.hash(
@@ -232,6 +339,9 @@ class BankruptcyJudgment {
         holdingsValueCents,
         salaryOwedCents,
         shareOwedCents,
+        capitalTest,
+        indebtednessCents,
+        netCapitalCents,
       );
 }
 
@@ -294,6 +404,7 @@ class BankruptcyState {
     this.owingWatchSince,
     this.owingWatchSettledThrough,
     this.pendingJudgment,
+    this.capitalTestLastComputedYear = 0,
     List<BankruptcyEvent>? events,
   }) : events = events ?? <BankruptcyEvent>[];
 
@@ -316,6 +427,14 @@ class BankruptcyState {
   /// where one stands. While it stands, the firm takes no
   /// further step: the choice is the only way forward.
   BankruptcyJudgment? pendingJudgment;
+
+  /// The last year whose annual report computation has run
+  /// the capital test (Decision 109): the computation stands
+  /// once a year, on the first morning the clock stands in
+  /// the new year, from 1943. Zero where no computation has
+  /// run — every record written before the test was armed
+  /// reads zero, and computes at its next January.
+  int capitalTestLastComputedYear;
 
   /// The resolved failures, in the order they fell.
   final List<BankruptcyEvent> events;
@@ -341,6 +460,10 @@ class BankruptcyState {
       pendingJudgment: map['pendingJudgment'] == null
           ? null
           : BankruptcyJudgment.fromJson(map['pendingJudgment']),
+      capitalTestLastComputedYear:
+          map['capitalTestLastComputedYear'] is int
+          ? map['capitalTestLastComputedYear'] as int
+          : 0,
       events: <BankruptcyEvent>[
         for (final Object? entry in asArray(map['events'], 'events'))
           BankruptcyEvent.fromJson(entry),
@@ -349,6 +472,8 @@ class BankruptcyState {
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
+        if (capitalTestLastComputedYear != 0)
+          'capitalTestLastComputedYear': capitalTestLastComputedYear,
         'events': <Object?>[
           for (final BankruptcyEvent event in events) event.toJson(),
         ],
@@ -370,6 +495,7 @@ class BankruptcyState {
       other.owingWatchSince == owingWatchSince &&
       other.owingWatchSettledThrough == owingWatchSettledThrough &&
       other.pendingJudgment == pendingJudgment &&
+      other.capitalTestLastComputedYear == capitalTestLastComputedYear &&
       _bankruptcyEventsEqual(other.events, events);
 
   @override
@@ -377,6 +503,7 @@ class BankruptcyState {
         owingWatchSince,
         owingWatchSettledThrough,
         pendingJudgment,
+        capitalTestLastComputedYear,
         Object.hashAll(events),
       );
 }

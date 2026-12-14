@@ -38,12 +38,20 @@
 /// STRUCTURE-FIRST under Away Ruling 1's spirit — the house
 /// pattern throughout, judged in play, with fidelity work at
 /// 0.4.x. The new era seats on the machinery the record
-/// provides: Era 2's data pack, circle roster, and client
-/// candidates are the Data line's and later builds', so the
-/// changeover reseats the circle EMPTY (each era keeps its
-/// own circle, Decision 90) and plays on with Era 1's standing
-/// content — the seam, named plainly, that the Data line
-/// closes when Era 2's content lands.
+/// provides: the changeover reseats the circle EMPTY (each
+/// era keeps its own circle, Decision 90).
+///
+/// The Era Transition build (0.6.x, Dec 13, 2026) closes the
+/// seam this header once named: Era 2's content stands wired
+/// — its news deck, its people rosters, its venture catalog,
+/// and its fixtures — and the changeover stands in Mockup
+/// 34's approved composition, the closing card in Era 1's
+/// dress on the left with the Venture Ledger feed beneath it
+/// (the Ledger feed, ruled Dec 13, 2026), the turn and Era
+/// 2's opening in the dress of the nineteen forties on the
+/// right. Era 2's data packs land from the Data lane on the
+/// packs' standing format; no price data stands invented
+/// here.
 library;
 
 import 'dart:async';
@@ -64,6 +72,7 @@ import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray_state.dart';
 import 'variation.dart';
+import 'venture_state.dart';
 
 // ---------------------------------------------------------------------------
 // The report: figures composed from real state, in the house's
@@ -92,6 +101,7 @@ class EraReport {
     required this.circleBand,
     required this.houseBand,
     required this.dynastyBand,
+    this.ventureFeed = const <VentureFeedRow>[],
   });
 
   final int eraIndex;
@@ -113,7 +123,49 @@ class EraReport {
   final String houseBand;
   final String dynastyBand;
 
+  /// The venture feed (the Ledger feed, ruled Dec 13, 2026):
+  /// the holdings standing open at the era's close, in the
+  /// Venture Ledger's columns, their figures read from the
+  /// Ledger's book. Empty where no venture stands open.
+  final List<VentureFeedRow> ventureFeed;
+
+  /// The feed's totals, in the Ledger's own sums.
+  int get ventureFeedCommittedCents => ventureFeed.fold(
+    0,
+    (int sum, VentureFeedRow row) => sum + row.committedCents,
+  );
+  int get ventureFeedSettledInCashCents => ventureFeed.fold(
+    0,
+    (int sum, VentureFeedRow row) => sum + row.settledInCashCents,
+  );
+  int get ventureFeedValueCents => ventureFeed.fold(
+    0,
+    (int sum, VentureFeedRow row) => sum + row.valueCents,
+  );
+
   EraSpan get span => eraSpan(eraIndex);
+}
+
+/// The venture feed of the living book: every holding that
+/// stands open — taken, not settled — in the Ledger's
+/// columns, in the order the holdings were taken. A holding
+/// whose catalog record is gone states itself by its record
+/// id, the Ledger's own discipline.
+List<VentureFeedRow> ventureFeedForBook(VentureBookState? ventures) {
+  if (ventures == null) {
+    return const <VentureFeedRow>[];
+  }
+  return <VentureFeedRow>[
+    for (final VentureHolding holding in ventures.holdings)
+      if (!holding.settled)
+        VentureFeedRow(
+          name: holding.record?.name ?? holding.recordID,
+          committedCents: holding.committedCents,
+          stageReached: holding.stageReachedLabel,
+          settledInCashCents: holding.settledInCashCents,
+          valueCents: holding.valueCents,
+        ),
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -509,6 +561,7 @@ EraReport computeEraReport({
         vocabulary.dynasty[dynastyStandingBand(
           bankruptciesInEra: falls.length,
         )],
+    ventureFeed: ventureFeedForBook(session.ventures),
   );
 }
 
@@ -680,6 +733,7 @@ EraReport reportForClosedEra({
         vocabulary.dynasty[dynastyStandingBand(
           bankruptciesInEra: record.bankruptciesInEra,
         )],
+    ventureFeed: record.ventureFeed,
   );
 }
 
@@ -810,6 +864,7 @@ Future<void> completeChangeover({
         ? result.successor!.displayName
         : standingBroker.customization.displayName,
     newAssistantName: result.assistant.displayName,
+    ventureFeed: ventureFeedForBook(session.ventures),
   );
   era.closedEras.add(record);
 
@@ -1029,6 +1084,12 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
   late final ({CharacterCustomization customization, int presetIndex})?
   _descendant;
 
+  /// The rosters, for the closing card's names: a load that
+  /// fails leaves the card reading ids in their place, the
+  /// report card page's own discipline.
+  ClientRoster? _clientRoster;
+  CircleRoster? _circleRoster;
+
   late final bool _retiring;
   late final EraSpan _closedSpan;
   late final EraSpan _newSpan;
@@ -1048,6 +1109,26 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         if (mounted) {
           setState(() {
             _banks = banks;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+    loadClientRoster().then(
+      (ClientRoster roster) {
+        if (mounted) {
+          setState(() {
+            _clientRoster = roster;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+    loadCircleRoster().then(
+      (CircleRoster roster) {
+        if (mounted) {
+          setState(() {
+            _circleRoster = roster;
           });
         }
       },
@@ -1101,6 +1182,22 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
     final OfficeCharacter broker = _engine.headBroker;
     final OfficeCharacter assistant = _engine.assistant;
     final String reason = assistantDepartureReason(_closedSpan.index);
+    final EraReport report = computeEraReport(
+      session: _session,
+      clientRoster: _clientRoster,
+      circleRoster: _circleRoster,
+    );
+    final GameDate closedOn = GameDate(
+      year: _closedSpan.lastYear,
+      month: 12,
+      day: 31,
+    );
+    final List<String>? departure = changeoverDeparturePassage(
+      _closedSpan.index,
+    );
+    final List<String>? arrival = changeoverArrivalPassage(
+      _closedSpan.index,
+    );
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -1122,7 +1219,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           child: SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
+                constraints: const BoxConstraints(maxWidth: 1180),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
@@ -1145,6 +1242,33 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
+                        'In-Game Date \u2022 ${formatFullDate(closedOn)}',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(fontSize: 16, color: kInkBrown),
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 26,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: kBrassDeep, width: 2),
+                          ),
+                          child: Text(
+                            'Era ${_newSpan.index} Opens \u2022 '
+                            '${_monthYearOf(_newSpan.firstYear)}',
+                            style: brandSerif(
+                              fontSize: 19,
+                              color: kBrandNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
                         'The era of ${_closedSpan.name} '
                         '(${_closedSpan.yearsLabel}) has closed. '
                         'A new era opens: ${_newSpan.name}, '
@@ -1157,58 +1281,67 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
                         height: 2,
                         color: kBrassGold.withValues(alpha: 0.8),
                       ),
-                      if (_retiring) ...<Widget>[
-                        const _EraHeading('A Farewell to the Head Broker'),
-                        Text(
-                          '${broker.customization.displayName} has '
-                          'led the firm since '
-                          '${broker.tenureStartYear} and retires at '
-                          'the age of '
-                          '${brokerAgeInYear(broker, _closedSpan.lastYear)} '
-                          'as the era turns. The firm thanks '
-                          '${broker.customization.displayName} for '
-                          'the years at the desk, and the dynasty '
-                          'keeps the name on its wall.',
-                          style: brandSerif(fontSize: 16, color: kInkBrown),
-                        ),
-                      ] else ...<Widget>[
-                        const _EraHeading('The Head Broker Carries On'),
-                        Text(
-                          '${broker.customization.displayName}, aged '
-                          '${brokerAgeInYear(broker, _newSpan.firstYear)} '
-                          'as the new era opens, carries the firm '
-                          'forward. At the design page only the '
-                          'hair and the outfit may change: the '
-                          'broker is the same person, older.',
-                          style: brandSerif(fontSize: 16, color: kInkBrown),
-                        ),
-                      ],
-                      const _EraHeading('A Farewell at the Desk'),
-                      Text(
-                        '${assistant.customization.displayName} '
-                        '$reason. The firm wishes '
-                        '${assistant.customization.displayName} '
-                        'every happiness, and the desk will keep '
-                        'the memory of the era in its books.',
-                        style: brandSerif(fontSize: 16, color: kInkBrown),
+                      LayoutBuilder(
+                        builder:
+                            (BuildContext context, BoxConstraints box) {
+                              final Widget left = _closingColumn(
+                                report,
+                                closedOn,
+                              );
+                              final Widget right = _turnColumn(
+                                broker,
+                                assistant,
+                                reason,
+                                departure,
+                                arrival,
+                              );
+                              if (box.maxWidth >= 860) {
+                                return Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Expanded(child: left),
+                                    const SizedBox(width: 36),
+                                    Expanded(child: right),
+                                  ],
+                                );
+                              }
+                              return Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: <Widget>[left, right],
+                              );
+                            },
                       ),
                       const SizedBox(height: 26),
-                      Center(
-                        child: DeskPlaque(
-                          label: 'The Era Report Card',
-                          width: 300,
-                          onPressed: _openReportCard,
+                      Text(
+                        'The record of Era ${_closedSpan.index} stands '
+                        'closed in the firm\u2019s book.',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(
+                          fontSize: 15,
+                          color: kInkBrown.withValues(alpha: 0.75),
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Center(
-                        child: DeskPlaque(
-                          label: 'Meet the New Era',
-                          semanticsLabel:
-                              'Continue to the character design page',
-                          width: 300,
-                          onPressed: _completing ? null : _forward,
-                        ),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 16,
+                        runSpacing: 12,
+                        children: <Widget>[
+                          DeskPlaque(
+                            label: 'The Era Report Card',
+                            width: 300,
+                            onPressed: _openReportCard,
+                          ),
+                          DeskPlaque(
+                            label: 'Meet the New Era',
+                            semanticsLabel:
+                                'Continue to the character design page',
+                            width: 300,
+                            onPressed: _completing ? null : _forward,
+                          ),
+                        ],
                       ),
                       if (_completing) ...<Widget>[
                         const SizedBox(height: 12),
@@ -1228,6 +1361,385 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
       ),
     );
   }
+
+  /// The month and year the new era opens, in the plaque's
+  /// words ('January 1937').
+  String _monthYearOf(int year) {
+    return formatMonthYear(GameDate(year: year, month: 1, day: 1));
+  }
+
+  /// The left column of Mockup 34's composition: the closing
+  /// era's report card in its own dress — its five sections in
+  /// the built manner, the standing word first in each — with
+  /// the Venture Ledger feed beneath it where holdings stand
+  /// open at the turn.
+  Widget _closingColumn(EraReport report, GameDate closedOn) {
+    Widget section(String heading, List<String> lines, String band) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _EraHeading(heading),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Standing: $band.',
+              style: brandSerif(
+                fontSize: 16,
+                color: kInkBrown,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          for (final String line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                line,
+                style: brandSerif(fontSize: 16, color: kInkBrown),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _EraHeading(
+          'Era ${_closedSpan.index} \u2014 The Report Card Closes',
+        ),
+        Text(
+          'The era opened ${formatFullDate(report.startedOn)} and '
+          'closed ${formatFullDate(closedOn)}. The card states '
+          'the record as it stands and gives each part of the '
+          'house its standing word beside the figures; the house '
+          'keeps no letter grades.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+        section('The Firm', report.firmLines, report.firmBand),
+        section('The Client Book', report.bookLines, report.bookBand),
+        section('The Inner Circle', report.circleLines, report.circleBand),
+        section('The House', report.houseLines, report.houseBand),
+        section('The Dynasty', report.dynastyLines, report.dynastyBand),
+        if (report.ventureFeed.isNotEmpty) ventureFeedPanel(report),
+      ],
+    );
+  }
+
+  /// The right column of Mockup 34's composition: the turn of
+  /// the era — the head broker's card, the farewell at the
+  /// desk — and beneath it the new era's opening panel in its
+  /// own dress.
+  Widget _turnColumn(
+    OfficeCharacter broker,
+    OfficeCharacter assistant,
+    String reason,
+    List<String>? departure,
+    List<String>? arrival,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const _EraHeading('The Turn of the Era'),
+        if (_retiring) ...<Widget>[
+          const _EraHeading('A Farewell to the Head Broker'),
+          Text(
+            '${broker.customization.displayName} has '
+            'led the firm since '
+            '${broker.tenureStartYear} and retires at '
+            'the age of '
+            '${brokerAgeInYear(broker, _closedSpan.lastYear)} '
+            'as the era turns. The firm thanks '
+            '${broker.customization.displayName} for '
+            'the years at the desk, and the dynasty '
+            'keeps the name on its wall.',
+            style: brandSerif(fontSize: 16, color: kInkBrown),
+          ),
+        ] else ...<Widget>[
+          const _EraHeading('The Head Broker Carries On'),
+          Text(
+            '${broker.customization.displayName}, aged '
+            '${brokerAgeInYear(broker, _newSpan.firstYear)} '
+            'as the new era opens, carries the firm '
+            'forward. At the design page only the '
+            'hair and the outfit may change: the '
+            'broker is the same person, older.',
+            style: brandSerif(fontSize: 16, color: kInkBrown),
+          ),
+        ],
+        const _EraHeading('A Farewell at the Desk'),
+        if (departure != null) ...<Widget>[
+          Text(
+            'A Voice on the Air',
+            style: brandSerif(
+              fontSize: 17,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final String paragraph in departure) ...<Widget>[
+            Text(
+              paragraph,
+              style: brandSerif(fontSize: 16, color: kInkBrown),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ] else
+          Text(
+            '${assistant.customization.displayName} '
+            '$reason. The firm wishes '
+            '${assistant.customization.displayName} '
+            'every happiness, and the desk will keep '
+            'the memory of the era in its books.',
+            style: brandSerif(fontSize: 16, color: kInkBrown),
+          ),
+        const SizedBox(height: 26),
+        _eraOpensPanel(arrival),
+      ],
+    );
+  }
+
+  /// The new era's opening panel in its own dress (Mockup
+  /// 34): for Era 2, the dress of the nineteen forties — the
+  /// era's paper, ink, olive, and deep red — carrying the
+  /// era's name and years, the assistant's arrival, the new
+  /// era's standing vocabulary standing ready over Decision
+  /// 101's thresholds, and the closing lines. Another era's
+  /// turn carries the same panel in the standing dress until
+  /// its own is authored.
+  Widget _eraOpensPanel(List<String>? arrival) {
+    final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(
+      _newSpan.index,
+    );
+    final bool forties = _newSpan.index == 2;
+    final Color paper = forties
+        ? const Color(0xFFEFE9DC)
+        : kPaperCream;
+    final Color ink = forties ? const Color(0xFF2E2A26) : kInkBrown;
+    final Color frame = forties
+        ? const Color(0xFF5B6236)
+        : kBrassGold.withValues(alpha: 0.8);
+    final Color eraLine = forties
+        ? const Color(0xFF9E2B25)
+        : kBrandNavy;
+    Widget wordsRow(String label, StandingWords words) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          '$label: ${words.strong} \u00b7 ${words.middle} \u00b7 '
+          '${words.weak}',
+          style: brandSerif(fontSize: 15, color: ink),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      decoration: BoxDecoration(
+        color: paper,
+        border: Border.all(color: frame, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'Era ${_newSpan.index} Opens',
+              style: brandSerif(
+                fontSize: 20,
+                color: frame,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${_newSpan.name}, ${_newSpan.yearsLabel}',
+            style: brandSerif(
+              fontSize: 16,
+              color: eraLine,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'The Assistant Arrives',
+            style: brandSerif(
+              fontSize: 16,
+              color: frame,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (arrival != null) ...<Widget>[
+            Text(
+              'The New Hand at the Desk',
+              style: brandSerif(
+                fontSize: 17,
+                color: ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final String paragraph in arrival) ...<Widget>[
+              Text(
+                paragraph,
+                style: brandSerif(fontSize: 16, color: ink),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ] else
+            Text(
+              'A new assistant takes the desk as the era opens, '
+              'under the standing promise: the assistant '
+              'prepares, presents, and explains, and the hand '
+              'that confirms is the hand of the broker.',
+              style: brandSerif(fontSize: 16, color: ink),
+            ),
+          const SizedBox(height: 10),
+          Text(
+            'The Standing Words of the New Era',
+            style: brandSerif(
+              fontSize: 16,
+              color: frame,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          wordsRow('The Firm', vocabulary.firm),
+          wordsRow('The Client Book', vocabulary.clientBook),
+          wordsRow('The Inner Circle', vocabulary.innerCircle),
+          wordsRow('The House', vocabulary.house),
+          wordsRow('The Dynasty', vocabulary.dynasty),
+          const SizedBox(height: 10),
+          Text(
+            'The words are new; the thresholds they stand on are '
+            'the settled thresholds of the card, unmoved.',
+            style: brandSerif(fontSize: 15, color: ink),
+          ),
+          if (_newSpan.index == 2) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Office Clerk to 1941, Office Secretary through '
+              'the war, Secretary and Analyst from 1946.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'The venture book opens with the holdings carried '
+              'from the Ledger standing at their marks.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The Venture Ledger feed panel (Mockup 34's composition,
+/// the Ledger feed ruled Dec 13, 2026): the holdings standing
+/// open at the era's close, in the Ledger's own columns, with
+/// the totals row in the Ledger's sums, the R-3 carry line in
+/// the book's own words, and the feed's statement. The table
+/// follows the standing table rules: vertical borders between
+/// the columns, one line of plain header, and every figure
+/// stated as text.
+Widget ventureFeedPanel(EraReport report) {
+  Widget cell(String text, {bool header = false, bool total = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Text(
+        text,
+        style: brandSerif(
+          fontSize: 14,
+          color: kInkBrown,
+          fontWeight: (header || total)
+              ? FontWeight.w600
+              : FontWeight.w400,
+        ),
+      ),
+    );
+  }
+
+  TableRow row(List<String> cells, {bool header = false, bool total = false}) {
+    return TableRow(
+      children: <Widget>[
+        for (final String text in cells)
+          cell(text, header: header, total: total),
+      ],
+    );
+  }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const _EraHeading('Carried from the Venture Ledger'),
+      Table(
+        border: TableBorder.all(
+          color: kBrassDeep.withValues(alpha: 0.55),
+          width: 1,
+        ),
+        columnWidths: const <int, TableColumnWidth>{
+          0: FlexColumnWidth(2.2),
+          1: FlexColumnWidth(1),
+          2: FlexColumnWidth(1.1),
+          3: FlexColumnWidth(1.1),
+          4: FlexColumnWidth(1.1),
+        },
+        children: <TableRow>[
+          row(
+            <String>[
+              'Venture',
+              'Committed',
+              'Stage Reached',
+              'Settled in Cash',
+              'Standing Value',
+            ],
+            header: true,
+          ),
+          for (final VentureFeedRow feedRow in report.ventureFeed)
+            row(<String>[
+              feedRow.name,
+              formatCents(feedRow.committedCents),
+              feedRow.stageReached,
+              formatCents(feedRow.settledInCashCents),
+              formatCents(feedRow.valueCents),
+            ]),
+          row(
+            <String>[
+              'Carried Open',
+              formatCents(report.ventureFeedCommittedCents),
+              '',
+              formatCents(report.ventureFeedSettledInCashCents),
+              formatCents(report.ventureFeedValueCents),
+            ],
+            total: true,
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text(
+        'A holding standing open at the era\u2019s turn is carried '
+        'into the next era\u2019s book at its mark, and its '
+        'resolution is entered in that book.',
+        style: brandSerif(fontSize: 15, color: kInkBrown),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        'These holdings stand open at their marks, and their '
+        'figures stand in the firm\u2019s totals from this card '
+        'forward.',
+        style: brandSerif(
+          fontSize: 15,
+          color: kInkBrown,
+        ).copyWith(fontStyle: FontStyle.italic),
+      ),
+    ],
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1426,6 +1938,7 @@ class _EraReportCardPageState extends State<EraReportCardPage> {
       _section('The Inner Circle', report.circleLines, report.circleBand),
       _section('The House', report.houseLines, report.houseBand),
       _section('The Dynasty', report.dynastyLines, report.dynastyBand),
+      if (report.ventureFeed.isNotEmpty) ventureFeedPanel(report),
     ];
     if (closedRecord == null && era.closedEras.isNotEmpty) {
       sections.add(const _EraHeading('Closed Eras'));

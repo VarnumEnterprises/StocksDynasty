@@ -70,6 +70,13 @@ import 'variation.dart';
 /// cut to the game's as-of discipline.
 const String kCircleAsset = 'assets/clients/era1-circle.json';
 
+/// The Era 2 circle file (the Era Transition build, Dec 13,
+/// 2026): the circle's second-era roster, loaded with the
+/// first and merged into the one roster — its two returning
+/// members under era-suffixed ids beside their closed Era 1
+/// records, its four new members in their own spans.
+const String kEra2CircleAsset = 'assets/clients/era2-circle.json';
+
 // ---------------------------------------------------------------------------
 // TUNING — every figure in this build that is judgment rather
 // than record stands in this one block, named as tuning, to be
@@ -591,8 +598,13 @@ Future<CircleRoster> loadCircleRoster() {
   final Future<CircleRoster> load = () async {
     final String text = await rootBundle.loadString(kCircleAsset);
     final CircleRoster parsed = parseCircleRoster(text);
-    _circleRoster = parsed;
-    return parsed;
+    final String era2Text = await rootBundle.loadString(kEra2CircleAsset);
+    final CircleRoster era2 = parseCircleRoster(era2Text);
+    final CircleRoster merged = CircleRoster(
+      investors: <CircleInvestor>[...parsed.investors, ...era2.investors],
+    );
+    _circleRoster = merged;
+    return merged;
   }();
   _circleRosterLoad = load;
   unawaited(

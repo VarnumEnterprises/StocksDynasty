@@ -155,8 +155,15 @@ class OfficeCharacter {
 
 /// The job title the assistant holds in a given year. The role evolves
 /// with the era, from office clerk to analyst to AI-era assistant.
+/// Era 2's keying stands ruled by Decision 111 (Dec 13, 2026): Office
+/// Clerk through 1941, Office Secretary through the war years, and
+/// Secretary and Analyst from 1946 to 1949; the standing title resumes
+/// in 1950, and later eras settle their own titles in their own
+/// studies.
 String assistantRoleTitle({required int forYear}) {
-  if (forYear < 1946) return 'Office Clerk';
+  if (forYear < 1942) return 'Office Clerk';
+  if (forYear < 1946) return 'Office Secretary';
+  if (forYear < 1950) return 'Secretary and Analyst';
   if (forYear < 1970) return 'Secretary and Research Assistant';
   if (forYear < 1995) return 'Research Analyst';
   if (forYear < 2015) return 'Senior Analyst';

@@ -233,6 +233,128 @@ List<BankruptcyPriorityPayment> bankruptcyPriorityPayments({
   return payments;
 }
 
+/// The firm's own holdings at a morning's standing prices,
+/// in cents, before any sacrifice: the reading the capital
+/// test's net capital stands on (Decision 109) — the rule
+/// values the house as it stands, not as a forced sale
+/// would leave it.
+int bankruptcyHoldingsStandingCents({
+  required GameEngine engine,
+  required GameDate today,
+}) {
+  int total = 0;
+  for (final Position position in engine.firmPortfolio.positions.values) {
+    final PricePoint? point = engine.pack.priceOf(
+      position.companyID,
+      asOf: today,
+    );
+    if (point != null) {
+      total += point.closeEighths.settlementCents(shares: position.shares);
+    }
+  }
+  return total;
+}
+
+/// The capital test's computation (Decision 109), run on an
+/// annual report morning: the first reading of each year
+/// from 1943. Returns whether a judgment was recorded.
+///
+/// The figures, stated plainly. AGGREGATE INDEBTEDNESS
+/// (TUNING — the mapping of the rule's base onto this game's
+/// ledger, flagged as ruled): everything the firm stands
+/// owing on the morning — the payroll owing, the house's
+/// lease owing, and the venture book's commitments taken
+/// and not yet paid. NET CAPITAL (the rule's own shape):
+/// the firm's cash and its own holdings at the morning's
+/// standing prices, less the aggregate indebtedness — no
+/// fixture and no seat stands in it, the rule's exclusions
+/// of fixed assets and exchange membership value observed
+/// in the only form this ledger carries them. The breach:
+/// indebtedness beyond 2,000 percent of net capital — with
+/// no net capital at all, any indebtedness breaches. The
+/// era's rule carries no cure window: a failing computation
+/// is a judgment on the morning it is read, through the
+/// standing judgment road entire.
+bool _evaluateCapitalTest({
+  required GameEngine engine,
+  required HouseState house,
+  required BankruptcyState record,
+  required GameDate today,
+  MessageTrayState? tray,
+  LineBanks? banks,
+  int firmSeed = 0,
+  VentureBookState? ventures,
+}) {
+  if (today.compareTo(kCapitalTestFrom) < 0) {
+    return false;
+  }
+  if (record.capitalTestLastComputedYear >= today.year) {
+    return false;
+  }
+  record.capitalTestLastComputedYear = today.year;
+  int indebtedness = house.totalOwedCents + house.leaseOwedCents;
+  if (ventures != null) {
+    for (final VentureHolding holding in ventures.holdings) {
+      if (!holding.settled) {
+        final int unpaid = holding.committedCents - holding.paidCents;
+        if (unpaid > 0) {
+          indebtedness += unpaid;
+        }
+      }
+    }
+  }
+  if (indebtedness <= 0) {
+    return false;
+  }
+  final Portfolio portfolio = engine.firmPortfolio;
+  final int standing = bankruptcyHoldingsStandingCents(
+    engine: engine,
+    today: today,
+  );
+  final int netCapital = portfolio.cashCents + standing - indebtedness;
+  final bool breach =
+      netCapital <= 0 ||
+      indebtedness * 100 >
+          netCapital * kCapitalTestMaxIndebtednessPercent;
+  if (!breach) {
+    return false;
+  }
+  record.pendingJudgment = BankruptcyJudgment(
+    judgedOn: today,
+    cashCents: portfolio.cashCents,
+    holdingsValueCents: bankruptcyHoldingsRaisableCents(
+      engine: engine,
+      today: today,
+    ),
+    salaryOwedCents: house.totalSalaryOwedCents,
+    shareOwedCents: house.totalShareOwedCents,
+    capitalTest: true,
+    indebtednessCents: indebtedness,
+    netCapitalCents: netCapital,
+  );
+  record.owingWatchSince = null;
+  record.owingWatchSettledThrough = null;
+  if (tray != null && banks != null) {
+    addHouseMemorandum(
+      tray: tray,
+      banks: banks,
+      firmSeed: firmSeed,
+      id: 'memo-capital-test-${today.serialDay}',
+      date: today,
+      subject: 'The Capital Test',
+      fact:
+          'The annual computation has been read under Rule '
+          'X-15C3-1. The firm\u2019s aggregate indebtedness '
+          'stands at ${formatCents(indebtedness)} against a '
+          'net capital of ${formatCents(netCapital)} \u2014 '
+          'beyond the 2,000 percent the rule allows. The '
+          'rule carries no cure window. The choice of roads '
+          'stands in front of the firm.',
+    );
+  }
+  return true;
+}
+
 /// Reads one turn's settlement for a bankruptcy, and records
 /// the judgment where the settlement has earned it. Called
 /// by the session's turn judge (lib/saves.dart) after the
@@ -262,9 +384,26 @@ bool evaluateBankruptcy({
   MessageTrayState? tray,
   LineBanks? banks,
   int firmSeed = 0,
+  VentureBookState? ventures,
 }) {
   if (record.pendingJudgment != null) {
     return false;
+  }
+  // The capital test stands beside the payment test
+  // (Decision 109): on an annual report morning from 1943
+  // the computation is read first, and a failing computation
+  // is a judgment before the payroll's own reading runs.
+  if (_evaluateCapitalTest(
+    engine: engine,
+    house: house,
+    record: record,
+    today: today,
+    tray: tray,
+    banks: banks,
+    firmSeed: firmSeed,
+    ventures: ventures,
+  )) {
+    return true;
   }
   final int owing = house.totalOwedCents;
   if (owing <= 0) {
@@ -342,6 +481,7 @@ void wireBankruptcyJudge(FirmSession session, LineBanks? banks) {
         tray: session.messageTray,
         banks: banks,
         firmSeed: session.engine.config.seed,
+        ventures: session.ventures,
       );
     }
   };
@@ -526,6 +666,18 @@ BankruptcyEvent applyCarryOn({
           'for ${formatCents(ventureRealizedCents)}, and the '
           'pledges unpaid were discharged with the rest. '
       : '';
+  // The judgment's terms in their date's own form (Decision
+  // 110 and the section 60(e) ruling): the wage priority's
+  // citation keys to September 22, 1938, and from that
+  // morning the customers stand in Section 60(e)'s form —
+  // stated here as language and legal shape, Decision 98's
+  // wall standing: no client holding entered this sale.
+  final String termsSentence =
+      'The wage priority stands at '
+      '${bankruptcyWagePriorityCitation(judgment.judgedOn)} '
+      'of the Bankruptcy Act. '
+      '${customerFundFormApplies(judgment.judgedOn) ? 'The customers of the firm stand under Section 60(e): one class upon a single and separate fund, sharing ratably on their net equities as of the bankruptcy date, their identified property reclaimable outright \u2014 and no client holding entered this sale, the wall of this house standing as it has always stood. ' : ''}'
+      '${judgment.capitalTest ? 'The judgment stands on the capital test of Rule X-15C3-1: aggregate indebtedness of ${formatCents(judgment.indebtednessCents)} against a net capital of ${formatCents(judgment.netCapitalCents)} at the annual computation. ' : ''}';
   if (tray != null && banks != null) {
     addHouseMemorandum(
       tray: tray,
@@ -539,6 +691,7 @@ BankruptcyEvent applyCarryOn({
           'own holdings at sacrifice prices. '
           '$prioritySentence '
           '$ventureSentence'
+          '$termsSentence'
           'The office stands in plainer rooms. The capital '
           'stands at ${formatCents(kept)}, and the standing '
           'with clients stands Shaky, to be earned back.',
@@ -1139,12 +1292,21 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'The cash is gone, and the obligations '
-                        'coming due are larger than everything '
-                        'the firm can raise. It happens to '
-                        'careful houses in hard years, and it '
-                        'has happened to this one. What matters '
-                        'now is the choice in front of you.',
+                        judgment.capitalTest
+                            ? 'The annual computation has been '
+                                  'read under Rule X-15C3-1, and '
+                                  'the firm\u2019s aggregate '
+                                  'indebtedness stands beyond '
+                                  '2,000 percent of its net '
+                                  'capital. The rule carries no '
+                                  'cure window. What matters now '
+                                  'is the choice in front of you.'
+                            : 'The cash is gone, and the obligations '
+                                  'coming due are larger than everything '
+                                  'the firm can raise. It happens to '
+                                  'careful houses in hard years, and it '
+                                  'has happened to this one. What matters '
+                                  'now is the choice in front of you.',
                         textAlign: TextAlign.center,
                         style: brandSerif(
                           fontSize: 17.5,
@@ -1247,6 +1409,18 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
             formatCents(judgment.shortfallCents),
             rust: true,
           ),
+          if (judgment.capitalTest) ...<Widget>[
+            _factRow(
+              'Aggregate Indebtedness, at the Annual '
+              'Computation',
+              formatCents(judgment.indebtednessCents),
+            ),
+            _factRow(
+              'Net Capital, at the Annual Computation',
+              formatCents(judgment.netCapitalCents),
+              rust: true,
+            ),
+          ],
         ],
       ),
     );

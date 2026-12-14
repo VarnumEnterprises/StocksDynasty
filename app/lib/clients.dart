@@ -91,6 +91,17 @@ import 'tray_state.dart';
 /// the app pubspec.
 const String kClientBookAsset = 'assets/clients/era1-clients.json';
 
+/// The Era 2 client file (the Era Transition build, Dec 13,
+/// 2026): the book's second-era people — the nine carried
+/// clients as full records under their Era 1 ids, and the
+/// era's five new clients. Loaded with the Era 1 file and
+/// merged into the one roster, the Era 2 record winning by
+/// id: a carried client's span, exits, and life segments run
+/// on into Era 2 exactly as the research carries them. The
+/// opening counts, pooled seeds, and flavor stand Era 1's —
+/// the book of Era 2 is the same book carried on.
+const String kEra2ClientBookAsset = 'assets/clients/era2-clients.json';
+
 /// The history line every account opens with, dated the morning
 /// the client joined the book.
 const String kClientJoinedLine = 'Became a client of the firm.';
@@ -382,15 +393,11 @@ GameDate addMonths(GameDate date, int months) {
   return GameDate(year: year, month: month, day: day);
 }
 
-/// Parses the bundled client book file. The parser is strict in
-/// the descriptions parser's manner: a bundled asset that does
-/// not parse is a build fault, and the founding gate says so
-/// plainly rather than opening a firm on a broken file.
-ClientRoster parseClientRoster(String source) {
-  final Object? decoded = jsonDecode(source);
-  if (decoded is! Map<String, Object?>) {
-    throw const FormatException('Client book: the file is not a map.');
-  }
+/// The people of one client book file, parsed in the
+/// roster parser's strict manner. The Era 1 file and the
+/// Era 2 file share this one reading, so a carried client
+/// stands in both files in exactly the same shape.
+List<ClientPerson> _parseClientPeople(Map<String, Object?> decoded) {
   final Object? rawClients = decoded['clients'];
   if (rawClients is! List<Object?>) {
     throw const FormatException('Client book: the clients list is missing.');
@@ -474,6 +481,31 @@ ClientRoster parseClientRoster(String source) {
       ),
     );
   }
+  return people;
+}
+
+/// The people of the Era 2 client file: the file carries
+/// people only — the opening counts, pooled seeds, and
+/// flavor stand in the Era 1 file, whose book Era 2's book
+/// is.
+List<ClientPerson> parseClientPeople(String source) {
+  final Object? decoded = jsonDecode(source);
+  if (decoded is! Map<String, Object?>) {
+    throw const FormatException('Client book: the file is not a map.');
+  }
+  return _parseClientPeople(decoded);
+}
+
+/// Parses the bundled client book file. The parser is strict in
+/// the descriptions parser's manner: a bundled asset that does
+/// not parse is a build fault, and the founding gate says so
+/// plainly rather than opening a firm on a broken file.
+ClientRoster parseClientRoster(String source) {
+  final Object? decoded = jsonDecode(source);
+  if (decoded is! Map<String, Object?>) {
+    throw const FormatException('Client book: the file is not a map.');
+  }
+  final List<ClientPerson> people = _parseClientPeople(decoded);
   final Object? rawCounts = decoded['openingCounts'];
   if (rawCounts is! Map<String, Object?>) {
     throw const FormatException(
@@ -549,8 +581,29 @@ Future<ClientRoster> loadClientRoster() {
   final Future<ClientRoster> load = () async {
     final String text = await rootBundle.loadString(kClientBookAsset);
     final ClientRoster parsed = parseClientRoster(text);
-    _clientRoster = parsed;
-    return parsed;
+    final String era2Text = await rootBundle.loadString(
+      kEra2ClientBookAsset,
+    );
+    final List<ClientPerson> era2People = parseClientPeople(era2Text);
+    final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
+    for (final ClientPerson person in era2People) {
+      final int index = people.indexWhere(
+        (ClientPerson standing) => standing.id == person.id,
+      );
+      if (index >= 0) {
+        people[index] = person;
+      } else {
+        people.add(person);
+      }
+    }
+    final ClientRoster merged = ClientRoster(
+      people: people,
+      openingCounts: parsed.openingCounts,
+      pooledSeeds: parsed.pooledSeeds,
+      pooledFlavor: parsed.pooledFlavor,
+    );
+    _clientRoster = merged;
+    return merged;
   }();
   _clientRosterLoad = load;
   unawaited(

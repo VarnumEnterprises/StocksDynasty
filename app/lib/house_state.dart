@@ -335,6 +335,71 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
         '(burroughsinfo.com); the model stood in production '
         'from 1923 to 1957.',
   ),
+  // ------------------------------------------------------------
+  // The Era 2 entries (ERA2 fixture research, Dec 13, 2026):
+  // the same catalog, gated by their dates — the list a 1940s
+  // office reads. The descriptions stand in the Era 1 manner,
+  // authored at the build on the research's record; the
+  // prices and their standings are the research's own.
+  // ------------------------------------------------------------
+  FixtureCatalogEntry(
+    id: 'burroughs-classes-20-30',
+    name: 'Burroughs Classes 20 to 30 Bookkeeping Machines',
+    description: 'The heavy bookkeeping machines of the '
+        'regulated office: the ledgers, the statements, and '
+        'the annual reports of a house whose paper the '
+        'Commission now reads, figured at speed and struck '
+        'clean.',
+    priceCents: 155700,
+    availableFrom: GameDate(year: 1941, month: 7, day: 1),
+    sourceNote: 'The price of 1,557 dollars stands on the '
+        'United States government price list of 1941 to 1942 '
+        'for the Burroughs Classes 20 to 30: a government '
+        'list price, not a retail one, and the entry carries '
+        'it as such.',
+  ),
+  FixtureCatalogEntry(
+    id: 'burroughs-class-10',
+    name: 'Burroughs Class 10 Adding Machine',
+    description: 'A desk adding machine of the postwar '
+        'office: quicker keys, a fuller keyboard, and the '
+        'day\u2019s totals figured where the work stands.',
+    priceCents: 50000,
+    availableFrom: GameDate(year: 1947, month: 1, day: 1),
+    sourceNote: 'Burroughs collector reference '
+        '(burroughsinfo.com), the same standing as the '
+        'Class 8 and Class 9 entries of Era 1.',
+  ),
+  FixtureCatalogEntry(
+    id: 'second-telephone-line',
+    name: 'A Second Telephone Line',
+    description: 'A second line into the office: one voice '
+        'for the orders and one for everything else, in a '
+        'decade when the telephone became the room\u2019s '
+        'second ticker.',
+    priceCents: 0,
+    monthlyLeaseCents: 600,
+    availableFrom: GameDate(year: 1938, month: 7, day: 1),
+    sourceNote: 'The New York Telephone tariff of the '
+        'summer of 1938: six dollars a month for the line, '
+        'with five dollars to put it in. The catalog\u2019s '
+        'lease form charges nothing on the day a lease is '
+        'taken, so the putting-in charge stands stated '
+        'here, in the note, where the record carries it.',
+  ),
+  FixtureCatalogEntry(
+    id: 'pbx-trunk',
+    name: 'Private Branch Exchange, Additional Trunk',
+    description: 'An additional trunk on the office\u2019s '
+        'branch exchange: the board takes another call '
+        'without turning one away.',
+    priceCents: 0,
+    monthlyLeaseCents: 250,
+    availableFrom: GameDate(year: 1938, month: 7, day: 1),
+    sourceNote: 'The New York Telephone tariff of the '
+        'summer of 1938: two dollars and a half a month for '
+        'an additional trunk on a private branch exchange.',
+  ),
 ];
 
 /// The catalog entry standing against one id, or null.
@@ -467,6 +532,19 @@ const List<FixtureRegisterEntry> kFixtureRegister =
         'board has been researched yet, so the upgrade '
         'stands in the register, its purchase wired to the '
         'day the research prices it.',
+  ),
+  FixtureRegisterEntry(
+    id: 'dow-jones-broad-tape',
+    name: 'Dow Jones Broad Tape',
+    standingNote: 'The news ticker of the Dow Jones '
+        'service: the broad tape that brought the news of '
+        'the market into the office as it happened, standing '
+        'in brokers\' rooms through the era. Its existence '
+        'and its lease form are documented; no rental figure '
+        'for it was found in the Era 2 fixture research '
+        '(Dec 13, 2026), so it stands in the register, '
+        'unpriced and unoffered, until documented research '
+        'prices it.',
   ),
 ];
 

@@ -126,8 +126,9 @@ List<VentureRecord> standingVentureOffers({
   required GameDate today,
 }) {
   return <VentureRecord>[
-    for (final VentureRecord record in kEra1VentureCatalog)
+    for (final VentureRecord record in kVentureCatalog)
       if (!record.seeded &&
+          record.allottedCents > 0 &&
           record.offerDate <= today &&
           today <= record.closingDate &&
           !book.holdsRecord(record.id) &&

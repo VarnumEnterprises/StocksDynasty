@@ -78,6 +78,78 @@ bool radioStanding(HouseState? house) =>
 const GameDate kRegulatedRoomFrom = GameDate(year: 1934, month: 6, day: 6);
 
 // ------------------------------------------------------------------
+// Regulation T: the margin schedule's in-era series
+// ------------------------------------------------------------------
+
+/// One reset of the Federal Reserve's initial margin
+/// requirement under Regulation T: the morning it took
+/// effect, and the percent of a purchase's price a buyer had
+/// to put up in cash. The series stands as corrected in the
+/// Era 2 design groundwork (v3): the Board's resets of the
+/// regulated era, each announced to the trade in the news
+/// deck on its own morning (Decision 42's announcements).
+class RegulationTReset {
+  const RegulationTReset({required this.from, required this.percent});
+
+  /// The morning the reset took effect.
+  final GameDate from;
+
+  /// The initial margin requirement, in percent.
+  final int percent;
+}
+
+/// The Regulation T series the record carries: the reset of
+/// November 1, 1937 (40 percent, short sales 50) and the
+/// wartime and postwar turns — 50 in February 1945, 75 that
+/// July, 100 in January 1946, 75 in February 1947, and 50 at
+/// the end of March 1949. No margin trading stands in the
+/// game yet — margin arrives with its own later build — so
+/// the series stands here as the era's date-keyed record,
+/// the table the deck's announcements state and the margin
+/// build will read; no mechanic is invented for it.
+const List<RegulationTReset> kRegulationTSeries = <RegulationTReset>[
+  RegulationTReset(
+    from: GameDate(year: 1937, month: 11, day: 1),
+    percent: 40,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1945, month: 2, day: 5),
+    percent: 50,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1945, month: 7, day: 5),
+    percent: 75,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1946, month: 1, day: 21),
+    percent: 100,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1947, month: 2, day: 1),
+    percent: 75,
+  ),
+  RegulationTReset(
+    from: GameDate(year: 1949, month: 3, day: 31),
+    percent: 50,
+  ),
+];
+
+/// The initial margin requirement standing on a morning, in
+/// percent — or null before the first reset the record
+/// carries (November 1, 1937), the earlier schedule standing
+/// in the sources this pass read at no single figure the
+/// build will state as one.
+int? regulationTInitialMarginPercent(GameDate date) {
+  int? standing;
+  for (final RegulationTReset reset in kRegulationTSeries) {
+    if (date.compareTo(reset.from) >= 0) {
+      standing = reset.percent;
+    }
+  }
+  return standing;
+}
+
+// ------------------------------------------------------------------
 // State 3: the tape runs late
 // ------------------------------------------------------------------
 

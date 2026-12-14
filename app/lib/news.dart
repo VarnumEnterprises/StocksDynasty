@@ -89,6 +89,13 @@ import 'saves.dart';
 /// pubspec.
 const String kNewsDeckAsset = 'assets/news/news-deck-1926-h1.json';
 
+/// The Era 2 news deck's asset path (the Era Transition
+/// build, Dec 13, 2026): the dated items of 1937 to 1949,
+/// loaded with the Era 1 deck and merged in date order, so
+/// the paper prints the era's mornings as the clock reaches
+/// them and never before.
+const String kEra2NewsDeckAsset = 'assets/news/news-deck-era2.json';
+
 /// The paper's name, as Mockup 7's masthead carries it.
 const String kPaperName = "The Firm's Morning Paper";
 
@@ -102,6 +109,7 @@ class NewsItem {
     required this.body,
     required this.companyIDs,
     required this.citations,
+    this.marking,
   });
 
   /// The morning the item may first be shown: the date of the
@@ -124,6 +132,22 @@ class NewsItem {
   /// The item's citations, each in the standard format (source
   /// name, comma, date).
   final List<String> citations;
+
+  /// The item's marking, where the deck carries one (the Era
+  /// 2 deck's form): a Decision 42 announcement of a mechanic
+  /// its date switches on, the era's one Big-Event Day, or a
+  /// piece of era texture. The marking is data, read from the
+  /// deck — no headline or date in the code names one. Null
+  /// on every unmarked item, which is every Era 1 item.
+  final String? marking;
+
+  /// Whether the item is a Decision 42 announcement.
+  bool get isAnnouncement =>
+      marking != null && marking!.startsWith('Decision 42');
+
+  /// Whether the item is the deck's marked Big-Event Day.
+  bool get isBigEventDay =>
+      marking != null && marking!.startsWith('Big-Event Day');
 
   /// The item's section label on the paper, in the era paper's
   /// own sectioning.
@@ -184,10 +208,14 @@ Future<NewsDeck> loadNewsDeck() {
   if (ready != null) {
     return Future<NewsDeck>.value(ready);
   }
-  return _newsDeckLoad ??= rootBundle.loadString(kNewsDeckAsset).then((
-    String text,
-  ) {
-    final NewsDeck deck = parseNewsDeck(text);
+  return _newsDeckLoad ??= Future.wait<String>(<Future<String>>[
+    rootBundle.loadString(kNewsDeckAsset),
+    rootBundle.loadString(kEra2NewsDeckAsset),
+  ]).then((List<String> texts) {
+    final List<NewsItem> items = <NewsItem>[
+      for (final String text in texts) ...parseNewsDeck(text).items,
+    ]..sort((NewsItem a, NewsItem b) => a.date.compareTo(b.date));
+    final NewsDeck deck = NewsDeck(items);
     _newsDeck = deck;
     return deck;
   });
@@ -220,6 +248,7 @@ NewsDeck parseNewsDeck(String text) {
         body: _deckString(raw, 'body'),
         companyIDs: _deckStringList(raw, 'companies'),
         citations: _deckStringList(raw, 'citations'),
+        marking: raw['marking'] is String ? raw['marking'] as String : null,
       ),
     );
   }

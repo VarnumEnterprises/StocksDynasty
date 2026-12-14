@@ -64,6 +64,11 @@ import 'variation.dart';
 /// in the app pubspec.
 const String kRivalRosterAsset = 'assets/clients/era1-rivals.json';
 
+/// The Era 2 rival file (the Era Transition build, Dec 13,
+/// 2026): the era's new houses, loaded with the first era's
+/// and merged into the one roster the founding deals from.
+const String kEra2RivalRosterAsset = 'assets/clients/era2-rivals.json';
+
 /// The most rival houses a founding may seat (Decision 23's
 /// draft range, 0 to 10).
 const int kMaxRivalHouses = 10;
@@ -151,6 +156,20 @@ class RivalRoster {
 /// client book's manner: a bundled asset that does not parse
 /// is a build fault, and the founding gate says so plainly.
 RivalRoster parseRivalRoster(String source) {
+  final List<RivalHouse> houses = parseRivalHouseList(source);
+  if (houses.length < kMaxRivalHouses) {
+    throw const FormatException(
+      'Rival houses: the pool cannot seat the full range of the choice.',
+    );
+  }
+  return RivalRoster(houses: houses);
+}
+
+/// The houses of one rival file, parsed in the roster
+/// parser's strict manner — the reading the Era 2 file takes,
+/// whose four houses join the first era's pool at load
+/// rather than seating a pool of their own.
+List<RivalHouse> parseRivalHouseList(String source) {
   final Object? decoded = jsonDecode(source);
   if (decoded is! Map<String, Object?>) {
     throw const FormatException('Rival houses: the file is not a map.');
@@ -176,12 +195,7 @@ RivalRoster parseRivalRoster(String source) {
     }
     houses.add(house);
   }
-  if (houses.length < kMaxRivalHouses) {
-    throw const FormatException(
-      'Rival houses: the pool cannot seat the full range of the choice.',
-    );
-  }
-  return RivalRoster(houses: houses);
+  return houses;
 }
 
 RivalRoster? _rivalRoster;
@@ -200,13 +214,18 @@ Future<RivalRoster> loadRivalRoster() {
   if (ready != null) {
     return Future<RivalRoster>.value(ready);
   }
-  return _rivalRosterLoad ??= rootBundle
-      .loadString(kRivalRosterAsset)
-      .then((String text) {
-        final RivalRoster roster = parseRivalRoster(text);
-        _rivalRoster = roster;
-        return roster;
-      });
+  return _rivalRosterLoad ??= Future.wait<String>(<Future<String>>[
+    rootBundle.loadString(kRivalRosterAsset),
+    rootBundle.loadString(kEra2RivalRosterAsset),
+  ]).then((List<String> texts) {
+    final RivalRoster era1 = parseRivalRoster(texts[0]);
+    final List<RivalHouse> era2Houses = parseRivalHouseList(texts[1]);
+    final RivalRoster roster = RivalRoster(
+      houses: <RivalHouse>[...era1.houses, ...era2Houses],
+    );
+    _rivalRoster = roster;
+    return roster;
+  });
 }
 
 /// The kinds of departure that carry business to a rival

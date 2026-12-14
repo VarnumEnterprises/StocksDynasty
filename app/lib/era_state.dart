@@ -233,9 +233,45 @@ const ReportCardVocabulary kEra1ReportCardVocabulary =
       ),
     );
 
+/// Era 2's standing vocabulary (Decision 108), standing
+/// whole over Decision 101's thresholds unchanged: the
+/// recovery-and-war decade's own words for the same five
+/// bands — the firm dimension in the shipping register of
+/// the age, the book in the loyalty words of the war years,
+/// and the dynasty in the prize-ring words of a decade that
+/// learned to get up off the canvas.
+const ReportCardVocabulary kEra2ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'Shipshape',
+        middle: 'Stretched Thin',
+        weak: 'In Trouble',
+      ),
+      clientBook: StandingWords(
+        strong: 'True Blue',
+        middle: 'Holding On',
+        weak: 'Fading Fast',
+      ),
+      innerCircle: StandingWords(
+        strong: 'Fast Friends',
+        middle: 'On Good Terms',
+        weak: 'Strangers',
+      ),
+      house: StandingWords(
+        strong: 'Full Crew',
+        middle: 'Short Crew',
+        weak: 'One Man Band',
+      ),
+      dynasty: StandingWords(
+        strong: 'Still Standing',
+        middle: 'Knocked Down Once',
+        weak: 'Knocked Down Often',
+      ),
+    );
+
 /// The standing vocabulary of the era of the given index
-/// (Decision 99). Era 1's set is the only one authored so
-/// far; every later era reads Era 1's set until its own is
+/// (Decision 99). Era 1's and Era 2's sets stand authored;
+/// every later era reads Era 1's set until its own is
 /// authored, the way every date the game can currently reach
 /// reads the broadsheet newspaper (Decision 91's pattern) —
 /// each era's set slots into this one choice point as it is
@@ -244,6 +280,7 @@ const ReportCardVocabulary kEra1ReportCardVocabulary =
 ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
   return switch (eraIndex) {
     1 => kEra1ReportCardVocabulary,
+    2 => kEra2ReportCardVocabulary,
     _ => kEra1ReportCardVocabulary,
   };
 }
@@ -291,6 +328,73 @@ String assistantDepartureReason(int closedEraIndex) {
   return reasons[closedEraIndex - 1];
 }
 
+/// The Era 1 assistant's departure passage, entire, as the
+/// changeover card 'A Voice on the Air' carries it
+/// (Decision 111: the successor is Candidate One, The Radio
+/// Contest; the passage stands verbatim from
+/// ERA2-PEOPLE-RESEARCH-2026-12-13-v1, section 7.1).
+const List<String> kEra2DeparturePassage = <String>[
+  'The clerk has news, and the clerk has been practicing how '
+      'to say it plainly. In the spring a radio program in the '
+      'city held a contest for new singers, and the clerk '
+      'entered under a stage name, and the clerk won. The prize '
+      'is a contract, and the contract is a tour, and the tour '
+      'begins before the summer. There is a photograph from the '
+      'studio, and the whole office has signed the back of it.',
+  'Nothing in this room is being left in disorder. The ledgers '
+      'are balanced. The tray is labeled. The new hand who takes '
+      'this desk will find every client file in its place, and a '
+      'note on the first page of each one saying what that '
+      'client cares about most.',
+  'The clerk asks one favor. When the program comes on in the '
+      'evening, the office radio is to be tuned to it once, all '
+      'the way through, at full attention. A song will be '
+      'dedicated to the firm. The clerk has already chosen it.',
+];
+
+/// The Era 2 assistant's arrival passage, entire, as the
+/// changeover card 'The New Hand at the Desk' carries it
+/// (Decision 111; the passage stands verbatim from
+/// ERA2-PEOPLE-RESEARCH-2026-12-13-v1, section 7.3 — the
+/// drawing carried its first two paragraphs and the build
+/// carries the third in the closing lines, as the drawing's
+/// own register directs).
+const List<String> kEra2ArrivalPassage = <String>[
+  'The new assistant arrives on the first morning of the new '
+      'era with the morning paper under one arm and a pencil '
+      'already behind one ear. The new assistant has read the '
+      'client files, has learned the tray, and has one question '
+      'ready before any answer: what does this house do for its '
+      'clients that no other house does?',
+  'The new assistant keeps the same promise the old clerk '
+      'kept. Nothing is traded, signed, or sent on the word of '
+      'the assistant alone. The assistant prepares, presents, '
+      'and explains, and the hand that confirms is the hand of '
+      'the broker. That rule does not change with the face at '
+      'the desk.',
+  'The era will change the title on the door as the years '
+      'turn, and the work will grow with the title. The welcome '
+      'does not change. This house treats its people well, and '
+      'its people look after its clients, and the new assistant '
+      'is glad to be counted among them.',
+];
+
+/// The departure passage the changeover closing the given
+/// era carries, or null where the era's turn stands on the
+/// short built form (the one-line reason of
+/// [assistantDepartureReason]). Era 1's turn is the only one
+/// authored so far (Decision 111).
+List<String>? changeoverDeparturePassage(int closedEraIndex) {
+  return closedEraIndex == 1 ? kEra2DeparturePassage : null;
+}
+
+/// The arrival passage the changeover opening the era after
+/// the given closed era carries, or null where the turn
+/// stands on the short built form.
+List<String>? changeoverArrivalPassage(int closedEraIndex) {
+  return closedEraIndex == 1 ? kEra2ArrivalPassage : null;
+}
+
 /// The firm's holdings valued at a morning's prices, in cents:
 /// every position at the pack's close for that morning, a
 /// position the pack carries no price for left out (the same
@@ -336,6 +440,55 @@ class EraPooledSnapshot {
     'accountCount': accountCount,
     'fundsCents': fundsCents,
     'standing': standing,
+  };
+}
+
+/// One row of the venture feed the era report card carries
+/// (the Ledger feed, ruled Dec 13, 2026): a venture holding
+/// standing open at the era's close, in the Venture Ledger's
+/// own columns — what the firm committed, the stage the
+/// holding had reached, what it had settled in cash, and
+/// what it stood worth at its mark. The feed is computed
+/// live while the era stands open and frozen into the
+/// closed era's record at the changeover, the way every
+/// figure on the card is frozen: the record of the era as
+/// it ended.
+class VentureFeedRow {
+  const VentureFeedRow({
+    required this.name,
+    required this.committedCents,
+    required this.stageReached,
+    required this.settledInCashCents,
+    required this.valueCents,
+  });
+
+  final String name;
+  final int committedCents;
+
+  /// The Ledger's own stage words for the holding at the
+  /// era's close ('Interim Mark', 'Fees Settled',
+  /// 'Not Yet Closed').
+  final String stageReached;
+  final int settledInCashCents;
+  final int valueCents;
+
+  factory VentureFeedRow.fromJson(Object? json) {
+    final Map<String, dynamic> map = _asMap(json);
+    return VentureFeedRow(
+      name: _stringOr(map['name'], ''),
+      committedCents: _intOr(map['committedCents'], 0),
+      stageReached: _stringOr(map['stageReached'], ''),
+      settledInCashCents: _intOr(map['settledInCashCents'], 0),
+      valueCents: _intOr(map['valueCents'], 0),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'name': name,
+    'committedCents': committedCents,
+    'stageReached': stageReached,
+    'settledInCashCents': settledInCashCents,
+    'valueCents': valueCents,
   };
 }
 
@@ -465,6 +618,7 @@ class ClosedEraRecord {
     required this.assistantDepartureReason,
     required this.newBrokerName,
     required this.newAssistantName,
+    this.ventureFeed = const <VentureFeedRow>[],
   });
 
   final int eraIndex;
@@ -516,6 +670,14 @@ class ClosedEraRecord {
   final String newBrokerName;
   final String newAssistantName;
 
+  /// The venture feed frozen at the changeover: the holdings
+  /// that stood open at the era's close, at their marks, in
+  /// the Ledger's columns (the Ledger feed, ruled Dec 13,
+  /// 2026). Empty where the era closed with no venture
+  /// standing open — and on every record written before the
+  /// feed was wired, which reads as the empty feed it is.
+  final List<VentureFeedRow> ventureFeed;
+
   factory ClosedEraRecord.fromJson(Object? json) {
     final Map<String, dynamic> map = _asMap(json);
     return ClosedEraRecord(
@@ -546,6 +708,10 @@ class ClosedEraRecord {
       assistantDepartureReason: _stringOr(map['assistantDepartureReason'], ''),
       newBrokerName: _stringOr(map['newBrokerName'], ''),
       newAssistantName: _stringOr(map['newAssistantName'], ''),
+      ventureFeed: <VentureFeedRow>[
+        for (final Object? entry in _listOr(map['ventureFeed']))
+          VentureFeedRow.fromJson(entry),
+      ],
     );
   }
 
@@ -576,6 +742,9 @@ class ClosedEraRecord {
     'assistantDepartureReason': assistantDepartureReason,
     'newBrokerName': newBrokerName,
     'newAssistantName': newAssistantName,
+    'ventureFeed': <Object?>[
+      for (final VentureFeedRow row in ventureFeed) row.toJson(),
+    ],
   };
 }
 
