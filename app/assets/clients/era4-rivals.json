@@ -1,0 +1,85 @@
+{
+ "built": "2026-12-14",
+ "houses": [
+  {
+   "id": "dean-witter-company",
+   "knownFor": "A wire house out of San Francisco with offices across the country.",
+   "name": "Dean Witter and Company",
+   "standing": 65
+  },
+  {
+   "id": "ef-hutton-company",
+   "knownFor": "A national wire house of New York, in business since 1904.",
+   "name": "E. F. Hutton and Company",
+   "standing": 60
+  },
+  {
+   "id": "bache-company",
+   "knownFor": "A New York house whose name goes back to the last century.",
+   "name": "Bache and Company",
+   "standing": 55
+  },
+  {
+   "id": "t-rowe-price-associates",
+   "knownFor": "The growth house of T. Rowe Pryce; its principal resigned the presidency in 1963 and completed his retirement in 1971, and the house did not miss a step.",
+   "name": "T. Rowe Price and Associates",
+   "standing": 45
+  },
+  {
+   "id": "merrill-lynch-pierce-fenner-beane",
+   "knownFor": "The largest house in the country; in October 1970 it agreed to absorb Goodbody and Company, and in 1971 its holding company offered its own shares to the public.",
+   "name": "Merrill Lynch, Pierce, Fenner and Smith",
+   "standing": 90
+  },
+  {
+   "id": "templeton-dobbrow-vance",
+   "knownFor": "A house buying the whole world cheap; its Templeton Growth Fund, opened November 29, 1954, met the falls of the era on its own doctrine.",
+   "name": "Templeton, Dobbrow and Vance",
+   "standing": 40
+  },
+  {
+   "id": "dreyfus-corporation",
+   "knownFor": "The fund house of the go-go years: the pooled book own product, sold directly to the pooled book, managed in the full glare of the performance era.",
+   "name": "The Dreyfus Corporation",
+   "standing": 50
+  },
+  {
+   "id": "walter-j-schloss-associates",
+   "knownFor": "Small on purpose: a Graham-school net-net house that weathered both falls of the era without a dated incident, holding dull names through 1973 and 1974.",
+   "name": "Walter J. Schloss Associates",
+   "standing": 35
+  },
+  {
+   "id": "aw-jones-company",
+   "knownFor": "Formed in 1949 by Alfred Winslow Jones; a magazine account of 1966 brought its hedged fund, long and short together with a share of profits as the fee, to the full attention of the market, and the form became a standard of the era.",
+   "name": "A. W. Jones and Company",
+   "standing": 55
+  },
+  {
+   "id": "goodbody-and-company",
+   "knownFor": "The fifth largest brokerage house in the nation, its books undone by the paperwork years; absorbed by Merrill Lynch in December 1970 under the guarantee of the Exchange, its 225,000 customers carried to safety whole.",
+   "name": "Goodbody and Company",
+   "standing": 70
+  },
+  {
+   "id": "hayden-stone-and-company",
+   "knownFor": "An old retail house whose back office failed with the era; acquired in 1970 by Cogan, Berlind, Weill and Levitt, the small house that could do its paperwork absorbing the large house that could not.",
+   "name": "Hayden, Stone and Company",
+   "standing": 55
+  },
+  {
+   "id": "du-pont-glore-forgan-and-company",
+   "knownFor": "A house founded on a great chemical fortune; brought to the edge of insolvency in 1970 and saved by capital advanced by H. Ross Perot, and visibly smaller for the rest of the era.",
+   "name": "Du Pont, Glore Forgan and Company",
+   "standing": 45
+  },
+  {
+   "id": "donaldson-lufkin-and-jenrette",
+   "knownFor": "Founded in December 1959 on a research-first model; in 1970 the first member firm of the Exchange to offer its own equity to the public, at 15 dollars a share through a holding company.",
+   "name": "Donaldson, Lufkin and Jenrette",
+   "standing": 50
+  }
+ ],
+ "rules": "The thirteen registers of Era 4 per ERA4-PEOPLE-RESEARCH-2026-12-14-v1, Section 6: nine carried houses persist through the era, three houses join the register at the era opening (two of them exiting by absorption or acquisition in 1970, the third rescued in 1970 and diminished), and one house joins in 1970 on the first public offering of a member firm. The era general failure record, roughly one hundred and sixty member organizations gone between 1969 and 1971, stands over the whole register as its weather and is carried in words, never as a per-house figure. As placed by the Era 4 transition build (Dec 14, 2026): the standings of the four joining houses are TUNING figures in the roster manner, the carried houses keep their Era 3 figures (A. W. Jones and Company rising in the era on the research own trajectory), and each knownFor stands compressed to the roster one line on the research facts; the standings character of Dean Witter, E. F. Hutton and Bache stands as authored in the Era 3 build, in the research own construction register.",
+ "title": "Stocks Dynasty — Era 4 Rival Houses"
+}

@@ -68,6 +68,8 @@ import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
 import 'founding.dart';
+import 'house_state.dart';
+import 'options.dart';
 import 'saves.dart';
 import 'technology.dart';
 import 'tutorial.dart';
@@ -354,6 +356,41 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   int _quantity = 10;
   String? _tradeMessage;
 
+  /// The Options Desk's working choices (Decision 128): the
+  /// contract count of the desk's ticket, and the strike and
+  /// expiry the player has chosen on it, where they stand —
+  /// a choice the standing ladder or calendar no longer
+  /// carries falls back to the bracket and the nearest
+  /// expiry when the desk is drawn, in the ticket's own
+  /// manner. Interface state, like the ticket's quantity:
+  /// the positions themselves stand in the house state.
+  int _optionsContracts = 1;
+  int? _optionsStrikeCents;
+  GameDate? _optionsExpiryMonth;
+  String? _optionsMessage;
+
+  /// Settles the desk's expired contracts at the morning
+  /// the floor stands on: a contract past its expiry is
+  /// gone, by lapse or by assignment, in the workings of
+  /// lib/options.dart — never by automatic exercise, which
+  /// this era does not have. Called when the floor opens
+  /// and when a step lands, never while it is drawn.
+  void _settleOptionsExpired() {
+    final HouseState? house = _session.house;
+    if (house == null || !optionsDeskOpen(_today)) {
+      return;
+    }
+    final List<String> endings = optionsSettleExpired(
+      engine: _engine,
+      positions: house.optionsPositions,
+      today: _today,
+    );
+    if (endings.isNotEmpty) {
+      _optionsMessage = endings.join(' ');
+      unawaited(_session.saveNow());
+    }
+  }
+
   /// The board standing sort: the column carrying it, or null
   /// while the board stands in its resting order — the order the
   /// board has always shown, the pack order itself. The sort is
@@ -377,6 +414,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     _quantityController = TextEditingController(text: '$_quantity');
     _quantityFocusNode = FocusNode();
     _quantityFocusNode.addListener(_commitQuantityOnFocusLoss);
+    _settleOptionsExpired();
     // While the floor is in front of the player, its save failures
     // are stated here.
     _session.onSaveError = (String message) {
@@ -805,7 +843,11 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                         // The step moved the firm's standing: the
                         // bar, the board, and the ticket read the
                         // engine again, and the last trade's line
-                        // gives way to the step's own news.
+                        // gives way to the step's own news. The
+                        // step may also have carried a contract
+                        // past its expiry: the desk settles
+                        // those before the floor is drawn again.
+                        _settleOptionsExpired();
                         if (mounted) {
                           setState(() {
                             _tradeMessage = null;
@@ -843,6 +885,14 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                             );
                           },
                     ),
+                    // The Options Desk (Decision 128): it stands
+                    // on the floor from April 26, 1973, and
+                    // before that morning nothing of it stands
+                    // here at all (Decision 10).
+                    if (optionsDeskOpen(_today)) ...<Widget>[
+                      const SizedBox(height: 22),
+                      _buildOptionsDesk(),
+                    ],
                   ],
                 ),
               ),
@@ -1426,6 +1476,438 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         ),
       ],
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // The Options Desk (Decision 128): listed calls from
+  // April 26, 1973, in the floor's own forms — the chosen
+  // company of the board, a ticket of expiry, strike, and
+  // whole contracts, and the firm's standing positions with
+  // their own closings. The workings stand in
+  // lib/options.dart; this is their surface. The two-layer
+  // help rule stands here as it stands everywhere: the
+  // help sentence on the surface itself, and the fuller
+  // teaching in the assistant's tutorial at the unlock.
+  // -------------------------------------------------------------------------
+
+  /// Runs one working of the desk and states its ending on
+  /// the desk's notice line, saving where anything moved.
+  void _runOptionsWorking(OptionsTradeResult result) {
+    if (result.done) {
+      unawaited(_session.saveNow());
+    }
+    if (mounted) {
+      setState(() {
+        _optionsMessage = result.message;
+      });
+    }
+  }
+
+  Widget _buildOptionsDesk() {
+    final HouseState? house = _session.house;
+    final List<Widget> children = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          'Options Desk',
+          style: brandSerif(
+            fontSize: 24,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        kOptionsDeskHelp,
+        style: brandSerif(
+          fontSize: 14,
+          color: kInkBrown.withValues(alpha: 0.85),
+          height: 1.45,
+        ),
+      ),
+    ];
+    if (house == null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 10),
+        Text(
+          'The desk\u2019s book is not standing for this firm.',
+          style: brandSerif(fontSize: 14, color: kInkBrown),
+        ),
+      ]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    final String? companyID = _selectedCompanyID;
+    final Company? company =
+        companyID == null ? null : _engine.pack.company(companyID);
+    final PricePoint? point =
+        companyID == null ? null : _visiblePoint(companyID);
+    if (company != null && point != null && optionsCarriedOn(company, _today)) {
+      children.addAll(_optionsTicket(house, company, point));
+    } else if (company != null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 10),
+        Text(
+          'No listed contracts stand on ${company.name} on '
+          'this morning. The Exchange lists calls on its '
+          'record names only, as the record lists them, and '
+          'only where the name stands in the market of the '
+          'day.',
+          style: brandSerif(fontSize: 14, color: kInkBrown, height: 1.45),
+        ),
+      ]);
+    }
+    if (_optionsMessage != null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 12),
+        Text(
+          _optionsMessage!,
+          style: brandSerif(
+            fontSize: 14.5,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+            height: 1.45,
+          ),
+        ),
+      ]);
+    }
+    children.addAll(_optionsPositions(house));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  /// The desk's ticket for the board's chosen company: the
+  /// standing expiries of the January cycle, the strike
+  /// ladder bracketing the morning's price, the contract
+  /// count, and the two plaques of the full era market —
+  /// buy, and write.
+  List<Widget> _optionsTicket(
+    HouseState house,
+    Company company,
+    PricePoint point,
+  ) {
+    final double spotDollars = point.closeEighths.eighths / 8.0;
+    final List<GameDate> expiries = optionsExpiriesOn(_today);
+    if (expiries.isEmpty) {
+      return const <Widget>[];
+    }
+    GameDate expiry = expiries.first;
+    for (final GameDate standing in expiries) {
+      if (_optionsExpiryMonth != null &&
+          standing.year == _optionsExpiryMonth!.year &&
+          standing.month == _optionsExpiryMonth!.month) {
+        expiry = standing;
+      }
+    }
+    final List<int> ladder = optionsStrikeLadderCents(
+      spotDollars: spotDollars,
+    );
+    int strike = ladder[ladder.length - 1];
+    if (_optionsStrikeCents != null && ladder.contains(_optionsStrikeCents)) {
+      strike = _optionsStrikeCents!;
+    }
+    final double volatility = optionsVolatilityFor(
+      _engine.pack.seriesFor(company.id),
+      _today,
+    );
+    final int perContract = optionsCallPremiumCentsPerContract(
+      spotDollars: spotDollars,
+      strikeCents: strike,
+      on: _today,
+      expiryMonth: expiry,
+      volatility: volatility,
+    );
+    final TextStyle choiceStyle = brandSerif(
+      fontSize: 13.5,
+      color: kInkBrown.withValues(alpha: 0.8),
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.5,
+    );
+    return <Widget>[
+      const SizedBox(height: 14),
+      Text(
+        'Listed Calls on ${company.name}',
+        style: brandSerif(
+          fontSize: 18,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'One contract calls for 100 shares. The premium '
+        'below is the desk\u2019s modeled premium for one '
+        'contract, priced at this morning\u2019s step; a '
+        'purchase is paid in full, and a held contract '
+        'carries no loan value.',
+        style: brandSerif(
+          fontSize: 13.5,
+          color: kInkBrown.withValues(alpha: 0.8),
+          height: 1.45,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text('EXPIRY', style: choiceStyle),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final GameDate standing in expiries)
+            DeskPlaque(
+              label:
+                  '${kMonthNames[standing.month - 1]} ${standing.year}',
+              width: 170,
+              height: 44,
+              fill: standing.year == expiry.year &&
+                      standing.month == expiry.month
+                  ? kBrassGold
+                  : kPaperCream,
+              onPressed: () {
+                setState(() {
+                  _optionsExpiryMonth = standing;
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text('STRIKE', style: choiceStyle),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final int standingStrike in ladder)
+            DeskPlaque(
+              label: formatCents(standingStrike),
+              width: 120,
+              height: 44,
+              fill: standingStrike == strike ? kBrassGold : kPaperCream,
+              onPressed: () {
+                setState(() {
+                  _optionsStrikeCents = standingStrike;
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: <Widget>[
+          Text('Contracts', style: choiceStyle),
+          const SizedBox(width: 14),
+          _StepperButton(
+            glyph: '\u2212',
+            semanticsLabel: 'One contract fewer',
+            onPressed: _optionsContracts > 1
+                ? () {
+                    setState(() {
+                      _optionsContracts -= 1;
+                    });
+                  }
+                : null,
+          ),
+          SizedBox(
+            width: 52,
+            child: Text(
+              '$_optionsContracts',
+              textAlign: TextAlign.center,
+              style: brandSerif(fontSize: 18, color: kInkBrown),
+            ),
+          ),
+          _StepperButton(
+            glyph: '+',
+            semanticsLabel: 'One contract more',
+            onPressed: _optionsContracts < kOptionsPositionLimitContracts
+                ? () {
+                    setState(() {
+                      _optionsContracts += 1;
+                    });
+                  }
+                : null,
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Text(
+              'Premium ${formatCents(perContract)} a contract',
+              style: brandSerif(fontSize: 15, color: kInkBrown),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: DeskPlaque(
+              label: 'Buy Call',
+              height: 52,
+              fill: kEraGreen,
+              ink: kPaperCream,
+              onPressed: () {
+                _runOptionsWorking(
+                  optionsBuyCall(
+                    engine: _engine,
+                    positions: house.optionsPositions,
+                    companyID: company.id,
+                    strikeCents: strike,
+                    expiryMonth: expiry,
+                    contracts: _optionsContracts,
+                    today: _today,
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DeskPlaque(
+              label: 'Write Call',
+              height: 52,
+              fill: kEraDeepRust,
+              ink: kPaperCream,
+              onPressed: () {
+                _runOptionsWorking(
+                  optionsWriteCall(
+                    engine: _engine,
+                    positions: house.optionsPositions,
+                    companyID: company.id,
+                    strikeCents: strike,
+                    expiryMonth: expiry,
+                    contracts: _optionsContracts,
+                    today: _today,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// The firm's standing contracts, each with its closing
+  /// in the desk's own forms: a held contract sells to
+  /// close or exercises; a written contract is bought back
+  /// to close. A contract past its last trading day stands
+  /// here only until the next step settles it — exercise is
+  /// the holder's act, and it closes with the trading day.
+  List<Widget> _optionsPositions(HouseState house) {
+    if (house.optionsPositions.isEmpty) {
+      return <Widget>[
+        const SizedBox(height: 14),
+        Text(
+          'The firm holds no contracts, and has none '
+          'written.',
+          style: brandSerif(fontSize: 14, color: kInkBrown),
+        ),
+      ];
+    }
+    final List<Widget> rows = <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'Standing Contracts',
+        style: brandSerif(
+          fontSize: 18,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ];
+    for (final OptionsPosition position in house.optionsPositions) {
+      final String name =
+          _engine.pack.company(position.companyID)?.name ??
+              position.companyID;
+      final int? mark = optionsPositionMarkCents(
+        engine: _engine,
+        position: position,
+        today: _today,
+      );
+      final String sideWords = position.side == OptionsSide.longCall
+          ? 'holds'
+          : position.covered
+              ? 'has written, covered,'
+              : 'has written, uncovered,';
+      rows.addAll(<Widget>[
+        const SizedBox(height: 10),
+        Text(
+          'The firm $sideWords ${position.contracts} '
+          'contract${position.contracts == 1 ? '' : 's'} on '
+          '$name at a strike of '
+          '${formatCents(position.strikeCents)}, expiring '
+          '${kMonthNames[position.expiryMonth - 1]} '
+          '${position.expiryYear} — last trading day '
+          '${formatFullDate(position.lastTradingDay)}'
+          '${mark == null ? '' : '; standing mark ${formatCents(mark)}'}'
+          '${position.marginHeldCents > 0 ? '; margin held ${formatCents(position.marginHeldCents)}' : ''}.',
+          style: brandSerif(fontSize: 14.5, color: kInkBrown, height: 1.45),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: <Widget>[
+            if (position.side == OptionsSide.longCall) ...<Widget>[
+              DeskPlaque(
+                label: 'Sell to Close',
+                width: 190,
+                height: 44,
+                onPressed: () {
+                  _runOptionsWorking(
+                    optionsSellToClose(
+                      engine: _engine,
+                      positions: house.optionsPositions,
+                      position: position,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+              DeskPlaque(
+                label: 'Exercise',
+                width: 190,
+                height: 44,
+                onPressed:
+                    _today.compareTo(position.lastTradingDay) <= 0
+                        ? () {
+                            _runOptionsWorking(
+                              optionsExercise(
+                                engine: _engine,
+                                positions: house.optionsPositions,
+                                position: position,
+                                today: _today,
+                              ),
+                            );
+                          }
+                        : null,
+              ),
+            ] else
+              DeskPlaque(
+                label: 'Buy to Close',
+                width: 190,
+                height: 44,
+                onPressed: () {
+                  _runOptionsWorking(
+                    optionsBuyToClose(
+                      engine: _engine,
+                      positions: house.optionsPositions,
+                      position: position,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ]);
+    }
+    return rows;
   }
 }
 

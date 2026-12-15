@@ -183,6 +183,7 @@ import 'package:stocks_dynasty/house_state.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
+import 'package:stocks_dynasty/options.dart';
 import 'package:stocks_dynasty/posture.dart';
 import 'package:stocks_dynasty/rivals.dart';
 import 'package:stocks_dynasty/rivals_state.dart';
@@ -11040,10 +11041,10 @@ void main() {
     // decks' carriers stand in the record beside the
     // Chronicle, each source cited once with the run of its
     // issues.
-    expect(group('News').citations, hasLength(47));
+    expect(group('News').citations, hasLength(69));
     expect(
       group('News').citations.first,
-      'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 29, 1962',
+      'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 28, 1974',
     );
     expect(group('News').citations, contains('Maloney Act, Jun 25, 1938'));
     expect(
@@ -11053,7 +11054,7 @@ void main() {
     expect(
       group('News').blocks.single.line,
       contains(
-        '180 items from 123 issues of forty-seven '
+        '237 items from 175 issues of sixty-nine '
         'chronicles of the trade',
       ),
     );
@@ -11350,7 +11351,7 @@ void main() {
       await reveal(find.text('News'));
       await reveal(
         find.text(
-          'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 29, 1962',
+          'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 28, 1974',
         ),
       );
       await reveal(find.text('Stock Prices'));
@@ -13966,7 +13967,7 @@ void main() {
     expect(assistantRoleTitle(forYear: 1950), 'Secretary and Analyst');
     expect(
       assistantRoleTitle(forYear: 1963),
-      'Secretary and Research Assistant',
+      'Secretary and Research Analyst',
     );
   });
 
@@ -13998,7 +13999,7 @@ void main() {
     }
     // The combined catalog resolves both eras' records
     // (73 with Era 3's book, the Era 3 transition build).
-    expect(kVentureCatalog.length, 73);
+    expect(kVentureCatalog.length, 98);
     expect(
       ventureRecordFor('philadelphia-electric-refunding')!.catalogRef,
       'E2-01',
@@ -14310,10 +14311,10 @@ void main() {
     expect(clients.forClient('walt-dizney'), isNotNull);
     expect(clients.forClient('howard-hughs'), isNotNull);
     expect(clients.forClient('katharine-hepburne'), isNotNull);
-    // 22 with Era 3's book merged (the Era 3 transition
-    // build): the five new clients of the fifties stand in
-    // the same roster.
-    expect(clients.people.length, 22);
+    // 27 with Era 4's book merged (the Era 4 transition
+    // build): the five new clients of the sixties and
+    // seventies stand in the same roster.
+    expect(clients.people.length, 27);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
@@ -14542,7 +14543,7 @@ void main() {
       const GameDate(year: 1953, month: 1, day: 19),
     );
     final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
-    expect(german.stages.length, 7);
+    expect(german.stages.length, 8);
     expect(german.stages[4].valueAfterCents, 200000);
     expect(german.stages[5].valueAfterCents, 375000);
     expect(
@@ -14975,13 +14976,13 @@ void main() {
     expect(circle.forInvestor('ben-grahame-3'), isNotNull);
     expect(circle.forInvestor('warren-buffitt'), isNotNull);
     expect(circle.forInvestor('philip-fissher'), isNotNull);
-    expect(circle.investors.length, 19);
+    expect(circle.investors.length, 26);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
     expect(rivals.forHouse('dean-witter-company'), isNotNull);
     expect(rivals.forHouse('aw-jones-company'), isNotNull);
-    expect(rivals.houses.length, 24);
+    expect(rivals.houses.length, 28);
   });
 
   // The changeover into Era 3, in Mockup 34's composition
@@ -15176,6 +15177,430 @@ void main() {
     expect(find.text('The New Lights Across Town'), findsOneWidget);
     expect(find.textContaining('Era 3 Opens'), findsWidgets);
   });
+  // ----------------------------------------------------------
+  // The Era 4 transition build (Dec 14, 2026): Decisions
+  // 121–128 — the move's own moment, the new building, the
+  // Computer Room, the Era 4 vocabulary, the screen waiting
+  // a second era, the widened election, SIPC in words only,
+  // and listed options in the era form entire.
+  // ----------------------------------------------------------
+
+  test('Era 4 stands in its own vocabulary over the settled '
+      'thresholds', () {
+    final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(4);
+    expect(vocabulary.firm.strong, 'Shooting the Moon');
+    expect(vocabulary.firm.middle, 'Holding Its Own');
+    expect(vocabulary.firm.weak, 'Down to Earth');
+    expect(vocabulary.clientBook.strong, 'Standing Room Only');
+    expect(vocabulary.clientBook.middle, 'Steady Crowd');
+    expect(vocabulary.clientBook.weak, 'Thinning Out');
+    expect(vocabulary.innerCircle.strong, 'Fast Company');
+    expect(vocabulary.innerCircle.middle, 'Good Company');
+    expect(vocabulary.innerCircle.weak, 'On the Outside');
+    expect(vocabulary.house.strong, 'Full Floor');
+    expect(vocabulary.house.middle, 'Short a Desk');
+    expect(vocabulary.house.weak, 'One Desk Alone');
+    expect(vocabulary.dynasty.strong, 'Title Intact');
+    expect(vocabulary.dynasty.middle, 'Beaten Once');
+    expect(vocabulary.dynasty.weak, 'Beaten Often');
+    // Era 3's set stands untouched beside it.
+    expect(reportCardVocabularyForEra(3).firm.strong, 'In Orbit');
+    // Decision 123's title keying.
+    expect(assistantRoleTitle(forYear: 1963), 'Secretary and Research Analyst');
+    expect(assistantRoleTitle(forYear: 1966), 'Secretary and Research Analyst');
+    expect(
+      assistantRoleTitle(forYear: 1967),
+      'Administrative Assistant and Research Analyst',
+    );
+    expect(
+      assistantRoleTitle(forYear: 1970),
+      'Administrative Assistant and Research Analyst',
+    );
+    expect(assistantRoleTitle(forYear: 1971), 'Research Analyst');
+    expect(assistantRoleTitle(forYear: 1974), 'Research Analyst');
+  });
+
+  test('The Era 4 catalog stands as researched', () {
+    expect(kEra4VentureCatalog.length, 25);
+    expect(kVentureCatalog.length, 98);
+    for (final VentureRecord record in kEra4VentureCatalog) {
+      expect(record.allottedCents, 500000, reason: record.id);
+      for (int i = 1; i < record.stages.length; i++) {
+        expect(
+          record.stages[i].date >= record.stages[i - 1].date,
+          isTrue,
+          reason: record.id,
+        );
+      }
+    }
+    expect(ventureEraBand('1963-1965').length, 6);
+    expect(ventureEraBand('1966-1968').length, 7);
+    expect(ventureEraBand('1969-1970').length, 6);
+    expect(ventureEraBand('1971-1974').length, 6);
+    // The municipal loan's one in-era stage (Decision 113's
+    // record read on): the sinking fund's rise of March 31,
+    // 1963 stands appended, the mark unchanged, the record
+    // NOT closed. The Young Loan stands untouched by the era.
+    final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
+    expect(german.stages.length, 8);
+    expect(
+      german.stages[7].date,
+      const GameDate(year: 1963, month: 3, day: 31),
+    );
+    expect(german.stages[7].valueAfterCents, 375000);
+    expect(
+      german.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+    final VentureRecord young = ventureRecordFor('young-loan')!;
+    expect(young.stages.last.date, const GameDate(year: 2010, month: 10, day: 3));
+  });
+
+  test('The Era 4 deck carries its markings as data', () {
+    final NewsDeck deck = parseNewsDeck(
+      File('assets/news/news-deck-era4.json').readAsStringSync(),
+    );
+    expect(deck.items.length, 57);
+    expect(deck.items.where((NewsItem item) => item.isAnnouncement).length, 12);
+    expect(
+      deck.items
+          .where(
+            (NewsItem item) =>
+                item.marking != null && item.marking!.contains('Conditional'),
+          )
+          .length,
+      1,
+    );
+    final List<NewsItem> bigDays = deck.items
+        .where((NewsItem item) => item.isBigEventDay)
+        .toList();
+    expect(bigDays.length, 4);
+    expect(
+      bigDays.map((NewsItem item) => item.date),
+      containsAll(<GameDate>[
+        const GameDate(year: 1963, month: 11, day: 22),
+        const GameDate(year: 1971, month: 8, day: 15),
+        const GameDate(year: 1973, month: 10, day: 20),
+        const GameDate(year: 1974, month: 8, day: 10),
+      ]),
+    );
+    for (final NewsItem item in deck.items) {
+      expect(item.date.year, inInclusiveRange(1963, 1974));
+    }
+  });
+
+  test('The new building stands from 1963 and the dress '
+      'turns in 1970', () {
+    expect(
+      newBuildingStanding(const GameDate(year: 1962, month: 12, day: 31)),
+      isFalse,
+    );
+    expect(
+      newBuildingStanding(const GameDate(year: 1963, month: 1, day: 1)),
+      isTrue,
+    );
+    expect(
+      seventiesDressStanding(const GameDate(year: 1969, month: 12, day: 31)),
+      isFalse,
+    );
+    expect(
+      seventiesDressStanding(const GameDate(year: 1970, month: 1, day: 1)),
+      isTrue,
+    );
+    expect(
+      sixtiesDressStanding(const GameDate(year: 1970, month: 1, day: 1)),
+      isFalse,
+    );
+  });
+
+  test('The public form stands from 1970 and SIPC speaks '
+      'from December 30, 1970', () {
+    // Decision 126: the widened election.
+    expect(
+      publicFormOfferStanding(
+        BankruptcyState(),
+        const GameDate(year: 1969, month: 12, day: 31),
+      ),
+      isFalse,
+    );
+    expect(
+      publicFormOfferStanding(
+        BankruptcyState(
+          incorporatedOn: const GameDate(year: 1955, month: 6, day: 1),
+        ),
+        const GameDate(year: 1970, month: 6, day: 1),
+      ),
+      isTrue,
+    );
+    // A partnership meets the election at its incorporating,
+    // not before: unincorporated, the offer does not stand.
+    expect(
+      publicFormOfferStanding(
+        BankruptcyState(),
+        const GameDate(year: 1970, month: 6, day: 1),
+      ),
+      isFalse,
+    );
+    // Decision 127: language only, from the Act's own date,
+    // at full enacted strength; nothing before it.
+    expect(
+      bankruptcySipcSentence(const GameDate(year: 1970, month: 12, day: 29)),
+      isEmpty,
+    );
+    final String sentence = bankruptcySipcSentence(
+      const GameDate(year: 1970, month: 12, day: 30),
+    );
+    expect(sentence, contains('Public Law 91-598'));
+    expect(sentence, contains('\$50,000'));
+    expect(sentence, contains('\$20,000'));
+    // Decision 122: the cap stands at $600 with no keying
+    // point inside the era.
+    expect(
+      bankruptcyWagePriorityCapCents(const GameDate(year: 1963, month: 1, day: 2)),
+      60000,
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(const GameDate(year: 1974, month: 12, day: 31)),
+      60000,
+    );
+  });
+
+  test('Listed options stand in the era form entire', () {
+    // The desk opens April 26, 1973, and not a day before.
+    expect(optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 25)), isFalse);
+    expect(optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 26)), isTrue);
+    // January cycle only, three standing, nine months at the
+    // longest.
+    expect(
+      optionsExpiriesOn(const GameDate(year: 1973, month: 4, day: 26)),
+      <GameDate>[
+        const GameDate(year: 1973, month: 7, day: 1),
+        const GameDate(year: 1973, month: 10, day: 1),
+        const GameDate(year: 1974, month: 1, day: 1),
+      ],
+    );
+    // Sommer's bands.
+    expect(optionsStrikeIntervalDollars(40), 5);
+    expect(optionsStrikeIntervalDollars(75), 10);
+    expect(optionsStrikeIntervalDollars(150), 20);
+    // The premium: an at-the-money call carries time value
+    // above zero; a deep in-the-money call carries at least
+    // its intrinsic value.
+    final int atm = optionsCallPremiumCentsPerShare(
+      spotDollars: 50,
+      strikeCents: 5000,
+      on: const GameDate(year: 1973, month: 4, day: 26),
+      expiryMonth: const GameDate(year: 1973, month: 7, day: 1),
+    );
+    expect(atm, greaterThan(0));
+    final int deep = optionsCallPremiumCentsPerShare(
+      spotDollars: 80,
+      strikeCents: 5000,
+      on: const GameDate(year: 1973, month: 4, day: 26),
+      expiryMonth: const GameDate(year: 1973, month: 7, day: 1),
+    );
+    expect(deep, greaterThanOrEqualTo(3000));
+    // The staged lists: sixteen at the opening, thirty-two
+    // named through the era, the November 1974 eight withheld.
+    expect(kOptionsFirstList.length, 16);
+    expect(kOptionsSecondList.length, 16);
+    expect(kOptionsWithheldNovember1974Count, 8);
+  });
+
+  testWidgets('The merged rosters carry Era 4 people', (
+    WidgetTester tester,
+  ) async {
+    final ClientRoster book = (await tester.runAsync(
+      () => loadClientRoster(),
+    ))!;
+    expect(book.people.length, 27);
+    final CircleRoster circle = (await tester.runAsync(
+      () => loadCircleRoster(),
+    ))!;
+    expect(circle.investors.length, 26);
+    expect(circle.forInvestor('gerald-tsay'), isNotNull);
+    expect(circle.forInvestor('henry-singletown'), isNotNull);
+    final RivalRoster rivals = (await tester.runAsync(
+      () => loadRivalRoster(),
+    ))!;
+    expect(rivals.houses.length, 28);
+  });
+
+  testWidgets('The Era 4 changeover stands with the '
+      'retirement handover and the move', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1963, month: 1, day: 2),
+      headBroker: _eraBroker(ageYears: 42),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era4-changeover-retire',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 3,
+      eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+      pendingChangeover: const EraPending(
+        closedEraIndex: 3,
+        boundaryOn: GameDate(year: 1963, month: 1, day: 2),
+      ),
+    );
+    // Both German records stand open at their December 1962
+    // marks (Mockup 36's closing feed).
+    session.ventures = VentureBookState(
+      openedOn: opened,
+      holdings: <VentureHolding>[
+        VentureHolding(
+          recordID: 'german-municipal-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 375000,
+          stagesLanded: 7,
+          acceptedOn: const GameDate(year: 1927, month: 8, day: 8),
+          settled: false,
+        ),
+        VentureHolding(
+          recordID: 'young-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 425000,
+          stagesLanded: 6,
+          acceptedOn: const GameDate(year: 1930, month: 6, day: 2),
+          settled: false,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EraChangeoverPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The New Machine Down the Hall').evaluate().isNotEmpty,
+    );
+    // Era 3's card closes in Decision 115's words, its feed
+    // beneath it carrying both holdings open.
+    expect(find.text('Era 3 \u2014 The Report Card Closes'), findsOneWidget);
+    expect(find.text('Carried from the Venture Ledger'), findsOneWidget);
+    expect(find.text('Carried Open'), findsWidgets);
+    // The turn: the retirement handover first, the
+    // Television Studio departure under its Era 4 heading.
+    expect(find.text('A Farewell to the Head Broker'), findsOneWidget);
+    expect(find.text('The New Machine Down the Hall'), findsOneWidget);
+    // Decision 121: the move stands as its own beat between
+    // the handover and the opening.
+    expect(find.text('The Move to the New Building'), findsOneWidget);
+    // Era 4 opens in Decision 124's words.
+    expect(find.textContaining('Era 4 Opens'), findsWidgets);
+    expect(find.text('The Go-Go Years and the Oil Shock, 1963 to 1974'), findsOneWidget);
+    expect(find.textContaining('Shooting the Moon'), findsOneWidget);
+    // The feed froze whole.
+    final EraReport report = computeEraReport(session: session);
+    expect(report.ventureFeed.length, 2);
+    expect(report.ventureFeedCommittedCents, 1000000);
+    expect(report.ventureFeedValueCents, 800000);
+    expect(report.ventureFeedSettledInCashCents, 13500);
+  });
+
+  testWidgets('The Era 4 changeover stands with the head '
+      'broker carrying on', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1963, month: 1, day: 2),
+      headBroker: _eraBroker(ageYears: 28),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-era4-changeover-carryon',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 3,
+      eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+      pendingChangeover: const EraPending(
+        closedEraIndex: 3,
+        boundaryOn: GameDate(year: 1963, month: 1, day: 2),
+      ),
+    );
+    session.ventures = VentureBookState(
+      openedOn: opened,
+      holdings: <VentureHolding>[],
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: EraChangeoverPage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find.text('The New Machine Down the Hall').evaluate().isNotEmpty,
+    );
+    expect(find.text('The Head Broker Carries On'), findsOneWidget);
+    expect(find.text('A Farewell to the Head Broker'), findsNothing);
+    expect(find.text('The Move to the New Building'), findsOneWidget);
+    expect(find.textContaining('Era 4 Opens'), findsWidgets);
+  });
+
 }
 
 /// Reads the preferences' settled-tour record through a fresh

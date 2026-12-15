@@ -54,6 +54,7 @@
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
+import 'options.dart';
 
 /// The stable id of the head broker's roster entry: the one
 /// broker every firm opens with, whose book is the firm's
@@ -1000,9 +1001,11 @@ class HouseState {
     this.lastLeaseSettledOn,
     this.leaseOwedCents = 0,
     List<String>? watchedCompanyIDs,
+    List<OptionsPosition>? optionsPositions,
   })  : brokers = List<StaffBroker>.of(brokers),
         fixtures = fixtures ?? <OwnedFixture>[],
-        watchedCompanyIDs = watchedCompanyIDs ?? <String>[];
+        watchedCompanyIDs = watchedCompanyIDs ?? <String>[],
+        optionsPositions = optionsPositions ?? <OptionsPosition>[];
 
   /// The morning the household opened: the founding morning,
   /// or the standing morning of a firm whose save predates
@@ -1074,6 +1077,20 @@ class HouseState {
   /// board reads the list as it stands, and a name the pack
   /// no longer carries simply does not chalk.
   final List<String> watchedCompanyIDs;
+
+  /// The firm's standing listed-options positions (Decision
+  /// 128, Era 4): the contracts the Options Desk holds and
+  /// has written, in the order they opened — a third kind of
+  /// holding beside the shares and the venture records,
+  /// standing in the household's own file because the desk's
+  /// money is the firm's money and its book is the firm's
+  /// book (lib/options.dart carries the record and every
+  /// working). Empty before the desk opens on April 26,
+  /// 1973, and on every household written before the desk
+  /// was built — read defensively, in the watched names'
+  /// own manner, so an older household opens with an empty
+  /// book and no position invented behind it.
+  final List<OptionsPosition> optionsPositions;
 
   /// The roster entry standing against one broker id.
   StaffBroker? brokerFor(String brokerID) {
@@ -1179,6 +1196,12 @@ class HouseState {
             'watchedCompanyIDs'))
           asString(entry, 'watchedCompanyIDs'),
       ],
+      optionsPositions: <OptionsPosition>[
+        for (final Object? entry in asArray(
+            map['optionsPositions'] ?? const <Object?>[],
+            'optionsPositions'))
+          OptionsPosition.fromJson(entry),
+      ],
     );
   }
 
@@ -1197,6 +1220,11 @@ class HouseState {
         'lastSettledOn': lastSettledOn.toJson(),
         if (leaseOwedCents > 0) 'leaseOwedCents': leaseOwedCents,
         'openedOn': openedOn.toJson(),
+        if (optionsPositions.isNotEmpty)
+          'optionsPositions': <Object?>[
+            for (final OptionsPosition position in optionsPositions)
+              position.toJson(),
+          ],
         'tickerForm': tickerForm.toJson(),
         if (watchedCompanyIDs.isNotEmpty)
           'watchedCompanyIDs': <Object?>[
@@ -1220,7 +1248,8 @@ class HouseState {
       other.leaseOwedCents == leaseOwedCents &&
       _staffBrokersEqual(other.brokers, brokers) &&
       _ownedFixturesEqual(other.fixtures, fixtures) &&
-      _stringListsEqual(other.watchedCompanyIDs, watchedCompanyIDs);
+      _stringListsEqual(other.watchedCompanyIDs, watchedCompanyIDs) &&
+      optionsPositionsEqual(other.optionsPositions, optionsPositions);
 
   @override
   int get hashCode => Object.hash(
@@ -1234,6 +1263,7 @@ class HouseState {
         Object.hashAll(brokers),
         Object.hashAll(fixtures),
         Object.hashAll(watchedCompanyIDs),
+        Object.hashAll(optionsPositions),
       );
 }
 

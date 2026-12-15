@@ -874,6 +874,36 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
             'on under the Agreement\u2019s terms into the '
             'eras ahead.',
       ),
+      // The Era 4 continuation (ERA4-VENTURE-CATALOG Part
+      // II; Ruling R-3): the treaty's own step-up — the one
+      // stage of this holding that lands inside 1963 to
+      // 1974. The mark stands unchanged at the Era 3 book's
+      // closing figure (the carried records' marks are the
+      // Era 4 catalog's Tuning Register T-4): the stage
+      // raises the sinking fund, not the desk's balance
+      // figure, and the holding carries on, performing,
+      // NOT closed — no redemption, maturity, or final
+      // settlement stage is documented as landing inside
+      // the era, the Agreement's twenty-year extension of
+      // the maturities (Annex I, Article 7(1)(d)) running
+      // from an original maturity Era 1's record never
+      // documented.
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1963, month: 3, day: 31),
+        valueAfterCents: 375000,
+        note:
+            'Under Annex I, Article 7(1)(c) of the '
+            'Agreement on German External Debts, the '
+            'sinking fund on the loans of the L\u00e4nder '
+            'and the municipalities rises this day from '
+            'one percent to two percent per annum, for '
+            'loans maturing in 1968 or after, added to the '
+            'interest payments as a cumulative annuity. '
+            'The holding carries on, performing, at its '
+            'mark — carried into the eras ahead, not '
+            'closed.',
+      ),
     ],
   ),
   // ------------------------------------------------------------
@@ -4678,14 +4708,1968 @@ const List<VentureRecord> kEra3VentureCatalog = <VentureRecord>[
   ),
 ];
 
+/// The Era 4 venture catalog (ERA4-VENTURE-CATALOG-2026-
+/// 12-14-v1): the era's twenty-five offerings of 1963 to
+/// 1974, in the order the circulars reach the desk, standing
+/// in four bands on the catalog's own section groupings —
+/// 1963–1965, the full career opens; 1966–1968, the
+/// gunslingers, the peak, and the turn; 1969–1970, the
+/// collapse of the calendar; 1971–1974, the revival that was
+/// not, and the second fall. The mix stands as the research
+/// counts it (section 6): ten whole, four mixed, ten fallen,
+/// and one that never closes. The two carried records stand
+/// in Part II of the research: the German municipal loan
+/// (E1-06) takes its one in-era stage in its own record
+/// above, and the Young Loan (E1-18) takes none — it stands
+/// carried, not closed, exactly as its record already reads.
+///
+/// Figures: every Part I ticket stands at Ruling R-1's
+/// $5,000 standard (the catalog's T-1 — this pass found no
+/// source showing the ticket moving in 1963 to 1974). Fee
+/// and concession amounts are the desk build's tuning on the
+/// documented anchors (T-2 and the earlier eras' manner):
+/// two percent on bonds at the regulated era's compensation,
+/// more on stock underwritings, the dealer concession on the
+/// fund-form distributions (E4-07, E4-22; the records'
+/// closing dates are the desk's initial-allotment
+/// bookkeeping, T-2), and the bank-credit participation fee
+/// on E4-20, whose form is a construction on a documented
+/// event entire (T-3). Stage values on documented paths are
+/// computed from the record's own figures where the record
+/// gives them (Comsat's $20 to $27; Litton's $90 to $53 and
+/// its 1973 mark near $8.50; Ling-Temco-Vought's $167 to
+/// $11); the retained-allotment arithmetic on the paths the
+/// register flags is tuning in the Era 3 T-6 manner, and the
+/// carried records' marks stand unchanged at the Era 3
+/// book's closing figures (T-4). The one never-closed record
+/// (E4-17) stands on Era 2's E2-20 mechanism entire: no fees
+/// stage, and an interim mark and a final outcome on the
+/// closing morning at the commitment's whole figure — the
+/// commitment released whole, nothing lost and nothing made.
+/// Era-end final outcomes stand at December 15, 1974, the
+/// standing era-end mark convention, except E4-25, whose
+/// record dates its own outcome December 31, 1974.
+const List<VentureRecord> kEra4VentureCatalog = <VentureRecord>[
+  // ------------------------------------------------------------
+  // E4-01 — a utility new-money bond (1963) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-1963',
+    catalogRef: 'E4-01',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money First Mortgage Bonds of an '
+        'Operating Electric Utility',
+    offerDate: GameDate(year: 1963, month: 1, day: 1),
+    closingDate: GameDate(year: 1963, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money first mortgage issue of an '
+        'operating electric utility, in the last full year '
+        'before the calendar\u2019s temper changed around '
+        'it: load growth, subdivision construction, a rate '
+        'base expanding under both — the peace economy\u2019s '
+        'standing order, as it read in 1950 and in 1960.',
+    citation:
+        'Securities and Exchange Commission, Mar '
+        '1969 (Smith) \u00b7 Moody\u2019s Manual, 1964',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1963, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The utility books closed, and the fees '
+            'landed at the regulated era\u2019s bond '
+            'compensation.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 4, day: 23),
+        valueAfterCents: 450000,
+        note:
+            'Consolidated Edison has omitted its '
+            'quarterly dividend, the first omission since '
+            '1885, and every utility name\u2019s marks have '
+            'fallen with it in the weeks following — this '
+            'issuer\u2019s service uninterrupted beneath its '
+            'marks, the wound at the level of price rather '
+            'than payment.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end, the '
+            'construction it financed two decades into '
+            'service.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-02 — Communications Satellite Corporation common
+  // stock, the Comsat sale (DOCUMENTED in offer and in
+  // outcome within the era).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'comsat-stock-1964',
+    catalogRef: 'E4-02',
+    name: 'Communications Satellite Corporation',
+    instrumentLine:
+        '10,000,000 Shares of Common Stock at '
+        '\$20 a Share — the Comsat Sale',
+    offerDate: GameDate(year: 1964, month: 6, day: 2),
+    closingDate: GameDate(year: 1964, month: 6, day: 2),
+    allottedCents: 500000,
+    offerCopy:
+        'The space age offered to the public by '
+        'statute: the Communications Satellite Corporation, '
+        'created by the Communications Satellite Act of '
+        '1962, offers ten million shares at twenty dollars '
+        '— one half to the public toward the widest '
+        'possible distribution, through a nationwide group '
+        'of three hundred and eighty-five underwriting '
+        'firms, this house one among them, and one half '
+        'reserved for the authorized communications '
+        'carriers. The corporation has no revenues and no '
+        'satellite in commercial service; a careful house '
+        'can verify the Act, the carriers\u2019 half, and the '
+        'three hundred and eighty-five firms. It cannot '
+        'verify a satellite telephone market, because none '
+        'exists.',
+    citation:
+        'Communications Satellite Corporation '
+        '(COMSAT at 15), 1964 \u00b7 Securities and Exchange '
+        'Commission, News Digest, May 1964',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1964, month: 6, day: 2),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The great sale closed, oversubscribed on '
+            'its first day, and the selling concession '
+            'landed. More than a hundred and thirty '
+            'thousand individual shareholders stand of '
+            'record, and the shares rose quickly to '
+            'twenty-seven dollars over the counter.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1965, month: 4, day: 6),
+        valueAfterCents: 675000,
+        note:
+            'Early Bird, the first commercial '
+            'communications satellite, was launched this '
+            'day: the venture the circular sold is, within '
+            'ten months, a working satellite.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The break: the technology multiples '
+            'compress, and the holding is marked down with '
+            'the glamour names.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 12, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The second fall marks the technology names '
+            'again; the corporation stands through it as a '
+            'going, regulated carrier of a new kind.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 525000,
+        note:
+            'The holding stands whole at the era\u2019s '
+            'end — the era\u2019s space venture in its '
+            'institutional form: a creature of Congress, '
+            'sold by three hundred and eighty-five houses, '
+            'that did the thing its prospectus said.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-03 — Equity Funding Corporation of America common
+  // stock, the December 1964 sale (DOCUMENTED in offer on
+  // the account the research read; DOCUMENTED entire in
+  // outcome).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'equity-funding-stock-1964',
+    catalogRef: 'E4-03',
+    name: 'Equity Funding Corporation of America',
+    instrumentLine: 'Common Stock at \$6 a Share',
+    offerDate: GameDate(year: 1964, month: 12, day: 1),
+    closingDate: GameDate(year: 1964, month: 12, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A Los Angeles company that sells mutual '
+        'funds and life insurance in a single package, its '
+        'customers paying in installments against funded '
+        'loans, comes public at six dollars a share: an '
+        'ingenious financial packager, offered to a market '
+        'learning to love financial conglomerates. The '
+        'package is perpetually short of cash by its '
+        'design — the customers pay in installments while '
+        'the company\u2019s promises run ahead — and a house '
+        'that models the cash rather than the earnings can '
+        'see the gap in the form itself.',
+    citation:
+        'Dirks v. Securities and Exchange '
+        'Commission, 463 U.S. 646, 1983 \u00b7 American '
+        'Institute of Certified Public Accountants, '
+        'Special Committee Report, 1975 \u00b7 Equity Funding '
+        'Corporation of America (company history), '
+        '1964\u20131973',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1964, month: 12, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1972, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The reported course entire: steady reported '
+            'earnings growth, the stock risen far from its '
+            'six dollars toward the heights the '
+            'retrospective accounts record, acquisitions '
+            'made with the appreciated shares.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 3, day: 15),
+        valueAfterCents: 250000,
+        note:
+            'A former officer has told an analyst the '
+            'assets are vastly overstated; the analyst '
+            'investigated, told the Commission and his '
+            'institutional clients, and the clients sold — '
+            'the price fallen from above twenty-eight '
+            'dollars on March 9 to below fifteen within two '
+            'weeks.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 3, day: 27),
+        valueAfterCents: 150000,
+        note:
+            'The Exchange has halted trading in the '
+            'shares this day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1973, month: 4, day: 5),
+        valueAfterCents: 50000,
+        note:
+            'The company has filed in bankruptcy this '
+            'day, the second-largest failure in the '
+            'country\u2019s history at this date: of the '
+            'three and two-tenths billion dollars of '
+            'insurance shown in force at the end of 1972, '
+            'some two and one-tenth billion was fictitious. '
+            'The retained allotment is carried to a '
+            'fraction of its cost, its recovery a '
+            'creditor\u2019s claim in a fraud estate.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-04 — McDonald's Corporation initial public offering
+  // (DOCUMENTED in offer and in outcome within the era).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'mcdonalds-offering-1965',
+    catalogRef: 'E4-04',
+    name: 'McDonald\u2019s Corporation',
+    instrumentLine:
+        'Initial Public Offering at \$22.50 a '
+        'Share',
+    offerDate: GameDate(year: 1965, month: 4, day: 21),
+    closingDate: GameDate(year: 1965, month: 4, day: 21),
+    allottedCents: 500000,
+    offerCopy:
+        'A hamburger chain of some seven hundred '
+        'franchised stands offers its shares to the public '
+        'for the first time at twenty-two dollars and a '
+        'half: fifteen-cent hamburgers, no seating in the '
+        'early form, a business the trade press treats as '
+        'a novelty of the highways, offered to a market '
+        'whose glamour line runs to electronics and '
+        'acquisition machines. Nothing in the circular '
+        'promises a system; the verifiable asset is a '
+        'franchising discipline and a French fry, which is '
+        'what a careful house can check.',
+    citation:
+        'McDonald\u2019s Corporation (company '
+        'history), 1965 \u00b7 McDonald\u2019s Corporation '
+        '(stock split record), 1966\u20131968',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1965, month: 4, day: 21),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed; the shares closed their '
+            'first day of trading at thirty dollars.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The splits — three for two in April 1966, '
+            'two for one in May 1968 — and the holding '
+            'stands at a multiple of cost on the growth '
+            'market, the company\u2019s sales and earnings '
+            'increased in every quarter since the offering.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The break: the growth multiples compress, '
+            'and the holding gives back a part of its mark.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 900000,
+        note:
+            'The second fall marks the growth names '
+            'again; the company\u2019s earnings rise through '
+            'it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 1100000,
+        note:
+            'The holding stands well above cost at the '
+            'era\u2019s end — the era\u2019s consumer lesson '
+            'in its sound form: a franchise system whose '
+            'unit economics a careful house could verify '
+            'from the roadside, priced at twenty-two '
+            'dollars and a half without conglomerate '
+            'machinery.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-05 — an equipment trust participation (1965) (the
+  // specific trust CONSTRUCTION; the outcome DOCUMENTED by
+  // class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'equipment-trust-1965',
+    catalogRef: 'E4-05',
+    name: 'An Equipment Trust Participation',
+    instrumentLine:
+        'Equipment Trust Certificates of a '
+        'First-Class Railroad, Against Diesel Locomotives '
+        'and Freight Cars',
+    offerDate: GameDate(year: 1965, month: 1, day: 1),
+    closingDate: GameDate(year: 1965, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Equipment trust certificates of a '
+        'first-class railroad under the Philadelphia plan, '
+        'against diesel locomotives and freight cars — the '
+        'form in its fifth decade on this desk\u2019s books: '
+        'the trustee holds the equipment, and the road pays '
+        'for its equipment or stops running. In 1965 the '
+        'equipment certificate is the railroad paper a '
+        'careful house buys without argument.',
+    citation:
+        'Guaranty Trust Company of New York, 1914 '
+        '\u00b7 Moody\u2019s Manual, 1966',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1965, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The equipment trust closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 6, day: 21),
+        valueAfterCents: 500000,
+        note:
+            'The Penn Central failure this day: the '
+            'largest railroad in the country in '
+            'reorganization, and its equipment obligations '
+            '— secured by the rolling stock itself, held by '
+            'trustees under the Philadelphia plan — standing '
+            'as the class\u2019s sternest test. This trust, '
+            'drawn on another road, pays its serials through '
+            'it at par.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The serials retired or retiring on schedule '
+            'at par at the era\u2019s end. The desk\u2019s '
+            'oldest lesson opens its fourth era as it closed '
+            'its third.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-06 — a conglomerate participation, the acquisition
+  // form (1965) (the desk's ticket CONSTRUCTION; the
+  // outcome DOCUMENTED in its class and its proportions).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'conglomerate-participation-1965',
+    catalogRef: 'E4-06',
+    name: 'A Conglomerate Participation',
+    instrumentLine:
+        'Participation in the Equity of an '
+        'Acquiring Holding Company',
+    offerDate: GameDate(year: 1965, month: 1, day: 1),
+    closingDate: GameDate(year: 1965, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the equity of an '
+        'acquiring holding company: a high-multiple '
+        'acquirer buying lower-multiple operating companies '
+        'for stock and convertible paper, its reported '
+        'earnings per share rising with each purchase by '
+        'the arithmetic of the multiples themselves. In '
+        '1965 the form reads as management science applied '
+        'to capital — and the skepticism is in the same '
+        'record: the growth is in the multiple, not in the '
+        'acquired companies, whose own growth rates do not '
+        'change on being acquired.',
+    citation:
+        'Conglomerate merger record, 1968 \u00b7 '
+        'Commercial and Financial Chronicle, 1965',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1965, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The participation closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1967, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The retained allotment stands at a rising '
+            'multiple; the acquisitions proceed, toward the '
+            'merger wave\u2019s peak of some four thousand '
+            'five hundred mergers in 1968.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 6, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'The Litton break has repriced the whole '
+            'class: the multiples compress from January, '
+            'and the holding gives back a part of its mark.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 300000,
+        note:
+            'The fall: the retained allotment stands '
+            'under water at the trough, the issuer surviving '
+            'on its operating companies\u2019 earnings, shorn '
+            'of its multiple.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The allotment stands below cost and above '
+            'its 1970 low at the era\u2019s end — the '
+            'conglomerate form\u2019s Era 4 verdict in its '
+            'general form: the arithmetic was real '
+            'arithmetic, and it ran in both directions.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-07 — the Manhattan Fund, the gunslinger's own
+  // offering (DOCUMENTED in offer and outcome; the closing
+  // construction TUNING, T-2, as the fund form carries it).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'manhattan-fund-1966',
+    catalogRef: 'E4-07',
+    name: 'The Manhattan Fund',
+    instrumentLine:
+        'Shares of an Open-End Investment '
+        'Company, Sold Continuously Through Dealers',
+    offerDate: GameDate(year: 1966, month: 2, day: 1),
+    closingDate: GameDate(year: 1966, month: 2, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Dealer in a Continuing Distribution',
+    offerCopy:
+        'Gerald Tsai\u2019s own investment company, '
+        'offered as he leaves Fidelity after building the '
+        'Capital Fund from twelve and three-tenths million '
+        'dollars in 1959 to three hundred and forty million '
+        'in 1965: the manager sought twenty-five million '
+        'and the public subscribed ten times that sum, a '
+        'planned offering of two and a half million shares '
+        'ballooning to twenty-seven million — the largest '
+        'offering for an investment company yet made. A '
+        'fund\u2019s shares are sold through dealers in a '
+        'distribution, not in a closing syndicate; the '
+        'desk\u2019s line here is a dealer\u2019s place, and '
+        'the closing named here is the desk\u2019s initial '
+        'allotment.',
+    citation:
+        'Brooks, The Go-Go Years, 1973 \u00b7 '
+        'Morningstar (Tsai retrospective), 1966\u20131969 '
+        '\u00b7 Bianco Research (go-go funds study), 1966',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1966, month: 2, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The dealer concession landed from the '
+            'initial allotment — the month the fund began '
+            'trading being the same month the Industrial '
+            'Average made its high for the decade, touching '
+            'one thousand and one intraday on February 9.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1967, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'Two middling years: the retained allotment '
+            'is carried at asset value through the '
+            'gunslinger market\u2019s full career.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 7, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The fund stands as the sixth-worst-'
+            'performing fund in the country this month.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 50000,
+        note:
+            'The break: the fund\u2019s value has fallen '
+            'some ninety percent from its standing, the '
+            'management company sold, and the retained '
+            'allotment is carried to a fraction.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-08 — a Litton Industries participation, the
+  // respectable face at the turn (the desk's ticket
+  // CONSTRUCTION; the outcome DOCUMENTED).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'litton-industries-participation-1967',
+    catalogRef: 'E4-08',
+    name: 'A Litton Industries Participation',
+    instrumentLine:
+        'Participation in the Equity of Litton '
+        'Industries',
+    offerDate: GameDate(year: 1967, month: 1, day: 1),
+    closingDate: GameDate(year: 1967, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the equity of Litton '
+        'Industries, the conglomerate form\u2019s elder '
+        'statesman: higher earnings reported for '
+        'fifty-seven consecutive quarters, its shares '
+        'selling near forty times earnings. In 1967 Litton '
+        'reads as the future administered by engineers — a '
+        'technological company, in its own preferred words, '
+        'never a conglomerate — and the skepticism is in '
+        'the same record: at forty times earnings the '
+        'acquisition pace and the streak are the whole '
+        'argument, stated in the circular\u2019s own terms '
+        'for a house that reads them as conditions rather '
+        'than as ornaments.',
+    citation:
+        'Litton Industries, Inc. (company history), '
+        '1953\u20131968 \u00b7 Brooks, The Go-Go Years, 1973',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1967, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The participation closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 1, day: 15),
+        valueAfterCents: 300000,
+        note:
+            'The streak is broken at fifty-seven '
+            'quarters: a quarterly profit of twenty-one cents '
+            'a share against sixty-three for the prior '
+            'year\u2019s quarter, and the stock has fallen '
+            'from about ninety dollars to about fifty-three '
+            'in the selling wave that followed, conglomerate '
+            'shares as a class down roughly forty percent. '
+            'Nothing in the announcement was fraud, or even '
+            'a loss — the price had never been a price on '
+            'the earnings. It had been a price on the streak.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The fall\u2019s second leg: the retained '
+            'allotment stands at a fraction of cost.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 12, day: 15),
+        valueAfterCents: 50000,
+        note:
+            'The shares stand near eight dollars and a '
+            'half on the retrospective account — a fall of '
+            'roughly ninety-three percent from the 1967 '
+            'high.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 60000,
+        note:
+            'The allotment stands at a small fraction of '
+            'cost at the era\u2019s end, the company a going '
+            'concern of real businesses at a broken multiple.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-09 — a Ling-Temco-Vought participation, the machine
+  // at full career (the desk's ticket CONSTRUCTION; the
+  // outcome DOCUMENTED entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'ling-temco-vought-participation-1967',
+    catalogRef: 'E4-09',
+    name: 'A Ling-Temco-Vought Participation',
+    instrumentLine:
+        'Participation in the Equity of '
+        'Ling-Temco-Vought',
+    offerDate: GameDate(year: 1967, month: 1, day: 1),
+    closingDate: GameDate(year: 1967, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the equity of '
+        'Ling-Temco-Vought, listed fourteenth in the '
+        'Fortune 500 with sales above a billion dollars, '
+        'Wilson and Company — twice its own size — taken '
+        'over this year, its shares trading at a hundred '
+        'and sixty-seven dollars at the era\u2019s high: the '
+        'decade\u2019s boldest proof of the acquisition '
+        'method. The skepticism is in the same record: the '
+        'growth was bought with debt at rising prices for '
+        'companies whose earnings were falling, and the '
+        'arithmetic required the stock to keep rising so '
+        'the next purchase could be made.',
+    citation:
+        'The LTV Corporation (company history), '
+        '1967\u20131970 \u00b7 United States v. '
+        'Ling-Temco-Vought, Inc., 315 F. Supp. 1301 (W.D. '
+        'Pa. 1970)',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1967, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The participation closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'Greatamerica taken for ninety-five million '
+            'in debentures, Braniff Airways and National Car '
+            'Rental with it; and the Jones and Laughlin Steel '
+            'tender — four hundred and twenty-five million in '
+            'cash at eighty-five dollars a share, the largest '
+            'conglomerate acquisition yet made, on borrowed '
+            'money, for a steel company whose earnings were '
+            'already sliding.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 3, day: 22),
+        valueAfterCents: 300000,
+        note:
+            'The Department of Justice has filed its '
+            'antitrust suit this day — the government\u2019s '
+            'test case against the conglomerate form itself.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 5, day: 15),
+        valueAfterCents: 35000,
+        note:
+            'The shares stand at eleven dollars, from a '
+            'hundred and sixty-seven; divisions are sold for '
+            'cash against the debt.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 6, day: 15),
+        valueAfterCents: 40000,
+        note:
+            'Ling has been removed from the chairmanship '
+            'by his own board and bankers: the retained '
+            'allotment stands at a small fraction of cost, '
+            'the company surviving into the next era under '
+            'another name and another chairman.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-10 — Four Seasons Nursing Centers of America, the
+  // 1968 flotation (DOCUMENTED in its event and form; the
+  // outcome DOCUMENTED entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'four-seasons-nursing-1968',
+    catalogRef: 'E4-10',
+    name: 'Four Seasons Nursing Centers of America',
+    instrumentLine:
+        'Common Stock, Listed on the American '
+        'Stock Exchange',
+    offerDate: GameDate(year: 1968, month: 1, day: 1),
+    closingDate: GameDate(year: 1968, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A builder and operator of nursing homes, of '
+        'Oklahoma City, floated into the nursing-home boom '
+        'the Medicare and Medicaid programs have created: '
+        'a claim on the era\u2019s most certain demographic '
+        'promise — the federal government has just '
+        'undertaken to pay for the care of the old, the '
+        'buildings are rising in every state, and the trade '
+        'promises returns of twenty to twenty-five percent '
+        'in print.',
+    citation:
+        'In re Four Seasons Nursing Centers of '
+        'America, Inc., 472 F.2d 747 (10th Cir. 1973) '
+        '\u00b7 United States v. Clark, 481 F.2d 276 (2d '
+        'Cir. 1973)',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1968, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The flotation closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The shares stand at their height, the '
+            'company\u2019s market value about two hundred '
+            'million dollars, the nursing-home names among '
+            'the era\u2019s fevered favourites — some ninety '
+            'such companies standing public by 1970.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 5, day: 13),
+        valueAfterCents: 100000,
+        note:
+            'Trading suspended, first by the American '
+            'Stock Exchange on April 30 and now by the '
+            'Commission, the Commission cautioning '
+            'prospective purchasers in terms.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 7, day: 22),
+        valueAfterCents: 10000,
+        note:
+            'The Chapter X petitions are filed this day: '
+            'the retained allotment is carried into a '
+            'reorganization in which the assets stand '
+            'exhausted by the creditor and defrauded-'
+            'purchaser claims ahead of the general '
+            'shareholders — a fraction approaching nothing '
+            'for the desk\u2019s line.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-11 — National Student Marketing Corporation, the
+  // April 1968 offering (DOCUMENTED in offer and in outcome
+  // entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'national-student-marketing-1968',
+    catalogRef: 'E4-11',
+    name: 'National Student Marketing Corporation',
+    instrumentLine:
+        'Initial Public Offering at \$6 a Share',
+    offerDate: GameDate(year: 1968, month: 4, day: 1),
+    closingDate: GameDate(year: 1968, month: 4, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A corporation formed in 1966 to sell '
+        'products and services to the student market offers '
+        'its common stock to the public for the first time '
+        'at six dollars a share: the decade\u2019s '
+        'demographics made into a company — the baby boom '
+        'at college age, a market no established house '
+        'understands and a young founder plainly does.',
+    citation:
+        'Securities and Exchange Commission v. '
+        'National Student Marketing Corp., 457 F. Supp. 682 '
+        '(D.D.C. 1978) \u00b7 Wachovia Bank and Trust Co. v. '
+        'National Student Marketing Corp., 461 F. Supp. 999 '
+        '(D.D.C. 1978)',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1968, month: 4, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 10, day: 31),
+        valueAfterCents: 900000,
+        note:
+            'The Interstate National merger closes this '
+            'day. The company\u2019s auditors\u2019 comfort '
+            'letter, containing adjustments that convert the '
+            'reported nine-month profit of some seven '
+            'hundred thousand dollars into a net loss, '
+            'arrives at the other side\u2019s offices on '
+            'November 3, the merger already closed — the '
+            'adjustments undisclosed to the shareholders who '
+            'approved it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The acquisition campaign: more than '
+            'twenty-five acquisitions made with the '
+            'appreciated stock, and the shares risen from '
+            'six dollars toward a hundred and forty-four by '
+            'mid-December — the era\u2019s purest multiple on '
+            'the era\u2019s purest story.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 2, day: 17),
+        valueAfterCents: 200000,
+        note:
+            'An expected quarterly loss announced, the '
+            'founder resigned, and the shares plunged — from '
+            'sixty-nine dollars and a half on December 17 to '
+            'twenty-six dollars this day, and onward down as '
+            'the investigation shows the earnings '
+            'consistently overstated.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 25000,
+        note:
+            'The retained allotment stands at a small '
+            'fraction of cost at the era\u2019s end, the '
+            'Commission\u2019s action in the courts and the '
+            'founder\u2019s guilty plea of 1974 standing in '
+            'the record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-12 — a hot issue of 1968, the peak crop (the specific
+  // issuer CONSTRUCTION; the outcome DOCUMENTED in its class
+  // and its proportions).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'hot-issue-1968',
+    catalogRef: 'E4-12',
+    name: 'A Hot Issue of 1968',
+    instrumentLine:
+        'First Public Offering of a Small '
+        'Unseasoned Company',
+    offerDate: GameDate(year: 1968, month: 1, day: 1),
+    closingDate: GameDate(year: 1968, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A first public offering of a small, '
+        'unseasoned company of the fiscal 1968\u20131969 '
+        'crop — the two fiscal years in which two thousand '
+        'one hundred and seventy-one unseasoned issues are '
+        'offered to the public, at underpricing the '
+        'scholars will measure at eighty to a hundred '
+        'percent. For the public subscribing, a hot '
+        'issue\u2019s first-day doubling is not a warning '
+        'but the product itself; the Commission, in March '
+        '1969, will name the spate of excessive speculation '
+        'and hot issues among the new order of problems.',
+    citation:
+        'Securities and Exchange Commission, Mar '
+        '1969 (Smith) \u00b7 Ibbotson and Jaffe, Journal of '
+        'Finance, 1975 \u00b7 Journal of Financial and '
+        'Quantitative Analysis (unseasoned issues study), '
+        '1968\u20131969',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1968, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The crop\u2019s peak marks: the retained '
+            'allotment stands at a multiple of cost on a '
+            'market that is, by now, the only buyer of its '
+            'own story.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The break took the class first and hardest: '
+            'the retained allotment has fallen through its '
+            'offering price to a fraction, standing below '
+            'cost at the era\u2019s end and dormant '
+            'thereafter.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-13 — a utility new-money bond, the paperwork summer
+  // (1968) (the specific issue CONSTRUCTION; the outcome
+  // DOCUMENTED by class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-1968',
+    catalogRef: 'E4-13',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money Bonds of an Operating Utility',
+    offerDate: GameDate(year: 1968, month: 1, day: 1),
+    closingDate: GameDate(year: 1968, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money bond issue of an operating '
+        'utility, of the calendar in which two thousand '
+        'four hundred and seventy-three registration '
+        'statements are filed in the fiscal year and the '
+        'market\u2019s machinery is closing on Wednesdays to '
+        'clear its own paper. Utility new money in 1968 '
+        'reads as it did in 1963 — the growth story a '
+        'conservative house can buy without apology; the '
+        'era has changed around it at full speed, and the '
+        'circular has not.',
+    citation:
+        'Securities and Exchange Commission, Dec '
+        '1968 (Cohen) \u00b7 Moody\u2019s Manual, 1969',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1968, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The utility books closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1968, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The Wednesday closings: the desk\u2019s '
+            'certificates for every line of its book move by '
+            'hand through a market shut one day a week '
+            'against its own backlog — the era\u2019s texture '
+            'falling on the sound paper exactly as it fell '
+            'on the promotions. Coupons paid at every date; '
+            'the bonds stand at par.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note: 'Whole at par at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-14 — a conglomerate convertible debenture (1969)
+  // (the specific issue CONSTRUCTION; the outcome DOCUMENTED
+  // in its class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'conglomerate-convertible-1969',
+    catalogRef: 'E4-14',
+    name: 'A Conglomerate Convertible Debenture',
+    instrumentLine:
+        'Subordinated Convertible Debentures of '
+        'a Mid-Rank Acquiring Company',
+    offerDate: GameDate(year: 1969, month: 1, day: 1),
+    closingDate: GameDate(year: 1969, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A subordinated convertible debenture of a '
+        'mid-rank acquiring company — the class\u2019s own '
+        'paper, sold into the class\u2019s own fall: a coupon '
+        'below the issuer\u2019s straight-debt cost, a '
+        'conversion premium stated against a share price '
+        'already halved from its 1967\u20131968 high, and an '
+        'indenture behind a bank line and senior notes. A '
+        'house that reads the debenture as a bond on the '
+        'subsidiaries, rather than as a cheap share, reads '
+        'it as the record will resolve it.',
+    citation:
+        'Moody\u2019s Manual, 1970 \u00b7 Commercial '
+        'and Financial Chronicle, 1969',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1969, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The debenture books closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The conversion value gone with the shares: '
+            'the paper is marked to its bond floor, the '
+            'desk\u2019s retained debenture carried below par '
+            'through the trough.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The issuer pays its coupons from operating '
+            'earnings, and the paper recovers toward par as '
+            'the era\u2019s surviving acquirers become '
+            'operating companies again.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 490000,
+        note:
+            'The holder whole in income and near whole '
+            'in principal at the era\u2019s end, the '
+            'conversion right worthless — the seniority '
+            'lesson in the class\u2019s own paper: in a '
+            'promotion, the desk\u2019s place in the capital '
+            'structure was worth more than the desk\u2019s '
+            'opinion of the promotion.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-15 — a Penn Central financing participation (1969)
+  // (the desk's ticket CONSTRUCTION; the outcome DOCUMENTED
+  // entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'penn-central-financing-1969',
+    catalogRef: 'E4-15',
+    name: 'A Penn Central Financing Participation',
+    instrumentLine:
+        'Participation in a Financing of the '
+        'Penn Central Transportation Company',
+    offerDate: GameDate(year: 1969, month: 1, day: 1),
+    closingDate: GameDate(year: 1969, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a financing of the Penn '
+        'Central Transportation Company — formed February '
+        '1, 1968 by the merger of the Pennsylvania and the '
+        'New York Central, the nation\u2019s largest '
+        'railroad and its sixth-largest corporation: in '
+        '1969 the bluest of blue chips, a name under which '
+        'this desk\u2019s predecessors sold bonds for a '
+        'century. The skepticism is in the same record: the '
+        'merger joined two declining roads, the holding '
+        'company is spending the credit on diversification, '
+        'and the short-term market is carrying a railroad. '
+        'A house that reads the maturity schedule rather '
+        'than the name has the record\u2019s question entire.',
+    citation:
+        'Goldman, Sachs and Company (house history: '
+        'Penn Central), 1970 \u00b7 Sobel, The Fallen '
+        'Colossus, 1977',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1969, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The financing closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The merged road\u2019s reported course: the '
+            'merger\u2019s promised savings unarriving, the '
+            'passenger losses continuing, the holding '
+            'company\u2019s diversification proceeding on the '
+            'railroad\u2019s credit — a company borrowing '
+            'short against assets it cannot sell.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 6, day: 21),
+        valueAfterCents: 150000,
+        note:
+            'The filing this day, under Section 77: the '
+            'largest corporate failure in American history '
+            'to this date, more than eighty million dollars '
+            'of commercial paper in default, and the '
+            'market\u2019s discovery, in a weekend, that the '
+            'sixth-largest corporation in the country had '
+            'been a liquidity structure. The Federal Reserve '
+            'answers through the discount window.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 125000,
+        note:
+            'The retained participation stands in the '
+            'reorganization as a creditor\u2019s claim at a '
+            'fraction of its face, the road running under '
+            'trustees into the government\u2019s eventual '
+            'settlement of the Northeast railroads, which '
+            'stands in Era 5\u2019s book.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-16 — a hot issue of 1969, the crop's second year (the
+  // specific issuer CONSTRUCTION; the outcome DOCUMENTED in
+  // its class and its proportions).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'hot-issue-1969',
+    catalogRef: 'E4-16',
+    name: 'A Hot Issue of 1969',
+    instrumentLine:
+        'First Public Offering of a Small '
+        'Unseasoned Company',
+    offerDate: GameDate(year: 1969, month: 1, day: 1),
+    closingDate: GameDate(year: 1969, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A first public offering of a small, '
+        'unseasoned company of the fiscal 1968\u20131969 '
+        'crop\u2019s second year — the same documented '
+        'population as the peak crop, two thousand one '
+        'hundred and seventy-one issues across the two '
+        'fiscal years — sold now into a market already '
+        'falling, its first-day premium the last of the '
+        'crop\u2019s certainties. By 1969 the contemporary '
+        'view has itself split: the Commission publicly '
+        'concerned, the speculative public still '
+        'subscribing, and the careful houses withdrawing '
+        'from the calendar.',
+    citation:
+        'Journal of Financial and Quantitative '
+        'Analysis (unseasoned issues study), 1968\u20131969 '
+        '\u00b7 Securities and Exchange Commission (hot '
+        'issues investigation), 1972',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1969, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1969, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The premium narrowing as the calendar '
+            'thins: the retained allotment is marked down '
+            'through the autumn.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 12, day: 15),
+        valueAfterCents: 100000,
+        note:
+            'The break: the allotment is carried to a '
+            'fraction, the issuer\u2019s name dormant or '
+            'delisted by the era\u2019s middle years.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-17 — an offering that never closed (1970) (the
+  // specific issuer CONSTRUCTION; the outcome DOCUMENTED in
+  // its class): the catalog's never-closed record of this
+  // era, standing on E2-20's mechanism entire — no fees, the
+  // commitment released whole.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-1970',
+    catalogRef: 'E4-17',
+    name: 'An Offering That Never Closed',
+    instrumentLine:
+        'Shares of a Mid-Sized Industrial '
+        'Company, Registered and Withdrawn',
+    offerDate: GameDate(year: 1970, month: 3, day: 1),
+    closingDate: GameDate(year: 1970, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A registration filed and priced in the '
+        'spring of 1970 for a mid-sized industrial issuer '
+        'of the kind the 1968 calendar would have absorbed '
+        'in a week. In the spring the postponements read, '
+        'week by week, as weather; by the autumn they will '
+        'read as climate.',
+    citation:
+        'Ibbotson, Sindelar, and Ritter, Journal of '
+        'Applied Corporate Finance, 1988 \u00b7 Securities '
+        'and Exchange Commission, 1970',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1970, month: 6, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Postponed, and postponed again, as the '
+            'market fell through May: the sale has not '
+            'occurred, and no fees stand earned.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1970, month: 6, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The registration is withdrawn, the Penn '
+            'Central filing having closed the calendar to '
+            'all but the strongest names: the desk\u2019s '
+            'commitment is released whole — nothing lost '
+            'and nothing made, the record standing as the '
+            'era\u2019s negative space, the year the desk\u2019s '
+            'living was not made.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-18 — Wal-Mart Stores, Inc. initial public offering
+  // (DOCUMENTED in offer and in outcome within the era).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'wal-mart-offering-1970',
+    catalogRef: 'E4-18',
+    name: 'Wal-Mart Stores, Inc.',
+    instrumentLine:
+        '300,000 Shares of Common Stock at '
+        '\$16.50 a Share',
+    offerDate: GameDate(year: 1970, month: 10, day: 1),
+    closingDate: GameDate(year: 1970, month: 10, day: 1),
+    allottedCents: 500000,
+    offerCopy:
+        'Sam Walton\u2019s discount chain, of '
+        'Bentonville, Arkansas — grown from a single '
+        'five-and-ten of 1945 and a first Wal-Mart store of '
+        '1962 — offers three hundred thousand shares at '
+        'sixteen dollars and a half, net proceeds about '
+        'three million dollars, through Stephens Inc. of '
+        'Little Rock and White, Weld and Company of New '
+        'York, leading a group of forty-four investment '
+        'firms, this house one among them. The offering was '
+        'planned for May and was delayed by the spring\u2019s '
+        'break: in October 1970 Wal-Mart reads as a regional '
+        'discount chain of some dozens of stores in five '
+        'states, offered to a market that has just buried '
+        'the glamour names. The verifiable assets are the '
+        'stores\u2019 turnover and a founder who counts his '
+        'costs in public.',
+    citation:
+        'Wal-Mart Stores, Inc. (stock split and '
+        'offering history), 1970 \u00b7 The Wall Street '
+        'Journal, 1970',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1970, month: 10, day: 1),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1971, month: 12, day: 15),
+        valueAfterCents: 525000,
+        note:
+            'The shares are carried through the '
+            'market\u2019s flat aftermath at modest marks: '
+            'nothing in the record of these years '
+            'distinguishes the holding from any small '
+            'regional growth name.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1972, month: 8, day: 25),
+        valueAfterCents: 550000,
+        note:
+            'The shares are listed on the New York '
+            'Stock Exchange this day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 3, day: 15),
+        valueAfterCents: 575000,
+        note: 'The first dividend is declared this month.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'The holding stands whole and above cost at '
+            'the era\u2019s end — a sound small company '
+            'compounding through the era\u2019s worst market.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-19 — a utility new-money bond (1970) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-1970',
+    catalogRef: 'E4-19',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money Bonds of an Operating Utility',
+    offerDate: GameDate(year: 1970, month: 1, day: 1),
+    closingDate: GameDate(year: 1970, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money bond issue of an operating '
+        'utility, of the shrunken calendar of the collapse '
+        'year — the paper that still sold when almost '
+        'nothing else did, sold to the era\u2019s frightened '
+        'bid at the era\u2019s new yields. Utility new money '
+        'in 1970 reads as refuge, and is bought as refuge '
+        'by a market that has learned the price of '
+        'excitement.',
+    citation:
+        'Moody\u2019s Manual, 1971 \u00b7 Commercial '
+        'and Financial Chronicle, 1970',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1970, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The utility books closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 5, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The Consolidated Edison omission\u2019s '
+            'weeks: the class\u2019s marks have fallen, this '
+            'issuer\u2019s service beneath them uninterrupted, '
+            'its coupons paid at every date through the '
+            'era\u2019s second fall.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note: 'Whole at par at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-20 — the Lockheed guaranteed credit, the rescue of
+  // 1971 (the desk's participation a CONSTRUCTION of form,
+  // T-3; the event and the outcome DOCUMENTED entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'lockheed-guaranteed-credit-1971',
+    catalogRef: 'E4-20',
+    name: 'The Lockheed Guaranteed Credit',
+    instrumentLine:
+        'Participation in the Bank Credit Under '
+        'the Emergency Loan Guarantee Act',
+    offerDate: GameDate(year: 1971, month: 8, day: 9),
+    closingDate: GameDate(year: 1971, month: 9, day: 15),
+    allottedCents: 500000,
+    roleConferred:
+        'Participant — Participation in the '
+        'Guaranteed Bank Credit',
+    offerCopy:
+        'Lockheed\u2019s financing is a bank credit '
+        'under federal guarantee, not a syndicate circular, '
+        'and the desk\u2019s line is a participation in that '
+        'credit of the kind a house of this size takes '
+        'through its bank: the Emergency Loan Guarantee Act, '
+        'signed this day, stands a federal guarantee of up '
+        'to two hundred and fifty million dollars of private '
+        'bank loans behind the country\u2019s largest defence '
+        'contractor, after the era\u2019s closest '
+        'congressional debate on a corporate rescue. A '
+        'careful house can verify the statute and the '
+        'guarantee; what it cannot verify is the '
+        'policy\u2019s future, which is the credit\u2019s real '
+        'foundation.',
+    citation:
+        'Emergency Loan Guarantee Act, Public Law '
+        '92-70, Aug 1971 \u00b7 General Accounting Office, '
+        'Report B-169300, 1972',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1971, month: 9, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The participation was taken, and the '
+            'participation fee landed: the credit agreement '
+            'stands dated August 30, and the Guarantee Board '
+            'agreed to the guarantee on September 14.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1972, month: 9, day: 30),
+        valueAfterCents: 500000,
+        note:
+            'A hundred and thirty million dollars '
+            'stands borrowed under the guarantee this day, '
+            'on the General Accounting Office\u2019s report — '
+            'the rescue drawn, not merely authorized.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The credit performs; the authorized ceiling '
+            'steps down on the statute\u2019s own schedule '
+            'toward seventy million at the end of 1974.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The participation stands whole, serviced '
+            'under the guarantee, the borrower a going '
+            'concern at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-21 — Intel Corporation initial public offering
+  // (DOCUMENTED in offer and in its events; its era-end mark
+  // unverified in the research, U-7, and the retained
+  // arithmetic TUNING in the Era 3 T-6 manner).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'intel-offering-1971',
+    catalogRef: 'E4-21',
+    name: 'Intel Corporation',
+    instrumentLine:
+        'Initial Public Offering at \$23.50 a '
+        'Share',
+    offerDate: GameDate(year: 1971, month: 10, day: 13),
+    closingDate: GameDate(year: 1971, month: 10, day: 13),
+    allottedCents: 500000,
+    offerCopy:
+        'A three-year-old semiconductor house of the '
+        'second rank — founded in 1968 by Robert Noyce and '
+        'Gordon Moore from Fairchild Semiconductor — offers '
+        'its shares to the public for the first time at '
+        'twenty-three dollars and a half, raising about six '
+        'and eight-tenths million dollars, among the first '
+        'companies listed on the new NASDAQ system of this '
+        'year. The verifiable assets are the founders\u2019 '
+        'records and the 1103 memory chip\u2019s adoption.',
+    citation:
+        'Intel Corporation (investor record: the '
+        '1971 offering), 1971 \u00b7 Intel Corporation '
+        '(company history), 1968\u20131974',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1971, month: 10, day: 13),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed; the company\u2019s first '
+            'profit, about a million dollars, stands in its '
+            '1971 record, its revenues of nine and '
+            'four-tenths million doubling the year before.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1971, month: 11, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The 4004 microprocessor is introduced this '
+            'month — a calculator contract\u2019s by-product, '
+            'and read as one; the stage states the event '
+            'without importing its future into 1971\u2019s '
+            'price.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The bear market in the technology names: '
+            'the retained allotment is carried through it on '
+            'a company whose business the record shows '
+            'growing through it — the 8008 followed the 4004 '
+            'in April 1972.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 425000,
+        note:
+            'The retained stake stands below cost at the '
+            'era\u2019s end, the concession banked at closing '
+            '— the era\u2019s forward lesson in its smallest '
+            'form: the most consequential offering in this '
+            'book raised six and eight-tenths million '
+            'dollars, and no circular in the era said so.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-22 — a mortgage real estate investment trust
+  // participation (1972) (the specific trust CONSTRUCTION;
+  // the outcome DOCUMENTED in its class and its proportions
+  // entire; the closing construction TUNING, T-2).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'mortgage-reit-1972',
+    catalogRef: 'E4-22',
+    name: 'A Mortgage Real Estate Investment Trust',
+    instrumentLine:
+        'Shares of a Bank-Sponsored Mortgage '
+        'Real Estate Investment Trust, Sold Through Dealers',
+    offerDate: GameDate(year: 1972, month: 1, day: 1),
+    closingDate: GameDate(year: 1972, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Dealer in a Continuing Distribution',
+    offerCopy:
+        'A participation in the shares of a mortgage '
+        'real estate investment trust of the bank-sponsored '
+        'form — the era\u2019s fastest-growing security '
+        'class, its assets risen from about a billion '
+        'dollars in 1969 toward twenty billion — lending '
+        'short-term construction and development money at '
+        'the era\u2019s highest yields, its borrowings short '
+        'and its loans shorter in name than in fact. The '
+        'trust shares are sold through dealers in a '
+        'distribution of the fund form, and the closing '
+        'named here is the desk\u2019s initial allotment. The '
+        'skepticism is in the same record: the structure\u2019s '
+        'soundness requires building never to stop.',
+    citation:
+        'American Institute for Economic Research, '
+        'Research Reports, Sep 1974 \u00b7 Commercial and '
+        'Financial Chronicle, 1972',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1972, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The dealer concession landed from the '
+            'initial allotment.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 6, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'The distributions paid at their advertised '
+            'rates: the retained allotment stands at a '
+            'premium on the class\u2019s growth figures.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 12, day: 15),
+        valueAfterCents: 250000,
+        note:
+            'The Kassuba Realty failure this month — '
+            'owing about a hundred and ten million dollars '
+            'to twelve real estate investment trusts — and '
+            'the class\u2019s marks are breaking.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 125000,
+        note:
+            'The retained allotment stands at a fraction '
+            'of cost at the era\u2019s end, the trust\u2019s '
+            'development loans in workout, its short '
+            'borrowings renewed at the banks\u2019 pleasure — '
+            'the era\u2019s income lesson entire: the yield '
+            'was the risk, stated as a rate.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-23 — a hot issue of the revival (1972) (the specific
+  // issuer CONSTRUCTION; the outcome DOCUMENTED in its
+  // class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'hot-issue-revival-1972',
+    catalogRef: 'E4-23',
+    name: 'A Hot Issue of the Revival',
+    instrumentLine:
+        'First Public Offering of a Small '
+        'Unseasoned Company',
+    offerDate: GameDate(year: 1972, month: 1, day: 1),
+    closingDate: GameDate(year: 1972, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A first public offering of a small, '
+        'unseasoned company of the revival crop — five '
+        'hundred and sixty-two offerings in 1972 against '
+        'three hundred and ninety-one in 1971 — sold into a '
+        'market that has relearned appetite and not yet '
+        'relearned fear. In 1972 the new-issue trade reads '
+        'as convalescence: smaller deals, real companies, '
+        'prices a house can argue for.',
+    citation:
+        'Ibbotson, Sindelar, and Ritter, Journal of '
+        'Applied Corporate Finance, 1988 \u00b7 The Wall '
+        'Street Journal, 1972',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1972, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1972, month: 11, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'The premium taken: the retained allotment '
+            'stands above cost at the Industrial Average\u2019s '
+            'November crossing above one thousand, the '
+            'first in the era.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The second fall: the retained allotment is '
+            'carried below cost at the era\u2019s end, the '
+            'issuer a going concern of the diminished kind '
+            'the revival produced — the concession banked, '
+            'the stake under water, the company alive.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-24 — a Consolidated Edison bond participation, the
+  // 1973 financing and the omitted dividend (the desk's
+  // ticket CONSTRUCTION; the outcome DOCUMENTED entire).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'consolidated-edison-bond-1973',
+    catalogRef: 'E4-24',
+    name: 'A Consolidated Edison Bond Participation',
+    instrumentLine:
+        'Participation in a Bond Financing of '
+        'the Consolidated Edison Company of New York',
+    offerDate: GameDate(year: 1973, month: 1, day: 1),
+    closingDate: GameDate(year: 1973, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a bond financing of the '
+        'Consolidated Edison Company of New York — the '
+        'largest utility in the country financing the '
+        'largest construction programme in its history, '
+        'against rising fuel costs. The skepticism is in '
+        'the same record: the company\u2019s rates lag its '
+        'costs by regulatory design, its fuel is oil — some '
+        'eighty-five percent of its generating capacity — '
+        'and its construction is nuclear in the year the '
+        'country\u2019s temper on both is turning.',
+    citation:
+        'Federal Reserve Bank of San Francisco, '
+        'Economic Letter, May 1974 \u00b7 Brimmer (Federal '
+        'Reserve remarks), May 1974 \u00b7 Consolidated '
+        'Edison Company (case record), 1974',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1973, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The financing closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1973, month: 10, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The embargo: the company\u2019s fuel bill '
+            'doubles against a rate structure the regulators '
+            'will not move at the same speed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 4, day: 23),
+        valueAfterCents: 400000,
+        note:
+            'The quarterly dividend is omitted this day '
+            '— the first omission since 1885 — and the '
+            'company\u2019s bonds are cut from BBB to BB the '
+            'same day, below investment grade; utility share '
+            'prices fall fifteen percent and more in the '
+            'weeks following. The desk\u2019s bonds are marked '
+            'with the class\u2019s fallen paper.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 425000,
+        note:
+            'The state\u2019s purchase of two unfinished '
+            'generating plants for six hundred and twelve '
+            'million dollars stands in the record as the '
+            'resolution\u2019s form; the company\u2019s service '
+            'to its bondholders continues beneath the marks.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The holder whole in principal standing and '
+            'in the company\u2019s continued service at the '
+            'era\u2019s end: the wound was to the equity and '
+            'to the marks, and the bondholder\u2019s injury '
+            'was price, not payment.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E4-25 — an equipment trust participation, the era's last
+  // sound paper (1974) (the specific trust CONSTRUCTION; the
+  // outcome DOCUMENTED by class).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'equipment-trust-1974',
+    catalogRef: 'E4-25',
+    name: 'An Equipment Trust Participation',
+    instrumentLine:
+        'Equipment Trust Certificates of a '
+        'First-Class Railroad, Against New Freight Equipment',
+    offerDate: GameDate(year: 1974, month: 1, day: 1),
+    closingDate: GameDate(year: 1974, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Equipment trust certificates of a '
+        'first-class railroad under the Philadelphia plan, '
+        'against new freight equipment — the desk\u2019s '
+        'oldest line, sold in the era\u2019s worst year at '
+        'the era\u2019s highest yields on the class, into a '
+        'calendar of a hundred and five offerings\u2019 '
+        'scarcity in which sound secured paper is nearly '
+        'the only paper a small house is offered. In 1974 '
+        'the equipment certificate reads as it did in 1932 '
+        'and in 1950: the paper a house buys when it has '
+        'stopped believing circulars.',
+    citation:
+        'Moody\u2019s Manual, 1975 \u00b7 Commercial '
+        'and Financial Chronicle, 1974',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1974, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The equipment trust closed, and the fees '
+            'landed; the serials stand paid from the closing.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1974, month: 12, day: 31),
+        valueAfterCents: 500000,
+        note:
+            'The serials retiring on schedule at par, '
+            'the era closing as Era 3 closed and Era 1 '
+            'opened — on the desk\u2019s oldest lesson, in '
+            'the year the lesson was worth most: the '
+            'collateral was the security, the serials were '
+            'the schedule, and neither had ever required the '
+            'market to agree.',
+      ),
+    ],
+  ),
+];
+
 /// The whole venture catalog, every era in its order: the
-/// list every lookup, offer, and band reads, so an Era 3
+/// list every lookup, offer, and band reads, so an Era 4
 /// holding resolves against its record exactly as an Era 1
 /// or Era 2 holding does.
 const List<VentureRecord> kVentureCatalog = <VentureRecord>[
   ...kEra1VentureCatalog,
   ...kEra2VentureCatalog,
   ...kEra3VentureCatalog,
+  ...kEra4VentureCatalog,
 ];
 
 // ------------------------------------------------------------
@@ -4808,7 +6792,24 @@ String ventureEraBandKey(VentureRecord record) {
   if (year <= 1959) {
     return '1957-1959';
   }
-  return '1960-1962';
+  if (year <= 1962) {
+    return '1960-1962';
+  }
+  // Era 4's bands stand on the Era 4 catalog's own section
+  // groupings (ERA4-VENTURE-CATALOG section 4): the full
+  // career opens, the gunslingers and the peak and the turn,
+  // the collapse of the calendar, and the revival that was
+  // not and the second fall.
+  if (year <= 1965) {
+    return '1963-1965';
+  }
+  if (year <= 1968) {
+    return '1966-1968';
+  }
+  if (year <= 1970) {
+    return '1969-1970';
+  }
+  return '1971-1974';
 }
 
 /// One era band's offer records, in the catalog's order: the

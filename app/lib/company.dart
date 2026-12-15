@@ -64,6 +64,7 @@ import 'founding.dart';
 import 'house_state.dart';
 import 'links.dart';
 import 'news.dart';
+import 'options.dart';
 import 'saves.dart';
 import 'technology.dart';
 
@@ -433,6 +434,18 @@ class CompanyDetailPage extends StatelessWidget {
           const SizedBox(height: 14),
           _WatchPlaque(session: session, companyID: companyID),
         ],
+        // The listed calls on this name (Decision 128): the
+        // section stands only where the desk stands — from
+        // April 26, 1973, on a name the record lists, where
+        // the universe carries the name on this morning —
+        // and it states the era series form with the desk's
+        // modeled premiums, labeled as modeled.
+        if (optionsCarriedOn(company, today) && current != null) ...<Widget>[
+          const SizedBox(height: 18),
+          _sectionHeader('Listed Calls'),
+          const SizedBox(height: 8),
+          _optionsBlock(pack, company, today, current),
+        ],
         const SizedBox(height: 18),
         Container(height: 1.5, color: const Color(0xFFD8CBA6)),
         const SizedBox(height: 18),
@@ -662,6 +675,76 @@ class CompanyDetailPage extends StatelessWidget {
       }
     }
     return line.toString();
+  }
+
+  /// The listed calls standing on this company on this
+  /// morning (Decision 128): the in-the-moment help in a
+  /// sentence or two, then the standing series of the
+  /// January cycle — each expiry with its last trading day
+  /// and its bracketing strikes, each strike with the
+  /// desk's modeled premium for one contract. The premium
+  /// is modeled (no premium series stands in any source)
+  /// and the block says so; the dealing itself stands at
+  /// the Options Desk on the Trading Floor.
+  Widget _optionsBlock(
+    MarketDataPack pack,
+    Company company,
+    GameDate today,
+    PricePoint current,
+  ) {
+    final double spotDollars = current.closeEighths.eighths / 8.0;
+    final double volatility = optionsVolatilityFor(
+      pack.seriesFor(companyID),
+      today,
+    );
+    final List<GameDate> expiries = optionsExpiriesOn(today);
+    final List<int> ladder = optionsStrikeLadderCents(
+      spotDollars: spotDollars,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'Since April 26, 1973 the Chicago Board Options '
+          'Exchange lists call contracts on this stock: one '
+          'contract calls for 100 shares at the strike '
+          'price, the premium is paid in full at the '
+          'purchase, and a contract that stands unexercised '
+          'at its expiry lapses — no one exercises it for '
+          'the firm. The premiums below are the desk\u2019s '
+          'modeled premiums for one contract, priced at '
+          'this morning\u2019s step; the dealing stands at '
+          'the Options Desk on the Trading Floor.',
+          style: TextStyle(
+            fontSize: 14.5,
+            color: kInkBrown.withValues(alpha: 0.85),
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final GameDate expiry in expiries) ...<Widget>[
+          Text(
+            'Expiring ${kMonthNames[expiry.month - 1]} '
+            '${expiry.year} — last trading day '
+            '${_fullDate(optionsLastTradingDay(expiry.year, expiry.month))}',
+            style: brandSerif(
+              fontSize: 15,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final int strike in ladder)
+            Text(
+              'Strike ${formatCents(strike)} — premium '
+              '${formatCents(optionsCallPremiumCentsPerContract(spotDollars: spotDollars, strikeCents: strike, on: today, expiryMonth: expiry, volatility: volatility))} '
+              'a contract',
+              style: TextStyle(fontSize: 14.5, color: kInkBrown),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ],
+    );
   }
 
   Widget _sectionHeader(String text) {

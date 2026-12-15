@@ -1,0 +1,655 @@
+{
+ "built": "2026-12-14",
+ "items": [
+  {
+   "body": "The nineteen sixties stand three years along as this house opens a new era: a young President in Washington, a long expansion running since the winter of 1961, and savings seeking employment in the shares of American industry in greater volume than any year since the war. What this era asks of the Street, the year now beginning will start to say.",
+   "citations": [
+    "Commercial and Financial Chronicle, Jan 5, 1963"
+   ],
+   "companies": [],
+   "date": "1963-01-05",
+   "grounding": "Verification: a survey item in the Era 1 deck manner, asserting only the settled shape of the turn of the era: the expansion that began at the trough of February 1961 in the National Bureau of Economic Research chronology, still running at January 1963. No figure is printed in it. Weekday verified: January 5, 1963 was a Saturday, the first game date of the era.",
+   "headline": "A New Era Opens Upon a Nation at Full Work",
+   "kind": "economy"
+  },
+  {
+   "body": "This house begins the era under a new head broker and in a new building, the firm having taken larger rooms to hold a larger practice, more brokers at more desks, and a client book grown past the walls that held it since the founding. The nameplate stands upon the new door this morning. The old rooms, and the founder who filled them, stand in the memory of the house.",
+   "citations": [
+    "Memorandum of the Firm, Jan 5, 1963"
+   ],
+   "companies": [],
+   "date": "1963-01-05",
+   "grounding": "Verification: the project record, fixed by Decision 120 (the firm moves into a new building at Era 4, its larger layout the base Eras 5 and 6 inherit) and Decision 121 (the move takes a moment of its own in the changeover sequence, between the old building handover and the new era opening; the news deck first items may carry the move as the firm own news alongside the moment). Announcement under Decision 42: a mechanic of the house itself — the new building and its layout — switches on at the era opening, and the deck says so, as the firm own news, in the firm own paper.",
+   "headline": "The Firm Takes New Rooms",
+   "kind": "market",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to seventy percent, effective November 6, for purchases and for short sales alike. Stock market credit has grown through a rising year, and the Board tightens the terms upon which shares are carried. Half a dollar of the buyer money no longer suffices. The ticket in this house carries the new terms.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Nov 6, 1963"
+   ],
+   "companies": [],
+   "date": "1963-11-09",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8 and Background and Summary of Regulation T, margin table: effective November 6, 1963, margin stocks 70 percent, short sales 70 percent; confirmed by the circular of the Federal Reserve Bank of Dallas of November 5, 1963, announcing the increase from 50 percent effective November 6, 1963.",
+   "headline": "Margin Requirement Raised to Seventy Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Exchange has suspended Ira Haupt and Company, a member house of standing, its capital broken by the collapse of Allied Crude Vegetable Oil Refining, whose warehouse receipts for oil that was not in the tanks stand behind loans across the Street. Allied went into bankruptcy yesterday. The oil was water, the receipts were paper, and a house is down for both.",
+   "citations": [
+    "In the Matter of Ira Haupt and Company, United States District Court, Southern District of New York, 1964"
+   ],
+   "companies": [],
+   "date": "1963-11-20",
+   "grounding": "Verification: the federal court record of the Haupt bankruptcy: Allied Crude filed under Chapter XI on November 19, 1963; Haupt informed the Exchange that it lacked the required ratio of assets to liabilities, and the Exchange suspended Haupt from further operations on November 20, 1963; the deficiency stood near twenty million dollars. Dated to the day itself, a Wednesday.",
+   "headline": "A Great House Falls to a Swindle in Salad Oil",
+   "kind": "market"
+  },
+  {
+   "body": "President Kennedy has been shot in Dallas and is dead. The news reached the floor early in the afternoon, selling broke out in a flood, and the Exchange closed at seven minutes past two, the industrials down some twenty one points, with the market to stay dark on Monday for the funeral. Vice President Johnson has taken the oath. The nation mourns, and this house with it.",
+   "citations": [
+    "Associated Press Dispatches, Nov 22, 1963"
+   ],
+   "companies": [],
+   "date": "1963-11-22",
+   "grounding": "Verification: President Kennedy was assassinated in Dallas on Friday, November 22, 1963; the New York Stock Exchange halted trading at 2:07 in the afternoon with the Dow Jones Industrial Average at 711.49, down 21.16 points, and remained closed on Monday, November 25, for the funeral, reopening Tuesday, November 26. Marking: the era opening under the assassination, at the era standard big-event day daily-step treatment; the item knows nothing of the recovery of Tuesday, which a later item of this deck may record and this one may not.",
+   "headline": "The President Is Shot in Dallas",
+   "kind": "world",
+   "marking": "Big-Event Day — Daily Steps"
+  },
+  {
+   "body": "The President signed the Civil Rights Act on Thursday, the strongest such law of the century, forbidding discrimination in places of public accommodation and in employment across the nation. The bill passed the Senate in June after the longest debate of the age. A republic that has argued the question for a hundred years has now written its answer into the statute book.",
+   "citations": [
+    "Civil Rights Act of 1964, Signed Jul 2, 1964"
+   ],
+   "companies": [],
+   "date": "1964-07-04",
+   "grounding": "Verification: the Civil Rights Act of 1964 was signed into law on July 2, 1964, prohibiting discrimination in public accommodations and employment. Dated to the Saturday that closes the week.",
+   "headline": "The President Signs the Civil Rights Act",
+   "kind": "world"
+  },
+  {
+   "body": "The Congress has passed, with only two dissenting voices in the Senate and none in the House, the resolution the President asked after reports of attacks upon American destroyers in the Gulf of Tonkin: authority to take all necessary measures in Southeast Asia. The vote took two days. The authority it grants has no date written upon it, and the war it may widen has no shape yet that any man can draw.",
+   "citations": [
+    "Gulf of Tonkin Resolution, Passed Aug 7, 1964"
+   ],
+   "companies": [],
+   "date": "1964-08-08",
+   "grounding": "Verification: following reported attacks on American destroyers in the Gulf of Tonkin in early August 1964, the Congress passed the Gulf of Tonkin Resolution on August 7, 1964, the House unanimously and the Senate with two dissenting votes, authorizing the President to take all necessary measures in Southeast Asia.",
+   "headline": "Congress Votes the Powers Asked on Vietnam",
+   "kind": "world"
+  },
+  {
+   "body": "The quotation machine has come down from the wall to the desk this year. Teleregister has brought out its Telequote desk units, a small terminal at the elbow of the broker that answers a keyed symbol with the last sale of the name, at prices well under the machines of its rivals, and the rivals have cut their prices to answer. The board keeps the standings. The desk now keeps its own.",
+   "citations": [
+    "Stock Market Data Systems Record, Securities and Exchange Commission Historical Materials, 1964"
+   ],
+   "companies": [],
+   "date": "1964-09-05",
+   "grounding": "Verification: the stock market data systems record: in 1964 Teleregister introduced its Telequote desk units at prices significantly less than the Stockmaster and the Quotron, forcing both rivals to reduce prices; the first Telequote III units were installed in 1964, and the Era 3 fixture research fixes the desk-unit generation in 1964. The sources read give the year and no month; the item stands on a Saturday of September 1964 and says this year. Conditionality, stated plainly: this item is a market item on the arrival of the machine. Its standing as a Decision 42 Announcement — the desk screen standing in the fixture catalog as a purchasable upgrade, in the steps the fixture research scopes — is conditional on the Era 4 fixture research finding and pricing the desk units rental with its period stated (Era 4 design groundwork, Register Item 5). The one figure on file, 750 dollars from a New Yorker account of January 1962, stands as a labeled tuning anchor with its period unstated under Decision 118 and prices nothing today: if no rate surfaces, the screen waits in the register a second era, the marking falls, and the item stands as a market item only.",
+   "headline": "A Quotation Machine for the Desk Itself",
+   "kind": "market",
+   "marking": "Decision 42 Announcement (Conditional — See Grounding)"
+  },
+  {
+   "body": "Two battalions of United States Marines came ashore at Da Nang on Monday, the first American ground combat troops sent to Vietnam in formed units, to guard the airfield from which American aircraft strike the north. Bombing of the north began last month in answer to attacks upon American barracks. A war that stood at advisers and aircraft a year ago now stands at soldiers upon the ground.",
+   "citations": [
+    "Associated Press Dispatches, Mar 8, 1965"
+   ],
+   "companies": [],
+   "date": "1965-03-13",
+   "grounding": "Verification: on March 8, 1965, some 3,500 United States Marines landed near Da Nang, South Vietnam, the first American ground combat troops deployed in formed units, initially to defend the air base; sustained bombing of North Vietnam had begun in February 1965. Dated to the Saturday that closes the week.",
+   "headline": "American Marines Come Ashore in Vietnam",
+   "kind": "world"
+  },
+  {
+   "body": "The Dow Jones Industrial Average touched one thousand in the trading of this week, and touched it last month as well, and closed below it both times, as it has every time the figure has come within reach. The number has stood in the imagination of the Street for a decade. It stands there still. A close above it remains a thing the tape has not yet printed.",
+   "citations": [
+    "Dow Jones Industrial Average, Trading Record, Feb 9, 1966"
+   ],
+   "companies": [],
+   "date": "1966-02-12",
+   "grounding": "Verification: the closing milestones record of the average: the Dow first exceeded 1,000 in trading on Tuesday, January 18, 1966, and touched 1,001 on February 9, 1966, dropping back before the close on both occasions; the first close above 1,000 did not come until November 14, 1972, which stands as its own item in this deck.",
+   "headline": "The Industrials Touch One Thousand and Fall Back",
+   "kind": "market"
+  },
+  {
+   "body": "The Manhattan Fund, the new fund of Gerald Tsai, the most celebrated young manager of the performance school, has opened this month and taken in some two hundred forty seven million dollars, ten times the sum its sponsors sought, the largest offering ever made for an investment company. The public wants performance and wants it by name. The gunslingers, as the papers call them, now ride with the money of the nation behind them.",
+   "citations": [
+    "Manhattan Fund, Offering Record, Feb 1966"
+   ],
+   "companies": [],
+   "date": "1966-02-19",
+   "grounding": "Verification: the record of the go-go years: Gerald Tsai left Fidelity in 1965 to launch the Manhattan Fund; the offering, planned at some 25 million dollars, raised about 247 million dollars, then the largest offering for an investment company, and the fund began trading in February 1966. The sources read give the month and no day; the item stands on a Saturday of February 1966 and says this month.",
+   "headline": "A Fund Opens and the Public Fills It Ten Times Over",
+   "kind": "market"
+  },
+  {
+   "body": "Israel and its Arab neighbors have fought a war of six days, begun on Monday with Israeli aircraft striking the airfields of Egypt, and ending today with a cease fire taking hold upon the last front. Israel holds the Sinai, the west bank of the Jordan, and the heights above Syria. The speed of the thing has astonished every capital. What settlement follows a victory so complete, no man yet knows.",
+   "citations": [
+    "Associated Press Dispatches, Jun 10, 1967"
+   ],
+   "companies": [],
+   "date": "1967-06-10",
+   "grounding": "Verification: the Six-Day War of June 5 to 10, 1967: Israel struck Egyptian airfields on June 5, and by June 10 a cease fire had taken hold on the Syrian front, the last still fighting, with Israel holding the Sinai Peninsula, the West Bank, and the Golan Heights. Dated to the Saturday that closes the war.",
+   "headline": "Six Days of War in the Middle East End",
+   "kind": "world"
+  },
+  {
+   "body": "The conglomerate, a form this paper noted at its gathering in 1961, stands at full career this year: houses that own houses in trades that share nothing but a balance sheet, buying with high priced shares the earnings of low priced ones, and reporting the arithmetic as growth. International Telephone and Telegraph, Ling-Temco-Vought, Litton, Gulf and Western — the names multiply monthly. The Street pays for the streak and asks few questions of it.",
+   "citations": [
+    "Commercial and Financial Chronicle, Sep 2, 1967"
+   ],
+   "companies": [],
+   "date": "1967-09-02",
+   "grounding": "Verification: the record of the conglomerate wave: the form exemplified by International Telephone and Telegraph under Harold Geneen, Ling-Temco-Vought under James Ling, Litton Industries, and Gulf and Western under Charles Bluhdorn, paying for acquisitions in richly priced shares through the middle and late 1960s, with merger activity rising toward its 1968 peak of some 4,500 completed mergers. The sources read give the season of full career and no single day; the item stands on a Saturday of September 1967 and says this year.",
+   "headline": "The Conglomerate Gathers the Whole Economy",
+   "kind": "company"
+  },
+  {
+   "body": "Litton Industries, the first darling of the conglomerates, has reported a quarterly profit of twenty one cents a share against sixty three cents a year ago, ending a run of fifty seven quarters of rising earnings that the Street had come to treat as a law of nature. The shares have fallen hard upon the news. A company priced for a streak that cannot end has met the quarter in which it ended.",
+   "citations": [
+    "Litton Industries, Quarterly Report, Jan 1968"
+   ],
+   "companies": [],
+   "date": "1968-01-27",
+   "grounding": "Verification: the record of the conglomerate break: in January 1968 Litton Industries announced a quarterly profit of 21 cents a share against 63 cents in the same quarter a year earlier, its first earnings decline after 57 consecutive quarters of gains, and the shares fell sharply, from near 90 dollars toward 53 dollars in the weeks that followed. The sources read give the month; the item stands on the last Saturday of January 1968.",
+   "headline": "Litton Earnings Fall and a Streak Ends",
+   "kind": "company"
+  },
+  {
+   "body": "The Pennsylvania Railroad and the New York Central, rivals since the age of steam, were joined on Thursday into a single company, the Penn Central, the largest railroad in the nation, with twenty thousand miles of road and near one hundred thousand men upon its rolls. The merger stood ten years in the courts and the commissions. Whether two struggling roads make one strong one, the years will now decide.",
+   "citations": [
+    "Penn Central Transportation Company, Merger Record, Feb 1, 1968"
+   ],
+   "companies": [],
+   "date": "1968-02-03",
+   "grounding": "Verification: the Pennsylvania Railroad and the New York Central Railroad merged on February 1, 1968, forming the Penn Central Transportation Company, then the largest railroad in the United States, after a decade of proceedings before the Interstate Commerce Commission and the courts. Dated to the Saturday after the merger.",
+   "headline": "Two Great Railroads Become One",
+   "kind": "company"
+  },
+  {
+   "body": "Communist forces struck across South Vietnam in the night of the lunar new year, attacking more than a hundred cities and towns at once, Saigon among them, and fighting for a day inside the grounds of the American embassy itself. The offensive was beaten back with heavy loss on both sides. A war the country was told was turning has shown, in one week, the reach it still commands.",
+   "citations": [
+    "Associated Press Dispatches, Jan 31, 1968"
+   ],
+   "companies": [],
+   "date": "1968-02-03",
+   "grounding": "Verification: the Tet Offensive began on January 30 and 31, 1968, with coordinated attacks on more than one hundred cities and towns across South Vietnam, including Saigon, where attackers penetrated the grounds of the United States embassy. Dated to the Saturday that closes the week.",
+   "headline": "A General Offensive Across Vietnam",
+   "kind": "world"
+  },
+  {
+   "body": "The Board of Governors has set the margin requirement upon convertible bonds at fifty percent, effective March 11, where the supplement before carried no figure for them, while the requirement upon margin stocks and upon short sales stands unchanged at seventy percent. The ticket in this house carries the bond terms from the effective date, and the stock terms as they stood. One instrument gains a rule; the other keeps its own.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Mar 11, 1968"
+   ],
+   "companies": [],
+   "date": "1968-03-16",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective March 11, 1968, margin stocks 70 percent, convertible bonds 50 percent, short sales 70 percent — the first row of the table to carry a convertible bond figure. Announcement under Decision 42: a term of trade is set by the Board table at its true effective date, and the deck carries every in-era row of the table, as the Method section states.",
+   "headline": "Margin Terms Set for Convertible Bonds",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Reverend Dr. Martin Luther King the younger was shot and killed in Memphis on Thursday evening, standing upon the balcony of his motel, where he had gone to stand with striking sanitation workers. Grief and fire have followed the news through the cities of the nation in the two nights since. The President has appealed for calm. A voice that asked the country to judge men by character is silent.",
+   "citations": [
+    "Associated Press Dispatches, Apr 4, 1968"
+   ],
+   "companies": [],
+   "date": "1968-04-06",
+   "grounding": "Verification: Martin Luther King Jr. was assassinated in Memphis, Tennessee, on the evening of Thursday, April 4, 1968, and disorders followed in cities across the nation. Dated to the Saturday that closes the week. The body avoids the abbreviated form of his title in the headline convention of the deck and names him in full in its first sentence.",
+   "headline": "Dr. King Is Shot in Memphis",
+   "kind": "world"
+  },
+  {
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to eighty percent, effective today, for purchases and for short sales alike, with the requirement upon convertible bonds raised to sixty percent. The highest margin of the postwar years now stands upon the ticket. Credit had fed the advance of the spring, and the Board means to starve it. The ticket in this house carries the new terms.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jun 8, 1968"
+   ],
+   "companies": [],
+   "date": "1968-06-08",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective June 8, 1968, margin stocks 80 percent, convertible bonds 60 percent, short sales 80 percent. June 8, 1968 was a Saturday, and the item carries the effective day itself.",
+   "headline": "Margin Requirement Raised to Eighty Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "Senator Robert Kennedy died on Thursday of the wounds he took in Los Angeles in the first minutes of Wednesday, shot as he left a ballroom where his supporters celebrated a victory in the California primary. He was forty two years old. For the second time in five years the nation buries a Kennedy, and for the second time in two months it buries a leader by an assassin hand.",
+   "citations": [
+    "Associated Press Dispatches, Jun 6, 1968"
+   ],
+   "companies": [],
+   "date": "1968-06-08",
+   "grounding": "Verification: Senator Robert F. Kennedy was shot in Los Angeles shortly after midnight on June 5, 1968, after winning the California Democratic primary, and died of his wounds on June 6, 1968, aged 42. Dated to the Saturday that closes the week.",
+   "headline": "Senator Kennedy Dies of His Wounds",
+   "kind": "world"
+  },
+  {
+   "body": "The Exchange closed on Wednesday of this week and will close on Wednesdays through the year, that the back offices of the Street may dig out from under the paper of the boom. Every trade still moves a certificate by hand, the fails to deliver stand in the billions, and shortened days in the winter did not clear the pile. The market has grown faster than the men who record it.",
+   "citations": [
+    "New York Stock Exchange, Trading Schedule Notice, Jun 12, 1968"
+   ],
+   "companies": [],
+   "date": "1968-06-15",
+   "grounding": "Verification: the Exchange record of special closings and trading schedules: from June 12, 1968 through December 31, 1968 the New York Stock Exchange closed every Wednesday so that back offices could work through the paperwork backlog of the volume boom, fails to deliver reaching some 4.1 billion dollars by December 1968; shortened sessions in August 1967 and early 1968 had preceded the step.",
+   "headline": "The Exchange Takes Wednesdays Off to Dig Out",
+   "kind": "market"
+  },
+  {
+   "body": "The year closes with the industrials below the high of late November, the performance funds below their glory, and the back offices of the Street still digging from under the certificates of the busiest year in its history. More than one house has quietly closed its doors this year upon paperwork it could not master. Volume made the boom. Volume, unrecorded, is unmaking the boom keepers.",
+   "citations": [
+    "Commercial and Financial Chronicle, Dec 28, 1968"
+   ],
+   "companies": [],
+   "date": "1968-12-28",
+   "grounding": "Verification: a year-end survey item in the Era 1 deck manner: the Dow Jones Industrial Average made its high close of the advance at 985.08 on November 29, 1968 and ended the year below it; the paperwork crisis record carries the first member firm failure of the crisis, Pickard and Company, in May 1968, and the Wednesday closings running to December 31, 1968. Weekday verified: December 28, 1968 was a Saturday.",
+   "headline": "The Year Ends Below Its High and Buried in Paper",
+   "kind": "market"
+  },
+  {
+   "body": "Three American astronauts circled the Moon on Christmas Eve, the first men to leave the gravity of the Earth entire, read from the book of Genesis to a listening world, and splashed down safely in the Pacific yesterday. A year that gave this country assassinations, war, and fire in its cities ends with a photograph of the whole Earth, small and blue and entire, taken from the dark.",
+   "citations": [
+    "National Aeronautics and Space Administration, Flight Report, Dec 27, 1968"
+   ],
+   "companies": [],
+   "date": "1968-12-28",
+   "grounding": "Verification: Apollo 8, crewed by Frank Borman, James Lovell, and William Anders, orbited the Moon on December 24, 1968, broadcasting a reading from Genesis on Christmas Eve, and splashed down safely on December 27, 1968. Dated to the Saturday after the splashdown.",
+   "headline": "Three Men Circle the Moon and Come Home",
+   "kind": "world"
+  },
+  {
+   "body": "The Exchange opened on Thursday for a full week of trading for the first time since June, the Wednesday closings ended with the old year, but the sessions stand shortened, the close coming early in the afternoon, that the back offices may hold the ground they won. The paper is not beaten. It is, for the first season in two years, no longer gaining upon the clerks as fast as the clerks gain upon it.",
+   "citations": [
+    "New York Stock Exchange, Trading Schedule Notice, Jan 2, 1969"
+   ],
+   "companies": [],
+   "date": "1969-01-04",
+   "grounding": "Verification: the Exchange trading schedule record: Wednesday trading resumed on January 2, 1969 on shortened hours, sessions running to an early afternoon close through the first half of 1969, following the Wednesday closings of June 12 to December 31, 1968.",
+   "headline": "Five Days of Trading Return on Shorter Hours",
+   "kind": "market"
+  },
+  {
+   "body": "Two Americans walked upon the Moon yesterday, Neil Armstrong first and Edwin Aldrin beside him, while Michael Collins kept the mother ship in orbit above them and the whole world watched upon television. The words from the surface were for all mankind. Twelve years after a Soviet sphere crossed the sky beeping, the race the papers named in 1957 stands finished, and finished in the open, before every eye on Earth.",
+   "citations": [
+    "National Aeronautics and Space Administration, Flight Report, Jul 20, 1969"
+   ],
+   "companies": [],
+   "date": "1969-07-21",
+   "grounding": "Verification: Apollo 11 landed on the Moon on Sunday, July 20, 1969; Neil Armstrong and Edwin Aldrin walked on the surface while Michael Collins remained in orbit. Dated to the Monday morning paper, the first morning the Street could read it in full.",
+   "headline": "Men Walk Upon the Moon",
+   "kind": "world"
+  },
+  {
+   "body": "This month Donaldson, Lufkin and Jenrette became the first member firm of the Exchange to sell its shares to the public, the Exchange having relaxed this year the rules that kept every member house in private hands since the founding. The capital of a house may now be raised from the investing public itself. What the public form means for this firm, the partners will weigh in their own time.",
+   "citations": [
+    "Donaldson, Lufkin and Jenrette, Public Offering Record, Apr 1970"
+   ],
+   "companies": [],
+   "date": "1970-04-25",
+   "grounding": "Verification: the record of the admission: until 1970 the Exchange prohibited public ownership of member firms; in 1970 the Exchange relaxed its rules to permit it, and the Donaldson, Lufkin and Jenrette offering of April 1970 — some 800,000 shares at 15 dollars, raising about 11 to 12 million dollars through a holding company — was the first public offering of a member firm. The sources read give the month and no day; the item stands on the last Saturday of April 1970 and says this month. Announcement under Decision 42: the admission stands in this deck as the dated event the Era 4 groundwork names beside Decision 116, whose election as built offers the private form only; whether the election widens to the public form at this date is Register Item 7 of the Era 4 design groundwork, which waits on the Era 4 bankruptcy terms research and has not been ruled. The announcement of the admission itself is not conditional; only the widening of the election waits.",
+   "headline": "A Member House Sells Its Shares to the Public",
+   "kind": "market",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to sixty five percent, effective May 6, for purchases and for short sales alike, the first easing since the requirement was raised in the spring of 1968. Shares have fallen for seventeen months and credit with them, and the Board loosens the terms upon a market that no longer needs restraint. The ticket in this house carries the new terms.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, May 6, 1970"
+   ],
+   "companies": [],
+   "date": "1970-05-09",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective May 6, 1970, margin stocks 65 percent, convertible bonds 50 percent, short sales 65 percent.",
+   "headline": "Margin Requirement Reduced to Sixty Five Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The President announced on the last night of April that American forces had entered Cambodia to strike the sanctuaries of the enemy, and the campuses of the nation rose in protest within the hour. On Monday, soldiers of the Ohio National Guard fired upon students at Kent State University and killed four. The war has come home in a manner no bulletin of the decade had prepared the country to read.",
+   "citations": [
+    "Associated Press Dispatches, May 4, 1970"
+   ],
+   "companies": [],
+   "date": "1970-05-09",
+   "grounding": "Verification: President Nixon announced the entry of American forces into Cambodia on April 30, 1970; on May 4, 1970, Ohio National Guardsmen fired on student protesters at Kent State University, killing four. Dated to the Saturday that closes the week.",
+   "headline": "The War Widens and Four Students Fall",
+   "kind": "world"
+  },
+  {
+   "body": "The industrials closed today at 631.16, down ten points on the day and some thirty six percent below the high of November 1968, the lowest close since the winter of the Cuban crisis. Nine hundred forty three issues touched new lows for the year. No single piece of news explains the season. Credit is dear, earnings are falling, a great railroad is failing in the open, and the tape has carried all of it downhill at once.",
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, May 26, 1970"
+   ],
+   "companies": [],
+   "date": "1970-05-26",
+   "grounding": "Verification: the daily record: on Tuesday, May 26, 1970 the Dow Jones Industrial Average closed at 631.16, down 10.20 points, its lowest close since November 1962 and the closing low of the 1968 to 1970 bear market, a fall of about 36 percent from 985.08 on November 29, 1968, with a record 943 issues at new lows. Dated to the day itself. The body names the railroad without naming its filing, which stood three weeks in the future and could not be known to a paper of May 26.",
+   "headline": "The Industrials Close at the Low of the Bear Market",
+   "kind": "market"
+  },
+  {
+   "body": "On Wednesday the industrials rose thirty two points, the largest one day point gain in the history of the average, breaking a record that had stood since the bounce of October 1929, and the advance held through the close of the week, the average ending May above seven hundred. The turn came the day after the low, ahead of a dinner at the White House for the leaders of business and finance, and upon no other news at all.",
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, May 27, 1970"
+   ],
+   "companies": [],
+   "date": "1970-05-30",
+   "grounding": "Verification: the daily record: on Wednesday, May 27, 1970, the day after the bear market closing low, the Dow Jones Industrial Average rose 32.04 points, 5.08 percent, to 663.20, the largest one day point gain then on record, and closed the month at 700.44. Dated to the Saturday that closes the week.",
+   "headline": "The Market Turns in a Single Week",
+   "kind": "market"
+  },
+  {
+   "body": "The Penn Central Transportation Company filed yesterday for reorganization under the railroad provisions of the bankruptcy law, the largest corporate failure in the history of the nation, two years and five months after the merger that made it the largest railroad. A government loan guarantee failed in Washington last week, and the road ran out of money. Its paper stands in portfolios across the country, and the money market reads the news with care.",
+   "citations": [
+    "Penn Central Transportation Company, Petition Under Section 77 of the Bankruptcy Act, Jun 21, 1970"
+   ],
+   "companies": [],
+   "date": "1970-06-22",
+   "grounding": "Verification: the Securities and Exchange Commission staff report on the financial collapse of the Penn Central Company and the court record: the company filed for reorganization under Section 77 of the Bankruptcy Act on Sunday, June 21, 1970, after the failure of a proposed federal loan guarantee, then the largest corporate bankruptcy in American history, with some 80 million dollars of its commercial paper outstanding. Dated to the Monday morning paper.",
+   "headline": "The Penn Central Goes Into Bankruptcy",
+   "kind": "company"
+  },
+  {
+   "body": "Goodbody and Company, the fifth largest brokerage house in the nation, its books undone by the paperwork years, will be taken into Merrill Lynch under an arrangement made this week, its two hundred twenty five thousand customers carried to safety whole. The Exchange stands behind the losses the taking uncovers. The largest house on the Street has absorbed the largest failure of the crisis, and the doors on both sides of the trade stay open.",
+   "citations": [
+    "Securities and Exchange Commission Historical Society, Institutional Investors and the Paperwork Crisis, Oct 1970"
+   ],
+   "companies": [],
+   "date": "1970-10-31",
+   "grounding": "Verification: the record of the paperwork crisis: Goodbody and Company, the fifth largest stock brokerage in the United States with some 225,000 clients, its capital impaired by back office breakdown, agreed in late October 1970 — the agreement of October 28, 1970 among Goodbody, Merrill Lynch, and the Exchange — to be merged into Merrill Lynch, the merger completing in December 1970 and standing as the largest merger between American stockbroking firms to that date. Dated to the Saturday that closes the week of the agreement.",
+   "headline": "A Great House Is Taken Into a Greater",
+   "kind": "market"
+  },
+  {
+   "body": "The President signed today the Securities Investor Protection Act, creating a corporation of the industry itself, standing behind the cash and securities that customers leave with a brokerage house, with protection to fifty thousand dollars upon an account if the house should fail. Two years of failures taught the Congress the lesson the customers already knew. From this morning, a failure on the Street is a different event for the man whose shares stand in its cage.",
+   "citations": [
+    "Securities Investor Protection Act of 1970, Public Law 91-598, Dec 30, 1970"
+   ],
+   "companies": [],
+   "date": "1970-12-30",
+   "grounding": "Verification: the statute, Public Law 91-598, December 30, 1970, 84 Stat. 1636, establishing the Securities Investor Protection Corporation; the signing statement of the President of the same day states the protection as an aggregate of 50,000 dollars per account. Announcement under Decision 42: the customer insurer stands from this date. Whether a settlement landing on or after this date moves in its figures, or the Act changes the terms language and this announcement only, is Register Item 8 of the Era 4 design groundwork, which waits on the Era 4 bankruptcy terms research and has not been ruled; the arrival and its announcement are not conditional, and the register below carries the item on that footing.",
+   "headline": "The Customer Gains an Insurer of His Own",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The President addressed the nation tonight and remade the monetary order in one speech: the dollar will no longer be exchanged for gold at the Treasury window, wages and prices stand frozen for ninety days, and a tax of ten percent falls upon imports. The system built at Bretton Woods in 1944 ends on a Sunday evening in August. The cash rate in this house, live upon the terms of the old order, runs in a new world from here.",
+   "citations": [
+    "Address of the President to the Nation, Aug 15, 1971"
+   ],
+   "companies": [],
+   "date": "1971-08-15",
+   "grounding": "Verification: Federal Reserve History, Closing the Gold Window: on Sunday evening, August 15, 1971, President Nixon announced the suspension of the convertibility of the dollar into gold, a ninety day freeze on wages and prices under Executive Order 11615, and a ten percent surcharge on imports. Announcement under Decision 42: the groundwork names this morning for the cash rate world changing again, the Treasury bill cash rate standing live in the game since 1934 under Decision 42 and its peg ending in the Accord item of the Era 3 deck; the gold convertibility that stood behind the rate terms of the whole century to this morning ends here. Marking: at the era standard big-event day daily-step treatment. August 15, 1971 was a Sunday; the item carries the day itself, in the manner of the Accord item of the Era 3 deck.",
+   "headline": "The President Closes the Gold Window",
+   "kind": "economy",
+   "marking": "Big-Event Day — Daily Steps · Decision 42 Announcement"
+  },
+  {
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty five percent, effective December 6, for purchases and for short sales alike. The market has climbed through the autumn, credit has not, and the Board eases the terms upon which shares are bought in the season of the monetary settlement. The ticket in this house carries the new terms from the effective date.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Dec 6, 1971"
+   ],
+   "companies": [],
+   "date": "1971-12-11",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective December 6, 1971, margin stocks 55 percent, convertible bonds 50 percent, short sales 55 percent.",
+   "headline": "Margin Requirement Reduced to Fifty Five Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The finance ministers of the ten great trading nations, meeting at the Smithsonian Institution in Washington, have agreed a new order of exchange rates: the dollar stands devalued against gold to thirty eight dollars the ounce, the other currencies stand raised against it, the bands of movement stand widened, and the American tax upon imports comes off. Fixed rates stand again, upon new figures, four months after the window closed.",
+   "citations": [
+    "Smithsonian Agreement, Group of Ten, Dec 18, 1971"
+   ],
+   "companies": [],
+   "date": "1971-12-18",
+   "grounding": "Verification: Federal Reserve History, The Smithsonian Agreement: the Group of Ten agreement of December 18, 1971 devalued the dollar against gold by about 8.5 percent to 38 dollars per ounce, raised other currencies against the dollar, widened the trading bands to 2.25 percent, and ended the ten percent import surcharge. December 18, 1971 was a Saturday, and the item carries the day itself.",
+   "headline": "The Nations Agree a New Price for the Dollar",
+   "kind": "economy"
+  },
+  {
+   "body": "Five men were arrested in the small hours of this morning inside the headquarters of the Democratic National Committee, in the Watergate offices in Washington, with cameras, electronic listening gear, and lock picks among their effects, in what the police describe as a well financed operation. Who sent them, and to learn what, the authorities have not said. The story stands today at five men, one building, and a great many questions.",
+   "citations": [
+    "Washington Police Report, Jun 17, 1972"
+   ],
+   "companies": [],
+   "date": "1972-06-17",
+   "grounding": "Verification: in the early hours of Saturday, June 17, 1972, five men were arrested inside the Democratic National Committee headquarters at the Watergate complex in Washington, carrying surveillance equipment. The item is written at the knowledge of its own morning, in the Era 1 deck manner: the links to the re-election campaign and the cover-up that followed belong to later items of this deck, and this one may not reach for them. June 17, 1972 was a Saturday, and the item carries the day itself.",
+   "headline": "Five Men Are Taken Inside the Watergate",
+   "kind": "world"
+  },
+  {
+   "body": "President Nixon has been re-elected in one of the great landslides of the century, carrying forty nine states against Senator McGovern and taking some three fifths of the popular vote. Only Massachusetts and the District of Columbia stood against him. The war in Vietnam, the errand to China, and the opening to Moscow stood behind the verdict. The country has spoken as plainly as a country can speak.",
+   "citations": [
+    "Associated Press Dispatches, Nov 7, 1972"
+   ],
+   "companies": [],
+   "date": "1972-11-11",
+   "grounding": "Verification: the election of November 7, 1972: Richard Nixon defeated George McGovern, carrying 49 states and about 60 percent of the popular vote. Dated to the Saturday after the election.",
+   "headline": "The President Is Returned in a Landslide",
+   "kind": "world"
+  },
+  {
+   "body": "On Tuesday the Dow Jones Industrial Average closed at 1,003.16, above one thousand for the first time in its history, seventy six years after the average began and six years after it first touched the figure in trading and fell back. The floor marked the moment and the papers marked it larger. The number is only a number. The whole Street knows how long the number took.",
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, Nov 14, 1972"
+   ],
+   "companies": [],
+   "date": "1972-11-18",
+   "grounding": "Verification: the closing milestones record and the Dow Jones record: on Tuesday, November 14, 1972 the average closed at 1,003.16, its first close above 1,000, on volume of some twenty million shares, a week after the presidential election. Dated to the Saturday after the close.",
+   "headline": "The Industrials Close Above One Thousand",
+   "kind": "market"
+  },
+  {
+   "body": "The Board of Governors has raised the margin requirement under Regulation T to sixty five percent, effective November 24, for purchases and for short sales alike. The market stands at record ground, the average above one thousand, and the Board leans against the credit that a record market invites, a year after it eased for the opposite reason. The ticket in this house carries the new terms from the effective date.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Nov 24, 1972"
+   ],
+   "companies": [],
+   "date": "1972-11-25",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective November 24, 1972, margin stocks 65 percent, convertible bonds 50 percent, short sales 65 percent. One secondary table gives November 23; the Board table governs, as the Method section states, and a Federal Reserve Bank circular of January 3, 1974 confirms the 1972 increase as effective November 24.",
+   "headline": "Margin Requirement Raised to Sixty Five Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "On Thursday the Dow Jones Industrial Average closed at 1,051.70, the highest close in its history, two months after it first crossed one thousand. The growth shares of the great institutions stand at prices their buyers call one decision prices, buy and hold forever being the whole of the doctrine. The year opens at the summit of the longest advance of the postwar age, and the tape is cheerful.",
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, Jan 11, 1973"
+   ],
+   "companies": [],
+   "date": "1973-01-13",
+   "grounding": "Verification: the daily record: on Thursday, January 11, 1973 the Dow Jones Industrial Average closed at 1,051.70, then its record close, and the standard and poor index of five hundred stocks closed at its own record the same day; the great institutional growth shares of the season were known on the Street as the Nifty Fifty and were bought as one decision stocks. Dated to the Saturday after the close. The item asserts no fall to come.",
+   "headline": "The Industrials Close at a Record",
+   "kind": "market"
+  },
+  {
+   "body": "The agreement ending the war in Vietnam was signed at Paris today, by the United States, North and South Vietnam, and the provisional government of the south, and the guns are to fall silent tonight. American forces come home within sixty days, and the prisoners with them. The longest war in the history of the republic ends upon paper, its settlement in the south left to the Vietnamese themselves.",
+   "citations": [
+    "Agreement on Ending the War and Restoring Peace in Viet-Nam, Signed at Paris, Jan 27, 1973"
+   ],
+   "companies": [],
+   "date": "1973-01-27",
+   "grounding": "Verification: the Paris Peace Accords were signed on January 27, 1973, providing a cease fire effective that day, the withdrawal of American forces within sixty days, and the return of prisoners of war. January 27, 1973 was a Saturday, and the item carries the day itself.",
+   "headline": "A Cease Fire Is Signed for Vietnam",
+   "kind": "world"
+  },
+  {
+   "body": "The Treasury announced on Monday a second devaluation of the dollar, ten percent, the official price of gold rising to forty two dollars and twenty two cents the ounce, fourteen months after the Smithsonian figures were set. Speculators had besieged the dollar for a fortnight and the exchange markets of Europe had closed against the flood. The new figures stand announced. Whether the markets will let them stand is another question.",
+   "citations": [
+    "Statement of the Secretary of the Treasury, Feb 12, 1973"
+   ],
+   "companies": [],
+   "date": "1973-02-17",
+   "grounding": "Verification: the Federal Reserve Bank of New York record of Treasury and Federal Reserve foreign exchange operations: on the evening of February 12, 1973, Secretary Shultz announced a devaluation of the dollar by ten percent, the official gold price rising from 38 dollars to 42.22 dollars an ounce, following speculative pressure that had closed exchange markets abroad. Dated to the Saturday that closes the week.",
+   "headline": "The Dollar Is Devalued a Second Time",
+   "kind": "economy"
+  },
+  {
+   "body": "The exchange markets of the world reopened on Monday under a new order: the currencies of Europe float together against the dollar, the yen and the pound and the franc of Switzerland float upon their own, and no government stands bound to buy dollars at a fixed price to hold a line. The system of fixed rates built in 1944 and patched in 1971 is over. Money now finds its price the way shares do, daily and in the open.",
+   "citations": [
+    "Group of Ten, Paris Meeting Record, Mar 16, 1973"
+   ],
+   "companies": [],
+   "date": "1973-03-24",
+   "grounding": "Verification: the record of the float: after the flight from the dollar of March 1, 1973 closed the European exchange markets, the Group of Ten meeting at Paris on March 16, 1973 endorsed the joint float of the European Community currencies against the dollar, and the markets reopened on March 19, 1973 with the major currencies floating, sterling, the yen, the Swiss franc, and the lira among them. Dated to the Saturday that closes the week.",
+   "headline": "The Great Currencies Are Set Afloat",
+   "kind": "economy"
+  },
+  {
+   "body": "The Chicago Board Options Exchange opened today, the first exchange in the nation for listed options, trading standardized call contracts upon sixteen stocks, nine hundred eleven contracts changing hands upon the first day. A call is a contract and not a share, with a term that the calendar enforces, and this house will teach the form to any client who asks. A second kind of position now stands upon the desk.",
+   "citations": [
+    "Chicago Board Options Exchange, Opening Record, Apr 26, 1973"
+   ],
+   "companies": [],
+   "date": "1973-04-26",
+   "grounding": "Verification: the annual report record of the Chicago Board Options Exchange: on Thursday, April 26, 1973 the exchange opened in rooms of the Chicago Board of Trade and traded 911 standardized call option contracts on sixteen underlying stocks, the first listed options market in the nation; only calls were listed, the listed put standing in a later era. Announcement under Decision 42: listed options unlock at this date under Decision 9, with the assistant tutorial on the roadmap standing rule; the desk form the game offers — which contracts, on which names, at what sizing discipline — is Register Item 10 of the Era 4 design groundwork, which waits on the Era 4 options design study. The unlock and its announcement are not conditional; only the desk form waits. Dated to the day itself.",
+   "headline": "An Exchange Opens for Options Alone",
+   "kind": "market",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Senate committee inquiring into the Watergate affair opened its public hearings on Thursday, televised to the nation, with the burglary of last June now grown into questions of campaign money, of lists of enemies, and of the conduct of the White House itself. Three senior men of the administration have left the White House within the month. What the hearings find, the summer will show. The country watches at noon.",
+   "citations": [
+    "Senate Select Committee on Presidential Campaign Activities, Hearings Opened May 17, 1973"
+   ],
+   "companies": [],
+   "date": "1973-05-19",
+   "grounding": "Verification: the Senate Watergate Committee opened its public hearings on May 17, 1973; H. R. Haldeman and John Ehrlichman resigned and John Dean was dismissed on April 30, 1973. Dated to the Saturday after the opening.",
+   "headline": "The Senate Opens Its Watergate Hearings",
+   "kind": "world"
+  },
+  {
+   "body": "Egypt and Syria attacked Israel today, upon the holiest day of the Jewish year, Egyptian forces crossing the Suez Canal and Syrian armor moving upon the Golan Heights together. Israel was taken by surprise in the first hours. The fourth war between Israel and its neighbors in twenty five years has begun, and every capital that buys oil or sells arms now reckons what follows from it.",
+   "citations": [
+    "Associated Press Dispatches, Oct 6, 1973"
+   ],
+   "companies": [],
+   "date": "1973-10-06",
+   "grounding": "Verification: on Saturday, October 6, 1973, the day of Yom Kippur, Egypt and Syria launched a coordinated attack on Israel, opening the October War. October 6, 1973 was a Saturday, and the item carries the day itself. The item knows nothing of the embargo that followed, which stands as its own item in this deck.",
+   "headline": "War Comes Again to the Middle East",
+   "kind": "world"
+  },
+  {
+   "body": "Saudi Arabia has proclaimed an embargo upon oil shipments to the United States, following Libya yesterday, and the Arab producing states together have ordered their production cut by five percent a month until Israel gives up the lands taken in 1967. The Persian Gulf states raised the posted price of oil by seventy percent this week. The weapon the producers have held for a generation is drawn at last, and it is aimed at the whole economy of the West.",
+   "citations": [
+    "Organization of Arab Petroleum Exporting Countries, Kuwait Meeting Record, Oct 17, 1973"
+   ],
+   "companies": [],
+   "date": "1973-10-20",
+   "grounding": "Verification: the Office of the Historian record of the October 1973 war: on October 17, 1973 the members of the Organization of Arab Petroleum Exporting Countries announced production cutbacks of five percent, to be followed by successive monthly cutbacks, and the Persian Gulf producers raised the posted price by seventy percent, from 3.01 dollars to 5.12 dollars a barrel; Libya proclaimed an embargo on exports to the United States on October 19, after the President asked the Congress for 2.2 billion dollars of aid to Israel, and Saudi Arabia and the other Arab producers followed on October 20. Marking: the shock the era name carries, at the era standard big-event day daily-step treatment. October 20, 1973 was a Saturday, and the item carries the day itself.",
+   "headline": "The Arab Producers Close the Oil Tap",
+   "kind": "world",
+   "marking": "Big-Event Day — Daily Steps"
+  },
+  {
+   "body": "A week ago tonight the President ordered the special prosecutor of the Watergate affair dismissed, and the Attorney General and his deputy resigned in turn rather than carry out the order, the third officer of the department performing it at last. Earlier this month the Vice President resigned his office upon a plea in a tax case. The House now speaks openly of impeachment. The constitutional machinery of the republic is turning, and the country is watching it turn.",
+   "citations": [
+    "Associated Press Dispatches, Oct 20, 1973"
+   ],
+   "companies": [],
+   "date": "1973-10-27",
+   "grounding": "Verification: on Saturday, October 20, 1973, in the events the press named the Saturday Night Massacre, Attorney General Elliot Richardson and Deputy Attorney General William Ruckelshaus resigned rather than fire Special Prosecutor Archibald Cox, whom Solicitor General Robert Bork then dismissed; Vice President Spiro Agnew had resigned on October 10, 1973, pleading no contest to a charge of income tax evasion. Dated to the Saturday that closes the week after.",
+   "headline": "The Prosecutor Is Fired and Two Great Officers Resign",
+   "kind": "world"
+  },
+  {
+   "body": "The Board of Governors has reduced the margin requirement under Regulation T to fifty percent, effective January 3, for purchases and for short sales alike, upon the sharp fall in stock market credit since the requirement was raised in the autumn of 1972. Half the price of a share may again be borrowed in the ordinary way. The ticket in this house carries the new terms from the effective date.",
+   "citations": [
+    "Board of Governors of the Federal Reserve System, Regulation T Supplement, Jan 3, 1974"
+   ],
+   "companies": [],
+   "date": "1974-01-05",
+   "grounding": "Verification: Board of Governors, Annual Report Statistical Table 8, margin table: effective January 3, 1974, margin stocks 50 percent, convertible bonds 50 percent, short sales 50 percent; confirmed by the circular of the Federal Reserve Bank of Chicago of January 3, 1974, announcing the reduction from 65 percent effective that day and noting the sharp reduction in stock market credit since the increase effective November 24, 1972.",
+   "headline": "Margin Requirement Reduced to Fifty Percent",
+   "kind": "economy",
+   "marking": "Decision 42 Announcement"
+  },
+  {
+   "body": "The Arab producing states have lifted the embargo upon oil shipments to the United States, five months after it was laid, the Secretary of State having won agreements between Egypt and Israel upon the separation of their armies. The price of oil does not come down with the ban. The posted price stands near four times the price of last September, and the queues at the filling stations have taught the country the arithmetic by heart.",
+   "citations": [
+    "Associated Press Dispatches, Mar 18, 1974"
+   ],
+   "companies": [],
+   "date": "1974-03-23",
+   "grounding": "Verification: on March 18, 1974, the Arab oil producing states lifted the embargo against the United States, following the disengagement agreements negotiated by Secretary of State Kissinger; the posted price of Arabian light crude, 2.90 dollars a barrel before the October war, stood at 11.65 dollars by January 1974 and did not fall with the lifting. Dated to the Saturday after the lifting.",
+   "headline": "The Oil Embargo Is Lifted",
+   "kind": "economy"
+  },
+  {
+   "body": "The economy has contracted since the autumn, through the winter of the oil shortage and into a spring of rising prices upon falling trade, the combination the textbooks said could not stand together. Prices climb at a pace not seen since the war in Korea, factories slow, and the shares of good companies sell at prices their grandfathers would call bargains and their owners call grief. The word the papers are learning is stagflation, and the thing itself is older than the word.",
+   "citations": [
+    "Commercial and Financial Chronicle, Jun 29, 1974"
+   ],
+   "companies": [],
+   "date": "1974-06-29",
+   "grounding": "Verification: a survey item in the Era 1 deck manner, on the National Bureau of Economic Research chronology: the contraction that began at the peak of November 1973 was still running at June 1974, with consumer price inflation rising toward the double digit rates of 1974; the item asserts the shape of the season and no figure the morning could not carry. The body avoids printing the season coinage as a quotation and carries it as the papers of the season carried it.",
+   "headline": "Trade Falls and Prices Climb Together",
+   "kind": "economy"
+  },
+  {
+   "body": "Richard Nixon resigned the presidency at noon yesterday, the first President in the history of the republic to give up the office, having told the nation on Thursday night that he would go. Gerald Ford, named Vice President under the amendment upon the resignation of Spiro Agnew, took the oath at noon and told the country that its long national nightmare is over. The market took the week in stride. The republic took it in silence.",
+   "citations": [
+    "Resignation Address of the President, Aug 8, 1974"
+   ],
+   "companies": [],
+   "date": "1974-08-10",
+   "grounding": "Verification: President Nixon announced his resignation in an address on the evening of Thursday, August 8, 1974, and the resignation took effect at noon on Friday, August 9, 1974, when Gerald Ford was sworn in as President, Ford having become Vice President in December 1973 under the Twenty Fifth Amendment after the resignation of Spiro Agnew. Marking: the close of the Watergate years, at the era standard big-event day daily-step treatment; the item stands on the Saturday morning after, the first Saturday paper of the new presidency.",
+   "headline": "The President Resigns His Office",
+   "kind": "world",
+   "marking": "Big-Event Day — Daily Steps"
+  },
+  {
+   "body": "President Ford has granted Richard Nixon a full, free, and absolute pardon for every offense against the United States that he committed or may have committed in office, announced on Sunday to a country that had not been asked. The pardon ends the prosecution that the pardon power alone could end, and begins an argument the country will carry for a generation. The former President accepted it at his house in California, in seclusion and in ill health.",
+   "citations": [
+    "Proclamation 4311, Pardon of Richard Nixon, Sep 8, 1974"
+   ],
+   "companies": [],
+   "date": "1974-09-14",
+   "grounding": "Verification: on Sunday, September 8, 1974, President Ford issued Proclamation 4311, granting a full, free, and absolute pardon to Richard Nixon for all offenses against the United States committed or possibly committed between January 20, 1969 and August 9, 1974. Dated to the Saturday after the proclamation.",
+   "headline": "The New President Pardons the Old",
+   "kind": "world"
+  },
+  {
+   "body": "The Franklin National Bank of New York, the twentieth largest bank in the country, was declared insolvent on Tuesday by the Comptroller of the Currency, the largest bank failure in the history of the United States, its deposits taken over by a sound house under the insurance corporation so that no depositor loses a dollar. Losses in foreign exchange dealing and in bad loans did the work. The shares of the bank had not traded since May.",
+   "citations": [
+    "Office of the Comptroller of the Currency, Declaration of Insolvency, Oct 8, 1974"
+   ],
+   "companies": [],
+   "date": "1974-10-12",
+   "grounding": "Verification: the federal court and deposit insurance record: Franklin National Bank, the twentieth largest bank in the United States, was declared insolvent by the Comptroller of the Currency on October 8, 1974, then the largest bank failure in American history, following heavy foreign exchange losses; trading in its shares had been suspended since May 1974, and its deposits were assumed by European-American Bank under an arrangement of the Federal Deposit Insurance Corporation. Dated to the Saturday after the declaration.",
+   "headline": "The Largest Bank Failure in the History of the Nation",
+   "kind": "company"
+  },
+  {
+   "body": "The industrials closed yesterday at 577.60, down nine points on the day, the lowest close since the autumn of the Cuban crisis, and some forty five percent below the record close of January of last year. The great growth shares of the one decision doctrine stand at fractions of their prices of two years ago. No bell rings at a bottom, and no paper prints the word. The figures stand in the table for any man to read.",
+   "citations": [
+    "Dow Jones Industrial Average, Closing Record, Dec 6, 1974"
+   ],
+   "companies": [],
+   "date": "1974-12-07",
+   "grounding": "Verification: the daily record: on Friday, December 6, 1974 the Dow Jones Industrial Average closed at 577.60, down 9.46 points, its lowest close since October 1962 and a fall of about 45 percent from the record close of 1,051.70 of January 11, 1973. The item does not call the close a bottom, which no paper of December 7 could know; it records the low the table printed. Dated to the Saturday after the close.",
+   "headline": "The Industrials Close at the Low of Twelve Years",
+   "kind": "market"
+  },
+  {
+   "body": "The year closes with trade still falling, prices still climbing, a new President in the White House, oil at four times its old price, and the industrials near the low of twelve years. Twelve years of go-go and glory, of paper and failure and rescue, of a closed gold window and a floated dollar, stand behind this house. What the next era asks, the new year will begin to say.",
+   "citations": [
+    "Commercial and Financial Chronicle, Dec 28, 1974"
+   ],
+   "companies": [],
+   "date": "1974-12-28",
+   "grounding": "Verification: a closing survey item in the Era 1 deck manner: the contraction from November 1973 in the National Bureau of Economic Research chronology was still running at December 1974; the posted oil price increase, the resignation and pardon, and the December 6, 1974 closing low are carried by the items before it in this deck. Weekday verified: December 28, 1974 was a Saturday, the last game date of the era.",
+   "headline": "The Era Closes in the Hardest Winter Since the War",
+   "kind": "economy"
+  }
+ ],
+ "rules": "Each item is dated by the morning its facts stood in print and is written only from knowledge in print by that morning. No contractions appear in any headline or body. Items carrying a marking state their kind: a Decision 42 announcement of a mechanic the date switches on (one of them conditional, in the research own words), or a Big-Event Day at the era standard daily-step treatment.",
+ "span": {
+  "first_game_date": "1963-01-05",
+  "issue_dates": "Dated items of the era, written from the record of their mornings (ERA4-NEWS-DECK-2026-12-14-v1)",
+  "last_game_date": "1974-12-28"
+ },
+ "title": "Stocks Dynasty — Era 4 News Deck, 1963 to 1974"
+}

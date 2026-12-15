@@ -4868,6 +4868,44 @@ class _OfficeLine extends StatelessWidget {
 // right end. The layout is one office across the eras; the
 // look and feel stays each era's own (Decision 119's
 // scoping), carried by _RoomDress below.
+///
+// The Era 4 room (0.8.x; Decisions 120 and 121, Dec 14,
+// 2026; Mockup 37 v4, approved as drawn) is the first
+// exception to that one layout: from January 1, 1963 the
+// firm stands in a new, larger building, and the room
+// builds the new building's layout for dates from that
+// morning (lib/technology.dart, kNewBuildingFrom and
+// newBuildingStanding — a date-keyed room switch on the
+// pattern of the dress turns). Eras 1 to 3 keep the old
+// building's layout exactly as built above, and Eras 5
+// and 6 keep the new building on the same walls. The new
+// room holds, in Mockup 37 v4's composition: the glazed
+// door far left into the bullpen; the tall narrow
+// vertical staff board beside it (risen form while the
+// radio stands, the placement rule unchanged); the firm
+// nameplate at the top center; the wide Trans-Lux screen
+// (its print doubled, its maker's plate on its rail) and
+// the tall hand-kept chalk board beneath it, their edges
+// aligned; the great wall standing clear and empty from
+// the board's right edge to the clock and calendar at
+// the far right edge — no door and no hotspot stands on
+// the great wall, its span left honestly available; two
+// brokers' desks in the middle ground; the head desk in
+// the foreground spanning wide, with its swivel chair,
+// the black box, the telephone, the banker's lamp, the
+// open ledger, the green book, the morning paper, the
+// letter tray with its badge, the fund folder and the
+// plan booklet, and the Selectric at its right end; and
+// two plain empty quotation stands keeping the desk
+// screens' places, bare — no desk screen stands anywhere
+// in the room (Decision 125), and the stands are
+// dressing, not doors. The assistant stands at the head
+// desk's right end addressing the player at the desk,
+// as the room has always carried her (Decision 97;
+// Mockup 37 v4's one revision). Every standing room rule
+// binds the new room whole: hover and focus labels on
+// every door, the staff-board placement rule, and the
+// calendar in its ruled form.
 // ---------------------------------------------------------------------------
 
 /// The landing a step at [pace] stepped FROM, standing at
@@ -5027,15 +5065,42 @@ const _RoomDress _kRoomDressSixties = _RoomDress(
   plateDeep: Color(0xFFF4EFE6),
 );
 
+/// The room's seventies dress (the Era 4 groundwork's
+/// 1970s set, from January 1, 1970): the warm cream paper
+/// deepened, the dark warm ink, the set's ochre standing
+/// in the field where the sixties set stood its olive,
+/// and the set's burnt orange deepened for the words —
+/// #8A3E12, Mockup 38's drawing judgment for word-carrying
+/// accents in this set — in the standing pattern. The
+/// set's brighter burnt orange #B4551F carries dress and
+/// fills, never words alone. The brighter and shaded
+/// sheets step from the set's paper in the standing
+/// pattern.
+const _RoomDress _kRoomDressSeventies = _RoomDress(
+  wall: Color(0xFFEFE6D0),
+  wainscot: Color(0xFF7A5A30),
+  paper: Color(0xFFEFE6D0),
+  paperBright: Color(0xFFFAF3E3),
+  paperShade: Color(0xFFDFD2B4),
+  ink: Color(0xFF33291F),
+  wordRed: Color(0xFF8A3E12),
+  plateLight: Color(0xFFFAF3E3),
+  plateDeep: Color(0xFFEFE6D0),
+);
+
 /// The dress the room wears on [date]: the standing dress
 /// until the palette turn of January 1, 1940, the forties
 /// dress through the forties, the fifties dress from
-/// January 1, 1950, and the sixties dress from January 1,
-/// 1960 (lib/technology.dart, kFortiesDressFrom and its
+/// January 1, 1950, the sixties dress from January 1,
+/// 1960, and the seventies dress from January 1, 1970
+/// (lib/technology.dart, kFortiesDressFrom and its
 /// successors). The assistant's dress does not turn, and
 /// neither does the screen's glass (the Era 3 groundwork,
 /// Section 4).
 _RoomDress _roomDressFor(GameDate date) {
+  if (seventiesDressStanding(date)) {
+    return _kRoomDressSeventies;
+  }
   if (sixtiesDressStanding(date)) {
     return _kRoomDressSixties;
   }
@@ -5199,6 +5264,99 @@ class _OfficeRoom extends StatelessWidget {
     'The Shallow Drawer',
   ];
 
+  // The door geometry of the new building's layout
+  // (Decisions 120 and 121; Mockup 37 v4, approved as
+  // drawn), as fractions of the scene, standing for dates
+  // from January 1, 1963 (lib/technology.dart,
+  // newBuildingStanding). The measures are the build's
+  // own, taken in the drawing's proportions: the glazed
+  // door far left and narrower in the wider room; the
+  // staff board beside it at the drawing's place; the
+  // screen and the board wide on the center wall with
+  // their edges aligned (left 0.312, width 0.386, so the
+  // pair spans 0.312 to 0.698); the great wall standing
+  // clear from 0.698 to the clock at 0.91; the head desk
+  // spanning the foreground from 0.19 to 0.97.
+  static const Rect _nbExitRect = Rect.fromLTWH(0.006, 0.025, 0.16, 0.90);
+  static const Rect _nbStaffRect = Rect.fromLTWH(0.18, 0.06, 0.102, 0.56);
+  static const Rect _nbStaffRectRisen = Rect.fromLTWH(
+    0.18,
+    0.012,
+    0.102,
+    0.55,
+  );
+  static const Rect _nbScreenRect = Rect.fromLTWH(0.312, 0.102, 0.386, 0.195);
+  static const Rect _nbBoardRect = Rect.fromLTWH(0.312, 0.315, 0.386, 0.27);
+  static const Rect _nbTickerRect = Rect.fromLTWH(0.215, 0.52, 0.085, 0.19);
+  static const Rect _nbRadioRect = Rect.fromLTWH(0.185, 0.66, 0.115, 0.31);
+  static const Rect _nbClockRect = Rect.fromLTWH(0.91, 0.04, 0.084, 0.37);
+  static const Rect _nbPaperRect = Rect.fromLTWH(0.845, 0.60, 0.125, 0.11);
+  static const Rect _nbTrayRect = Rect.fromLTWH(0.72, 0.505, 0.105, 0.165);
+  static const Rect _nbLedgerRect = Rect.fromLTWH(0.515, 0.57, 0.16, 0.125);
+  static const Rect _nbBookRect = Rect.fromLTWH(0.83, 0.545, 0.045, 0.145);
+  static const Rect _nbAssistantRect = Rect.fromLTWH(
+    0.86,
+    0.32,
+    0.125,
+    0.38,
+  );
+  static const Rect _nbSettingsRect = Rect.fromLTWH(0.79, 0.755, 0.15, 0.21);
+  static const Rect _nbDeskSurfaceRect = Rect.fromLTWH(
+    0.19,
+    0.70,
+    0.78,
+    0.045,
+  );
+  static const Rect _nbDeskFrontRect = Rect.fromLTWH(0.20, 0.745, 0.76, 0.255);
+  static const Rect _nbChairRect = Rect.fromLTWH(0.395, 0.81, 0.17, 0.19);
+  static const Rect _nbTelephoneRect = Rect.fromLTWH(
+    0.308,
+    0.625,
+    0.05,
+    0.085,
+  );
+  static const Rect _nbLampRect = Rect.fromLTWH(0.465, 0.575, 0.04, 0.125);
+  static const Rect _nbFolderRect = Rect.fromLTWH(0.682, 0.575, 0.03, 0.12);
+  static const Rect _nbBookletRect = Rect.fromLTWH(0.53, 0.655, 0.05, 0.04);
+  static const Rect _nbSelectricRect = Rect.fromLTWH(
+    0.885,
+    0.485,
+    0.085,
+    0.075,
+  );
+  static const Rect _nbKneeholeRect = Rect.fromLTWH(0.37, 0.82, 0.22, 0.13);
+  static const Rect _nbDeskPanelRect = Rect.fromLTWH(0.615, 0.76, 0.16, 0.20);
+
+  /// The new building's desk drawers, in the order of
+  /// kDrawerEggs, at the wider head desk's measures.
+  static const List<Rect> _nbDrawerRects = <Rect>[
+    Rect.fromLTWH(0.215, 0.755, 0.13, 0.06),
+    Rect.fromLTWH(0.215, 0.822, 0.13, 0.06),
+    Rect.fromLTWH(0.215, 0.889, 0.13, 0.06),
+    Rect.fromLTWH(0.36, 0.755, 0.24, 0.055),
+  ];
+
+  /// The two brokers' desks of the new building's middle
+  /// ground: dressing only, standing well forward of the
+  /// wall and low, so no board lettering stands over
+  /// them (Mockup 37 v4's second note, carried in the
+  /// composition: the board's foot at 0.585, the desks'
+  /// tops at 0.615, plain wall between).
+  static const List<Rect> _nbBrokerDeskRects = <Rect>[
+    Rect.fromLTWH(0.345, 0.615, 0.16, 0.105),
+    Rect.fromLTWH(0.525, 0.615, 0.16, 0.105),
+  ];
+
+  /// The two plain empty quotation stands of the new
+  /// building (Decision 125): one in the left foreground
+  /// beside the head desk's left end, one beside the
+  /// first broker's desk. Dressing only — no door stands
+  /// on a stand, and no hotspot stands on the great wall.
+  static const List<Rect> _nbQuotationStandRects = <Rect>[
+    Rect.fromLTWH(0.135, 0.74, 0.052, 0.17),
+    Rect.fromLTWH(0.295, 0.60, 0.045, 0.14),
+  ];
+
   @override
   Widget build(BuildContext context) {
     // The room's dress on this morning: the standing dress,
@@ -5206,6 +5364,72 @@ class _OfficeRoom extends StatelessWidget {
     // January 1, 1940 (Mockup 33). Every tone the room turns
     // reads from this one resolution.
     final _RoomDress dress = _roomDressFor(date);
+    // The room switch (Decisions 120 and 121): the new
+    // building's geometry for dates from January 1, 1963,
+    // the old building's exactly as built before it. Every
+    // measure below reads through these names, so the two
+    // layouts never mix in one room.
+    final bool newBuilding = newBuildingStanding(date);
+    final Rect exitRect = newBuilding ? _nbExitRect : _exitRect;
+    final Rect staffRect = newBuilding ? _nbStaffRect : _staffRect;
+    final Rect staffRisenRect = newBuilding
+        ? _nbStaffRectRisen
+        : _staffRectRisen;
+    final Rect screenRect = newBuilding ? _nbScreenRect : _screenRect;
+    final Rect boardRect = newBuilding ? _nbBoardRect : _boardRect;
+    final Rect tickerRect = newBuilding ? _nbTickerRect : _tickerRect;
+    final Rect radioRect = newBuilding ? _nbRadioRect : _radioRect;
+    final Rect clockRect = newBuilding ? _nbClockRect : _clockRect;
+    final Rect paperRect = newBuilding ? _nbPaperRect : _paperRect;
+    final Rect trayRect = newBuilding ? _nbTrayRect : _trayRect;
+    final Rect ledgerRect = newBuilding ? _nbLedgerRect : _ledgerRect;
+    final Rect bookRect = newBuilding ? _nbBookRect : _bookRect;
+    final Rect assistantRect = newBuilding
+        ? _nbAssistantRect
+        : _assistantRect;
+    final Rect settingsRect = newBuilding
+        ? _nbSettingsRect
+        : _settingsRect;
+    final List<Rect> drawerRects = newBuilding
+        ? _nbDrawerRects
+        : _drawerRects;
+    final Rect deskSurfaceRect = newBuilding
+        ? _nbDeskSurfaceRect
+        : const Rect.fromLTWH(0.30, 0.625, 0.665, 0.045);
+    final Rect deskFrontRect = newBuilding
+        ? _nbDeskFrontRect
+        : const Rect.fromLTWH(0.31, 0.67, 0.645, 0.33);
+    final Rect chairRect = newBuilding
+        ? _nbChairRect
+        : const Rect.fromLTWH(0.545, 0.79, 0.17, 0.205);
+    final Rect telephoneRect = newBuilding
+        ? _nbTelephoneRect
+        : const Rect.fromLTWH(0.318, 0.645, 0.052, 0.09);
+    final Rect lampRect = newBuilding
+        ? _nbLampRect
+        : const Rect.fromLTWH(0.527, 0.545, 0.042, 0.125);
+    final Rect folderRect = newBuilding
+        ? _nbFolderRect
+        : const Rect.fromLTWH(0.743, 0.56, 0.034, 0.135);
+    final Rect bookletRect = newBuilding
+        ? _nbBookletRect
+        : const Rect.fromLTWH(0.478, 0.652, 0.052, 0.043);
+    // The kneehole and the desk panel, as scene measures:
+    // the old building's stand where the built desk front
+    // has always carried them.
+    final Rect kneeholeRect = newBuilding
+        ? _nbKneeholeRect
+        : const Rect.fromLTWH(0.49, 0.785, 0.26, 0.165);
+    final Rect deskPanelRect = newBuilding
+        ? _nbDeskPanelRect
+        : const Rect.fromLTWH(0.715, 0.705, 0.24, 0.245);
+    // The nameplate: top center in both buildings, its
+    // foot clearing the screen cabinet's top rail — in
+    // the new building the cabinet stands higher, so the
+    // plate stands a little higher and shorter.
+    final Rect nameplateRect = newBuilding
+        ? const Rect.fromLTWH(0.365, 0.015, 0.27, 0.08)
+        : const Rect.fromLTWH(0.36, 0.02, 0.28, 0.09);
     return Container(
       // The standing window frame of the mockups: dark wood
       // around the scene, with the brass rule inside it.
@@ -5239,19 +5463,19 @@ class _OfficeRoom extends StatelessWidget {
               // plate's press counts only where no door's
               // region stands beneath the plate.
               final List<Rect> doorRects = <Rect>[
-                if (transLuxStanding) _screenRect,
-                _boardRect,
-                _tickerRect,
-                _trayRect,
-                _ledgerRect,
-                _bookRect,
-                _assistantRect,
-                _paperRect,
-                radioStanding ? _staffRectRisen : _staffRect,
-                _clockRect,
-                _settingsRect,
-                _exitRect,
-                ..._drawerRects,
+                if (transLuxStanding) screenRect,
+                boardRect,
+                tickerRect,
+                trayRect,
+                ledgerRect,
+                bookRect,
+                assistantRect,
+                paperRect,
+                radioStanding ? staffRisenRect : staffRect,
+                clockRect,
+                settingsRect,
+                exitRect,
+                ...drawerRects,
               ];
 
               return Stack(
@@ -5301,34 +5525,47 @@ class _OfficeRoom extends StatelessWidget {
                         // right lamp between the cabinet and
                         // the clock — each lantern clearing the
                         // fixture beside it.
-                        at(
-                          const Rect.fromLTWH(0.318, 0, 0.05, 0.12),
-                          const _PendantLamp(),
-                        ),
-                        at(
-                          const Rect.fromLTWH(0.815, 0, 0.05, 0.115),
-                          const _PendantLamp(),
-                        ),
+                        // The new building's one lamp hangs in
+                        // the clear wall between the staff board
+                        // and the screen cabinet; no lamp hangs
+                        // over the great wall, which stands
+                        // clear and empty. The old building
+                        // keeps its two lamps as built.
+                        if (newBuilding)
+                          at(
+                            const Rect.fromLTWH(0.284, 0, 0.026, 0.10),
+                            const _PendantLamp(),
+                          ),
+                        if (!newBuilding) ...<Widget>[
+                          at(
+                            const Rect.fromLTWH(0.318, 0, 0.05, 0.12),
+                            const _PendantLamp(),
+                          ),
+                          at(
+                            const Rect.fromLTWH(0.815, 0, 0.05, 0.115),
+                            const _PendantLamp(),
+                          ),
+                        ],
                         // The wall furniture.
-                        at(_exitRect, const _WallDoor()),
+                        at(exitRect, const _WallDoor()),
                         at(
-                          radioStanding ? _staffRectRisen : _staffRect,
+                          radioStanding ? staffRisenRect : staffRect,
                           _StaffBoard(dress: dress),
                         ),
                         if (transLuxStanding)
-                          at(_screenRect, _TransLuxScreen(lines: screenLines)),
+                          at(screenRect, _TransLuxScreen(lines: screenLines)),
                         at(
-                          _boardRect,
+                          boardRect,
                           _QuotationBoard(entries: boardEntries, dress: dress),
                         ),
                         at(
-                          _clockRect,
+                          clockRect,
                           _ClockCalendar(date: date, dress: dress),
                         ),
                         // The assistant stands at the desk's
                         // right end, behind the desk front.
                         at(
-                          _assistantRect,
+                          assistantRect,
                           _AssistantFigure(
                             look: assistantLook,
                             ageYears: assistantAgeYears,
@@ -5338,7 +5575,37 @@ class _OfficeRoom extends StatelessWidget {
                         // beneath the staff board, while the
                         // firm holds the set.
                         if (radioStanding)
-                          at(_radioRect, const _RadioConsole()),
+                          at(radioRect, const _RadioConsole()),
+                        // The new building's fuller house and
+                        // its kept places (Mockup 37 v4):
+                        // the woven rug under the head desk,
+                        // the two brokers' desks in the
+                        // middle ground, and the two plain
+                        // empty quotation stands — dressing
+                        // only, no doors on any of them, and
+                        // nothing standing against the great
+                        // wall.
+                        if (newBuilding) ...<Widget>[
+                          at(
+                            const Rect.fromLTWH(0.16, 0.905, 0.84, 0.09),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: kBrandNavy,
+                                border: Border.all(
+                                  color: const Color(0xFF8A3E12),
+                                  width: 3,
+                                ),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                          ),
+                          for (final Rect deskRect
+                              in _nbBrokerDeskRects)
+                            at(deskRect, const _BrokerDesk()),
+                          for (final Rect standRect
+                              in _nbQuotationStandRects)
+                            at(standRect, const _QuotationStand()),
+                        ],
                         // The desk: the standard layout's
                         // kneehole desk, spanning from the
                         // center to the right — its surface
@@ -5346,7 +5613,7 @@ class _OfficeRoom extends StatelessWidget {
                         // panels, and the drawer bank standing
                         // in the front's right section.
                         at(
-                          const Rect.fromLTWH(0.30, 0.625, 0.665, 0.045),
+                          deskSurfaceRect,
                           Container(
                             decoration: const BoxDecoration(
                               color: _kWoodLight,
@@ -5360,7 +5627,7 @@ class _OfficeRoom extends StatelessWidget {
                           ),
                         ),
                         at(
-                          const Rect.fromLTWH(0.31, 0.67, 0.645, 0.33),
+                          deskFrontRect,
                           Container(
                             color: _kWoodMid,
                             child: Stack(
@@ -5375,13 +5642,15 @@ class _OfficeRoom extends StatelessWidget {
                                   Positioned(
                                     left:
                                         size.width *
-                                        (_drawerRects[i].left - 0.31),
+                                        (drawerRects[i].left -
+                                            deskFrontRect.left),
                                     top:
                                         size.height *
-                                        (_drawerRects[i].top - 0.67),
-                                    width: size.width * _drawerRects[i].width,
+                                        (drawerRects[i].top -
+                                            deskFrontRect.top),
+                                    width: size.width * drawerRects[i].width,
                                     height:
-                                        size.height * _drawerRects[i].height,
+                                        size.height * drawerRects[i].height,
                                     child: const _DeskDrawerFront(),
                                   ),
                                 // The shallow drawer over the
@@ -5390,12 +5659,14 @@ class _OfficeRoom extends StatelessWidget {
                                 Positioned(
                                   left:
                                       size.width *
-                                      (_drawerRects[3].left - 0.31),
+                                      (drawerRects[3].left -
+                                          deskFrontRect.left),
                                   top:
                                       size.height *
-                                      (_drawerRects[3].top - 0.67),
-                                  width: size.width * _drawerRects[3].width,
-                                  height: size.height * _drawerRects[3].height,
+                                      (drawerRects[3].top -
+                                          deskFrontRect.top),
+                                  width: size.width * drawerRects[3].width,
+                                  height: size.height * drawerRects[3].height,
                                   child: const _DeskDrawerFront(),
                                 ),
                                 // The kneehole: the dark recess
@@ -5403,10 +5674,16 @@ class _OfficeRoom extends StatelessWidget {
                                 // the shallow drawer, centered
                                 // on the desk.
                                 Positioned(
-                                  left: size.width * 0.18,
-                                  top: size.height * 0.115,
-                                  width: size.width * 0.26,
-                                  height: size.height * 0.165,
+                                  left:
+                                      size.width *
+                                      (kneeholeRect.left -
+                                          deskFrontRect.left),
+                                  top:
+                                      size.height *
+                                      (kneeholeRect.top -
+                                          deskFrontRect.top),
+                                  width: size.width * kneeholeRect.width,
+                                  height: size.height * kneeholeRect.height,
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF2A1A0D),
@@ -5419,10 +5696,16 @@ class _OfficeRoom extends StatelessWidget {
                                   ),
                                 ),
                                 Positioned(
-                                  left: size.width * 0.405,
-                                  top: size.height * 0.035,
-                                  width: size.width * 0.24,
-                                  height: size.height * 0.245,
+                                  left:
+                                      size.width *
+                                      (deskPanelRect.left -
+                                          deskFrontRect.left),
+                                  top:
+                                      size.height *
+                                      (deskPanelRect.top -
+                                          deskFrontRect.top),
+                                  width: size.width * deskPanelRect.width,
+                                  height: size.height * deskPanelRect.height,
                                   child: const _DeskPanel(),
                                 ),
                               ],
@@ -5433,11 +5716,8 @@ class _OfficeRoom extends StatelessWidget {
                         // centered on the desk: the desk is
                         // sittable, and the chair stands where
                         // the sitter sits.
-                        at(
-                          const Rect.fromLTWH(0.545, 0.79, 0.17, 0.205),
-                          const _SwivelChair(),
-                        ),
-                        at(_settingsRect, const _DrawerBank()),
+                        at(chairRect, const _SwivelChair()),
+                        at(settingsRect, const _DrawerBank()),
                         // The desk's dressing and its doors'
                         // objects: the ticker machine standing
                         // on the desk at its left — the glass
@@ -5446,26 +5726,20 @@ class _OfficeRoom extends StatelessWidget {
                         // tape spilling over the desk's edge,
                         // and the telephone before it.
                         at(
-                          _tickerRect,
+                          tickerRect,
                           _TickerMachine(
                             blackBox: blackBoxStanding,
                             dress: dress,
                           ),
                         ),
+                        at(telephoneRect, _Telephone(dress: dress)),
+                        at(paperRect, _MorningPaper(date: date, dress: dress)),
                         at(
-                          const Rect.fromLTWH(0.318, 0.645, 0.052, 0.09),
-                          _Telephone(dress: dress),
-                        ),
-                        at(_paperRect, _MorningPaper(date: date, dress: dress)),
-                        at(
-                          _trayRect,
+                          trayRect,
                           _LetterTray(unreadCount: unreadCount, dress: dress),
                         ),
-                        at(
-                          const Rect.fromLTWH(0.527, 0.545, 0.042, 0.125),
-                          const _BankerLamp(),
-                        ),
-                        at(_ledgerRect, _OpenLedger(dress: dress)),
+                        at(lampRect, const _BankerLamp()),
+                        at(ledgerRect, _OpenLedger(dress: dress)),
                         // Era 3's deepening of State 6 in paper
                         // (the Era 3 groundwork, Section 4;
                         // Mockup 35 v3): the mutual fund
@@ -5474,16 +5748,21 @@ class _OfficeRoom extends StatelessWidget {
                         // beside the ledger on the desk, from
                         // the era's first morning.
                         if (date.compareTo(kFiftiesDressFrom) >= 0) ...<Widget>[
-                          at(
-                            const Rect.fromLTWH(0.743, 0.56, 0.034, 0.135),
-                            _FundFolder(dress: dress),
-                          ),
-                          at(
-                            const Rect.fromLTWH(0.478, 0.652, 0.052, 0.043),
-                            _PlanBooklet(dress: dress),
-                          ),
+                          at(folderRect, _FundFolder(dress: dress)),
+                          at(bookletRect, _PlanBooklet(dress: dress)),
                         ],
-                        at(_bookRect, _GreenBook(dress: dress)),
+                        at(bookRect, _GreenBook(dress: dress)),
+                        // The Selectric at the head desk's
+                        // right end in the new building
+                        // (Mockup 37 v4): the typewriter
+                        // priced from July 31, 1961 stands
+                        // in the room from the move, on its
+                        // place at the desk's right end.
+                        // Dressing only, as it stands in the
+                        // old room's catalog years — no door
+                        // stands on it.
+                        if (newBuilding)
+                          at(_nbSelectricRect, const _SelectricTypewriter()),
                       ],
                     ),
                   ),
@@ -5492,7 +5771,7 @@ class _OfficeRoom extends StatelessWidget {
                   // firm's own name, the date in full, and its
                   // cash, in the drawing's own form.
                   at(
-                    const Rect.fromLTWH(0.36, 0.02, 0.28, 0.09),
+                    nameplateRect,
                     _RoomNameplate(
                       firmName: firmName,
                       line:
@@ -5523,9 +5802,9 @@ class _OfficeRoom extends StatelessWidget {
                             // desk — one door between them, as
                             // the mapping has always carried it.
                             rects: <Rect>[
-                              if (transLuxStanding) _screenRect,
-                              _boardRect,
-                              _tickerRect,
+                              if (transLuxStanding) screenRect,
+                              boardRect,
+                              tickerRect,
                             ],
                             order: 1,
                             anchorKey: const ValueKey<String>(
@@ -5541,7 +5820,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_trayRect],
+                            rects: <Rect>[trayRect],
                             order: 3,
                             anchorKey: const ValueKey<String>(
                               'room-door-messages',
@@ -5554,7 +5833,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_ledgerRect],
+                            rects: <Rect>[ledgerRect],
                             order: 4,
                             anchorKey: const ValueKey<String>(
                               'room-door-portfolio',
@@ -5567,7 +5846,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_bookRect],
+                            rects: <Rect>[bookRect],
                             order: 5,
                             anchorKey: const ValueKey<String>(
                               'room-door-client-book',
@@ -5580,7 +5859,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_assistantRect],
+                            rects: <Rect>[assistantRect],
                             order: 6,
                             labelAlign: _RoomLabelAlign.end,
                             anchorKey: const ValueKey<String>(
@@ -5604,7 +5883,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_paperRect],
+                            rects: <Rect>[paperRect],
                             order: 2,
                             // The paper stands at the room's
                             // right edge, so its plate hugs
@@ -5627,7 +5906,7 @@ class _OfficeRoom extends StatelessWidget {
                             // risen place while the radio
                             // stands (the placement rule).
                             rects: <Rect>[
-                              radioStanding ? _staffRectRisen : _staffRect,
+                              radioStanding ? staffRisenRect : staffRect,
                             ],
                             order: 7,
                             anchorKey: const ValueKey<String>(
@@ -5641,7 +5920,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_clockRect],
+                            rects: <Rect>[clockRect],
                             order: 8,
                             anchorKey: const ValueKey<String>(
                               'room-door-advance',
@@ -5654,7 +5933,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_settingsRect],
+                            rects: <Rect>[settingsRect],
                             order: 9,
                             anchorKey: const ValueKey<String>(
                               'room-door-settings',
@@ -5667,7 +5946,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: const <Rect>[_exitRect],
+                            rects: <Rect>[exitRect],
                             order: 10,
                             labelAlign: _RoomLabelAlign.start,
                             anchorKey: const ValueKey<String>('room-door-exit'),
@@ -5678,7 +5957,7 @@ class _OfficeRoom extends StatelessWidget {
                           // surprise. They stand last in the
                           // room's order — play, after the
                           // house's business and the way out.
-                          for (int i = 0; i < _drawerRects.length; i++)
+                          for (int i = 0; i < drawerRects.length; i++)
                             _RoomDoor(
                               label: _drawerLabels[i],
                               semanticsLabel:
@@ -5689,7 +5968,7 @@ class _OfficeRoom extends StatelessWidget {
                               size: size,
                               dress: dress,
                               sceneRects: doorRects,
-                              rects: <Rect>[_drawerRects[i]],
+                              rects: <Rect>[drawerRects[i]],
                               order: 11.0 + i,
                               anchorKey: ValueKey<String>('room-drawer-$i'),
                             ),
@@ -6699,6 +6978,160 @@ class _DeskDrawerFront extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One broker's desk of the new building's middle ground
+/// (Mockup 37 v4): a wooden desk with its green banker's
+/// lamp, its papers, and its black telephone, standing low
+/// and well forward of the wall. Dressing only — the
+/// brokers at these desks are the house's staff, reached
+/// through the staff board's door, and no door stands on
+/// a broker's desk.
+class _BrokerDesk extends StatelessWidget {
+  const _BrokerDesk();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        // The lamp and the papers on the desk's top.
+        Expanded(
+          flex: 3,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              const SizedBox(width: 10),
+              Container(
+                width: 16,
+                height: 10,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1E6B4F),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(8),
+                    topRight: Radius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(height: 4, color: const Color(0xFFF8F4EA)),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 12,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF262320),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+          ),
+        ),
+        // The top slab and the front.
+        Container(height: 5, color: _kWoodLight),
+        Expanded(
+          flex: 5,
+          child: Container(
+            decoration: BoxDecoration(
+              color: _kWoodMid,
+              border: Border.all(color: _kWoodDark, width: 2),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One plain empty quotation stand of the new building
+/// (Decision 125; Mockup 37 v4): a wooden stand with a
+/// bare flat top, keeping the place a desk quotation
+/// screen would stand in, with nothing on it — the screen
+/// waits in the register, and the stand is dressing only:
+/// no door, no label, and no figure stands on it.
+class _QuotationStand extends StatelessWidget {
+  const _QuotationStand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        // The bare flat top.
+        Container(
+          height: 7,
+          decoration: BoxDecoration(
+            color: _kWoodDark,
+            border: Border.all(color: const Color(0xFF2A1A0D), width: 1.5),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        // The pedestal and the foot.
+        Expanded(
+          child: Center(
+            child: Container(width: 9, color: _kWoodMid),
+          ),
+        ),
+        Container(height: 6, color: _kWoodDark),
+      ],
+    );
+  }
+}
+
+/// The IBM Selectric typewriter at the new building's
+/// head desk (Mockup 37 v4): a rounded light-gray electric
+/// typewriter with its small spherical typeball at its
+/// center and a sheet standing in it. Dressing only.
+class _SelectricTypewriter extends StatelessWidget {
+  const _SelectricTypewriter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        // The sheet standing in the machine.
+        Expanded(
+          flex: 2,
+          child: Center(
+            child: Container(
+              width: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFAF6EC),
+                border: Border.all(color: const Color(0xFF8A8578), width: 1),
+              ),
+            ),
+          ),
+        ),
+        // The rounded body and its typeball.
+        Expanded(
+          flex: 3,
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFC9C9C4),
+              border: Border.all(color: const Color(0xFF6E6E68), width: 2),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Center(
+              child: Container(
+                width: 13,
+                height: 13,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8A8A84),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF55554F),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

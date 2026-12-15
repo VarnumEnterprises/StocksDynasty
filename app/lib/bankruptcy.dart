@@ -672,12 +672,18 @@ BankruptcyEvent applyCarryOn({
   // morning the customers stand in Section 60(e)'s form —
   // stated here as language and legal shape, Decision 98's
   // wall standing: no client holding entered this sale.
+  // From December 30, 1970 the terms also name the
+  // Securities Investor Protection Corporation at its full
+  // enacted strength (Decision 127: language and
+  // announcement only — bankruptcySipcSentence carries the
+  // words and the documented reason no figure moves).
   final String termsSentence =
       'The wage priority stands at '
       '${bankruptcyWagePriorityCitation(judgment.judgedOn)} '
       'of the Bankruptcy Act, on '
       '${bankruptcyWagePriorityClause(judgment.judgedOn)}. '
       '${customerFundFormApplies(judgment.judgedOn) ? 'The customers of the firm stand under Section 60(e): one class upon a single and separate fund, sharing ratably on their net equities as of the bankruptcy date, their identified property reclaimable outright \u2014 and no client holding entered this sale, the wall of this house standing as it has always stood. ' : ''}'
+      '${bankruptcySipcSentence(judgment.judgedOn)}'
       '${judgment.capitalTest ? 'The judgment stands on the capital test of Rule X-15C3-1: aggregate indebtedness of ${formatCents(judgment.indebtednessCents)} against a net capital of ${formatCents(judgment.netCapitalCents)} at the annual computation. ' : ''}';
   if (tray != null && banks != null) {
     addHouseMemorandum(
@@ -1521,7 +1527,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
             'opens with '
             '${formatCents(difficulty.startingCapitalCents)}, '
             'the ${bankruptcyDifficultyWord(difficulty)} '
-            'starting capital.',
+            'starting capital.'
+            '${bankruptcySipcSentence(judgment.judgedOn)}',
         buttonLabel: 'Begin Again',
         buttonSemantics: "Begin Again at the Era's Start",
         onPressed: _working ? null : _beginAgain,
@@ -1576,7 +1583,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
           '${formatCents(dischargedCents)} is discharged, '
           'and the firm opens with ${formatCents(keptCents)}. '
           'The fixtures leave with the old rooms, and every '
-          'client standing falls to Shaky.',
+          'client standing falls to Shaky.'
+          '${bankruptcySipcSentence(judgment.judgedOn)}',
       buttonLabel: 'Carry On',
       buttonSemantics: 'Carry On With a Reduced Firm',
       onPressed: _working ? null : _carryOn,
@@ -1596,7 +1604,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
           'starting capital, and the opening clients of a '
           'new firm. The old book\'s owing of '
           '${formatCents(judgment.totalOwedCents)} dies with '
-          'the old book.',
+          'the old book.'
+          '${bankruptcySipcSentence(judgment.judgedOn)}',
       buttonLabel: 'Begin Again',
       buttonSemantics: "Begin Again at the Era's Start",
       onPressed: _working ? null : _beginAgain,

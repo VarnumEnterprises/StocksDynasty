@@ -84,6 +84,13 @@ const String kEra2CircleAsset = 'assets/clients/era2-circle.json';
 /// records, its two new members in their own spans.
 const String kEra3CircleAsset = 'assets/clients/era3-circle.json';
 
+/// The Era 4 circle file (the Era 4 transition build, Dec
+/// 14, 2026): the circle's fourth-era roster, loaded and
+/// merged on the Era 3 terms — its five returning members
+/// under era-suffixed ids beside their closed earlier
+/// records, its two new members in their own spans.
+const String kEra4CircleAsset = 'assets/clients/era4-circle.json';
+
 // ---------------------------------------------------------------------------
 // TUNING — every figure in this build that is judgment rather
 // than record stands in this one block, named as tuning, to be
@@ -209,6 +216,7 @@ enum CircleExitKind {
   publicOffice,
   regulatoryRuin,
   retirement,
+  departure,
   eraTransition;
 
   static CircleExitKind fromStorageName(String name) {
@@ -223,6 +231,8 @@ enum CircleExitKind {
         return CircleExitKind.regulatoryRuin;
       case 'retirement':
         return CircleExitKind.retirement;
+      case 'departure':
+        return CircleExitKind.departure;
       case 'era_transition':
         return CircleExitKind.eraTransition;
     }
@@ -237,6 +247,7 @@ enum CircleExitKind {
         CircleExitKind.publicOffice => 'A Chair in Washington',
         CircleExitKind.regulatoryRuin => 'A Ruin in the Circle',
         CircleExitKind.retirement => 'A Retirement in the Circle',
+        CircleExitKind.departure => 'A Departure in the Circle',
         CircleExitKind.eraTransition => 'The Era Turns',
       };
 }
@@ -613,11 +624,14 @@ Future<CircleRoster> loadCircleRoster() {
     final CircleRoster era2 = parseCircleRoster(era2Text);
     final String era3Text = await rootBundle.loadString(kEra3CircleAsset);
     final CircleRoster era3 = parseCircleRoster(era3Text);
+    final String era4Text = await rootBundle.loadString(kEra4CircleAsset);
+    final CircleRoster era4 = parseCircleRoster(era4Text);
     final CircleRoster merged = CircleRoster(
       investors: <CircleInvestor>[
         ...parsed.investors,
         ...era2.investors,
         ...era3.investors,
+        ...era4.investors,
       ],
     );
     _circleRoster = merged;

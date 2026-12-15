@@ -69,6 +69,34 @@
 /// lane on the packs' standing format; no Era 3 pack
 /// stands in the tree, and no price data stands invented
 /// here.
+///
+/// The Era 4 transition build (0.8.x, Dec 14, 2026) walks
+/// the seam twice more on the same machinery. Into Era 4
+/// (Mockup 36's composition, carried forward): Era 3's
+/// card closes in Decision 115's words with the Venture
+/// Ledger feed frozen beneath it — the two German
+/// holdings standing open at their Era 3 closing marks —
+/// the departure stands under Decision 123's heading
+/// (The New Machine Down the Hall, its passage verbatim),
+/// the common arrival passage follows, and Era 4's
+/// opening panel stands in the sixties dress with
+/// Decision 124's standing words over the settled
+/// thresholds and Decision 123's title line. Between the
+/// old building's handover and that opening panel the
+/// move takes a moment of its own (Decision 121): a
+/// distinct beat in the sequence, the larger office
+/// revealed as the firm arrives — the opening panel does
+/// not carry the move as a passage. Both succession
+/// forms stand at this boundary as at the last
+/// (retirement handover first, Decisions 47–48, and
+/// carry-on). Out of Era 4 (Mockup 38's approved
+/// composition): Era 4's card closes in Decision 124's
+/// words in the seventies dress, the feed carrying both
+/// German holdings open at their marks, the succession
+/// on the standing pattern, and Era 5 opening in the
+/// standing dress — Era 5 keeps Era 4's building
+/// (Decision 120 as corrected), so no move stands
+/// anywhere in that changeover.
 library;
 
 import 'dart:async';
@@ -1391,6 +1419,13 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
   /// the Venture Ledger feed beneath it where holdings stand
   /// open at the turn.
   Widget _closingColumn(EraReport report, GameDate closedOn) {
+    // Era 4's card closes in the seventies dress (Mockup
+    // 38): its ink is the 1970s set's #33291F, the set the
+    // room itself turns to on January 1, 1970. Every other
+    // closing card keeps the standing ink, as built.
+    final Color ink = _closedSpan.index == 4
+        ? const Color(0xFF33291F)
+        : kInkBrown;
     Widget section(String heading, List<String> lines, String band) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1402,7 +1437,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               'Standing: $band.',
               style: brandSerif(
                 fontSize: 16,
-                color: kInkBrown,
+                color: ink,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1412,7 +1447,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 line,
-                style: brandSerif(fontSize: 16, color: kInkBrown),
+                style: brandSerif(fontSize: 16, color: ink),
               ),
             ),
         ],
@@ -1431,7 +1466,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           'the record as it stands and gives each part of the '
           'house its standing word beside the figures; the house '
           'keeps no letter grades.',
-          style: brandSerif(fontSize: 15, color: kInkBrown),
+          style: brandSerif(fontSize: 15, color: ink),
         ),
         section('The Firm', report.firmLines, report.firmBand),
         section('The Client Book', report.bookLines, report.bookBand),
@@ -1512,7 +1547,54 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
             style: brandSerif(fontSize: 16, color: kInkBrown),
           ),
         const SizedBox(height: 26),
+        if (_newSpan.index == 4) ...<Widget>[
+          _moveBeat(),
+          const SizedBox(height: 26),
+        ],
         _eraOpensPanel(arrival),
+      ],
+    );
+  }
+
+  /// The move's own moment (Decision 121): a distinct beat
+  /// of the Era 3 to Era 4 changeover, standing between
+  /// the old building's handover above and Era 4's opening
+  /// panel below — the firm crossing into its new, larger
+  /// office, the larger room revealed as the firm arrives.
+  /// The opening panel does not carry the move as a
+  /// passage among the era's other arrivals, and no move
+  /// stands in any other changeover: Era 5 keeps this
+  /// building, and the next move is Era 7's.
+  Widget _moveBeat() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const _EraHeading('The Move to the New Building'),
+        Text(
+          'A New Building',
+          style: brandSerif(
+            fontSize: 17,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Between the farewell and the first morning, the '
+          'firm moves. The ledgers, the board, and the '
+          'desk itself are carried across town, and the '
+          'larger office stands revealed as the firm '
+          'arrives: the glazed door at the far left, '
+          'looking into the bullpen; the wide screen and '
+          'the tall board on the center wall; the great '
+          'wall standing clear and empty; two brokers at '
+          'their desks in the middle ground; and the head '
+          'desk spanning the foreground, wider than the '
+          'old room ever let it stand. The old office is '
+          'left behind with its memories in good order. '
+          'The new era opens in the new building.',
+          style: brandSerif(fontSize: 16, color: kInkBrown),
+        ),
       ],
     );
   }
@@ -1522,34 +1604,55 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
   /// era's paper, ink, olive, and deep red — carrying the
   /// era's name and years, the assistant's arrival, the new
   /// era's standing vocabulary standing ready over Decision
-  /// 101's thresholds, and the closing lines. Another era's
-  /// turn carries the same panel in the standing dress until
-  /// its own is authored.
+  /// 101's thresholds, and the closing lines. Era 4's panel
+  /// wears the sixties dress on the same pattern (Mockup
+  /// 36's turn, authored at the Era 4 build); Era 5's panel
+  /// stands in the standing dress (Mockup 38), its own not
+  /// yet authored. Another era's turn carries the same
+  /// panel in the standing dress until its own is authored.
   Widget _eraOpensPanel(List<String>? arrival) {
     final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(
       _newSpan.index,
     );
     final bool forties = _newSpan.index == 2;
     final bool fifties = _newSpan.index == 3;
+    // Era 4's panel wears the sixties dress (the 1960s
+    // set Era 3's close already wears: paper #F4EFE6, ink
+    // #26221F, olive #6B7F3E at the frame, and the set's
+    // orange deepened for the era line, #A34D14, in the
+    // room build's pattern). Era 5's panel stands in the
+    // standing dress, as Mockup 38 draws it: a new era's
+    // panel wears the standing dress until its own is
+    // authored, and no move stands in it — Era 5 keeps
+    // Era 4's building.
+    final bool sixties = _newSpan.index == 4;
     final Color paper = forties
         ? const Color(0xFFEFE9DC)
         : fifties
         ? const Color(0xFFF6EFE3)
+        : sixties
+        ? const Color(0xFFF4EFE6)
         : kPaperCream;
     final Color ink = forties
         ? const Color(0xFF2E2A26)
         : fifties
         ? const Color(0xFF2B2B2B)
+        : sixties
+        ? const Color(0xFF26221F)
         : kInkBrown;
     final Color frame = forties
         ? const Color(0xFF5B6236)
         : fifties
         ? const Color(0xFF1E7A78)
+        : sixties
+        ? const Color(0xFF6B7F3E)
         : kBrassGold.withValues(alpha: 0.8);
     final Color eraLine = forties
         ? const Color(0xFF9E2B25)
         : fifties
         ? const Color(0xFFE07856)
+        : sixties
+        ? const Color(0xFFA34D14)
         : kBrandNavy;
     Widget wordsRow(String label, StandingWords words) {
       return Padding(
@@ -1666,7 +1769,19 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               style: brandSerif(fontSize: 15, color: ink),
             ),
           ],
-          if (_newSpan.index == 2 || _newSpan.index == 3) ...<Widget>[
+          if (_newSpan.index == 4) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Secretary and Research Analyst to 1966, '
+              'Administrative Assistant and Research Analyst '
+              'through 1970, Research Analyst from 1971.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
+          if (_newSpan.index == 2 ||
+              _newSpan.index == 3 ||
+              _newSpan.index == 4) ...<Widget>[
             const SizedBox(height: 6),
             Text(
               'The venture book opens with the holdings carried '

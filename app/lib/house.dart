@@ -649,6 +649,94 @@ class _FixturesPageState extends State<FixturesPage> {
     }
   }
 
+  /// Takes the corporate form in its PUBLIC form at the
+  /// same taking (Decision 126): a house still in
+  /// partnership in or after 1970 meets the widened election
+  /// as it stands when it incorporates, the public form
+  /// offered beside the private — so this taking
+  /// incorporates the house and runs its offering on the
+  /// same morning.
+  void _incorporatePublic() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null ||
+        !incorporationOfferStanding(record, _today) ||
+        _today.compareTo(kPublicFormOfferFrom) < 0) {
+      return;
+    }
+    record.incorporatedOn = _today;
+    _runPublicOffering(record);
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Takes the public form on a house already incorporated
+  /// (Decision 126): the offering runs on the venture
+  /// desk's forms turned inward — a dated offer, a stated
+  /// share of the house sold, the proceeds split by kind —
+  /// with every figure TUNING, as the state file labels
+  /// them: the primary part enters the firm's capital, and
+  /// the secondary part goes to the selling owners and
+  /// never touches the house.
+  void _goPublic() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null || !publicFormOfferStanding(record, _today)) {
+      return;
+    }
+    _runPublicOffering(record);
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Declines the public form (Decision 126): the house
+  /// holds the private form it elected, and the widened
+  /// election does not stand again.
+  void _declinePublicForm() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null || !publicFormOfferStanding(record, _today)) {
+      return;
+    }
+    record.publicFormDeclined = true;
+    _notice = 'The house holds its private form: its stock '
+        'stands with its own members, and no share is '
+        'offered to the public.';
+    unawaited(_session.saveNow());
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// Runs the house's own public offering (Decision 126):
+  /// the house's standing value on this morning — its cash
+  /// and its own holdings at the morning's prices — carries
+  /// the TUNING offering figures of lib/bankruptcy_state
+  /// .dart, the primary proceeds are credited to the firm's
+  /// cash as permanent capital, and the offering stands in
+  /// the bankruptcy record beside the form it widened.
+  void _runPublicOffering(BankruptcyState record) {
+    final int houseValue = _engine.firmPortfolio.netWorthCents(
+      pack: _engine.pack,
+      asOf: _today,
+    );
+    final int proceeds = publicOfferingProceedsCents(houseValue);
+    final int primary = publicOfferingPrimaryCents(proceeds);
+    if (primary > 0) {
+      _engine.firmPortfolio.creditCash(primary);
+    }
+    record.publicFormOn = _today;
+    record.offeringProceedsCents = proceeds;
+    record.offeringPrimaryCents = primary;
+    _notice = 'The house stands in the public form from '
+        '${formatFullDate(_today)}: its offering raised '
+        '${formatCents(proceeds)}, of which '
+        '${formatCents(primary)} stands as new capital in '
+        'the firm and the rest went to the selling owners. '
+        'Its later settlements run against the corporation '
+        'alone, as a private corporation\u2019s do.';
+    unawaited(_session.saveNow());
+  }
+
   /// Declines the corporate form (Decision 116): the
   /// partnership form stands for the rest of the era, and
   /// the election does not stand again.
@@ -683,21 +771,51 @@ class _FixturesPageState extends State<FixturesPage> {
         _sectionHeading('The Corporate Form'),
         const SizedBox(height: 10),
         Text(
-          'Since June of this year the Exchange admits '
-          'corporations as member firms, and this house may '
-          'take the form: a private corporation, control held '
-          'by the house\u2019s own members, its capital locked '
-          'against withdrawal without the Exchange\u2019s '
-          'approval, and no public stock — public ownership '
-          'is not the era\u2019s to offer. If the house '
-          'incorporates, its later settlements run against '
-          'the corporation\u2019s own capital and assets and '
-          'stop there: the dynasty\u2019s wealth outside the '
-          'firm is no longer the backstop, and a judged '
-          'corporation is wound up at its settlement rather '
-          'than carried on. If the house declines, the '
-          'partnership form and its unlimited liability '
-          'stand for the rest of the era.',
+          _today.compareTo(kPublicFormOfferFrom) >= 0
+              ? 'Since June of 1953 the Exchange admits '
+                  'corporations as member firms, and since '
+                  '1970 it admits publicly held corporations '
+                  'as well: this house may take the form in '
+                  'either of its kinds. As a private '
+                  'corporation, control is held by the '
+                  'house\u2019s own members, its capital locked '
+                  'against withdrawal without the '
+                  'Exchange\u2019s approval, and no stock '
+                  'stands with the public. As a public '
+                  'corporation, the house sells a share of '
+                  'its own stock to the public — outside '
+                  'stockholders beside the dynasty\u2019s '
+                  'block, permanent capital raised in the '
+                  'market, and a public mark on the house '
+                  'itself — on the offering terms stated at '
+                  'the plaque, every figure of them the '
+                  'desk\u2019s tuning, as the record carries '
+                  'no figure for this house. In either kind, '
+                  'if the house incorporates, its later '
+                  'settlements run against the '
+                  'corporation\u2019s own capital and assets '
+                  'and stop there: the dynasty\u2019s wealth '
+                  'outside the firm is no longer the '
+                  'backstop, and a judged corporation is '
+                  'wound up at its settlement rather than '
+                  'carried on. If the house declines, the '
+                  'partnership form and its unlimited '
+                  'liability stand for the rest of the era.'
+              : 'Since June of this year the Exchange admits '
+                  'corporations as member firms, and this house may '
+                  'take the form: a private corporation, control held '
+                  'by the house\u2019s own members, its capital locked '
+                  'against withdrawal without the Exchange\u2019s '
+                  'approval, and no public stock — public ownership '
+                  'is not the era\u2019s to offer. If the house '
+                  'incorporates, its later settlements run against '
+                  'the corporation\u2019s own capital and assets and '
+                  'stop there: the dynasty\u2019s wealth outside the '
+                  'firm is no longer the backstop, and a judged '
+                  'corporation is wound up at its settlement rather '
+                  'than carried on. If the house declines, the '
+                  'partnership form and its unlimited liability '
+                  'stand for the rest of the era.',
           style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
         ),
         const SizedBox(height: 14),
@@ -710,10 +828,68 @@ class _FixturesPageState extends State<FixturesPage> {
               width: 300,
               onPressed: _incorporate,
             ),
+            if (_today.compareTo(kPublicFormOfferFrom) >= 0)
+              DeskPlaque(
+                label: 'Incorporate and Offer Shares to the Public',
+                width: 300,
+                onPressed: _incorporatePublic,
+              ),
             DeskPlaque(
               label: 'Remain a Partnership',
               width: 300,
               onPressed: _declineIncorporation,
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+      ];
+    }
+    if (publicFormOfferStanding(record, _today)) {
+      // The widened election (Decision 126): the house
+      // stands incorporated in its private form, and since
+      // 1970 the Exchange admits the public form beside it,
+      // at this same seat.
+      return <Widget>[
+        _sectionHeading('The Corporate Form'),
+        const SizedBox(height: 10),
+        Text(
+          'The house stands incorporated from '
+          '${formatFullDate(record.incorporatedOn!)}: a '
+          'private corporation, its settlements running '
+          'against its own capital and assets. Since 1970 '
+          'the Exchange admits publicly held corporations as '
+          'member firms, and this house may take the second '
+          'step: its own stock sold to the public, outside '
+          'stockholders beside the dynasty\u2019s block, and '
+          'permanent capital raised in the market. The '
+          'offering runs on the venture desk\u2019s forms '
+          'turned inward — a stated share of the house sold, '
+          'the proceeds split between new capital for the '
+          'house and payment to the selling owners — and '
+          'every figure of it is the desk\u2019s tuning, as '
+          'the record carries no figure for this house. A '
+          'public corporation\u2019s settlements run against '
+          'the corporation alone, as a private '
+          'corporation\u2019s do: the outside stockholders '
+          'are owners, and their loss at a failure stands in '
+          'their stock. If the house holds its private form, '
+          'the election does not stand again.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: <Widget>[
+            DeskPlaque(
+              label: 'Offer Shares to the Public',
+              width: 300,
+              onPressed: _goPublic,
+            ),
+            DeskPlaque(
+              label: 'Hold the Private Form',
+              width: 300,
+              onPressed: _declinePublicForm,
             ),
           ],
         ),
@@ -725,10 +901,27 @@ class _FixturesPageState extends State<FixturesPage> {
         _sectionHeading('The Corporate Form'),
         const SizedBox(height: 10),
         Text(
-          'The house stands incorporated from '
-          '${formatFullDate(record.incorporatedOn!)}: a '
-          'private corporation, its settlements running '
-          'against its own capital and assets.',
+          record.publicFormOn != null
+              ? 'The house stands in the public form from '
+                  '${formatFullDate(record.publicFormOn!)}: '
+                  'its offering raised '
+                  '${formatCents(record.offeringProceedsCents)}, '
+                  'of which '
+                  '${formatCents(record.offeringPrimaryCents)} '
+                  'stands as new capital in the firm, and its '
+                  'settlements run against the corporation '
+                  'alone.'
+              : record.publicFormDeclined
+                  ? 'The house stands incorporated from '
+                      '${formatFullDate(record.incorporatedOn!)}: '
+                      'a private corporation by its own '
+                      'election under the widened offer of '
+                      '1970, its settlements running against '
+                      'its own capital and assets.'
+                  : 'The house stands incorporated from '
+                      '${formatFullDate(record.incorporatedOn!)}: a '
+                      'private corporation, its settlements running '
+                      'against its own capital and assets.',
           style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
         ),
         const SizedBox(height: 26),

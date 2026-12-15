@@ -119,6 +119,28 @@ const int kBankruptcyPriorityWindowWeeks = 13;
 /// and 1970), and each later figure keys in here, at this
 /// one point, when its era lands; every date takes Era 1's
 /// figure until then.
+///
+/// ERA 4 VERIFICATION (Decision 122, Dec 14, 2026, read
+/// from the era's statute by ERA4-BANKRUPTCY-TERMS-
+/// RESEARCH-2026-12-14-v1.md, Section 3): the figure is
+/// confirmed for 1963–1974 entire — $600 per broker, wages
+/// and commissions earned within three months, second in
+/// the order under Section 64(a)(2) — verified inside the
+/// era at both ends, by the Supreme Court in Joint Industry
+/// Board v. United States, 391 U.S. 224 (May 20, 1968),
+/// quoting the clause entire, and in Otte v. United States,
+/// 419 U.S. 43 (November 19, 1974), applying it to claims
+/// at the cap. NO KEYING POINT STANDS INSIDE 1963–1974:
+/// the amendments of 1966 and the re-enactment of 1967 left
+/// the clause unchanged, and its next move — to $2,000
+/// under Section 507(a)(3) — stands at October 1, 1979, in
+/// Era 5. This one function therefore returns the one
+/// figure for every Era 4 date, exactly as it does for
+/// Era 3, and the capital test beside it stands confirmed
+/// the same way (Decision 109's 2,000 percent, read in the
+/// Exchange's own Rule 325 on the era's positions through
+/// 1974, its reform standing in 1975): neither figure keys
+/// inside the era, and neither was changed by this build.
 int bankruptcyWagePriorityCapCents(GameDate date) {
   return 60000;
 }
@@ -286,6 +308,210 @@ bool corporateCarryOnStands(
   BankruptcyJudgment judgment,
 ) {
   return !state.incorporatedOnDate(judgment.judgedOn);
+}
+
+// ---------------------------------------------------------------------------
+// SIPC (Decision 127, Dec 14, 2026): the Securities
+// Investor Protection Act of 1970, Public Law 91-598,
+// enacted December 30, 1970, created the Securities
+// Investor Protection Corporation, standing behind customer
+// property at a failed firm with advances of its own funds
+// to $50,000 per customer, of which not more than $20,000
+// for cash — the enacted figures, unamended through 1974.
+// Gregory rules: SIPC stands as LANGUAGE AND ANNOUNCEMENT
+// ONLY. The Act is announced in the news deck at its date
+// (another build's file), and from December 30, 1970 the
+// settlement terms name the Corporation and its enacted
+// figures at full strength, in the terms' own voice below.
+// NO SETTLEMENT FIGURE MOVES: the statute advances only
+// the excess of a customer's net equity over the ratable
+// share of customer property, and Decision 98's wall keeps
+// that property whole at every settlement in every era, so
+// the excess stands at zero for every customer at every
+// failure — the game granted its customers in 1926, by
+// decision, a wholeness the era's customers only received
+// an insurer behind in 1970. No shortfall is commissioned
+// against Decision 98, no per-customer net-equity ledger is
+// built, and Decision 98's wall stands untouched.
+// ---------------------------------------------------------------------------
+
+/// The morning the Securities Investor Protection Act
+/// stands enacted: December 30, 1970 (Public Law 91-598,
+/// 84 Stat. 1636).
+const GameDate kSipcActFrom = GameDate(year: 1970, month: 12, day: 30);
+
+/// The Act's enacted limit of advances, per customer, in
+/// cents: $50,000 (Public Law 91-598, Section 6(f)(1)(A)).
+/// A terms figure, named at full enacted strength; no
+/// settlement pays it, for the reason stated above.
+const int kSipcLimitPerCustomerCents = 5000000;
+
+/// Of that limit, the most that may answer for cash, in
+/// cents: $20,000, as enacted, unamended through 1974 (its
+/// next move, to $40,000, stands in 1978, in Era 5).
+const int kSipcCashLimitPerCustomerCents = 2000000;
+
+/// Whether a judgment morning stands under the Act: on or
+/// after December 30, 1970.
+bool sipcApplies(GameDate date) {
+  return date.compareTo(kSipcActFrom) >= 0;
+}
+
+/// The Act's place in a settlement's terms, in the terms'
+/// own voice (Decision 127): stated where the judgment's
+/// morning stands under the Act, and empty before it — a
+/// pre-1971 settlement is given no insurer the era did not
+/// have. The sentence names the Corporation, the Act, and
+/// the enacted figures at full strength, and carries the
+/// documented reason no figure moves with it.
+String bankruptcySipcSentence(GameDate date) {
+  if (!sipcApplies(date)) {
+    return '';
+  }
+  return 'From December 30, 1970 the failure of a member '
+      'house stands as a liquidation under the Securities '
+      'Investor Protection Act of 1970 (Public Law 91-598): '
+      'the customer fund stands first, as it has since '
+      '1938, and the Securities Investor Protection '
+      'Corporation stands behind the fund with advances of '
+      'its own to \$50,000 for each customer, of which not '
+      'more than \$20,000 may answer for cash, from a fund '
+      'the assessments of the member houses build to '
+      '\$150,000,000 with a line of \$1,000,000,000 through '
+      'the Commission from the Treasury behind it. The '
+      'Corporation advances only what a customer\u2019s net '
+      'equity stands beyond that customer\u2019s ratable '
+      'share of the customer property — and the wall of '
+      'this house keeps that property whole, as it has '
+      'always stood, so the share stands whole and the '
+      'advance the Act answers stands at nothing: the '
+      'Act\u2019s protection is named here at its full '
+      'enacted strength, and no figure of this settlement '
+      'moves for it. ';
+}
+
+// ---------------------------------------------------------------------------
+// THE PUBLIC FORM (Decision 126, Dec 14, 2026): in 1970
+// the Exchange admitted publicly held corporations as
+// member firms — it acted in March and June of that year,
+// on the demonstrated need of additional capital; no
+// single operative day stands in the record, and the
+// honest keying is the year 1970 — and Decision 116's
+// election widens: a house that has incorporated may elect
+// the public form, its own stock sold to the public, or
+// hold the private form, and a house still in partnership
+// takes the widened election as it stands when it
+// incorporates, the public form offered beside the private
+// at the same seat. The public offering runs on the
+// venture desk's forms turned inward (Decisions 49, 75,
+// and 76: a dated offer, a stated ticket taken whole or
+// passed, staged outcomes on the record's dates, firm
+// capital only) — the house's own offering carried the way
+// the desk carries an offering, the firm standing where an
+// issuer stands, its election taken at the Fixture Catalog
+// page where the private election stands. The era's own
+// picture of the form stands in the research: Donaldson,
+// Lufkin & Jenrette first in 1970, about $11 million raised
+// at $15 a share; Merrill Lynch at full scale on June 23,
+// 1971, four million shares at $28, half sold by the
+// company and half by stockholders; Reynolds Securities
+// and Bache & Co. in 1971 — a small first wave, its
+// proceeds split by kind, primary shares putting new money
+// into the house's capital permanently and secondary shares
+// paying the selling owners and never touching the house.
+// EVERY FIGURE OF THE GAME'S OWN OFFERING IS TUNING, in the
+// TUNING block below: the record carries how the era's
+// houses used the admission, and no offering figure of the
+// game's own house stands in any source. A public
+// corporation's later settlements run against the
+// corporation alone, exactly as the private form's do
+// (corporateCarryOnStands reads the incorporation, not the
+// form's publicity): the outside stockholders are owners,
+// not creditors, and at a failure their loss stands in
+// their stock.
+// ---------------------------------------------------------------------------
+
+/// The year the public form first stands offered: 1970.
+/// The Exchange acted in March and June of that year and no
+/// source consulted carries a single operative day, so the
+/// offer keys on the year's first morning, stated here so
+/// the build does not have to guess it.
+const GameDate kPublicFormOfferFrom = GameDate(year: 1970, month: 1, day: 1);
+
+// ---------------------------------------------------------------------------
+// TUNING — the public offering's figures (Decision 126:
+// every figure of the offering is TUNING, labeled as such).
+// ---------------------------------------------------------------------------
+
+/// TUNING: the share of the house the offering sells, in
+/// percent of the whole. The era's pattern is a minority
+/// sold and the founders left the largest single holders
+/// (the DLJ record); no figure for the game's own house
+/// stands in any source.
+const int kPublicOfferingPercentSold = 25;
+
+/// TUNING: of the shares sold, the share that are PRIMARY
+/// — new shares whose proceeds enter the firm's capital —
+/// in percent. Merrill's offering of June 23, 1971 split
+/// evenly, half sold by the company and half by
+/// stockholders; the even split is the era's complete
+/// picture, carried here as the desk's tuning form. The
+/// secondary proceeds go to the selling owners and never
+/// touch the house.
+const int kPublicOfferingPrimaryPercent = 50;
+
+/// TUNING: the offering's price, as a share of the house's
+/// standing value on the offering morning — the mark the
+/// market sets on the house, read at nine tenths of its
+/// standing value in the settlement's own sacrifice
+/// proportion (Decision 104's figure, borrowed for the
+/// offering and labeled tuning here): the public mark cuts
+/// both ways, as DLJ's fall from $15 to $1.75 records, and
+/// no offering price for the game's own house stands in
+/// any source.
+const int kPublicOfferingPriceNumerator = 9;
+const int kPublicOfferingPriceDenominator = 10;
+
+/// The offering's whole proceeds, in cents, on a standing
+/// value for the house: the TUNING share sold, at the
+/// TUNING offering price. The one computation both the
+/// panel's statement and the offering itself read.
+int publicOfferingProceedsCents(int houseValueCents) {
+  final int marked = (houseValueCents * kPublicOfferingPriceNumerator +
+          kPublicOfferingPriceDenominator ~/ 2) ~/
+      kPublicOfferingPriceDenominator;
+  return marked * kPublicOfferingPercentSold ~/ 100;
+}
+
+/// Of the offering's proceeds, the primary part, in cents:
+/// the new capital that enters the firm. The rest is the
+/// secondary part, paid to the selling owners.
+int publicOfferingPrimaryCents(int proceedsCents) {
+  return proceedsCents * kPublicOfferingPrimaryPercent ~/ 100;
+}
+
+/// Whether the public form's election stands open to the
+/// firm on [date] (Decision 126): the admission's year has
+/// come, the house stands incorporated (the public form
+/// presupposes the corporate form — only a corporation has
+/// stock to sell), and the house has neither taken the
+/// public form nor declined it. A house still in
+/// partnership meets this election as it stands when it
+/// incorporates: the panel offers the public form beside
+/// the private at that taking (lib/house.dart).
+bool publicFormOfferStanding(BankruptcyState state, GameDate date) {
+  return date.compareTo(kPublicFormOfferFrom) >= 0 &&
+      state.incorporatedOn != null &&
+      state.publicFormOn == null &&
+      !state.publicFormDeclined;
+}
+
+/// Whether the house stands in the public form on [date]:
+/// it took the form, and the morning stands on or after
+/// the taking.
+bool publicFormOnDate(BankruptcyState state, GameDate date) {
+  return state.publicFormOn != null &&
+      date.compareTo(state.publicFormOn!) >= 0;
 }
 
 /// The test's ceiling, in percent: aggregate indebtedness
@@ -509,6 +735,10 @@ class BankruptcyState {
     this.capitalTestLastComputedYear = 0,
     this.incorporatedOn,
     this.incorporationDeclined = false,
+    this.publicFormOn,
+    this.publicFormDeclined = false,
+    this.offeringProceedsCents = 0,
+    this.offeringPrimaryCents = 0,
     List<BankruptcyEvent>? events,
   }) : events = events ?? <BankruptcyEvent>[];
 
@@ -564,6 +794,33 @@ class BankruptcyState {
     return incorporatedOn != null && date.compareTo(incorporatedOn!) >= 0;
   }
 
+  /// The morning the house took the PUBLIC form (Decision
+  /// 126), where it has: from 1970 an incorporated house may
+  /// sell its own stock to the public, and this is the
+  /// morning its offering stood. Null on every house that
+  /// stands private or in partnership, which is every
+  /// record written before the widening was built.
+  GameDate? publicFormOn;
+
+  /// Whether the house has declined the public form
+  /// (Decision 126): a decline stands, the private form
+  /// standing as elected, exactly as a decline of the
+  /// corporate form stands under Decision 116. False where
+  /// the widened election has not been made.
+  bool publicFormDeclined;
+
+  /// The whole proceeds of the house's public offering, in
+  /// cents, where one stood (Decision 126, TUNING figures
+  /// all): the offering's own record, stated on the catalog
+  /// page after the taking. Zero where no offering stood.
+  int offeringProceedsCents;
+
+  /// Of those proceeds, the primary part that entered the
+  /// firm's capital, in cents; the rest went to the selling
+  /// owners and never touched the house. Zero where no
+  /// offering stood.
+  int offeringPrimaryCents;
+
   /// The resolved failures, in the order they fell.
   final List<BankruptcyEvent> events;
 
@@ -596,6 +853,16 @@ class BankruptcyState {
           ? null
           : GameDate.fromJson(map['incorporatedOn']),
       incorporationDeclined: map['incorporationDeclined'] == true,
+      publicFormOn: map['publicFormOn'] == null
+          ? null
+          : GameDate.fromJson(map['publicFormOn']),
+      publicFormDeclined: map['publicFormDeclined'] == true,
+      offeringProceedsCents: map['offeringProceedsCents'] is int
+          ? map['offeringProceedsCents'] as int
+          : 0,
+      offeringPrimaryCents: map['offeringPrimaryCents'] is int
+          ? map['offeringPrimaryCents'] as int
+          : 0,
       events: <BankruptcyEvent>[
         for (final Object? entry in asArray(map['events'], 'events'))
           BankruptcyEvent.fromJson(entry),
@@ -618,6 +885,12 @@ class BankruptcyState {
         if (incorporatedOn != null)
           'incorporatedOn': incorporatedOn!.toJson(),
         if (incorporationDeclined) 'incorporationDeclined': true,
+        if (publicFormOn != null) 'publicFormOn': publicFormOn!.toJson(),
+        if (publicFormDeclined) 'publicFormDeclined': true,
+        if (offeringProceedsCents != 0)
+          'offeringProceedsCents': offeringProceedsCents,
+        if (offeringPrimaryCents != 0)
+          'offeringPrimaryCents': offeringPrimaryCents,
       };
 
   /// The canonical byte form of this record: the encoding
@@ -633,6 +906,10 @@ class BankruptcyState {
       other.capitalTestLastComputedYear == capitalTestLastComputedYear &&
       other.incorporatedOn == incorporatedOn &&
       other.incorporationDeclined == incorporationDeclined &&
+      other.publicFormOn == publicFormOn &&
+      other.publicFormDeclined == publicFormDeclined &&
+      other.offeringProceedsCents == offeringProceedsCents &&
+      other.offeringPrimaryCents == offeringPrimaryCents &&
       _bankruptcyEventsEqual(other.events, events);
 
   @override
@@ -643,6 +920,10 @@ class BankruptcyState {
         capitalTestLastComputedYear,
         incorporatedOn,
         incorporationDeclined,
+        publicFormOn,
+        publicFormDeclined,
+        offeringProceedsCents,
+        offeringPrimaryCents,
         Object.hashAll(events),
       );
 }

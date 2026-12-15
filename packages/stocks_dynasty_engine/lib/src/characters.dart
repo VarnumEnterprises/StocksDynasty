@@ -162,14 +162,20 @@ class OfficeCharacter {
 /// forward through 1954, Executive Secretary and Analyst through
 /// 1959, and Secretary and Research Analyst from 1960 to 1962; the
 /// standing title resumes in 1963, and later eras settle their own
-/// titles in their own studies.
+/// titles in their own studies. Era 4's keying stands ruled by
+/// Decision 123 (Dec 14, 2026): Secretary and Research Analyst
+/// carried forward from 1963 through 1966, Administrative Assistant
+/// and Research Analyst from 1967 through 1970, and Research Analyst
+/// standing alone from 1971 through 1974; the standing later titles
+/// resume from 1975 exactly as they stood.
 String assistantRoleTitle({required int forYear}) {
   if (forYear < 1942) return 'Office Clerk';
   if (forYear < 1946) return 'Office Secretary';
   if (forYear < 1955) return 'Secretary and Analyst';
   if (forYear < 1960) return 'Executive Secretary and Analyst';
-  if (forYear < 1963) return 'Secretary and Research Analyst';
-  if (forYear < 1970) return 'Secretary and Research Assistant';
+  if (forYear < 1967) return 'Secretary and Research Analyst';
+  if (forYear < 1971) return 'Administrative Assistant and Research Analyst';
+  if (forYear < 1975) return 'Research Analyst';
   if (forYear < 1995) return 'Research Analyst';
   if (forYear < 2015) return 'Senior Analyst';
   return 'AI-Era Research Assistant';

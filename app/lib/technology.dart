@@ -120,10 +120,46 @@ bool fiftiesDressStanding(GameDate date) =>
     date.compareTo(kFiftiesDressFrom) >= 0 &&
     date.compareTo(kSixtiesDressFrom) < 0;
 
+/// The first morning of the room's seventies dress: the
+/// palette turn of January 1, 1970, the Era 4 groundwork's
+/// turn, mid-era — the palettes follow the decade and the
+/// era does not, so Era 4 opens in the sixties set it
+/// shares with Era 3's close and turns seven years in.
+/// The set: paper #EFE6D0, ink #33291F, burnt orange
+/// #B4551F, and ochre #7A5A30, navy and brass constant;
+/// the word red is the set's burnt orange deepened,
+/// #8A3E12 (Mockup 38's drawing judgment, carried in
+/// lib/founding.dart's dress).
+const GameDate kSeventiesDressFrom = GameDate(year: 1970, month: 1, day: 1);
+
 /// Whether the room stands in its sixties dress on [date]:
-/// from the turn of 1960 on.
+/// from the turn of 1960 until the turn of 1970.
 bool sixtiesDressStanding(GameDate date) =>
-    date.compareTo(kSixtiesDressFrom) >= 0;
+    date.compareTo(kSixtiesDressFrom) >= 0 &&
+    date.compareTo(kSeventiesDressFrom) < 0;
+
+/// Whether the room stands in its seventies dress on
+/// [date]: from the turn of 1970 on.
+bool seventiesDressStanding(GameDate date) =>
+    date.compareTo(kSeventiesDressFrom) >= 0;
+
+/// The first morning in the new building: January 1,
+/// 1963, Era 4's opening (Decisions 120 and 121). The
+/// firm moves twice in the century — at Era 4 and at
+/// Era 7 — and this is the first move: the larger layout
+/// of Mockup 37 v4 stands for dates from this morning,
+/// and Eras 5 and 6 keep the building on the same walls.
+/// Eras 1 to 3 keep the old building's layout exactly as
+/// built. The room switch is date-keyed, on the pattern
+/// of the dress turns above: the date is the switch, and
+/// the layout the room builds reads it in
+/// lib/founding.dart.
+const GameDate kNewBuildingFrom = GameDate(year: 1963, month: 1, day: 1);
+
+/// Whether the room stands in the new building on [date]:
+/// from the move of January 1, 1963 on.
+bool newBuildingStanding(GameDate date) =>
+    date.compareTo(kNewBuildingFrom) >= 0;
 
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series
