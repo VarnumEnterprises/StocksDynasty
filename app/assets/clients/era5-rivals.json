@@ -1,0 +1,109 @@
+{
+ "built": "2026-12-14",
+ "houses": [
+  {
+   "id": "dean-witter-company",
+   "knownFor": "A wire house out of San Francisco with offices across the country; merged with Reynolds Securities in 1978 to form Dean Witter Reynolds, and active at the era close.",
+   "name": "Dean Witter and Company",
+   "standing": 65
+  },
+  {
+   "id": "ef-hutton-company",
+   "knownFor": "A national wire house of New York, in business since 1904; on May 2, 1985 it pleaded guilty to 2,000 counts of mail and wire fraud in its check-handling practices, and on Dec 3, 1987, after heavy crash losses, it agreed to merge into Shearson Lehman Brothers, the combination taking effect in 1988.",
+   "name": "E. F. Hutton and Company",
+   "standing": 60
+  },
+  {
+   "id": "bache-company",
+   "knownFor": "A New York house whose name goes back to the last century; acquired by the Prudential Insurance Company of America in 1981 for $385 million and renamed Prudential-Bache Securities: the insurance age of the brokerage business begins on this line.",
+   "name": "Bache and Company",
+   "standing": 55
+  },
+  {
+   "id": "t-rowe-price-associates",
+   "knownFor": "The growth house of T. Rowe Pryce; its principal’s retirement stands as Era 4 wrote it, and the house offered its own shares to the public in 1986.",
+   "name": "T. Rowe Price and Associates",
+   "standing": 45
+  },
+  {
+   "id": "merrill-lynch-pierce-fenner-beane",
+   "knownFor": "The largest house in the country; on May Day itself it raised its retail rates while the discounters cut theirs, and it weathers the 1987 crash with heavy trading losses, diminished in the quarter and undiminished in the standings.",
+   "name": "Merrill Lynch, Pierce, Fenner and Smith",
+   "standing": 90
+  },
+  {
+   "id": "templeton-dobbrow-vance",
+   "knownFor": "A house buying the whole world cheap; its Templeton Growth Fund, opened November 29, 1954, met the falls of the era on its own doctrine.",
+   "name": "Templeton, Dobbrow and Vance",
+   "standing": 40
+  },
+  {
+   "id": "dreyfus-corporation",
+   "knownFor": "The fund house of the go-go years, standing in this era beside a new competitor of its own kind: the index fund and the no-load complex, selling the pooled book a product whose argument is that its managers should not be paid.",
+   "name": "The Dreyfus Corporation",
+   "standing": 50
+  },
+  {
+   "id": "walter-j-schloss-associates",
+   "knownFor": "Small on purpose: a Graham-school net-net house that weathered both falls of the era without a dated incident, holding dull names through 1973 and 1974.",
+   "name": "Walter J. Schloss Associates",
+   "standing": 35
+  },
+  {
+   "id": "aw-jones-company",
+   "knownFor": "Formed in 1949 by Alfred Winslow Jones; the form it pioneered — long and short together, a share of profits as the fee — stands in this era as ordinary furniture of the institutional market, and the house’s standings weight holds at the level Era 4 graded.",
+   "name": "A. W. Jones and Company",
+   "standing": 55
+  },
+  {
+   "id": "du-pont-glore-forgan-and-company",
+   "knownFor": "A house founded on a great chemical fortune; brought to the edge of insolvency in 1970 and saved by capital advanced by H. Ross Perot, and visibly smaller for the rest of the era.",
+   "name": "Du Pont, Glore Forgan and Company",
+   "standing": 45
+  },
+  {
+   "id": "donaldson-lufkin-and-jenrette",
+   "knownFor": "Founded in December 1959 on a research-first model and the first member firm of the Exchange to offer its own equity to the public, in 1970; acquired by the Equitable Life Assurance Society in 1985.",
+   "name": "Donaldson, Lufkin and Jenrette",
+   "standing": 50
+  },
+  {
+   "id": "muriel-siebert-company",
+   "knownFor": "The register’s first discount line, on May Day itself: Siebert, an Exchange member since Dec 28, 1967 and the first woman to hold a seat, cut her rates for individual investors in half on May 1, 1975, placed the firm in a blind trust in 1977 to serve as New York’s Superintendent of Banks, and returned in 1982.",
+   "name": "Muriel Siebert and Company",
+   "standing": 55
+  },
+  {
+   "id": "charles-schwab-company",
+   "knownFor": "The discount form’s defining house: on May Day, 1975 it cut its rates by more than half and built the model entire — salaried brokers, no advice bundled, execution sold on price and reliability — growing to the discount field’s leadership and offering its shares to the public in 1987. Its founder stands in the circle, drawn as one fact.",
+   "name": "Charles Schwab and Company",
+   "standing": 75
+  },
+  {
+   "id": "quick-and-reilly",
+   "knownFor": "A New York house that launched its discount service on May Day itself, in 1975: the discount field’s second New York name, proof the form was a morning the whole street woke to.",
+   "name": "Quick and Reilly",
+   "standing": 50
+  },
+  {
+   "id": "fidelity-investments",
+   "knownFor": "The great fund complex, which entered discount execution in the era’s middle years, joining the fund and the cheap trade under one roof; its fund arm is Peter Lynche’s house, drawn as one fact.",
+   "name": "Fidelity Investments",
+   "standing": 80
+  },
+  {
+   "id": "vanguard-group",
+   "knownFor": "Not a broker, and entered deliberately: a fund complex owned by its own funds, selling directly to the public without a sales load, and from Aug 31, 1976 offering the First Index Investment Trust — the era’s slowest and most dangerous rival, taking no clients in a quarter anyone notices and never giving them back.",
+   "name": "The Vanguard Group",
+   "standing": 70
+  },
+  {
+   "id": "scottsdale-securities",
+   "knownFor": "The discount form’s second generation: Rodger Riney founded the house in Scottsdale, Arizona in 1980, opening on May 1, five years to the day after May Day, competing on price and local service together.",
+   "name": "Scottsdale Securities",
+   "standing": 40
+  }
+ ],
+ "rules": "The seventeen registers of Era 5 per ERA5-PEOPLE-RESEARCH-2026-12-14-v1, Section 6: eleven carried full-service houses persist, age, merge, and in two cases exit by absorption or agreement inside the era (Bache absorbed by Prudential in 1981; Hutton’s merger into Shearson Lehman Brothers agreed Dec 3, 1987 and completed in the next era), and a second register of six discount-age houses joins beside them, the era’s new kind of rival entire, competing on the price May Day freed: a discount house does not poach a client; it publishes a price, and the client poaches himself. Goodbody and Company and Hayden, Stone and Company exited inside Era 4 and do not carry. The era’s weather — the ESM collapse of March 1985, the Hutton plea of May 2, 1985, and the crash of Oct 19, 1987, from which no great house fell outright — stands over both registers and is carried in words, never as a per-house figure. As placed by the Era 5 transition build (Dec 14, 2026): the standings of the six joining houses are TUNING figures in the roster manner, the carried houses keep their Era 4 figures, and each knownFor stands compressed to the roster one line on the research facts, in the research own construction register.",
+ "title": "Stocks Dynasty — Era 5 Rival Houses"
+}

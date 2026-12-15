@@ -82,6 +82,7 @@ import 'client_state.dart';
 import 'company.dart';
 import 'founding.dart';
 import 'house_state.dart';
+import 'index_fund.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray.dart';
@@ -115,6 +116,13 @@ const String kEra3ClientBookAsset = 'assets/clients/era3-clients.json';
 /// and the era's five new clients. Loaded and merged on the
 /// Era 3 terms, the Era 4 record winning by id.
 const String kEra4ClientBookAsset = 'assets/clients/era4-clients.json';
+
+/// The Era 5 client file (the Era 5 transition build, Dec
+/// 14, 2026): the book's fifth-era people — the fifteen
+/// carried clients as full records under their standing ids,
+/// and the era's five new clients. Loaded and merged on the
+/// Era 4 terms, the Era 5 record winning by id.
+const String kEra5ClientBookAsset = 'assets/clients/era5-clients.json';
 
 /// The history line every account opens with, dated the morning
 /// the client joined the book.
@@ -604,8 +612,16 @@ Future<ClientRoster> loadClientRoster() {
     final String era4Text = await rootBundle.loadString(
       kEra4ClientBookAsset,
     );
+    final String era5Text = await rootBundle.loadString(
+      kEra5ClientBookAsset,
+    );
     final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
-    for (final String eraText in <String>[era2Text, era3Text, era4Text]) {
+    for (final String eraText in <String>[
+      era2Text,
+      era3Text,
+      era4Text,
+      era5Text,
+    ]) {
       for (final ClientPerson person in parseClientPeople(eraText)) {
         final int index = people.indexWhere(
           (ClientPerson standing) => standing.id == person.id,
@@ -1948,7 +1964,9 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       ),
       const SizedBox(height: 10),
     ];
-    if (account.cashCents == 0 && account.holdings.isEmpty) {
+    if (account.cashCents == 0 &&
+        account.holdings.isEmpty &&
+        account.indexFund.isEmpty) {
       children.add(
         Text(
           'No funds placed yet. Shares bought for '
@@ -1956,6 +1974,7 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
           style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
         ),
       );
+      children.addAll(_indexFundPanel(person, account));
       return children;
     }
     children.add(
@@ -1980,10 +1999,134 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       _accountFigure(
         'Account Value',
         formatCents(
-          account.accountValueCents(pack: _engine.pack, asOf: _today),
+          account.accountValueCents(pack: _engine.pack, asOf: _today) +
+              (indexFundHoldingValueCents(
+                    pack: _engine.pack,
+                    holding: account.indexFund,
+                    on: _today,
+                  ) ??
+                  0),
         ),
       ),
     );
+    children.addAll(_indexFundPanel(person, account));
+    return children;
+  }
+
+  /// The index fund's place in the account (Era 5,
+  /// Decision 135, choice 7): from August 31, 1976 the
+  /// First Index Investment Trust stands in the client
+  /// book. In its first season the desk may place the
+  /// client in it at the window, at the window's load —
+  /// the load figure the desk's tuning, no figure for
+  /// this fund standing in any source read. From the
+  /// no-load turn of early 1977 the desk places no more:
+  /// a holding stands as a directly held, no-load holding
+  /// the firm shows and services, paying the firm no
+  /// commission, and the firm's own book holds no position
+  /// in either season. The holding's value reads the
+  /// fund's unit value, a construction from the game's own
+  /// universe, labeled as such where it stands.
+  List<Widget> _indexFundPanel(
+    ClientPerson person,
+    ClientAccountState account,
+  ) {
+    if (!indexFundStanding(_today) || _session.clientBook == null) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'The Index Fund',
+        style: brandSerif(
+          fontSize: 17,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+    ];
+    if (!account.indexFund.isEmpty) {
+      final int? value = indexFundHoldingValueCents(
+        pack: _engine.pack,
+        holding: account.indexFund,
+        on: _today,
+      );
+      children.add(
+        Text(
+          '${person.name} holds the First Index Investment '
+          'Trust at ${formatCents(account.indexFund.costCents)} '
+          'of cost, standing at '
+          '${value == null ? 'a value no morning can yet read' : formatCents(value)} '
+          'on the fund\u2019s constructed value — a value read '
+          'from the market this house trades in, less the '
+          'fund\u2019s documented expense charge. '
+          '${indexFundWindowOpen(_today) ? 'The placement window stands open.' : 'Since the no-load turn the holding stands held directly, and pays this firm no commission.'}',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+    } else if (indexFundWindowOpen(_today) && !account.isClosed) {
+      children.add(
+        Text(
+          'The First Index Investment Trust stands at the '
+          'window: the first fund of its kind, offered to '
+          'the public on August 31, 1976, carrying no '
+          'management fee. The desk may place '
+          '${person.objectivePronoun} in it here, at the '
+          'window\u2019s load — the load the desk\u2019s '
+          'tuning figure, no load for this fund standing '
+          'in any source read.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      children.add(const SizedBox(height: 10));
+      children.add(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final int amount in <int>[100000, 250000, 500000])
+              if (account.cashCents >= amount)
+                DeskPlaque(
+                  label: 'Place ${formatCents(amount)}',
+                  width: 190,
+                  height: 44,
+                  onPressed: () {
+                    final IndexFundPlacementResult result =
+                        placeClientInIndexFund(
+                          engine: _engine,
+                          book: _session.clientBook!,
+                          account: account,
+                          person: person,
+                          amountCents: amount,
+                          today: _today,
+                        );
+                    if (result.done) {
+                      unawaited(_session.saveNow());
+                    }
+                    if (mounted) {
+                      setState(() {});
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(result.message)),
+                      );
+                    }
+                  },
+                ),
+          ],
+        ),
+      );
+    } else {
+      children.add(
+        Text(
+          'The First Index Investment Trust stands held '
+          'directly since the no-load turn of early 1977: '
+          'this desk places no client in it now, and a '
+          'holding stands in the book where a client holds '
+          'it, paying this firm no commission.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+    }
     return children;
   }
 

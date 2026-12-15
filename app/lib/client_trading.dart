@@ -45,6 +45,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
 import 'clients.dart';
+import 'commission.dart';
 import 'founding.dart' show formatCents;
 import 'house.dart';
 import 'house_state.dart';
@@ -112,8 +113,10 @@ ClientTicketQuote? quoteClientTicket({
   return ClientTicketQuote(
     pricePerShare: point.closeEighths,
     tradeValueCents: point.closeEighths.settlementCents(shares: ticket.shares),
-    commissionCents: engine.commissions.commissionCentsOn(
-      today,
+    commissionCents: houseCommissionCentsOn(
+      schedule: engine.commissions,
+      house: house,
+      date: today,
       priceEighths: point.closeEighths,
       shares: ticket.shares,
     ),

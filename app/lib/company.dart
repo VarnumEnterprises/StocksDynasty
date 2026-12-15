@@ -446,6 +446,34 @@ class CompanyDetailPage extends StatelessWidget {
           const SizedBox(height: 8),
           _optionsBlock(pack, company, today, current),
         ],
+        // Listed puts (Era 5, Decision 135): the record
+        // stages the put list from a pilot whose names no
+        // source read carries, so on a name carrying calls
+        // the page states the put standing from June 3,
+        // 1977 and names no company — the same standing the
+        // desk states.
+        if (optionsCarriedOn(company, today) &&
+            current != null &&
+            optionsPutsStanding(today)) ...<Widget>[
+          const SizedBox(height: 18),
+          _sectionHeader('Listed Puts'),
+          const SizedBox(height: 8),
+          Text(
+            'Listed puts stand in the record from June 3, '
+            '1977, on a pilot of twenty-five corporations, '
+            'five allotted to each of five exchanges, drawn '
+            'from the names already carrying calls. No '
+            'source the desk can read names any of the '
+            'twenty-five, so this page names no company '
+            'for the put side, on this name or any other, '
+            'until a source names the pilot names.',
+            style: TextStyle(
+              fontSize: 14.5,
+              color: kInkBrown.withValues(alpha: 0.85),
+              height: 1.5,
+            ),
+          ),
+        ],
         const SizedBox(height: 18),
         Container(height: 1.5, color: const Color(0xFFD8CBA6)),
         const SizedBox(height: 18),
@@ -697,10 +725,16 @@ class CompanyDetailPage extends StatelessWidget {
       pack.seriesFor(companyID),
       today,
     );
-    final List<GameDate> expiries = optionsExpiriesOn(today);
+    final List<GameDate> expiries = optionsExpiriesOn(
+      today,
+      companyKey: company.id,
+    );
     final List<int> ladder = optionsStrikeLadderCents(
       spotDollars: spotDollars,
+      on: today,
     );
+    final bool exceptionStands =
+        today.compareTo(kOptionsExerciseByExceptionFrom) >= 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -709,9 +743,9 @@ class CompanyDetailPage extends StatelessWidget {
           'Exchange lists call contracts on this stock: one '
           'contract calls for 100 shares at the strike '
           'price, the premium is paid in full at the '
-          'purchase, and a contract that stands unexercised '
-          'at its expiry lapses — no one exercises it for '
-          'the firm. The premiums below are the desk\u2019s '
+          'purchase, and '
+          '${exceptionStands ? 'since 1977 a contract in the money by more than the exception\u2019s threshold at its expiry stands exercised by exception unless the contrary instruction stands on it; a contract at or below the threshold, or out of the money, lapses unexercised' : 'a contract that stands unexercised at its expiry lapses — no one exercises it for the firm'}'
+          '. The premiums below are the desk\u2019s '
           'modeled premiums for one contract, priced at '
           'this morning\u2019s step; the dealing stands at '
           'the Options Desk on the Trading Floor.',

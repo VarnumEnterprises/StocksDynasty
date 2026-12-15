@@ -139,9 +139,27 @@ bool sixtiesDressStanding(GameDate date) =>
     date.compareTo(kSeventiesDressFrom) < 0;
 
 /// Whether the room stands in its seventies dress on
-/// [date]: from the turn of 1970 on.
+/// [date]: from the turn of 1970 until the turn of 1980.
 bool seventiesDressStanding(GameDate date) =>
-    date.compareTo(kSeventiesDressFrom) >= 0;
+    date.compareTo(kSeventiesDressFrom) >= 0 &&
+    date.compareTo(kEightiesDressFrom) < 0;
+
+/// The first morning of the room's eighties dress: the
+/// palette turn of January 1, 1980, mid-era in Era 5 on
+/// the standing pattern — the palettes follow the decade
+/// and the era does not, so Era 5 opens in the seventies
+/// set it shares with Era 4's close and turns five years
+/// in. The set: paper #F2F0EB, ink #1E1E24, royal blue
+/// #2B50C8, and magenta #C23B7E, navy and brass constant;
+/// the word-carrying royal blue deepens to #1E3A96
+/// (Mockup 40's drawing judgment, carried in
+/// lib/founding.dart's dress).
+const GameDate kEightiesDressFrom = GameDate(year: 1980, month: 1, day: 1);
+
+/// Whether the room stands in its eighties dress on
+/// [date]: from the turn of 1980 on.
+bool eightiesDressStanding(GameDate date) =>
+    date.compareTo(kEightiesDressFrom) >= 0;
 
 /// The first morning in the new building: January 1,
 /// 1963, Era 4's opening (Decisions 120 and 121). The

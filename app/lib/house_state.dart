@@ -1002,6 +1002,7 @@ class HouseState {
     this.leaseOwedCents = 0,
     List<String>? watchedCompanyIDs,
     List<OptionsPosition>? optionsPositions,
+    this.commissionRatePercent = 100,
   })  : brokers = List<StaffBroker>.of(brokers),
         fixtures = fixtures ?? <OwnedFixture>[],
         watchedCompanyIDs = watchedCompanyIDs ?? <String>[],
@@ -1091,6 +1092,20 @@ class HouseState {
   /// own manner, so an older household opens with an empty
   /// book and no position invented behind it.
   final List<OptionsPosition> optionsPositions;
+
+  /// The firm's commission rate standing, as a percent of
+  /// the old fixed schedule (Decision 133): 100 stands for
+  /// the schedule itself. Before May 1, 1975 the schedule
+  /// is the rate and this standing is not read; from that
+  /// morning the house's commissions are negotiated, and
+  /// this standing — set by the player on the Trading
+  /// Floor against the old schedule as its measure, inside
+  /// the documented range — is what every commission the
+  /// house charges reads (lib/commission.dart). A
+  /// household written before the rate card was built
+  /// reads 100: the schedule's own rate, no discount
+  /// invented behind it.
+  int commissionRatePercent;
 
   /// The roster entry standing against one broker id.
   StaffBroker? brokerFor(String brokerID) {
@@ -1202,6 +1217,12 @@ class HouseState {
             'optionsPositions'))
           OptionsPosition.fromJson(entry),
       ],
+      commissionRatePercent:
+          asIntOrNull(
+            map['commissionRatePercent'],
+            'commissionRatePercent',
+          ) ??
+          100,
     );
   }
 
@@ -1225,6 +1246,8 @@ class HouseState {
             for (final OptionsPosition position in optionsPositions)
               position.toJson(),
           ],
+        if (commissionRatePercent != 100)
+          'commissionRatePercent': commissionRatePercent,
         'tickerForm': tickerForm.toJson(),
         if (watchedCompanyIDs.isNotEmpty)
           'watchedCompanyIDs': <Object?>[
@@ -1249,7 +1272,8 @@ class HouseState {
       _staffBrokersEqual(other.brokers, brokers) &&
       _ownedFixturesEqual(other.fixtures, fixtures) &&
       _stringListsEqual(other.watchedCompanyIDs, watchedCompanyIDs) &&
-      optionsPositionsEqual(other.optionsPositions, optionsPositions);
+      optionsPositionsEqual(other.optionsPositions, optionsPositions) &&
+      other.commissionRatePercent == commissionRatePercent;
 
   @override
   int get hashCode => Object.hash(
@@ -1264,6 +1288,7 @@ class HouseState {
         Object.hashAll(fixtures),
         Object.hashAll(watchedCompanyIDs),
         Object.hashAll(optionsPositions),
+        commissionRatePercent,
       );
 }
 

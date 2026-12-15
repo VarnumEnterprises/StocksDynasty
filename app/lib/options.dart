@@ -88,6 +88,8 @@ import 'dart:math' as math;
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
+import 'commission.dart';
+
 // ---------------------------------------------------------------------------
 // TUNING — every figure of this desk that is TUNING, not
 // record (the study's Tuning Register, T-1 through T-6).
@@ -156,7 +158,118 @@ const int kOptionsPositionLimitContracts = 100;
 /// on the contract's shares at the premium's price — the
 /// study read no options-specific commission schedule for
 /// 1973–1974 (Register U-10), and applying the standing
-/// form is TUNING.
+/// form is TUNING. From May 1, 1975 the house's negotiated
+/// rate standing reads on it as on every commission the
+/// house charges (Decision 133; lib/commission.dart).
+
+// ---------------------------------------------------------------------------
+// ERA 5 — THE DESK EXTENDED (Decision 135, Dec 14, 2026),
+// on ERA5-INSTRUMENTS-DESIGN-2026-12-14-v1. Each choice
+// stands at its most historically accurate form:
+//   * Listed PUTS mirror the call desk entire from June 3,
+//     1977 — buying, covered writing, uncovered writing —
+//     but the put list stands in record staging with its
+//     names WITHHELD: the pilot was twenty-five
+//     corporations, five allotted to each of five
+//     exchanges, and no source read names any of the
+//     twenty-five (the study's U-1), so the desk's put
+//     side names no company until a source names the
+//     pilot names — the machinery stands built entire,
+//     the surface states the standing honestly, and the
+//     desk's put gate names no name. The moratorium fence
+//     of July 1977 to May 1980 and the documented
+//     post-moratorium counts govern the list's growth in
+//     the record; per-name staging of that growth stands
+//     unfound (U-4), and no name is staged here without it.
+//   * EXERCISE BY EXCEPTION from 1977: an expiring
+//     contract in the money by more than the threshold
+//     stands exercised at expiry unless the holder
+//     instructs otherwise; at or below the threshold, or
+//     out of the money, it lapses unless exercised by
+//     instruction. The threshold stands at TUNING below.
+//   * The uniform REGULATION T writer-margin formula from
+//     January 1, 1977, for every written contract, call or
+//     put, in the rule's own terms; the Era 4 house rule
+//     ends at that date, and positions written before it
+//     keep the margin they stand under.
+//   * THREE EXPIRY CYCLES as the 1978 standing (the
+//     Special Study of December 22, 1978): each listed
+//     name stands on one of the January, February, or
+//     March cycles, the assignment TUNING, and the strike
+//     band's middle runs to 200 in the same statement.
+//   * The clearing corporation's name in Era 5 text: The
+//     Options Clearing Corporation, from 1975. No Era 4
+//     text is touched.
+// ---------------------------------------------------------------------------
+
+/// The morning listed puts stand in the record: June 3,
+/// 1977 (Decision 135, choice 1).
+const GameDate kOptionsPutsFrom = GameDate(year: 1977, month: 6, day: 3);
+
+/// The morning the uniform Regulation T writer-margin
+/// formula takes the desk: January 1, 1977 (Decision 135,
+/// choice 4; adopted September 27, 1976, 41 Fed. Reg.
+/// 43895). Writings before this morning stand under the
+/// Era 4 house rule; writings from it stand under the
+/// formula at [optionsWriterMarginCents].
+const GameDate kOptionsUniformMarginFrom = GameDate(
+  year: 1977,
+  month: 1,
+  day: 1,
+);
+
+/// The morning the three-cycle standing and the widened
+/// strike band are read from: January 1, 1978 (Decision
+/// 135, choice 5) — TUNING as a keying point: the standing
+/// is the Special Study's of December 22, 1978, no date
+/// for the widening stands in any source (the study's
+/// U-3), and the era's last year opens under it whole.
+const GameDate kOptionsThreeCyclesFrom = GameDate(
+  year: 1978,
+  month: 1,
+  day: 1,
+);
+
+/// TUNING (the Era 5 study's T-1): the Exercise by
+/// Exception threshold, in cents per share — 75 cents,
+/// the customer-account standing and the earliest figure
+/// the record carries (the long-standing pre-2005 figure;
+/// the 1977 figure itself stands unfound, the study's
+/// U-2). An expiring contract in the money by MORE than
+/// this stands exercised at expiry from 1977, unless the
+/// holder's contrary instruction stands on the position.
+const int kOptionsExerciseByExceptionThresholdCents = 75;
+
+/// The first morning Exercise by Exception can govern an
+/// expiry: January 1, 1977 (Decision 135, choice 2 — the
+/// introduction's in-year date stands unfound, and the
+/// year is the keying the record supports).
+const GameDate kOptionsExerciseByExceptionFrom = GameDate(
+  year: 1977,
+  month: 1,
+  day: 1,
+);
+
+/// The writer margin's floor under the uniform formula,
+/// in cents per contract: $250 (Regulation T, Section
+/// 220.8(j)).
+const int kOptionsUniformMarginFloorCents = 25000;
+
+/// Whether listed puts stand in the record on [date]: on
+/// or after June 3, 1977.
+bool optionsPutsStanding(GameDate date) {
+  return date.compareTo(kOptionsPutsFrom) >= 0;
+}
+
+/// Whether any name carries listed puts on [date]: on
+/// this record, NONE — the pilot's twenty-five names stand
+/// withheld in every source read (Decision 135, choice
+/// 3), so the desk's put gate names no company, and this
+/// gate stands at the one choice point the list's future
+/// evidence would land at.
+bool optionsPutCarriedOn(Company company, GameDate date) {
+  return false;
+}
 
 // ---------------------------------------------------------------------------
 // THE ERA DATES AND THE LIST
@@ -379,12 +492,46 @@ bool optionsIsCycleMonth(int month) {
   return month == 1 || month == 4 || month == 7 || month == 10;
 }
 
-/// The expiration months standing open on [date]: the
-/// January cycle's months whose last trading day has not
-/// passed, three standing at a time, no series standing
-/// beyond the nine-month maximum life. Returned as the
-/// first days of their months, in the order they expire.
-List<GameDate> optionsExpiriesOn(GameDate date) {
+/// The cycle a listed name stands on, as an offset from
+/// January: 0 for the January cycle, 1 for the February
+/// cycle (February, May, August, November), 2 for the
+/// March cycle (March, June, September, December). Before
+/// the 1978 standing every name stands on the January
+/// cycle; from it, the name's cycle is read from its own
+/// letters — TUNING (the Era 5 study's T-3: per-class
+/// assignments stand in no source read, and a
+/// deterministic reading of the name is the desk's
+/// construction, labeled here).
+int optionsCycleOffsetFor(String companyKey, GameDate date) {
+  if (date.compareTo(kOptionsThreeCyclesFrom) < 0) {
+    return 0;
+  }
+  int hash = 0;
+  for (final int unit in companyKey.codeUnits) {
+    hash = (hash * 31 + unit) & 0x7fffffff;
+  }
+  return hash % 3;
+}
+
+/// Whether [month] stands in the cycle of the offset:
+/// the month's own place in the year, read against the
+/// cycle's first month.
+bool optionsIsCycleMonthFor(int month, int cycleOffset) {
+  return (month - 1) % 3 == cycleOffset;
+}
+
+/// The expiration months standing open on [date] for the
+/// name keyed [companyKey]: that name's cycle months whose
+/// last trading day has not passed, three standing at a
+/// time, no series standing beyond the nine-month maximum
+/// life. Returned as the first days of their months, in
+/// the order they expire. With no key, the January cycle
+/// stands — the Era 4 form entire, and the standing every
+/// date before the 1978 widening reads.
+List<GameDate> optionsExpiriesOn(GameDate date, {String? companyKey}) {
+  final int offset = companyKey == null
+      ? 0
+      : optionsCycleOffsetFor(companyKey, date);
   final List<GameDate> standing = <GameDate>[];
   int year = date.year;
   int month = date.month;
@@ -393,7 +540,7 @@ List<GameDate> optionsExpiriesOn(GameDate date) {
   // passed, and the walk stops at three standing or at the
   // nine-month life, whichever the calendar reaches first.
   for (int walked = 0; walked < 16 && standing.length < 3; walked++) {
-    if (optionsIsCycleMonth(month)) {
+    if (optionsIsCycleMonthFor(month, offset)) {
       final GameDate lastTrading = optionsLastTradingDay(year, month);
       if (lastTrading.compareTo(date) >= 0) {
         final int lifeDays = lastTrading.serialDay - date.serialDay;
@@ -412,16 +559,23 @@ List<GameDate> optionsExpiriesOn(GameDate date) {
 }
 
 /// The strike interval, in dollars, at an underlying price
-/// (Commissioner Sommer, November 14, 1973): 5 points below
-/// 50, 10 points from 50 to 100, 20 points above 100. The
-/// 1978 statement's middle band to 200 is the later
-/// standing and is not read back into this era (the study,
-/// Register U-4).
-int optionsStrikeIntervalDollars(double spotDollars) {
+/// on a morning: Commissioner Sommer's bands of November
+/// 14, 1973 — 5 points below 50, 10 points from 50 to 100,
+/// 20 points above 100. From the 1978 standing (the
+/// Special Study of December 22, 1978) the middle band
+/// runs from 50 to 200; the change's own date stands
+/// unfound (the study's U-3) and keys with the cycles at
+/// [kOptionsThreeCyclesFrom]. A morning before it reads
+/// the 1973 bands entire.
+int optionsStrikeIntervalDollars(double spotDollars, {GameDate? on}) {
   if (spotDollars < 50) {
     return 5;
   }
-  if (spotDollars <= 100) {
+  final int middleTop =
+      on != null && on.compareTo(kOptionsThreeCyclesFrom) >= 0
+          ? 200
+          : 100;
+  if (spotDollars <= middleTop) {
     return 10;
   }
   return 20;
@@ -440,9 +594,10 @@ int optionsStrikeIntervalDollars(double spotDollars) {
 List<int> optionsStrikeLadderCents({
   required double spotDollars,
   double? seriesOpenDollars,
+  GameDate? on,
 }) {
   final double open = seriesOpenDollars ?? spotDollars;
-  final int interval = optionsStrikeIntervalDollars(open);
+  final int interval = optionsStrikeIntervalDollars(open, on: on);
   int below = (open / interval).floor() * interval;
   if (below.toDouble() == open) {
     below -= interval;
@@ -558,6 +713,115 @@ int optionsCallPremiumCentsPerContract({
       kOptionsSharesPerContract;
 }
 
+/// The modeled premium of one put, in cents PER SHARE, by
+/// the same Black and Scholes form in its put reading
+/// (Decision 135, choice 1: puts mirror the call desk
+/// entire): the right to sell at the strike prices as the
+/// discounted strike's claim less the stock's, and a
+/// contract past its last trading day prices at its
+/// intrinsic value alone, as a call does.
+int optionsPutPremiumCentsPerShare({
+  required double spotDollars,
+  required int strikeCents,
+  required GameDate on,
+  required GameDate expiryMonth,
+  double volatility = kOptionsFallbackVolatility,
+  double riskFreeRate = kOptionsRiskFreeRate,
+}) {
+  final double strikeDollars = strikeCents / 100.0;
+  final GameDate lastTrading = optionsLastTradingDay(
+    expiryMonth.year,
+    expiryMonth.month,
+  );
+  final int daysLeft = lastTrading.serialDay - on.serialDay;
+  final double intrinsic = math.max(0.0, strikeDollars - spotDollars);
+  if (daysLeft <= 0 || spotDollars <= 0) {
+    return (intrinsic * 100).round();
+  }
+  final double years = daysLeft / 365.0;
+  final double sigma = volatility <= 0 ? kOptionsFallbackVolatility : volatility;
+  final double sqrtYears = math.sqrt(years);
+  final double d1 = (math.log(spotDollars / strikeDollars) +
+          (riskFreeRate + sigma * sigma / 2) * years) /
+      (sigma * sqrtYears);
+  final double d2 = d1 - sigma * sqrtYears;
+  final double value = strikeDollars *
+          math.exp(-riskFreeRate * years) *
+          _normalCdf(-d2) -
+      spotDollars * _normalCdf(-d1);
+  return (math.max(intrinsic, value) * 100).round();
+}
+
+/// The modeled premium of one whole put contract, in
+/// cents: the per-share premium against the 100-share
+/// unit.
+int optionsPutPremiumCentsPerContract({
+  required double spotDollars,
+  required int strikeCents,
+  required GameDate on,
+  required GameDate expiryMonth,
+  double volatility = kOptionsFallbackVolatility,
+  double riskFreeRate = kOptionsRiskFreeRate,
+}) {
+  return optionsPutPremiumCentsPerShare(
+        spotDollars: spotDollars,
+        strikeCents: strikeCents,
+        on: on,
+        expiryMonth: expiryMonth,
+        volatility: volatility,
+        riskFreeRate: riskFreeRate,
+      ) *
+      kOptionsSharesPerContract;
+}
+
+/// The writer's margin on one UNCOVERED written contract,
+/// in cents, keyed by the writing's morning (Decision
+/// 135, choice 4). Before January 1, 1977 the Era 4 house
+/// rule stands: 30 percent of the underlying's standing
+/// value, calls only — puts do not stand in that era. From
+/// January 1, 1977 the uniform Regulation T formula
+/// stands for every written contract, call or put, in the
+/// rule's own terms (Section 220.8(j)): 30 percent of the
+/// current market value of the underlying, increased by
+/// any amount the contract stands in the money, reduced
+/// by the out-of-the-money excess in the rule's mirror
+/// terms — for a call, the excess of the exercise price
+/// over the market; for a put, the excess of the market
+/// over the exercise price — capped at the current market
+/// value for a call or the exercise price for a put, and
+/// floored at $250 a contract. The premium is no term of
+/// the formula. Covered writings post none, on the forms
+/// the rule enumerates.
+int optionsWriterMarginCents({
+  required int spotCentsPerShare,
+  required int strikeCents,
+  required bool isPut,
+  required GameDate on,
+}) {
+  if (on.compareTo(kOptionsUniformMarginFrom) < 0) {
+    return spotCentsPerShare *
+        kOptionsSharesPerContract *
+        kOptionsUncoveredMarginPercent ~/
+        100;
+  }
+  final int marketCents = spotCentsPerShare * kOptionsSharesPerContract;
+  final int base = marketCents * 30 ~/ 100;
+  final int adjustmentPerShare = isPut
+      ? (strikeCents - spotCentsPerShare)
+      : (spotCentsPerShare - strikeCents);
+  int margin = base + adjustmentPerShare * kOptionsSharesPerContract;
+  final int cap = isPut
+      ? strikeCents * kOptionsSharesPerContract
+      : marketCents;
+  if (margin > cap) {
+    margin = cap;
+  }
+  if (margin < kOptionsUniformMarginFloorCents) {
+    margin = kOptionsUniformMarginFloorCents;
+  }
+  return margin;
+}
+
 /// T-2: the volatility read from a name's own price history
 /// — the recorded points standing on or before [asOf] and
 /// no further (Decision 10), the last [lookback] of them,
@@ -620,12 +884,21 @@ int optionsCommissionCents({
   required GameDate on,
   required int premiumCentsPerShare,
   required int contracts,
+  int ratePercent = 100,
 }) {
   final int eighths = (premiumCentsPerShare / 12.5).round();
-  return CommissionSchedule.nyseFixed.commissionCentsOn(
+  final int scheduled = CommissionSchedule.nyseFixed.commissionCentsOn(
     on,
     priceEighths: PriceEighths(eighths < 1 ? 1 : eighths),
     shares: contracts * kOptionsSharesPerContract,
+  );
+  // From May Day the house's negotiated rate standing
+  // reads on the desk's commission as on every commission
+  // the house charges (Decision 133).
+  return negotiatedCommissionCents(
+    scheduledCents: scheduled,
+    date: on,
+    ratePercent: ratePercent,
   );
 }
 
@@ -647,7 +920,22 @@ enum OptionsSide {
   /// stands deliverable on assignment — against its own
   /// shares where the position stands covered, against the
   /// margin it posted where it stands uncovered.
-  shortCall('short');
+  shortCall('short'),
+
+  /// The firm holds a put (Era 5, Decision 135): it paid
+  /// the premium in full and may sell, exercise, or let
+  /// the contract lapse — or stand exercised by exception
+  /// at its expiry, on the Era 5 terms.
+  longPut('longPut'),
+
+  /// The firm wrote a put (Era 5, Decision 135): it took
+  /// the premium and stands to take delivery against the
+  /// strike on assignment, against the margin it posted —
+  /// a put's covered form, a short position in the
+  /// underlying, stands nowhere in this game's book, so
+  /// every written put stands uncovered in the rule's
+  /// terms.
+  shortPut('shortPut');
 
   const OptionsSide(this.storageName);
 
@@ -681,6 +969,7 @@ class OptionsPosition {
     required this.openedOn,
     this.covered = false,
     this.marginHeldCents = 0,
+    this.exerciseByExceptionOff = false,
   });
 
   /// The pack id of the underlying company.
@@ -725,6 +1014,27 @@ class OptionsPosition {
   /// writing.
   int marginHeldCents;
 
+  /// The holder's contrary instruction standing against
+  /// Exercise by Exception (Era 5, Decision 135, choice
+  /// 2): where it stands, an expiring contract the
+  /// exception would exercise LAPSES instead, the
+  /// instruction being the holder's act as exercise
+  /// itself is. Set at the desk while the contract stands.
+  /// False on every position written before the exception
+  /// was built, and on every position where no instruction
+  /// stands.
+  bool exerciseByExceptionOff;
+
+  /// Whether this position stands on the put side of the
+  /// desk (Era 5): a held or written put.
+  bool get isPut =>
+      side == OptionsSide.longPut || side == OptionsSide.shortPut;
+
+  /// Whether the firm holds this contract, on either side
+  /// of the desk.
+  bool get isLong =>
+      side == OptionsSide.longCall || side == OptionsSide.longPut;
+
   /// The first day of the expiration month, in the form the
   /// premium model and the calendar read.
   GameDate get expiryMonthStart =>
@@ -744,9 +1054,21 @@ class OptionsPosition {
   }
 
   /// Whether the contract stands in the money at a standing
-  /// price, in cents per share.
+  /// price, in cents per share: a call where the price
+  /// stands above the strike, a put where it stands below.
   bool inTheMoneyAt(int spotCentsPerShare) {
-    return spotCentsPerShare > strikeCents;
+    return isPut
+        ? spotCentsPerShare < strikeCents
+        : spotCentsPerShare > strikeCents;
+  }
+
+  /// How far the contract stands in the money at a standing
+  /// price, in cents per share: nothing where it stands out.
+  int inTheMoneyByCents(int spotCentsPerShare) {
+    final int by = isPut
+        ? strikeCents - spotCentsPerShare
+        : spotCentsPerShare - strikeCents;
+    return by > 0 ? by : 0;
   }
 
   factory OptionsPosition.fromJson(Object? json) {
@@ -766,6 +1088,7 @@ class OptionsPosition {
       marginHeldCents: map['marginHeldCents'] is int
           ? map['marginHeldCents'] as int
           : 0,
+      exerciseByExceptionOff: map['exerciseByExceptionOff'] == true,
     );
   }
 
@@ -776,6 +1099,7 @@ class OptionsPosition {
         'expiryMonth': expiryMonth,
         'expiryYear': expiryYear,
         if (marginHeldCents != 0) 'marginHeldCents': marginHeldCents,
+        if (exerciseByExceptionOff) 'exerciseByExceptionOff': true,
         'openedOn': openedOn.toJson(),
         'premiumCents': premiumCents,
         'side': side.storageName,
@@ -794,7 +1118,8 @@ class OptionsPosition {
       other.premiumCents == premiumCents &&
       other.openedOn == openedOn &&
       other.covered == covered &&
-      other.marginHeldCents == marginHeldCents;
+      other.marginHeldCents == marginHeldCents &&
+      other.exerciseByExceptionOff == exerciseByExceptionOff;
 
   @override
   int get hashCode => Object.hash(
@@ -808,6 +1133,7 @@ class OptionsPosition {
         openedOn,
         covered,
         marginHeldCents,
+        exerciseByExceptionOff,
       );
 }
 
@@ -922,6 +1248,7 @@ OptionsTradeResult optionsBuyCall({
   required GameDate expiryMonth,
   required int contracts,
   required GameDate today,
+  int ratePercent = 100,
 }) {
   final OptionsTradeResult? refusal = _deskGate(engine, companyID, today);
   if (refusal != null) {
@@ -933,15 +1260,18 @@ OptionsTradeResult optionsBuyCall({
       message: 'A contract is bought whole or not at all.',
     );
   }
-  if (!optionsIsCycleMonth(expiryMonth.month) ||
+  if (!optionsIsCycleMonthFor(
+        expiryMonth.month,
+        optionsCycleOffsetFor(companyID, today),
+      ) ||
       optionsLastTradingDay(expiryMonth.year, expiryMonth.month)
               .compareTo(today) <
           0) {
     return const OptionsTradeResult(
       done: false,
       message: 'That expiry does not stand open: the desk '
-          'carries the January cycle alone, and no series '
-          'past its last trading day.',
+          'carries the name\u2019s own cycle alone, and no '
+          'series past its last trading day.',
     );
   }
   final spot = _spotOf(engine, companyID, today)!;
@@ -961,6 +1291,7 @@ OptionsTradeResult optionsBuyCall({
     on: today,
     premiumCentsPerShare: perShare,
     contracts: contracts,
+    ratePercent: ratePercent,
   );
   final Portfolio firm = engine.firmPortfolio;
   if (firm.cashCents < premium + commission) {
@@ -1046,6 +1377,7 @@ OptionsTradeResult optionsWriteCall({
   required GameDate expiryMonth,
   required int contracts,
   required GameDate today,
+  int ratePercent = 100,
 }) {
   final OptionsTradeResult? refusal = _deskGate(engine, companyID, today);
   if (refusal != null) {
@@ -1057,15 +1389,18 @@ OptionsTradeResult optionsWriteCall({
       message: 'A contract is written whole or not at all.',
     );
   }
-  if (!optionsIsCycleMonth(expiryMonth.month) ||
+  if (!optionsIsCycleMonthFor(
+        expiryMonth.month,
+        optionsCycleOffsetFor(companyID, today),
+      ) ||
       optionsLastTradingDay(expiryMonth.year, expiryMonth.month)
               .compareTo(today) <
           0) {
     return const OptionsTradeResult(
       done: false,
       message: 'That expiry does not stand open: the desk '
-          'carries the January cycle alone, and no series '
-          'past its last trading day.',
+          'carries the name\u2019s own cycle alone, and no '
+          'series past its last trading day.',
     );
   }
   final spot = _spotOf(engine, companyID, today)!;
@@ -1085,6 +1420,7 @@ OptionsTradeResult optionsWriteCall({
     on: today,
     premiumCentsPerShare: perShare,
     contracts: contracts,
+    ratePercent: ratePercent,
   );
   final Portfolio firm = engine.firmPortfolio;
   final int heldShares = firm.sharesOf(companyID);
@@ -1106,10 +1442,16 @@ OptionsTradeResult optionsWriteCall({
               kOptionsSharesPerContract
           : 0;
   final bool covered = uncoveredContracts == 0;
-  final int marginPerContract = spot.centsPerShare *
-      kOptionsSharesPerContract *
-      kOptionsUncoveredMarginPercent ~/
-      100;
+  // The margin on the uncovered part, at the one choice
+  // point: the Era 4 house rule before January 1, 1977,
+  // the uniform Regulation T formula from it (Decision
+  // 135, choice 4).
+  final int marginPerContract = optionsWriterMarginCents(
+    spotCentsPerShare: spot.centsPerShare,
+    strikeCents: strikeCents,
+    isPut: false,
+    on: today,
+  );
   final int margin = marginPerContract * uncoveredContracts;
   if (firm.cashCents + premium - commission - margin < 0) {
     return const OptionsTradeResult(
@@ -1148,6 +1490,242 @@ OptionsTradeResult optionsWriteCall({
   );
 }
 
+/// The desk's put gate (Decision 135, choices 1 and 3):
+/// puts mirror the call desk entire from June 3, 1977 —
+/// but the put list stands in record staging with its
+/// names withheld, no source read naming any of the
+/// pilot's twenty-five, so on this record the gate names
+/// no company and every put working refuses here, in
+/// plain words, until a source names the pilot names.
+/// The machinery below the gate stands built entire — the
+/// premium in the put form, the uniform margin, the
+/// closings, the exercise, the exception — and the
+/// position book's workings read put positions standing
+/// in it exactly as they read calls.
+OptionsTradeResult? _putGate(
+  GameEngine engine,
+  String companyID,
+  GameDate today,
+) {
+  if (!optionsPutsStanding(today)) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'Listed puts do not stand yet: the record '
+          'brings them on June 3, 1977.',
+    );
+  }
+  final Company? company = engine.pack.company(companyID);
+  if (company == null) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'That company is not in the records of this pack.',
+    );
+  }
+  if (!optionsPutCarriedOn(company, today)) {
+    return OptionsTradeResult(
+      done: false,
+      message: 'No listed puts stand on ${company.name} on '
+          'this morning: the record stages the put list '
+          'from a pilot of twenty-five corporations, five '
+          'to each of five exchanges, and names none of '
+          'the twenty-five in any source the desk can '
+          'read — so the put side of the desk names no '
+          'company until a source names the pilot names.',
+    );
+  }
+  return null;
+}
+
+/// Buys listed puts: the mirror of the call purchase
+/// entire (Decision 135, choice 1) — the premium paid in
+/// full at the purchase, no loan value, the standing
+/// commission. On this record the put gate refuses every
+/// purchase, the pilot's names standing withheld; the
+/// working stands built behind it in the call purchase's
+/// own form.
+OptionsTradeResult optionsBuyPut({
+  required GameEngine engine,
+  required List<OptionsPosition> positions,
+  required String companyID,
+  required int strikeCents,
+  required GameDate expiryMonth,
+  required int contracts,
+  required GameDate today,
+  int ratePercent = 100,
+}) {
+  final OptionsTradeResult? refusal = _putGate(engine, companyID, today);
+  if (refusal != null) {
+    return refusal;
+  }
+  if (contracts <= 0) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'A contract is bought whole or not at all.',
+    );
+  }
+  if (!optionsIsCycleMonthFor(
+        expiryMonth.month,
+        optionsCycleOffsetFor(companyID, today),
+      ) ||
+      optionsLastTradingDay(expiryMonth.year, expiryMonth.month)
+              .compareTo(today) <
+          0) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'That expiry does not stand open: the desk '
+          'carries the name\u2019s own cycle alone, and no '
+          'series past its last trading day.',
+    );
+  }
+  final spot = _spotOf(engine, companyID, today)!;
+  final double volatility = optionsVolatilityFor(
+    engine.pack.seriesFor(companyID),
+    today,
+  );
+  final int perShare = optionsPutPremiumCentsPerShare(
+    spotDollars: spot.dollars,
+    strikeCents: strikeCents,
+    on: today,
+    expiryMonth: expiryMonth,
+    volatility: volatility,
+  );
+  final int premium = perShare * kOptionsSharesPerContract * contracts;
+  final int commission = optionsCommissionCents(
+    on: today,
+    premiumCentsPerShare: perShare,
+    contracts: contracts,
+    ratePercent: ratePercent,
+  );
+  final Portfolio firm = engine.firmPortfolio;
+  if (firm.cashCents < premium + commission) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'The premium is paid in full at the purchase, '
+          'and the firm\u2019s cash does not cover it with the '
+          'commission.',
+    );
+  }
+  firm.debitCash(premium + commission);
+  positions.add(
+    OptionsPosition(
+      companyID: companyID,
+      strikeCents: strikeCents,
+      expiryYear: expiryMonth.year,
+      expiryMonth: expiryMonth.month,
+      side: OptionsSide.longPut,
+      contracts: contracts,
+      premiumCents: premium,
+      openedOn: today,
+    ),
+  );
+  return OptionsTradeResult(
+    done: true,
+    message: 'The firm holds $contracts put contract'
+        '${contracts == 1 ? '' : 's'}: the premium is paid '
+        'in full, and the contract carries no loan value.',
+  );
+}
+
+/// Writes listed puts: the mirror of the call writing
+/// (Decision 135, choice 1), on the uniform margin from
+/// its first morning — a put's covered form, a short
+/// position in the underlying, stands nowhere in this
+/// game's book, so every written put stands uncovered and
+/// posts the formula's margin. On this record the put
+/// gate refuses every writing, as it refuses every
+/// purchase.
+OptionsTradeResult optionsWritePut({
+  required GameEngine engine,
+  required List<OptionsPosition> positions,
+  required String companyID,
+  required int strikeCents,
+  required GameDate expiryMonth,
+  required int contracts,
+  required GameDate today,
+  int ratePercent = 100,
+}) {
+  final OptionsTradeResult? refusal = _putGate(engine, companyID, today);
+  if (refusal != null) {
+    return refusal;
+  }
+  if (contracts <= 0) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'A contract is written whole or not at all.',
+    );
+  }
+  if (!optionsIsCycleMonthFor(
+        expiryMonth.month,
+        optionsCycleOffsetFor(companyID, today),
+      ) ||
+      optionsLastTradingDay(expiryMonth.year, expiryMonth.month)
+              .compareTo(today) <
+          0) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'That expiry does not stand open: the desk '
+          'carries the name\u2019s own cycle alone, and no '
+          'series past its last trading day.',
+    );
+  }
+  final spot = _spotOf(engine, companyID, today)!;
+  final double volatility = optionsVolatilityFor(
+    engine.pack.seriesFor(companyID),
+    today,
+  );
+  final int perShare = optionsPutPremiumCentsPerShare(
+    spotDollars: spot.dollars,
+    strikeCents: strikeCents,
+    on: today,
+    expiryMonth: expiryMonth,
+    volatility: volatility,
+  );
+  final int premium = perShare * kOptionsSharesPerContract * contracts;
+  final int commission = optionsCommissionCents(
+    on: today,
+    premiumCentsPerShare: perShare,
+    contracts: contracts,
+    ratePercent: ratePercent,
+  );
+  final int margin = optionsWriterMarginCents(
+        spotCentsPerShare: spot.centsPerShare,
+        strikeCents: strikeCents,
+        isPut: true,
+        on: today,
+      ) *
+      contracts;
+  final Portfolio firm = engine.firmPortfolio;
+  if (firm.cashCents + premium - commission - margin < 0) {
+    return const OptionsTradeResult(
+      done: false,
+      message: 'The firm\u2019s cash does not carry the '
+          'margin an uncovered writing stands under.',
+    );
+  }
+  firm.creditCash(premium);
+  firm.debitCash(commission + margin);
+  positions.add(
+    OptionsPosition(
+      companyID: companyID,
+      strikeCents: strikeCents,
+      expiryYear: expiryMonth.year,
+      expiryMonth: expiryMonth.month,
+      side: OptionsSide.shortPut,
+      contracts: contracts,
+      premiumCents: premium,
+      openedOn: today,
+      marginHeldCents: margin,
+    ),
+  );
+  return OptionsTradeResult(
+    done: true,
+    message: 'The firm writes $contracts put contract'
+        '${contracts == 1 ? '' : 's'}: the premium is '
+        'taken, and the margin stands held against the '
+        'writing.',
+  );
+}
+
 /// Sells a held contract to close, at the modeled premium
 /// of the morning (T-6: a closing sale in the era realized
 /// what the floor auction gave; here it realizes the T-1
@@ -1160,8 +1738,9 @@ OptionsTradeResult optionsSellToClose({
   required List<OptionsPosition> positions,
   required OptionsPosition position,
   required GameDate today,
+  int ratePercent = 100,
 }) {
-  if (position.side != OptionsSide.longCall) {
+  if (!position.isLong) {
     return const OptionsTradeResult(
       done: false,
       message: 'A written contract is closed by buying it '
@@ -1179,19 +1758,28 @@ OptionsTradeResult optionsSellToClose({
     engine.pack.seriesFor(position.companyID),
     today,
   );
-  final int perShare = optionsCallPremiumCentsPerShare(
-    spotDollars: spot.dollars,
-    strikeCents: position.strikeCents,
-    on: today,
-    expiryMonth: position.expiryMonthStart,
-    volatility: volatility,
-  );
+  final int perShare = position.isPut
+      ? optionsPutPremiumCentsPerShare(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        )
+      : optionsCallPremiumCentsPerShare(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        );
   final int proceeds =
       perShare * kOptionsSharesPerContract * position.contracts;
   final int commission = optionsCommissionCents(
     on: today,
     premiumCentsPerShare: perShare,
     contracts: position.contracts,
+    ratePercent: ratePercent,
   );
   final Portfolio firm = engine.firmPortfolio;
   firm.creditCash(proceeds - commission);
@@ -1213,8 +1801,9 @@ OptionsTradeResult optionsBuyToClose({
   required List<OptionsPosition> positions,
   required OptionsPosition position,
   required GameDate today,
+  int ratePercent = 100,
 }) {
-  if (position.side != OptionsSide.shortCall) {
+  if (position.isLong) {
     return const OptionsTradeResult(
       done: false,
       message: 'A held contract is closed by a sale, not by '
@@ -1232,18 +1821,27 @@ OptionsTradeResult optionsBuyToClose({
     engine.pack.seriesFor(position.companyID),
     today,
   );
-  final int perShare = optionsCallPremiumCentsPerShare(
-    spotDollars: spot.dollars,
-    strikeCents: position.strikeCents,
-    on: today,
-    expiryMonth: position.expiryMonthStart,
-    volatility: volatility,
-  );
+  final int perShare = position.isPut
+      ? optionsPutPremiumCentsPerShare(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        )
+      : optionsCallPremiumCentsPerShare(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        );
   final int cost = perShare * kOptionsSharesPerContract * position.contracts;
   final int commission = optionsCommissionCents(
     on: today,
     premiumCentsPerShare: perShare,
     contracts: position.contracts,
+    ratePercent: ratePercent,
   );
   final Portfolio firm = engine.firmPortfolio;
   if (firm.cashCents + position.marginHeldCents < cost + commission) {
@@ -1278,7 +1876,7 @@ OptionsTradeResult optionsExercise({
   required OptionsPosition position,
   required GameDate today,
 }) {
-  if (position.side != OptionsSide.longCall) {
+  if (!position.isLong) {
     return const OptionsTradeResult(
       done: false,
       message: 'A written contract is not exercised by its '
@@ -1297,6 +1895,32 @@ OptionsTradeResult optionsExercise({
   final int shares = position.contracts * kOptionsSharesPerContract;
   final int cost = position.strikeCents * shares;
   final Portfolio firm = engine.firmPortfolio;
+  if (position.isPut) {
+    // A put exercised (Era 5): the firm delivers the shares
+    // the contracts stand on out of its own book and
+    // receives the strike for them, in the era's physical
+    // form. The book must hold the shares — the delivery
+    // obligation is the record's, and no funding mechanic
+    // stands behind it.
+    if (firm.sharesOf(position.companyID) < shares) {
+      return const OptionsTradeResult(
+        done: false,
+        message: 'Exercise of a put delivers the shares out '
+            'of the firm\u2019s own book, and the book does '
+            'not hold them: the contract cannot be '
+            'exercised from an empty hand.',
+      );
+    }
+    firm.applySale(companyID: position.companyID, shares: shares);
+    firm.creditCash(cost);
+    positions.remove(position);
+    return OptionsTradeResult(
+      done: true,
+      message: 'The put is exercised: $shares shares stand '
+          'delivered out of the firm\u2019s book at the '
+          'strike.',
+    );
+  }
   if (firm.cashCents < cost) {
     return const OptionsTradeResult(
       done: false,
@@ -1322,22 +1946,28 @@ OptionsTradeResult optionsExercise({
 
 /// Settles every position whose expiry has passed by
 /// [today], and returns the endings in plain words for the
-/// surface to state. A HELD contract is neither sold nor
-/// exercised for the firm: it LAPSES, in the money or out —
-/// no automatic exercise stands in this era — and where it
-/// stood in the money the ending says so, the era's
-/// sharpest lesson stated plain. A WRITTEN contract at its
-/// expiry is settled as the era's holders in fact settled
-/// the market: where the contract stands in the money at
-/// its last trading day's price, the writer pays the
+/// surface to state. A HELD contract at an Era 4 expiry is
+/// neither sold nor exercised for the firm: it LAPSES, in
+/// the money or out — no automatic exercise stands in that
+/// era — and where it stood in the money the ending says
+/// so, the era's sharpest lesson stated plain. At an Era 5
+/// expiry (its last trading day on or after January 1,
+/// 1977) Exercise by Exception stands in its place
+/// (Decision 135, choice 2), on the terms stated in the
+/// working below. A WRITTEN contract at its expiry is
+/// settled as the era's holders in fact settled the
+/// market: where the contract stands in the money at its
+/// last trading day's price, the writer pays the
 /// contract's intrinsic value in cash and the margin held
 /// is returned (a game construction on the documented
 /// form, labeled here: the clearing corporation's
 /// allocation of exercises among writers stands unfound in
 /// era sources, the study's Register U-2, and the desk
-/// keeps no writer identity to allocate against); where it
-/// stands out of the money, the writing simply ends and
-/// the margin is returned whole.
+/// keeps no writer identity to allocate against); a
+/// written put assigned at its expiry settles in the
+/// physical form where the firm's cash carries the
+/// strike; where a contract stands out of the money, the
+/// writing simply ends and the margin is returned whole.
 List<String> optionsSettleExpired({
   required GameEngine engine,
   required List<OptionsPosition> positions,
@@ -1352,25 +1982,142 @@ List<String> optionsSettleExpired({
     final spot = _spotOf(engine, position.companyID, position.lastTradingDay);
     final String name =
         engine.pack.company(position.companyID)?.name ?? position.companyID;
-    if (position.side == OptionsSide.longCall) {
+    final Portfolio firm = engine.firmPortfolio;
+    if (position.isLong) {
+      // Exercise by Exception (Era 5, Decision 135, choice
+      // 2): at an expiry standing under the exception — its
+      // last trading day on or after January 1, 1977 — a
+      // held contract in the money by more than the
+      // threshold stands EXERCISED at its expiry, unless
+      // the holder's contrary instruction stands on the
+      // position; at or below the threshold, or out of the
+      // money, it lapses as the Era 4 form lapses it. An
+      // exercise the firm cannot fund (a call) or cannot
+      // deliver on (a put) lapses with the ending stating
+      // why, the premium the loss entire either way.
+      final bool exceptionStands = position.lastTradingDay
+              .compareTo(kOptionsExerciseByExceptionFrom) >=
+          0;
+      final int inBy = spot == null
+          ? 0
+          : position.inTheMoneyByCents(spot.centsPerShare);
       positions.remove(position);
+      if (exceptionStands &&
+          !position.exerciseByExceptionOff &&
+          inBy > kOptionsExerciseByExceptionThresholdCents) {
+        final int shares =
+            position.contracts * kOptionsSharesPerContract;
+        final int strikeTotal = position.strikeCents * shares;
+        if (!position.isPut && firm.cashCents >= strikeTotal) {
+          firm.debitCash(strikeTotal);
+          firm.applyPurchase(
+            companyID: position.companyID,
+            shares: shares,
+            totalCostCents: strikeTotal,
+          );
+          endings.add(
+            'A call on $name stood in the money at its expiry '
+            'by more than the exception\u2019s threshold, and '
+            'stands exercised by exception: the shares stand '
+            'delivered into the firm\u2019s book at the strike.',
+          );
+        } else if (position.isPut &&
+            firm.sharesOf(position.companyID) >= shares) {
+          firm.applySale(companyID: position.companyID, shares: shares);
+          firm.creditCash(strikeTotal);
+          endings.add(
+            'A put on $name stood in the money at its expiry '
+            'by more than the exception\u2019s threshold, and '
+            'stands exercised by exception: the shares stand '
+            'delivered out of the firm\u2019s book at the strike.',
+          );
+        } else {
+          endings.add(
+            'A ${position.isPut ? 'put' : 'call'} on $name stood '
+            'in the money at its expiry by more than the '
+            'exception\u2019s threshold, and the exception '
+            'called for its exercise — but the firm could not '
+            '${position.isPut ? 'deliver the shares out of its book' : 'fund the strike'}, '
+            'and the contract lapsed unexercised: the premium '
+            'paid stands as the loss entire.',
+          );
+        }
+        continue;
+      }
       if (spot != null && position.inTheMoneyAt(spot.centsPerShare)) {
         endings.add(
-          'A call on $name stood in the money at its expiry '
-          'and lapsed unexercised: no one exercises a '
-          'contract for the firm, and the premium paid '
-          'stands as the loss entire.',
+          'A ${position.isPut ? 'put' : 'call'} on $name stood in '
+          'the money at its expiry and lapsed unexercised: '
+          '${exceptionStands && position.exerciseByExceptionOff ? 'the contrary instruction standing on the contract held it back from the exception, and ' : ''}'
+          'no one exercises a contract for the firm, and the '
+          'premium paid stands as the loss entire.',
         );
       } else {
         endings.add(
-          'A call on $name expired out of the money and '
-          'lapsed: the premium paid stands as the loss '
-          'entire.',
+          'A ${position.isPut ? 'put' : 'call'} on $name expired out '
+          'of the money and lapsed: the premium paid stands '
+          'as the loss entire.',
         );
       }
       continue;
     }
-    final Portfolio firm = engine.firmPortfolio;
+    if (position.isPut) {
+      // A written put at its expiry (Era 5): where it stands
+      // in the money, the writer is assigned — the firm pays
+      // the strike and takes delivery of the shares at the
+      // strike as their cost, the era's physical form, the
+      // margin held returned against it. Where the firm's
+      // cash with the margin cannot carry the strike, the
+      // assignment settles in cash at the intrinsic value —
+      // the same game construction the uncovered call road
+      // carries, labeled there. Out of the money, the
+      // writing simply ends and the margin is returned.
+      final int intrinsic = spot == null
+          ? 0
+          : position.inTheMoneyByCents(spot.centsPerShare) *
+              kOptionsSharesPerContract *
+              position.contracts;
+      if (intrinsic > 0) {
+        final int shares =
+            position.contracts * kOptionsSharesPerContract;
+        final int strikeTotal = position.strikeCents * shares;
+        if (firm.cashCents + position.marginHeldCents >= strikeTotal) {
+          firm.debitCash(strikeTotal);
+          firm.applyPurchase(
+            companyID: position.companyID,
+            shares: shares,
+            totalCostCents: strikeTotal,
+          );
+          endings.add(
+            'A written put on $name stood in the money at its '
+            'expiry and was assigned: the firm paid the strike '
+            'and the shares stand delivered into its book, '
+            'and the margin held against the writing is '
+            'returned.',
+          );
+        } else {
+          firm.debitCash(intrinsic);
+          firm.recordRealizedGain(position.premiumCents - intrinsic);
+          endings.add(
+            'A written put on $name stood in the money at its '
+            'expiry and was assigned: the firm paid the '
+            'contract\u2019s intrinsic value, and the margin '
+            'held against the writing is returned.',
+          );
+        }
+      } else {
+        endings.add(
+          'A written put on $name expired out of the money: '
+          'the premium taken stands kept, and the margin held '
+          'against the writing is returned.',
+        );
+      }
+      if (position.marginHeldCents > 0) {
+        firm.creditCash(position.marginHeldCents);
+      }
+      positions.remove(position);
+      continue;
+    }
     int intrinsic = 0;
     if (spot != null && position.inTheMoneyAt(spot.centsPerShare)) {
       intrinsic = (spot.centsPerShare - position.strikeCents) *
@@ -1446,15 +2193,23 @@ int? optionsPositionMarkCents({
     engine.pack.seriesFor(position.companyID),
     today,
   );
-  final int perContract = optionsCallPremiumCentsPerContract(
-    spotDollars: spot.dollars,
-    strikeCents: position.strikeCents,
-    on: today,
-    expiryMonth: position.expiryMonthStart,
-    volatility: volatility,
-  );
+  final int perContract = position.isPut
+      ? optionsPutPremiumCentsPerContract(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        )
+      : optionsCallPremiumCentsPerContract(
+          spotDollars: spot.dollars,
+          strikeCents: position.strikeCents,
+          on: today,
+          expiryMonth: position.expiryMonthStart,
+          volatility: volatility,
+        );
   final int total = perContract * position.contracts;
-  return position.side == OptionsSide.longCall ? total : -total;
+  return position.isLong ? total : -total;
 }
 
 /// The desk's help, in the two-layer form the surfaces
@@ -1474,3 +2229,56 @@ const String kOptionsDeskHelp =
     'passes, and a contract that stands unexercised at its '
     'expiry is finished, whether it was worth exercising or '
     'not.';
+
+/// The desk's help on a morning (the Era 5 form): before
+/// 1975 the Era 4 sentence stands entire; from 1975 the
+/// clearing corporation stands under its standing name,
+/// The Options Clearing Corporation; from June 3, 1977
+/// the put side and Exercise by Exception stand stated as
+/// the record states them — the put list's names withheld,
+/// the exception's threshold the desk's tuning. The lapse
+/// sentence of the Era 4 form is not carried past its
+/// dates: from 1977 the exception, not the lapse, is the
+/// expiry's standing road for a contract in the money by
+/// more than the threshold.
+String optionsDeskHelp(GameDate date) {
+  if (date.compareTo(const GameDate(year: 1975, month: 1, day: 1)) < 0) {
+    return kOptionsDeskHelp;
+  }
+  if (!optionsPutsStanding(date)) {
+    return 'A listed call is a contract, and not a share: '
+        'one contract gives its holder the right to buy 100 '
+        'shares at the strike price, at any time up to the '
+        'day the contract expires. The premium is paid in '
+        'full when the firm buys, and the premium is the '
+        'whole of what the firm can lose on the purchase. '
+        'Every contract stands endorsed by a member firm, '
+        'and The Options Clearing Corporation stands behind '
+        'it as issuer and guarantor. Attend to the expiry: '
+        'no one exercises a contract for the firm when its '
+        'date passes, and a contract that stands unexercised '
+        'at its expiry is finished, whether it was worth '
+        'exercising or not.';
+  }
+  return 'A listed option is a contract, and not a share: '
+      'one contract gives its holder the right to buy 100 '
+      'shares at the strike price (a call), or to sell 100 '
+      'shares at the strike price (a put), at any time up '
+      'to the day the contract expires. The premium is paid '
+      'in full when the firm buys, and the premium is the '
+      'whole of what the firm can lose on the purchase. '
+      'Every contract stands endorsed by a member firm, and '
+      'The Options Clearing Corporation stands behind it '
+      'as issuer and guarantor. Listed puts stand in the '
+      'record from June 3, 1977, staged from a pilot of '
+      'twenty-five corporations whose names no source the '
+      'desk can read carries — the put side of this desk '
+      'names no company until a source names the pilot '
+      'names. Attend to the expiry: since 1977 a contract '
+      'in the money by more than the exception\u2019s '
+      'threshold (75 cents a share, the desk\u2019s tuning) '
+      'stands exercised at its expiry unless the contrary '
+      'instruction stands on it, and a contract at or below '
+      'the threshold, or out of the money, stands finished '
+      'at its expiry unless the firm exercised it in time.';
+}

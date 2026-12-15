@@ -68,6 +68,7 @@ import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
 import 'founding.dart';
+import 'commission.dart';
 import 'house_state.dart';
 import 'options.dart';
 import 'saves.dart';
@@ -371,9 +372,10 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
 
   /// Settles the desk's expired contracts at the morning
   /// the floor stands on: a contract past its expiry is
-  /// gone, by lapse or by assignment, in the workings of
-  /// lib/options.dart — never by automatic exercise, which
-  /// this era does not have. Called when the floor opens
+  /// gone, by lapse, by assignment, or — at an expiry
+  /// standing under Exercise by Exception, from 1977 — by
+  /// the exception's exercise, in the workings of
+  /// lib/options.dart. Called when the floor opens
   /// and when a step lands, never while it is drawn.
   void _settleOptionsExpired() {
     final HouseState? house = _session.house;
@@ -661,6 +663,31 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     // forward past the steps the trade completes. The note lands
     // before the rebuild, as the others do.
     if (outcome is OrderFilled) {
+      // May Day (Decision 133): from May 1, 1975 the house's
+      // commissions are negotiated at its own rate standing.
+      // The engine charged the schedule on the fill, as it
+      // charges on every fill in every era; the floor settles
+      // the negotiated difference against the firm's cash
+      // here — a rebate where the house's rate stands below
+      // the schedule, the balance collected where it stands
+      // above — so the fill the player reads is the fill at
+      // the house's own price (lib/commission.dart).
+      final HouseState? house = _session.house;
+      if (house != null && negotiatedRatesStanding(_today)) {
+        final int negotiated = houseCommissionCentsOn(
+          schedule: _engine.commissions,
+          house: house,
+          date: _today,
+          priceEighths: outcome.fill.pricePerShare,
+          shares: outcome.fill.order.shares,
+        );
+        final int difference = outcome.fill.commissionCents - negotiated;
+        if (difference > 0) {
+          _engine.firmPortfolio.creditCash(difference);
+        } else if (difference < 0) {
+          _engine.firmPortfolio.debitCash(-difference);
+        }
+      }
       widget.tour?.noteBuyFilled(
         companyName: company.name,
         shares: outcome.fill.order.shares,
@@ -885,6 +912,14 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                             );
                           },
                     ),
+                    // The rate card (Decision 133): from
+                    // May 1, 1975 the house's commissions are
+                    // negotiated, and the card the player sets
+                    // the rate on stands on the floor.
+                    if (negotiatedRatesStanding(_today)) ...<Widget>[
+                      const SizedBox(height: 22),
+                      _buildRateCard(),
+                    ],
                     // The Options Desk (Decision 128): it stands
                     // on the floor from April 26, 1973, and
                     // before that morning nothing of it stands
@@ -1421,8 +1456,10 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     final int tradeValue = point.closeEighths.settlementCents(
       shares: _quantity,
     );
-    final int commission = _engine.commissions.commissionCentsOn(
-      _today,
+    final int commission = houseCommissionCentsOn(
+      schedule: _engine.commissions,
+      house: _session.house,
+      date: _today,
       priceEighths: point.closeEighths,
       shares: _quantity,
     );
@@ -1490,6 +1527,127 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   // teaching in the assistant's tutorial at the unlock.
   // -------------------------------------------------------------------------
 
+  /// The rate card (Decision 133): from May 1, 1975 the
+  /// fixed schedule's minimums stand ended, and the house
+  /// sets its own rate against the old schedule as its
+  /// measure — the desk form the evidence supports (the
+  /// Era 5 fixture research, Section 5.5). The standing
+  /// reads as a percent of the schedule, stepped in fives
+  /// inside the documented range: the discount floor at
+  /// 40, where the deepest discount houses stand, and the
+  /// full-service ceiling at 120, about a fifth above the
+  /// schedule on small orders. The ends are TUNING, as
+  /// Decision 133 records; the setting itself stands in
+  /// the household and every commission the house charges
+  /// reads it (lib/commission.dart). The two-layer help
+  /// rule stands here as it stands everywhere: the help
+  /// sentence on the surface itself.
+  Widget _buildRateCard() {
+    final HouseState? house = _session.house;
+    final List<Widget> children = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          'The Rate Card',
+          style: brandSerif(
+            fontSize: 24,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Since May Day the Exchange\u2019s fixed minimums '
+        'stand ended, and this house names its own price. '
+        'The rate stands as a share of the old schedule: '
+        'at the schedule the house charges what it always '
+        'charged; below it the house meets the discount '
+        'houses on their own ground; above it, a fifth at '
+        'the most, the house charges for full service. '
+        'Every commission the house charges — its own '
+        'orders, its clients\u2019 orders, and the Options '
+        'Desk\u2019s — reads the rate standing here.',
+        style: brandSerif(
+          fontSize: 14,
+          color: kInkBrown.withValues(alpha: 0.85),
+          height: 1.45,
+        ),
+      ),
+    ];
+    if (house == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    final int percent = house.commissionRatePercent;
+    final TextStyle choiceStyle = brandSerif(
+      fontSize: 13.5,
+      color: kInkBrown.withValues(alpha: 0.8),
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.5,
+    );
+    children.addAll(<Widget>[
+      const SizedBox(height: 12),
+      Row(
+        children: <Widget>[
+          Text('Rate', style: choiceStyle),
+          const SizedBox(width: 14),
+          _StepperButton(
+            glyph: '\u2212',
+            semanticsLabel: 'Five percent lower',
+            onPressed: percent > kCommissionRateFloorPercent
+                ? () {
+                    setState(() {
+                      house.commissionRatePercent = percent - 5;
+                    });
+                    unawaited(_session.saveNow());
+                  }
+                : null,
+          ),
+          SizedBox(
+            width: 92,
+            child: Text(
+              '$percent%',
+              textAlign: TextAlign.center,
+              style: brandSerif(fontSize: 18, color: kInkBrown),
+            ),
+          ),
+          _StepperButton(
+            glyph: '+',
+            semanticsLabel: 'Five percent higher',
+            onPressed: percent < kCommissionRateCeilingPercent
+                ? () {
+                    setState(() {
+                      house.commissionRatePercent = percent + 5;
+                    });
+                    unawaited(_session.saveNow());
+                  }
+                : null,
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Text(
+              percent == 100
+                  ? 'The old schedule\u2019s own rate.'
+                  : percent < 100
+                  ? 'Below the old schedule — the discount '
+                        'houses\u2019 ground.'
+                  : 'Above the old schedule — the '
+                        'full-service stand.',
+              style: brandSerif(fontSize: 15, color: kInkBrown),
+            ),
+          ),
+        ],
+      ),
+    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
   /// Runs one working of the desk and states its ending on
   /// the desk's notice line, saving where anything moved.
   void _runOptionsWorking(OptionsTradeResult result) {
@@ -1519,7 +1677,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       ),
       const SizedBox(height: 4),
       Text(
-        kOptionsDeskHelp,
+        optionsDeskHelp(_today),
         style: brandSerif(
           fontSize: 14,
           color: kInkBrown.withValues(alpha: 0.85),
@@ -1574,6 +1732,46 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         ),
       ]);
     }
+    // Listed puts (Era 5, Decision 135): from June 3, 1977
+    // the record stages the put list from a pilot of
+    // twenty-five corporations whose names no source read
+    // carries — so the desk states the standing, and names
+    // no company, until a source names the pilot names.
+    // The assistant's teaching of the put form stands in
+    // the tutorial at the unlock, on the two-layer rule.
+    if (optionsPutsStanding(_today)) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 16),
+        Text(
+          'Listed Puts',
+          style: brandSerif(
+            fontSize: 18,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Listed puts stand in the record from June 3, '
+          '1977, mirroring the call desk entire — buying, '
+          'covered writing, uncovered writing, on the '
+          'uniform margin Regulation T has carried since '
+          'the year\u2019s first morning. The list itself '
+          'stands staged from a pilot of twenty-five '
+          'corporations, five allotted to each of five '
+          'exchanges, and no source the desk can read names '
+          'any of the twenty-five: the put side of this '
+          'desk therefore names no company, and stands '
+          'ready in its whole machinery, until a source '
+          'names the pilot names.',
+          style: brandSerif(
+            fontSize: 14,
+            color: kInkBrown,
+            height: 1.45,
+          ),
+        ),
+      ]);
+    }
     children.addAll(_optionsPositions(house));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1592,7 +1790,10 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     PricePoint point,
   ) {
     final double spotDollars = point.closeEighths.eighths / 8.0;
-    final List<GameDate> expiries = optionsExpiriesOn(_today);
+    final List<GameDate> expiries = optionsExpiriesOn(
+      _today,
+      companyKey: company.id,
+    );
     if (expiries.isEmpty) {
       return const <Widget>[];
     }
@@ -1606,6 +1807,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     }
     final List<int> ladder = optionsStrikeLadderCents(
       spotDollars: spotDollars,
+      on: _today,
     );
     int strike = ladder[ladder.length - 1];
     if (_optionsStrikeCents != null && ladder.contains(_optionsStrikeCents)) {
@@ -1760,6 +1962,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                     expiryMonth: expiry,
                     contracts: _optionsContracts,
                     today: _today,
+                    ratePercent: house.commissionRatePercent,
                   ),
                 );
               },
@@ -1782,6 +1985,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                     expiryMonth: expiry,
                     contracts: _optionsContracts,
                     today: _today,
+                    ratePercent: house.commissionRatePercent,
                   ),
                 );
               },
@@ -1829,15 +2033,17 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         position: position,
         today: _today,
       );
-      final String sideWords = position.side == OptionsSide.longCall
+      final String sideWords = position.isLong
           ? 'holds'
           : position.covered
               ? 'has written, covered,'
               : 'has written, uncovered,';
+      final String kindWords = position.isPut ? 'put ' : 'call ';
       rows.addAll(<Widget>[
         const SizedBox(height: 10),
         Text(
           'The firm $sideWords ${position.contracts} '
+          '$kindWords'
           'contract${position.contracts == 1 ? '' : 's'} on '
           '$name at a strike of '
           '${formatCents(position.strikeCents)}, expiring '
@@ -1853,7 +2059,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
           spacing: 10,
           runSpacing: 8,
           children: <Widget>[
-            if (position.side == OptionsSide.longCall) ...<Widget>[
+            if (position.isLong) ...<Widget>[
               DeskPlaque(
                 label: 'Sell to Close',
                 width: 190,
@@ -1865,6 +2071,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                       positions: house.optionsPositions,
                       position: position,
                       today: _today,
+                      ratePercent: house.commissionRatePercent,
                     ),
                   );
                 },
@@ -1887,6 +2094,37 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                           }
                         : null,
               ),
+              // Exercise by Exception (Era 5): the holder's
+              // contrary instruction, standing on the
+              // position at the desk — shown where the
+              // contract's expiry stands under the exception.
+              if (position.lastTradingDay.compareTo(
+                    kOptionsExerciseByExceptionFrom,
+                  ) >=
+                  0)
+                DeskPlaque(
+                  label: position.exerciseByExceptionOff
+                      ? 'Let the Exception Stand'
+                      : 'Instruct Against the Exception',
+                  width: 260,
+                  height: 44,
+                  onPressed: () {
+                    setState(() {
+                      position.exerciseByExceptionOff =
+                          !position.exerciseByExceptionOff;
+                      _optionsMessage = position.exerciseByExceptionOff
+                          ? 'The contrary instruction stands on '
+                              'the contract: at its expiry it '
+                              'lapses, in the money or out, '
+                              'unless the firm exercises it in '
+                              'time.'
+                          : 'The contrary instruction is '
+                              'withdrawn: the exception stands '
+                              'on the contract at its expiry.';
+                    });
+                    unawaited(_session.saveNow());
+                  },
+                ),
             ] else
               DeskPlaque(
                 label: 'Buy to Close',
@@ -1899,6 +2137,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                       positions: house.optionsPositions,
                       position: position,
                       today: _today,
+                      ratePercent: house.commissionRatePercent,
                     ),
                   );
                 },

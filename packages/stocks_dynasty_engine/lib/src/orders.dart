@@ -746,7 +746,7 @@ class CommissionSchedule {
         upliftPercentOver5000: 15,
         extraPercentOver5000: 8,
         note:
-            'May 1, 1975: fixed minimums end for public orders under SEC Rule 19b-3, and rates are negotiated (Decision 92). Until the negotiated-rates mechanic is built, the November 19, 1974 form stands as the firm\'s rate card — the reference card the era\'s own participants priced from, per the balance research, Section 1.9.',
+            'May 1, 1975: fixed minimums end for public orders under SEC Rule 19b-3, and rates are negotiated (Decision 92). The November 19, 1974 form stands as the firm\'s rate card — the reference card the era\'s own participants priced from, per the balance research, Section 1.9 — and the negotiated rate itself stands in the app layer (Decision 133): the house sets its rate against this schedule as its measure, inside the documented range, and every commission the house charges reads that standing there.',
       ),
     ]);
   }

@@ -3484,7 +3484,9 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // and ahead of the observer and the write, in the turn's
     // own chain (lib/saves.dart) — so a judgment it records
     // stands in the state the turn writes.
-    session.bankruptcy = BankruptcyState();
+    session.bankruptcy = BankruptcyState(
+      businessBeganOn: engine.clock.currentDate,
+    );
     wireBankruptcyJudge(session, banks);
     // The firm's inner circle is seated beside the bankruptcy
     // record (the inner circle build, Decisions 84 to 90): no
@@ -5088,6 +5090,29 @@ const _RoomDress _kRoomDressSeventies = _RoomDress(
   plateDeep: Color(0xFFEFE6D0),
 );
 
+/// The room's eighties dress (the adopted palette table's
+/// 1980s set, from January 1, 1980; Mockup 40): the cool
+/// near-white paper and the near-black ink, the set's
+/// royal blue standing in the field where the seventies
+/// set stood its ochre, and the royal blue deepened for
+/// the words — #1E3A96, Mockup 40's drawing judgment for
+/// word-carrying accents in this set — in the standing
+/// pattern. The set's brighter royal blue #2B50C8 and its
+/// magenta #C23B7E carry dress and fills, never words
+/// alone. The brighter and shaded sheets step from the
+/// set's paper in the standing pattern.
+const _RoomDress _kRoomDressEighties = _RoomDress(
+  wall: Color(0xFFF2F0EB),
+  wainscot: Color(0xFF2B50C8),
+  paper: Color(0xFFF2F0EB),
+  paperBright: Color(0xFFFBFAF7),
+  paperShade: Color(0xFFE0DDD2),
+  ink: Color(0xFF1E1E24),
+  wordRed: Color(0xFF1E3A96),
+  plateLight: Color(0xFFFBFAF7),
+  plateDeep: Color(0xFFF2F0EB),
+);
+
 /// The dress the room wears on [date]: the standing dress
 /// until the palette turn of January 1, 1940, the forties
 /// dress through the forties, the fifties dress from
@@ -5098,6 +5123,9 @@ const _RoomDress _kRoomDressSeventies = _RoomDress(
 /// neither does the screen's glass (the Era 3 groundwork,
 /// Section 4).
 _RoomDress _roomDressFor(GameDate date) {
+  if (eightiesDressStanding(date)) {
+    return _kRoomDressEighties;
+  }
   if (seventiesDressStanding(date)) {
     return _kRoomDressSeventies;
   }
@@ -5748,7 +5776,23 @@ class _OfficeRoom extends StatelessWidget {
                         // beside the ledger on the desk, from
                         // the era's first morning.
                         if (date.compareTo(kFiftiesDressFrom) >= 0) ...<Widget>[
-                          at(folderRect, _FundFolder(dress: dress)),
+                          // Era 5's desk (Mockup 39): from the
+                          // era's first morning the folder lies
+                          // flat — one plain statement folder on
+                          // the desk, the loose paper standing
+                          // thinner in the book-entry age. The
+                          // booklet stands as it stood.
+                          if (date.compareTo(
+                                const GameDate(
+                                  year: 1975,
+                                  month: 1,
+                                  day: 1,
+                                ),
+                              ) >=
+                              0)
+                            at(folderRect, _FlatStatementFolder(dress: dress))
+                          else
+                            at(folderRect, _FundFolder(dress: dress)),
                           at(bookletRect, _PlanBooklet(dress: dress)),
                         ],
                         at(bookRect, _GreenBook(dress: dress)),
@@ -8063,6 +8107,49 @@ class _FundFolder extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The statement folder lying flat on the desk in Era 5
+/// (Mockup 39): one plain folder in the room's paper, its
+/// tab at the back edge and two ruled lines on its face —
+/// the desk's loose paper standing thinner than in the
+/// standing-folder years. Dressing, like the folder it
+/// succeeds — no door, no figures.
+class _FlatStatementFolder extends StatelessWidget {
+  const _FlatStatementFolder({required this.dress});
+
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: dress.paper,
+        border: Border.all(color: dress.ink, width: 1),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x330F0803),
+            blurRadius: 3,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(height: 2, color: dress.wordRed),
+            const SizedBox(height: 4),
+            Container(
+              height: 1.5,
+              color: dress.ink.withValues(alpha: 0.45),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

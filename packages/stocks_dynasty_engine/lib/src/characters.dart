@@ -176,6 +176,13 @@ String assistantRoleTitle({required int forYear}) {
   if (forYear < 1967) return 'Secretary and Research Analyst';
   if (forYear < 1971) return 'Administrative Assistant and Research Analyst';
   if (forYear < 1975) return 'Research Analyst';
+  // Era 5's keying (Decision 130): the senior word joins at
+  // the decade's turn, and the machine's word in 1984.
+  if (forYear < 1980) return 'Research Analyst';
+  if (forYear < 1984) return 'Senior Research Analyst';
+  if (forYear < 1988) {
+    return 'Senior Research Analyst and Computer Coordinator';
+  }
   if (forYear < 1995) return 'Research Analyst';
   if (forYear < 2015) return 'Senior Analyst';
   return 'AI-Era Research Assistant';

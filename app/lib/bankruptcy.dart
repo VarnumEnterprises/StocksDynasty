@@ -312,10 +312,43 @@ bool _evaluateCapitalTest({
     today: today,
   );
   final int netCapital = portfolio.cashCents + standing - indebtedness;
-  final bool breach =
-      netCapital <= 0 ||
-      indebtedness * 100 >
-          netCapital * kCapitalTestMaxIndebtednessPercent;
+  // The test's form keys by the computation's morning
+  // (Decision 134): before September 1, 1975, Rule
+  // X-15C3-1's 2,000 percent and no floor; from it, Rule
+  // 15c3-1 — 1,500 percent, 800 percent in the house's
+  // first twelve months, the $25,000 floor standing as a
+  // breach of itself, and the alternative standard where
+  // the house has elected it in place of the ratio.
+  final bool rekeyed = capitalTestRekeyedApplies(today);
+  final int ceiling = capitalTestMaxIndebtednessPercent(
+    today,
+    firstYearOfBusiness: record.inFirstYearOfBusiness(today),
+  );
+  final int floor = capitalTestNetCapitalFloorCents(today);
+  final bool breach;
+  final String breachWords;
+  if (rekeyed && record.alternativeStandardElected) {
+    final int required = alternativeStandardRequiredCents(
+      today,
+      aggregateIndebtednessCents: indebtedness,
+    );
+    breach = netCapital < required;
+    breachWords =
+        'below the ${formatCents(required)} the alternative '
+        'standard requires';
+  } else if (rekeyed) {
+    breach = netCapital < floor ||
+        netCapital <= 0 ||
+        indebtedness * 100 > netCapital * ceiling;
+    breachWords = netCapital < floor
+        ? 'below the ${formatCents(floor)} floor the rule '
+            'stands under every house'
+        : 'beyond the $ceiling percent the rule allows';
+  } else {
+    breach =
+        netCapital <= 0 || indebtedness * 100 > netCapital * ceiling;
+    breachWords = 'beyond the $ceiling percent the rule allows';
+  }
   if (!breach) {
     return false;
   }
@@ -343,13 +376,13 @@ bool _evaluateCapitalTest({
       date: today,
       subject: 'The Capital Test',
       fact:
-          'The annual computation has been read under Rule '
-          'X-15C3-1. The firm\u2019s aggregate indebtedness '
-          'stands at ${formatCents(indebtedness)} against a '
-          'net capital of ${formatCents(netCapital)} \u2014 '
-          'beyond the 2,000 percent the rule allows. The '
-          'rule carries no cure window. The choice of roads '
-          'stands in front of the firm.',
+          'The annual computation has been read under '
+          '${capitalTestRuleName(today)}. The firm\u2019s '
+          'aggregate indebtedness stands at '
+          '${formatCents(indebtedness)} against a net '
+          'capital of ${formatCents(netCapital)} \u2014 '
+          '$breachWords. The rule carries no cure window. '
+          'The choice of roads stands in front of the firm.',
     );
   }
   return true;
@@ -643,7 +676,8 @@ BankruptcyEvent applyCarryOn({
         'brokers first, under the wage priority — no broker '
         'more than '
         '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
-        'and only the owing of the last three months '
+        'and only the owing of the '
+        '${bankruptcyWagePriorityWindowWords(judgment.judgedOn)} '
         'counted — and the remaining '
         '${formatCents(dischargedCents)} was discharged.';
   } else if (priorityPaidCents > 0) {
@@ -652,7 +686,8 @@ BankruptcyEvent applyCarryOn({
         'brokers first, under the wage priority — no broker '
         'more than '
         '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
-        'and only the owing of the last three months '
+        'and only the owing of the '
+        '${bankruptcyWagePriorityWindowWords(judgment.judgedOn)} '
         'counted.';
   } else {
     prioritySentence = 'The wage priority could not be '
@@ -680,11 +715,13 @@ BankruptcyEvent applyCarryOn({
   final String termsSentence =
       'The wage priority stands at '
       '${bankruptcyWagePriorityCitation(judgment.judgedOn)} '
-      'of the Bankruptcy Act, on '
-      '${bankruptcyWagePriorityClause(judgment.judgedOn)}. '
+      '${wagePriorityReformApplies(judgment.judgedOn) ? 'of the Bankruptcy Code' : 'of the Bankruptcy Act'}, on '
+      '${bankruptcyWagePriorityClause(judgment.judgedOn)}, '
+      '${bankruptcyWagePriorityRank(judgment.judgedOn)} in '
+      'the order of payment. '
       '${customerFundFormApplies(judgment.judgedOn) ? 'The customers of the firm stand under Section 60(e): one class upon a single and separate fund, sharing ratably on their net equities as of the bankruptcy date, their identified property reclaimable outright \u2014 and no client holding entered this sale, the wall of this house standing as it has always stood. ' : ''}'
       '${bankruptcySipcSentence(judgment.judgedOn)}'
-      '${judgment.capitalTest ? 'The judgment stands on the capital test of Rule X-15C3-1: aggregate indebtedness of ${formatCents(judgment.indebtednessCents)} against a net capital of ${formatCents(judgment.netCapitalCents)} at the annual computation. ' : ''}';
+      '${judgment.capitalTest ? 'The judgment stands on the capital test of ${capitalTestRuleName(judgment.judgedOn)}: aggregate indebtedness of ${formatCents(judgment.indebtednessCents)} against a net capital of ${formatCents(judgment.netCapitalCents)} at the annual computation. ' : ''}';
   if (tray != null && banks != null) {
     addHouseMemorandum(
       tray: tray,
@@ -932,7 +969,7 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
       );
     }
   };
-  session.bankruptcy = BankruptcyState();
+  session.bankruptcy = BankruptcyState(businessBeganOn: openedOn);
   wireBankruptcyJudge(session, banks);
   // The restarted firm's circle seats fresh beside its
   // record (the inner circle build): the closed firm's
@@ -1301,13 +1338,15 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
                       Text(
                         judgment.capitalTest
                             ? 'The annual computation has been '
-                                  'read under Rule X-15C3-1, and '
-                                  'the firm\u2019s aggregate '
+                                  'read under '
+                                  '${capitalTestRuleName(judgment.judgedOn)}, '
+                                  'and the firm\u2019s aggregate '
                                   'indebtedness stands beyond '
-                                  '2,000 percent of its net '
-                                  'capital. The rule carries no '
-                                  'cure window. What matters now '
-                                  'is the choice in front of you.'
+                                  'what the rule allows of its '
+                                  'net capital. The rule carries '
+                                  'no cure window. What matters '
+                                  'now is the choice in front of '
+                                  'you.'
                             : 'The cash is gone, and the obligations '
                                   'coming due are larger than everything '
                                   'the firm can raise. It happens to '
@@ -1520,7 +1559,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
             'is paid to the brokers first, under the wage '
             'priority — no broker more than '
             '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
-            'and only the owing of the last three months '
+            'and only the owing of the '
+            '${bankruptcyWagePriorityWindowWords(judgment.judgedOn)} '
             'counted — and the remaining '
             '${formatCents(dischargedCents)} is discharged '
             'against the corporation alone. The new book '
@@ -1578,7 +1618,8 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
           'is paid to the brokers first, under the wage '
           'priority — no broker more than '
           '${formatCents(bankruptcyWagePriorityCapCents(judgment.judgedOn))}, '
-          'and only the owing of the last three months '
+          'and only the owing of the '
+          '${bankruptcyWagePriorityWindowWords(judgment.judgedOn)} '
           'counted — the remaining '
           '${formatCents(dischargedCents)} is discharged, '
           'and the firm opens with ${formatCents(keptCents)}. '

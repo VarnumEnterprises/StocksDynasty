@@ -236,6 +236,50 @@ class ClientHolding {
       Object.hash(shares, totalCostCents, urgedShares, urgedCostCents);
 }
 
+/// A client's standing in the First Index Investment
+/// Trust (Era 5, Decision 135, choice 7): the units the
+/// account holds and what they cost, the fund's own
+/// arithmetic standing in lib/index_fund.dart. Units stand
+/// in thousandths, so the record stays in exact integers
+/// in the book's canonical form. The firm holds no
+/// position of its own in the fund, in either of the
+/// fund's seasons — this record stands only in a client's
+/// account.
+class IndexFundHolding {
+  const IndexFundHolding({this.unitsMilli = 0, this.costCents = 0});
+
+  /// The fund units held, in thousandths of a unit.
+  final int unitsMilli;
+
+  /// What the holding cost the client, in cents, the load
+  /// included where a load stood.
+  final int costCents;
+
+  bool get isEmpty => unitsMilli <= 0;
+
+  factory IndexFundHolding.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'IndexFundHolding');
+    return IndexFundHolding(
+      unitsMilli: asInt(map['unitsMilli'], 'unitsMilli'),
+      costCents: asInt(map['costCents'], 'costCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'costCents': costCents,
+        'unitsMilli': unitsMilli,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is IndexFundHolding &&
+      other.unitsMilli == unitsMilli &&
+      other.costCents == costCents;
+
+  @override
+  int get hashCode => Object.hash(unitsMilli, costCents);
+}
+
 /// One key client's standing in one firm's book: the account the
 /// firm manages, and the relationship's own record.
 class ClientAccountState {
@@ -249,6 +293,7 @@ class ClientAccountState {
     List<ClientHistoryEntry>? history,
     this.instructionOverride,
     this.brokerID,
+    this.indexFund = const IndexFundHolding(),
   })  : holdings = holdings ?? <String, ClientHolding>{},
         history = history ?? <ClientHistoryEntry>[];
 
@@ -295,6 +340,13 @@ class ClientAccountState {
   /// stands where the player seats it thereafter — no arrival
   /// and no restore ever moves it in silence.
   String? brokerID;
+
+  /// The account's standing in the index fund (Era 5,
+  /// Decision 135, choice 7), where the desk has placed the
+  /// client in it or the client holds it directly. Empty
+  /// on every account written before the fund was built,
+  /// and on every account the fund never touched.
+  IndexFundHolding indexFund;
 
   /// The relationship's record, in the order it accrued.
   final List<ClientHistoryEntry> history;
@@ -367,6 +419,9 @@ class ClientAccountState {
           ? map['instructionOverride'] as String
           : null,
       brokerID: map['brokerID'] is String ? map['brokerID'] as String : null,
+      indexFund: map['indexFund'] == null
+          ? const IndexFundHolding()
+          : IndexFundHolding.fromJson(map['indexFund']),
       history: <ClientHistoryEntry>[
         for (final Object? entry in asArray(map['history'], 'history'))
           ClientHistoryEntry.fromJson(entry),
@@ -387,6 +442,7 @@ class ClientAccountState {
               in holdings.entries)
             entry.key: entry.value.toJson(),
         },
+        if (!indexFund.isEmpty) 'indexFund': indexFund.toJson(),
         if (instructionOverride != null)
           'instructionOverride': instructionOverride,
         'joinedOn': joinedOn.toJson(),
@@ -403,6 +459,7 @@ class ClientAccountState {
       other.closedOn == closedOn &&
       other.instructionOverride == instructionOverride &&
       other.brokerID == brokerID &&
+      other.indexFund == indexFund &&
       _mapEquals(other.holdings, holdings) &&
       _listEquals(other.history, history);
 
@@ -415,6 +472,7 @@ class ClientAccountState {
         closedOn,
         instructionOverride,
         brokerID,
+        indexFund,
         Object.hashAll(
           holdings.entries.map(
             (MapEntry<String, ClientHolding> e) =>

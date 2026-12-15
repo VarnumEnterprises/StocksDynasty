@@ -141,8 +141,32 @@ const int kBankruptcyPriorityWindowWeeks = 13;
 /// Exchange's own Rule 325 on the era's positions through
 /// 1974, its reform standing in 1975): neither figure keys
 /// inside the era, and neither was changed by this build.
+/// The morning the wage priority took its Era 5 form:
+/// October 1, 1979, the effective date of the Bankruptcy
+/// Reform Act of 1978 (Decision 129, Dec 14, 2026).
+/// Section 507(a)(3) carries the priority at $2,000, the
+/// period reads ninety days before the filing or the
+/// cessation of business, whichever first, and the rank
+/// steps down from the second place to the third. The
+/// cap, the citation, the window, and the rank all key on
+/// this one morning, at the choice points beside this one.
+const GameDate kWagePriorityReformFrom = GameDate(
+  year: 1979,
+  month: 10,
+  day: 1,
+);
+
+/// Whether a judgment morning stands under the reformed
+/// priority: on or after October 1, 1979.
+bool wagePriorityReformApplies(GameDate date) {
+  return date.compareTo(kWagePriorityReformFrom) >= 0;
+}
+
 int bankruptcyWagePriorityCapCents(GameDate date) {
-  return 60000;
+  // Decision 129 (Dec 14, 2026): $600 through September
+  // 30, 1979, $2,000 under Section 507(a)(3) from
+  // October 1, 1979.
+  return wagePriorityReformApplies(date) ? 200000 : 60000;
 }
 
 /// The morning the Chandler Act took effect: September 22,
@@ -172,9 +196,36 @@ bool chandlerActApplies(GameDate date) {
 /// salesmen. The figure and the three-month window do not
 /// move at the line — only the citation and the order do.
 String bankruptcyWagePriorityCitation(GameDate date) {
+  if (wagePriorityReformApplies(date)) {
+    // Decision 129: from October 1, 1979 the priority
+    // stands in the new Code's numbering.
+    return 'Section 507(a)(3)';
+  }
   return chandlerActApplies(date)
       ? 'Section 64(a)(2)'
       : 'Section 64(b)';
+}
+
+/// The wage priority's rank in the order of payment, as a
+/// judgment's morning reads it (Decisions 110 and 129):
+/// second under the Act, third under the Code from
+/// October 1, 1979.
+String bankruptcyWagePriorityRank(GameDate date) {
+  return wagePriorityReformApplies(date) ? 'third' : 'second';
+}
+
+/// The wage priority's window in the terms' own words
+/// (Decisions 105 and 129): the last three months under
+/// the Act; the last ninety days under the Code from
+/// October 1, 1979. The claim's computation reads both
+/// onto the weekly cadence at thirteen paydays — the
+/// ninety days hold thirteen weekly paydays, on days
+/// nought through eighty-four of the window — so the
+/// window's words key here and its count does not move.
+String bankruptcyWagePriorityWindowWords(GameDate date) {
+  return wagePriorityReformApplies(date)
+      ? 'last ninety days'
+      : 'last three months';
 }
 
 /// The morning the wage priority's clause took its amended
@@ -341,20 +392,83 @@ bool corporateCarryOnStands(
 const GameDate kSipcActFrom = GameDate(year: 1970, month: 12, day: 30);
 
 /// The Act's enacted limit of advances, per customer, in
-/// cents: $50,000 (Public Law 91-598, Section 6(f)(1)(A)).
-/// A terms figure, named at full enacted strength; no
-/// settlement pays it, for the reason stated above.
+/// cents, as enacted in 1970: $50,000 (Public Law 91-598,
+/// Section 6(f)(1)(A)). A terms figure, named at full
+/// enacted strength; no settlement pays it, for the reason
+/// stated above. The limits key by date at
+/// [sipcLimitPerCustomerCents] below (Decision 134).
 const int kSipcLimitPerCustomerCents = 5000000;
 
 /// Of that limit, the most that may answer for cash, in
-/// cents: $20,000, as enacted, unamended through 1974 (its
-/// next move, to $40,000, stands in 1978, in Era 5).
+/// cents, as enacted: $20,000.
 const int kSipcCashLimitPerCustomerCents = 2000000;
+
+/// The morning the Act's limits first amended: May 21,
+/// 1978 (Public Law 95-283): $100,000 per customer, of
+/// which not more than $40,000 may answer for cash
+/// (Decision 134's recording).
+const GameDate kSipcAmended1978From = GameDate(
+  year: 1978,
+  month: 5,
+  day: 21,
+);
+
+/// The morning the Act's limits amended again: October
+/// 10, 1980 (Public Law 96-433): $500,000 per customer,
+/// of which not more than $100,000 may answer for cash.
+const GameDate kSipcAmended1980From = GameDate(
+  year: 1980,
+  month: 10,
+  day: 10,
+);
+
+/// The Act's limit of advances per customer on a judgment
+/// morning, in cents, keyed at this one point: $50,000
+/// from December 30, 1970; $100,000 from May 21, 1978;
+/// $500,000 from October 10, 1980.
+int sipcLimitPerCustomerCents(GameDate date) {
+  if (date.compareTo(kSipcAmended1980From) >= 0) {
+    return 50000000;
+  }
+  if (date.compareTo(kSipcAmended1978From) >= 0) {
+    return 10000000;
+  }
+  return kSipcLimitPerCustomerCents;
+}
+
+/// Of that limit, the most that may answer for cash on a
+/// judgment morning, in cents: $20,000; $40,000 from
+/// May 21, 1978; $100,000 from October 10, 1980.
+int sipcCashLimitPerCustomerCents(GameDate date) {
+  if (date.compareTo(kSipcAmended1980From) >= 0) {
+    return 10000000;
+  }
+  if (date.compareTo(kSipcAmended1978From) >= 0) {
+    return 4000000;
+  }
+  return kSipcCashLimitPerCustomerCents;
+}
 
 /// Whether a judgment morning stands under the Act: on or
 /// after December 30, 1970.
 bool sipcApplies(GameDate date) {
   return date.compareTo(kSipcActFrom) >= 0;
+}
+
+/// A whole-dollar figure in the terms' own form, with its
+/// thousands commas: the enacted figures the sentence
+/// names are all whole dollars, and this file carries no
+/// formatter of its own from the room's pages.
+String _formatWholeDollars(int cents) {
+  final String digits = '${cents ~/ 100}';
+  final StringBuffer out = StringBuffer('\$');
+  for (int i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) {
+      out.write(',');
+    }
+    out.write(digits[i]);
+  }
+  return out.toString();
 }
 
 /// The Act's place in a settlement's terms, in the terms'
@@ -368,14 +482,22 @@ String bankruptcySipcSentence(GameDate date) {
   if (!sipcApplies(date)) {
     return '';
   }
+  // The enacted figures key by the judgment's morning
+  // (Decision 134's recording): the limits amended on
+  // May 21, 1978 (Public Law 95-283) and again on
+  // October 10, 1980 (Public Law 96-433), each pair named
+  // at full enacted strength between its dates.
+  final String limit = _formatWholeDollars(sipcLimitPerCustomerCents(date));
+  final String cashLimit =
+      _formatWholeDollars(sipcCashLimitPerCustomerCents(date));
   return 'From December 30, 1970 the failure of a member '
       'house stands as a liquidation under the Securities '
       'Investor Protection Act of 1970 (Public Law 91-598): '
       'the customer fund stands first, as it has since '
       '1938, and the Securities Investor Protection '
       'Corporation stands behind the fund with advances of '
-      'its own to \$50,000 for each customer, of which not '
-      'more than \$20,000 may answer for cash, from a fund '
+      'its own to $limit for each customer, of which not '
+      'more than $cashLimit may answer for cash, from a fund '
       'the assessments of the member houses build to '
       '\$150,000,000 with a line of \$1,000,000,000 through '
       'the Commission from the Treasury behind it. The '
@@ -516,8 +638,106 @@ bool publicFormOnDate(BankruptcyState state, GameDate date) {
 
 /// The test's ceiling, in percent: aggregate indebtedness
 /// shall not exceed 2,000 percent of net capital (Rule
-/// X-15C3-1).
+/// X-15C3-1). The ceiling keys by date at
+/// [capitalTestMaxIndebtednessPercent] below (Decision
+/// 134): Rule 15c3-1 cut it to 1,500 percent at
+/// September 1, 1975.
 const int kCapitalTestMaxIndebtednessPercent = 2000;
+
+// ---------------------------------------------------------------------------
+// THE CAPITAL TEST REKEYED (Decision 134, Dec 14, 2026):
+// the uniform net capital rule, Rule 15c3-1, adopted
+// June 26, 1975 (Release No. 34-11497), its computation
+// required by January 1, 1976 — the test keys to it at
+// September 1, 1975, the rule's own operative morning for
+// the game's book. From that morning the ceiling stands
+// at 1,500 percent; a house in its first twelve months
+// of business stands under 800 percent; and a net
+// capital floor of $25,000 stands as a breach of itself.
+// The elective alternative standard stands beside the
+// basic method: the greater of $100,000 or 4 percent of
+// aggregate debit items, the percentage lowered to
+// 2 percent effective May 1, 1982, the dollar floor
+// unmoved. The mapping of aggregate debit items onto the
+// game's book reads the game's aggregate indebtedness —
+// TUNING under this label, the game's book carrying no
+// customer debit ledger of the rule's own kind.
+// ---------------------------------------------------------------------------
+
+/// The morning the capital test keys to Rule 15c3-1:
+/// September 1, 1975 (Decision 134).
+const GameDate kCapitalTestRekeyedFrom = GameDate(
+  year: 1975,
+  month: 9,
+  day: 1,
+);
+
+/// Whether a computation morning stands under Rule
+/// 15c3-1's form: on or after September 1, 1975.
+bool capitalTestRekeyedApplies(GameDate date) {
+  return date.compareTo(kCapitalTestRekeyedFrom) >= 0;
+}
+
+/// The rule a computation morning reads, in the terms'
+/// own citation: Rule X-15C3-1 before the rekeying, Rule
+/// 15c3-1 from it.
+String capitalTestRuleName(GameDate date) {
+  return capitalTestRekeyedApplies(date)
+      ? 'Rule 15c3-1'
+      : 'Rule X-15C3-1';
+}
+
+/// The test's ceiling in percent on a computation
+/// morning, keyed at this one point: 2,000 percent before
+/// September 1, 1975; 1,500 percent from it; and
+/// 800 percent where the house stands in its first
+/// twelve months of business under the rekeyed rule.
+int capitalTestMaxIndebtednessPercent(
+  GameDate date, {
+  required bool firstYearOfBusiness,
+}) {
+  if (!capitalTestRekeyedApplies(date)) {
+    return kCapitalTestMaxIndebtednessPercent;
+  }
+  return firstYearOfBusiness ? 800 : 1500;
+}
+
+/// The net capital floor under the rekeyed rule, in
+/// cents: $25,000 from September 1, 1975; no floor stands
+/// before it.
+int capitalTestNetCapitalFloorCents(GameDate date) {
+  return capitalTestRekeyedApplies(date) ? 2500000 : 0;
+}
+
+/// The morning the alternative standard's percentage
+/// lowered: May 1, 1982 (Decision 134).
+const GameDate kAlternativeStandardLoweredFrom = GameDate(
+  year: 1982,
+  month: 5,
+  day: 1,
+);
+
+/// The alternative standard's dollar floor, in cents:
+/// $100,000, unmoved through the era.
+const int kAlternativeStandardFloorCents = 10000000;
+
+/// The alternative standard's required net capital on a
+/// computation morning, in cents: the greater of
+/// $100,000 or the standing percentage of aggregate
+/// debit items — 4 percent before May 1, 1982,
+/// 2 percent from it. Aggregate debit items read as the
+/// game's aggregate indebtedness (TUNING, stated above).
+int alternativeStandardRequiredCents(
+  GameDate date, {
+  required int aggregateIndebtednessCents,
+}) {
+  final int percent =
+      date.compareTo(kAlternativeStandardLoweredFrom) >= 0 ? 2 : 4;
+  final int byPercent = (aggregateIndebtednessCents * percent + 50) ~/ 100;
+  return byPercent > kAlternativeStandardFloorCents
+      ? byPercent
+      : kAlternativeStandardFloorCents;
+}
 
 /// The road a judged firm took, in the record's own words:
 /// the dynasty carries on under its name, reduced — or the
@@ -737,6 +957,8 @@ class BankruptcyState {
     this.incorporationDeclined = false,
     this.publicFormOn,
     this.publicFormDeclined = false,
+    this.alternativeStandardElected = false,
+    this.businessBeganOn,
     this.offeringProceedsCents = 0,
     this.offeringPrimaryCents = 0,
     List<BankruptcyEvent>? events,
@@ -809,6 +1031,45 @@ class BankruptcyState {
   /// the widened election has not been made.
   bool publicFormDeclined;
 
+  /// Whether the house has elected Rule 15c3-1's
+  /// alternative net capital standard (Decision 134): from
+  /// September 1, 1975 the house may stand under the
+  /// alternative standard in place of the basic method's
+  /// ratio — the greater of $100,000 or the standing
+  /// percentage of aggregate debit items. The election
+  /// stands at the Fixture Catalog page beside the
+  /// corporate elections, and may be taken back the same
+  /// way. False on every record written before the
+  /// rekeying was built.
+  bool alternativeStandardElected;
+
+  /// The morning this house began business: the founding
+  /// morning for a house founded at the campaign's opening,
+  /// the era checkpoint's morning for a house begun again
+  /// (Decision 134: Rule 15c3-1's 800 percent ceiling reads
+  /// a house in its first twelve months of business). Set
+  /// where the record is created — at the founding and on
+  /// the Begin Again road. Null on every record written
+  /// before the rekeying was built; a null reads as a house
+  /// past its first year, which every such record's house
+  /// is by the morning the rekeying binds.
+  GameDate? businessBeganOn;
+
+  /// Whether [date] stands within this house's first
+  /// twelve months of business.
+  bool inFirstYearOfBusiness(GameDate date) {
+    final GameDate? began = businessBeganOn;
+    if (began == null || date.compareTo(began) < 0) {
+      return false;
+    }
+    final GameDate anniversary = GameDate(
+      year: began.year + 1,
+      month: began.month,
+      day: began.day,
+    );
+    return date.compareTo(anniversary) < 0;
+  }
+
   /// The whole proceeds of the house's public offering, in
   /// cents, where one stood (Decision 126, TUNING figures
   /// all): the offering's own record, stated on the catalog
@@ -857,6 +1118,11 @@ class BankruptcyState {
           ? null
           : GameDate.fromJson(map['publicFormOn']),
       publicFormDeclined: map['publicFormDeclined'] == true,
+      alternativeStandardElected:
+          map['alternativeStandardElected'] == true,
+      businessBeganOn: map['businessBeganOn'] == null
+          ? null
+          : GameDate.fromJson(map['businessBeganOn']),
       offeringProceedsCents: map['offeringProceedsCents'] is int
           ? map['offeringProceedsCents'] as int
           : 0,
@@ -887,6 +1153,10 @@ class BankruptcyState {
         if (incorporationDeclined) 'incorporationDeclined': true,
         if (publicFormOn != null) 'publicFormOn': publicFormOn!.toJson(),
         if (publicFormDeclined) 'publicFormDeclined': true,
+        if (alternativeStandardElected)
+          'alternativeStandardElected': true,
+        if (businessBeganOn != null)
+          'businessBeganOn': businessBeganOn!.toJson(),
         if (offeringProceedsCents != 0)
           'offeringProceedsCents': offeringProceedsCents,
         if (offeringPrimaryCents != 0)
@@ -908,6 +1178,8 @@ class BankruptcyState {
       other.incorporationDeclined == incorporationDeclined &&
       other.publicFormOn == publicFormOn &&
       other.publicFormDeclined == publicFormDeclined &&
+      other.alternativeStandardElected == alternativeStandardElected &&
+      other.businessBeganOn == businessBeganOn &&
       other.offeringProceedsCents == offeringProceedsCents &&
       other.offeringPrimaryCents == offeringPrimaryCents &&
       _bankruptcyEventsEqual(other.events, events);
@@ -922,6 +1194,8 @@ class BankruptcyState {
         incorporationDeclined,
         publicFormOn,
         publicFormDeclined,
+        alternativeStandardElected,
+        businessBeganOn,
         offeringProceedsCents,
         offeringPrimaryCents,
         Object.hashAll(events),

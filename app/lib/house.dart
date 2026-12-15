@@ -737,6 +737,92 @@ class _FixturesPageState extends State<FixturesPage> {
     unawaited(_session.saveNow());
   }
 
+  /// Takes or returns the alternative net capital standard
+  /// (Decision 134): from September 1, 1975 the house may
+  /// stand under Rule 15c3-1's alternative standard in
+  /// place of the basic method's ratio, and may return to
+  /// the basic method the same way, at this seat.
+  void _toggleAlternativeStandard() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null || !capitalTestRekeyedApplies(_today)) {
+      return;
+    }
+    record.alternativeStandardElected =
+        !record.alternativeStandardElected;
+    _notice = record.alternativeStandardElected
+        ? 'The house stands under the alternative net '
+            'capital standard from this morning: the '
+            'greater of \$100,000 or the standing '
+            'percentage of its aggregate debit items, in '
+            'place of the ratio.'
+        : 'The house stands under the basic method from '
+            'this morning: aggregate indebtedness within '
+            'the standing percent of net capital, and the '
+            '\$25,000 floor.';
+    unawaited(_session.saveNow());
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  /// The capital standard's place on this page (Decision
+  /// 134): from September 1, 1975, the election between
+  /// Rule 15c3-1's basic method and its alternative
+  /// standard, in plain words with the one plaque. Nothing
+  /// stands here before the rekeying morning.
+  List<Widget> _capitalStandardPanel() {
+    final BankruptcyState? record = _session.bankruptcy;
+    if (record == null || !capitalTestRekeyedApplies(_today)) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      _sectionHeading('The Capital Standard'),
+      const SizedBox(height: 10),
+      Text(
+        record.alternativeStandardElected
+            ? 'The house stands under the alternative '
+                'standard of Rule 15c3-1: its net capital '
+                'must stand at the greater of \$100,000 or '
+                'the standing percentage of its aggregate '
+                'debit items — four percent of them, the '
+                'percentage lowering to two in 1982. The '
+                'game reads aggregate debit items as the '
+                'house\u2019s aggregate indebtedness, the '
+                'mapping stated as the desk\u2019s tuning, '
+                'the game\u2019s book carrying no customer '
+                'debit ledger of the rule\u2019s own kind.'
+            : 'The house stands under the basic method of '
+                'Rule 15c3-1: aggregate indebtedness within '
+                '1,500 percent of net capital — 800 percent '
+                'in a house\u2019s first twelve months — and '
+                'a net capital floor of \$25,000 under '
+                'every house. The rule also carries an '
+                'alternative standard: net capital at the '
+                'greater of \$100,000 or the standing '
+                'percentage of aggregate debit items, which '
+                'the game reads as the house\u2019s aggregate '
+                'indebtedness, the mapping stated as the '
+                'desk\u2019s tuning.',
+        style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+      ),
+      const SizedBox(height: 14),
+      Wrap(
+        spacing: 12,
+        runSpacing: 10,
+        children: <Widget>[
+          DeskPlaque(
+            label: record.alternativeStandardElected
+                ? 'Return to the Basic Method'
+                : 'Elect the Alternative Standard',
+            width: 300,
+            onPressed: _toggleAlternativeStandard,
+          ),
+        ],
+      ),
+      const SizedBox(height: 26),
+    ];
+  }
+
   /// Declines the corporate form (Decision 116): the
   /// partnership form stands for the rest of the era, and
   /// the election does not stand again.
@@ -1087,6 +1173,7 @@ class _FixturesPageState extends State<FixturesPage> {
         ),
         const SizedBox(height: 26),
         ..._incorporationPanel(),
+        ..._capitalStandardPanel(),
         _sectionHeading('What the Office Holds'),
         const SizedBox(height: 10),
         if (house.fixtures.isEmpty)

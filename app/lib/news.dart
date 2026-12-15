@@ -108,6 +108,12 @@ const String kEra3NewsDeckAsset = 'assets/news/news-deck-era3.json';
 /// order on the same terms.
 const String kEra4NewsDeckAsset = 'assets/news/news-deck-era4.json';
 
+/// The Era 5 news deck's asset path (the Era 5 transition
+/// build, Dec 14, 2026): the fifty-seven dated items of 1975
+/// to 1987, loaded with the earlier decks and merged in date
+/// order on the same terms.
+const String kEra5NewsDeckAsset = 'assets/news/news-deck-era5.json';
+
 /// The paper's name, as Mockup 7's masthead carries it.
 const String kPaperName = "The Firm's Morning Paper";
 
@@ -225,6 +231,7 @@ Future<NewsDeck> loadNewsDeck() {
     rootBundle.loadString(kEra2NewsDeckAsset),
     rootBundle.loadString(kEra3NewsDeckAsset),
     rootBundle.loadString(kEra4NewsDeckAsset),
+    rootBundle.loadString(kEra5NewsDeckAsset),
   ]).then((List<String> texts) {
     final List<NewsItem> items = <NewsItem>[
       for (final String text in texts) ...parseNewsDeck(text).items,
