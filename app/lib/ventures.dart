@@ -115,6 +115,60 @@ void passVenture({
   }
 }
 
+/// Seats the house's own public offering on its venture
+/// book (Decision 126; the staged build, Dec 16, 2026): the
+/// record is synthesized from the taking and seated in the
+/// catalog's seat, and the holding stands on the book at
+/// the whole proceeds — committed, and paid in full from
+/// the first morning, the subscription being the public's
+/// pledge rather than the firm's, so no closing call ever
+/// stands against the firm's cash on this holding. Its
+/// stages then land through [reconcileVentures] as their
+/// mornings come: the closing credits the primary proceeds
+/// into the firm's cash, and the listing marks the sold
+/// stake at its offering value, where it stands open.
+///
+/// Nothing is seated where the offering raised nothing —
+/// the form stands taken and no sum stands to stage — and
+/// nothing is seated twice: a book already carrying the
+/// holding (every book saved since the staged build) takes
+/// only the record's reseating. A firm whose offering
+/// settled whole at its taking under the form built before
+/// this one seats with [settledAtTaking]: every stage
+/// counted landed behind the seating, so its book states
+/// the offering as it stands — the primary proceeds in its
+/// settled-in-cash, the stake at its offering value — and
+/// no figure moves a second time.
+void seatOwnOfferingOnBook({
+  required VentureBookState book,
+  required String firmName,
+  required GameDate takenOn,
+  required int proceedsCents,
+  required int primaryCents,
+  bool settledAtTaking = false,
+}) {
+  final VentureRecord record = ownOfferingRecord(
+    firmName: firmName,
+    takenOn: takenOn,
+    proceedsCents: proceedsCents,
+    primaryCents: primaryCents,
+  );
+  seatOwnOfferingRecord(record);
+  if (proceedsCents <= 0 || book.holdsRecord(record.id)) {
+    return;
+  }
+  book.holdings.add(
+    VentureHolding(
+      recordID: record.id,
+      committedCents: proceedsCents,
+      paidCents: proceedsCents,
+      valueCents: proceedsCents,
+      stagesLanded: settledAtTaking ? record.stages.length : 0,
+      acceptedOn: takenOn,
+    ),
+  );
+}
+
 /// The offerings standing open to the firm on [today]: the
 /// catalog's records whose circular has arrived and whose
 /// closing has not passed, that the firm neither holds nor
@@ -282,6 +336,20 @@ bool decideVentureElection({
 }
 
 String _stageMemorandumSubject(VentureStageKind kind, VentureRecord record) {
+  // The house's own offering states its own landings
+  // (Decision 126): its closing is the offering's, not a
+  // syndicate's fees, and its mark is the house's own
+  // shares standing traded.
+  if (record.id == kOwnOfferingRecordID) {
+    switch (kind) {
+      case VentureStageKind.feesAtClosing:
+        return 'The House\u2019s Own Offering Has Closed';
+      case VentureStageKind.interimMark:
+        return 'The House\u2019s Shares Stand Traded';
+      case VentureStageKind.finalOutcome:
+        return 'A Venture Settled';
+    }
+  }
   switch (kind) {
     case VentureStageKind.feesAtClosing:
       return 'Fees Settled at a Closing';
@@ -298,6 +366,28 @@ String _stageMemorandumFact(
   VentureHolding holding, {
   bool? electionChoice,
 }) {
+  // The house's own offering states its own landings
+  // (Decision 126): at its closing, the primary part of
+  // what it raised stands as new capital in the firm and
+  // the rest went to the selling owners; at its listing,
+  // the public mark on the house's own shares.
+  if (record.id == kOwnOfferingRecordID) {
+    switch (stage.kind) {
+      case VentureStageKind.feesAtClosing:
+        return 'The offering of the house\u2019s own shares '
+            'has closed. Of the '
+            '${formatCents(holding.committedCents)} it '
+            'raised, ${formatCents(stage.feeCents)} stands '
+            'as new capital in the firm, and the rest went '
+            'to the selling owners.';
+      case VentureStageKind.interimMark:
+        return 'The house\u2019s own shares stand traded on '
+            'the Exchange, and the public mark stands at '
+            '${formatCents(stage.valueAfterCents)}.';
+      case VentureStageKind.finalOutcome:
+        break;
+    }
+  }
   // An election landing states its branch (Decision 113):
   // the taken statement where the player took the offer,
   // the holdout statement where the player held out — the

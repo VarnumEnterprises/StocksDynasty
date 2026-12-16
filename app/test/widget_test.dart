@@ -15368,6 +15368,270 @@ void main() {
     );
   });
 
+  // The staged inward offering (Gregory's ruling, Dec 16,
+  // 2026): the house's own offering runs as a staged record
+  // on the venture book — its closing lands the primary
+  // proceeds through the venture roads, its listing marks
+  // the sold stake, and the holding stands open in the
+  // Ledger's feed, in the firm's own name.
+  test('The house\u2019s own offering runs staged on the '
+      'venture book', () {
+    addTearDown(() => seatOwnOfferingRecord(null));
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    const GameDate takenOn = GameDate(year: 1970, month: 6, day: 1);
+    // The Era 4 build's TUNING figures, read through their
+    // own computations: nine tenths of $40,000 marked, a
+    // quarter of it sold, half of that primary.
+    final int proceeds = publicOfferingProceedsCents(4000000);
+    final int primary = publicOfferingPrimaryCents(proceeds);
+    expect(proceeds, 900000);
+    expect(primary, 450000);
+    seatOwnOfferingOnBook(
+      book: book,
+      firmName: 'Test and Co.',
+      takenOn: takenOn,
+      proceedsCents: proceeds,
+      primaryCents: primary,
+    );
+    // The record: the firm's own name, the documented
+    // shape's dates, the figures in their stages.
+    final VentureRecord record = ventureRecordFor(kOwnOfferingRecordID)!;
+    expect(record.name, 'Test and Co.');
+    expect(record.offerDate, takenOn);
+    expect(record.closingDate, ownOfferingClosingDate(takenOn));
+    expect(record.allottedCents, proceeds);
+    expect(record.stages.length, 2);
+    expect(record.stages[0].kind, VentureStageKind.feesAtClosing);
+    expect(record.stages[0].feeCents, primary);
+    expect(record.stages[1].kind, VentureStageKind.interimMark);
+    expect(record.stages[1].date, ownOfferingListingDate(takenOn));
+    // The holding stands on the book whole, and no money
+    // has moved: the subscription is the public's pledge,
+    // so no closing call ever stands against the firm.
+    final VentureHolding holding = book.holdingFor(kOwnOfferingRecordID)!;
+    expect(holding.committedCents, proceeds);
+    expect(holding.paidCents, proceeds);
+    expect(holding.valueCents, proceeds);
+    expect(holding.stagesLanded, 0);
+    expect(holding.stageReachedLabel, 'Not Yet Closed');
+    expect(
+      ventureNextStageLabel(holding),
+      startsWith('Fees at Closing · '),
+    );
+    final int cashAtSeat = engine.firmPortfolio.cashCents;
+    // Nothing lands before the closing.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: ownOfferingClosingDate(takenOn).addingDays(-1),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 0);
+    expect(engine.firmPortfolio.cashCents, cashAtSeat);
+    // The closing lands the primary proceeds, once.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: ownOfferingClosingDate(takenOn),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 1);
+    expect(engine.firmPortfolio.cashCents, cashAtSeat + primary);
+    expect(holding.stageReachedLabel, 'Offering Closed');
+    expect(holding.settledInCashCents, primary);
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: ownOfferingClosingDate(takenOn),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 1);
+    expect(engine.firmPortfolio.cashCents, cashAtSeat + primary);
+    // The listing marks the stake at its offering value,
+    // and the holding stands open — no final outcome
+    // closes a public house's own record.
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: ownOfferingListingDate(takenOn),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 2);
+    expect(holding.valueCents, proceeds);
+    expect(holding.settled, isFalse);
+    expect(holding.stageReachedLabel, 'Interim Mark');
+    expect(engine.firmPortfolio.cashCents, cashAtSeat + primary);
+    // The Ledger's feed carries it, open, in the firm's
+    // own name, at the Ledger's own figures.
+    final List<VentureFeedRow> feed = ventureFeedForBook(book);
+    expect(feed.length, 1);
+    expect(feed.single.name, 'Test and Co.');
+    expect(feed.single.committedCents, proceeds);
+    expect(feed.single.settledInCashCents, primary);
+    expect(feed.single.valueCents, proceeds);
+    // On Hardcore the record's stages stand as its own:
+    // its figures are the run's own already.
+    expect(
+      effectiveVentureStages(
+        record,
+        difficulty: Difficulty.hardcore,
+        firmSeed: 42,
+      ),
+      record.stages,
+    );
+    // The book round-trips with the holding standing on it.
+    final VentureBookState restored = VentureBookState.fromJson(
+      parseJson(book.encodeCanonical()),
+    );
+    expect(restored, book);
+  });
+
+  test('An offering settled at its taking seats counted '
+      'landed, and a raising of nothing seats no holding', () {
+    addTearDown(() => seatOwnOfferingRecord(null));
+    final GameEngine engine = _foundingEngine(_ventureFixturePack());
+    final VentureBookState book = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    const GameDate takenOn = GameDate(year: 1971, month: 3, day: 8);
+    final int proceeds = publicOfferingProceedsCents(4000000);
+    final int primary = publicOfferingPrimaryCents(proceeds);
+    // A firm whose offering settled whole at its taking
+    // under the earlier form: its holding seats with every
+    // stage counted landed, its settled-in-cash already
+    // stating the primary, and no landing ever moves a
+    // figure of it again.
+    seatOwnOfferingOnBook(
+      book: book,
+      firmName: 'Test and Co.',
+      takenOn: takenOn,
+      proceedsCents: proceeds,
+      primaryCents: primary,
+      settledAtTaking: true,
+    );
+    final VentureHolding holding = book.holdingFor(kOwnOfferingRecordID)!;
+    expect(holding.stagesLanded, 2);
+    expect(holding.settledInCashCents, primary);
+    expect(holding.valueCents, proceeds);
+    final int cashAtSeat = engine.firmPortfolio.cashCents;
+    reconcileVentures(
+      book: book,
+      engine: engine,
+      today: ownOfferingListingDate(takenOn).addingDays(30),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 2);
+    expect(engine.firmPortfolio.cashCents, cashAtSeat);
+    // An offering that raised nothing seats no holding.
+    final VentureBookState emptyBook = VentureBookState(
+      openedOn: engine.clock.currentDate,
+    );
+    seatOwnOfferingOnBook(
+      book: emptyBook,
+      firmName: 'Test and Co.',
+      takenOn: takenOn,
+      proceedsCents: 0,
+      primaryCents: 0,
+    );
+    expect(emptyBook.holdings, isEmpty);
+    // The staged flag round-trips on the bankruptcy
+    // record, additive as it stands.
+    final BankruptcyState staged = BankruptcyState(offeringStaged: true);
+    expect(
+      BankruptcyState.fromJson(parseJson(staged.encodeCanonical())),
+      staged,
+    );
+    expect(BankruptcyState().offeringStaged, isFalse);
+  });
+
+  // The election itself, at its seat: the plaque takes the
+  // public form, no money moves on the morning, the
+  // holding stands on the book, and the closing lands the
+  // primary proceeds as the turns cross it.
+  testWidgets('The public form election stages the offering '
+      'at the catalog page', (WidgetTester tester) async {
+    addTearDown(() => seatOwnOfferingRecord(null));
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    const GameDate today = GameDate(year: 1970, month: 6, day: 1);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: today,
+      headBroker: _eraBroker(ageYears: 42),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-own-offering-election',
+      services: services,
+    );
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.bankruptcy = BankruptcyState(
+      incorporatedOn: const GameDate(year: 1955, month: 6, day: 1),
+    );
+    session.ventures = VentureBookState(openedOn: opened);
+    await tester.pumpWidget(
+      MaterialApp(home: FixturesPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    final Finder plaque = find.text('Offer Shares to the Public');
+    await tester.ensureVisible(plaque);
+    await tester.pumpAndSettle();
+    await tester.tap(plaque);
+    await tester.pumpAndSettle();
+    // The form stands taken, staged: the record carries
+    // the offering's figures, and no money moved.
+    final BankruptcyState record = session.bankruptcy!;
+    expect(record.publicFormOn, today);
+    expect(record.offeringStaged, isTrue);
+    expect(record.offeringProceedsCents, greaterThan(0));
+    expect(engine.firmPortfolio.cashCents, cashBefore);
+    final VentureHolding holding = session.ventures!.holdingFor(
+      kOwnOfferingRecordID,
+    )!;
+    expect(holding.committedCents, record.offeringProceedsCents);
+    expect(holding.stagesLanded, 0);
+    expect(
+      find.textContaining('stands on the venture book'),
+      findsWidgets,
+    );
+    // The closing lands the primary proceeds through the
+    // venture roads, exactly once.
+    reconcileVentures(
+      book: session.ventures!,
+      engine: engine,
+      today: ownOfferingClosingDate(today),
+      firmSeed: 42,
+    );
+    expect(holding.stagesLanded, 1);
+    expect(
+      engine.firmPortfolio.cashCents,
+      cashBefore + record.offeringPrimaryCents,
+    );
+    // The private road stands untouched beside it: a house
+    // that holds the private form seats nothing.
+    final VentureBookState privateBook = VentureBookState(
+      openedOn: opened,
+    );
+    expect(privateBook.holdingFor(kOwnOfferingRecordID), isNull);
+  });
+
   test('Listed options stand in the era form entire', () {
     // The desk opens April 26, 1973, and not a day before.
     expect(optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 25)), isFalse);

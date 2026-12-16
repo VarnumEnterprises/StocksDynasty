@@ -190,7 +190,13 @@ class VentureHolding {
     }
     switch (standing.stages[stagesLanded - 1].kind) {
       case VentureStageKind.feesAtClosing:
-        return 'Fees Settled';
+        // The house's own offering (Decision 126) states
+        // its closing as its own: what landed there was
+        // the offering's primary proceeds, not a
+        // syndicate's fees.
+        return recordID == kOwnOfferingRecordID
+            ? 'Offering Closed'
+            : 'Fees Settled';
       case VentureStageKind.interimMark:
         return 'Interim Mark';
       case VentureStageKind.finalOutcome:

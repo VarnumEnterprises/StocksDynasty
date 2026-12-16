@@ -64,6 +64,9 @@ import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray_state.dart';
 import 'variation.dart';
+import 'venture_catalog.dart';
+import 'venture_state.dart';
+import 'ventures.dart' show seatOwnOfferingOnBook;
 
 /// Attributes one client trade's commission to the book it
 /// came from (Decision 93): the tally of the broker whose
@@ -654,8 +657,8 @@ class _FixturesPageState extends State<FixturesPage> {
   /// partnership in or after 1970 meets the widened election
   /// as it stands when it incorporates, the public form
   /// offered beside the private — so this taking
-  /// incorporates the house and runs its offering on the
-  /// same morning.
+  /// incorporates the house and seats its offering on the
+  /// venture book on the same morning.
   void _incorporatePublic() {
     final BankruptcyState? record = _session.bankruptcy;
     if (record == null ||
@@ -675,9 +678,9 @@ class _FixturesPageState extends State<FixturesPage> {
   /// desk's forms turned inward — a dated offer, a stated
   /// share of the house sold, the proceeds split by kind —
   /// with every figure TUNING, as the state file labels
-  /// them: the primary part enters the firm's capital, and
-  /// the secondary part goes to the selling owners and
-  /// never touches the house.
+  /// them: the primary part enters the firm's capital at
+  /// the offering's closing, and the secondary part goes
+  /// to the selling owners and never touches the house.
   void _goPublic() {
     final BankruptcyState? record = _session.bankruptcy;
     if (record == null || !publicFormOfferStanding(record, _today)) {
@@ -707,12 +710,17 @@ class _FixturesPageState extends State<FixturesPage> {
     }
   }
 
-  /// Runs the house's own public offering (Decision 126):
-  /// the house's standing value on this morning — its cash
-  /// and its own holdings at the morning's prices — carries
-  /// the TUNING offering figures of lib/bankruptcy_state
-  /// .dart, the primary proceeds are credited to the firm's
-  /// cash as permanent capital, and the offering stands in
+  /// Runs the house's own public offering (Decision 126;
+  /// the staged build, Dec 16, 2026): the house's standing
+  /// value on this morning — its cash and its own holdings
+  /// at the morning's prices — carries the TUNING offering
+  /// figures of lib/bankruptcy_state.dart, and the offering
+  /// is seated on the venture book as a staged record in
+  /// the firm's own name: no money moves on this morning.
+  /// The primary proceeds land at the offering's closing
+  /// through the venture roads, as permanent capital; the
+  /// secondary part goes to the selling owners and never
+  /// touches the house. The offering's figures stand in
   /// the bankruptcy record beside the form it widened.
   void _runPublicOffering(BankruptcyState record) {
     final int houseValue = _engine.firmPortfolio.netWorthCents(
@@ -721,20 +729,75 @@ class _FixturesPageState extends State<FixturesPage> {
     );
     final int proceeds = publicOfferingProceedsCents(houseValue);
     final int primary = publicOfferingPrimaryCents(proceeds);
-    if (primary > 0) {
-      _engine.firmPortfolio.creditCash(primary);
-    }
     record.publicFormOn = _today;
     record.offeringProceedsCents = proceeds;
     record.offeringPrimaryCents = primary;
-    _notice = 'The house stands in the public form from '
-        '${formatFullDate(_today)}: its offering raised '
-        '${formatCents(proceeds)}, of which '
-        '${formatCents(primary)} stands as new capital in '
-        'the firm and the rest went to the selling owners. '
-        'Its later settlements run against the corporation '
-        'alone, as a private corporation\u2019s do.';
+    record.offeringStaged = true;
+    final VentureBookState? book = _session.ventures;
+    if (book != null) {
+      seatOwnOfferingOnBook(
+        book: book,
+        firmName: _session.firmName,
+        takenOn: _today,
+        proceedsCents: proceeds,
+        primaryCents: primary,
+      );
+    }
+    _notice = proceeds > 0
+        ? 'The house stands in the public form from '
+            '${formatFullDate(_today)}: its offering of '
+            '${formatCents(proceeds)} stands on the venture '
+            'book in the house\u2019s own name, to close on '
+            '${formatFullDate(ownOfferingClosingDate(_today))}, '
+            'when ${formatCents(primary)} of new capital '
+            'enters the firm and the rest goes to the '
+            'selling owners. Its later settlements run '
+            'against the corporation alone, as a private '
+            'corporation\u2019s do.'
+        : 'The house stands in the public form from '
+            '${formatFullDate(_today)}: its offering raised '
+            'nothing on the house\u2019s standing this '
+            'morning, and no record of it stands on the '
+            'venture book. Its later settlements run '
+            'against the corporation alone, as a private '
+            'corporation\u2019s do.';
     unawaited(_session.saveNow());
+  }
+
+  /// The standing line of a house in the public form
+  /// (Decision 126; the staged build, Dec 16, 2026): while
+  /// the offering's closing still stands ahead on the
+  /// venture book, the line states the offering as it
+  /// stands — its sum on the book, its closing morning,
+  /// and the new capital still to land; once the closing
+  /// has landed, the line states the offering as settled.
+  /// A house whose offering raised nothing carries no
+  /// holding, and its line states the raising as it stood.
+  String _publicFormStandingLine(BankruptcyState record) {
+    final VentureHolding? holding = _session.ventures?.holdingFor(
+      kOwnOfferingRecordID,
+    );
+    if (holding != null && holding.stagesLanded == 0) {
+      return 'The house stands in the public form from '
+          '${formatFullDate(record.publicFormOn!)}: its '
+          'offering of '
+          '${formatCents(record.offeringProceedsCents)} '
+          'stands on the venture book, to close on '
+          '${formatFullDate(ownOfferingClosingDate(record.publicFormOn!))}, '
+          'when ${formatCents(record.offeringPrimaryCents)} '
+          'of new capital enters the firm and the rest goes '
+          'to the selling owners. Its settlements run '
+          'against the corporation alone.';
+    }
+    return 'The house stands in the public form from '
+        '${formatFullDate(record.publicFormOn!)}: '
+        'its offering raised '
+        '${formatCents(record.offeringProceedsCents)}, '
+        'of which '
+        '${formatCents(record.offeringPrimaryCents)} '
+        'stands as new capital in the firm, and its '
+        'settlements run against the corporation '
+        'alone.';
   }
 
   /// Takes or returns the alternative net capital standard
@@ -988,15 +1051,7 @@ class _FixturesPageState extends State<FixturesPage> {
         const SizedBox(height: 10),
         Text(
           record.publicFormOn != null
-              ? 'The house stands in the public form from '
-                  '${formatFullDate(record.publicFormOn!)}: '
-                  'its offering raised '
-                  '${formatCents(record.offeringProceedsCents)}, '
-                  'of which '
-                  '${formatCents(record.offeringPrimaryCents)} '
-                  'stands as new capital in the firm, and its '
-                  'settlements run against the corporation '
-                  'alone.'
+              ? _publicFormStandingLine(record)
               : record.publicFormDeclined
                   ? 'The house stands incorporated from '
                       '${formatFullDate(record.incorporatedOn!)}: '

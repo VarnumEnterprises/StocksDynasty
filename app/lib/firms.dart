@@ -459,6 +459,29 @@ Future<void> openSavedFirm(
     }
     ventureBook ??= seedVentureBook(openedOn: save.clock.currentDate);
     session.ventures = ventureBook;
+    // The house's own offering reseats with its book (the
+    // staged build, Dec 16, 2026): its record is synthesized
+    // from the bankruptcy record's own carried figures — the
+    // taking morning and the offering's two sums are all the
+    // synthesis reads — and stands in the catalog's seat for
+    // the session. A holding taken under the staged form
+    // already stands on the saved book, and only the record
+    // reseats; a firm whose offering settled whole at its
+    // taking under the form built before this one carries
+    // no holding, and seats it here with every stage counted
+    // landed behind the seating, so its book states the
+    // offering as it stands and no figure moves twice.
+    final BankruptcyState? standingBankruptcy = session.bankruptcy;
+    if (standingBankruptcy?.publicFormOn != null) {
+      seatOwnOfferingOnBook(
+        book: ventureBook,
+        firmName: save.firmName,
+        takenOn: standingBankruptcy!.publicFormOn!,
+        proceedsCents: standingBankruptcy.offeringProceedsCents,
+        primaryCents: standingBankruptcy.offeringPrimaryCents,
+        settledAtTaking: !standingBankruptcy.offeringStaged,
+      );
+    }
     LineBanks? ventureBanks;
     try {
       ventureBanks = await loadLineBanks();

@@ -253,14 +253,142 @@ class VentureRecord {
   final int seededPaidCents;
 }
 
-/// The record standing against one id, or null.
+/// The record standing against one id, or null: the
+/// catalog's own records, and the house's own offering
+/// where its record stands seated (below).
 VentureRecord? ventureRecordFor(String id) {
+  if (id == kOwnOfferingRecordID) {
+    return _ownOfferingRecord;
+  }
   for (final VentureRecord record in kVentureCatalog) {
     if (record.id == id) {
       return record;
     }
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------
+// THE HOUSE'S OWN OFFERING (Decision 126, Dec 14, 2026;
+// the staged build, Dec 16, 2026): the one record of the
+// book whose issuer is the player's own house. It cannot
+// stand in the const catalog: its name is the firm's own,
+// its dates hang on the morning the house takes the public
+// form, and its figures are computed on that morning from
+// the house's standing value, under the TUNING figures of
+// lib/bankruptcy_state.dart (a quarter of the house sold,
+// half of it primary, priced at nine tenths). The record
+// is therefore synthesized at the taking and seated here,
+// and reseated at a firm's restoring from the bankruptcy
+// record's own carried figures — the taking morning and
+// the offering's two figures are all the synthesis reads,
+// so a reseated record is the taken record entire. The
+// offering's form is the era's documented shape (the Era 4
+// bankruptcy-terms research): the offering stands on its
+// morning, its closing follows and the primary proceeds
+// land there through the venture roads, and the house's
+// shares stand traded on the Exchange some weeks after —
+// Merrill Lynch offered on June 23, 1971 and its shares
+// first traded in July of that year. The record carries no
+// final outcome: a public house's shares do not stop
+// trading at an era's end, and the holding stands open on
+// the book, carried in the Venture Ledger and its feed at
+// its last mark, exactly as Ruling R-3's holdings stand.
+// The mark after the listing stands at the offering value:
+// the record carries another house's first-day movement
+// only in a secondary account, and no figure for this
+// house's mark stands in any source — the stillness is
+// itself the tuning, stated here rather than invented as
+// movement. On Hardcore the record's stages stand in every
+// mode (effectiveVentureStages): its figures are already
+// the run's own, read off the house that run built, and
+// its one post-closing stage carries no value movement for
+// a deal to deal — the form follows the election stages'
+// standing pattern under Decision 113, whose forms do not
+// deal away.
+// ---------------------------------------------------------------------------
+
+/// The stable id of the house's own offering record.
+const String kOwnOfferingRecordID = 'own-offering';
+
+/// TUNING — the grain of the offering's shape: the closing
+/// stands a week after the offering morning, on the game's
+/// weekly step, and the listing five weeks after it, on
+/// Merrill's documented interval (offered June 23, 1971,
+/// first traded in July). The shape is documented; the
+/// day-counts are the desk's tuning on its own step grain.
+const int kOwnOfferingClosingDays = 7;
+const int kOwnOfferingListingDays = 35;
+
+/// The morning the house's own offering closes: a week
+/// after its taking, when its books shut and the primary
+/// proceeds land in the firm.
+GameDate ownOfferingClosingDate(GameDate takenOn) =>
+    takenOn.addingDays(kOwnOfferingClosingDays);
+
+/// The morning the house's own shares stand traded on the
+/// Exchange: five weeks after the taking.
+GameDate ownOfferingListingDate(GameDate takenOn) =>
+    takenOn.addingDays(kOwnOfferingListingDays);
+
+/// The house's own offering record, synthesized from the
+/// taking: the firm's own name at its head, the offering's
+/// TUNING figures in its stages — the whole proceeds as
+/// the holding's committed sum, the primary part as the
+/// closing stage's credit, the sold stake standing at its
+/// offering value at the listing.
+VentureRecord ownOfferingRecord({
+  required String firmName,
+  required GameDate takenOn,
+  required int proceedsCents,
+  required int primaryCents,
+}) {
+  return VentureRecord(
+    id: kOwnOfferingRecordID,
+    catalogRef: 'Decision 126',
+    name: firmName,
+    instrumentLine: 'The House\u2019s Own Shares, Offered to the Public',
+    offerDate: takenOn,
+    closingDate: ownOfferingClosingDate(takenOn),
+    allottedCents: proceedsCents,
+    roleConferred: 'Issuer',
+    offerCopy: '',
+    citation:
+        'St. Louis Union Trust Co. v. Merrill Lynch, Pierce, '
+        'Fenner & Smith Inc., 562 F.2d 1040 (8th Cir. 1977)',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Construction',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: ownOfferingClosingDate(takenOn),
+        valueAfterCents: proceedsCents,
+        feeCents: primaryCents,
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: ownOfferingListingDate(takenOn),
+        valueAfterCents: proceedsCents,
+        note:
+            'The house\u2019s own shares stand traded on the '
+            'Exchange, and the public mark stands at the '
+            'offering price.',
+      ),
+    ],
+  );
+}
+
+/// The house's own offering record as seated for the
+/// standing session: set at the offering's taking and
+/// reseated at a firm's restoring, and read by
+/// [ventureRecordFor]. Null in every session whose house
+/// stands private or in partnership.
+VentureRecord? _ownOfferingRecord;
+
+/// Seats the house's own offering record for the standing
+/// session (or clears the seat, where null is passed).
+void seatOwnOfferingRecord(VentureRecord? record) {
+  _ownOfferingRecord = record;
 }
 
 /// The Era 1 venture catalog, in the order the circulars
@@ -9054,6 +9182,14 @@ List<VentureStage> effectiveVentureStages(
   required int firmSeed,
 }) {
   if (difficulty != Difficulty.hardcore) {
+    return record.stages;
+  }
+  // The house's own offering stands in every mode: its
+  // figures are computed from the run's own house at its
+  // taking, and its one post-closing stage carries no
+  // value movement for a deal to deal (the own-offering
+  // section above).
+  if (record.id == kOwnOfferingRecordID) {
     return record.stages;
   }
   final VentureRecord donor = hardcoreVentureDonor(record, firmSeed: firmSeed);

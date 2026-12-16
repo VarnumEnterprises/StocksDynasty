@@ -551,6 +551,20 @@ String bankruptcySipcSentence(GameDate date) {
 // form's publicity): the outside stockholders are owners,
 // not creditors, and at a failure their loss stands in
 // their stock.
+//
+// THE STAGED BUILD (Dec 16, 2026): the offering now runs
+// as a staged record on the venture book, as the passage
+// above scopes — a catalog entry in the firm's own name
+// (lib/venture_catalog.dart, synthesized at the taking,
+// its record seated for the session and reseated at a
+// restoring), the holding carried in the book and shown
+// in the Venture Ledger and its feed until it closes, and
+// the primary proceeds landing at the offering's closing
+// through the venture roads (lib/ventures.dart) rather
+// than all at once at the taking. The figures above stand
+// as set, TUNING under their labels; nothing of the
+// election's seats or of the private and partnership roads
+// moved.
 // ---------------------------------------------------------------------------
 
 /// The year the public form first stands offered: 1970.
@@ -961,6 +975,7 @@ class BankruptcyState {
     this.businessBeganOn,
     this.offeringProceedsCents = 0,
     this.offeringPrimaryCents = 0,
+    this.offeringStaged = false,
     List<BankruptcyEvent>? events,
   }) : events = events ?? <BankruptcyEvent>[];
 
@@ -1076,11 +1091,24 @@ class BankruptcyState {
   /// page after the taking. Zero where no offering stood.
   int offeringProceedsCents;
 
-  /// Of those proceeds, the primary part that entered the
-  /// firm's capital, in cents; the rest went to the selling
-  /// owners and never touched the house. Zero where no
-  /// offering stood.
+  /// Of those proceeds, the primary part, in cents: the new
+  /// capital the offering raises for the firm, entering its
+  /// cash at the offering's closing on the venture book;
+  /// the rest went to the selling owners and never touched
+  /// the house. Zero where no offering stood.
   int offeringPrimaryCents;
+
+  /// Whether the house's offering stands staged on the
+  /// venture book (the staged build, Dec 16, 2026): true
+  /// where the offering was taken under the staged form —
+  /// its holding seated at the taking, its primary proceeds
+  /// landing at its closing through the venture roads.
+  /// False on every record written before the staged build,
+  /// whose offering settled whole at its taking: a restoring
+  /// firm reads the false as its own history, and seats its
+  /// holding with every stage counted landed, so no figure
+  /// of its offering moves a second time.
+  bool offeringStaged;
 
   /// The resolved failures, in the order they fell.
   final List<BankruptcyEvent> events;
@@ -1129,6 +1157,7 @@ class BankruptcyState {
       offeringPrimaryCents: map['offeringPrimaryCents'] is int
           ? map['offeringPrimaryCents'] as int
           : 0,
+      offeringStaged: map['offeringStaged'] == true,
       events: <BankruptcyEvent>[
         for (final Object? entry in asArray(map['events'], 'events'))
           BankruptcyEvent.fromJson(entry),
@@ -1161,6 +1190,7 @@ class BankruptcyState {
           'offeringProceedsCents': offeringProceedsCents,
         if (offeringPrimaryCents != 0)
           'offeringPrimaryCents': offeringPrimaryCents,
+        if (offeringStaged) 'offeringStaged': true,
       };
 
   /// The canonical byte form of this record: the encoding
@@ -1182,6 +1212,7 @@ class BankruptcyState {
       other.businessBeganOn == businessBeganOn &&
       other.offeringProceedsCents == offeringProceedsCents &&
       other.offeringPrimaryCents == offeringPrimaryCents &&
+      other.offeringStaged == offeringStaged &&
       _bankruptcyEventsEqual(other.events, events);
 
   @override
@@ -1198,6 +1229,7 @@ class BankruptcyState {
         businessBeganOn,
         offeringProceedsCents,
         offeringPrimaryCents,
+        offeringStaged,
         Object.hashAll(events),
       );
 }
