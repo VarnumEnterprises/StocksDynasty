@@ -1,0 +1,159 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 8 (2009–2019)",
+  "span": {
+    "first_game_date": {
+      "year": 2009,
+      "month": 1,
+      "day": 3
+    },
+    "last_game_date": {
+      "year": 2019,
+      "month": 12,
+      "day": 28
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "2009-03-07",
+      "kind": "market",
+      "headline": "The Market Finds Its Footing",
+      "body": "After the worst fall since the Depression, the market has made its low in the first week of March, at prices that assumed the worst. The worst, in the event, did not come. What follows will be priced the way recoveries are always priced: slowly, skeptically, and then, in the memory of everyone who sold, all at once.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2010-06-12",
+      "kind": "company",
+      "headline": "Ironclad at the Forefront of the Rebuild",
+      "body": "Ironclad Industries reports its strongest order book since the panic, as the rebuilding of the world resumes and the heavy industries lead it. The house that began with rails and beams now sells into every capital budget on the continent. The furnaces are lit, the divisions are hiring, and the shares have recovered the greater part of the fall.",
+      "companies": [
+        "ironclad-steel"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2011-08-06",
+      "kind": "market",
+      "headline": "A Summer Storm over Debt",
+      "body": "A quarrel over the debts of the government itself, and a downgrade of its credit by one of the rating houses, sent the market down in the first week of August while Europe burned in the background. Even the safest asset in the world had become a headline. The storm passed the way summer storms do, leaving the prices of good companies oddly cheap.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2011-10-08",
+      "kind": "company",
+      "headline": "Cardinal Freight Joins the Apex and Lakes",
+      "body": "Cardinal Freight Lines has been merged into the Apex and Lakes Railway, and the trucking house that took to the highways in 1955 becomes the freight division of the road it once competed with. The wheel of American transport has turned full circle: the rails bought the trucks. Cardinal holders receive shares of the successor at the published terms.",
+      "companies": [
+        "cardinal-freight-lines",
+        "apex-lakes-railway"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2012-05-12",
+      "kind": "company",
+      "headline": "Sunfield Feels the Price War",
+      "body": "Sunfield Energy reports a year of losses as the price of solar panels falls by half and then by half again, under a flood of rival capacity built on the same subsidies. The sun is free, and the panels are nearly so, which is a fine thing for the world and a hard thing for a house that borrowed against the old price. The shares price the argument, daily.",
+      "companies": [
+        "sunfield-energy"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2014-09-06",
+      "kind": "company",
+      "headline": "Sunfield Reaches for Scale",
+      "body": "Sunfield Energy has consolidated its shares and its factories in a final effort to reach a scale at which the arithmetic of the panel trade can work. The house that came to market in the subsidy boom now fights for its life in the price war the boom created. The directors speak of the long term. The market, which has heard the speech, is pricing the short one.",
+      "companies": [
+        "sunfield-energy"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2015-06-13",
+      "kind": "company",
+      "headline": "Zephyr Takes the Short Name",
+      "body": "Zephyr Computing Systems has shortened its name to Zephyr, a housekeeping change that the trade reads as a summary of the company: the minicomputer maker of 1979 has become a software and network house that happens to keep its old identifier. Names in this trade are flags. This one now flies over the business the house actually does.",
+      "companies": [
+        "zephyr-computing"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2016-05-07",
+      "kind": "company",
+      "headline": "Sunfield Energy Goes Dark",
+      "body": "Sunfield Energy has been delisted and struck from the board, its remaining value consumed by its debts. The company did not pass through bankruptcy; it simply wound down past the point at which a listing could be kept, and the exchange closed the file. The sun still shines on the panels. It no longer shines on the shares, which end at a nominal value.",
+      "companies": [
+        "sunfield-energy"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2018-06-09",
+      "kind": "company",
+      "headline": "Skylark Holdings Spreads Its Wings",
+      "body": "Skylark Airways Holdings has enlarged its fleet and its route map in the strongest expansion since the new company took the name in 2004. The house flies the same sky as its famous predecessor with newer aircraft and lower costs, and the market has begun to price the name as an asset rather than a warning. The founders of 2004 are entitled to the satisfaction.",
+      "companies": [
+        "skylark-airways-holdings"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2018-11-10",
+      "kind": "company",
+      "headline": "Everline Stores Close Their Doors",
+      "body": "Everline Stores has gone into bankruptcy, and the variety chain that anchored the shopping centers of two generations will close its doors. The formula was an answer to the questions of one decade, and the network sellers asked different questions. The shares are cancelled. The centers remain, with other names over the doors and the same cheap land at the edge of town.",
+      "companies": [
+        "everline-stores"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2018-12-22",
+      "kind": "market",
+      "headline": "A December Slide",
+      "body": "The market has slid through December in the worst final month since the Depression, on fears of rising rates, slowing growth, and quarrels over trade. The fall has carried sound houses down with the rest, as December falls do. The year ends with the list cheap by the measures of earnings and dear by the measures of fear, which is the usual arrangement at a low.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2019-12-14",
+      "kind": "company",
+      "headline": "Frostline Counts a Record Year",
+      "body": "Frostline Foods closes the best year in its history, as the frozen cabinets of the nation multiply and the house brand stands on more shopping lists than ever. The directors have shared the year with the holders in the manner recorded among the actions of the house. A business built on the dinner table has had, on the whole, a very good century.",
+      "companies": [
+        "frostline-foods"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

@@ -42,6 +42,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
+import 'data_set.dart';
 import 'encyclopedia.dart';
 import 'founding.dart';
 import 'links.dart';
@@ -537,13 +538,17 @@ CreditsRecord buildCreditsRecord({
 
 /// Loads the standing carriers and composes the Credits page
 /// from them: the bundled descriptions, the bundled news deck,
-/// and the starter pack, each through its standing loader, so
-/// the page is composed of the same readings the rest of the
-/// game stands on.
+/// and the standing data set's founding pack, each through its
+/// standing loader, so the page is composed of the same readings
+/// the rest of the game stands on — the credits of a game name
+/// the carriers of the century that game stands in (Decision
+/// 136), and the page a player opens from the title screen,
+/// before any game stands, composes from the historical set,
+/// the standing the run opens on.
 Future<CreditsRecord> loadCreditsRecord() async {
   final CompanyDescriptions descriptions = await loadCompanyDescriptions();
   final NewsDeck deck = await loadNewsDeck();
-  final MarketDataPack pack = await loadStarterPack();
+  final MarketDataPack pack = await loadFoundingPack(standingDataSet);
   return buildCreditsRecord(descriptions: descriptions, deck: deck, pack: pack);
 }
 

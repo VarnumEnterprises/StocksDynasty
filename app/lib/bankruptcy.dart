@@ -860,6 +860,13 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
     firmID: freshFirmID,
     services: services,
   );
+  // The new firm stands in the closed firm's century
+  // (Decisions 136 and 137): a bankruptcy ends a firm, never
+  // its data set — the restart is founded on the old session's
+  // own pack, and its record names the same set beside its
+  // save, so the dynasty's next book opens in the century the
+  // fallen one stood in.
+  session.dataSet = oldSession.dataSet;
   session.clientBook = seedClientBook(
     roster: roster,
     difficulty: oldSave.config.difficulty,
@@ -1088,6 +1095,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteVentureBook(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deleteDataSetRecord(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }

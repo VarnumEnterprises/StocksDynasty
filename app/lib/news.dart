@@ -82,6 +82,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
+import 'data_set.dart';
 import 'founding.dart';
 import 'saves.dart';
 
@@ -113,6 +114,53 @@ const String kEra4NewsDeckAsset = 'assets/news/news-deck-era4.json';
 /// to 1987, loaded with the earlier decks and merged in date
 /// order on the same terms.
 const String kEra5NewsDeckAsset = 'assets/news/news-deck-era5.json';
+
+/// The historical set's deck files, in the order they merge:
+/// the whole paper of the Real World Data set (Decision 136),
+/// era by era as the decks have landed.
+const List<String> kHistoricalDeckAssets = <String>[
+  kNewsDeckAsset,
+  kEra2NewsDeckAsset,
+  kEra3NewsDeckAsset,
+  kEra4NewsDeckAsset,
+  kEra5NewsDeckAsset,
+];
+
+/// The Invented Century's story deck files, in the order they
+/// merge (Decisions 136 and 137): the dataset line's nine era
+/// story decks under its shipped names, one for each era of the
+/// invented century. The files landed from the dataset line as
+/// shipped (data-proof/trial, TRIAL-DATA-COVERAGE-2026-12-16-v1)
+/// and stand bundled under these names, carried into the game's
+/// deck shape at intake — each item's date written as the
+/// game's decks write it, and its company list under the game's
+/// own field name; every word, date, and company is the shipped
+/// file's own. The set's load fails whole on a file that cannot
+/// be read, and the founding gate states the standing plainly
+/// rather than print the other set's paper — a game in progress
+/// never mixes sets.
+const List<String> kInventedCenturyDeckAssets = <String>[
+  'assets/news/news-deck-trial-era1.json',
+  'assets/news/news-deck-trial-era2.json',
+  'assets/news/news-deck-trial-era3.json',
+  'assets/news/news-deck-trial-era4.json',
+  'assets/news/news-deck-trial-era5.json',
+  'assets/news/news-deck-trial-era6.json',
+  'assets/news/news-deck-trial-era7.json',
+  'assets/news/news-deck-trial-era8.json',
+  'assets/news/news-deck-trial-era9.json',
+];
+
+/// The deck files of one data set, in merge order: the paper a
+/// game standing on the set prints.
+List<String> newsDeckAssetsFor(GameDataSet set) {
+  switch (set) {
+    case GameDataSet.realWorld:
+      return kHistoricalDeckAssets;
+    case GameDataSet.inventedCentury:
+      return kInventedCenturyDeckAssets;
+  }
+}
 
 /// The paper's name, as Mockup 7's masthead carries it.
 const String kPaperName = "The Firm's Morning Paper";
@@ -213,31 +261,35 @@ class NewsDeck {
   }
 }
 
-NewsDeck? _newsDeck;
-Future<NewsDeck>? _newsDeckLoad;
+final Map<GameDataSet, NewsDeck> _newsDecks = <GameDataSet, NewsDeck>{};
+final Map<GameDataSet, Future<NewsDeck>> _newsDeckLoads =
+    <GameDataSet, Future<NewsDeck>>{};
 
-/// The one load of the bundled news deck, shared by every
-/// founding and every step, in the starter pack loader's manner:
-/// the parsed deck is kept for the length of the run. A failed
-/// load is never replaced by invented items: the future fails,
-/// and the caller says so.
+/// The one load of the standing data set's bundled news decks,
+/// shared by every founding and every step, in the starter pack
+/// loader's manner: the parsed deck is kept per set for the
+/// length of the run (Decision 136), so the paper a game prints
+/// is always its own century's paper and no game ever mixes
+/// sets. The standing set is the run's (lib/data_set.dart): the
+/// founding sets it as the player chooses, and the restore sets
+/// it from the saved firm's record before anything loads. A
+/// failed load is never replaced by invented items: the future
+/// fails, and the caller says so.
 Future<NewsDeck> loadNewsDeck() {
-  final NewsDeck? ready = _newsDeck;
+  final GameDataSet set = standingDataSet;
+  final NewsDeck? ready = _newsDecks[set];
   if (ready != null) {
     return Future<NewsDeck>.value(ready);
   }
-  return _newsDeckLoad ??= Future.wait<String>(<Future<String>>[
-    rootBundle.loadString(kNewsDeckAsset),
-    rootBundle.loadString(kEra2NewsDeckAsset),
-    rootBundle.loadString(kEra3NewsDeckAsset),
-    rootBundle.loadString(kEra4NewsDeckAsset),
-    rootBundle.loadString(kEra5NewsDeckAsset),
+  return _newsDeckLoads[set] ??= Future.wait<String>(<Future<String>>[
+    for (final String asset in newsDeckAssetsFor(set))
+      rootBundle.loadString(asset),
   ]).then((List<String> texts) {
     final List<NewsItem> items = <NewsItem>[
       for (final String text in texts) ...parseNewsDeck(text).items,
     ]..sort((NewsItem a, NewsItem b) => a.date.compareTo(b.date));
     final NewsDeck deck = NewsDeck(items);
-    _newsDeck = deck;
+    _newsDecks[set] = deck;
     return deck;
   });
 }

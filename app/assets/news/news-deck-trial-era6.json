@@ -1,0 +1,132 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 6 (1988–1999)",
+  "span": {
+    "first_game_date": {
+      "year": 1988,
+      "month": 1,
+      "day": 2
+    },
+    "last_game_date": {
+      "year": 1999,
+      "month": 12,
+      "day": 25
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1988-05-07",
+      "kind": "company",
+      "headline": "Harborlight Takes a New Name for a New Age",
+      "body": "Harborlight Brewing has taken the name Harborlight Beverages, in recognition of a house that now sells a good deal more than beer. The kettles that waited out Prohibition still stand at the heart of the business, but the growth is in everything a thirsty century drinks that is not beer. The shares, the identifier, and the delivery routes are unchanged.",
+      "companies": [
+        "harborlight-brewing"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1990-08-04",
+      "kind": "market",
+      "headline": "Invasion and Oil Shock",
+      "body": "An invasion in the Gulf has doubled the price of oil in a matter of weeks and carried the market down with it. The papers are full of recession, the pumps are full of arithmetic, and the list is pricing dear energy, a land war, and a consumer who has stopped spending, all in the same week. The market has done this before, in worse company.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1992-06-06",
+      "kind": "company",
+      "headline": "Bluepeak Biotherapeutics Comes to Market",
+      "body": "Bluepeak Biotherapeutics has come to market owning laboratories, patents, and a pipeline of candidate medicines, and selling, at present, nothing at all. Its product is the chance that one of its molecules becomes a medicine. The issue was taken by investors who understand that they have bought a ticket in a lottery where the prizes are real and the drawing takes ten years.",
+      "companies": [
+        "bluepeak-biotherapeutics"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1995-06-10",
+      "kind": "company",
+      "headline": "Northfield Rides the Chip Boom",
+      "body": "Northfield Semiconductor reports the strongest demand in its history, as the personal computer multiplies and every machine in the world acquires an appetite for chips. The house is spending on research and new lines at a rate that would alarm a quieter trade. In the chip trade, standing still is the expensive strategy, and Northfield has never been able to afford it.",
+      "companies": [
+        "northfield-semiconductor"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1998-05-02",
+      "kind": "company",
+      "headline": "Harbor Payments Comes to Market",
+      "body": "Harbor Payments has come to market running the machinery that settles a card purchase between strangers in seconds. The house does not lend and does not hold deposits; it takes a small toll on an enormous and growing river. Cash and paper are the competition, and both lose a little ground every year. The issue prices the river, not the toll booth.",
+      "companies": [
+        "harbor-payments"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1998-08-29",
+      "kind": "market",
+      "headline": "Panic from Overseas",
+      "body": "A default across the ocean and the near-failure of a great fund at home sent the market down in the last days of August. For a week every seller found the same door, and credit, the quiet machinery under all prices, seized in public. The central bank cut rates, the machinery freed itself, and the list began the long climb back.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1999-03-13",
+      "kind": "market",
+      "headline": "The New-Economy Fever",
+      "body": "The market has caught the new-economy fever in earnest. Companies with addresses on the network and no earnings at all double on their first day and double again on their promise. The old-economy shares, with earnings, dividends, and factories, are sold to pay for the tickets. Fevers are a regular feature of this market. So are the mornings after them.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1999-06-12",
+      "kind": "company",
+      "headline": "Pacific Lantern at Seventy",
+      "body": "Pacific Lantern Oil is seventy years on the board this year, and the lantern sign still burns over its stations from the border to the bay. The house has owned the whole journey of a gallon since the age of the hand pump, and it has outlasted booms, embargoes, and the electric starter. The crude price still rules, as it always has. The lantern still shines in all weathers, as it always has.",
+      "companies": [
+        "pacific-lantern-oil"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1999-11-13",
+      "kind": "company",
+      "headline": "Zephyr Rebuilds for the Network Age",
+      "body": "Zephyr Computing Systems has completed the second great rebuilding of its life, from minicomputers to the machines and software of the network age. The trade buried the minicomputer without ceremony, and Zephyr declined to be buried with it. A house willing to become a different company on purpose is a rare security, and the market has begun to price the rarity.",
+      "companies": [
+        "zephyr-computing"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1999-12-25",
+      "kind": "market",
+      "headline": "The Century Closes at a High",
+      "body": "The century closes with the list at the highest levels in its history and the country persuaded that the bad old words, panic and depression, belong to the museum. The market has heard that sermon before, at other highs, in other centuries of confidence. It closes the year, all the same, in a mood of complete and shining certainty.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

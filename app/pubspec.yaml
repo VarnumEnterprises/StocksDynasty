@@ -89,6 +89,14 @@ flutter:
   # and hands it to the engine at founding time.
   assets:
     - assets/packs/starter-1926-h1.json
+    # The Invented Century's founding pack (Decisions 136 and
+    # 137): the Data lane's trial era-one pack, bundled
+    # byte-identical from data-proof/trial as it shipped — the
+    # pack the founding flow loads when the player chooses the
+    # Invented Century, through the same PackLoader. The set's
+    # later era packs stand in assets/packs beside the starter
+    # years' packs, bundled as the game comes to load them.
+    - assets/packs/pack-trial-era1.json
     # The Era 1 news deck: the dated items the morning paper
     # prints (Decision 83), built from the Chronicle record by
     # data-proof/starter-slice (NEWS-DECK-REPORT-2026-12-07-v1).
@@ -111,12 +119,40 @@ flutter:
     # to 1987 (ERA5-NEWS-DECK-2026-12-14-v1), loaded with the
     # earlier decks by lib/news.dart and merged in date order.
     - assets/news/news-deck-era5.json
+    # The Invented Century's story decks (Decisions 136 and
+    # 137): the Data lane's nine era decks from data-proof/trial
+    # (TRIAL-DATA-COVERAGE-2026-12-16-v1), one hundred items,
+    # carried into the game's deck shape at intake — each item's
+    # date written as the game's decks write it, and its company
+    # list under the game's own field name; every word, date,
+    # and company is the shipped file's own. Loaded by
+    # lib/news.dart for a game standing on the Invented Century,
+    # merged in date order like the historical decks.
+    - assets/news/news-deck-trial-era1.json
+    - assets/news/news-deck-trial-era2.json
+    - assets/news/news-deck-trial-era3.json
+    - assets/news/news-deck-trial-era4.json
+    - assets/news/news-deck-trial-era5.json
+    - assets/news/news-deck-trial-era6.json
+    - assets/news/news-deck-trial-era7.json
+    - assets/news/news-deck-trial-era8.json
+    - assets/news/news-deck-trial-era9.json
     # The company descriptions of Decision 60: the dataset line's
     # own file, bundled byte-identical from data-proof/starter-slice
     # (DESCRIPTIONS-REPORT-2026-12-07-v1). Loaded by the app-layer
     # loader in lib/company.dart and read by the Company Detail
     # screen.
     - assets/descriptions/company-descriptions-1926.json
+    # The Invented Century's company descriptions (Decisions
+    # 136 and 137): the Data lane's file from data-proof/trial,
+    # carried into the game's descriptions shape at intake —
+    # each record under the game's field names, its company's
+    # name joined from the set's own packs; the text, the
+    # as-of dates, and the citations are the shipped file's
+    # own, and its purpose statement stands at the file's head
+    # as shipped. Loaded by lib/company.dart for a game
+    # standing on the Invented Century.
+    - assets/descriptions/company-descriptions-trial.json
     # The Era 1 client book: the key-client roster derived from
     # the project research record (ERA1-PEOPLE-RESEARCH-2026-12-08-v1),
     # with the pooled book's seeded aggregates. Loaded by the

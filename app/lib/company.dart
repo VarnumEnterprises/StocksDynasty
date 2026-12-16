@@ -59,6 +59,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'advance.dart';
 import 'brand.dart';
+import 'data_set.dart';
 import 'encyclopedia.dart';
 import 'founding.dart';
 import 'house_state.dart';
@@ -69,9 +70,37 @@ import 'saves.dart';
 import 'technology.dart';
 
 /// The bundled asset carrying the company descriptions: the
-/// dataset line's descriptions file, verbatim.
+/// dataset line's descriptions file, verbatim. It is the
+/// historical set's descriptions file (Decision 136).
 const String kCompanyDescriptionsAsset =
     'assets/descriptions/company-descriptions-1926.json';
+
+/// The Invented Century's descriptions file (Decisions 136
+/// and 137): the dataset line's descriptions for its thirty
+/// invented companies, under its shipped name. The file landed
+/// from the dataset line as shipped (data-proof/trial,
+/// TRIAL-DATA-COVERAGE-2026-12-16-v1) and stands bundled under
+/// this name, carried into the game's descriptions shape at
+/// intake — each record under the game's field names, its
+/// company's name joined from the set's own packs; the text,
+/// the as-of dates, and the citations are the shipped file's
+/// own. The set's load fails whole on a file that cannot be
+/// read, and the founding gate states the standing plainly
+/// rather than read the other set's companies — a game in
+/// progress never mixes sets.
+const String kInventedCenturyDescriptionsAsset =
+    'assets/descriptions/company-descriptions-trial.json';
+
+/// The descriptions file of one data set: the companies a game
+/// standing on the set reads about.
+String companyDescriptionsAssetFor(GameDataSet set) {
+  switch (set) {
+    case GameDataSet.realWorld:
+      return kCompanyDescriptionsAsset;
+    case GameDataSet.inventedCentury:
+      return kInventedCenturyDescriptionsAsset;
+  }
+}
 
 /// One company's description record, as the descriptions file
 /// carries it: the Decision 60 text, written for a teen reader,
@@ -195,37 +224,46 @@ CompanyDescriptions parseCompanyDescriptions(String source) {
   return CompanyDescriptions(byID);
 }
 
-CompanyDescriptions? _companyDescriptions;
-Future<CompanyDescriptions>? _companyDescriptionsLoad;
+final Map<GameDataSet, CompanyDescriptions> _companyDescriptionsBySet =
+    <GameDataSet, CompanyDescriptions>{};
+final Map<GameDataSet, Future<CompanyDescriptions>>
+_companyDescriptionsLoads = <GameDataSet, Future<CompanyDescriptions>>{};
 
-/// The one load of the bundled descriptions file, shared by the
-/// founding gate and every company page, in the news deck
-/// loader's manner: the parsed file is kept for the length of
-/// the run. A failed load is not kept — the next founding tries
-/// again, and the gate's dialog has already said the firm
-/// cannot open.
+/// The one load of the standing data set's bundled descriptions
+/// file, shared by the founding gate and every company page, in
+/// the news deck loader's manner: the parsed file is kept per
+/// set for the length of the run (Decision 136), so the
+/// companies a game reads about are always its own century's
+/// companies. The standing set is the run's (lib/data_set.dart):
+/// the founding sets it as the player chooses, and the restore
+/// sets it from the saved firm's record before anything loads.
+/// A failed load is not kept — the next founding tries again,
+/// and the gate's dialog has already said the firm cannot open.
 Future<CompanyDescriptions> loadCompanyDescriptions() {
-  final CompanyDescriptions? ready = _companyDescriptions;
+  final GameDataSet set = standingDataSet;
+  final CompanyDescriptions? ready = _companyDescriptionsBySet[set];
   if (ready != null) {
     return Future<CompanyDescriptions>.value(ready);
   }
-  final Future<CompanyDescriptions>? inFlight = _companyDescriptionsLoad;
+  final Future<CompanyDescriptions>? inFlight = _companyDescriptionsLoads[set];
   if (inFlight != null) {
     return inFlight;
   }
   final Future<CompanyDescriptions> load = () async {
-    final String text = await rootBundle.loadString(kCompanyDescriptionsAsset);
+    final String text = await rootBundle.loadString(
+      companyDescriptionsAssetFor(set),
+    );
     final CompanyDescriptions parsed = parseCompanyDescriptions(text);
-    _companyDescriptions = parsed;
+    _companyDescriptionsBySet[set] = parsed;
     return parsed;
   }();
-  _companyDescriptionsLoad = load;
+  _companyDescriptionsLoads[set] = load;
   unawaited(
     load.then<void>(
       (_) {},
       onError: (Object error, StackTrace stackTrace) {
-        if (identical(_companyDescriptionsLoad, load)) {
-          _companyDescriptionsLoad = null;
+        if (identical(_companyDescriptionsLoads[set], load)) {
+          _companyDescriptionsLoads.remove(set);
         }
       },
     ),

@@ -17,6 +17,12 @@
 // debugSaveServices seam: a founded firm is written by the Each
 // Turn autosave as it trades, read back through a fresh store
 // instance, and restored through the title screen's Continue door;
+  // The data set tests (Decisions 136 and 137) check the
+  // founding page's century choice — both sets under their own
+  // names, nothing preselected — a founding carried through on
+  // the Invented Century's own pack, and a founded firm's saved
+  // record naming its century, the record standing first at
+  // the restore's door;
 // a seeded firm renders as a Your Firms row with its broker and
 // figures; and a Remove deletes its file only after confirmation.
 // The Settings test checks the Saving choice persists. The
@@ -175,6 +181,7 @@ import 'package:stocks_dynasty/commission.dart';
 import 'package:stocks_dynasty/company.dart';
 import 'package:stocks_dynasty/conversation.dart';
 import 'package:stocks_dynasty/credits.dart';
+import 'package:stocks_dynasty/data_set.dart';
 import 'package:stocks_dynasty/encyclopedia.dart';
 import 'package:stocks_dynasty/era.dart';
 import 'package:stocks_dynasty/era_state.dart';
@@ -277,11 +284,38 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
-    // Step 2: firm naming, with the difficulty choice.
+    // Step 2: firm naming, with the difficulty choice. At the
+    // head of the page stands the century choice (Decisions 136
+    // and 137): both sets under their own names, each with its
+    // one plain sentence, and nothing preselected — the office
+    // does not open until the player chooses.
     expect(find.text('Found Your Firm'), findsOneWidget);
+    expect(find.text('Choose Your Century'), findsOneWidget);
+    expect(find.text('Real World Data'), findsOneWidget);
+    expect(find.text('Invented Century'), findsOneWidget);
+    expect(
+      find.text(
+        'The historical record, reconstructed — the real '
+        'companies of the century, at the prices the record '
+        'carries, in the years the record gives them.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'A century invented for the game — companies that '
+        'never stood on any exchange, with prices, fortunes, '
+        'and stories of their own, in the manner of the record.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Name Your Firm'), findsOneWidget);
     expect(find.text('Choose How You Start'), findsOneWidget);
     expect(find.text('Open the Office'), findsOneWidget);
+    expect(
+      find.text('The office opens once a century stands chosen.'),
+      findsOneWidget,
+    );
 
     // Take the founding suggestion, so the firm name field itself
     // carries the chosen name. The field already carries the first
@@ -289,6 +323,19 @@ void main() {
     // both the field and the plaque; the plaque is the button.
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
+
+    // Choose the historical century, by its own name: the hint
+    // under the office plaque gives way once a century stands.
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The office opens once a century stands chosen.'),
+      findsNothing,
+    );
 
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -451,6 +498,12 @@ void main() {
       // The suggestions follow the broker's surname: take Whitman &
       // Co. and open the office, with the pack load given real time.
       await tester.tap(find.widgetWithText(ElevatedButton, 'Whitman & Co.'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Real World Data'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Open the Office'));
       await tester.pumpAndSettle();
@@ -746,6 +799,174 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  // The century choice (Decisions 136 and 137): the Invented
+  // Century stands to be chosen beside the historical set, its
+  // packs landed from the Data lane and bundled — a founding on
+  // it opens its office on its own pack, its own paper, and its
+  // own companies, and the firm the book restores stands back
+  // in that same century. The selection is proven both ways:
+  // the whole standing suite founds on Real World Data, and
+  // this test founds on the Invented Century.
+  testWidgets('The founding opens on the Invented Century', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('New Firm'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FirmNamingPage), findsOneWidget);
+
+    // Nothing is preselected: the office plaque stands disabled
+    // until a century stands chosen.
+    final ElevatedButton officePlaque = tester.widget<ElevatedButton>(
+      find.ancestor(
+        of: find.text('Open the Office'),
+        matching: find.byType(ElevatedButton),
+      ),
+    );
+    expect(officePlaque.onPressed, isNull);
+
+    // Both centuries stand landed: the bundle carries the
+    // Invented Century's founding pack, and no card states a
+    // pack still to land.
+    late final bool inventedLanded;
+    await tester.runAsync(() async {
+      inventedLanded = await dataSetFoundingPackStandsLanded(
+        GameDataSet.inventedCentury,
+      );
+    });
+    expect(inventedLanded, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Its first pack has not landed yet.'), findsNothing);
+
+    // Choose the Invented Century and open the office: the
+    // founding morning opens with the invented set's own paper,
+    // and dismissing it lands the walk in the office.
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Invented Century'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Invented Century'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open the Office'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open the Office'));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byType(NewspaperPage), findsOneWidget);
+    await _dismissPaperIfStanding(tester);
+    expect(find.byType(OfficePage), findsOneWidget);
+
+    // The founded firm stands on the invented set's own record:
+    // its save names the trial pack, and its data set record
+    // names the Invented Century plainly.
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    final GameSave save = _readOnlySavedFirm(documents)!;
+    expect(save.packID, 'pack-trial-era1');
+    final File recordFile = File(
+      '${documents.path}/saves/data-sets/${save.firmID}.json',
+    );
+    await _settleUntilLong(tester, () => recordFile.existsSync());
+    final String recordText = recordFile.readAsStringSync();
+    expect(recordText, contains('"invented-century"'));
+    expect(recordText, contains('"Invented Century"'));
+
+    // The restore stands the firm back in its own century: the
+    // office opens again by Continue, on the same pack.
+    await _leaveOfficeToTitle(tester);
+    await _continueToOffice(tester);
+
+    // The run stands back on the historical set for the tests
+    // that follow.
+    standOnDataSet(GameDataSet.realWorld);
+  });
+
+  // The standing set is part of the game's saved state, named
+  // in it plainly (Decision 136): a founded firm's own record
+  // names its century beside its save, and the restore reads
+  // the record first — a firm whose record names the Invented
+  // Century is restored against that century's pack, even
+  // though its save's pack identity is the historical set's,
+  // and the mismatch is refused plainly at the door.
+  testWidgets('A founded firm carries its century in its saved record', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    final String firmID = _readOnlySavedFirm(documents)!.firmID;
+    final File recordFile = File(
+      '${documents.path}/saves/data-sets/$firmID.json',
+    );
+    await _settleUntilLong(tester, () => recordFile.existsSync());
+    final String recordText = recordFile.readAsStringSync();
+    expect(recordText, contains('"real-world-data"'));
+    expect(recordText, contains('"Real World Data"'));
+    late final GameDataSet? recorded;
+    await tester.runAsync(() async {
+      recorded = await FirmSaveStore.inDirectory(
+        documents,
+      ).loadDataSetRecord(firmID);
+    });
+    expect(recorded, GameDataSet.realWorld);
+
+    // The record stands first at the door: name the Invented
+    // Century in this firm's record, and the restore loads that
+    // century's pack — whereupon the save's own pack identity,
+    // the historical set's, refuses the opening plainly, and
+    // the firm is left untouched. Had the door read the save's
+    // pack identity instead of the record, the firm would have
+    // opened; the record governs.
+    await tester.runAsync(() async {
+      await FirmSaveStore.inDirectory(
+        documents,
+      ).saveDataSetRecord(firmID, GameDataSet.inventedCentury);
+    });
+    await _leaveOfficeToTitle(tester);
+    await tester.tap(find.text('Continue'));
+    await _settleUntil(
+      tester,
+      () => find
+          .text(
+            'This saved firm belongs to a different market record '
+            'than the data bundled with the game, so it cannot be '
+            'opened. The saved firm has been left untouched.',
+          )
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(find.byType(OfficePage), findsNothing);
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+
+    // The run stands back on the historical set, as above.
+    standOnDataSet(GameDataSet.realWorld);
   });
 
   testWidgets('A founded firm saves each turn and Continue restores it', (
@@ -1543,6 +1764,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -1976,6 +2203,12 @@ void main() {
     await tester.tap(find.text('Hardcore'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -2490,6 +2723,12 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -3658,6 +3897,12 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -10634,6 +10879,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -10694,6 +10945,12 @@ void main() {
     await tester.tap(find.text('Hardcore'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -10865,6 +11122,12 @@ void main() {
     await tester.ensureVisible(find.text('3'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Real World Data'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
@@ -17188,6 +17451,17 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.tap(find.text('Done'));
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
+  await tester.pumpAndSettle();
+  // The century choice stands at the head of the naming page
+  // (Decisions 136 and 137): the walk chooses the historical
+  // set by its own name, as a player does — nothing is
+  // preselected, and the office does not open until a century
+  // stands chosen.
+  await tester.ensureVisible(
+    find.widgetWithText(ElevatedButton, 'Real World Data'),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Open the Office'));
   await tester.pumpAndSettle();

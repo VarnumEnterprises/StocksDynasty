@@ -1,0 +1,178 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 1 (1926–1936)",
+  "span": {
+    "first_game_date": {
+      "year": 1926,
+      "month": 1,
+      "day": 2
+    },
+    "last_game_date": {
+      "year": 1936,
+      "month": 12,
+      "day": 26
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1926-01-02",
+      "kind": "market",
+      "headline": "A New Year Opens with the Rails in Favor",
+      "body": "The year opens with the railroad shares in favor and the industrials close behind. Brokers report a public in a buying mood and a country in a building mood, and the two together have carried the list through a prosperous opening week. A firm beginning 1926 with sound shares and a little cash owns the two tools with which fortunes are made in this market.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1926-05-08",
+      "kind": "company",
+      "headline": "Apex and Lakes Enlarges Its Ore Fleet",
+      "body": "The Apex and Lakes Railway has ordered two new ore boats for the lake trade and will rebuild its upper-lakes dock against the coming season. The road reports ore bookings ahead of last year and grain moving early. Directors of northern roads speak of the season with a confidence that the earnings, so far, appear to justify.",
+      "companies": [
+        "apex-lakes-railway"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1928-06-02",
+      "kind": "company",
+      "headline": "Liberty Radio Rides the Broadcasting Boom",
+      "body": "Liberty Radio has come to market in the middle of the broadcasting boom, and the issue was taken up before the ink on the prospectus was dry. The house makes receiving sets and tubes and sells them through dealers in every state. Radio is the wonder of the age, and the wonder has a price; what the price is worth when every parlor owns a set is a question for another year.",
+      "companies": [
+        "liberty-radio"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1929-03-02",
+      "kind": "company",
+      "headline": "Hartwell Brings Out a Straight Eight",
+      "body": "The Hartwell Motor Car Company has come to market with a straight eight priced for the family that has outgrown its first automobile. The shares were offered in a market that has never seen a motor stock it did not like. Hartwell builds a sound car at a sound price; whether any price is sound for a motor share in the spring of 1929 is a question the tape will answer in its own time.",
+      "companies": [
+        "hartwell-motor-car"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1929-10-26",
+      "kind": "market",
+      "headline": "Panic Seizes the Exchange",
+      "body": "The break that began on Thursday became a panic by Saturday, and the Exchange floor saw scenes without parallel in its history. Margin clerks worked through the night. Sound shares fell with unsound ones, for in a panic the question is never what a share is worth but what it will fetch before the close. The firms with cash will sort the wreckage; the firms without it are the wreckage.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1930-06-07",
+      "kind": "company",
+      "headline": "Empire Grain Reports a Poor Milling Year",
+      "body": "Empire Grain and Milling reports a poor year: wheat cheap and getting cheaper, country elevators full, and the flour trade buying from hand to mouth. The house carries the crop of a continent on borrowed money, and borrowed money in a falling market is a millstone. The directors speak of economies. The country elevator men speak of drought. Both are telling the truth.",
+      "companies": [
+        "empire-grain-milling"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1931-06-06",
+      "kind": "company",
+      "headline": "Silverton Opens a New Level in the Mountain",
+      "body": "The Silverton Mining and Smelting Company has come to market on the strength of a new level opened in its mountain, where the ore is said to run richer than the levels above it. Silver is cheap and lead is cheaper, and the shares are priced accordingly: a speculation on two metals and one mountain, offered to a market that has nearly forgotten how to speculate.",
+      "companies": [
+        "silverton-mining"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1932-07-09",
+      "kind": "market",
+      "headline": "The Market Touches Its Low",
+      "body": "In the second week of July the list made the low of the great decline, with sound companies selling at a tenth of their 1929 prices and some selling for less than the cash in their treasuries. Three years of falling prices have done their work. What is bought at such levels is bought from despair, and despair, in the end, runs out of shares to sell.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1932-07-30",
+      "kind": "company",
+      "headline": "Empire Grain in the Hands of Receivers",
+      "body": "The Empire Grain and Milling Company has gone into the hands of receivers, the largest failure of the milling trade in this depression. The elevators stand full of wheat that is worth less than the loans against it. The common shares, which sold in the sixties in the fat years, are expected to return nothing. The plains country will grind its wheat in other mills.",
+      "companies": [
+        "empire-grain-milling"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1933-03-04",
+      "kind": "market",
+      "headline": "The Banks Close and the Exchange Shuts Its Doors",
+      "body": "The banking holiday has closed every bank in the nation, and the Exchange has shut its doors until the banks reopen. No prices print this week. A generation of investors has learned what a market is by watching one stop: a market is a promise that a share can be sold, and this week the promise is suspended by proclamation.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1933-12-02",
+      "kind": "company",
+      "headline": "Harborlight Raises Its Kettles Again at Repeal",
+      "body": "Repeal has come, and the Harborlight Brewing Company is raising steam in kettles that have stood ready for thirteen years. The house kept its plant, its brands, and its delivery routes alive through the dry years on near beer and malt syrup, and it means to be first at the reopened trade. The first legal barrels rolled out to a line of wagons and a brass band.",
+      "companies": [
+        "harborlight-brewing"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1934-05-05",
+      "kind": "company",
+      "headline": "Skylark Takes to the Air",
+      "body": "A new name has appeared on the board: Skylark Airways, a pioneer air line built from the early mail contracts, flying passengers in trimotor comfort between the lake cities and the coast. The shares are priced as air shares are always priced, on the future. The future of flying is not in doubt. The future of any one air line is a harder security, and the market knows it.",
+      "companies": [
+        "skylark-airways"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1935-08-17",
+      "kind": "company",
+      "headline": "Dunmore Builds Out the Farm Lines",
+      "body": "The Dunmore Telephone and Telegraph Company reports the busiest construction season in its history, as farm lines go up across its country and the waiting lists of the depression years are worked off. The telephone has become a necessity that even hard times only postpone. Dunmore grows the way its towns grow, and its earnings have the steadiness that trustees dream about.",
+      "companies": [
+        "dunmore-telephone"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1936-12-26",
+      "kind": "market",
+      "headline": "The Year Closes with Trade Reviving",
+      "body": "The year closes with furnaces lit, mills busy, and the list at the best levels since 1929. The recovery has been long in coming and is not yet complete, but the direction is no longer in argument. A firm that kept its shares and its courage through the valley owns a different century from the one it feared in 1932.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

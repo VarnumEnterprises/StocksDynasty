@@ -1,0 +1,307 @@
+{
+  "packID": "company-descriptions-trial",
+  "purpose": "Company descriptions for Invented Century, the invented data set that stands beside the historical set (presented as Real World Data) and is chosen at the start of a new game: one plain description per company, written for a teen reader, in the dress of the era of each company's debut, on the pattern of the historical set's descriptions. Every company here is invented; no description claims any real history, and the set is not part of the verified historical dataset.",
+  "asOf": "2026-12-26",
+  "descriptions": [
+    {
+      "id": "apex-lakes-railway",
+      "name": "Apex and Lakes Railway Company",
+      "asOf": "1926-01-02",
+      "description": "A northern trunk railroad, built to carry the wealth of the upper lakes country to market. Its lines run from the iron ranges and the wheat country to the lake ports, and its cars haul ore, grain, timber, and coal in trainloads. The road owns its docks and ore boats as well as its rails, so a ton of ore can ride the whole journey on Apex and Lakes property. When the ranges are digging and the elevators are full, this road is busy; when the country slows, the road feels it first and longest.",
+      "wordCount": 95,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "broadmoor-textile-mills",
+      "name": "Broadmoor Textile Mills, Inc.",
+      "asOf": "1926-01-02",
+      "description": "A southern cotton-mill house, spinning and weaving in a chain of mill villages across the piedmont. Broadmoor buys the bale in the field country around its mills and sells cloth, sheeting, and denim to the garment trade of the north. Mill work is a game of pennies: the house that keeps its looms full and its waste low earns its dividend, and the house that lets either slip earns nothing. Broadmoor has kept its looms full through good years and bad by minding the pennies in public.",
+      "wordCount": 87,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "cascade-copper-mining",
+      "name": "Cascade Copper Mining Company",
+      "asOf": "1926-01-02",
+      "description": "A western copper house, digging in the mountain country where the red metal runs in great bodies of ore. Cascade mines, mills, and smelts its own production and sells copper to the wire, brass, and electrical trades. Copper is the metal of every new age: telegraph, telephone, power line, and motor have each in turn come asking for more of it. The price of the metal rules this company. When copper is dear, Cascade is rich; when copper is cheap, the mountain keeps its counsel and its costs.",
+      "wordCount": 88,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "dunmore-telephone",
+      "name": "Dunmore Telephone and Telegraph Company",
+      "asOf": "1926-01-02",
+      "description": "The parent house of a family of telephone operating companies across the middle states. Dunmore owns the exchanges, the wires, and the long lines that join them, and it earns its money a nickel at a time from millions of subscribers. Telephone service is a natural monopoly in each town it serves, so the company grows the way towns grow: steadily, in good years and bad alike. Its shares are the kind that widows and trustees buy, and its dividend is the kind that arrives like the seasons.",
+      "wordCount": 88,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "empire-grain-milling",
+      "name": "Empire Grain and Milling Company",
+      "asOf": "1926-01-02",
+      "description": "A milling and grain-elevator house of the plains country. Empire Grain buys wheat at a hundred country elevators, stores it against the season, and grinds it into flour at its great mills. The trade runs on borrowed money and thin margins: the company carries the crop of a continent on its credit, and when the price of wheat falls and the banks call their loans, a grain house can find its elevators full and its treasury empty in the same week. A splendid business in a fair year, and a dangerous one in a dry one.",
+      "wordCount": 96,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "hartwell-motor-car",
+      "name": "Hartwell Motor Car Company",
+      "asOf": "1929-03-02",
+      "description": "A maker of middle-priced motor cars, selling a straight eight to the family that has outgrown its first automobile. Hartwell builds its own engines and bodies and sells through dealers in every state. The motor trade rewards the house that reads the public taste a year early and ruins the house that reads it a year late. Hartwell came to market at the very top of the great boom, and the test of the house is whether a car built for prosperous times can find buyers in lean ones.",
+      "wordCount": 89,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "harborlight-brewing",
+      "name": "Harborlight Beverage Company",
+      "asOf": "1926-01-02",
+      "description": "A lake-port brewing house, old in its trade and proud of its kettles. The law of Prohibition closed the saloons but not the thirst, and Harborlight kept its works alive on near beer, malt syrup, and soda water while leaner houses sold their copper for scrap. A brewer that survives a dry decade owns something rare: plant, brands, and delivery routes standing ready for the day the law changes. What that day is worth depends on how much of the trade comes back, and how fast.",
+      "wordCount": 86,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "meridian-rubber-tire",
+      "name": "Meridian Rubber and Tire Company",
+      "asOf": "1926-01-02",
+      "description": "A tire maker of the rubber capital, compounding, calendering, and curing tires for the motor trade. Meridian sells to the car makers for first equipment and to the motorist for replacement, and the replacement trade is the steadier of the two: tires wear out in good years and bad. The house lives between the price of crude rubber from across the ocean and the price wars of its rivals at home, and it earns its money by minding both numbers at once.",
+      "wordCount": 82,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "ironclad-steel",
+      "name": "Ironclad Industries, Inc.",
+      "asOf": "1928-01-07",
+      "description": "An integrated steel maker: ore and coal in at one end of the works, rails, beams, plate, and sheet out at the other. Ironclad owns its mines, its coke ovens, and its lake boats, after the pattern of the great steel houses. Steel is the most cyclical of trades: in a building year the furnaces cannot pour fast enough, and in a slack year the same furnaces stand cold at ruinous cost. The house that survives the slack years with its plant intact owns the good years that follow.",
+      "wordCount": 89,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "lakeshore-chemical",
+      "name": "Lakeshore Chemical Works, Inc.",
+      "asOf": "1926-01-02",
+      "description": "A chemical house on the lake shore, making alkalis, acids, and solvents for the glass, soap, paper, and steel trades. Chemistry is a trade of processes guarded like recipes: the house that learns to make a staple chemical a cent a pound cheaper than its rivals takes their market without firing a shot. Lakeshore has grown by that quiet arithmetic for a generation, and its research men are always at work on the next staple the world does not yet know it needs.",
+      "wordCount": 83,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "pioneer-baking",
+      "name": "Pioneer Baking Company",
+      "asOf": "1931-01-03",
+      "description": "A regional bakery house, baking bread and cake in a dozen cities and delivering by wagon and truck to grocers every morning. Bread is the steadiest of trades and the least forgiving: the loaf is sold for pennies, the flour bill is paid in dollars, and yesterday's bread is worth nothing at all. Pioneer came to market in the depths of the Depression at a Depression price, a sound little house in a trade that never entirely stops, because people eat in bad years too.",
+      "wordCount": 85,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "pacific-lantern-oil",
+      "name": "Pacific Lantern Oil Company",
+      "asOf": "1929-01-05",
+      "description": "An oil house of the Pacific slope: wells in the southern fields, pipelines to the coast, a refinery on the bay, and service stations under the lantern sign up and down the highways. Oil fortunes are made underground and lost at the pump. Pacific Lantern has tried to own the whole journey of a gallon, from the wellhead to the motorist's tank, so that a profit missed at one stage can be caught at another. The price of crude still rules, but the lantern shines in all weathers.",
+      "wordCount": 88,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "silverton-mining",
+      "name": "Silverton Mining and Smelting Company",
+      "asOf": "1931-06-06",
+      "description": "A mountain mining house, following silver and lead veins through hard rock at altitude. Silverton came to market in the Depression, when silver was cheap and mines could be had for the cost of their debts, and it has lived ever since on the price of two metals and the grade of its ore. Mining is a trade of certainties underground and guesses above it: the ore body is what it is, and the only question is whether the price of metal pays for the taking of it out.",
+      "wordCount": 89,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "liberty-radio",
+      "name": "Liberty Radio Corporation",
+      "asOf": "1928-06-02",
+      "description": "A maker of radio receiving sets and tubes, riding the broadcasting boom that has put a cabinet set in every parlor. Liberty sells through thousands of dealers and advertises in every magazine: in the radio trade the brand is half the product. The danger of a boom trade is that it teaches a house to build for a market that doubles every year. When the doubling stops, the houses with warehouses full of last year's sets learn what the boom was worth.",
+      "wordCount": 82,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "skylark-airways",
+      "name": "Skylark Airways, Inc.",
+      "asOf": "1934-05-05",
+      "description": "A pioneer air line, flying mail and passengers on routes stitched together from the first air mail contracts. Skylark came to market when flying was still an adventure sold by the seat, and it has grown with the trade from open cockpits to trimotors to the great airliners. Air transport rewards the bold and bills them for it: aircraft wear out, weather cancels, and the government writes the rules. No trade in the century has promised more, and none has charged more for the promise.",
+      "wordCount": 85,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "consolidated-carbon-chemical",
+      "name": "Consolidated Carbon and Chemical Corporation",
+      "asOf": "1937-04-03",
+      "description": "A chemical house built on carbon black, the soot that makes rubber black and ink black, made by burning natural gas in the gas fields and gathering what settles. Consolidated Carbon grew up with the tire trade at its door and widened into industrial chemicals of every description. It is a quiet, technical business of yields and furnaces, the kind that never makes the front page and rarely misses its dividend. In a century of glamorous trades, there is money in being the house that sells to all of them.",
+      "wordCount": 90,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "victory-aircraft",
+      "name": "Victory Aircraft Corporation",
+      "asOf": "1940-06-01",
+      "description": "An airframe builder born of the war emergency, organized in 1940 to build training and transport aircraft in numbers the peace had never asked for. Victory works three shifts on government contracts and has learned the hardest lesson of the defense trade before the war even ends: the customer that buys in trainloads in wartime buys in dozens in peace. What this house is worth depends on what it becomes when the great orders stop, and every holder of its shares owns that question.",
+      "wordCount": 84,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "western-lantern-electric",
+      "name": "Western Lantern Electric Company",
+      "asOf": "1946-03-02",
+      "description": "A western electric utility, lighting a service country of farms, mines, and fast-growing towns. Western Lantern builds dams where the rivers allow and steam plants where they do not, and it earns the steady return the regulators allow on the money honestly invested. Electricity is the growth trade that behaves like a bond: every new suburb, appliance, and air conditioner adds to the load. The company's task is the pleasant one of building fast enough to meet a demand that has never yet gone away.",
+      "wordCount": 85,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "xylon-plastics",
+      "name": "Xylon Plastics, Inc.",
+      "asOf": "1952-05-03",
+      "description": "A plastics house of the new materials age. Xylon compounds resins, casts film and sheet, and molds goods that used to be made of metal, wood, and glass, at half the weight and a third of the price. After the war the world decided that everything should be made of plastic at least once, and Xylon has built its business on being ready with the right resin when the decision arrives. A young trade, a growing house, and a market that has not yet found its ceiling.",
+      "wordCount": 87,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "northfield-semiconductor",
+      "name": "Northfield Semiconductor Corporation",
+      "asOf": "1968-11-02",
+      "description": "A maker of semiconductors, the tiny switches out of which every modern machine is built. Northfield came to market when the integrated circuit was young and a chip was a wonder; it has lived since at the pace the trade demands, in which last year's miracle is this year's commodity and next year's scrap. The house survives by spending on research like a much larger company and by treating every boom as the loan that must repay the next bust.",
+      "wordCount": 80,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "lakeshore-polymers",
+      "name": "Lakeshore Polymers, Inc.",
+      "asOf": "1962-06-16",
+      "description": "The polymer division of Lakeshore Chemical Works, set free in 1962 when the parent house distributed its shares to its own holders, one share for each two held. Lakeshore Polymers makes the long-chain materials of the modern world: fibers, films, and engineering resins that go into everything from tires to heart valves. It begins life with plants, patents, and customers already in hand, a rarer start than most new companies get, and with a parent across the lake that is now also its rival.",
+      "wordCount": 84,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "zephyr-computing",
+      "name": "Zephyr Systems, Inc.",
+      "asOf": "1979-09-01",
+      "description": "A computer house of the second generation: not the giants that fill a room, but the minicomputers that fill a cabinet and bring computing to the laboratory, the factory floor, and the branch office. Zephyr sells machines, service, and the software that makes both useful. The computer trade reinvents itself every five years and buries the houses that mistake a product for a future. This house has survived by being willing, twice in its life, to become a different company on purpose.",
+      "wordCount": 82,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "harbor-payments",
+      "name": "Harbor Payments Network, Inc.",
+      "asOf": "1998-05-02",
+      "description": "A payments network house: it runs the invisible machinery that lets a card or a telephone settle a bill between strangers in seconds. Harbor Payments does not lend the money and does not hold the deposits; it takes a small toll on an enormous river of transactions and earns more as the river grows. Cash and paper are its competition, and both lose a little ground every year. The risk is not the toll but the river changing course, and the house watches the banks of it constantly.",
+      "wordCount": 88,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "cloudmere-software",
+      "name": "Cloudmere Software, Inc.",
+      "asOf": "2004-06-05",
+      "description": "A software house that sells its programs by subscription, delivered over the network and run in great halls of computers the customers never see. Cloudmere came to market when that way of selling software was still an argument rather than a fact. Its customers pay by the month and may leave by the month, so the company lives or dies on being useful every single day. Growth has been rapid, profits have been promised more often than delivered, and the market prices the promise.",
+      "wordCount": 84,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "sunfield-energy",
+      "name": "Sunfield Energy Corporation",
+      "asOf": "2007-11-03",
+      "description": "A maker of solar panels, come to market in the great subsidy boom when every government in the world wanted the sun harnessed at once. Sunfield built factories on three continents with borrowed money and sold panels into a market whose price fell by half, then by half again, as rivals multiplied. A falling price is a fine thing for the world and a hard thing for the house that borrowed against the old one. The shares carry the whole argument: the sun is free, and the panels are nearly so.",
+      "wordCount": 91,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "skylark-airways-holdings",
+      "name": "Skylark Airways Holdings, Inc.",
+      "asOf": "2004-04-03",
+      "description": "The new company that took the Skylark name, routes, and aircraft out of the old line's failure in 2002, and began trade in 2004 with clean books and a famous name. It is not the old company: the old shares were cancelled, and no claim crosses from the one entry to the other. The new house flies the same sky with newer aircraft, lower costs, and the lesson of the failure written into its contracts. Whether a great name is an asset or a warning is the question its shares ask.",
+      "wordCount": 91,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "cardinal-freight-lines",
+      "name": "Cardinal Freight Lines, Inc.",
+      "asOf": "1955-07-02",
+      "description": "A midwestern trucking house, hauling freight between the river cities and the lake ports on the new highways. Cardinal came to market as the interstates were being drawn on the map, and it grew by buying the routes of smaller carriers and running them as one system. Trucking is a trade of thin margins and thick competition, where the money is made in the dispatch office: a truck earning is a truck loaded in both directions, and an empty mile is a small loss with wheels.",
+      "wordCount": 86,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "bluepeak-biotherapeutics",
+      "name": "Bluepeak Biotherapeutics, Inc.",
+      "asOf": "1992-06-06",
+      "description": "A drug discovery house of the biotechnology age. Bluepeak owns laboratories, patents, and a pipeline of candidate medicines, and it sells, for most of its life, nothing at all: its product is the chance that one of its molecules becomes a medicine. Such houses live on the money of the hopeful and the patience of the market, and a single announcement from a regulator can double the shares or halve them in a day. A Bluepeak share is a ticket in a lottery where the prizes are real.",
+      "wordCount": 88,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "everline-stores",
+      "name": "Everline Stores, Inc.",
+      "asOf": "1963-04-06",
+      "description": "A variety-store chain of the shopping-center age: hundreds of stores selling a little of everything at popular prices, anchoring the new centers that rise where the suburbs meet the farmland. Everline came to market when the formula seemed eternal — cheap land, cheap goods, rising towns. Retail formulas are not eternal. They are answers to the questions of one decade, asked again by the next, and the house that cannot change its answer becomes a museum of it, with the lights on and the doors open.",
+      "wordCount": 86,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "id": "frostline-foods",
+      "name": "Frostline Foods, Inc.",
+      "asOf": "1985-04-06",
+      "description": "A frozen foods house of the supermarket age: vegetables, prepared dishes, and desserts, frozen at the harvest and sold from the bright cabinets that stand in every grocery. Frostline owns its processing plants in the farm country and its brand on the package, and it earns the steady money of the dinner table. Freezing made the harvest a year-round business; the house's task is the quieter one of being on the shopping list when the cabinet door opens.",
+      "wordCount": 78,
+      "citations": [
+        "Invented Century set — build record TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 7 (2000–2008)",
+  "span": {
+    "first_game_date": {
+      "year": 2000,
+      "month": 1,
+      "day": 1
+    },
+    "last_game_date": {
+      "year": 2008,
+      "month": 12,
+      "day": 27
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "2000-04-15",
+      "kind": "market",
+      "headline": "The Technology Break",
+      "body": "The technology shares, darlings of three rising years, broke in a single week of April, and the index of the new economy lost a quarter of its value in a month. Companies with no earnings lost half their value and kept falling, in an orderly procession toward the prices of companies with earnings. The break asks the question of the age: what is a promise worth, discounted?",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2001-09-22",
+      "kind": "market",
+      "headline": "The Exchange Reopens",
+      "body": "The Exchange has reopened after the attacks of September, the longest closing since the bank holiday of 1933. Prices fell and then held. Airlines, insurers, and the houses of the travel trade fell furthest, and the country priced grief, war, and resolve in a single week before going back to work in the shadow of both.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2002-03-09",
+      "kind": "company",
+      "headline": "Skylark Airways Goes into the Court",
+      "body": "Skylark Airways has gone into bankruptcy, and its shares are cancelled. The pioneer line that began with mail sacks in open cockpits was undone by debt, by the price of fuel, and by a country that stopped flying for a season. The name, the routes, and the aircraft are worth more than the company was, and they will fly again under other ownership. The shares will not.",
+      "companies": [
+        "skylark-airways"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2003-06-14",
+      "kind": "company",
+      "headline": "Xylon at Fifty",
+      "body": "Xylon Plastics marks fifty years on the board, in a trade it helped to invent. The resins that were a wonder in 1952 are the wallpaper of the world in 2003, and the house has moved up the chain from commodity to specialty with each decade. A plastics share is no longer a speculation on the future. It is a claim on the present, which is what the founders always said it would become.",
+      "companies": [
+        "xylon-plastics"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2004-04-03",
+      "kind": "company",
+      "headline": "A New Skylark Takes the Name",
+      "body": "A new company has appeared on the board under an old name: Skylark Airways Holdings, which took the Skylark routes and aircraft out of the failure of 2002 and begins trade with clean books. The old shares were cancelled and no claim crosses to the new entry. The name is famous, the costs are low, and the lesson of the failure is written into the contracts.",
+      "companies": [
+        "skylark-airways-holdings"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2004-06-05",
+      "kind": "company",
+      "headline": "Cloudmere Software Comes to Market",
+      "body": "Cloudmere Software has come to market selling its programs by subscription, delivered over the network and run in halls of computers the customer never sees. The model was an argument when the house was founded; the prospectus treats it as a fact and prices the growth to prove it. Profits are promised more often than delivered. The market, this year, is buying the promise.",
+      "companies": [
+        "cloudmere-software"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2005-06-11",
+      "kind": "company",
+      "headline": "Cascade Copper in the Age of Wires and Wiring",
+      "body": "Cascade Copper reports record earnings on a metal price carried by the building of two continents at once. The mountain that was cheap in the Depression and rich in the fifties is rich again, and the house is spending the harvest on depth: new levels, new mills, and the patience to outlast the price, which has never yet stayed where a miner would like it.",
+      "companies": [
+        "cascade-copper-mining"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2006-05-13",
+      "kind": "company",
+      "headline": "Harbor Payments Learns the Network",
+      "body": "Harbor Payments reports that the river it tolls has widened again, as the card gives ground to the telephone and the telephone gives ground to everything. The house takes its small toll on each passage and earns more as the world pays without paper. The competition is no longer cash. The competition is other rivers, and the house is buying bridges.",
+      "companies": [
+        "harbor-payments"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2007-11-03",
+      "kind": "company",
+      "headline": "Sunfield Energy Comes to Market",
+      "body": "Sunfield Energy has come to market in the great subsidy boom, making solar panels on three continents with borrowed money while every government in the world pays for the sun to be harnessed at once. The issue was taken at a price that assumes the boom is a climate rather than a weather. The founders are sincere. So were the radio men of 1929.",
+      "companies": [
+        "sunfield-energy"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2008-09-20",
+      "kind": "market",
+      "headline": "The Banks Tremble",
+      "body": "A great banking house has failed, another has been sold in a weekend, and the money market funds in which the country keeps its cash have begun to break. The market fell this week on a fear it has not priced since the thirties: that the machinery of credit itself might stop. The government is being asked, in public, to become the buyer of last resort.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2008-10-11",
+      "kind": "market",
+      "headline": "The Financial Crisis Deepens",
+      "body": "The panic has become general. Credit has stopped, the government has stepped in as buyer, and every balance sheet in the country is being read again line by line, including the ones that were read last week. Shares of sound houses fall with the rest, because in a panic the question is never what a share is worth. It is what it will fetch before the close.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2008-12-27",
+      "kind": "market",
+      "headline": "A Hard Year Closes",
+      "body": "The hardest year since the Depression closes with the list at half its high and the country arguing about the size of the rescue. The houses with cash and without debts are buying the wreckage at their leisure, as their grandfathers did. The wheel turns, the names change, and the arithmetic of fear and greed keeps its office hours.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

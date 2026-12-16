@@ -44,6 +44,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'bankruptcy_state.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
+import 'data_set.dart';
 import 'era_state.dart';
 import 'house_state.dart';
 import 'rivals_state.dart';
@@ -246,6 +247,20 @@ class FirmSaveStore {
 
   /// The Legacy record's file name inside its folder.
   static const String legacyRecordFileName = 'record.json';
+
+  /// The folder inside the saves folder where the firms' data
+  /// set records stand (Decisions 136 and 137, lib/
+  /// data_set.dart): one file per firm, named for the firm as
+  /// the saves are, each naming the century its firm stands in,
+  /// plainly, in the set's own presentation name. A folder of
+  /// its own for the same reason as the venture books': the
+  /// firm list's read of the saves folder never meets a record
+  /// and calls it a firm. The record stands in the app layer's
+  /// own store, beside the save, because the engine's save
+  /// format is the Swift oracle's, byte for byte, and gains no
+  /// field: the pack identity the save already carries stands
+  /// as the check the record is read against (lib/firms.dart).
+  static const String dataSetRecordsFolderName = 'data-sets';
 
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
@@ -1257,6 +1272,130 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.decodingFailed);
     }
   }
+
+  Future<Directory> _dataSetRecordsDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory records = Directory(
+      path.join(saves.path, dataSetRecordsFolderName),
+    );
+    if (!await records.exists()) {
+      await records.create(recursive: true);
+    }
+    return records;
+  }
+
+  File _dataSetRecordFileFor(Directory records, String firmID) {
+    return File(path.join(records.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's data set record beside its save,
+  /// atomically, the save's own way: the canonical bytes to a
+  /// temporary file in the same folder, and the rename as the
+  /// commit. The record names the firm's century plainly
+  /// (Decisions 136 and 137): the set's stable storage name
+  /// under dataSet, the key the record is read back by, and
+  /// the set's presentation name under dataSetName, so the
+  /// standing reads true to any reader of the file. The session
+  /// calls this inside its one save chain, immediately after
+  /// the firm's own write, so a record and its firm are never
+  /// written by two hands at once.
+  Future<void> saveDataSetRecord(String firmID, GameDataSet set) async {
+    final String bytes;
+    try {
+      bytes = canonicalJsonEncode(<String, Object?>{
+        'dataSet': set.storageName,
+        'dataSetName': set.presentationName,
+      });
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory records;
+    try {
+      records = await _dataSetRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _dataSetRecordFileFor(records, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's data set record back: the century the
+  /// firm stands in, or null where no record stands — a firm
+  /// founded before the record existed, whose save the restore
+  /// reads by its pack identity instead (lib/firms.dart). A
+  /// record that stands but does not decode, or names no set
+  /// the game carries, is decodingFailed, and the file is left
+  /// exactly as it stands; a record that cannot be read at all
+  /// is readFailed. The restore route decides what either
+  /// means for the firm: the firm itself is never refused for
+  /// its record's sake.
+  Future<GameDataSet?> loadDataSetRecord(String firmID) async {
+    final Directory records;
+    try {
+      records = await _dataSetRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _dataSetRecordFileFor(records, firmID);
+    if (!await file.exists()) {
+      return null;
+    }
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      final Object? decoded = parseJson(text);
+      if (decoded is! Map<String, Object?>) {
+        throw const FormatException('The record is not a JSON object.');
+      }
+      final Object? rawName = decoded['dataSet'];
+      final GameDataSet? set = GameDataSet.fromStorageName(
+        rawName is String ? rawName : null,
+      );
+      if (set == null) {
+        throw const FormatException('The record names no data set.');
+      }
+      return set;
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's data set record — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already gone
+  /// is not an error.
+  Future<void> deleteDataSetRecord(String firmID) async {
+    final Directory records;
+    try {
+      records = await _dataSetRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _dataSetRecordFileFor(records, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
 }
 
 /// The app's own small preferences, kept apart from the firm saves:
@@ -1676,6 +1815,21 @@ class FirmSession {
   /// and 98).
   VentureBookState? ventures;
 
+  /// The century this firm stands in (Decisions 136 and 137):
+  /// the data set the player chose at the founding, set beside
+  /// the venture book by the founding and the restore, and
+  /// written inside the same save chain immediately after the
+  /// firm's own save, in the store's own record (lib/
+  /// data_set.dart, [FirmSaveStore.saveDataSetRecord]) — so
+  /// the standing set is part of the game's saved state, named
+  /// in it plainly, and a restored firm stands in the century
+  /// it was founded in. A session with no set recorded writes
+  /// its firm exactly as sessions always have; every firm
+  /// founded before the record existed stands on the
+  /// historical set, read from its save's pack identity at the
+  /// restore.
+  GameDataSet? dataSet;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -1803,6 +1957,10 @@ class FirmSession {
     try {
       final GameSave save = engine.makeSave(firmID: firmID, firmName: firmName);
       await services.store.saveFirm(save);
+      final GameDataSet? standingSet = dataSet;
+      if (standingSet != null) {
+        await services.store.saveDataSetRecord(firmID, standingSet);
+      }
       final ClientBookState? book = clientBook;
       if (book != null) {
         await services.store.saveClientBook(firmID, book);

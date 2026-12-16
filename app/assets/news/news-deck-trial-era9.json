@@ -1,0 +1,132 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 9 (2020–2026)",
+  "span": {
+    "first_game_date": {
+      "year": 2020,
+      "month": 1,
+      "day": 4
+    },
+    "last_game_date": {
+      "year": 2026,
+      "month": 12,
+      "day": 26
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "2020-03-14",
+      "kind": "market",
+      "headline": "The Pandemic Crash",
+      "body": "A plague has closed the country in a fortnight, and the market has fallen faster than in any crash in its history. Whole industries have stopped at once: the airplanes are parked, the theaters are dark, and the offices are empty. The prices of March assume a stopped world. The recovery, when it comes, will be priced company by company, on who can work in the new one.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2020-04-11",
+      "kind": "company",
+      "headline": "Cloudmere Works from Every Kitchen Table",
+      "body": "Cloudmere Software reports that the offices of the world have moved to kitchen tables in a month, and that its subscription programs are the furniture of the new arrangement. Customers who argued for years about the network have adopted it in a week. The house is adding capacity as fast as the halls of computers can be built, and the shares have noticed.",
+      "companies": [
+        "cloudmere-software"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2020-08-15",
+      "kind": "company",
+      "headline": "Cloudmere Grows into Its Name",
+      "body": "Cloudmere Software closes the strongest summer in its history, with the working world settled into its subscriptions and the growth that the prospectus once promised standing in the figures. The house that was priced on a promise in 2004 is now priced on a habit, which is a different and sturdier security. The plague year made the habit. The habit is keeping it.",
+      "companies": [
+        "cloudmere-software"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2020-11-14",
+      "kind": "market",
+      "headline": "Recovery on Vaccine News",
+      "body": "Word of a working vaccine has carried the market to new highs and turned the list upside down in a week: the shut-in shares of the plague year gave ground to the shares of reopening, and the parked airplanes rose with the cruise ships. The fastest crash in history has met one of its fastest recoveries, and the sorting of the new world has begun.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2021-06-12",
+      "kind": "company",
+      "headline": "Northfield in the Great Chip Shortage",
+      "body": "Northfield Semiconductor reports that the world wants more chips than the world can make, as every car, appliance, and machine waits on the tiny switches the house has made since 1968. Prices are firm, order books are full into next year, and the company is building capacity at a pace its founders would have called reckless and its customers call insufficient.",
+      "companies": [
+        "northfield-semiconductor"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2022-06-18",
+      "kind": "market",
+      "headline": "Inflation and Rising Rates",
+      "body": "Inflation stands at a forty-year height and the central bank is raising rates in earnest, and the market has fallen through the spring on the arithmetic of both. The long era of free money is over. Every promise of distant earnings is being repriced in the present tense, and the shares of the plague-year boom are paying the largest part of the bill.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2023-05-13",
+      "kind": "company",
+      "headline": "Northfield and the Thinking Machines",
+      "body": "Northfield Semiconductor finds itself, in its fifty-fifth year, at the center of the newest boom in its trade: the machines that learn require its chips in quantities that recall the great build-outs of the past. The house has survived every reinvention of computing since the integrated circuit was young. It is spending, as always, like a much larger company.",
+      "companies": [
+        "northfield-semiconductor"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2024-07-13",
+      "kind": "company",
+      "headline": "Harbor Payments at the Checkout of Everything",
+      "body": "Harbor Payments reports that its toll river now runs through the checkout of nearly everything: the shop, the telephone, the watch, and the machine that orders for the house. Cash survives as a habit of the cautious and a tool of the unbanked. The house that came to market pricing the river in 1998 now prices the watershed, and the watershed keeps raining.",
+      "companies": [
+        "harbor-payments"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2025-10-11",
+      "kind": "company",
+      "headline": "Bluepeak Brings a Drug to Market at Last",
+      "body": "Bluepeak Biotherapeutics has brought a drug to market at last, thirty-three years after the issue that sold a pipeline and a chance. The lottery has paid a prize, and the house that lived on the patience of the hopeful now lives on the revenue of the approved. Most tickets in this lottery are not redeemed. The founders kept theirs in a drawer, and the drawer is open.",
+      "companies": [
+        "bluepeak-biotherapeutics"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "kind": "market",
+      "headline": "The Invented Century Closes",
+      "body": "The invented century closes with the list at levels the founders of 1926 would have called impossible, which is the one prediction every century makes good on. Of the thirty houses on this board, some stand, some were bought, some failed, and one rose from its own name. The tape is the memory of all of it, and the memory, this time, was invented to be played with.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

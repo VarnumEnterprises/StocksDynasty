@@ -32,6 +32,7 @@ import 'client_state.dart';
 import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
+import 'data_set.dart';
 import 'era_state.dart';
 import 'founding.dart';
 import 'house.dart';
@@ -92,9 +93,43 @@ Future<void> openSavedFirm(
   required SaveServices services,
   required GameSave save,
 }) async {
+  // The firm's century is resolved before anything loads
+  // (Decisions 136 and 137): the firm's own data set record
+  // stands first (lib/saves.dart); a firm whose save predates
+  // the record — or whose record cannot be read — is read by
+  // the pack identity its save already carries, so the firm is
+  // never refused for its record's sake. The run stands on the
+  // resolved set from here, so every load the restore makes is
+  // a reading of the firm's own century and no restored game
+  // ever mixes sets.
+  GameDataSet? recorded;
+  try {
+    recorded = await services.store.loadDataSetRecord(save.firmID);
+  } catch (_) {
+    recorded = null;
+  }
+  final GameDataSet dataSet = recorded ?? dataSetForPackID(save.packID);
+  standOnDataSet(dataSet);
+  // A firm whose century's founding pack has not landed cannot
+  // open, and the standing is stated plainly at the door, in
+  // the set's own name: the saved firm is left untouched, as
+  // the founding leaves an unopened firm unfounded.
+  if (!await dataSetFoundingPackStandsLanded(dataSet)) {
+    if (context.mounted) {
+      await showPlainMessage(
+        context,
+        title: dataSet.presentationName,
+        message:
+            'The first pack of the ${dataSet.presentationName} has '
+            'not landed yet, so this firm cannot open. The saved '
+            'firm has been left untouched.',
+      );
+    }
+    return;
+  }
   final MarketDataPack pack;
   try {
-    pack = await loadStarterPack();
+    pack = await loadFoundingPack(dataSet);
   } catch (_) {
     if (context.mounted) {
       await showPlainMessage(
@@ -147,6 +182,11 @@ Future<void> openSavedFirm(
     firmID: save.firmID,
     services: services,
   );
+  // The restored firm stands in its own century (Decisions 136
+  // and 137): the set resolved at the door rides the session, so
+  // the record is written beside the save on every write from
+  // here, and the firm is never carried into the other set.
+  session.dataSet = dataSet;
   // The restored firm's client book stands beside its save (the
   // clients build, lib/client_state.dart): the saved book is read
   // back and reconciled to the save's standing morning, so the
@@ -638,6 +678,22 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
   MarketDataPack? _pack;
   FirmListResult? _result;
 
+  /// Each listed firm's century, by firm id (Decisions 136 and
+  /// 137): resolved at the reload from the firm's own data set
+  /// record, or from its save's pack identity where no record
+  /// stands, so every firm in the book is valued on its own
+  /// set's pack and no firm is ever valued on the other
+  /// century's record.
+  final Map<String, GameDataSet> _firmSets = <String, GameDataSet>{};
+
+  /// The Invented Century's founding pack, where a firm of that
+  /// set stands in the book and the pack stands landed: loaded
+  /// beside the historical pack at the reload, for those firms'
+  /// valuation alone. Null where no such firm stands, or where
+  /// the pack could not be read — those rows state the standing
+  /// plainly in place of a figure.
+  MarketDataPack? _inventedPack;
+
   @override
   void initState() {
     super.initState();
@@ -677,11 +733,47 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
       }
       return;
     }
+    // Each firm's century is resolved beside its listing
+    // (Decisions 136 and 137): the firm's own record first, its
+    // save's pack identity where no record stands — the same
+    // reading the restore makes at the door. A firm of the
+    // Invented Century is valued on that set's own pack, loaded
+    // here only where such a firm stands in the book; a pack
+    // that cannot be read leaves those rows stating the
+    // standing plainly, and never troubles the rest of the book.
+    final Map<String, GameDataSet> firmSets = <String, GameDataSet>{};
+    bool anyInvented = false;
+    for (final SavedFirm firm in result.firms) {
+      GameDataSet? recorded;
+      try {
+        recorded = await _services.store.loadDataSetRecord(firm.save.firmID);
+      } catch (_) {
+        recorded = null;
+      }
+      final GameDataSet set =
+          recorded ?? dataSetForPackID(firm.save.packID);
+      firmSets[firm.save.firmID] = set;
+      if (set == GameDataSet.inventedCentury) {
+        anyInvented = true;
+      }
+    }
+    MarketDataPack? inventedPack;
+    if (anyInvented) {
+      try {
+        inventedPack = await loadFoundingPack(GameDataSet.inventedCentury);
+      } catch (_) {
+        inventedPack = null;
+      }
+    }
     if (mounted) {
       setState(() {
         _loading = false;
         _pack = pack;
         _result = result;
+        _firmSets
+          ..clear()
+          ..addAll(firmSets);
+        _inventedPack = inventedPack;
       });
     }
   }
@@ -803,6 +895,15 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     } catch (_) {
       // Best effort only, as stated above.
     }
+    // The firm's data set record goes with its venture book,
+    // on the same terms: a record left standing for a firm
+    // that no longer stands would name a century for a later
+    // firm of the same name's id.
+    try {
+      await _services.store.deleteDataSetRecord(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
     if (mounted) {
       await _reload();
     }
@@ -879,7 +980,6 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
       );
     }
     final FirmListResult result = _result!;
-    final MarketDataPack pack = _pack!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -894,7 +994,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
             ),
           )
         else
-          _buildFirmsTable(result.firms, pack),
+          _buildFirmsTable(result.firms),
         if (result.unreadable.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           Text(
@@ -939,7 +1039,26 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
   /// one-line headers, and uniform row heights with long names
   /// wrapping onto two lines inside them. On a narrow window the
   /// grid scrolls sideways at its ruled minimum width.
-  Widget _buildFirmsTable(List<SavedFirm> firms, MarketDataPack pack) {
+  /// The pack a listed firm is valued on: its own century's
+  /// founding pack (Decisions 136 and 137) — the historical
+  /// pack the page loads as its base, or the Invented Century's
+  /// pack where a firm of that set stands in the book. Null
+  /// where the firm's set's pack could not be read: the row
+  /// states the standing plainly in place of a figure, and the
+  /// firm itself still opens at its door, where the restore
+  /// states the standing in full.
+  MarketDataPack? _packForFirm(SavedFirm firm) {
+    final GameDataSet set =
+        _firmSets[firm.save.firmID] ?? dataSetForPackID(firm.save.packID);
+    switch (set) {
+      case GameDataSet.realWorld:
+        return _pack;
+      case GameDataSet.inventedCentury:
+        return _inventedPack;
+    }
+  }
+
+  Widget _buildFirmsTable(List<SavedFirm> firms) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Widget table = SizedBox(
@@ -965,7 +1084,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
                     _headerCell('Actions', TextAlign.center),
                   ],
                 ),
-                for (final SavedFirm firm in firms) _firmRow(firm, pack),
+                for (final SavedFirm firm in firms) _firmRow(firm),
               ],
             ),
           ),
@@ -1043,12 +1162,15 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     );
   }
 
-  Widget _firmRow(SavedFirm firm, MarketDataPack pack) {
+  Widget _firmRow(SavedFirm firm) {
     final GameSave save = firm.save;
-    final int netWorth = save.firmPortfolio.netWorthCents(
-      pack: pack,
-      asOf: save.clock.currentDate,
-    );
+    final MarketDataPack? pack = _packForFirm(firm);
+    final int? netWorth = pack == null
+        ? null
+        : save.firmPortfolio.netWorthCents(
+            pack: pack,
+            asOf: save.clock.currentDate,
+          );
     return _tableRow(
       isHeader: false,
       cells: <Widget>[
@@ -1082,7 +1204,7 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
         Align(
           alignment: Alignment.centerRight,
           child: Text(
-            formatCents(netWorth),
+            netWorth == null ? 'Pack Not Landed' : formatCents(netWorth),
             style: brandSerif(fontSize: 15.5, color: kInkBrown),
           ),
         ),

@@ -28,7 +28,13 @@
 // broker card, the firm name field with its suggestions and Randomize
 // Name, the three difficulty cards under "Choose How You Start" with
 // starting capital read from the engine's Difficulty, and the Open
-// the Office action.
+// the Office action. At the head of the naming page stands the
+// century choice (Decisions 136 and 137): the game carries two data
+// sets — Real World Data and Invented Century, in Gregory's exact
+// names — and the player chooses the set the firm will stand in
+// before the firm is founded, nothing preselected. The choice rides
+// the founding state into the gate, and the session records it
+// beside the firm's save (lib/data_set.dart, lib/saves.dart).
 //
 // Step 3 opens the office: a GameEngine created through the engine's
 // own API at January 1926 and stepped by the founding onto January 2,
@@ -81,6 +87,7 @@ import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
 import 'conversation.dart';
+import 'data_set.dart';
 import 'era.dart';
 import 'era_state.dart';
 import 'house.dart';
@@ -601,30 +608,49 @@ class CharacterDraft {
 
 /// The bundled starter pack's asset path, as declared in the app
 /// pubspec. The pack is assembled from the verified transcription
-/// fragments by data-proof/starter-slice/assemble_pack.py.
+/// fragments by data-proof/starter-slice/assemble_pack.py. It is
+/// the historical set's founding pack (Decision 136): the same
+/// path stands on the set itself (lib/data_set.dart), and this
+/// constant keeps the name the starter slice's own record uses.
 const String kStarterPackAsset = 'assets/packs/starter-1926-h1.json';
 
-MarketDataPack? _starterPack;
-Future<MarketDataPack>? _starterPackLoad;
+final Map<GameDataSet, MarketDataPack> _foundingPacks =
+    <GameDataSet, MarketDataPack>{};
+final Map<GameDataSet, Future<MarketDataPack>> _foundingPackLoads =
+    <GameDataSet, Future<MarketDataPack>>{};
 
-/// The one load of the bundled starter pack, shared by every
-/// founding. The load runs through the data package's PackLoader —
-/// the same structural validation the harness line relies on — and
-/// the parsed pack is kept for the length of the run. A failed load
-/// is never replaced by invented data: the future fails, the caller
-/// says so, and the firm does not open.
-Future<MarketDataPack> loadStarterPack() {
-  final MarketDataPack? ready = _starterPack;
+/// The one load of a data set's founding pack, shared by every
+/// founding and every restore that stands on the set (Decision
+/// 136). The load runs through the data package's PackLoader —
+/// the same structural validation the harness line relies on —
+/// and the parsed pack is kept per set for the length of the
+/// run, so a game in progress reads only its own set's record
+/// and no two sets ever mix. A failed load is never replaced by
+/// invented data: the future fails, the caller says so, and the
+/// firm does not open.
+Future<MarketDataPack> loadFoundingPack(GameDataSet set) {
+  final MarketDataPack? ready = _foundingPacks[set];
   if (ready != null) {
     return Future<MarketDataPack>.value(ready);
   }
-  return _starterPackLoad ??= rootBundle.loadString(kStarterPackAsset).then((
-    String text,
-  ) {
-    final MarketDataPack pack = const PackLoader().loadFromJsonString(text);
-    _starterPack = pack;
-    return pack;
-  });
+  return _foundingPackLoads[set] ??= rootBundle
+      .loadString(set.foundingPackAsset)
+      .then((String text) {
+        final MarketDataPack pack = const PackLoader().loadFromJsonString(
+          text,
+        );
+        _foundingPacks[set] = pack;
+        return pack;
+      });
+}
+
+/// The historical set's founding pack, under the name the game
+/// has always loaded it by: the bundled starter pack, shared by
+/// the founding flow's warm-up, the credits composition, and the
+/// firms book. It reads exactly as loadFoundingPack reads for
+/// the historical set, and stands on the same cache.
+Future<MarketDataPack> loadStarterPack() {
+  return loadFoundingPack(GameDataSet.realWorld);
 }
 
 /// "28 companies, December 1925 – July 1926" for a loaded pack: the
@@ -658,10 +684,10 @@ String marketDataSummary(MarketDataPack pack) {
 }
 
 /// Everything the founding flow holds, in memory, across its pages:
-/// the two character drafts, the firm name field, and the difficulty.
-/// The defaults mirror Mockup 4's own drawn selections — Elias Chen,
-/// Adult 34, the Flapper Dress check mark — so the page opens as the
-/// approved drawing shows it.
+/// the two character drafts, the firm name field, the difficulty,
+/// and the century choice. The defaults mirror Mockup 4's own drawn
+/// selections — Elias Chen, Adult 34, the Flapper Dress check mark —
+/// so the page opens as the approved drawing shows it.
 class FoundingState {
   FoundingState()
     : brokerDraft = CharacterDraft(
@@ -694,6 +720,15 @@ class FoundingState {
   /// The count rides the engine's GameConfig into the save,
   /// and the street is dealt from it at the founding.
   int rivalCount = 0;
+
+  /// The data set the firm will stand in (Decisions 136 and
+  /// 137): the player's own choice at the head of the naming
+  /// page, standing at nothing until the player chooses —
+  /// nothing is preselected silently, and the office does not
+  /// open until a century stands chosen. The gate founds the
+  /// firm on the chosen set's pack, and the session records
+  /// the set beside the firm's save.
+  GameDataSet? dataSet;
 
   void dispose() {
     brokerDraft.dispose();
@@ -842,7 +877,13 @@ class _PlaqueButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// The press, or null where the plaque stands disabled — the
+  /// house's one disabled form (Decision 106): the button reads
+  /// disabled to sight and to semantics alike, and no press
+  /// lands. The founding page's Open the Office stands so until
+  /// a century stands chosen (Decision 136).
+  final VoidCallback? onPressed;
   final double? width;
 
   @override
@@ -2974,10 +3015,29 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
   String get _surname =>
       surnameOf(_founding.brokerDraft.customization.displayName);
 
+  /// Whether each data set's founding pack stands landed,
+  /// read from the asset manifest as the page opens (Decision
+  /// 136): a set whose pack has not landed still stands to be
+  /// chosen, and its card states the standing plainly. A set
+  /// stands absent from the map until its reading lands.
+  final Map<GameDataSet, bool> _packLanded = <GameDataSet, bool>{};
+
   @override
   void initState() {
     super.initState();
     _founding.firmNameController.addListener(_onFirmNameChanged);
+    for (final GameDataSet set in GameDataSet.values) {
+      unawaited(_readPackLanding(set));
+    }
+  }
+
+  Future<void> _readPackLanding(GameDataSet set) async {
+    final bool landed = await dataSetFoundingPackStandsLanded(set);
+    if (mounted) {
+      setState(() {
+        _packLanded[set] = landed;
+      });
+    }
   }
 
   @override
@@ -3003,9 +3063,52 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
   Future<void> _openOffice() async {
     _founding.brokerDraft.syncName();
     _founding.assistantDraft.syncName();
+    // The century the player chose at the head of this page
+    // (Decisions 136 and 137): the plaque stands disabled until
+    // a set stands chosen, so a set always stands here. The run
+    // stands on it from this moment — every load the gate and
+    // the game make from here is a reading of the one set.
+    final GameDataSet? chosen = _founding.dataSet;
+    if (chosen == null) {
+      return;
+    }
+    final GameDataSet dataSet = chosen;
+    standOnDataSet(dataSet);
+    // A set whose founding pack has not landed yet still stands
+    // chosen (Decision 136): the selection is never refused for
+    // the pack's sake, and the standing is stated plainly at the
+    // door, in the set's own name — no firm opens on data that
+    // has not arrived.
+    if (!await dataSetFoundingPackStandsLanded(dataSet)) {
+      if (!mounted) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(dataSet.presentationName),
+            content: Text(
+              'The first pack of the ${dataSet.presentationName} has '
+              'not landed yet, so the firm cannot open. The choice '
+              'stands, and the century will open when the pack lands.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Back'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
     final MarketDataPack pack;
     try {
-      pack = await loadStarterPack();
+      pack = await loadFoundingPack(dataSet);
     } catch (_) {
       // The engine never stands on invented data: if the bundled
       // pack cannot be read, the firm does not open and the failure
@@ -3314,6 +3417,13 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
             .showSnackBar(SnackBar(content: Text(message)));
       }
     };
+    // The firm's century stands with the session (Decisions 136
+    // and 137): the set the player chose at the head of this
+    // page, written beside the firm's save inside the session's
+    // one save chain, named plainly in its own record — so the
+    // firm the book restores stands in the century it was
+    // founded in, and no restored game ever mixes sets.
+    session.dataSet = dataSet;
     // The firm's client book is seated at the founding (the
     // clients build, Decisions 18 and 98): the opening book for
     // the firm's difficulty, seated as of the opening morning,
@@ -3598,6 +3708,33 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Choose Your Century',
+                        style: brandSerif(
+                          fontSize: 24,
+                          color: kBrandNavy,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final GameDataSet set in GameDataSet.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _DataSetCard(
+                          dataSet: set,
+                          selected: _founding.dataSet == set,
+                          packLanded: _packLanded[set],
+                          onPressed: () {
+                            setState(() {
+                              _founding.dataSet = set;
+                            });
+                          },
+                        ),
+                      ),
+                    const SizedBox(height: 14),
                     _brokerCard(broker),
                     const SizedBox(height: 26),
                     Semantics(
@@ -3750,9 +3887,22 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
                       ],
                     ),
                     const SizedBox(height: 22),
+                    if (_founding.dataSet == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          'The office opens once a century stands chosen.',
+                          textAlign: TextAlign.center,
+                          style: brandSerif(
+                            fontSize: 15,
+                            color: kInkBrown.withValues(alpha: 0.85),
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
                     _PlaqueButton(
                       label: 'Open the Office',
-                      onPressed: _openOffice,
+                      onPressed: _founding.dataSet == null ? null : _openOffice,
                     ),
                   ],
                 ),
@@ -3911,6 +4061,100 @@ class _DifficultyCard extends StatelessWidget {
                     for (final String line in _lines)
                       Text(
                         line,
+                        style: brandSerif(
+                          fontSize: 15,
+                          color: kInkBrown.withValues(alpha: 0.75),
+                          height: 1.4,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (selected) const _CheckDot(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One data set card of the founding page's head (Decisions 136
+/// and 137): the set's own name, in Gregory's exact words, and
+/// the one plain sentence that says what the set is, in the
+/// difficulty card's dress. A set whose founding pack has not
+/// landed yet states the standing plainly on its card, and
+/// stands to be chosen all the same — the choice is never
+/// refused for the pack's sake; the gate states the standing
+/// again at the door, and no firm opens until the pack lands.
+class _DataSetCard extends StatelessWidget {
+  const _DataSetCard({
+    required this.dataSet,
+    required this.selected,
+    required this.packLanded,
+    required this.onPressed,
+  });
+
+  final GameDataSet dataSet;
+  final bool selected;
+
+  /// Whether the set's founding pack stands landed, or null
+  /// while the manifest reading is still in flight: the card
+  /// states nothing about the pack until the reading lands.
+  final bool? packLanded;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool notLanded = packLanded == false;
+    final String semanticsLabel =
+        '${dataSet.presentationName}. ${dataSet.foundingSentence}'
+        '${notLanded ? ' Its first pack has not landed yet.' : ''}';
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel,
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: housePlaqueStyle(
+            backgroundColor: kPaperCream,
+            foregroundColor: kInkBrown,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            restingSide: BorderSide(
+              color: kBrassGold,
+              width: selected ? 3 : 1.5,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      dataSet.presentationName,
+                      style: brandSerif(
+                        fontSize: 21,
+                        color: kBrandNavy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dataSet.foundingSentence,
+                      style: brandSerif(
+                        fontSize: 15,
+                        color: kInkBrown.withValues(alpha: 0.75),
+                        height: 1.4,
+                      ),
+                    ),
+                    if (notLanded)
+                      Text(
+                        'Its first pack has not landed yet.',
                         style: brandSerif(
                           fontSize: 15,
                           color: kInkBrown.withValues(alpha: 0.75),
