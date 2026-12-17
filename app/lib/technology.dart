@@ -205,9 +205,76 @@ bool seventiesDressStanding(GameDate date) =>
 const GameDate kEightiesDressFrom = GameDate(year: 1980, month: 1, day: 1);
 
 /// Whether the room stands in its eighties dress on
-/// [date]: from the turn of 1980 on.
+/// [date]: from the turn of 1980 until the turn of 1990.
 bool eightiesDressStanding(GameDate date) =>
-    date.compareTo(kEightiesDressFrom) >= 0;
+    date.compareTo(kEightiesDressFrom) >= 0 &&
+    date.compareTo(kNinetiesDressFrom) < 0;
+
+/// The first morning of the room's nineties dress: the
+/// palette turn of January 1, 1990, Era 6's single turn,
+/// mid-era on the standing pattern — Era 6 opens in the
+/// eighties set it shares with Era 5's close and turns
+/// two years in. The set: paper #F5F5F2, ink #232323,
+/// teal #0E6E6E, and purple #7A4FA3, navy and brass
+/// constant; the word-carrying teal deepens to #0A5A5A
+/// (Mockup 42's drawing judgment, carried in
+/// lib/founding.dart's dress).
+const GameDate kNinetiesDressFrom = GameDate(year: 1990, month: 1, day: 1);
+
+/// Whether the room stands in its nineties dress on
+/// [date]: from the turn of 1990 on.
+bool ninetiesDressStanding(GameDate date) =>
+    date.compareTo(kNinetiesDressFrom) >= 0;
+
+/// The first morning of the room's Era 6 form: January 1,
+/// 1988, Era 6's opening (Mockup 41 v2, approved). The
+/// inherited building and Era 4's geometry stand as they
+/// stood; what the form changes is the great wall's
+/// furniture — the television rises to its wall bracket
+/// high on the wall's left span, and the black box, its
+/// working life long past, stands at rest on the memorial
+/// shelf beneath it, its slot empty and no tape in the
+/// room. The radio stands undisplaced. The form is
+/// date-keyed on the dress turns' pattern: the date is
+/// the switch.
+const GameDate kEra6RoomFormFrom = GameDate(year: 1988, month: 1, day: 1);
+
+/// Whether the room stands in its Era 6 form on [date]:
+/// from Era 6's opening morning on.
+bool era6RoomFormStanding(GameDate date) =>
+    date.compareTo(kEra6RoomFormFrom) >= 0;
+
+/// The desk workstation fixtures' ids, in their stepping
+/// order (Decision 141): the first screen, and the second,
+/// third, and fourth standing behind it, to the documented
+/// four-screen ceiling of the era's desk practice.
+const List<String> kWorkstationFixtureIDs = <String>[
+  'desk-workstation',
+  'desk-workstation-second',
+  'desk-workstation-third',
+  'desk-workstation-fourth',
+];
+
+/// How many desk workstations stand in the firm's room:
+/// the count of the workstation fixtures the firm holds.
+/// The first stands on the head desk's row as Mockup 41 v2
+/// draws it; each further screen steps in beside it.
+int workstationCount(HouseState? house) {
+  if (house == null) {
+    return 0;
+  }
+  int count = 0;
+  for (final String id in kWorkstationFixtureIDs) {
+    if (house.ownsFixture(id)) {
+      count++;
+    }
+  }
+  return count;
+}
+
+/// Whether a desk workstation stands in the firm's room:
+/// the firm holds the first screen (Decision 141).
+bool workstationStanding(HouseState? house) => workstationCount(house) > 0;
 
 /// The first morning in the new building: January 1,
 /// 1963, Era 4's opening (Decisions 120 and 121). The

@@ -115,6 +115,12 @@ const String kEra4NewsDeckAsset = 'assets/news/news-deck-era4.json';
 /// order on the same terms.
 const String kEra5NewsDeckAsset = 'assets/news/news-deck-era5.json';
 
+/// The Era 6 news deck's asset path (the Era 6 transition
+/// build, Dec 16, 2026): the fifty-seven dated items of 1988
+/// to 1999, loaded with the earlier decks and merged in date
+/// order on the same terms.
+const String kEra6NewsDeckAsset = 'assets/news/news-deck-era6.json';
+
 /// The historical set's deck files, in the order they merge:
 /// the whole paper of the Real World Data set (Decision 136),
 /// era by era as the decks have landed.
@@ -124,6 +130,7 @@ const List<String> kHistoricalDeckAssets = <String>[
   kEra3NewsDeckAsset,
   kEra4NewsDeckAsset,
   kEra5NewsDeckAsset,
+  kEra6NewsDeckAsset,
 ];
 
 /// The Invented Century's story deck files, in the order they
@@ -397,16 +404,35 @@ String formatPaperDate(GameDate date) {
 /// varies by form: dated items, no look-ahead, citations carried,
 /// and no paper on a step that crosses no item.
 enum NewspaperForm {
-  /// The print broadsheet of the early decades: Mockup 7's form,
-  /// and the only form built so far.
+  /// The print broadsheet of the early decades: Mockup 7's form.
   broadsheet,
+
+  /// The online news site form, from April 29, 1996: the
+  /// whole paper standing on the wire — the same dated
+  /// items, the same citations, the same discipline — in
+  /// the site form of the era's papers of the first rank.
+  online,
 }
 
-/// The form the paper takes on [date]. Every date the game can
-/// currently reach stands in the broadsheet's era; later eras
-/// return their own forms from this one choice point.
+/// The first morning the paper takes its online form:
+/// April 29, 1996, the morning the financial paper of
+/// record launched its first full online site (the Era 6
+/// news deck's keying, ERA6-NEWS-DECK-2026-12-16-v1). The
+/// printed broadsheet form stands for every paper dated on
+/// or before Saturday, April 27, 1996; the online news
+/// site form stands for every paper dated on or after this
+/// morning. The turn is announced in the deck as a
+/// Decision 42 item at its date.
+const GameDate kNewspaperOnlineFrom = GameDate(year: 1996, month: 4, day: 29);
+
+/// The form the paper takes on [date]: the broadsheet until
+/// the online turn of April 29, 1996, the online news site
+/// form from that morning — the one choice point Decision
+/// 91 named, keyed on the Era 6 deck's record.
 NewspaperForm newspaperFormForDate(GameDate date) {
-  return NewspaperForm.broadsheet;
+  return date.compareTo(kNewspaperOnlineFrom) >= 0
+      ? NewspaperForm.online
+      : NewspaperForm.broadsheet;
 }
 
 /// The morning paper itself: one issue, printed for one morning,
@@ -460,7 +486,95 @@ class NewspaperPage extends StatelessWidget {
     switch (newspaperFormForDate(date)) {
       case NewspaperForm.broadsheet:
         return _buildBroadsheet(context);
+      case NewspaperForm.online:
+        return _buildOnline(context);
     }
+  }
+
+  /// The online form: the paper standing on the wire from
+  /// April 29, 1996 — the site's own chrome (a deep band
+  /// carrying the paper's name and its online standing, the
+  /// page a plain column on the screen's gray), and inside
+  /// it the morning's issue entire: the same top bar, the
+  /// same masthead, the same lead and articles the
+  /// broadsheet prints, because what changed at the turn is
+  /// the paper's form and nothing of its discipline —
+  /// dated items only, no look-ahead, citations in the
+  /// standard format (Decision 91).
+  Widget _buildOnline(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFE8EAEC),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 36,
+                  vertical: 26,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Container(
+                      key: const ValueKey<String>('newspaper-online-band'),
+                      decoration: const BoxDecoration(color: kBrandNavy),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              kPaperName,
+                              style: brandSerif(
+                                fontSize: 19,
+                                color: const Color(0xFFF5F5F2),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'The Online Edition',
+                            style: brandSerif(
+                              fontSize: 14,
+                              color: const Color(0xFFF5F5F2),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _buildTopBar(context),
+                    const SizedBox(height: 26),
+                    _buildMasthead(),
+                    const SizedBox(height: 22),
+                    _buildLead(context, items.first),
+                    for (final NewsItem item in items.skip(1))
+                      _buildArticle(context, item),
+                    const SizedBox(height: 26),
+                    Container(height: 2, color: kBrassGold),
+                    const SizedBox(height: 10),
+                    Text(
+                      'The paper is printed from the record of its '
+                      'morning, and from no later day.',
+                      textAlign: TextAlign.center,
+                      style: brandSerif(
+                        fontSize: 13.5,
+                        color: kInkBrown.withValues(alpha: 0.75),
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// The broadsheet form: Mockup 7's arrangement in the 1926

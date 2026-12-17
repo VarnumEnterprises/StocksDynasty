@@ -89,6 +89,7 @@ class VentureStage {
     this.feeCents = 0,
     this.note = '',
     this.election,
+    this.stageWord,
   });
 
   final VentureStageKind kind;
@@ -120,6 +121,15 @@ class VentureStage {
   /// runs on the branch chosen. Null on every stage that
   /// lands of itself, which is every stage but Peru's.
   final VentureElection? election;
+
+  /// The stage's own word for the Ledger's Stage Reached
+  /// column, where the record carries one of its own: the
+  /// Young Loan's reunification stage of October 3, 1990
+  /// reads 'Interest Funded' in the book (the Era 6 venture
+  /// catalog, record E6-C2), not the kind's standing
+  /// 'Interim Mark'. Null on every stage that reads by its
+  /// kind, which is every stage but that one.
+  final String? stageWord;
 }
 
 /// An election a stage presents at the desk (Decision 113):
@@ -1810,6 +1820,52 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
             'runs on, unpaid in its reunification-deferred '
             'part, toward its last payment on October 3, 2010, '
             'in a later book. Carried, not closed.',
+      ),
+
+      // Era 6 stage — October 3, 1990 (Part II of the Era 6
+      // catalog, E6-C2): the reunification funding of the
+      // deferred interest. Its cash amount on the firm's
+      // line stands UNVERIFIED in the catalog's register
+      // (U-3) and is therefore NOT booked — feeCents 0, on
+      // the U-10 precedent: no figure is borrowed from the
+      // aggregate's arithmetic.
+      // Stage 1 — October 3, 1990: reunification, and the
+      // funding of the deferred interest. On this day the
+      // German Democratic Republic acceded to the Federal
+      // Republic, and the condition on which the Agreement
+      // had deferred the interest of 1945–1952 was met: the
+      // claims became payable, funded by twenty-year funding
+      // bonds of the reunified Federal Republic, the deferred
+      // interest paid in annual instalments across the twenty
+      // years to the final payment of October 3, 2010.
+      // DOCUMENTED (the reunification date; the deferred sum
+      // of 239.4 million marks; the twenty-year funding bonds;
+      // and the last payment's date). An interim event of the
+      // tail: it moves no mark and pays no fee — the holding
+      // stands at its carried mark of $4,250.
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        stageWord: 'Interest Funded',
+        date: GameDate(year: 1990, month: 10, day: 3),
+        valueAfterCents: 425000,
+        feeCents: 0,
+        note:
+            'German reunification is accomplished this day, '
+            'and the condition on which the Agreement deferred '
+            'the interest of 1945 to 1952 stands met: the '
+            'deferred interest — some two hundred and '
+            'thirty-nine million four hundred thousand marks '
+            'across the Dawes and Young loans together — becomes '
+            'payable, and the reunified Federal Republic funds '
+            'it by issuing twenty-year funding bonds, on which '
+            'the deferred interest is paid in annual instalments '
+            'across the twenty years. This stage is an interim '
+            'event of the tail, and expressly not a settlement: '
+            'the deferral that defined the holding\u2019s '
+            'posture since 1953 has ended, the tail runs on its '
+            'final course on the funding bonds, and the last '
+            'payment stands on October 3, 2010, in a later book. '
+            'Carried, not closed.',
       ),
 
       // The tail (Decision 113): Era 9's stage, entered in
@@ -8948,6 +9004,2409 @@ const List<VentureRecord> kEra5VentureCatalog = <VentureRecord>[
   ),
 ];
 
+/// The Era 6 venture catalog (ERA6-VENTURE-CATALOG-2026-
+/// 12-16-v1): the era's twenty-nine offerings of 1988 to
+/// 1999, in the order the circulars reach the desk, standing
+/// in four bands on the catalog's own section groupings —
+/// 1988–1990, the peak and the fall; 1991–1994, the
+/// reopening, and the leverage's new houses; 1995–1997, the
+/// internet's arrival; 1998–1999, the rescue, and the boom
+/// at full career. The mix stands as the research counts
+/// it (section 6): fourteen whole, eight mixed, six fallen,
+/// and one that never closes. The two carried records stand
+/// in Part II of the research: the German municipal loan
+/// (E1-06) takes NO stage in this era (see the note after
+/// this list), and the Young Loan (E1-18) takes its one
+/// October 3, 1990 stage in its own record — the appended
+/// stage stands after this list, in the Part II section.
+///
+/// Sizing (the research's section 3; Decision 75 dated by
+/// this book): Ruling R-1's $5,000 standard ticket stands —
+/// the catalog's T-1 — on every Fixed Ticket record: every
+/// initial public offering, hot issue, and small or
+/// regional syndicate participation through 1999 entire,
+/// the internet's included (bookbuilding changed how the
+/// price was found, and not how a participant's allotment
+/// was made). Three negotiated doors stand beside it, each
+/// dated, each documented: Negotiated — High-Yield from
+/// 1977, carried in standing (E6-03, E6-04, E6-06, E6-11,
+/// E6-20; ranges $5,000–$25,000, the catalog's T-2), and
+/// Negotiated — Shelf from March 3, 1982, carried in
+/// standing and eased by the Commission in 1992 (E6-09;
+/// range $5,000–$50,000, the catalog's T-3), and Negotiated
+/// — 144A from April 30, 1990, this era's own door, for
+/// private placements of restricted securities resalable
+/// among qualified institutional buyers (E6-08; range
+/// $5,000–$25,000, the catalog's T-4). The credit, repo,
+/// pooled-fund, and private-partnership lines were never
+/// syndicate tickets in any era and carry their true forms
+/// (E6-14, E6-15; the catalog's T-5). DATA FORM:
+/// allottedCents stands at $5,000 on every record — on the
+/// negotiated records that figure is the range's floor, the
+/// desk's taken amount being player-sized within the range
+/// under Decision 75's offer-range model; the range itself
+/// stands in the record's header comment and, on the credit
+/// and pooled forms, the form stands in the role line, on
+/// the E4-20 pattern. NOTE ON THE 144A REGIME: the desk
+/// build keys no sizing regime in code — ventures.dart and
+/// venture_state.dart carry no regime key, enum, or range
+/// field for High-Yield, Shelf, or any other regime; the
+/// regimes stand in the data alone, in the header comments,
+/// the role lines, and the allottedCents floor, exactly as
+/// Era 5's book carried its two doors. The 144A door
+/// therefore needs no code change beyond this data, and
+/// E6-08 stands in the closest standing form entire: the
+/// negotiated-placement role line, the range in its header
+/// comment, and the floor at allottedCents.
+///
+/// TUNING REGISTER (the catalog's section 7, carried into
+/// the data): fee and concession amounts are the desk
+/// build's tuning on the documented anchors, as in the
+/// earlier books — two percent on bonds (feeCents 10000 on
+/// the $5,000 ticket), three percent on stock underwritings
+/// (15000). Figures placed on the anchor pattern where the
+/// research leaves the figure open, flagged here as the
+/// research flags them: (1) the high-yield, shelf, 144A,
+/// and emerging-market placement fees (E6-03, E6-04, E6-06,
+/// E6-08, E6-09, E6-11, E6-20) at the bond anchor, 10000,
+/// computed on the range's $5,000 floor as the data form
+/// above states; (2) the convergence fund's participation
+/// fee on E6-14 and the county pool line's fees on E6-15
+/// at the bond anchor, 10000 — no syndicate circular
+/// existed for either, and the research prices no figure
+/// from the fund's own fee terms (the catalog's U-7).
+/// Stage values on documented paths are computed from the
+/// record's own figures where the record gives them
+/// (Dell's $8.50 to almost $40 by the spring of 1992;
+/// Boston Chicken's $20 to $41.50 and to $8.47; Netscape's
+/// $28 to its $58.25 first-day close; Yahoo's $13 to $33;
+/// eBay's $18 to $47.375; theglobe.com's $9 to $63.50;
+/// priceline.com's $16 to $69; Goldman Sachs's $53 to
+/// $70.375; United Parcel Service's $50 to $68.25); on the
+/// remaining paths they are tuning in the Era 3 T-6 manner,
+/// and the era-end multiples the research states without
+/// figures (E6-07, E6-18, E6-19, E6-22; the catalog's U-6)
+/// stand as tuning on the documented courses. Offer and
+/// closing dates the research gives only by year stand at
+/// the standing construction — the circular on January 1,
+/// the books closing June 15 — as in Era 4's and Era 5's
+/// books. Era-end final outcomes stand at December 15,
+/// 1999, the standing era-end mark convention, except the
+/// records whose own dates rule: E6-03 (February 1992),
+/// E6-12 (October 5, 1998), E6-14 (September 23, 1998),
+/// E6-24 (December 31, 1998, on the Era 5 never-closed
+/// form), and E6-29 (December 31, 1999, on the research's
+/// own dating of the crop's count). The one never-closed
+/// record (E6-24) stands on Era 2's E2-20 mechanism entire,
+/// as E5-27 did: no fees stage, the commitment released
+/// whole — nothing lost and nothing made.
+const List<VentureRecord> kEra6VentureCatalog = <VentureRecord>[
+  // ------------------------------------------------------------
+  // E6-01 — a utility new-money bond (1988) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-1988',
+    catalogRef: 'E6-01',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money First Mortgage Bonds of an '
+        'Operating Electric Utility',
+    offerDate: GameDate(year: 1988, month: 1, day: 1),
+    closingDate: GameDate(year: 1988, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money first mortgage issue of an '
+        'operating electric utility, of a calendar in '
+        'which a hundred and five operating-company '
+        'offerings of every kind will be made this year '
+        'if the present pace holds — the paper that still '
+        'sells when the calendar runs thin, at yields the '
+        'famine years would have recognized. Utility new '
+        'money in 1988 reads as refuge at a price, and the '
+        'price is the point.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 '
+        'Moody\u2019s Manual, 1989',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1988, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The utility books closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The bond market\u2019s break of 1994: the '
+            'marks have fallen with every long instrument '
+            'in the country, the coupons paid beneath them '
+            'at every date.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end: the '
+            'desk\u2019s steadiest line opens its sixth era '
+            'as it opened its fifth.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-02 — Dell Computer Corporation initial public
+  // offering (June 1988) (DOCUMENTED in offer and in
+  // outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'dell-computer-offering-1988',
+    catalogRef: 'E6-02',
+    name: 'Dell Computer Corporation',
+    instrumentLine:
+        '3,500,000 Shares at \$8.50 a Share',
+    offerDate: GameDate(year: 1988, month: 6, day: 22),
+    closingDate: GameDate(year: 1988, month: 6, day: 22),
+    allottedCents: 500000,
+    offerCopy:
+        'Michael Dell\u2019s direct-sale personal-computer '
+        'company, founded in 1984 in Austin, offers three '
+        'million five hundred thousand shares at eight '
+        'dollars and a half, raising about thirty million, '
+        'the company valued at about eighty-five million '
+        'at the offering. A four-year-old mail-order '
+        'assembler in a market the great electronics '
+        'houses own — no stores, no dealers, a catalogue '
+        'and a telephone line — and the verifiable assets '
+        'stand in the record beside the skepticism: the '
+        'growth, the returns rate its direct model makes '
+        'possible, and an industry whose distribution the '
+        'model was built to undercut.',
+    citation:
+        'Dell Computer Corporation (company record), '
+        '1988 \u00b7 The Motley Fool (Dell split history, '
+        'from the company\u2019s investor record), Mar 2018',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1988, month: 6, day: 22),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1992, month: 4, day: 15),
+        valueAfterCents: 2350000,
+        note:
+            'The shares stand at almost forty dollars, '
+            'and the first split, three for two, is made '
+            'this month.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 4000000,
+        note:
+            'The personal computer has become the desk '
+            'itself, and this maker has become one of its '
+            'two or three standing names: the retained '
+            'allotment is carried through the whole of it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 5000000,
+        note:
+            'The holding stands at a large multiple of '
+            'cost at the era\u2019s end: the era\u2019s '
+            'first documented great beginning, set where '
+            'the record puts it, in the crash\u2019s '
+            'aftermath year, at eight dollars and a half.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-03 — the Campeau–Federated takeover paper (April
+  // 1988) (DOCUMENTED in offer and in outcome entire).
+  // Negotiated — High-Yield: Offer Range $5,000–$25,000
+  // (T-2); allottedCents carries the range's floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'campeau-federated-takeover-paper-1988',
+    catalogRef: 'E6-03',
+    name: 'The Campeau\u2013Federated Takeover Paper',
+    instrumentLine:
+        'Acquisition Financing for Federated '
+        'Department Stores, Placed by Negotiation',
+    offerDate: GameDate(year: 1988, month: 4, day: 1),
+    closingDate: GameDate(year: 1988, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'The acquisition financing of Campeau '
+        'Corporation\u2019s purchase of Federated '
+        'Department Stores — the country\u2019s largest '
+        'department-store company, Bloomingdale\u2019s and '
+        'Abraham and Straus among its houses — agreed '
+        'this day at seventy-three dollars and a half a '
+        'share, some six billion six hundred million of '
+        'equity value, on a financing of about ninety-seven '
+        'cents of debt in every dollar: some four billion '
+        'two hundred million of high-yield bonds, with bank '
+        'debt and bridge loans beside them. Takeover paper '
+        'of this size is placed with the underwriters\u2019 '
+        'institutional network on negotiated terms, and no '
+        'selling-group circular of the standing kind '
+        'carries it. A great retailer, a determined bidder, '
+        'the market\u2019s leading houses on the financing '
+        '— and printed in the same accounts, a bidder with '
+        'no retail history, buying the country\u2019s '
+        'largest store company with borrowed money, on '
+        'projections the stores have never met.',
+    citation:
+        'In re Federated Department Stores, Inc., 171 '
+        'B.R. 603 (S.D. Ohio 1994) \u00b7 Kaplan, Journal '
+        'of Financial Economics, 1989 and 1994 \u00b7 '
+        'Federal Reserve Bank of New York (Open Market '
+        'Operations during 1990), Mar 1991',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1988, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1989, month: 9, day: 15),
+        valueAfterCents: 350000,
+        note:
+            'The Campeau difficulties have sparked a '
+            'general selloff in the high-yield market: the '
+            'retained paper is marked with the whole class.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1990, month: 1, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'Allied Stores and Federated Department '
+            'Stores file Chapter 11 in Cincinnati this day '
+            '— the largest retail bankruptcy in American '
+            'history to this date, some fifty thousand '
+            'seven hundred and fifty creditors listed in '
+            'the petitions.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1992, month: 2, day: 15),
+        valueAfterCents: 125000,
+        note:
+            'The companies emerge under new ownership, '
+            'the acquisition paper standing exchanged for '
+            'cash, new debt, and new stock at a fraction of '
+            'its face: the stores were real, the names were '
+            'the country\u2019s best, and the capital '
+            'structure was the security\u2019s whole '
+            'description.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-04 — the RJR Nabisco buyout paper (the contest of
+  // 1988) (DOCUMENTED in offer and in outcome within the
+  // era). Negotiated — High-Yield: Offer Range
+  // $5,000–$25,000 (T-2); allottedCents carries the floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'rjr-nabisco-buyout-paper-1988',
+    catalogRef: 'E6-04',
+    name: 'The RJR Nabisco Buyout Paper',
+    instrumentLine:
+        'Acquisition Financing for RJR Nabisco, '
+        'Placed by Negotiation',
+    offerDate: GameDate(year: 1988, month: 11, day: 30),
+    closingDate: GameDate(year: 1989, month: 2, day: 9),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'The acquisition financing of Kohlberg Kravis '
+        'Roberts and Company\u2019s purchase of RJR '
+        'Nabisco — the tobacco and food company of '
+        'Winston, Camel, Oreo, and Ritz — awarded this '
+        'day by the board\u2019s special committee at a '
+        'hundred and nine dollars a share, about twenty-five '
+        'billion of equity value and about thirty-one '
+        'billion entire, the largest leveraged buyout in '
+        'history to this date. The contest opened on the '
+        'twentieth of October with the management '
+        'group\u2019s proposal at seventy-five dollars; '
+        'the management group\u2019s final bid stood at a '
+        'hundred and twelve, and the committee took the '
+        'lower bid for the certainty of its cash. The '
+        'financing runs to some twelve billion of bank and '
+        'bridge debt and some eleven billion of high-yield '
+        'bonds against about fifteen hundred million of '
+        'equity. Every great house is bidding or financing, '
+        'and the target\u2019s cigarettes and cookies are '
+        'the most dependable cash flows in American '
+        'business — and at a hundred and nine dollars the '
+        'buyer has paid the auction\u2019s price, not the '
+        'business\u2019s, and the debt stands at nine '
+        'dollars for every dollar of equity.',
+    citation:
+        'Burrough and Helyar, Barbarians at the Gate, '
+        '1990 \u00b7 Federal Reserve Bank of New York '
+        '(Open Market Operations during 1990), Mar 1991',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1989, month: 2, day: 9),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The tender is completed this day for about '
+            'three quarters of the shares in cash, and the '
+            'placement fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1990, month: 1, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The downgrades, in the high-yield '
+            'market\u2019s worst month — almost twenty '
+            'billion of the company\u2019s debt marked down '
+            'at a stroke: the paper is marked with the '
+            'whole class.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1992, month: 6, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The refinancings: the tobacco cash flows '
+            'are carrying the structure as the circular '
+            'said they would, at prices the auction made '
+            'dear.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The separation of the food and tobacco '
+            'businesses this day: the buyout\u2019s '
+            'corporate form ends inside the era that began '
+            'it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The income won at the era\u2019s highest '
+            'rates on the era\u2019s largest name, the '
+            'retained stake carried through a downgrade, a '
+            'reset, and a decade of dismantlement, the '
+            'issuer alive and its parts standing in the '
+            'market at the era\u2019s end: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-05 — an equipment trust participation (1989) (the
+  // specific trust CONSTRUCTION; the outcome DOCUMENTED by
+  // class). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'equipment-trust-1989',
+    catalogRef: 'E6-05',
+    name: 'An Equipment Trust Participation',
+    instrumentLine:
+        'Equipment Trust Certificates of a '
+        'First-Class Railroad, Against Diesel Locomotives '
+        'and Freight Cars',
+    offerDate: GameDate(year: 1989, month: 1, day: 1),
+    closingDate: GameDate(year: 1989, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Equipment trust certificates of a first-class '
+        'railroad under the Philadelphia plan, against '
+        'diesel locomotives and freight cars — the form in '
+        'its seventh decade on this desk\u2019s books, sold '
+        'in the buyout decade\u2019s last full year at the '
+        'era\u2019s yields. The trustee holds the '
+        'equipment, and the road pays for its equipment or '
+        'stops running: the paper a house buys when it has '
+        'stopped believing circulars.',
+    citation:
+        'Moody\u2019s Manual, 1990 \u00b7 Commercial '
+        'and Financial Chronicle, 1989',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1989, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The equipment trust closed, and the fees '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Serial principal and dividend warrants paid '
+            'at each maturity to this day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The serials retired or retiring on schedule '
+            'at par at the era\u2019s end: the collateral '
+            'was the security, in the era of the '
+            'convergence trade as in the era of the crash.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-06 — an original-issue high-yield debenture, the
+  // collapse cohort (1989) (the desk's specific line
+  // CONSTRUCTION on a DOCUMENTED class and its documented
+  // course; the outcome DOCUMENTED in its class and
+  // proportions). Negotiated — High-Yield: Offer Range
+  // $5,000–$25,000 (T-2); allottedCents carries the floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'original-issue-high-yield-collapse-cohort-1989',
+    catalogRef: 'E6-06',
+    name: 'An Original-Issue High-Yield Debenture',
+    instrumentLine:
+        'Subordinated Debentures of the Collapse '
+        'Cohort, Placed by Negotiation',
+    offerDate: GameDate(year: 1989, month: 1, day: 1),
+    closingDate: GameDate(year: 1989, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation, by negotiated placement, in an '
+        'original-issue high-yield debenture of the '
+        'market\u2019s last full year at its peak size — '
+        'new issuance of twenty-seven billion in 1988, the '
+        'buyers the standing institutional network, the '
+        'issuers in the main the leveraged companies of '
+        'the takeover decade\u2019s second half. To the '
+        'standing houses the paper reads as it has since '
+        '1977 — paper that should not exist, at eleven and '
+        'twelve percent — and the record carries a second '
+        'sentence the 1977 record did not: the issuers are '
+        'no longer growing companies the banks would not '
+        'finance; they are the decade\u2019s own buyouts, '
+        'refinancing themselves, and the difference is in '
+        'the circulars for any house that reads them.',
+    citation:
+        'Federal Reserve Bank of Cleveland (The '
+        'High-Yield Debt Market: 1980\u20131990), Apr 1990 '
+        '\u00b7 Stern Business (The Action in High-Yield '
+        'Bond Markets), Spring 2001',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1989, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1990, month: 2, day: 13),
+        valueAfterCents: 200000,
+        note:
+            'Drexel Burnham Lambert, the high-yield '
+            'market\u2019s maker, files Chapter 11 this '
+            'day: prices of lower-grade bonds have declined '
+            'sharply for five months, secondary buyers are '
+            'difficult to find, and the market\u2019s '
+            'liquidity stands revealed as one house\u2019s '
+            'balance sheet.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The cohort\u2019s paper was carried through '
+            'the default wave of 1990 and 1991 — above '
+            'eighteen billion of defaults in each year, at '
+            'rates above ten percent of the market — to a '
+            'fraction of cost in the main: a fallen record, '
+            'set in the book to date the fall, and not to '
+            'condemn the form.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-07 — Cisco Systems, Inc. initial public offering
+  // (February 1990) (DOCUMENTED in offer and in outcome
+  // within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'cisco-systems-offering-1990',
+    catalogRef: 'E6-07',
+    name: 'Cisco Systems, Inc.',
+    instrumentLine:
+        'Initial Public Offering at \$18 a Share',
+    offerDate: GameDate(year: 1990, month: 2, day: 16),
+    closingDate: GameDate(year: 1990, month: 2, day: 16),
+    allottedCents: 500000,
+    offerCopy:
+        'Cisco Systems — the maker of the multiprotocol '
+        'router, founded in 1984 by Leonard Bosack and '
+        'Sandy Lerner of Stanford — offers its shares at '
+        'eighteen dollars, the company standing at a market '
+        'value of two hundred and twenty-four million at '
+        'the offering, listed on the NASDAQ. A six-year-old '
+        'maker of black boxes with an unpronounceable '
+        'product, in a week when the financial pages carry '
+        'a bankruptcy — and the verifiable assets are the '
+        'revenues, the installed base at the universities '
+        'and the agencies, and a protocol problem every '
+        'network manager in the country can describe.',
+    citation:
+        'Cisco Systems, Inc. (company record), 1990 '
+        '\u00b7 The Motley Fool (Searching for 40,000% '
+        'Returns), Feb 2005',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1990, month: 2, day: 16),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1991, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The bear market and the recession: the '
+            'retained allotment is carried through both on '
+            'a business whose order book the record shows '
+            'growing through the downturn.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 2000000,
+        note:
+            'The wire\u2019s arrival has made this '
+            'company\u2019s equipment the era\u2019s picks '
+            'and shovels, and the market prices it as such.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 4000000,
+        note:
+            'The holding stands at a very large multiple '
+            'of cost at the era\u2019s end: three days '
+            'after the high-yield market\u2019s maker '
+            'filed, the calendar sold the company that '
+            'would wire the next decade, at eighteen '
+            'dollars, to whoever still had capital and read '
+            'circulars.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-08 — a Rule 144A private placement (1991) (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED
+  // regime and its documented terms; the outcome
+  // DOCUMENTED by class). Negotiated — 144A, from
+  // April 30, 1990: Offer Range $5,000–$25,000 (T-4);
+  // allottedCents carries the range's floor. The regime
+  // stands in this data form entire — the desk build keys
+  // no regime in code (see the header note) — and the
+  // desk's line stands through its bank's or its
+  // correspondent's institutional account, the firm
+  // standing below the rule's $100 million qualified-buyer
+  // line in its own right, on the Era 5 pattern for forms
+  // the desk joins at one remove.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'rule-144a-private-placement-1991',
+    catalogRef: 'E6-08',
+    name: 'A Rule 144A Private Placement',
+    instrumentLine:
+        'Restricted Debentures of a Growing '
+        'Industrial Issuer, Placed Without Registration',
+    offerDate: GameDate(year: 1991, month: 1, day: 1),
+    closingDate: GameDate(year: 1991, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation in a private placement of '
+        'restricted debentures of a growing industrial '
+        'issuer, sold without registration under the new '
+        'institutional resale regime — Rule 144A, adopted '
+        'by the Commission on the nineteenth of April 1990 '
+        'and effective the thirtieth of April 1990, under '
+        'which restricted securities may be resold freely '
+        'among qualified institutional buyers, institutions '
+        'owning and investing a hundred million of '
+        'securities or more. The desk\u2019s line stands '
+        'through its bank\u2019s or its correspondent\u2019s '
+        'institutional account. A private deal with a new '
+        'promise stapled to it — that the paper can be '
+        'traded among institutions as if it were public, '
+        'without ever having been registered — and the '
+        'skepticism is the standing houses\u2019 own: a '
+        'market that exists by a safe harbor\u2019s terms '
+        'can be unmade by the same hand.',
+    citation:
+        'Securities and Exchange Commission (Release '
+        'No. 33-6862), Apr 1990 \u00b7 Federal Register, '
+        'Apr 30, 1990 \u00b7 Fordham Law Review, 1992',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1991, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1993, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The private market is building: the retained '
+            'line is serviced at every date, its marks '
+            'carrying the restricted form\u2019s discount '
+            'through the recovery.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The income won at institutional rates, the '
+            'retained stake standing whole in principal and '
+            'marked below the public market\u2019s '
+            'equivalent paper at every date for its form: a '
+            'mixed record, and the record that dates the '
+            'door — from this record forward the catalog '
+            'carries a fourth sizing regime.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-09 — a seasoned shelf takedown (1992) (the desk's
+  // specific line CONSTRUCTION on a DOCUMENTED form and its
+  // documented 1992 easing; the outcome DOCUMENTED by
+  // class). Negotiated — Shelf: Offer Range $5,000–$50,000
+  // (T-3); allottedCents carries the range's floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'seasoned-shelf-takedown-1992',
+    catalogRef: 'E6-09',
+    name: 'A Seasoned Shelf Takedown',
+    instrumentLine:
+        'Senior Notes of a Large Seasoned Issuer, '
+        'Taken Down off the Shelf Registration',
+    offerDate: GameDate(year: 1992, month: 1, day: 1),
+    closingDate: GameDate(year: 1992, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Take-Down',
+    offerCopy:
+        'A takedown of senior notes of a large seasoned '
+        'issuer off its standing shelf registration — the '
+        'form this desk\u2019s book dates to the third of '
+        'March 1982 — in the year the Commission eases the '
+        'shelf\u2019s eligibility requirements and permits '
+        'an issuer to register several classes of '
+        'securities on a single registration statement. '
+        'Housekeeping at speed: a great issuer, a standing '
+        'registration, a price set in an afternoon — the '
+        'revolutionary instrument of 1982 become, in ten '
+        'years, the way the market\u2019s best names borrow '
+        'on a Tuesday.',
+    citation:
+        'European Financial Management (Accelerated '
+        'Equity Offers and Firm Quality), 2011 \u00b7 Gao '
+        'and Ritter (seasoned offering record), 2010',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1992, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The take-down was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The bond market\u2019s break: the '
+            'class\u2019s marks have fallen with every long '
+            'instrument, and recovered with them.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end: the '
+            'shelf door stood open through the era entire, '
+            'widened once on a dated ruling of the '
+            'Commission, and the desk\u2019s seasoned paper '
+            'walked through it on negotiated terms as a '
+            'matter of routine.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-10 — Starbucks Corporation initial public offering
+  // (June 1992) (DOCUMENTED in offer and in outcome within
+  // the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'starbucks-offering-1992',
+    catalogRef: 'E6-10',
+    name: 'Starbucks Corporation',
+    instrumentLine:
+        'Initial Public Offering at \$17 a Share',
+    offerDate: GameDate(year: 1992, month: 6, day: 26),
+    closingDate: GameDate(year: 1992, month: 6, day: 26),
+    allottedCents: 500000,
+    offerCopy:
+        'Starbucks Corporation — the Seattle coffeehouse '
+        'company, founded in 1971 as a roaster and remade '
+        'from 1987 under Howard Schultz — offers its '
+        'shares at seventeen dollars, listed on the '
+        'NASDAQ. A regional chain selling expensive coffee '
+        'to a recession\u2019s survivors — a luxury habit '
+        'at seventeen dollars a share — and the verifiable '
+        'assets are the store economics, unit by unit, in '
+        'the circular\u2019s own statements, and a waiting '
+        'line at the first shops any visiting holder can '
+        'stand in.',
+    citation:
+        'Starbucks Corporation (investor record), 1992 '
+        '\u00b7 Ritter (IPO statistics), 2026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1992, month: 6, day: 26),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1992, month: 6, day: 26),
+        valueAfterCents: 625000,
+        note:
+            'The shares have risen about a quarter on '
+            'their first day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The retained allotment is carried through '
+            'the concept\u2019s national career.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 2500000,
+        note:
+            'The holding stands at a large multiple of '
+            'cost at the era\u2019s end: the calendar of '
+            '1992 sold a coffee chain at seventeen dollars '
+            'in the same form it sold everything else, and '
+            'the desk\u2019s work was the reading, and not '
+            'the form.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-11 — a cellular and cable high-yield debenture
+  // (1992) (the desk's specific line CONSTRUCTION on a
+  // DOCUMENTED class and its documented revival; the
+  // outcome DOCUMENTED in its class and proportions).
+  // Negotiated — High-Yield: Offer Range $5,000–$25,000
+  // (T-2); allottedCents carries the range's floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'cellular-cable-high-yield-1992',
+    catalogRef: 'E6-11',
+    name: 'A Cellular and Cable High-Yield Debenture',
+    instrumentLine:
+        'Subordinated Debentures of the Revival '
+        'Cohort, Placed by Negotiation',
+    offerDate: GameDate(year: 1992, month: 1, day: 1),
+    closingDate: GameDate(year: 1992, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation, by negotiated placement, in an '
+        'original-issue high-yield debenture of the '
+        'revival\u2019s first full year — new issuance '
+        'recovering from about ten billion in 1991 toward '
+        'the decade\u2019s great volumes, the buyers the '
+        'rebuilt institutional network, the issuers in the '
+        'documented main the growth companies of the '
+        'form\u2019s first life returned: cable systems, '
+        'cellular carriers, and gaming houses building '
+        'networks the investment-grade calendar will not '
+        'finance whole. A survivor\u2019s market — the form '
+        'disgraced, its maker bankrupt, its paper cheap — '
+        'and the record carries the other sentence entire: '
+        'the networks the form financed in its first life '
+        'are standing and billing, and the second '
+        'life\u2019s issuers are building the same kind of '
+        'asset at the first life\u2019s rates.',
+    citation:
+        'Stern Business (The Action in High-Yield Bond '
+        'Markets), Spring 2001 \u00b7 Federal Reserve Bank '
+        'of Cleveland, Apr 1990',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1992, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The bond break: the class\u2019s marks have '
+            'fallen, and recovered.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The market this paper helped refound stands '
+            'larger than the market that died in 1990, at '
+            'sizes no holder of 1992 imagined.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The income won at the revival\u2019s rates, '
+            'the retained stake standing whole in principal '
+            'on a going issuer and marked through two '
+            'storms to get there: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-12 — Boston Chicken, Inc. initial public offering
+  // (November 1993) (DOCUMENTED in offer and in outcome
+  // entire). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'boston-chicken-offering-1993',
+    catalogRef: 'E6-12',
+    name: 'Boston Chicken, Inc.',
+    instrumentLine:
+        '1,900,000 Shares at \$20 a Share',
+    offerDate: GameDate(year: 1993, month: 11, day: 9),
+    closingDate: GameDate(year: 1993, month: 11, day: 9),
+    allottedCents: 500000,
+    offerCopy:
+        'Boston Chicken — the rotisserie-chicken '
+        'restaurant company, founded in 1985 in Newton, '
+        'Massachusetts, and expanded at speed under a '
+        'franchising programme — offers a million nine '
+        'hundred thousand shares at twenty dollars. The '
+        'next great American restaurant chain, on the '
+        'season\u2019s reading: a home-meal replacement '
+        'concept, lines at the counters, the most wanted '
+        'issue of its season — and the record\u2019s '
+        'counterweight stands published in its own '
+        'prospectus: the company\u2019s earnings run on '
+        'franchise fees and on interest from the developers '
+        'it finances, a structure a careful house can trace '
+        'in an afternoon.',
+    citation:
+        'Beck v. Boston Chicken, Inc. (Delaware '
+        'Supreme Court record), Aug 1996 \u00b7 The Motley '
+        'Fool (Boston Chicken Autopsy), Oct 1998',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1993, month: 11, day: 9),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed; the shares opened at '
+            'forty-five and closed their first day at '
+            'forty-eight and a half, the most active issue '
+            'on the NASDAQ that day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1996, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The shares stand at their high, about '
+            'forty-one dollars and a half split-adjusted: '
+            'the retained allotment is carried to its best '
+            'mark on a business already lending its substance '
+            'away.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 10, day: 15),
+        valueAfterCents: 210000,
+        note:
+            'The shares stand at eight dollars and '
+            'forty-seven cents, down eighty-two percent from '
+            'the offering\u2019s afterlife.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 8, day: 15),
+        valueAfterCents: 25000,
+        note:
+            'A charge of about four hundred million is '
+            'announced against the bad loans to the '
+            'franchise area developers, and the shares stand '
+            'at fifty cents on the announcement.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1998, month: 10, day: 5),
+        valueAfterCents: 12500,
+        note:
+            'The Chapter 11 filing this day, with about '
+            'nine hundred million of debt: the retained '
+            'participation stands as a shareholder\u2019s '
+            'claim at a fraction of cost. A fallen record — '
+            'what stood underneath the first day\u2019s '
+            'premium was a lender dressed as a restaurant, '
+            'and the filings had said so.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-13 — the hot-issue crop of 1993, a class record
+  // (the desk's specific line CONSTRUCTION on a DOCUMENTED
+  // calendar and its documented proportions; the outcome
+  // DOCUMENTED in its class and proportions). Fixed Ticket
+  // (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'hot-issue-crop-1993',
+    catalogRef: 'E6-13',
+    name: 'The Hot-Issue Crop of 1993',
+    instrumentLine:
+        'Shares of a Small Growth Company, First '
+        'Public Offering of the 1993 Calendar',
+    offerDate: GameDate(year: 1993, month: 1, day: 1),
+    closingDate: GameDate(year: 1993, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a representative small '
+        'offering of the year\u2019s calendar — five '
+        'hundred and ten operating-company offerings in '
+        '1993, the fullest calendar since 1983, average '
+        'first-day returns of about twelve and a half '
+        'percent, the offerings in the main small growth '
+        'companies sold into the bull market\u2019s third '
+        'year. A small offering reads as the bull '
+        'market\u2019s ordinary furniture — a growth story, '
+        'a known underwriter, a first-day premium the '
+        'financial pages report as weather.',
+    citation:
+        'Ritter and Welch, Journal of Finance, Aug '
+        '2002 \u00b7 Ritter (IPO statistics), 2026',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1993, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The calendar\u2019s pause: the crop\u2019s '
+            'marks are carried through the rate shock.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'Fees won at closing across the crop, the '
+            'retained stakes in the main standing below '
+            'what their first seasons promised, the '
+            'survivors absorbed or standing small: a mixed '
+            'record, by the count\u2019s convention and by '
+            'the class\u2019s own arithmetic.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-14 — a participation in a convergence fund, the
+  // 1994 launch (the desk's participation CONSTRUCTION of
+  // form, taken through a client-of-the-firm's
+  // institutional account on the E6-08 pattern; the fund,
+  // its launch, its capital, and its method DOCUMENTED
+  // entire, and the outcome DOCUMENTED entire).
+  // Negotiated — Credit / Repo in its bookkeeping form
+  // (T-5): Offer Range $5,000–$25,000; allottedCents
+  // carries the range's floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'convergence-fund-participation-1994',
+    catalogRef: 'E6-14',
+    name: 'A Participation in a Convergence Fund',
+    instrumentLine:
+        'Participation in a Private Investment '
+        'Partnership of the Convergence Form',
+    offerDate: GameDate(year: 1994, month: 3, day: 1),
+    closingDate: GameDate(year: 1994, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred:
+        'Participant — Negotiated Private '
+        'Participation',
+    offerCopy:
+        'A participation in a private investment '
+        'partnership of the new convergence form — '
+        'Long-Term Capital Management, which begins '
+        'trading this month with about a billion and ten '
+        'million of capital, its partners drawn from the '
+        'Salomon Brothers arbitrage desk and the '
+        'universities, its method the leveraged purchase '
+        'and sale of near-identical securities against the '
+        'narrowing of their price differences. The '
+        'desk\u2019s line stands as a participation taken '
+        'through a client-of-the-firm\u2019s institutional '
+        'account; a house of this size holds no direct seat '
+        'at the fund\u2019s minimums. The closest thing the '
+        'market offers to a sure return, on the '
+        'season\u2019s reading — the finest arbitrage desk '
+        'ever assembled, a method described as harvesting '
+        'pennies from the world\u2019s bond markets — and '
+        'the record\u2019s counterweight stands in the same '
+        'accounts: the pennies are harvested with borrowed '
+        'money at ratios no circular emphasizes, and the '
+        'lockup means a holder watches, and does not leave.',
+    citation:
+        'University of Southern California '
+        '(Derivatives Debacles: Orange County and LTCM), '
+        '2000 \u00b7 Federal Reserve Bank of New York '
+        '(LTCM rescue accounts), Sep 1998',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1994, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The participation was taken, and the '
+            'participation fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The fund\u2019s returns of its first years '
+            'stand among the finest ever recorded, and '
+            'capital is returned to outside investors this '
+            'month at the partners\u2019 election: the fund '
+            'is made smaller and more leveraged at its own '
+            'peak.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 8, day: 17),
+        valueAfterCents: 300000,
+        note:
+            'Russia defaults this day, and the spreads '
+            'the fund owns are widening as one position.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1998, month: 9, day: 23),
+        valueAfterCents: 100000,
+        note:
+            'The rescue this day: fourteen banks and '
+            'securities firms, gathered by the Federal '
+            'Reserve Bank of New York, put three billion '
+            'six hundred and twenty-five million into the '
+            'fund for ninety percent of it, against losses '
+            'of about four billion six hundred million on '
+            'four billion eight hundred million of capital. '
+            'The retained participation stands in a fund '
+            'nine tenths owned by its lenders, at a fraction '
+            'of its marks of the previous winter: a fallen '
+            'record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-15 — a line in a county investment pool's financing
+  // (1994) (the desk's line CONSTRUCTION of form, a small
+  // participation in paper of the pool's financing chain
+  // taken through its bank; the pool, its size, its
+  // leverage, and its course DOCUMENTED entire, and the
+  // outcome DOCUMENTED entire). Negotiated — Credit /
+  // Repo (T-5 in its form, T-1 in its figure).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'county-investment-pool-line-1994',
+    catalogRef: 'E6-15',
+    name: 'A Line in a County Investment Pool',
+    instrumentLine:
+        'Participation in the Short-Term Financing '
+        'of a County Investment Pool',
+    offerDate: GameDate(year: 1994, month: 1, day: 1),
+    closingDate: GameDate(year: 1994, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred:
+        'Participant — Participation in the Pooled '
+        'Financing',
+    offerCopy:
+        'A participation in the short-term financing '
+        'standing behind a great county\u2019s investment '
+        'pool — the Orange County Investment Pool, holding '
+        'about seven billion five hundred million deposited '
+        'by the county and some hundred and ninety cities, '
+        'school districts, and public bodies, its treasurer '
+        'having leveraged the deposits through reverse '
+        'repurchase agreements into about twenty billion '
+        'five hundred million of bonds and structured notes. '
+        'The desk\u2019s line is a small participation in '
+        'paper of the pool\u2019s financing chain, taken '
+        'through its bank; no circular of the standing kind '
+        'exists. A public fund with a quarter-century\u2019s '
+        'record of the country\u2019s best municipal '
+        'returns — and the record\u2019s counterweight is '
+        'arithmetic any house can do: returns of that size, '
+        'on deposits of that kind, are not earned; they are '
+        'borrowed, and the borrowing stands in the '
+        'pool\u2019s own published positions.',
+    citation:
+        'University of Southern California '
+        '(Derivatives Debacles), 2000 \u00b7 Jorion '
+        '(Orange County post-mortem), 1995',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1994, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 11, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The rate rises of the year: the collateral '
+            'calls are consuming the pool\u2019s cash.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1994, month: 12, day: 1),
+        valueAfterCents: 375000,
+        note:
+            'The pool\u2019s losses are announced at a '
+            'billion seven hundred million this day, and '
+            'the treasurer resigns the same day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 375000,
+        note:
+            'The county has stood out of bankruptcy since '
+            'June 1995, the pool\u2019s account standing '
+            'fixed at its loss with the recoveries '
+            'litigation running on: the retained line '
+            'stands carried to the fraction the fixing left. '
+            'A fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-16 — Netscape Communications Corporation initial
+  // public offering (August 1995) (DOCUMENTED in offer and
+  // in outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'netscape-offering-1995',
+    catalogRef: 'E6-16',
+    name: 'Netscape Communications Corporation',
+    instrumentLine:
+        '5,000,000 Shares at \$28 a Share',
+    offerDate: GameDate(year: 1995, month: 8, day: 9),
+    closingDate: GameDate(year: 1995, month: 8, day: 9),
+    allottedCents: 500000,
+    offerCopy:
+        'Netscape Communications — the maker of the '
+        'Navigator browser, founded in April 1994 by Marc '
+        'Andreessen and Jim Clark, sixteen months old and '
+        'unprofitable at the offering — offers five million '
+        'shares at twenty-eight dollars, the price having '
+        'been doubled from the fourteen-dollar range the '
+        'prospectus first carried. A company giving its '
+        'product away, selling the word internet itself — '
+        'and the record\u2019s counterweight is checkable '
+        'by any house with a modem: the software stands on '
+        'every new machine, the standard it sets is the one '
+        'the era\u2019s commerce is being built to, and the '
+        'offering\u2019s own range has doubled in three '
+        'weeks on the book the underwriters built.',
+    citation:
+        'Ritter (IPOs Doubling on the First Day), 2026 '
+        '\u00b7 The Financier (Boom, Bust, Boom: Internet '
+        'Company Valuations), 2006',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1995, month: 8, day: 9),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1995, month: 8, day: 9),
+        valueAfterCents: 1040000,
+        note:
+            'The first day entire: the shares opened at '
+            'seventy-one, touched seventy-four and three '
+            'quarters, and closed at fifty-eight and a '
+            'quarter — the era\u2019s signature in a single '
+            'session.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'The browser war: the retained allotment is '
+            'carried through the challenger\u2019s answer, '
+            'given away with its operating system, on a '
+            'company whose product the record shows becoming '
+            'the era\u2019s doorway even as its price for '
+            'the doorway falls.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The holding stands above cost in the '
+            'acquirer\u2019s shares — the sale to America '
+            'Online, announced in November 1998 at about '
+            'four billion two hundred million in stock and '
+            'completed in March of this year, having '
+            'converted it — the original company absorbed: '
+            'a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-17 — Lucent Technologies Inc. initial public
+  // offering (April 1996) (DOCUMENTED in offer and in
+  // outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'lucent-technologies-offering-1996',
+    catalogRef: 'E6-17',
+    name: 'Lucent Technologies Inc.',
+    instrumentLine:
+        '112,037,037 Shares at \$27 a Share',
+    offerDate: GameDate(year: 1996, month: 4, day: 4),
+    closingDate: GameDate(year: 1996, month: 4, day: 4),
+    allottedCents: 500000,
+    offerCopy:
+        'Lucent Technologies — the systems and technology '
+        'businesses of AT&T, Western Electric and Bell '
+        'Laboratories among them, standing with twenty '
+        'billion of annual sales at its birth — offers a '
+        'hundred and twelve million shares at twenty-seven '
+        'dollars, raising about three billion and twenty '
+        'million, the largest initial public offering in '
+        'the country\u2019s history to this morning, the '
+        'underwriting discount standing at a dollar and '
+        'five cents a share in the prospectus\u2019s own '
+        'table. The telephone system\u2019s own factory '
+        'going public — Bell Laboratories, the '
+        'transistor\u2019s house, at twenty-seven dollars '
+        '— and the skepticism is the conglomerate\u2019s '
+        'own history in reverse: a division set free at '
+        'the top of its industry\u2019s greatest building '
+        'season, priced by a parent that keeps four fifths '
+        'of it.',
+    citation:
+        'Lucent Technologies Inc. (prospectus, Form '
+        '424B1), Apr 1996 \u00b7 RCR Wireless (Lucent IPO), '
+        'Apr 1996',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1996, month: 4, day: 4),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed; the shares closed their '
+            'first day at thirty dollars and five eighths.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The retained allotment is carried through '
+            'the build-out the offering financed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The holding stands well above cost at the '
+            'era\u2019s end: the largest sale of the century '
+            'to its morning was a hundred-year-old telephone '
+            'works, priced at twenty-seven dollars, '
+            'distributed through the standing syndicate.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-18 — Yahoo! Inc. initial public offering (April
+  // 1996) (DOCUMENTED in offer and in outcome within the
+  // era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'yahoo-offering-1996',
+    catalogRef: 'E6-18',
+    name: 'Yahoo! Inc.',
+    instrumentLine:
+        '2,600,000 Shares at \$13 a Share',
+    offerDate: GameDate(year: 1996, month: 4, day: 12),
+    closingDate: GameDate(year: 1996, month: 4, day: 12),
+    allottedCents: 500000,
+    offerCopy:
+        'Yahoo! — the directory of the World Wide Web, '
+        'founded in 1994 by Jerry Yang and David Filo — '
+        'offers two million six hundred thousand shares at '
+        'thirteen dollars. Two men\u2019s list of links, '
+        'given away free, against the era\u2019s great media '
+        'houses — and the verifiable assets are the '
+        'traffic, doubling on the record\u2019s own counts, '
+        'and a word becoming a verb in the era\u2019s mouth '
+        'while the underwriters price it.',
+    citation:
+        'Ritter (IPOs Doubling on the First Day), 2026 '
+        '\u00b7 Yahoo! Inc. (company record), 1996',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1996, month: 4, day: 12),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1996, month: 4, day: 12),
+        valueAfterCents: 1250000,
+        note:
+            'The first day entire: the shares closed at '
+            'thirty-three dollars, the company valued at '
+            'about eight hundred and fifty million at the '
+            'close — a directory of other men\u2019s pages, '
+            'valued for showing the way to them.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 12, day: 15),
+        valueAfterCents: 2500000,
+        note:
+            'The retained allotment is carried through '
+            'the portal\u2019s career.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 5000000,
+        note:
+            'The holding stands at a very large multiple '
+            'of cost at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-19 — Amazon.com, Inc. initial public offering (May
+  // 1997) (DOCUMENTED in offer and in outcome within the
+  // era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'amazon-offering-1997',
+    catalogRef: 'E6-19',
+    name: 'Amazon.com, Inc.',
+    instrumentLine:
+        'Initial Public Offering at \$18 a Share',
+    offerDate: GameDate(year: 1997, month: 5, day: 15),
+    closingDate: GameDate(year: 1997, month: 5, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Amazon.com — the online bookseller, founded in '
+        '1994 by Jeff Bezos, selling books over the wire '
+        'since July 1995 — offers its shares at eighteen '
+        'dollars, raising fifty-four million, the company '
+        'valued at about four hundred and thirty-eight '
+        'million at the offering, its revenues having grown '
+        'from about five hundred thousand in 1995 to just '
+        'under sixteen million in 1996. A website selling '
+        'the one product every town already sells, at a '
+        'discount, by post, against a chain of superstores '
+        'on every highway — and the verifiable assets are '
+        'the growth, thirty-two-fold in a year in the '
+        'circular\u2019s own figures, and a founder who '
+        'tells his holders in writing that the losses are '
+        'the plan.',
+    citation:
+        'Amazon.com, Inc. (company record), 1997 '
+        '\u00b7 Commoncog (How Amazon Survived), 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1997, month: 5, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 5, day: 15),
+        valueAfterCents: 665000,
+        note:
+            'The shares have risen about a third on their '
+            'first day — a modest mark beside the '
+            'season\u2019s, and the record carries the '
+            'proportion plainly.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The widening: the retained allotment is '
+            'carried through the era\u2019s full re-pricing '
+            'of the wire\u2019s commerce.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 3000000,
+        note:
+            'The holding stands at a large multiple of '
+            'cost at the era\u2019s end: a bookseller with '
+            'sixteen million of sales and no profits, sold '
+            'plainly at eighteen dollars with its losses '
+            'printed in its own circular, was the '
+            'era\u2019s soundest kind of risk, because the '
+            'circular had hidden nothing.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-20 — an emerging-market dollar bond (1997) (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED class
+  // and its documented course; the outcome DOCUMENTED in
+  // its class and proportions). Negotiated — High-Yield in
+  // its pricing class: Offer Range $5,000–$25,000 (T-2 in
+  // its figure, the placement's form governing);
+  // allottedCents carries the range's floor.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'emerging-market-dollar-bond-1997',
+    catalogRef: 'E6-20',
+    name: 'An Emerging-Market Dollar Bond',
+    instrumentLine:
+        'Dollar Bond of an Asian Sovereign or Its '
+        'Standing Agency, Placed by Negotiation',
+    offerDate: GameDate(year: 1997, month: 1, day: 1),
+    closingDate: GameDate(year: 1997, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation in a dollar bond of an Asian '
+        'sovereign or its standing agency, of the calendar '
+        'in which the emerging world\u2019s dollar paper '
+        'sells at the narrowest spreads of its history — '
+        'the Thai baht standing pegged to the dollar as it '
+        'has for a decade, the region\u2019s growth the '
+        'era\u2019s standing miracle on every account. The '
+        'era\u2019s standing compromise, on its reading: '
+        'emerging growth at developed-world documentation, '
+        'a spread over Treasuries for a peg that has held '
+        'ten years — and the record\u2019s counterweight '
+        'stands in the region\u2019s own published reserves '
+        'and its property markets\u2019 prices, in the same '
+        'newspapers that carry the offering.',
+    citation:
+        'International Monetary Fund (Asian crisis '
+        'record), 1997\u20131998 \u00b7 Federal Reserve Bank '
+        'of New York (1998 crisis accounts), 1998',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1997, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement '
+            'fee landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1997, month: 12, day: 15),
+        valueAfterCents: 300000,
+        note:
+            'The crisis: the baht was floated on the '
+            'second of July and fell, the contagion ran '
+            'through the region by the autumn, and the '
+            'retained line is marked down with the whole '
+            'class, its coupons paid beneath the marks.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 8, day: 17),
+        valueAfterCents: 200000,
+        note:
+            'Russia defaults and devalues this day: the '
+            'second repricing, every emerging credit on the '
+            'board marked together, the strongest with the '
+            'weakest.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 200000,
+        note:
+            'The retained stake stands at a fraction of '
+            'cost at the era\u2019s end on the class\u2019s '
+            'own marks: a fallen record. The name was a '
+            'country\u2019s, the peg was the security, and '
+            'the peg was a policy.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-21 — Conoco Inc. initial public offering (October
+  // 1998) (DOCUMENTED in offer — the month, the size, and
+  // the standing as the largest sale yet made; the
+  // per-share terms stand at the catalog's U-4 — and in
+  // outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'conoco-offering-1998',
+    catalogRef: 'E6-21',
+    name: 'Conoco Inc.',
+    instrumentLine:
+        'Initial Public Offering of About \$4.4 '
+        'Billion — the Largest Sale Yet Made',
+    offerDate: GameDate(year: 1998, month: 10, day: 1),
+    closingDate: GameDate(year: 1998, month: 10, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Conoco — the petroleum business of E. I. du Pont '
+        'de Nemours and Company, offered to the public in '
+        'the parent\u2019s separation of it — in an offering '
+        'of about four billion four hundred million, the '
+        'largest initial public offering in the '
+        'country\u2019s history to this date. The offering '
+        'is made in the autumn the calendar has shut: six '
+        'weeks after the Russian default, four weeks after '
+        'the great fund\u2019s rescue, in the season '
+        'offerings are being withdrawn whole. A great asset '
+        'sold in a frightened market by a parent in a hurry '
+        'to be a chemical company: size as its own argument, '
+        'at a season when size is the only argument still '
+        'selling.',
+    citation:
+        'Hale and Dorr (The 1999 IPO Report), 1999 '
+        '\u00b7 WilmerHale (Internet IPOs Conclude a '
+        'Sensational Year in 1999), Dec 1999',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1998, month: 10, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'The retained allotment is carried through '
+            'the energy recovery.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'The holding stands whole and above cost at '
+            'the era\u2019s end: the largest sale in the '
+            'country\u2019s history to its date was made not '
+            'in the boom\u2019s weather but in its worst '
+            'month, by an oil company.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-22 — eBay Inc. initial public offering (September
+  // 1998) (DOCUMENTED in offer and in outcome within the
+  // era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'ebay-offering-1998',
+    catalogRef: 'E6-22',
+    name: 'eBay Inc.',
+    instrumentLine:
+        '3,500,000 Shares at \$18 a Share',
+    offerDate: GameDate(year: 1998, month: 9, day: 24),
+    closingDate: GameDate(year: 1998, month: 9, day: 24),
+    allottedCents: 500000,
+    offerCopy:
+        'eBay — the online auction house, founded in 1995 '
+        'by Pierre Omidyar as AuctionWeb — offers three '
+        'million five hundred thousand shares at eighteen '
+        'dollars. The offering is priced in a hard week in '
+        'the markets. A flea market on the wire, on the '
+        'standing reading — no inventory, no warehouses, a '
+        'fee for other men\u2019s sales — and the '
+        'verifiable assets are the profits, printed in the '
+        'circular of an internet company that has never '
+        'needed to explain a loss, and a growth rate the '
+        'same pages carry.',
+    citation:
+        'Ritter (IPOs Doubling on the First Day), 2026 '
+        '\u00b7 eBay Inc. (company record), 1998',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1998, month: 9, day: 24),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 9, day: 24),
+        valueAfterCents: 1312500,
+        note:
+            'The first day entire: the shares closed at '
+            'forty-seven dollars and three eighths, a gain '
+            'of about a hundred and sixty-three percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 2500000,
+        note:
+            'The retained allotment is carried through '
+            'the boom\u2019s full career.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 4000000,
+        note:
+            'The holding stands at a very large multiple '
+            'of cost at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-23 — theglobe.com, inc. initial public offering
+  // (November 1998) (DOCUMENTED in offer and in outcome
+  // within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'theglobe-offering-1998',
+    catalogRef: 'E6-23',
+    name: 'theglobe.com, inc.',
+    instrumentLine:
+        '3,100,000 Shares at \$9 a Share',
+    offerDate: GameDate(year: 1998, month: 11, day: 13),
+    closingDate: GameDate(year: 1998, month: 11, day: 13),
+    allottedCents: 500000,
+    offerCopy:
+        'theglobe.com — an online community and chat '
+        'company, founded in 1995 by two Cornell students '
+        '— offers three million one hundred thousand shares '
+        'at nine dollars. The company\u2019s revenues for '
+        'the first half of 1998 stand at a million two '
+        'hundred thousand against a loss of five million '
+        'eight hundred thousand. The wire\u2019s town '
+        'square, on the season\u2019s reading — community, '
+        'the era\u2019s own word for what it is building — '
+        'and the record\u2019s counterweight stands in the '
+        'same circular: the revenue, the loss, and the '
+        'arithmetic between them.',
+    citation:
+        'Ritter (IPOs Doubling on the First Day), 2026 '
+        '\u00b7 TheStreet (VA Linux Smashes IPO Record), '
+        'Dec 1999',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1998, month: 11, day: 13),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 11, day: 13),
+        valueAfterCents: 3525000,
+        note:
+            'The first day entire: the shares opened at '
+            'eighty-seven, touched ninety-seven, and closed '
+            'at sixty-three and a half, a gain of six '
+            'hundred and six percent, the largest first-day '
+            'gain in the calendar\u2019s history to this '
+            'date.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The retained allotment is carried down '
+            'through the year its own first day advertised, '
+            'on a company whose revenues the record shows '
+            'growing and whose losses grow beside them.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The concession won at closing on the '
+            'era\u2019s most extreme first day, the retained '
+            'stake standing above its nine-dollar cost and '
+            'far below every price its first week printed: a '
+            'mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-24 — an offering that never closed (the autumn of
+  // 1998) (the specific issuer CONSTRUCTION; the outcome
+  // DOCUMENTED by class): the catalog's never-closed
+  // record of this era, standing on E2-20's mechanism
+  // entire, as E5-27 did — no fees, the commitment released
+  // whole. Fixed Ticket (T-1), committed and never called.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-1998',
+    catalogRef: 'E6-24',
+    name: 'An Offering That Never Closed',
+    instrumentLine:
+        'Shares of an Operating Company, Filed and '
+        'Withdrawn',
+    offerDate: GameDate(year: 1998, month: 8, day: 1),
+    closingDate: GameDate(year: 1998, month: 12, day: 31),
+    allottedCents: 500000,
+    offerCopy:
+        'A representative operating-company offering of '
+        'the season, filed and road-shown into the late '
+        'summer and autumn calendar — a calendar that made '
+        'four hundred and seventy-four offerings last year '
+        'and stands cut down this year, its windows '
+        'standing shut for weeks at a time. The '
+        'desk\u2019s commitment stands allotted and '
+        'uncalled. In this season the postponements read, '
+        'day by day, as weather.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Hale and '
+        'Dorr (The 1999 IPO Report), 1999',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 8, day: 17),
+        valueAfterCents: 500000,
+        note:
+            'Russia defaults this day, and the sale is '
+            'postponed, and postponed again: it has not '
+            'occurred, and no fees stand earned.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1998, month: 9, day: 23),
+        valueAfterCents: 500000,
+        note:
+            'The great fund\u2019s rescue is gathered this '
+            'day in the Federal Reserve Bank of New '
+            'York\u2019s rooms, and the calendar\u2019s '
+            'windows stand shut around it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1998, month: 12, day: 31),
+        valueAfterCents: 500000,
+        note:
+            'The offering is withdrawn unpriced, the '
+            'desk\u2019s commitment returned uncommitted — '
+            'nothing lost and nothing made, the record '
+            'standing as the book\u2019s one never-closed '
+            'line.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-25 — priceline.com Incorporated initial public
+  // offering (March 1999) (DOCUMENTED in offer and in
+  // outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'priceline-offering-1999',
+    catalogRef: 'E6-25',
+    name: 'priceline.com Incorporated',
+    instrumentLine:
+        '10,000,000 Shares at \$16 a Share',
+    offerDate: GameDate(year: 1999, month: 3, day: 30),
+    closingDate: GameDate(year: 1999, month: 3, day: 30),
+    allottedCents: 500000,
+    offerCopy:
+        'priceline.com — the name-your-price travel '
+        'seller, founded in 1997 by Jay Walker — offers ten '
+        'million shares at sixteen dollars. The '
+        'wire\u2019s answer to the empty airline seat, on '
+        'the season\u2019s reading: a reverse auction, a '
+        'price the customer names — and the record\u2019s '
+        'counterweight stands printed in its own accounts: '
+        'the company buys tickets dear and sells them cheap, '
+        'and calls the difference marketing, and loses money '
+        'on a large share of the tickets it sells on its own '
+        'statements.',
+    citation:
+        'Ritter (money left on the table in IPOs), 2026 '
+        '\u00b7 Hale and Dorr (The 1999 IPO Report), 1999',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1999, month: 3, day: 30),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 3, day: 30),
+        valueAfterCents: 2150000,
+        note:
+            'The first day entire: the shares opened at '
+            'twenty-six and five eighths and closed at '
+            'sixty-nine, a gain of about three hundred and '
+            'thirty-one percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 2500000,
+        note:
+            'The spring\u2019s peak after it: the retained '
+            'allotment is carried through a valuation the '
+            'era\u2019s own press measures against the '
+            'airlines whose tickets the company discounts.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The concession won, the retained stake '
+            'standing well above cost and far below its '
+            'marks, the issuer alive and unprofitable at the '
+            'era\u2019s end: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-26 — The Goldman Sachs Group, Inc. initial public
+  // offering (May 1999) (DOCUMENTED in offer and in outcome
+  // within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'goldman-sachs-offering-1999',
+    catalogRef: 'E6-26',
+    name: 'The Goldman Sachs Group, Inc.',
+    instrumentLine:
+        '69,000,000 Shares at \$53 a Share',
+    offerDate: GameDate(year: 1999, month: 5, day: 4),
+    closingDate: GameDate(year: 1999, month: 5, day: 4),
+    allottedCents: 500000,
+    offerCopy:
+        'The Goldman Sachs Group — the last great '
+        'partnership of the old Wall Street, founded in '
+        '1869 — offers sixty-nine million shares at '
+        'fifty-three dollars, raising three billion six '
+        'hundred and fifty-seven million, a stake of about '
+        'fifteen percent of the company, among the largest '
+        'financial offerings in the country\u2019s history '
+        'to this date. The partnership era\u2019s formal '
+        'close, on the season\u2019s reading: a hundred and '
+        'thirty years of private capital sold in a morning '
+        '— and the skepticism is the sellers\u2019 own '
+        'timing, stated in the same newspapers: the partners '
+        'are selling at the top of the greatest bull market '
+        'in the record, and every reader knows it.',
+    citation:
+        'Goldman Sachs (company history: the 1999 '
+        'offering), 2019 \u00b7 Goldman Sachs (25th '
+        'Anniversary of Our IPO), 2024',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1999, month: 5, day: 4),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 5, day: 4),
+        valueAfterCents: 664000,
+        note:
+            'The first day entire: the shares opened at '
+            'seventy-six and closed at seventy dollars and '
+            'three eighths, a gain of about a third.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The holding stands whole and above cost at '
+            'the era\u2019s end: the greatest private house '
+            'on the street has taken the public form, at '
+            'fifty-three dollars, in the standing syndicate '
+            'form.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-27 — United Parcel Service, Inc. initial public
+  // offering (November 1999) (DOCUMENTED in offer and in
+  // outcome within the era). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'united-parcel-service-offering-1999',
+    catalogRef: 'E6-27',
+    name: 'United Parcel Service, Inc.',
+    instrumentLine:
+        '109,400,000 Shares of Class B Common Stock '
+        'at \$50 a Share',
+    offerDate: GameDate(year: 1999, month: 11, day: 10),
+    closingDate: GameDate(year: 1999, month: 11, day: 10),
+    allottedCents: 500000,
+    offerCopy:
+        'United Parcel Service — the parcel carrier, '
+        'founded in 1907, employee-owned for its whole life '
+        'to this morning — offers a hundred and nine million '
+        'four hundred thousand shares of its class B common '
+        'stock at fifty dollars, raising five billion four '
+        'hundred and seventy million, the largest domestic '
+        'initial public offering in the country\u2019s '
+        'history to this date, the underwriting discount '
+        'standing at a dollar and three quarters a share in '
+        'the prospectus\u2019s own table. The boom\u2019s '
+        'certificate of soundness, on the season\u2019s '
+        'reading: a ninety-two-year-old company, owned by '
+        'its own managers, selling a tenth of itself at '
+        'fifty dollars — and its prospectus carries the era '
+        'in one line of its own: in the 1998 holiday season '
+        'the company shipped fifty-five percent of '
+        'everything bought over the internet.',
+    citation:
+        'United Parcel Service, Inc. (prospectus, Form '
+        '424B4), Nov 1999 \u00b7 Hale and Dorr (The 1999 '
+        'IPO Report), 1999',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1999, month: 11, day: 10),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 682500,
+        note:
+            'The holding stands whole and above cost at '
+            'the era\u2019s end — the shares having closed '
+            'their first day at sixty-eight dollars and a '
+            'quarter: the largest sale in the country\u2019s '
+            'history ran through the standing machinery, a '
+            'manager-set price, a printed discount, a selling '
+            'group, and a participant\u2019s standing ticket.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-28 — Webvan Group, Inc. initial public offering
+  // (November 1999) (DOCUMENTED in offer and in outcome
+  // within the era; the company's end stands in Era 7's
+  // book and is not borrowed back into this one).
+  // Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'webvan-offering-1999',
+    catalogRef: 'E6-28',
+    name: 'Webvan Group, Inc.',
+    instrumentLine:
+        '25,000,000 Shares at \$15 a Share',
+    offerDate: GameDate(year: 1999, month: 11, day: 5),
+    closingDate: GameDate(year: 1999, month: 11, day: 5),
+    allottedCents: 500000,
+    offerCopy:
+        'Webvan Group — the online grocer, founded in 1996 '
+        'by Louis Borders, operating in one market, the San '
+        'Francisco Bay Area — offers twenty-five million '
+        'shares at fifteen dollars, raising three hundred '
+        'and seventy-five million, on top of about three '
+        'hundred and ninety-six million of venture capital '
+        'raised before it, the offering\u2019s expected '
+        'range having been raised from eleven to thirteen '
+        'dollars to thirteen to fifteen in its final week. '
+        'The wire\u2019s answer to the supermarket, on the '
+        'season\u2019s reading: a thirty-minute delivery '
+        'window, warehouses of robots, the founder of a '
+        'great bookstore chain at its head — and the '
+        'record\u2019s counterweight stands printed in its '
+        'own prospectus: four million two hundred thousand '
+        'of sales from its launch through September of this '
+        'year, one city served, and a construction '
+        'programme of about a billion dollars for automated '
+        'warehouses in twenty-six cities promised against '
+        'both.',
+    citation:
+        'Webvan Group, Inc. (prospectus, Form 424B4), '
+        'Nov 1999 \u00b7 TheStreet (Cobalt, Webvan Soar in '
+        'Their Trading Debuts), Nov 1999',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1999, month: 11, day: 5),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed; the shares opened at '
+            'twenty-six and closed their first day at '
+            'twenty-four dollars and seven eighths.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 11, day: 30),
+        valueAfterCents: 1100000,
+        note:
+            'The shares have touched thirty-four dollars '
+            'in their first quarter: the retained allotment '
+            'is carried at the boom\u2019s own marks.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 800000,
+        note:
+            'The holding stands whole and above cost at '
+            'the era\u2019s end, the company operating its '
+            'one market and building against its programme: '
+            'a whole record by this book\u2019s standing '
+            'convention — the era\u2019s outcome, on the '
+            'era\u2019s dates.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E6-29 — the internet crop of 1999, a class record (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED
+  // calendar, its documented proportions, and its
+  // documented maximum; the outcome DOCUMENTED in its
+  // class and proportions). Fixed Ticket (T-1).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'internet-crop-1999',
+    catalogRef: 'E6-29',
+    name: 'The Internet Crop of 1999',
+    instrumentLine:
+        'Shares of a Representative Internet '
+        'Offering of the 1999 Calendar',
+    offerDate: GameDate(year: 1999, month: 1, day: 1),
+    closingDate: GameDate(year: 1999, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a representative internet '
+        'offering of the year\u2019s calendar — two hundred '
+        'and eighty-nine internet offerings raising '
+        'twenty-four billion six hundred and sixty million '
+        'on the season\u2019s count, internet offerings '
+        'standing at sixty percent of all offerings in the '
+        'year, the average internet offering closing about '
+        'ninety percent above its price on its first day. '
+        'An internet offering reads as the era\u2019s '
+        'standing product — a word in the name, a first-day '
+        'doubling reported as weather, allotments begged '
+        'for as favours.',
+    citation:
+        'Hale and Dorr (The 1999 IPO Report), 1999 '
+        '\u00b7 WilmerHale (Internet IPOs Conclude a '
+        'Sensational Year in 1999), Dec 1999 \u00b7 Ritter '
+        '(IPOs Doubling on the First Day), 2026',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 1999, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 1999, month: 12, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'The crop stands at the era\u2019s close '
+            'exactly as its report counts it: the average '
+            'far above cost, the median promise already '
+            'fraying, fifty of the counted names below their '
+            'prices — and the year\u2019s maximum standing '
+            'at VA Linux Systems on the ninth of this month, '
+            'at a first-day gain of six hundred and '
+            'ninety-eight percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 1999, month: 12, day: 31),
+        valueAfterCents: 450000,
+        note:
+            'Fees won at closing entire, the retentions '
+            'divided inside the era itself, between names '
+            'standing at multiples and names already under '
+            'water: a mixed record, by the count\u2019s '
+            'convention and by the class\u2019s own '
+            'arithmetic.',
+      ),
+    ],
+  ),
+];
+
+// ------------------------------------------------------------
+// Part II — the carried records' stages in this era
+// (ERA6-VENTURE-CATALOG section 5; Ruling R-3; Decision 77's
+// one data model: the stages land in the Era 1 records
+// themselves, under their Era 1 numbers).
+// ------------------------------------------------------------
+
+// E6-C1 — E1-06, the German municipal dollar loan: NO NEW
+// STAGE IN THIS ERA. The record was read entire for
+// 1988–1999 and no redemption, maturity, early settlement,
+// or final settlement stage for a loan of its class (an
+// external bond of a Land, a municipality, or a similar
+// public body under Annex I, Article 7(1)) is documented as
+// landing inside the span, and none is entered — the parent
+// build appends NOTHING to the E1-06 record for Era 6. The
+// Agreement's own original payment schedule had closed in
+// 1983, before this era opened, and that close is a stage
+// of the Agreement as a whole, not of this record. What
+// the era gives the holding is service alone: interest at
+// 75 percent of the contractual rate, paid at every date,
+// and the sinking fund at its stepped-up 2 percent
+// cumulative annuity — the stage is the service. The
+// holding stands at December 31, 1999 exactly as it stood
+// at December 31, 1987: $5,000 committed, standing at
+// $3,750 (valueAfterCents 375000 on its last landed stage),
+// performing, carried into Era 7's book — CARRIED, NOT
+// CLOSED. Four neighbouring facts are expressly NOT stages
+// of this record (research E6-C1): German reunification,
+// October 3, 1990, engaged the Agreement's Article 25
+// reservation for the debts of debtors in the eastern
+// territory, and this record's loan is not of that class;
+// the funding bonds of 1990 for the deferred interest of
+// 1945–1952 belong to the Dawes and Young loans' account
+// (E1-18's neighbourhood, at E6-C2 below); the secondary
+// timeline's last-post-war-debt-settled-in-1988 statement
+// belongs to the post-war economic-assistance debts, a
+// different class entire; and the German Provincial and
+// Communal Banks Consolidated Agricultural Loan bonds of
+// June 1928 are a different issuer's instrument, its course
+// standing on the eastern-territory reservation besides.
+
+// E6-C2 — E1-18, the Young Loan: the one stage below is
+// appended to the 'young-loan' record's stages in
+// kEra1VentureCatalog, after its Era 5 stages and AHEAD of
+// its standing final stage (the deferred-interest tail's
+// last payment, October 3, 2010), exactly as the Era 5
+// build appended its two stages to E1-18. The stage is
+// interimMark: the record does NOT close here — the
+// funding of the deferred interest is NOT the settlement
+// — and its finalOutcome remains the 2010 tail stage
+// already standing in the record.
+//
+// U-3 READING (stated prominently, as the catalog's U-3
+// and T-6 require): the October 3, 1990 stage's cash
+// amount on the firm's line is UNVERIFIED in the research
+// — the documented aggregate, some 239.4 million marks of
+// deferred interest, covers the deferred interest of the
+// Dawes and Young loans together, and no source read
+// states the Young dollar tranche's share of it or the
+// firm's line's amount, and no figure is borrowed from the
+// aggregate. The stage therefore lands valueAfterCents
+// 425000 — the holding's standing value after the stage,
+// unchanged at its carried mark, the principal-repaid,
+// tail-open holding carried at the mark the books have
+// carried since Era 5's close — and feeCents 0: NO cash is
+// booked on the firm's line at this stage. If a later
+// ruling takes the amount from the dollar tranche's
+// funding-bond terms, it lands as this stage's feeCents
+// and nowhere else; until then the figure stands at zero
+// and the gap stands named here, never silently filled.
+
 /// The whole venture catalog, every era in its order: the
 /// list every lookup, offer, and band reads, so an Era 4
 /// holding resolves against its record exactly as an Era 1
@@ -8958,6 +11417,7 @@ const List<VentureRecord> kVentureCatalog = <VentureRecord>[
   ...kEra3VentureCatalog,
   ...kEra4VentureCatalog,
   ...kEra5VentureCatalog,
+  ...kEra6VentureCatalog,
 ];
 
 // ------------------------------------------------------------
@@ -9114,7 +11574,24 @@ String ventureEraBandKey(VentureRecord record) {
   if (year <= 1984) {
     return '1983-1984';
   }
-  return '1985-1987';
+  if (year <= 1987) {
+    return '1985-1987';
+  }
+  // Era 6's bands stand on the Era 6 catalog's own section
+  // groupings (ERA6-VENTURE-CATALOG, the four bands of its
+  // section 1): the peak and the fall, the reopening and
+  // the leverage's new houses, the internet's arrival, and
+  // the rescue and the boom at full career.
+  if (year <= 1990) {
+    return '1988-1990';
+  }
+  if (year <= 1994) {
+    return '1991-1994';
+  }
+  if (year <= 1997) {
+    return '1995-1997';
+  }
+  return '1998-1999';
 }
 
 /// One era band's offer records, in the catalog's order: the

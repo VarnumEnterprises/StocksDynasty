@@ -4792,6 +4792,7 @@ class _OfficePageState extends State<OfficePage> {
                       blackBoxStanding: blackBoxStanding(_session.house),
                       radioStanding: radioStanding(_session.house),
                       televisionStanding: televisionStanding(_session.house),
+                      workstationCount: workstationCount(_session.house),
                       onDrawerEgg: (int index) {
                         unawaited(_openDrawerEgg(index));
                       },
@@ -5371,6 +5372,30 @@ const _RoomDress _kRoomDressEighties = _RoomDress(
   plateDeep: Color(0xFFF2F0EB),
 );
 
+/// The room's nineties dress (the Era 6 groundwork's
+/// 1990s set, from January 1, 1990; Mockup 42): the cool
+/// paper a step brighter than the eighties set's, the
+/// soft black ink, the set's teal standing in the field
+/// where the eighties set stood its royal blue, and the
+/// teal deepened for the words — #0A5A5A, Mockup 42's
+/// drawing judgment for word-carrying accents in this
+/// set — in the standing pattern. The set's brighter
+/// teal #0E6E6E and its purple #7A4FA3 carry dress and
+/// fills, never words alone. The brighter and shaded
+/// sheets step from the set's paper in the standing
+/// pattern.
+const _RoomDress _kRoomDressNineties = _RoomDress(
+  wall: Color(0xFFF5F5F2),
+  wainscot: Color(0xFF0E6E6E),
+  paper: Color(0xFFF5F5F2),
+  paperBright: Color(0xFFFCFCFA),
+  paperShade: Color(0xFFE3E1DA),
+  ink: Color(0xFF232323),
+  wordRed: Color(0xFF0A5A5A),
+  plateLight: Color(0xFFFCFCFA),
+  plateDeep: Color(0xFFF5F5F2),
+);
+
 /// The dress the room wears on [date]: the standing dress
 /// until the palette turn of January 1, 1940, the forties
 /// dress through the forties, the fifties dress from
@@ -5381,6 +5406,9 @@ const _RoomDress _kRoomDressEighties = _RoomDress(
 /// neither does the screen's glass (the Era 3 groundwork,
 /// Section 4).
 _RoomDress _roomDressFor(GameDate date) {
+  if (ninetiesDressStanding(date)) {
+    return _kRoomDressNineties;
+  }
   if (eightiesDressStanding(date)) {
     return _kRoomDressEighties;
   }
@@ -5420,7 +5448,7 @@ enum _TelevisionFace {
 /// the eighties turn of January 1, 1980, the room's own
 /// dress key carrying the last step.
 _TelevisionFace _televisionFaceFor(GameDate date) {
-  if (eightiesDressStanding(date)) {
+  if (eightiesDressStanding(date) || ninetiesDressStanding(date)) {
     return _TelevisionFace.cable;
   }
   if (date.compareTo(kTelevisionColorFrom) >= 0) {
@@ -5448,6 +5476,7 @@ class _OfficeRoom extends StatelessWidget {
     required this.blackBoxStanding,
     required this.radioStanding,
     required this.televisionStanding,
+    required this.workstationCount,
     required this.onDrawerEgg,
     required this.onExit,
     required this.onTradingFloor,
@@ -5506,6 +5535,14 @@ class _OfficeRoom extends StatelessWidget {
   /// build left standing clear. The radio stands
   /// undisplaced beside it; a room may carry both.
   final bool televisionStanding;
+
+  /// How many desk workstations stand in the room
+  /// (Decision 141): the first screen on the brokers'
+  /// desks' row as Mockup 41 v2 draws it, each further
+  /// screen stepping in beside it, to the documented
+  /// four-screen ceiling. Zero until the firm takes the
+  /// first workstation, which no morning before 1988 can.
+  final int workstationCount;
 
   /// Opens one desk drawer's egg, by the drawers' order in
   /// kDrawerEggs.
@@ -5638,6 +5675,52 @@ class _OfficeRoom extends StatelessWidget {
     0.115,
     0.20,
   );
+
+  /// The television's place in the room's Era 6 form
+  /// (Mockup 41 v2, approved): high on the great wall's
+  /// left span, on its wall bracket — a bulky set in a
+  /// dark cabinet, its screen carrying the financial news
+  /// broadcast in the period's plain manner. The form
+  /// stands from January 1, 1988 (lib/technology.dart,
+  /// era6RoomFormStanding); before it the set stands on
+  /// the floor at _nbTelevisionRect, as the television
+  /// build left it.
+  static const Rect _nbTelevisionBracketRect = Rect.fromLTWH(
+    0.715,
+    0.085,
+    0.115,
+    0.185,
+  );
+
+  /// The black box's memorial shelf in the room's Era 6
+  /// form (Mockup 41 v2): a plain wooden shelf on the
+  /// great wall beneath the television's bracket, the box
+  /// at rest upon it — slot empty, no tape anywhere in the
+  /// room. The box's working place at _nbTickerRect stands
+  /// empty in the form; the machine is a keepsake of the
+  /// first years, as the changeover's card states it.
+  static const Rect _nbMemorialShelfRect = Rect.fromLTWH(
+    0.70,
+    0.295,
+    0.145,
+    0.095,
+  );
+
+  /// The desk workstations' places in the new building
+  /// (Decision 141; Mockup 41 v2): the first screen on the
+  /// second broker's desk, just right of the banker's
+  /// lamp, as the drawing stands it; the second on the
+  /// first broker's desk; the third and fourth stepping in
+  /// beside them, smaller in the row's depth. Dressing in
+  /// the desks' own manner — the screens carry the day's
+  /// quotations as texture, and no door stands on any of
+  /// them.
+  static const List<Rect> _nbWorkstationRects = <Rect>[
+    Rect.fromLTWH(0.545, 0.475, 0.105, 0.14),
+    Rect.fromLTWH(0.365, 0.475, 0.105, 0.14),
+    Rect.fromLTWH(0.652, 0.49, 0.072, 0.125),
+    Rect.fromLTWH(0.468, 0.49, 0.072, 0.125),
+  ];
   static const Rect _nbClockRect = Rect.fromLTWH(0.91, 0.04, 0.084, 0.37);
   static const Rect _nbPaperRect = Rect.fromLTWH(0.845, 0.60, 0.125, 0.11);
   static const Rect _nbTrayRect = Rect.fromLTWH(0.72, 0.505, 0.105, 0.165);
@@ -5713,8 +5796,14 @@ class _OfficeRoom extends StatelessWidget {
     final Rect boardRect = newBuilding ? _nbBoardRect : _boardRect;
     final Rect tickerRect = newBuilding ? _nbTickerRect : _tickerRect;
     final Rect radioRect = newBuilding ? _nbRadioRect : _radioRect;
+    // The room's Era 6 form (Mockup 41 v2): from January
+    // 1, 1988 the television stands on its wall bracket
+    // and the black box at rest on its memorial shelf —
+    // a date-keyed form on the dress turns' pattern, in
+    // the new building the era inherits.
+    final bool era6Form = newBuilding && era6RoomFormStanding(date);
     final Rect televisionRect = newBuilding
-        ? _nbTelevisionRect
+        ? (era6Form ? _nbTelevisionBracketRect : _nbTelevisionRect)
         : _televisionRect;
     final Rect clockRect = newBuilding ? _nbClockRect : _clockRect;
     final Rect paperRect = newBuilding ? _nbPaperRect : _paperRect;
@@ -5904,7 +5993,19 @@ class _OfficeRoom extends StatelessWidget {
                               face: _televisionFaceFor(date),
                               marketProgramming:
                                   televisionMarketProgrammingStanding(date),
+                              wallMounted: era6Form,
                             ),
+                          ),
+                        // The black box at rest on its
+                        // memorial shelf beneath the bracket,
+                        // in the room's Era 6 form (Mockup 41
+                        // v2): the machine retired, its slot
+                        // empty, while the service itself runs
+                        // on in forms the room no longer shows.
+                        if (era6Form && blackBoxStanding)
+                          at(
+                            _nbMemorialShelfRect,
+                            _MemorialShelf(dress: dress),
                           ),
                         // The assistant stands at the desk's
                         // right end, behind the desk front.
@@ -5944,6 +6045,27 @@ class _OfficeRoom extends StatelessWidget {
                           ),
                           for (final Rect deskRect in _nbBrokerDeskRects)
                             at(deskRect, const _BrokerDesk()),
+                          // The desk workstations (Decision
+                          // 141), standing on the brokers'
+                          // desks while the firm holds them:
+                          // the room's computer screens, one
+                          // per workstation taken, to the
+                          // documented four.
+                          for (
+                            int screen = 0;
+                            screen < workstationCount &&
+                                screen < _nbWorkstationRects.length;
+                            screen++
+                          )
+                            at(
+                              _nbWorkstationRects[screen],
+                              _DeskWorkstation(
+                                key: ValueKey<String>(
+                                  'room-workstation-${screen + 1}',
+                                ),
+                                dress: dress,
+                              ),
+                            ),
                           for (final Rect standRect in _nbQuotationStandRects)
                             at(standRect, const _QuotationStand()),
                         ],
@@ -6060,13 +6182,20 @@ class _OfficeRoom extends StatelessWidget {
                         // black box after the conversion — its
                         // tape spilling over the desk's edge,
                         // and the telephone before it.
-                        at(
-                          tickerRect,
-                          _TickerMachine(
-                            blackBox: blackBoxStanding,
-                            dress: dress,
+                        // In the room's Era 6 form the black
+                        // box stands retired on its shelf
+                        // (above), and its working place
+                        // stands empty; every other morning
+                        // the machine stands here as it has
+                        // since the founding.
+                        if (!(era6Form && blackBoxStanding))
+                          at(
+                            tickerRect,
+                            _TickerMachine(
+                              blackBox: blackBoxStanding,
+                              dress: dress,
+                            ),
                           ),
-                        ),
                         at(telephoneRect, _Telephone(dress: dress)),
                         at(paperRect, _MorningPaper(date: date, dress: dress)),
                         at(
@@ -7315,6 +7444,7 @@ class _TelevisionConsole extends StatelessWidget {
   const _TelevisionConsole({
     required this.face,
     required this.marketProgramming,
+    this.wallMounted = false,
   });
 
   /// The set's face on the room's morning.
@@ -7323,6 +7453,12 @@ class _TelevisionConsole extends StatelessWidget {
   /// Whether the screen carries the market in its hours:
   /// from November 14, 1966 (lib/technology.dart).
   final bool marketProgramming;
+
+  /// Whether the set stands on its wall bracket, in the
+  /// room's Era 6 form (Mockup 41 v2): the bracket bar
+  /// stands beneath the cabinet in place of the console's
+  /// feet, and the set hangs high on the great wall.
+  final bool wallMounted;
 
   @override
   Widget build(BuildContext context) {
@@ -7429,16 +7565,169 @@ class _TelevisionConsole extends StatelessWidget {
               ],
             ),
           ),
-          // The feet.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Container(width: 5, height: 4, color: const Color(0xFF241A12)),
-              Container(width: 5, height: 4, color: const Color(0xFF241A12)),
-            ],
-          ),
+          // The feet — or, on the wall bracket of the Era 6
+          // form, the bracket bar the cabinet hangs from.
+          if (wallMounted)
+            Container(
+              key: const ValueKey<String>('room-television-bracket'),
+              height: 5,
+              decoration: BoxDecoration(
+                color: const Color(0xFF241A12),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            )
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Container(width: 5, height: 4, color: const Color(0xFF241A12)),
+                Container(width: 5, height: 4, color: const Color(0xFF241A12)),
+              ],
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// The black box at rest on its memorial shelf, in the
+/// room's Era 6 form (Mockup 41 v2): a plain wooden shelf
+/// board on the great wall, and the box upon it — the
+/// black japanned case and its brass plate, its slot
+/// empty, no tape running anywhere in the room. A
+/// keepsake of the first years, drawn at rest: the head
+/// alone, without the tape the working machine spills.
+class _MemorialShelf extends StatelessWidget {
+  const _MemorialShelf({required this.dress});
+
+  /// The room's dress: the box's plate letters take the
+  /// room's paper tones, as they do on the working head.
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey<String>('room-memorial-shelf'),
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: <Widget>[
+        // The box at rest: its case and plate, its slot a
+        // plain dark line with nothing in it.
+        Container(
+          width: 52,
+          height: 38,
+          decoration: BoxDecoration(
+            color: const Color(0xFF1B1B1E),
+            border: Border.all(color: const Color(0xFF000000), width: 2),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(width: 26, height: 3, color: const Color(0xFF000000)),
+              const SizedBox(height: 5),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: kBrassDeep,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+                child: Text(
+                  'W.U.',
+                  style: brandSerif(
+                    fontSize: 8,
+                    color: dress.paperBright,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        // The shelf board the box rests on.
+        Container(height: 6, color: _kWoodMid),
+      ],
+    );
+  }
+}
+
+/// One desk workstation's screen (Decision 141): the
+/// bulky monitor of the era in its dark cabinet, its
+/// screen carrying the day's quotations as texture — a
+/// column of names and a column of figures in soft bars,
+/// a chart line standing at its head — carrying no figure
+/// the game states anywhere (Decision 10's bound, the
+/// television's own discipline: the screen brings no price
+/// the pack did not bring). The keyboard stands before it
+/// as a plain slab.
+class _DeskWorkstation extends StatelessWidget {
+  const _DeskWorkstation({super.key, required this.dress});
+
+  /// The room's dress: the screen's field takes the era's
+  /// paper tone, its bars the era's ink.
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: <Widget>[
+        // The monitor: a deep cabinet, the screen set in
+        // its face.
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF2E2E33),
+              border: Border.all(color: const Color(0xFF141416), width: 2),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Container(
+              decoration: BoxDecoration(
+                color: dress.paper,
+                borderRadius: BorderRadius.circular(2),
+              ),
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // The chart line at the screen's head.
+                  Container(height: 3, color: dress.wordRed),
+                  const SizedBox(height: 4),
+                  // The quotation rows: names and figures
+                  // as soft bars of texture.
+                  for (int row = 0; row < 4; row++) ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          flex: 3,
+                          child: Container(height: 3, color: dress.ink),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          flex: 2,
+                          child: Container(height: 3, color: dress.ink),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        // The keyboard slab before the screen.
+        Container(
+          height: 5,
+          decoration: BoxDecoration(
+            color: const Color(0xFF3A3A40),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ],
     );
   }
 }

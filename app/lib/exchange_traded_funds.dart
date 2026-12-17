@@ -1,0 +1,575 @@
+// Stocks Dynasty — the exchange-traded fund: a tradable
+// holding of both books (Decision 145, Dec 16, 2026), on
+// ERA6-INSTRUMENTS-DESIGN-2026-12-16-v1, Sections 2 and 7.
+//
+// THE FORM: a fourth holding form beside the share, the
+// bond record, and the option contract — share-like in its
+// dealing (whole shares, bought and sold at the desk and,
+// from 1996, on the client wire, at the price standing at
+// the step, under the standing commission treatment),
+// fund-like in its substance. It stands in NO top-100
+// ranking, takes NO debut-entry test, and leaves by NO
+// delisting record: the record list below is its whole
+// gate. Both books may hold it — the firm its own, a
+// client his own inside his account (Decision 98's wall
+// standing) — the exact inverse of Decision 135's mutual
+// fund, which was born in the broker channel and never
+// left it.
+//
+// THE RECORD LIST: SPY (the SPDRs, seeded January 22, 1993
+// with $6.53 million, first traded January 29, 1993 on the
+// American Stock Exchange) · MDY (the S&P MidCap 400
+// SPDRs, May 4, 1995) · WEBS (the World Equity Benchmark
+// Shares, 1996 — seventeen MSCI country indexes; a mutual
+// fund series in form, not a unit investment trust; it
+// became the iShares MSCI shares in 2000, Era 7) · DIA
+// (the DIAMONDS Trust, January 20, 1998) · the Select
+// Sector SPDRs (late 1998 — the first suite's count stands
+// at nine in one account and ten in another, so the family
+// stands carried without a count, the study's U-9; the
+// desk keys its standing at December 1, 1998, a build
+// choice named here) · QQQ (the Nasdaq-100 Index Tracking
+// Stock, March 10, 1999). iShares (May 2000) stands handed
+// to Era 7 and is NOT built. No bond, commodity, leveraged,
+// or inverse fund stands in the span.
+//
+// THE PRICING: computed under label from the index measure
+// each fund tracks, WHERE A TRUE SERIES STANDS (the
+// study's T-4: the computation is TUNING in its whole
+// construction, and the game never states a computed fund
+// price as the exchange price of that date). SPY stands at
+// its documented design proportion, approximately one
+// tenth of the S&P 500 level. QQQ reads the Nasdaq-100
+// series, which reaches, partial, from 1997; DIA reads the
+// actual Dow series, which reaches from October 1997 —
+// both funds stand NAMED AND DATED before their series
+// reach, and priced only when a measure stands. MDY stands
+// named and dated, its MidCap 400 series a NAMED GAP in
+// the Data lane's coverage: unpriced entire. WEBS and the
+// sector suite likewise stand named and dated, their
+// country and sector measures not carried: unpriced. The
+// proportions beyond SPY's documented tenth (DIA's and
+// QQQ's) are TUNING under the same label. The tracking
+// difference, the trust expenses, and the dividend
+// pass-through stand in the register where the record
+// leaves them (the study's U-8 and U-10): NO fund
+// distribution is paid anywhere in this build — a build
+// that pays one before a source carries one invents it.
+
+import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
+
+import 'client_state.dart';
+import 'commission.dart';
+import 'house_state.dart';
+import 'index_levels.dart';
+
+/// One fund of the record list: its identity, its first
+/// trading morning, the measure it tracks, and its price's
+/// proportion of that measure.
+class EtfRecord {
+  const EtfRecord({
+    required this.id,
+    required this.symbol,
+    required this.name,
+    required this.from,
+    this.seriesID,
+    this.proportionMilli = 0,
+  });
+
+  /// The fund's id in the books ('spy' and its kin).
+  final String id;
+
+  /// The fund's ticker, as the floor names it.
+  final String symbol;
+
+  /// The fund's name in the desk's words.
+  final String name;
+
+  /// The fund's first trading morning.
+  final GameDate from;
+
+  /// The measure's series id in the levels dataset, where
+  /// a true series stands for it. Null where the measure
+  /// is a named gap or not carried: the fund stands named
+  /// and dated, unpriced.
+  final String? seriesID;
+
+  /// The price's proportion of the measure, in thousandths
+  /// (SPY's documented tenth stands at 100). TUNING in its
+  /// whole construction (T-4).
+  final int proportionMilli;
+
+  /// Whether the fund stands on the desk on [date].
+  bool standingOn(GameDate date) => date.compareTo(from) >= 0;
+}
+
+/// SPY: the SPDRs, first traded January 29, 1993, at the
+/// documented design proportion of one tenth of the level.
+const EtfRecord kSpyRecord = EtfRecord(
+  id: 'spy',
+  symbol: 'SPY',
+  name: 'SPDRs, on the S&P 500',
+  from: GameDate(year: 1993, month: 1, day: 29),
+  seriesID: kIndexSeriesSP500,
+  proportionMilli: 100,
+);
+
+/// MDY: the S&P MidCap 400 SPDRs, May 4, 1995 — named and
+/// dated, its measure a named gap, unpriced entire.
+const EtfRecord kMdyRecord = EtfRecord(
+  id: 'mdy',
+  symbol: 'MDY',
+  name: 'SPDRs, on the S&P MidCap 400',
+  from: GameDate(year: 1995, month: 5, day: 4),
+);
+
+/// WEBS: the World Equity Benchmark Shares, 1996 — named
+/// and dated, its country measures not carried, unpriced.
+const EtfRecord kWebsRecord = EtfRecord(
+  id: 'webs',
+  symbol: 'WEBS',
+  name: 'World Equity Benchmark Shares',
+  from: GameDate(year: 1996, month: 1, day: 2),
+);
+
+/// DIA: the DIAMONDS Trust, January 20, 1998 — priced from
+/// the actual Dow series, which reaches from October 1997;
+/// its proportion TUNING under T-4.
+const EtfRecord kDiaRecord = EtfRecord(
+  id: 'dia',
+  symbol: 'DIA',
+  name: 'DIAMONDS, on the Dow',
+  from: GameDate(year: 1998, month: 1, day: 20),
+  seriesID: kIndexSeriesDow,
+  proportionMilli: 100,
+);
+
+/// The Select Sector SPDRs, late 1998 — the family carried
+/// without a count (U-9), keyed at December 1, 1998 as a
+/// build choice; its sector measures not carried, unpriced.
+const EtfRecord kSectorRecord = EtfRecord(
+  id: 'select-sector-spdrs',
+  symbol: 'Select Sector SPDRs',
+  name: 'The Select Sector SPDRs',
+  from: GameDate(year: 1998, month: 12, day: 1),
+);
+
+/// QQQ: the Nasdaq-100 Index Tracking Stock, March 10,
+/// 1999 — priced from the Nasdaq-100 series, which reaches,
+/// partial, from 1997; its proportion TUNING under T-4.
+const EtfRecord kQqqRecord = EtfRecord(
+  id: 'qqq',
+  symbol: 'QQQ',
+  name: 'The Nasdaq-100 Index Tracking Stock',
+  from: GameDate(year: 1999, month: 3, day: 10),
+  seriesID: kIndexSeriesNasdaq100,
+  proportionMilli: 1000,
+);
+
+/// The record list entire, in its standing order. iShares
+/// (May 2000) stands handed to Era 7 and is not here.
+const List<EtfRecord> kEtfRecords = <EtfRecord>[
+  kSpyRecord,
+  kMdyRecord,
+  kWebsRecord,
+  kDiaRecord,
+  kSectorRecord,
+  kQqqRecord,
+];
+
+/// The record standing against one fund id, or null.
+EtfRecord? etfRecord(String id) {
+  for (final EtfRecord record in kEtfRecords) {
+    if (record.id == id) {
+      return record;
+    }
+  }
+  return null;
+}
+
+/// The funds standing on the desk on [date], in the record
+/// list's order.
+List<EtfRecord> etfRecordsStanding(GameDate date) => <EtfRecord>[
+  for (final EtfRecord record in kEtfRecords)
+    if (record.standingOn(date)) record,
+];
+
+/// One fund's computed price for the week of [date], in
+/// cents: the measure's standing level read at the fund's
+/// proportion, TUNING in its whole construction (T-4).
+/// Null where the fund carries no measure, where the
+/// century carries no series, or where the series carries
+/// no level for the week — the fund stands named and
+/// dated, unpriced, and nothing trades on silence.
+int? etfPriceCents({
+  required EtfRecord record,
+  required IndexLevels levels,
+  required GameDate date,
+}) {
+  if (!trueSeriesStands()) {
+    return null;
+  }
+  final String? seriesID = record.seriesID;
+  if (seriesID == null) {
+    return null;
+  }
+  final IndexSeries? series = levels.series(seriesID);
+  final int? levelHundredths = series?.levelHundredthsForWeek(date);
+  if (levelHundredths == null) {
+    return null;
+  }
+  // The level in hundredths of a point, at the proportion
+  // in thousandths, is the price in thousandths of a cent
+  // of a point-dollar reading: the level's hundredths read
+  // as cents at par, so the proportion applies directly.
+  return levelHundredths * record.proportionMilli ~/ 1000;
+}
+
+/// The fund's standing statement in the desk's words: what
+/// it is, when it stands from, and whether a price stands.
+String etfStandingLine({
+  required EtfRecord record,
+  required IndexLevels levels,
+  required GameDate date,
+}) {
+  final int? price = etfPriceCents(record: record, levels: levels, date: date);
+  if (price != null) {
+    return '${record.name} — trading since '
+        '${record.from.year}, priced under label from the '
+        'measure it tracks.';
+  }
+  if (record.seriesID == null) {
+    return '${record.name} — trading since ${record.from.year}, '
+        'named and dated in the record; its measure stands '
+        'a named gap, and the fund stands unpriced.';
+  }
+  return '${record.name} — trading since ${record.from.year}, '
+      'named and dated in the record; its measure does not '
+      'reach this week, and the fund stands unpriced until '
+      'a measure stands.';
+}
+
+/// The firm's own standing in one fund: whole shares and
+/// what they cost, standing in the house state beside the
+/// index desk's book (lib/house_state.dart).
+class EtfPosition {
+  EtfPosition({required this.fundID, this.shares = 0, this.costCents = 0});
+
+  /// The fund's record id.
+  final String fundID;
+
+  /// The whole shares held.
+  int shares;
+
+  /// What the standing cost the firm, in cents, the
+  /// commissions included.
+  int costCents;
+
+  bool get isEmpty => shares <= 0;
+
+  factory EtfPosition.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'EtfPosition');
+    return EtfPosition(
+      fundID: asString(map['fundID'], 'fundID'),
+      shares: asInt(map['shares'], 'shares'),
+      costCents: asInt(map['costCents'], 'costCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'costCents': costCents,
+    'fundID': fundID,
+    'shares': shares,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is EtfPosition &&
+      other.fundID == fundID &&
+      other.shares == shares &&
+      other.costCents == costCents;
+
+  @override
+  int get hashCode => Object.hash(fundID, shares, costCents);
+}
+
+/// How a fund trade ended, in plain words for the surface
+/// that called it.
+class EtfTradeResult {
+  const EtfTradeResult({required this.done, required this.message});
+
+  final bool done;
+  final String message;
+}
+
+/// The commission on one fund trade, in cents: the standing
+/// commission treatment read on the trade entire — the
+/// engine schedule's figure on the fund's computed price,
+/// through the house's negotiated rate standing where it
+/// stands (lib/commission.dart, Decision 133), the price's
+/// cents read into the schedule's eighths at the house's
+/// own settlement rounding. The caller passes this figure
+/// to the trade workings below.
+int etfCommissionCents({
+  required CommissionSchedule schedule,
+  required HouseState? house,
+  required GameDate date,
+  required int priceCents,
+  required int shares,
+}) {
+  return houseCommissionCentsOn(
+    schedule: schedule,
+    house: house,
+    date: date,
+    priceEighths: PriceEighths((priceCents * 8 + 50) ~/ 100),
+    shares: shares,
+  );
+}
+
+/// Buys whole shares of one fund for the FIRM's book at
+/// the week's computed standing: the price under label,
+/// the commission under the standing treatment, the shares
+/// standing in the house book (Decision 145).
+EtfTradeResult buyEtfForFirm({
+  required GameEngine engine,
+  required List<EtfPosition> positions,
+  required IndexLevels levels,
+  required EtfRecord record,
+  required int shares,
+  required int commissionCents,
+  required GameDate today,
+}) {
+  if (!record.standingOn(today)) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} does not stand on the '
+          'desk yet: its first trading morning stands '
+          'ahead.',
+    );
+  }
+  final int? price = etfPriceCents(record: record, levels: levels, date: today);
+  if (price == null) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} stands named and dated, '
+          'and unpriced: no measure stands for this week, '
+          'and nothing trades on silence.',
+    );
+  }
+  if (shares <= 0) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'A share count stands at one or more.',
+    );
+  }
+  final int cost = price * shares + commissionCents;
+  final Portfolio firm = engine.firmPortfolio;
+  if (firm.cashCents < cost) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'The firm\u2019s cash does not carry the '
+          'shares and the commission.',
+    );
+  }
+  firm.debitCash(cost);
+  for (final EtfPosition standing in positions) {
+    if (standing.fundID == record.id) {
+      standing.shares += shares;
+      standing.costCents += cost;
+      return EtfTradeResult(
+        done: true,
+        message: 'Bought $shares shares of ${record.symbol} '
+            'for the firm\u2019s book at the computed '
+            'standing, under label.',
+      );
+    }
+  }
+  positions.add(
+    EtfPosition(fundID: record.id, shares: shares, costCents: cost),
+  );
+  return EtfTradeResult(
+    done: true,
+    message: 'Bought $shares shares of ${record.symbol} '
+        'for the firm\u2019s book at the computed standing, '
+        'under label.',
+  );
+}
+
+/// Sells whole shares of one fund from the FIRM's book at
+/// the week's computed standing (Decision 145).
+EtfTradeResult sellEtfForFirm({
+  required GameEngine engine,
+  required List<EtfPosition> positions,
+  required IndexLevels levels,
+  required EtfRecord record,
+  required int shares,
+  required int commissionCents,
+  required GameDate today,
+}) {
+  EtfPosition? standing;
+  for (final EtfPosition position in positions) {
+    if (position.fundID == record.id) {
+      standing = position;
+    }
+  }
+  if (standing == null || standing.shares < shares || shares <= 0) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'The firm\u2019s book does not hold that '
+          'many shares of the fund.',
+    );
+  }
+  final int? price = etfPriceCents(record: record, levels: levels, date: today);
+  if (price == null) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} stands unpriced this '
+          'week: no measure stands, and nothing trades on '
+          'silence.',
+    );
+  }
+  final int proceeds = price * shares - commissionCents;
+  final int costShare = standing.costCents * shares ~/ standing.shares;
+  standing.shares -= shares;
+  standing.costCents -= costShare;
+  if (standing.shares <= 0) {
+    positions.remove(standing);
+  }
+  final Portfolio firm = engine.firmPortfolio;
+  firm.creditCash(proceeds);
+  firm.recordRealizedGain(proceeds - costShare);
+  return EtfTradeResult(
+    done: true,
+    message: 'Sold $shares shares of ${record.symbol} at '
+        'the computed standing, under label.',
+  );
+}
+
+/// Buys whole shares of one fund for a CLIENT's account at
+/// the week's computed standing: the client's own money
+/// moves inside the client's own account (Decision 98),
+/// the commission the firm's earnings on the trade, as the
+/// index fund's placements run (Decision 145).
+EtfTradeResult buyEtfForClient({
+  required GameEngine engine,
+  required ClientAccountState account,
+  required IndexLevels levels,
+  required EtfRecord record,
+  required int shares,
+  required int commissionCents,
+  required GameDate today,
+}) {
+  if (!record.standingOn(today)) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} does not stand on the '
+          'desk yet: its first trading morning stands '
+          'ahead.',
+    );
+  }
+  final int? price = etfPriceCents(record: record, levels: levels, date: today);
+  if (price == null) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} stands named and dated, '
+          'and unpriced: no measure stands for this week, '
+          'and nothing trades on silence.',
+    );
+  }
+  if (shares <= 0) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'A share count stands at one or more.',
+    );
+  }
+  final int cost = price * shares + commissionCents;
+  if (account.cashCents < cost) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'The client\u2019s cash does not carry the '
+          'shares and the commission.',
+    );
+  }
+  account.cashCents -= cost;
+  engine.firmPortfolio.creditCash(commissionCents);
+  engine.firmPortfolio.recordRealizedGain(commissionCents);
+  final ClientEtfHolding standing =
+      account.etfHoldings[record.id] ?? const ClientEtfHolding();
+  account.etfHoldings[record.id] = ClientEtfHolding(
+    shares: standing.shares + shares,
+    costCents: standing.costCents + cost,
+  );
+  return EtfTradeResult(
+    done: true,
+    message: 'Bought $shares shares of ${record.symbol} '
+        'in the client\u2019s account at the computed '
+        'standing, under label.',
+  );
+}
+
+/// Sells whole shares of one fund from a CLIENT's account
+/// at the week's computed standing (Decision 145).
+EtfTradeResult sellEtfForClient({
+  required GameEngine engine,
+  required ClientAccountState account,
+  required IndexLevels levels,
+  required EtfRecord record,
+  required int shares,
+  required int commissionCents,
+  required GameDate today,
+}) {
+  final ClientEtfHolding? standing = account.etfHoldings[record.id];
+  if (standing == null || standing.shares < shares || shares <= 0) {
+    return const EtfTradeResult(
+      done: false,
+      message: 'The client\u2019s account does not hold '
+          'that many shares of the fund.',
+    );
+  }
+  final int? price = etfPriceCents(record: record, levels: levels, date: today);
+  if (price == null) {
+    return EtfTradeResult(
+      done: false,
+      message: '${record.symbol} stands unpriced this '
+          'week: no measure stands, and nothing trades on '
+          'silence.',
+    );
+  }
+  final int proceeds = price * shares - commissionCents;
+  final int costShare = standing.costCents * shares ~/ standing.shares;
+  final int left = standing.shares - shares;
+  if (left <= 0) {
+    account.etfHoldings.remove(record.id);
+  } else {
+    account.etfHoldings[record.id] = ClientEtfHolding(
+      shares: left,
+      costCents: standing.costCents - costShare,
+    );
+  }
+  account.cashCents += proceeds;
+  engine.firmPortfolio.creditCash(commissionCents);
+  engine.firmPortfolio.recordRealizedGain(commissionCents);
+  return EtfTradeResult(
+    done: true,
+    message: 'Sold $shares shares of ${record.symbol} in '
+        'the client\u2019s account at the computed standing, '
+        'under label.',
+  );
+}
+
+/// The firm's book value of one fund standing at the week's
+/// computed price, in cents: unpriced standings carry no
+/// value, as an unpriced holding carries none on the firm's
+/// own page.
+int etfStandingValueCents({
+  required EtfPosition position,
+  required IndexLevels levels,
+  required GameDate date,
+}) {
+  final EtfRecord? record = etfRecord(position.fundID);
+  if (record == null) {
+    return 0;
+  }
+  final int? price = etfPriceCents(record: record, levels: levels, date: date);
+  return price == null ? 0 : price * position.shares;
+}

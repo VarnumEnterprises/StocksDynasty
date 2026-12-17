@@ -97,6 +97,29 @@
 /// standing dress — Era 5 keeps Era 4's building
 /// (Decision 120 as corrected), so no move stands
 /// anywhere in that changeover.
+///
+/// The Era 6 transition build (0.10.x, Dec 16, 2026) walks
+/// the seam twice more on the same machinery. Into Era 6
+/// (Mockup 40's approved composition): Era 5's card closes
+/// in Decision 131's words, the feed carrying both German
+/// holdings open at their marks, the departure stands
+/// under Decision 139's heading (A Letter from Houston,
+/// its passage verbatim — the Astronaut Trainee), the
+/// arrival under its own heading (The New Hand at the
+/// Screen), and Era 6's opening panel stands in the
+/// eighties dress with Decision 140's standing words over
+/// the settled thresholds and Decision 139's title line.
+/// Out of Era 6 (Mockup 42's approved composition): Era
+/// 6's card closes in Decision 140's words in the nineties
+/// dress, the feed carrying both German holdings open at
+/// their marks — the municipal loan taking no Era 6 stage,
+/// the Young Loan taking its October 3, 1990 stage, its
+/// cash amount unbooked on the U-10 precedent — the
+/// succession on the standing pattern, and between the
+/// handover and the opening the move takes its own moment
+/// again (Decision 121's pattern, Decision 120's second
+/// move), Era 7 opening in the standing dress: its room is
+/// the next line's drawing and is not built here.
 library;
 
 import 'dart:async';
@@ -1423,12 +1446,16 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
     // 38): its ink is the 1970s set's #33291F, the set the
     // room itself turns to on January 1, 1970. Era 5's card
     // closes in the eighties dress (Mockup 40): its ink is
-    // the 1980s set's #1E1E24. Every other closing card
-    // keeps the standing ink, as built.
+    // the 1980s set's #1E1E24. Era 6's card closes in the
+    // nineties dress (Mockup 42): its ink is the 1990s
+    // set's #232323. Every other closing card keeps the
+    // standing ink, as built.
     final Color ink = _closedSpan.index == 4
         ? const Color(0xFF33291F)
         : _closedSpan.index == 5
         ? const Color(0xFF1E1E24)
+        : _closedSpan.index == 6
+        ? const Color(0xFF232323)
         : kInkBrown;
     Widget section(String heading, List<String> lines, String band) {
       return Column(
@@ -1551,7 +1578,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
             style: brandSerif(fontSize: 16, color: kInkBrown),
           ),
         const SizedBox(height: 26),
-        if (_newSpan.index == 4) ...<Widget>[
+        if (_newSpan.index == 4 || _newSpan.index == 7) ...<Widget>[
           _moveBeat(),
           const SizedBox(height: 26),
         ],
@@ -1566,10 +1593,14 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
   /// panel below — the firm crossing into its new, larger
   /// office, the larger room revealed as the firm arrives.
   /// The opening panel does not carry the move as a
-  /// passage among the era's other arrivals, and no move
-  /// stands in any other changeover: Era 5 keeps this
-  /// building, and the next move is Era 7's.
+  /// passage among the era's other arrivals. The beat
+  /// stands again at Era 7's opening (Decision 120's
+  /// second move; Mockup 42): its passage states the
+  /// crossing and the arrival only, naming no feature of
+  /// the new building's room — that drawing is Era 7's own
+  /// line's work, and Era 7's room is not built here.
   Widget _moveBeat() {
+    final bool era7 = _newSpan.index == 7;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -1584,19 +1615,31 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Between the farewell and the first morning, the '
-          'firm moves. The ledgers, the board, and the '
-          'desk itself are carried across town, and the '
-          'larger office stands revealed as the firm '
-          'arrives: the glazed door at the far left, '
-          'looking into the bullpen; the wide screen and '
-          'the tall board on the center wall; the great '
-          'wall standing clear and empty; two brokers at '
-          'their desks in the middle ground; and the head '
-          'desk spanning the foreground, wider than the '
-          'old room ever let it stand. The old office is '
-          'left behind with its memories in good order. '
-          'The new era opens in the new building.',
+          era7
+              ? 'Between the farewell and the first morning, '
+                    'the firm moves. The ledgers, the board, '
+                    'the screens, and the desk itself are '
+                    'carried across town, and the new and '
+                    'larger office stands revealed as the firm '
+                    'arrives. The old building has kept the '
+                    'firm since the turn of 1963, through '
+                    'three eras at the one address, and it is '
+                    'left behind with its memories in good '
+                    'order. The new era opens in the new '
+                    'building.'
+              : 'Between the farewell and the first morning, the '
+                    'firm moves. The ledgers, the board, and the '
+                    'desk itself are carried across town, and the '
+                    'larger office stands revealed as the firm '
+                    'arrives: the glazed door at the far left, '
+                    'looking into the bullpen; the wide screen and '
+                    'the tall board on the center wall; the great '
+                    'wall standing clear and empty; two brokers at '
+                    'their desks in the middle ground; and the head '
+                    'desk spanning the foreground, wider than the '
+                    'old room ever let it stand. The old office is '
+                    'left behind with its memories in good order. '
+                    'The new era opens in the new building.',
           style: brandSerif(fontSize: 16, color: kInkBrown),
         ),
       ],
@@ -1633,6 +1676,14 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
     // Era 4's building.
     final bool sixties = _newSpan.index == 4;
     final bool seventies = _newSpan.index == 5;
+    // Era 6's panel wears the eighties dress (Mockup 42's
+    // record of the opening): the 1980s set's paper #F2F0EB
+    // and ink #1E1E24, the frame in the set's royal blue
+    // #2B50C8, and the era line in the royal blue deepened
+    // for word-carrying, #1E3A96, in the room build's
+    // pattern. Era 7's panel stands in the standing dress,
+    // as Mockup 42 draws it.
+    final bool eighties = _newSpan.index == 6;
     final Color paper = forties
         ? const Color(0xFFEFE9DC)
         : fifties
@@ -1641,6 +1692,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ? const Color(0xFFF4EFE6)
         : seventies
         ? const Color(0xFFEFE6D0)
+        : eighties
+        ? const Color(0xFFF2F0EB)
         : kPaperCream;
     final Color ink = forties
         ? const Color(0xFF2E2A26)
@@ -1650,6 +1703,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ? const Color(0xFF26221F)
         : seventies
         ? const Color(0xFF33291F)
+        : eighties
+        ? const Color(0xFF1E1E24)
         : kInkBrown;
     final Color frame = forties
         ? const Color(0xFF5B6236)
@@ -1659,6 +1714,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ? const Color(0xFF6B7F3E)
         : seventies
         ? const Color(0xFF7A5A30)
+        : eighties
+        ? const Color(0xFF2B50C8)
         : kBrassGold.withValues(alpha: 0.8);
     final Color eraLine = forties
         ? const Color(0xFF9E2B25)
@@ -1668,6 +1725,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ? const Color(0xFFA34D14)
         : seventies
         ? const Color(0xFF8A3E12)
+        : eighties
+        ? const Color(0xFF1E3A96)
         : kBrandNavy;
     Widget wordsRow(String label, StandingWords words) {
       return Padding(
@@ -1721,7 +1780,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           const SizedBox(height: 8),
           if (arrival != null) ...<Widget>[
             Text(
-              'The New Hand at the Desk',
+              changeoverArrivalHeading(_closedSpan.index),
               style: brandSerif(
                 fontSize: 17,
                 color: ink,
@@ -1761,8 +1820,15 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           wordsRow('The Dynasty', vocabulary.dynasty),
           const SizedBox(height: 10),
           Text(
-            'The words are new; the thresholds they stand on are '
-            'the settled thresholds of the card, unmoved.',
+            // Era 7's panel states the thresholds without
+            // the newness claim (Mockup 42): its vocabulary
+            // stands unauthored, and the panel reads the
+            // standing set in its place.
+            _newSpan.index == 7
+                ? 'The thresholds beneath the words are the '
+                      'settled thresholds of the card, unmoved.'
+                : 'The words are new; the thresholds they stand on are '
+                      'the settled thresholds of the card, unmoved.',
             style: brandSerif(fontSize: 15, color: ink),
           ),
           if (_newSpan.index == 2) ...<Widget>[
@@ -1804,10 +1870,23 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               style: brandSerif(fontSize: 15, color: ink),
             ),
           ],
+          if (_newSpan.index == 6) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Senior Research Analyst and Computer '
+              'Coordinator to 1992, Senior Research Analyst '
+              'and Network Coordinator through 1995, Senior '
+              'Research Analyst and Online Coordinator from '
+              '1996.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
           if (_newSpan.index == 2 ||
               _newSpan.index == 3 ||
               _newSpan.index == 4 ||
-              _newSpan.index == 5) ...<Widget>[
+              _newSpan.index == 5 ||
+              _newSpan.index == 6) ...<Widget>[
             const SizedBox(height: 6),
             Text(
               'The venture book opens with the holdings carried '
@@ -1937,6 +2016,31 @@ Widget ventureFeedPanel(EraReport report) {
           '1980, and the deferred interest of 1945 to 1952 '
           'runs on toward its last payment in a later '
           'book, the record standing open at its mark.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+      ],
+      // Era 6's feed statement (the Era 6 transition build,
+      // on Mockup 42's record): the Young Loan's standing
+      // stated in words at the era's close — reunification
+      // funded its deferred interest in 1990, and the tail
+      // runs on the funding bonds to its last payment on
+      // October 3, 2010, in Era 9's book. The stage's cash
+      // amount on the firm's line stands unverified in the
+      // catalog's register (U-3) and is not booked, on the
+      // U-10 precedent.
+      if (report.eraIndex == 6 &&
+          report.ventureFeed.any(
+            (VentureFeedRow row) =>
+                row.name == 'German Government International Loan',
+          )) ...<Widget>[
+        const SizedBox(height: 6),
+        Text(
+          'The Young Loan\u2019s record stands carried, not '
+          'closed: on October 3, 1990, reunification made '
+          'the deferred interest of 1945 to 1952 payable, '
+          'funded by twenty-year funding bonds, and the '
+          'tail runs on those bonds to its last payment on '
+          'October 3, 2010, in Era 9\u2019s book.',
           style: brandSerif(fontSize: 15, color: kInkBrown),
         ),
       ],

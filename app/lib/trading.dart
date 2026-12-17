@@ -67,6 +67,9 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
+import 'exchange_traded_funds.dart';
+import 'index_levels.dart';
+import 'index_options.dart';
 import 'founding.dart';
 import 'commission.dart';
 import 'house_state.dart';
@@ -393,6 +396,62 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     }
   }
 
+  /// The index desk's working state (Decision 144): the
+  /// true series, loaded once for the floor's standing; the
+  /// ticket's choices, in the equity ticket's manner; and
+  /// the desk's last word. The positions themselves stand in
+  /// the house state.
+  IndexLevels? _indexLevels;
+  String _indexSymbol = 'OEX';
+  bool _indexIsPut = false;
+  int _indexContracts = 1;
+  int? _indexStrikeHundredths;
+  GameDate? _indexExpiryMonth;
+  String? _indexMessage;
+
+  /// Loads the true index series for the desk and the
+  /// funds: the load is the dataset's own, shared with
+  /// every reading (lib/index_levels.dart). A failed load
+  /// leaves the desk standing announced and unpriced, and
+  /// the section says so.
+  Future<void> _loadIndexLevels() async {
+    try {
+      final IndexLevels levels = await loadIndexLevels();
+      if (mounted) {
+        setState(() {
+          _indexLevels = levels;
+        });
+        _settleIndexOptionsExpired();
+      }
+    } catch (_) {
+      // The desk states the series' absence plainly.
+    }
+  }
+
+  /// Settles the index desk's expired contracts at the
+  /// morning the floor stands on, in the equity desk's
+  /// manner: cash settlement entire against the true
+  /// series, a week the series does not carry settling
+  /// nothing (Decision 144). Called when the floor opens
+  /// and when a step lands, once the series stands loaded.
+  void _settleIndexOptionsExpired() {
+    final HouseState? house = _session.house;
+    final IndexLevels? levels = _indexLevels;
+    if (house == null || levels == null || !indexOptionsDeskOpen(_today)) {
+      return;
+    }
+    final List<String> endings = indexOptionsSettleExpired(
+      engine: _engine,
+      positions: house.indexOptionsPositions,
+      levels: levels,
+      today: _today,
+    );
+    if (endings.isNotEmpty) {
+      _indexMessage = endings.join(' ');
+      unawaited(_session.saveNow());
+    }
+  }
+
   /// The board standing sort: the column carrying it, or null
   /// while the board stands in its resting order — the order the
   /// board has always shown, the pack order itself. The sort is
@@ -417,6 +476,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     _quantityFocusNode = FocusNode();
     _quantityFocusNode.addListener(_commitQuantityOnFocusLoss);
     _settleOptionsExpired();
+    unawaited(_loadIndexLevels());
     // While the floor is in front of the player, its save failures
     // are stated here.
     _session.onSaveError = (String message) {
@@ -875,6 +935,7 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                         // past its expiry: the desk settles
                         // those before the floor is drawn again.
                         _settleOptionsExpired();
+                        _settleIndexOptionsExpired();
                         if (mounted) {
                           setState(() {
                             _tradeMessage = null;
@@ -927,6 +988,14 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
                     if (optionsDeskOpen(_today)) ...<Widget>[
                       const SizedBox(height: 22),
                       _buildOptionsDesk(),
+                    ],
+                    // The exchange-traded funds (Decision 145):
+                    // the section stands on the floor from the
+                    // first fund's morning, January 29, 1993.
+                    if (etfRecordsStanding(_today).isNotEmpty &&
+                        _session.house != null) ...<Widget>[
+                      const SizedBox(height: 22),
+                      _buildEtfSection(_session.house!),
                     ],
                   ],
                 ),
@@ -1773,6 +1842,640 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
       ]);
     }
     children.addAll(_optionsPositions(house));
+    // The index desk (Decision 144): it stands on the floor
+    // inside the Options Desk's own section from March 11,
+    // 1983 — in Era 5's book, as ruled — settling against
+    // the true series.
+    if (indexOptionsDeskOpen(_today)) {
+      children.addAll(_indexDeskSection(house));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
+  /// The index desk's section (Decision 144): the standing
+  /// statement, the ticket on the standing contracts, and
+  /// the firm's index book. The ticket reads the true
+  /// series; where no series stands for the run's century,
+  /// the section states the standing and offers nothing.
+  List<Widget> _indexDeskSection(HouseState house) {
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 22),
+      Semantics(
+        header: true,
+        child: Text(
+          'Index Desk',
+          style: brandSerif(
+            fontSize: 24,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        indexDeskStandingLine(_today),
+        style: brandSerif(
+          fontSize: 14,
+          color: kInkBrown.withValues(alpha: 0.85),
+          height: 1.45,
+        ),
+      ),
+    ];
+    final IndexLevels? levels = _indexLevels;
+    if (levels == null || !trueSeriesStands()) {
+      if (_indexMessage != null) {
+        children.addAll(<Widget>[
+          const SizedBox(height: 12),
+          Text(
+            _indexMessage!,
+            style: brandSerif(
+              fontSize: 14.5,
+              color: kBrandNavy,
+              fontWeight: FontWeight.w600,
+              height: 1.45,
+            ),
+          ),
+        ]);
+      }
+      children.addAll(_indexPositionsList(house));
+      return children;
+    }
+    final IndexContractSpec spec = indexContractSpec(_indexSymbol) ?? kOexSpec;
+    final IndexSeries? series = levels.series(spec.seriesID);
+    final int? levelHundredths = series?.levelHundredthsForWeek(_today);
+    if (series == null || levelHundredths == null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 10),
+        Text(
+          'The measure carries no level for this week: a '
+          'week the series does not carry prices nothing, '
+          'and the desk offers no contract on silence.',
+          style: brandSerif(fontSize: 14, color: kInkBrown, height: 1.45),
+        ),
+      ]);
+    } else {
+      children.addAll(
+        _indexTicket(house, spec, series, levelHundredths),
+      );
+    }
+    if (_indexMessage != null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 12),
+        Text(
+          _indexMessage!,
+          style: brandSerif(
+            fontSize: 14.5,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+            height: 1.45,
+          ),
+        ),
+      ]);
+    }
+    children.addAll(_indexPositionsList(house));
+    return children;
+  }
+
+  /// The index ticket: the contract, the call or the put,
+  /// the strike ladder at 5-point intervals, the expiries
+  /// (the monthly form, and LEAPS from 1993), the modeled
+  /// premium, and the buy and write plaques.
+  List<Widget> _indexTicket(
+    HouseState house,
+    IndexContractSpec spec,
+    IndexSeries series,
+    int levelHundredths,
+  ) {
+    final TextStyle choiceStyle = brandSerif(
+      fontSize: 13.5,
+      color: kInkBrown.withValues(alpha: 0.8),
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.5,
+    );
+    final List<GameDate> expiries = indexExpiriesOn(_today);
+    GameDate expiry = expiries.first;
+    for (final GameDate standing in expiries) {
+      if (_indexExpiryMonth != null &&
+          standing.year == _indexExpiryMonth!.year &&
+          standing.month == _indexExpiryMonth!.month) {
+        expiry = standing;
+      }
+    }
+    final List<int> ladder = indexStrikeLadder(levelHundredths);
+    int strike = ladder[4];
+    if (_indexStrikeHundredths != null &&
+        ladder.contains(_indexStrikeHundredths)) {
+      strike = _indexStrikeHundredths!;
+    }
+    final int perContract = indexPremiumCentsPerContract(
+      spec: spec,
+      series: series,
+      isPut: _indexIsPut,
+      strikeHundredths: strike,
+      on: _today,
+      expiryMonth: expiry,
+    );
+    return <Widget>[
+      const SizedBox(height: 14),
+      Text(
+        spec.name,
+        style: brandSerif(
+          fontSize: 18,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'One contract settles in cash on the difference '
+        'between the settlement value and the strike, times '
+        '\$100. The premium below is the desk\u2019s modeled '
+        'premium for one contract, priced at this week\u2019s '
+        'level of the true series; a purchase is paid in '
+        'full, and a writing stands under escrow in place '
+        'of cover.',
+        style: brandSerif(
+          fontSize: 13.5,
+          color: kInkBrown.withValues(alpha: 0.8),
+          height: 1.45,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text('CONTRACT', style: choiceStyle),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final IndexContractSpec standing in kIndexContractSpecs)
+            if (indexContractStanding(standing, _today))
+              DeskPlaque(
+                label: standing.symbol,
+                width: 120,
+                height: 44,
+                fill: standing.symbol == spec.symbol
+                    ? kBrassGold
+                    : kPaperCream,
+                onPressed: () {
+                  setState(() {
+                    _indexSymbol = standing.symbol;
+                  });
+                },
+              ),
+          DeskPlaque(
+            label: 'Call',
+            width: 120,
+            height: 44,
+            fill: !_indexIsPut ? kBrassGold : kPaperCream,
+            onPressed: () {
+              setState(() {
+                _indexIsPut = false;
+              });
+            },
+          ),
+          DeskPlaque(
+            label: 'Put',
+            width: 120,
+            height: 44,
+            fill: _indexIsPut ? kBrassGold : kPaperCream,
+            onPressed: () {
+              setState(() {
+                _indexIsPut = true;
+              });
+            },
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text('EXPIRY', style: choiceStyle),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final GameDate standing in expiries)
+            DeskPlaque(
+              label: '${kMonthNames[standing.month - 1]} ${standing.year}',
+              width: 170,
+              height: 44,
+              fill: standing.year == expiry.year &&
+                      standing.month == expiry.month
+                  ? kBrassGold
+                  : kPaperCream,
+              onPressed: () {
+                setState(() {
+                  _indexExpiryMonth = standing;
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text('STRIKE', style: choiceStyle),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: <Widget>[
+          for (final int standingStrike in ladder)
+            DeskPlaque(
+              label: '${standingStrike ~/ 100}',
+              width: 120,
+              height: 44,
+              fill: standingStrike == strike ? kBrassGold : kPaperCream,
+              onPressed: () {
+                setState(() {
+                  _indexStrikeHundredths = standingStrike;
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: <Widget>[
+          Text('Contracts', style: choiceStyle),
+          const SizedBox(width: 14),
+          _StepperButton(
+            glyph: '\u2212',
+            semanticsLabel: 'One contract fewer',
+            onPressed: _indexContracts > 1
+                ? () {
+                    setState(() {
+                      _indexContracts -= 1;
+                    });
+                  }
+                : null,
+          ),
+          SizedBox(
+            width: 52,
+            child: Text(
+              '$_indexContracts',
+              textAlign: TextAlign.center,
+              style: brandSerif(fontSize: 18, color: kInkBrown),
+            ),
+          ),
+          _StepperButton(
+            glyph: '+',
+            semanticsLabel: 'One contract more',
+            onPressed: _indexContracts < kOptionsPositionLimitContracts
+                ? () {
+                    setState(() {
+                      _indexContracts += 1;
+                    });
+                  }
+                : null,
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Text(
+              'Premium ${formatCents(perContract)} a contract',
+              style: brandSerif(fontSize: 15, color: kInkBrown),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: DeskPlaque(
+              label: 'Buy',
+              height: 52,
+              fill: kEraGreen,
+              ink: kPaperCream,
+              onPressed: () {
+                final IndexOptionsResult result = buyIndexOption(
+                  engine: _engine,
+                  positions: house.indexOptionsPositions,
+                  levels: _indexLevels!,
+                  spec: spec,
+                  isPut: _indexIsPut,
+                  strikeHundredths: strike,
+                  expiryMonth: expiry,
+                  contracts: _indexContracts,
+                  today: _today,
+                  ratePercent: house.commissionRatePercent,
+                );
+                setState(() {
+                  _indexMessage = result.message;
+                });
+                if (result.done) {
+                  unawaited(_session.saveNow());
+                }
+              },
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DeskPlaque(
+              label: 'Write',
+              height: 52,
+              onPressed: () {
+                final IndexOptionsResult result = writeIndexOption(
+                  engine: _engine,
+                  positions: house.indexOptionsPositions,
+                  levels: _indexLevels!,
+                  spec: spec,
+                  isPut: _indexIsPut,
+                  strikeHundredths: strike,
+                  expiryMonth: expiry,
+                  contracts: _indexContracts,
+                  today: _today,
+                  ratePercent: house.commissionRatePercent,
+                );
+                setState(() {
+                  _indexMessage = result.message;
+                });
+                if (result.done) {
+                  unawaited(_session.saveNow());
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  /// The firm's index book: every standing contract, with
+  /// its closing and — on an American contract — its early
+  /// exercise standing.
+  List<Widget> _indexPositionsList(HouseState house) {
+    if (house.indexOptionsPositions.isEmpty) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'The Index Book',
+        style: brandSerif(
+          fontSize: 18,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 6),
+    ];
+    for (final IndexOptionsPosition position in house.indexOptionsPositions) {
+      final IndexContractSpec? spec = indexContractSpec(position.contractSymbol);
+      children.add(
+        Text(
+          '${position.contracts} ${position.contractSymbol} '
+          '${position.isPut ? 'put' : 'call'} contracts at the '
+          'strike of ${position.strikeHundredths ~/ 100}, expiring '
+          '${kMonthNames[position.expiryMonth - 1]} '
+          '${position.expiryYear}: '
+          '${position.isLong ? 'held' : 'written, its escrow standing at ${formatCents(position.escrowCents)}'}, '
+          'premium ${formatCents(position.premiumCents)}.',
+          style: brandSerif(fontSize: 14.5, color: kInkBrown, height: 1.5),
+        ),
+      );
+      children.add(const SizedBox(height: 8));
+      children.add(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: <Widget>[
+            if (_indexLevels != null)
+              DeskPlaque(
+                label: 'Close the Standing',
+                width: 200,
+                height: 44,
+                onPressed: () {
+                  final IndexOptionsResult result = closeIndexOption(
+                    engine: _engine,
+                    positions: house.indexOptionsPositions,
+                    levels: _indexLevels!,
+                    position: position,
+                    today: _today,
+                    ratePercent: house.commissionRatePercent,
+                  );
+                  setState(() {
+                    _indexMessage = result.message;
+                  });
+                  if (result.done) {
+                    unawaited(_session.saveNow());
+                  }
+                },
+              ),
+            if (position.isLong && spec != null && spec.americanExercise)
+              DeskPlaque(
+                label: 'Exercise Now',
+                width: 170,
+                height: 44,
+                onPressed: _indexLevels == null
+                    ? null
+                    : () {
+                        final IndexOptionsResult result = exerciseIndexOption(
+                          engine: _engine,
+                          positions: house.indexOptionsPositions,
+                          levels: _indexLevels!,
+                          position: position,
+                          today: _today,
+                        );
+                        setState(() {
+                          _indexMessage = result.message;
+                        });
+                        if (result.done) {
+                          unawaited(_session.saveNow());
+                        }
+                      },
+              ),
+            if (position.isLong)
+              DeskPlaque(
+                label: position.exerciseByExceptionOff
+                    ? 'Exception Stands Off'
+                    : 'Exception Stands On',
+                width: 210,
+                height: 44,
+                fill: position.exerciseByExceptionOff
+                    ? kPaperCream
+                    : kBrassGold,
+                onPressed: () {
+                  setState(() {
+                    position.exerciseByExceptionOff =
+                        !position.exerciseByExceptionOff;
+                    _indexMessage = position.exerciseByExceptionOff
+                        ? 'The contrary instruction stands on the '
+                              'contract: the exception will not '
+                              'exercise it.'
+                        : 'The contrary instruction is lifted: the '
+                              'exception stands on the contract '
+                              'again.';
+                  });
+                  unawaited(_session.saveNow());
+                },
+              ),
+          ],
+        ),
+      );
+      children.add(const SizedBox(height: 10));
+    }
+    return children;
+  }
+
+  /// The exchange-traded funds' section (Decision 145): the
+  /// record list in the desk's words, and the firm's own
+  /// dealing in the priced funds — whole shares at the
+  /// week's computed standing, under label.
+  Widget _buildEtfSection(HouseState house) {
+    final IndexLevels? levels = _indexLevels;
+    final List<Widget> children = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          'Exchange-Traded Funds',
+          style: brandSerif(
+            fontSize: 24,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'The average, sold as a share: the record funds '
+        'trade on an exchange in whole shares, priced under '
+        'label from the measure each tracks, where a true '
+        'series stands. A fund whose measure stands a named '
+        'gap stands named and dated, and unpriced.',
+        style: brandSerif(
+          fontSize: 14,
+          color: kInkBrown.withValues(alpha: 0.85),
+          height: 1.45,
+        ),
+      ),
+    ];
+    if (levels == null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 10),
+        Text(
+          'The true series is not standing on this floor '
+          'yet: the funds stand named, and no price stands.',
+          style: brandSerif(fontSize: 14, color: kInkBrown, height: 1.45),
+        ),
+      ]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    for (final EtfRecord record in etfRecordsStanding(_today)) {
+      final int? price = etfPriceCents(
+        record: record,
+        levels: levels,
+        date: _today,
+      );
+      EtfPosition? standing;
+      for (final EtfPosition position in house.etfPositions) {
+        if (position.fundID == record.id) {
+          standing = position;
+        }
+      }
+      children.add(const SizedBox(height: 12));
+      children.add(
+        Text(
+          etfStandingLine(record: record, levels: levels, date: _today) +
+              (price != null
+                  ? ' This week\u2019s computed standing stands at '
+                        '${formatCents(price)} a share.'
+                  : '') +
+              (standing != null && !standing.isEmpty
+                  ? ' The firm holds ${standing.shares} shares at '
+                        '${formatCents(standing.costCents)} of cost.'
+                  : ''),
+          style: brandSerif(fontSize: 14.5, color: kInkBrown, height: 1.5),
+        ),
+      );
+      if (price != null) {
+        children.add(const SizedBox(height: 8));
+        children.add(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: <Widget>[
+              DeskPlaque(
+                label: 'Buy 10 ${record.symbol}',
+                width: 190,
+                height: 44,
+                onPressed: () {
+                  final int commission = etfCommissionCents(
+                    schedule: _engine.commissions,
+                    house: house,
+                    date: _today,
+                    priceCents: price,
+                    shares: 10,
+                  );
+                  final EtfTradeResult result = buyEtfForFirm(
+                    engine: _engine,
+                    positions: house.etfPositions,
+                    levels: levels,
+                    record: record,
+                    shares: 10,
+                    commissionCents: commission,
+                    today: _today,
+                  );
+                  setState(() {
+                    _indexMessage = result.message;
+                  });
+                  if (result.done) {
+                    unawaited(_session.saveNow());
+                  }
+                },
+              ),
+              if (standing != null && standing.shares >= 10)
+                DeskPlaque(
+                  label: 'Sell 10 ${record.symbol}',
+                  width: 190,
+                  height: 44,
+                  onPressed: () {
+                    final int commission = etfCommissionCents(
+                      schedule: _engine.commissions,
+                      house: house,
+                      date: _today,
+                      priceCents: price,
+                      shares: 10,
+                    );
+                    final EtfTradeResult result = sellEtfForFirm(
+                      engine: _engine,
+                      positions: house.etfPositions,
+                      levels: levels,
+                      record: record,
+                      shares: 10,
+                      commissionCents: commission,
+                      today: _today,
+                    );
+                    setState(() {
+                      _indexMessage = result.message;
+                    });
+                    if (result.done) {
+                      unawaited(_session.saveNow());
+                    }
+                  },
+                ),
+            ],
+          ),
+        );
+      }
+    }
+    if (_indexMessage != null) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 12),
+        Text(
+          _indexMessage!,
+          style: brandSerif(
+            fontSize: 14.5,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+            height: 1.45,
+          ),
+        ),
+      ]);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,

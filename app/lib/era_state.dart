@@ -383,15 +383,54 @@ const ReportCardVocabulary kEra5ReportCardVocabulary =
       ),
     );
 
+/// Era 6's standing vocabulary (Decision 140), standing
+/// whole over Decision 101's thresholds unchanged: the
+/// internet age's own words for the same five bands —
+/// the firm in the long rise's words, the book in the
+/// hit counter's words, the circle in the address book's
+/// words, the house in the lit screen's words, and the
+/// dynasty in the door that never closes. The
+/// alternatives the research offered (Dot-Com Darling;
+/// Bookmarked by Everyone; First in the Rolodex) were
+/// not taken.
+const ReportCardVocabulary kEra6ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'Surfing the Boom',
+        middle: 'Riding the Rise',
+        weak: 'Wiped Out',
+      ),
+      clientBook: StandingWords(
+        strong: 'Hits by the Million',
+        middle: 'A Steady Stream',
+        weak: 'No Hits at All',
+      ),
+      innerCircle: StandingWords(
+        strong: 'On the Buddy List',
+        middle: 'In the Address Book',
+        weak: 'Off the List',
+      ),
+      house: StandingWords(
+        strong: 'Every Screen Lit',
+        middle: 'One Screen Dark',
+        weak: 'One Screen Only',
+      ),
+      dynasty: StandingWords(
+        strong: 'Open Around the Clock',
+        middle: 'Closed Once',
+        weak: 'Closed More Than Once',
+      ),
+    );
+
 /// The standing vocabulary of the era of the given index
-/// (Decision 99). Era 1's, Era 2's, Era 3's, Era 4's, and
-/// Era 5's sets stand authored; every later era reads
-/// Era 1's set until its own is authored, the way every
-/// date the game can currently reach reads the broadsheet
-/// newspaper (Decision 91's pattern) — each era's set
-/// slots into this one choice point as it is written, and
-/// the Legacy Report at 2026 reads its bands from the
-/// same point.
+/// (Decision 99). Era 1's, Era 2's, Era 3's, Era 4's,
+/// Era 5's, and Era 6's sets stand authored; every later
+/// era reads Era 1's set until its own is authored, the
+/// way every date the game can currently reach reads the
+/// broadsheet newspaper (Decision 91's pattern) — each
+/// era's set slots into this one choice point as it is
+/// written, and the Legacy Report at 2026 reads its
+/// bands from the same point.
 ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
   return switch (eraIndex) {
     1 => kEra1ReportCardVocabulary,
@@ -399,6 +438,7 @@ ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
     3 => kEra3ReportCardVocabulary,
     4 => kEra4ReportCardVocabulary,
     5 => kEra5ReportCardVocabulary,
+    6 => kEra6ReportCardVocabulary,
     _ => kEra1ReportCardVocabulary,
   };
 }
@@ -661,21 +701,110 @@ const List<String> kEra5ArrivalPassage = <String>[
       'new assistant is glad to be counted among them.',
 ];
 
+/// The Era 6 assistant's departure passage, entire, as the
+/// changeover card 'A Letter from Houston' carries it
+/// (Decision 139: the successor is Candidate One, The
+/// Astronaut Trainee; the passage stands verbatim from
+/// ERA6-PEOPLE-RESEARCH-2026-12-16-v1, section 8.1).
+const List<String> kEra6DeparturePassage = <String>[
+  'The assistant has news, and it arrived in an envelope '
+      'with a government frank, and the assistant has read '
+      'it eleven times. In June the space agency chose '
+      'fifteen new astronaut candidates from nearly two '
+      'thousand applications, pilots and mission '
+      'specialists together, to train in Houston for a '
+      'year and to be judged at the end of it. The '
+      'assistant applied in the spring, in secret, with '
+      'the application weighed and reweighed like a trade '
+      'the assistant had no authority to place. The letter '
+      'says the assistant is to report for training. The '
+      'letter does not promise a flight. The assistant '
+      'wants the firm to hear that part plainly, because '
+      'the assistant has no intention of promising one '
+      'either.',
+  'Nothing in this room is being left in disorder. The '
+      'ledgers are balanced. The screen is logged off and '
+      'the password is sealed in the envelope in the top '
+      'drawer, where the new hand will find it on the '
+      'first morning. Every client file stands in its '
+      'place, and a note on the first page of each one '
+      'says what that client cares about most.',
+  'The assistant asks one favor. In the autumn, when the '
+      'shuttle flies again, the firm is to watch it '
+      'together, on the television in the back room, at '
+      'whatever hour the launch demands, and the brokers '
+      'are to think of the assistant kindly and honestly, '
+      'in that order \u2014 a trainee in a classroom in '
+      'Houston, one of fifteen, learning the machine from '
+      'the beginning, exactly as the assistant once '
+      'learned this desk. The first postcard is on the '
+      'assistant. Every postcard after that is to be '
+      'earned the hard way, one examination at a time.',
+];
+
+/// The Era 6 assistant's arrival passage, entire, as the
+/// changeover card 'The New Hand at the Screen' carries
+/// it (Decision 139; the passage stands verbatim from
+/// ERA6-PEOPLE-RESEARCH-2026-12-16-v1, section 8.3 — the
+/// arrival passage common to both candidates).
+const List<String> kEra6ArrivalPassage = <String>[
+  'The new assistant arrives on the first morning of the '
+      'new era with the morning paper under one arm and a '
+      'notebook already open to a clean page, and asks, '
+      'before the first quotation of the day, to be shown '
+      'two things: the client files, and the machine. The '
+      'new assistant has read the files in the week before '
+      'the start, has learned the tray and the screen '
+      'together, and has one question ready before any '
+      'answer: what does this house do for its clients '
+      'that no other house does, now that a client can '
+      'reach the market from a kitchen table?',
+  'The new assistant keeps the same promise the old '
+      'assistant kept. Nothing is traded, signed, or sent '
+      'on the word of the assistant alone. The assistant '
+      'prepares, presents, and explains, and the hand that '
+      'confirms is the hand of the broker. That rule does '
+      'not change with the face at the desk, and it does '
+      'not change with the wire. An order a client enters '
+      'alone, at midnight, is the client\u2019s own; an '
+      'order this house places is placed by the broker, '
+      'on the record, in the light.',
+  'The era will change the title on the door as the years '
+      'turn, and the work will grow with the title, from '
+      'the paper file to the file on the screen to the '
+      'file on the wire. The welcome does not change. This '
+      'house treats its people well, and its people look '
+      'after its clients, and the new assistant is glad '
+      'to be counted among them.',
+];
+
 /// The departure passage the changeover closing the given
 /// era carries, or null where the era's turn stands on the
 /// short built form (the one-line reason of
 /// [assistantDepartureReason]). Era 1's turn (Decision 111),
 /// Era 2's turn (Decision 114), Era 3's turn
-/// (Decision 123), and Era 4's turn (Decision 130) stand
-/// authored.
+/// (Decision 123), Era 4's turn (Decision 130), and
+/// Era 5's turn (Decision 139) stand authored.
 List<String>? changeoverDeparturePassage(int closedEraIndex) {
   return switch (closedEraIndex) {
     1 => kEra2DeparturePassage,
     2 => kEra3DeparturePassage,
     3 => kEra4DeparturePassage,
     4 => kEra5DeparturePassage,
+    5 => kEra6DeparturePassage,
     _ => null,
   };
+}
+
+/// The heading of the arrival card the changeover opening
+/// the era after the given closed era carries: the desk's
+/// hand in every authored turn but Era 6's, where the new
+/// hand takes the screen (Decision 139; ERA6-PEOPLE-
+/// RESEARCH-2026-12-16-v1, section 8.3).
+String changeoverArrivalHeading(int closedEraIndex) {
+  return closedEraIndex == 5
+      ? 'The New Hand at the Screen'
+      : 'The New Hand at the Desk';
 }
 
 /// The arrival passage the changeover opening the era after
@@ -687,6 +816,7 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
     2 => kEra3ArrivalPassage,
     3 => kEra4ArrivalPassage,
     4 => kEra5ArrivalPassage,
+    5 => kEra6ArrivalPassage,
     _ => null,
   };
 }
@@ -699,9 +829,11 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
 /// and Era 3's turn goes down the hall to the new machine
 /// ('The New Machine Down the Hall', Decision 123), and
 /// Era 4's turn joins the band ('The Band Needs a Keyboard
-/// Player', Decision 130).
+/// Player', Decision 130), and Era 5's turn writes home
+/// from Houston ('A Letter from Houston', Decision 139).
 String changeoverDepartureHeading(int closedEraIndex) {
   return switch (closedEraIndex) {
+    5 => 'A Letter from Houston',
     4 => 'The Band Needs a Keyboard Player',
     3 => 'The New Machine Down the Hall',
     2 => 'The New Lights Across Town',

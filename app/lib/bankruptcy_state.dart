@@ -162,10 +162,50 @@ bool wagePriorityReformApplies(GameDate date) {
   return date.compareTo(kWagePriorityReformFrom) >= 0;
 }
 
+/// The morning the wage priority's cap took its Era 6
+/// first keying: October 22, 1994, the Bankruptcy Reform
+/// Act of 1994 (Public Law 103-394, Section 207) rewriting
+/// Section 507(a)(3) generally and raising the cap to
+/// $4,000 for cases commenced on or after that day
+/// (Decision 142, Dec 16, 2026). The period stands at
+/// ninety days and the rank at third; the Act's widening
+/// of the class to independent-contractor sales
+/// commissions under paragraph (a)(3)(B) is recorded in
+/// the brief — the game's brokers stand inside the
+/// priority before and after, and no such claimant is
+/// designed, so no figure keys on the widening.
+const GameDate kWagePriority1994From = GameDate(
+  year: 1994,
+  month: 10,
+  day: 22,
+);
+
+/// The morning the wage priority's cap took its Era 6
+/// second keying: April 1, 1998, the first triennial
+/// adjustment under Section 104(b), raising the cap to
+/// $4,300 — read directly from the Judicial Conference
+/// notice (63 Federal Register 7179, February 12, 1998),
+/// not computed (Decision 142). The mechanism's next
+/// adjustment (April 1, 2001, $4,650) belongs to Era 7
+/// and is not carried into this era.
+const GameDate kWagePriority1998From = GameDate(
+  year: 1998,
+  month: 4,
+  day: 1,
+);
+
 int bankruptcyWagePriorityCapCents(GameDate date) {
   // Decision 129 (Dec 14, 2026): $600 through September
   // 30, 1979, $2,000 under Section 507(a)(3) from
-  // October 1, 1979.
+  // October 1, 1979. Decision 142 (Dec 16, 2026):
+  // $4,000 from October 22, 1994, and $4,300 from
+  // April 1, 1998, keyed at this same one point.
+  if (date.compareTo(kWagePriority1998From) >= 0) {
+    return 430000;
+  }
+  if (date.compareTo(kWagePriority1994From) >= 0) {
+    return 400000;
+  }
   return wagePriorityReformApplies(date) ? 200000 : 60000;
 }
 
@@ -425,7 +465,9 @@ const GameDate kSipcAmended1980From = GameDate(
 /// The Act's limit of advances per customer on a judgment
 /// morning, in cents, keyed at this one point: $50,000
 /// from December 30, 1970; $100,000 from May 21, 1978;
-/// $500,000 from October 10, 1980.
+/// $500,000 from October 10, 1980. The 1980 figures stand
+/// unamended through December 31, 1999 entire (Decision
+/// 143's confirmation): no Era 6 keying stands here.
 int sipcLimitPerCustomerCents(GameDate date) {
   if (date.compareTo(kSipcAmended1980From) >= 0) {
     return 50000000;
@@ -672,7 +714,15 @@ const int kCapitalTestMaxIndebtednessPercent = 2000;
 // basic method: the greater of $100,000 or 4 percent of
 // aggregate debit items, the percentage lowered to
 // 2 percent effective May 1, 1982, the dollar floor
-// unmoved. The mapping of aggregate debit items onto the
+// unmoved through Era 5. ERA 6 KEYING (Decision 143,
+// Dec 16, 2026): the 1992 amendments (Release No.
+// 34-31511, effective January 1, 1993) raise both floors
+// on Appendix E's phase-in — the alternative floor to
+// $250,000 and the carrying house's basic floor to
+// $250,000, each in three steps across July 1, 1993,
+// January 1, 1994, and July 1, 1994 — keyed at the two
+// floors' own choice points below; the percentages stand
+// unmoved at every date. The mapping of aggregate debit items onto the
 // game's book reads the game's aggregate indebtedness —
 // TUNING under this label, the game's book carrying no
 // customer debit ledger of the rule's own kind.
@@ -716,11 +766,62 @@ int capitalTestMaxIndebtednessPercent(
   return firstYearOfBusiness ? 800 : 1500;
 }
 
-/// The net capital floor under the rekeyed rule, in
-/// cents: $25,000 from September 1, 1975; no floor stands
-/// before it.
+/// The mornings the capital floors take their Era 6
+/// keyings (Decision 143, Dec 16, 2026): the Appendix E
+/// phase-in of the 1992 amendments to Rule 15c3-1
+/// (Release No. 34-31511, adopted November 24, 1992,
+/// effective January 1, 1993). Both floors step on the
+/// same three mornings — July 1, 1993, January 1, 1994,
+/// and July 1, 1994 — to the same full figure of
+/// $250,000, by different roads stated at each floor's
+/// own choice point below.
+const GameDate kCapitalFloorPhaseIn1993From = GameDate(
+  year: 1993,
+  month: 7,
+  day: 1,
+);
+
+/// The phase-in's second morning: January 1, 1994.
+const GameDate kCapitalFloorPhaseIn1994From = GameDate(
+  year: 1994,
+  month: 1,
+  day: 1,
+);
+
+/// The phase-in's full morning: July 1, 1994.
+const GameDate kCapitalFloorPhaseInFullFrom = GameDate(
+  year: 1994,
+  month: 7,
+  day: 1,
+);
+
+/// The net capital floor under the rekeyed rule for the
+/// game's house, in cents: no floor stands before
+/// September 1, 1975; $25,000 from that morning through
+/// June 30, 1993; and from July 1, 1993 the carrying
+/// house's own phase-in under Appendix E (a) — the game
+/// house stands at class (a)(2)(i), carrying customer
+/// accounts and holding funds and securities — $100,000
+/// from July 1, 1993, $175,000 from January 1, 1994, and
+/// $250,000 in full from July 1, 1994 (Decision 143).
+/// The single $25,000 general-business floor of Decision
+/// 134's form therefore ends as this house's figure;
+/// $25,000 survives only as the redeemable-shares class
+/// figure, which this house is not.
 int capitalTestNetCapitalFloorCents(GameDate date) {
-  return capitalTestRekeyedApplies(date) ? 2500000 : 0;
+  if (!capitalTestRekeyedApplies(date)) {
+    return 0;
+  }
+  if (date.compareTo(kCapitalFloorPhaseInFullFrom) >= 0) {
+    return 25000000;
+  }
+  if (date.compareTo(kCapitalFloorPhaseIn1994From) >= 0) {
+    return 17500000;
+  }
+  if (date.compareTo(kCapitalFloorPhaseIn1993From) >= 0) {
+    return 10000000;
+  }
+  return 2500000;
 }
 
 /// The morning the alternative standard's percentage
@@ -731,16 +832,39 @@ const GameDate kAlternativeStandardLoweredFrom = GameDate(
   day: 1,
 );
 
-/// The alternative standard's dollar floor, in cents:
-/// $100,000, unmoved through the era.
+/// The alternative standard's dollar floor before the
+/// Era 6 phase-in, in cents: $100,000, standing from the
+/// rekeying through June 30, 1993.
 const int kAlternativeStandardFloorCents = 10000000;
 
+/// The alternative standard's dollar floor on a
+/// computation morning, in cents, keyed at this one
+/// point (Decision 143): $100,000 through June 30, 1993;
+/// $150,000 from July 1, 1993; $200,000 from January 1,
+/// 1994; and $250,000 from July 1, 1994 — Appendix E's
+/// phase-in for houses electing the alternative standard
+/// under Rule 15c3-1(a)(1)(ii).
+int alternativeStandardFloorCents(GameDate date) {
+  if (date.compareTo(kCapitalFloorPhaseInFullFrom) >= 0) {
+    return 25000000;
+  }
+  if (date.compareTo(kCapitalFloorPhaseIn1994From) >= 0) {
+    return 20000000;
+  }
+  if (date.compareTo(kCapitalFloorPhaseIn1993From) >= 0) {
+    return 15000000;
+  }
+  return kAlternativeStandardFloorCents;
+}
+
 /// The alternative standard's required net capital on a
-/// computation morning, in cents: the greater of
-/// $100,000 or the standing percentage of aggregate
-/// debit items — 4 percent before May 1, 1982,
-/// 2 percent from it. Aggregate debit items read as the
-/// game's aggregate indebtedness (TUNING, stated above).
+/// computation morning, in cents: the greater of the
+/// morning's dollar floor (keyed at
+/// [alternativeStandardFloorCents]) or the standing
+/// percentage of aggregate debit items — 4 percent
+/// before May 1, 1982, 2 percent from it. Aggregate
+/// debit items read as the game's aggregate
+/// indebtedness (TUNING, stated above).
 int alternativeStandardRequiredCents(
   GameDate date, {
   required int aggregateIndebtednessCents,
@@ -748,9 +872,8 @@ int alternativeStandardRequiredCents(
   final int percent =
       date.compareTo(kAlternativeStandardLoweredFrom) >= 0 ? 2 : 4;
   final int byPercent = (aggregateIndebtednessCents * percent + 50) ~/ 100;
-  return byPercent > kAlternativeStandardFloorCents
-      ? byPercent
-      : kAlternativeStandardFloorCents;
+  final int floor = alternativeStandardFloorCents(date);
+  return byPercent > floor ? byPercent : floor;
 }
 
 /// The road a judged firm took, in the record's own words:

@@ -80,9 +80,12 @@ import 'circle.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
 import 'company.dart';
+import 'exchange_traded_funds.dart';
+import 'index_fund.dart';
+import 'index_levels.dart';
+import 'online_channel.dart';
 import 'founding.dart';
 import 'house_state.dart';
-import 'index_fund.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
 import 'tray.dart';
@@ -123,6 +126,72 @@ const String kEra4ClientBookAsset = 'assets/clients/era4-clients.json';
 /// and the era's five new clients. Loaded and merged on the
 /// Era 4 terms, the Era 5 record winning by id.
 const String kEra5ClientBookAsset = 'assets/clients/era5-clients.json';
+
+/// The Era 6 client file (the Era 6 transition build, Dec
+/// 16, 2026): the book's sixth-era people — the fourteen
+/// carried clients as full records under their standing ids,
+/// and the era's five new clients. Loaded and merged on the
+/// Era 5 terms, the Era 6 record winning by id.
+const String kEra6ClientBookAsset = 'assets/clients/era6-clients.json';
+
+/// The morning the client book's completed form stands:
+/// January 1, 1988, Era 6's opening (Decision 147, Dec 16,
+/// 2026) — two accounts per ordinary client, the
+/// client-directed retirement account beside the advised
+/// account, the retirement segment the pooled book's
+/// largest from the era's opening.
+const GameDate kRetirementSegmentFrom = GameDate(year: 1988, month: 1, day: 1);
+
+/// The morning the self-directed share's rise begins to
+/// stand in the segment's composition: 1992, as a trend and
+/// never as a single morning (Decision 147).
+const GameDate kRetirementSelfDirectedFrom = GameDate(
+  year: 1992,
+  month: 1,
+  day: 1,
+);
+
+/// The morning the Roth account joins the segment: January
+/// 1, 1998, and never before (Decision 147; the Taxpayer
+/// Relief Act of 1997).
+const GameDate kRothFrom = GameDate(year: 1998, month: 1, day: 1);
+
+/// Whether the retirement segment's completed form stands
+/// on [date]: from Era 6's opening.
+bool retirementSegmentStanding(GameDate date) =>
+    date.compareTo(kRetirementSegmentFrom) >= 0;
+
+/// The retirement segment's statement for the pooled book's
+/// summary (Decision 147): the segment the book's largest
+/// from the era's opening, stated as furniture, every
+/// proportion TUNING under the finding's own label; the
+/// self-directed share rising from 1992 as a trend; the
+/// Roth account joining on January 1, 1998 and never
+/// before.
+String retirementSegmentLine(GameDate date) {
+  final StringBuffer line = StringBuffer(
+    'The retirement money stands as the book\u2019s largest '
+    'segment: for most clients the client-directed '
+    'retirement account — at the employer\u2019s plan or its '
+    'rollover home, in funds, increasingly index and '
+    'balanced funds — is the larger account, and the one '
+    'that arrived first, standing beside the advised '
+    'account where the counsel lives.',
+  );
+  if (date.compareTo(kRetirementSelfDirectedFrom) >= 0) {
+    line.write(
+      ' The self-directed share of it has risen since '
+      '1992, as a trend and never as a single morning.',
+    );
+  }
+  if (date.compareTo(kRothFrom) >= 0) {
+    line.write(
+      ' The Roth account stands in the segment since '
+      'January 1, 1998.',
+    );
+  }
+  return line.toString();
+}
 
 /// The history line every account opens with, dated the morning
 /// the client joined the book.
@@ -615,12 +684,16 @@ Future<ClientRoster> loadClientRoster() {
     final String era5Text = await rootBundle.loadString(
       kEra5ClientBookAsset,
     );
+    final String era6Text = await rootBundle.loadString(
+      kEra6ClientBookAsset,
+    );
     final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
     for (final String eraText in <String>[
       era2Text,
       era3Text,
       era4Text,
       era5Text,
+      era6Text,
     ]) {
       for (final ClientPerson person in parseClientPeople(eraText)) {
         final int index = people.indexWhere(
@@ -1503,6 +1576,34 @@ class _ClientBookPageState extends State<ClientBookPage> {
                 height: 1.45,
               ),
             ),
+            // The retirement segment (Decision 147): the
+            // pooled book's largest segment from Era 6's
+            // opening, stated as furniture.
+            if (retirementSegmentStanding(_today)) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                retirementSegmentLine(_today),
+                style: brandSerif(
+                  fontSize: 14.5,
+                  color: kInkBrown.withValues(alpha: 0.85),
+                  height: 1.45,
+                ),
+              ),
+            ],
+            // The wire (Decision 146): the book's wire share
+            // stated from 1996, client-book mechanics under
+            // label.
+            if (wireStandingLine(_today) != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                wireStandingLine(_today)!,
+                style: brandSerif(
+                  fontSize: 14.5,
+                  color: kInkBrown.withValues(alpha: 0.85),
+                  height: 1.45,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1536,11 +1637,30 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
   GameDate get _today => _engine.clock.currentDate;
 
   ClientRoster? _roster;
+  IndexLevels? _levels;
 
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    unawaited(_loadLevels());
+  }
+
+  /// Loads the true index series for the fund panel's
+  /// standings, apart from the page's own load: the panel
+  /// states the funds named and unpriced until the series
+  /// stands, and a failed load leaves them so.
+  Future<void> _loadLevels() async {
+    try {
+      final IndexLevels levels = await loadIndexLevels();
+      if (mounted) {
+        setState(() {
+          _levels = levels;
+        });
+      }
+    } catch (_) {
+      // The panel states the series' absence plainly.
+    }
   }
 
   Future<void> _load() async {
@@ -1975,6 +2095,9 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
         ),
       );
       children.addAll(_indexFundPanel(person, account));
+      children.addAll(_retirementPanel(person, account));
+      children.addAll(_wirePanel(person, account));
+      children.addAll(_etfPanel(person, account));
       return children;
     }
     children.add(
@@ -2010,7 +2133,237 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       ),
     );
     children.addAll(_indexFundPanel(person, account));
+    children.addAll(_retirementPanel(person, account));
+    children.addAll(_wirePanel(person, account));
+    children.addAll(_etfPanel(person, account));
     return children;
+  }
+
+  /// The two accounts (Decision 147): from Era 6's opening
+  /// the client's page states the completed form — the
+  /// advised account at the firm, whose page this is, beside
+  /// the client-directed retirement account held elsewhere,
+  /// where the firm's standing is counsel about assets held
+  /// elsewhere, in a menu written elsewhere. The advised and
+  /// the self-directed are two accounts of the same client,
+  /// never two kinds of client.
+  List<Widget> _retirementPanel(
+    ClientPerson person,
+    ClientAccountState account,
+  ) {
+    if (!retirementSegmentStanding(_today) || account.isClosed) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'Two Accounts',
+        style: brandSerif(
+          fontSize: 17,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Beside this advised account, ${person.name} keeps '
+        'a client-directed retirement account — at the '
+        'employer\u2019s plan or its rollover home, in funds, '
+        'increasingly index and balanced funds. For most '
+        'clients it is the larger account, and the one that '
+        'arrived first; the firm\u2019s standing toward it is '
+        'counsel about assets held elsewhere, in a menu '
+        'written elsewhere. The two accounts are two '
+        'accounts of the one client, never two kinds of '
+        'client.'
+        '${_today.compareTo(kRothFrom) >= 0 ? ' A Roth account stands in the retirement money since January 1, 1998.' : ''}',
+        style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+      ),
+    ];
+  }
+
+  /// The wire account (Decision 146): from 1996 the client
+  /// may open the firm's wire beside the advised account —
+  /// his own orders, at the flat charge, no recommendation
+  /// given inside it. The opening stands on the account;
+  /// the advised account stands undisplaced.
+  List<Widget> _wirePanel(ClientPerson person, ClientAccountState account) {
+    if (!wireStanding(_today) || account.isClosed) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'The Wire Account',
+        style: brandSerif(
+          fontSize: 17,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+    ];
+    if (account.wireOpenedOn != null) {
+      children.add(
+        Text(
+          'The wire account stands open beside the advised '
+          'account: ${person.name} enters his own orders '
+          'there at the flat charge of \$14.95 the trade, '
+          'and no recommendation is given inside it. Orders '
+          'placed on the wire are the client\u2019s own, and '
+          'stand in this account\u2019s holdings as they '
+          'fill at the step.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+    } else {
+      children.add(
+        Text(
+          'The firm\u2019s wire stands open: ${person.name} '
+          'may open a wire account beside this advised '
+          'account, entering his own orders at the flat '
+          'charge of \$14.95 the trade, no recommendation '
+          'given inside it.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      children.add(const SizedBox(height: 10));
+      children.add(
+        DeskPlaque(
+          label: 'Open the Wire Account',
+          width: 230,
+          height: 44,
+          onPressed: () {
+            final String? refusal = openWireAccount(
+              account: account,
+              today: _today,
+            );
+            if (refusal == null) {
+              _saveBook();
+            }
+            setState(() {});
+          },
+        ),
+      );
+    }
+    return children;
+  }
+
+  /// The exchange-traded funds in the account (Decision
+  /// 145): the funds the client holds stand here at their
+  /// computed standings, under label; the desk's plaques
+  /// buy and sell whole shares at the week's standing,
+  /// where a measure stands.
+  List<Widget> _etfPanel(ClientPerson person, ClientAccountState account) {
+    final IndexLevels? levels = _levels;
+    if (levels == null || account.isClosed) {
+      return const <Widget>[];
+    }
+    final List<EtfRecord> standing = etfRecordsStanding(_today);
+    if (standing.isEmpty) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[
+      const SizedBox(height: 16),
+      Text(
+        'Exchange-Traded Funds',
+        style: brandSerif(
+          fontSize: 17,
+          color: kBrandNavy,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+    ];
+    for (final EtfRecord record in standing) {
+      final ClientEtfHolding? holding = account.etfHoldings[record.id];
+      final int? price = etfPriceCents(
+        record: record,
+        levels: levels,
+        date: _today,
+      );
+      children.add(
+        Text(
+          etfStandingLine(record: record, levels: levels, date: _today) +
+              (holding != null && !holding.isEmpty
+                  ? ' ${person.name} holds ${holding.shares} shares at '
+                        '${formatCents(holding.costCents)} of cost.'
+                  : ''),
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      if (price != null) {
+        children.add(const SizedBox(height: 8));
+        children.add(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: <Widget>[
+              if (account.cashCents >= price)
+                DeskPlaque(
+                  label: 'Buy 10 ${record.symbol}',
+                  width: 190,
+                  height: 44,
+                  onPressed: () {
+                    final int commission = etfCommissionCents(
+                      schedule: _engine.commissions,
+                      house: _session.house,
+                      date: _today,
+                      priceCents: price,
+                      shares: 10,
+                    );
+                    buyEtfForClient(
+                      engine: _engine,
+                      account: account,
+                      levels: levels,
+                      record: record,
+                      shares: 10,
+                      commissionCents: commission,
+                      today: _today,
+                    );
+                    _saveBook();
+                    setState(() {});
+                  },
+                ),
+              if (holding != null && holding.shares >= 10)
+                DeskPlaque(
+                  label: 'Sell 10 ${record.symbol}',
+                  width: 190,
+                  height: 44,
+                  onPressed: () {
+                    final int commission = etfCommissionCents(
+                      schedule: _engine.commissions,
+                      house: _session.house,
+                      date: _today,
+                      priceCents: price,
+                      shares: 10,
+                    );
+                    sellEtfForClient(
+                      engine: _engine,
+                      account: account,
+                      levels: levels,
+                      record: record,
+                      shares: 10,
+                      commissionCents: commission,
+                      today: _today,
+                    );
+                    _saveBook();
+                    setState(() {});
+                  },
+                ),
+            ],
+          ),
+        );
+      }
+      children.add(const SizedBox(height: 10));
+    }
+    return children;
+  }
+
+  /// Saves the book after a panel's dealing, on the index
+  /// fund panel's own pattern.
+  void _saveBook() {
+    unawaited(_session.saveNow());
   }
 
   /// The index fund's place in the account (Era 5,

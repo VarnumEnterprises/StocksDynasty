@@ -119,6 +119,21 @@ flutter:
     # to 1987 (ERA5-NEWS-DECK-2026-12-14-v1), loaded with the
     # earlier decks by lib/news.dart and merged in date order.
     - assets/news/news-deck-era5.json
+    # The Era 6 news deck: the fifty-seven dated items of 1988
+    # to 1999 (ERA6-NEWS-DECK-2026-12-16-v1), loaded with the
+    # earlier decks by lib/news.dart and merged in date order.
+    - assets/news/news-deck-era6.json
+    # The index levels dataset (the Data lane's collection,
+    # INDEX-LEVELS-COVERAGE-2026-12-16-v1): the cross-verified
+    # weekly levels of the S&P 100 and S&P 500 from 1983, the
+    # Nasdaq-100 from 1997, and the actual Dow from 1997, with
+    # the MidCap 400 and NYSE Composite standing as named gaps
+    # — bundled byte-identical from data-proof/index-levels and
+    # loaded by lib/index_levels.dart as the settlement
+    # measure of the index desk (Decision 144) and the pricing
+    # measure of the exchange-traded funds (Decision 145). The
+    # series belongs to the Real World Data century alone.
+    - assets/index/index-levels-v1.json
     # The Invented Century's story decks (Decisions 136 and
     # 137): the Data lane's nine era decks from data-proof/trial
     # (TRIAL-DATA-COVERAGE-2026-12-16-v1), one hundred items,
@@ -190,6 +205,14 @@ flutter:
     - assets/clients/era5-clients.json
     - assets/clients/era5-circle.json
     - assets/clients/era5-rivals.json
+    # The Era 6 people rosters (ERA6-PEOPLE-RESEARCH-2026-12-16
+    # -v1): the carried and new clients, the sixth-era circle,
+    # and the era's rival houses including the online brokers,
+    # each loaded with its earlier files and merged by its own
+    # loader on the Era 5 terms.
+    - assets/clients/era6-clients.json
+    - assets/clients/era6-circle.json
+    - assets/clients/era6-rivals.json
     # The Era 1 rival houses: the authored pool the founding
     # deals a firm's street from, by the player's own choice of
     # none to ten (Decision 23), and the houses neglect sends

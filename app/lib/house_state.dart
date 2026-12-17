@@ -54,6 +54,8 @@
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
+import 'exchange_traded_funds.dart';
+import 'index_options.dart';
 import 'options.dart';
 
 /// The stable id of the head broker's roster entry: the one
@@ -193,6 +195,8 @@ class FixtureCatalogEntry {
     required this.availableFrom,
     required this.sourceNote,
     this.monthlyLeaseCents = 0,
+    this.availableUntil,
+    this.requiresFixtureID,
   });
 
   /// The fixture's stable id, the name its ownership stands
@@ -230,11 +234,29 @@ class FixtureCatalogEntry {
   /// no look-ahead in furniture any more than in prices.
   final GameDate availableFrom;
 
+  /// The first morning the fixture can no longer be bought,
+  /// where the record closes its purchase: the line
+  /// discontinued, the model retired. Null on every entry
+  /// whose purchase stands open — a fixture already held
+  /// stands in the room regardless; the closing retires the
+  /// purchase, never the machine (the Selectric's standing,
+  /// ERA6-FIXTURE-PRICES-2026-12-16-v1).
+  final GameDate? availableUntil;
+
+  /// The fixture that must already stand in the office
+  /// before this one is offered, where the catalog steps:
+  /// the desk workstation's second, third, and fourth
+  /// screens stand behind the screens before them
+  /// (Decision 141). Null on every unstepped entry.
+  final String? requiresFixtureID;
+
   /// The citation the price stands on.
   final String sourceNote;
 
   /// Whether a firm standing on [date] can buy this fixture.
-  bool availableOn(GameDate date) => date >= availableFrom;
+  bool availableOn(GameDate date) =>
+      date >= availableFrom &&
+      (availableUntil == null || date < availableUntil!);
 }
 
 /// The Era 1 fixture catalog: the Burroughs machines at the
@@ -440,6 +462,12 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'held.',
     priceCents: 39500,
     availableFrom: GameDate(year: 1961, month: 7, day: 31),
+    // The purchase closes at Era 6's opening (the Era 6
+    // fixture research): the line was discontinued June
+    // 30, 1987, and the record retires the purchase, not
+    // the machine — a Selectric already standing in a
+    // firm's room stands in the room as it stood.
+    availableUntil: GameDate(year: 1988, month: 1, day: 1),
     sourceNote:
         'The IBM Selectric typewriter was '
         'introduced on July 31, 1961. It sold for 395 '
@@ -488,6 +516,136 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'in the same advertisement runs from 229 dollars '
         'and 95 cents to 865 dollars, its table models '
         'from 279 dollars and 95 cents.',
+  ),
+  // ------------------------------------------------------------
+  // The Era 6 entries (Decision 141 and Decision 146, Dec
+  // 16, 2026; the research of record is ERA6-FIXTURE-
+  // PRICES-2026-12-16-v1): the desk workstation — the desk
+  // screen at last, in the service bureau's form — and the
+  // internet connection the firm's own wire stands on.
+  // The workstation steps: the first screen stands on the
+  // head desk, and each further screen stands behind the
+  // one before it, to the documented four-screen ceiling
+  // of the era's trading desks. Each step is its own
+  // workstation at the same monthly charge.
+  // ------------------------------------------------------------
+  FixtureCatalogEntry(
+    id: 'desk-workstation',
+    name: 'Desk Quotation Workstation',
+    description:
+        'A quotation workstation on the head desk: '
+        'the last sale, the book of the day, and the '
+        'client\u2019s standing, on a screen at the '
+        'broker\u2019s elbow, kept by the service bureau '
+        'that keeps the Street\u2019s machines. The first '
+        'screen of the room, after three eras of waiting '
+        'in the register.',
+    priceCents: 0,
+    monthlyLeaseCents: 22500,
+    availableFrom: GameDate(year: 1988, month: 1, day: 1),
+    sourceNote:
+        'The desk quotation workstation of the '
+        'era, in the ADP form: the great installations of '
+        '1988 (Merrill Lynch\u2019s 23,000 systems; '
+        'Shearson Lehman Hutton\u2019s nearly 20,000 '
+        'workstations) replaced the Quotron fleets desk '
+        'by desk. The charge stands documented as a range '
+        '— 150 to 300 dollars per workstation per month '
+        '(Computerworld, February 15, 1988) — and the '
+        'catalog\u2019s figure of 225 dollars is a TUNING '
+        'point inside that range, labeled as tuning '
+        'wherever it stands (Decision 141).',
+  ),
+  FixtureCatalogEntry(
+    id: 'desk-workstation-second',
+    name: 'Desk Quotation Workstation, Second Screen',
+    description:
+        'A second workstation screen on the head '
+        'desk, beside the first: the era\u2019s trading '
+        'desks carried two screens as a matter of course, '
+        'one for the quotations and one for the book.',
+    priceCents: 0,
+    monthlyLeaseCents: 22500,
+    availableFrom: GameDate(year: 1988, month: 1, day: 1),
+    requiresFixtureID: 'desk-workstation',
+    sourceNote:
+        'The second screen of the documented '
+        'per-desk practice (the era\u2019s trading '
+        'positions carried two to four monitors): a '
+        'second workstation at the same monthly charge — '
+        '225 dollars, a TUNING point inside the '
+        'documented range of 150 to 300 dollars per '
+        'workstation per month (Computerworld, February '
+        '15, 1988; Decision 141).',
+  ),
+  FixtureCatalogEntry(
+    id: 'desk-workstation-third',
+    name: 'Desk Quotation Workstation, Third Screen',
+    description:
+        'A third workstation screen on the head '
+        'desk: the quotations, the book, and the news of '
+        'the day standing open together, as the busiest '
+        'desks of the era stood.',
+    priceCents: 0,
+    monthlyLeaseCents: 22500,
+    availableFrom: GameDate(year: 1988, month: 1, day: 1),
+    requiresFixtureID: 'desk-workstation-second',
+    sourceNote:
+        'The third screen of the documented '
+        'per-desk practice: a third workstation at the '
+        'same monthly charge — 225 dollars, a TUNING '
+        'point inside the documented range of 150 to 300 '
+        'dollars per workstation per month (Computerworld, '
+        'February 15, 1988; Decision 141).',
+  ),
+  FixtureCatalogEntry(
+    id: 'desk-workstation-fourth',
+    name: 'Desk Quotation Workstation, Fourth Screen',
+    description:
+        'A fourth workstation screen on the head '
+        'desk: the documented ceiling of the era\u2019s '
+        'desk practice, the full row of a working '
+        'trader\u2019s desk in the boom\u2019s last years.',
+    priceCents: 0,
+    monthlyLeaseCents: 22500,
+    availableFrom: GameDate(year: 1988, month: 1, day: 1),
+    requiresFixtureID: 'desk-workstation-third',
+    sourceNote:
+        'The fourth screen, the documented '
+        'ceiling of the era\u2019s per-desk practice (a '
+        'day trader photographed May 16, 1999 at four '
+        'monitors; the operating system\u2019s support '
+        'for nine, from June 25, 1998, is a system limit '
+        'and not house practice): a fourth workstation '
+        'at the same monthly charge — 225 dollars, a '
+        'TUNING point inside the documented range of 150 '
+        'to 300 dollars per workstation per month '
+        '(Computerworld, February 15, 1988; Decision 141).',
+  ),
+  FixtureCatalogEntry(
+    id: 'internet-connection',
+    name: 'Internet Connection',
+    description:
+        'The office\u2019s connection to the wire: '
+        'the research desk\u2019s new library, the post '
+        'that travels in a moment, and — from 1996 — the '
+        'door the firm\u2019s own online channel stands '
+        'behind, where clients reach their accounts at '
+        'any hour.',
+    priceCents: 0,
+    monthlyLeaseCents: 1995,
+    availableFrom: GameDate(year: 1995, month: 10, day: 1),
+    sourceNote:
+        'Unlimited access at 19 dollars and 95 '
+        'cents a month, documented from the autumn of '
+        '1995 (EarthLink\u2019s Form 10-K for 1996) and '
+        'standing as the cross-provider figure from the '
+        'end of 1996, with a one-time setup charge of 25 '
+        'dollars. The catalog\u2019s lease form charges '
+        'nothing on the day a lease is taken, so the '
+        'setup charge stands stated here, in the note, '
+        'where the record carries it, on the second '
+        'telephone line\u2019s pattern.',
   ),
 ];
 
@@ -613,7 +771,13 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'It stands out of the '
         'priced catalog, and out of the room, until a '
         'documented rental surfaces (the Teleregister wait, '
-        'ruled Dec 11, 2026).',
+        'ruled Dec 11, 2026). The Era 6 research pass of '
+        'Dec 16, 2026 searched the 1988 to 1999 sources, '
+        'the board\u2019s sixth pass, and closed empty: no '
+        'source of the era states a board rental, a charge, '
+        'or the board as a living service at all — the '
+        'maker\u2019s line ended with its purchase in 1981 '
+        '— and Decision 141 builds nothing for it.',
   ),
   FixtureRegisterEntry(
     id: 'board-enlargement',
@@ -676,6 +840,29 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'the era\u2019s documented office video. Its form is '
         'documented and no price was found, so it stands in '
         'the register beside the screen it preceded.',
+  ),
+  // The Era 6 register (ERA6 fixture research, Dec 16,
+  // 2026): the back office's computerized form is a
+  // processing service in this era, bought per trade and
+  // per account from a service bureau — its charges stand
+  // in separate price schedules the record does not carry,
+  // and the gap is named as that schedule.
+  FixtureRegisterEntry(
+    id: 'back-office-processing',
+    name: 'Back Office Processing Service',
+    standingNote:
+        'The era\u2019s back office stands in a '
+        'service bureau\u2019s machines: the largest of '
+        'them processed more than fifteen percent of the '
+        'nation\u2019s retail equity transactions in '
+        'fiscal 1998, over six hundred twenty thousand '
+        'trades a day on average and over a million on '
+        'October 28, 1997. The service is bought per trade '
+        'and per account, and its charges stand in '
+        'separate price schedules dated January 20, 1998 '
+        'that do not stand in the record read for this '
+        'catalog, so the service stands in the register, '
+        'unpriced, its gap named as that schedule.',
   ),
 ];
 
@@ -1061,11 +1248,16 @@ class HouseState {
     this.leaseOwedCents = 0,
     List<String>? watchedCompanyIDs,
     List<OptionsPosition>? optionsPositions,
+    List<IndexOptionsPosition>? indexOptionsPositions,
+    List<EtfPosition>? etfPositions,
     this.commissionRatePercent = 100,
   }) : brokers = List<StaffBroker>.of(brokers),
        fixtures = fixtures ?? <OwnedFixture>[],
        watchedCompanyIDs = watchedCompanyIDs ?? <String>[],
-       optionsPositions = optionsPositions ?? <OptionsPosition>[];
+       optionsPositions = optionsPositions ?? <OptionsPosition>[],
+       indexOptionsPositions =
+           indexOptionsPositions ?? <IndexOptionsPosition>[],
+       etfPositions = etfPositions ?? <EtfPosition>[];
 
   /// The morning the household opened: the founding morning,
   /// or the standing morning of a firm whose save predates
@@ -1151,6 +1343,26 @@ class HouseState {
   /// own manner, so an older household opens with an empty
   /// book and no position invented behind it.
   final List<OptionsPosition> optionsPositions;
+
+  /// The index desk's book (Decision 144, Dec 16, 2026):
+  /// the firm's standing contracts on the market itself,
+  /// cash-settled entire, their escrow standing inside the
+  /// positions themselves. The book stands in the
+  /// household's own file beside the equity desk's, in the
+  /// equity book's own manner — empty before the desk opens
+  /// on March 11, 1983, and on every household written
+  /// before the desk was built, read defensively so an
+  /// older household opens with an empty book.
+  final List<IndexOptionsPosition> indexOptionsPositions;
+
+  /// The exchange-traded fund book (Decision 145, Dec 16,
+  /// 2026): the firm's own holdings of the record funds,
+  /// whole shares at their computed standings, standing in
+  /// the household's own file in the options book's manner.
+  /// Empty before the first fund stands on January 29,
+  /// 1993, and on every household written before the funds
+  /// were built, read defensively.
+  final List<EtfPosition> etfPositions;
 
   /// The firm's commission rate standing, as a percent of
   /// the old fixed schedule (Decision 133): 100 stands for
@@ -1277,6 +1489,20 @@ class HouseState {
         ))
           OptionsPosition.fromJson(entry),
       ],
+      indexOptionsPositions: <IndexOptionsPosition>[
+        for (final Object? entry in asArray(
+          map['indexOptionsPositions'] ?? const <Object?>[],
+          'indexOptionsPositions',
+        ))
+          IndexOptionsPosition.fromJson(entry),
+      ],
+      etfPositions: <EtfPosition>[
+        for (final Object? entry in asArray(
+          map['etfPositions'] ?? const <Object?>[],
+          'etfPositions',
+        ))
+          EtfPosition.fromJson(entry),
+      ],
       commissionRatePercent:
           asIntOrNull(map['commissionRatePercent'], 'commissionRatePercent') ??
           100,
@@ -1302,6 +1528,15 @@ class HouseState {
       'optionsPositions': <Object?>[
         for (final OptionsPosition position in optionsPositions)
           position.toJson(),
+      ],
+    if (indexOptionsPositions.isNotEmpty)
+      'indexOptionsPositions': <Object?>[
+        for (final IndexOptionsPosition position in indexOptionsPositions)
+          position.toJson(),
+      ],
+    if (etfPositions.isNotEmpty)
+      'etfPositions': <Object?>[
+        for (final EtfPosition position in etfPositions) position.toJson(),
       ],
     if (commissionRatePercent != 100)
       'commissionRatePercent': commissionRatePercent,
@@ -1330,6 +1565,11 @@ class HouseState {
       _ownedFixturesEqual(other.fixtures, fixtures) &&
       _stringListsEqual(other.watchedCompanyIDs, watchedCompanyIDs) &&
       optionsPositionsEqual(other.optionsPositions, optionsPositions) &&
+      _indexOptionsPositionsEqual(
+        other.indexOptionsPositions,
+        indexOptionsPositions,
+      ) &&
+      _etfPositionsEqual(other.etfPositions, etfPositions) &&
       other.commissionRatePercent == commissionRatePercent;
 
   @override
@@ -1345,8 +1585,37 @@ class HouseState {
     Object.hashAll(fixtures),
     Object.hashAll(watchedCompanyIDs),
     Object.hashAll(optionsPositions),
+    Object.hashAll(indexOptionsPositions),
+    Object.hashAll(etfPositions),
     commissionRatePercent,
   );
+}
+
+bool _indexOptionsPositionsEqual(
+  List<IndexOptionsPosition> a,
+  List<IndexOptionsPosition> b,
+) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool _etfPositionsEqual(List<EtfPosition> a, List<EtfPosition> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 bool _stringListsEqual(List<String> a, List<String> b) {

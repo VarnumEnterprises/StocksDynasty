@@ -88,6 +88,14 @@ const String kEra4RivalRosterAsset = 'assets/clients/era4-rivals.json';
 /// houses, the discount houses of the May Day years.
 const String kEra5RivalRosterAsset = 'assets/clients/era5-rivals.json';
 
+/// The Era 6 rival file (the Era 6 transition build, Dec
+/// 16, 2026): the era's registers — the carried houses under
+/// their standing ids, their Era 6 records winning at load,
+/// and the era's joining houses, the online brokers of the
+/// wire years, with Franklin Templeton standing from 1992
+/// as its predecessor's successor.
+const String kEra6RivalRosterAsset = 'assets/clients/era6-rivals.json';
+
 /// The most rival houses a founding may seat (Decision 23's
 /// draft range, 0 to 10).
 const int kMaxRivalHouses = 10;
@@ -239,6 +247,7 @@ Future<RivalRoster> loadRivalRoster() {
     rootBundle.loadString(kEra3RivalRosterAsset),
     rootBundle.loadString(kEra4RivalRosterAsset),
     rootBundle.loadString(kEra5RivalRosterAsset),
+    rootBundle.loadString(kEra6RivalRosterAsset),
   ]).then((List<String> texts) {
     final RivalRoster era1 = parseRivalRoster(texts[0]);
     final List<RivalHouse> era2Houses = parseRivalHouseList(texts[1]);
@@ -250,6 +259,7 @@ Future<RivalRoster> loadRivalRoster() {
       ...parseRivalHouseList(texts[2]),
       ...parseRivalHouseList(texts[3]),
       ...parseRivalHouseList(texts[4]),
+      ...parseRivalHouseList(texts[5]),
     ]) {
       final int index = houses.indexWhere(
         (RivalHouse standing) => standing.id == house.id,

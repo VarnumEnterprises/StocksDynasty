@@ -188,7 +188,14 @@ class VentureHolding {
     if (standing == null || stagesLanded > standing.stages.length) {
       return 'Not Yet Closed';
     }
-    switch (standing.stages[stagesLanded - 1].kind) {
+    final VentureStage lastLanded = standing.stages[stagesLanded - 1];
+    // A stage carrying its own word states it (the Young
+    // Loan's reunification stage reads 'Interest Funded');
+    // every other stage reads by its kind.
+    if (lastLanded.stageWord != null) {
+      return lastLanded.stageWord!;
+    }
+    switch (lastLanded.kind) {
       case VentureStageKind.feesAtClosing:
         // The house's own offering (Decision 126) states
         // its closing as its own: what landed there was

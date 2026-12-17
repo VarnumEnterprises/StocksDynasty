@@ -253,6 +253,14 @@ FixturePurchaseOutcome buyFixture({
   if (!entry.availableOn(today)) {
     return FixturePurchaseOutcome.notYetAvailable;
   }
+  if (entry.requiresFixtureID != null &&
+      !house.ownsFixture(entry.requiresFixtureID!)) {
+    // A stepped entry (the workstation's further screens,
+    // Decision 141) stands behind the fixture before it:
+    // until that one stands in the office, this one is not
+    // offered, on the same refusal as a date not yet come.
+    return FixturePurchaseOutcome.notYetAvailable;
+  }
   if (!entry.isLease && engine.firmPortfolio.cashCents < entry.priceCents) {
     return FixturePurchaseOutcome.insufficientFunds;
   }
@@ -1202,7 +1210,10 @@ class _FixturesPageState extends State<FixturesPage> {
   Widget _body(HouseState house) {
     final List<FixtureCatalogEntry> standing = <FixtureCatalogEntry>[
       for (final FixtureCatalogEntry entry in kEra1FixtureCatalog)
-        if (entry.availableOn(_today)) entry,
+        if (entry.availableOn(_today) &&
+            (entry.requiresFixtureID == null ||
+                house.ownsFixture(entry.requiresFixtureID!)))
+          entry,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -46,6 +46,21 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 /// Element-wise list equality, in the engine's own helper's
 /// shape; the engine keeps its copy for its saves, and the app
 /// layer keeps this one for the book.
+bool _etfHoldingsEqual(
+  Map<String, ClientEtfHolding> a,
+  Map<String, ClientEtfHolding> b,
+) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final MapEntry<String, ClientEtfHolding> entry in a.entries) {
+    if (b[entry.key] != entry.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 bool _listEquals<T>(List<T> a, List<T> b) {
   if (a.length != b.length) {
     return false;
@@ -280,6 +295,47 @@ class IndexFundHolding {
   int get hashCode => Object.hash(unitsMilli, costCents);
 }
 
+/// One client's standing in one exchange-traded fund
+/// (Decision 145, Dec 16, 2026): whole shares and what they
+/// cost, the fund held in the client's own account as the
+/// index fund's holding stands — client money, never the
+/// money of the firm (Decision 98). The funds' record and
+/// pricing stand in lib/exchange_traded_funds.dart.
+class ClientEtfHolding {
+  const ClientEtfHolding({this.shares = 0, this.costCents = 0});
+
+  /// The whole shares held.
+  final int shares;
+
+  /// What the holding cost the client, in cents, the
+  /// commission included where a commission stood.
+  final int costCents;
+
+  bool get isEmpty => shares <= 0;
+
+  factory ClientEtfHolding.fromJson(Object? json) {
+    final Map<String, Object?> map = asObject(json, 'ClientEtfHolding');
+    return ClientEtfHolding(
+      shares: asInt(map['shares'], 'shares'),
+      costCents: asInt(map['costCents'], 'costCents'),
+    );
+  }
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'costCents': costCents,
+    'shares': shares,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClientEtfHolding &&
+      other.shares == shares &&
+      other.costCents == costCents;
+
+  @override
+  int get hashCode => Object.hash(shares, costCents);
+}
+
 /// One key client's standing in one firm's book: the account the
 /// firm manages, and the relationship's own record.
 class ClientAccountState {
@@ -294,7 +350,10 @@ class ClientAccountState {
     this.instructionOverride,
     this.brokerID,
     this.indexFund = const IndexFundHolding(),
+    Map<String, ClientEtfHolding>? etfHoldings,
+    this.wireOpenedOn,
   })  : holdings = holdings ?? <String, ClientHolding>{},
+        etfHoldings = etfHoldings ?? <String, ClientEtfHolding>{},
         history = history ?? <ClientHistoryEntry>[];
 
   /// The roster id of the client (lib/clients.dart).
@@ -347,6 +406,24 @@ class ClientAccountState {
   /// on every account written before the fund was built,
   /// and on every account the fund never touched.
   IndexFundHolding indexFund;
+
+  /// The account's exchange-traded fund holdings, by fund
+  /// id (Decision 145): whole shares in the client's own
+  /// account, the exact inverse of the index fund's
+  /// standing — born on an exchange, held by either book.
+  /// Empty on every account written before the funds were
+  /// built, and on every account the funds never touched.
+  final Map<String, ClientEtfHolding> etfHoldings;
+
+  /// The morning the client's wire account opened beside
+  /// the advised account (Decision 146, Dec 16, 2026): the
+  /// firm's own wire, web form, from 1996 — the client
+  /// enters his own orders there, no recommendation is
+  /// given inside it, and the advised account stands
+  /// undisplaced beside it. Null where the wire stands
+  /// unopened for this client, and on every account written
+  /// before the wire was built.
+  GameDate? wireOpenedOn;
 
   /// The relationship's record, in the order it accrued.
   final List<ClientHistoryEntry> history;
@@ -422,6 +499,16 @@ class ClientAccountState {
       indexFund: map['indexFund'] == null
           ? const IndexFundHolding()
           : IndexFundHolding.fromJson(map['indexFund']),
+      etfHoldings: <String, ClientEtfHolding>{
+        for (final MapEntry<String, Object?> entry
+            in (map['etfHoldings'] as Map<String, Object?>? ??
+                    const <String, Object?>{})
+                .entries)
+          entry.key: ClientEtfHolding.fromJson(entry.value),
+      },
+      wireOpenedOn: map['wireOpenedOn'] == null
+          ? null
+          : GameDate.fromJson(map['wireOpenedOn']),
       history: <ClientHistoryEntry>[
         for (final Object? entry in asArray(map['history'], 'history'))
           ClientHistoryEntry.fromJson(entry),
@@ -443,6 +530,13 @@ class ClientAccountState {
             entry.key: entry.value.toJson(),
         },
         if (!indexFund.isEmpty) 'indexFund': indexFund.toJson(),
+        if (etfHoldings.isNotEmpty)
+          'etfHoldings': <String, Object?>{
+            for (final MapEntry<String, ClientEtfHolding> entry
+                in etfHoldings.entries)
+              entry.key: entry.value.toJson(),
+          },
+        if (wireOpenedOn != null) 'wireOpenedOn': wireOpenedOn!.toJson(),
         if (instructionOverride != null)
           'instructionOverride': instructionOverride,
         'joinedOn': joinedOn.toJson(),
@@ -460,6 +554,8 @@ class ClientAccountState {
       other.instructionOverride == instructionOverride &&
       other.brokerID == brokerID &&
       other.indexFund == indexFund &&
+      _etfHoldingsEqual(other.etfHoldings, etfHoldings) &&
+      other.wireOpenedOn == wireOpenedOn &&
       _mapEquals(other.holdings, holdings) &&
       _listEquals(other.history, history);
 
@@ -473,6 +569,13 @@ class ClientAccountState {
         instructionOverride,
         brokerID,
         indexFund,
+        Object.hashAll(
+          etfHoldings.entries.map(
+            (MapEntry<String, ClientEtfHolding> e) =>
+                Object.hash(e.key, e.value),
+          ),
+        ),
+        wireOpenedOn,
         Object.hashAll(
           holdings.entries.map(
             (MapEntry<String, ClientHolding> e) =>

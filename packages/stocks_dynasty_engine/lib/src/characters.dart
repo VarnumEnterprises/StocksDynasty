@@ -167,7 +167,12 @@ class OfficeCharacter {
 /// carried forward from 1963 through 1966, Administrative Assistant
 /// and Research Analyst from 1967 through 1970, and Research Analyst
 /// standing alone from 1971 through 1974; the standing later titles
-/// resume from 1975 exactly as they stood.
+/// resume from 1975 exactly as they stood. Era 5's keying stands
+/// ruled by Decision 130 (Dec 14, 2026), and Era 6's by Decision 139
+/// (Dec 16, 2026): the Computer Coordinator title carried forward
+/// through 1992, Network Coordinator from 1993 through 1995, and
+/// Online Coordinator from 1996 through 1999; the standing title
+/// resumes in 2000.
 String assistantRoleTitle({required int forYear}) {
   if (forYear < 1942) return 'Office Clerk';
   if (forYear < 1946) return 'Office Secretary';
@@ -180,10 +185,19 @@ String assistantRoleTitle({required int forYear}) {
   // the decade's turn, and the machine's word in 1984.
   if (forYear < 1980) return 'Research Analyst';
   if (forYear < 1984) return 'Senior Research Analyst';
-  if (forYear < 1988) {
+  // Era 6's keying (Decision 139): the Era 5 title carried
+  // forward through 1992, the network's word from 1993
+  // through 1995, and the wire's word from 1996 through
+  // 1999; the standing title resumes in 2000.
+  if (forYear < 1993) {
     return 'Senior Research Analyst and Computer Coordinator';
   }
-  if (forYear < 1995) return 'Research Analyst';
+  if (forYear < 1996) {
+    return 'Senior Research Analyst and Network Coordinator';
+  }
+  if (forYear < 2000) {
+    return 'Senior Research Analyst and Online Coordinator';
+  }
   if (forYear < 2015) return 'Senior Analyst';
   return 'AI-Era Research Assistant';
 }
