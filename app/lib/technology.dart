@@ -45,6 +45,15 @@
 //     by the game's standing date-keyed machinery, not by a
 //     fixture.
 //
+// The television fixture (Decision 138, Dec 16, 2026)
+// stands outside the six states, on the radio's pattern
+// carried one era on: a console set bought once from
+// January 1, 1950 at its documented price, standing in
+// the room from its purchase onward, its face following
+// the era as dressing and its screen taking the market
+// in its hours from November 14, 1966. The research of
+// record is TELEVISION-FIXTURE-RESEARCH-2026-12-16-v1.
+//
 // This file holds the pass's working rules: which machines
 // stand for a household, the tape-lag table and the printed
 // tape's date, the quotations board's law, and the desk
@@ -70,6 +79,45 @@ bool blackBoxStanding(HouseState? house) =>
 /// the firm holds the set (State 5).
 bool radioStanding(HouseState? house) =>
     house?.ownsFixture('radio-console') ?? false;
+
+/// Whether the television console stands in the firm's
+/// room: the firm holds the set (Decision 138). The set
+/// takes the radio's seat one medium on — a one-time
+/// purchase from January 1, 1950, standing in the room
+/// from its purchase onward in every later era, its face
+/// following the era as dressing. The radio stands
+/// undisplaced beside it; a room may carry both.
+bool televisionStanding(HouseState? house) =>
+    house?.ownsFixture('television-console') ?? false;
+
+/// The first morning of the television's color face: the
+/// fall of 1965, when the networks' prime time turned
+/// majority-color and color sets sold in large numbers
+/// (the television research, Section 3.1). The turn is
+/// dressing under the one purchase — no second fixture is
+/// priced for it, because none happened.
+const GameDate kTelevisionColorFrom = GameDate(year: 1965, month: 9, day: 1);
+
+/// The first morning the television carries the market in
+/// its hours: November 14, 1966, when KWHY-TV in Los
+/// Angeles opened its eight-hour stock market program,
+/// the New York open to the Pacific close, its ticker
+/// fifteen minutes delayed (the television research,
+/// Section 3.3; Decision 138). Before this morning the set
+/// carries the era's ordinary fare; from it, its screen
+/// may carry market programming in market hours, as
+/// dressing — the fixture's character changes at no
+/// second purchase.
+const GameDate kTelevisionMarketProgrammingFrom = GameDate(
+  year: 1966,
+  month: 11,
+  day: 14,
+);
+
+/// Whether the market stands on the television's screen
+/// on [date]: from the morning of November 14, 1966.
+bool televisionMarketProgrammingStanding(GameDate date) =>
+    date.compareTo(kTelevisionMarketProgrammingFrom) >= 0;
 
 /// The first morning of the regulated room (State 6): the
 /// Securities Exchange Act's year. The room gains no machine
@@ -210,30 +258,12 @@ class RegulationTReset {
 /// the table the deck's announcements state and the margin
 /// build will read; no mechanic is invented for it.
 const List<RegulationTReset> kRegulationTSeries = <RegulationTReset>[
-  RegulationTReset(
-    from: GameDate(year: 1937, month: 11, day: 1),
-    percent: 40,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1945, month: 2, day: 5),
-    percent: 50,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1945, month: 7, day: 5),
-    percent: 75,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1946, month: 1, day: 21),
-    percent: 100,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1947, month: 2, day: 1),
-    percent: 75,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1949, month: 3, day: 31),
-    percent: 50,
-  ),
+  RegulationTReset(from: GameDate(year: 1937, month: 11, day: 1), percent: 40),
+  RegulationTReset(from: GameDate(year: 1945, month: 2, day: 5), percent: 50),
+  RegulationTReset(from: GameDate(year: 1945, month: 7, day: 5), percent: 75),
+  RegulationTReset(from: GameDate(year: 1946, month: 1, day: 21), percent: 100),
+  RegulationTReset(from: GameDate(year: 1947, month: 2, day: 1), percent: 75),
+  RegulationTReset(from: GameDate(year: 1949, month: 3, day: 31), percent: 50),
   // Era 3's nine resets (the Era 3 transition build, Dec
   // 14, 2026): the Board of Governors' margin table as the
   // Era 3 research carries it, verbatim — 75 in January
@@ -243,42 +273,15 @@ const List<RegulationTReset> kRegulationTSeries = <RegulationTReset>[
   // 1958, 70 in July 1960, and 50 in July 1962. Each reset
   // applies to purchases and short sales alike, and each
   // stands announced in Era 3's deck on its own morning.
-  RegulationTReset(
-    from: GameDate(year: 1951, month: 1, day: 17),
-    percent: 75,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1953, month: 2, day: 20),
-    percent: 50,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1955, month: 1, day: 4),
-    percent: 60,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1955, month: 4, day: 23),
-    percent: 70,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1958, month: 1, day: 16),
-    percent: 50,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1958, month: 8, day: 5),
-    percent: 70,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1958, month: 10, day: 16),
-    percent: 90,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1960, month: 7, day: 28),
-    percent: 70,
-  ),
-  RegulationTReset(
-    from: GameDate(year: 1962, month: 7, day: 10),
-    percent: 50,
-  ),
+  RegulationTReset(from: GameDate(year: 1951, month: 1, day: 17), percent: 75),
+  RegulationTReset(from: GameDate(year: 1953, month: 2, day: 20), percent: 50),
+  RegulationTReset(from: GameDate(year: 1955, month: 1, day: 4), percent: 60),
+  RegulationTReset(from: GameDate(year: 1955, month: 4, day: 23), percent: 70),
+  RegulationTReset(from: GameDate(year: 1958, month: 1, day: 16), percent: 50),
+  RegulationTReset(from: GameDate(year: 1958, month: 8, day: 5), percent: 70),
+  RegulationTReset(from: GameDate(year: 1958, month: 10, day: 16), percent: 90),
+  RegulationTReset(from: GameDate(year: 1960, month: 7, day: 28), percent: 70),
+  RegulationTReset(from: GameDate(year: 1962, month: 7, day: 10), percent: 50),
 ];
 
 /// The initial margin requirement standing on a morning, in
@@ -306,10 +309,7 @@ int? regulationTInitialMarginPercent(GameDate date) {
 /// The lag figures are the day's record; the binding below
 /// is the game's working of it.
 class TapeLagDay {
-  const TapeLagDay({
-    required this.date,
-    required this.lagStatement,
-  });
+  const TapeLagDay({required this.date, required this.lagStatement});
 
   /// The day the tape ran late.
   final GameDate date;
@@ -396,10 +396,7 @@ TapeLagDay? tapeLagOn({
 /// tape, the only prices printed and actable. Null where the
 /// tape keeps pace, and every standing reader reads the
 /// morning's own prices.
-GameDate? tapeAsOf({
-  required GameEngine engine,
-  required HouseState? house,
-}) {
+GameDate? tapeAsOf({required GameEngine engine, required HouseState? house}) {
   final TapeLagDay? lag = tapeLagOn(engine: engine, house: house);
   if (lag == null) {
     return null;
@@ -484,8 +481,11 @@ List<BoardEntry> quotationsBoardEntries({
       return;
     }
     chalked.add(companyID);
-    final PricePoint? point =
-        tapePriceOf(engine: engine, companyID: companyID, house: house);
+    final PricePoint? point = tapePriceOf(
+      engine: engine,
+      companyID: companyID,
+      house: house,
+    );
     entries.add(
       BoardEntry(
         companyID: companyID,
@@ -521,10 +521,7 @@ List<BoardEntry> quotationsBoardEntries({
 /// are dressing: they move nothing, charge nothing, and are
 /// found again as often as the drawer is opened.
 class DrawerEgg {
-  const DrawerEgg({
-    required this.title,
-    required this.body,
-  });
+  const DrawerEgg({required this.title, required this.body});
 
   /// The egg's heading, as the opened drawer states it.
   final String title;
@@ -540,28 +537,32 @@ class DrawerEgg {
 const List<DrawerEgg> kDrawerEggs = <DrawerEgg>[
   DrawerEgg(
     title: 'A Ticket Stub',
-    body: 'A stub from the Winter Garden, one seat in the '
+    body:
+        'A stub from the Winter Garden, one seat in the '
         'balcony, kept from the night before the firm opened. '
         'Somebody meant to remember the last evening the '
         'money was all still ahead of them.',
   ),
   DrawerEgg(
     title: 'A Key on a Brass Tag',
-    body: 'A key that fits no lock in the office, on a tag '
+    body:
+        'A key that fits no lock in the office, on a tag '
         'stamped ROOM 4. There is no Room 4. The key stays '
         'anyway; a firm throws away nothing that might one '
         'day open something.',
   ),
   DrawerEgg(
     title: 'The First Day\'s Tape',
-    body: 'A spool of ticker tape, the firm\'s first day, '
+    body:
+        'A spool of ticker tape, the firm\'s first day, '
         'kept whole and gone brown at the edges. The prices '
         'on it are nobody\'s fortune now. They were once '
         'everybody\'s.',
   ),
   DrawerEgg(
     title: 'A Note in the Assistant\'s Hand',
-    body: 'Count the tape twice. Sharpen the pencils before '
+    body:
+        'Count the tape twice. Sharpen the pencils before '
         'the open, never during. And when the board boy '
         'chalks a price wrong, correct the chalk before you '
         'correct the boy.',

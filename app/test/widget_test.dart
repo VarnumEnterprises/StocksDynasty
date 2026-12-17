@@ -17,12 +17,12 @@
 // debugSaveServices seam: a founded firm is written by the Each
 // Turn autosave as it trades, read back through a fresh store
 // instance, and restored through the title screen's Continue door;
-  // The data set tests (Decisions 136 and 137) check the
-  // founding page's century choice — both sets under their own
-  // names, nothing preselected — a founding carried through on
-  // the Invented Century's own pack, and a founded firm's saved
-  // record naming its century, the record standing first at
-  // the restore's door;
+// The data set tests (Decisions 136 and 137) check the
+// founding page's century choice — both sets under their own
+// names, nothing preselected — a founding carried through on
+// the Invented Century's own pack, and a founded firm's saved
+// record naming its century, the record standing first at
+// the restore's door;
 // a seeded firm renders as a Your Firms row with its broker and
 // figures; and a Remove deletes its file only after confirmation.
 // The Settings test checks the Saving choice persists. The
@@ -930,9 +930,8 @@ void main() {
     expect(recordText, contains('"Real World Data"'));
     late final GameDataSet? recorded;
     await tester.runAsync(() async {
-      recorded = await FirmSaveStore.inDirectory(
-        documents,
-      ).loadDataSetRecord(firmID);
+      recorded = await FirmSaveStore.inDirectory(documents)
+          .loadDataSetRecord(firmID);
     });
     expect(recorded, GameDataSet.realWorld);
 
@@ -944,9 +943,8 @@ void main() {
     // pack identity instead of the record, the firm would have
     // opened; the record governs.
     await tester.runAsync(() async {
-      await FirmSaveStore.inDirectory(
-        documents,
-      ).saveDataSetRecord(firmID, GameDataSet.inventedCentury);
+      await FirmSaveStore.inDirectory(documents)
+          .saveDataSetRecord(firmID, GameDataSet.inventedCentury);
     });
     await _leaveOfficeToTitle(tester);
     await tester.tap(find.text('Continue'));
@@ -12005,6 +12003,473 @@ void main() {
     expect(boardMeasure(house), kBoardMeasureEnlarged);
   });
 
+  // The television fixture (Decision 138, Dec 16, 2026):
+  // the broadcast receiver on the radio's pattern entire —
+  // a one-time purchase at the RCA Victor Highland's
+  // documented advertised price, standing in the catalog
+  // from Era 3's first morning and never before, charged
+  // once, and the radio undisplaced beside it.
+  test('The television stands at its researched price and '
+      'date, charged once', () {
+    final FixtureCatalogEntry television = fixtureCatalogEntry(
+      'television-console',
+    )!;
+    expect(television.isLease, isFalse);
+    expect(television.priceCents, 37500);
+    expect(
+      television.availableFrom,
+      const GameDate(year: 1950, month: 1, day: 1),
+    );
+    expect(television.name, 'Television Receiver, Console');
+
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    // The last morning of 1949 refuses: the set's date has
+    // not come, and nothing moves anywhere.
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: television,
+        today: const GameDate(year: 1949, month: 12, day: 31),
+      ),
+      FixturePurchaseOutcome.notYetAvailable,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000);
+    expect(televisionStanding(house), isFalse);
+    // Era 3's first morning sells it, at the price, once.
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: television,
+        today: const GameDate(year: 1950, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 37500);
+    expect(house.fixtureFor('television-console')?.pricePaidCents, 37500);
+    expect(televisionStanding(house), isTrue);
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: television,
+        today: const GameDate(year: 1950, month: 1, day: 2),
+      ),
+      FixturePurchaseOutcome.alreadyOwned,
+    );
+    expect(engine.firmPortfolio.cashCents, 1000000 - 37500);
+    // The radio stands undisplaced beside it: its own
+    // price, its own standing, a room carrying both.
+    expect(radioStanding(house), isFalse);
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'radio-console',
+        boughtOn: GameDate(year: 1950, month: 2, day: 1),
+        pricePaidCents: 15000,
+      ),
+    );
+    expect(radioStanding(house), isTrue);
+    expect(televisionStanding(house), isTrue);
+    // The screen's market dressing keys to its documented
+    // morning: November 14, 1966, and not a day before.
+    expect(
+      televisionMarketProgrammingStanding(
+        const GameDate(year: 1966, month: 11, day: 13),
+      ),
+      isFalse,
+    );
+    expect(
+      televisionMarketProgrammingStanding(
+        const GameDate(year: 1966, month: 11, day: 14),
+      ),
+      isTrue,
+    );
+  });
+
+  // The television through the changeovers (Decision 138):
+  // a set bought in Era 3 stands in the house through the
+  // turn into Era 4 and the turn into Era 5 whole — the
+  // fixtures are the house's own standing, and no
+  // changeover reseats them.
+  test('The television stands through the Era 3 and Era 4 '
+      'changeovers', () async {
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-dynasty-television-',
+    );
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final LineBanks banks = parseLineBanks(
+      File('assets/text/era1-line-banks.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final CharacterCustomization brokerLook = CharacterCustomization(
+      displayName: 'Elias Chen',
+      gender: GenderOption.man,
+      ethnicBackground: 'Chinese American',
+      hairStyle: 'Side Part',
+      hairColor: 'Black',
+      ageYears: 30,
+      outfit: 'Three-Piece Suit',
+    );
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1963, month: 1, day: 2),
+      headBroker: OfficeCharacter(
+        role: CharacterRole.headBroker,
+        customization: brokerLook,
+        tenureStartYear: 1950,
+      ),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1950, month: 1, day: 2);
+    final ClientBookState book = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-television-changeover',
+      services: services,
+    );
+    session.clientBook = book;
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    // The set, bought in Era 3 on the Highland's own
+    // morning, and the radio beside it, undisplaced.
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'television-console',
+        boughtOn: GameDate(year: 1951, month: 3, day: 6),
+        pricePaidCents: 37500,
+      ),
+    );
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'radio-console',
+        boughtOn: GameDate(year: 1950, month: 2, day: 1),
+        pricePaidCents: 15000,
+      ),
+    );
+    final EraState era = seedEraState(
+      engine: engine,
+      openedOn: opened,
+      book: book,
+      circle: session.circle,
+    );
+    session.era = era;
+    expect(era.eraIndex, 3);
+    reconcileEraState(
+      era: era,
+      engine: engine,
+      book: book,
+      circle: session.circle,
+    );
+    expect(era.pendingChangeover, isNotNull);
+    await completeChangeover(
+      session: session,
+      result: ChangeoverDesignResult(
+        continuingLook: brokerLook,
+        assistant: CharacterCustomization(
+          displayName: 'Ada Whitfield',
+          gender: GenderOption.woman,
+          ethnicBackground: 'European American',
+          hairStyle: 'Bob',
+          hairColor: 'Brown',
+          ageYears: 24,
+          outfit: 'Day Dress',
+        ),
+      ),
+      banks: banks,
+    );
+    expect(session.era!.eraIndex, 4);
+    expect(televisionStanding(session.house), isTrue);
+    expect(radioStanding(session.house), isTrue);
+    // The second turn: Era 4 closes at 1975, and the set
+    // stands through it whole, at the price it was bought
+    // for, on the saved record as on the living house.
+    engine.clock.moveTo(const GameDate(year: 1975, month: 1, day: 2));
+    reconcileEraState(
+      era: session.era!,
+      engine: engine,
+      book: book,
+      circle: session.circle,
+    );
+    expect(session.era!.pendingChangeover, isNotNull);
+    await completeChangeover(
+      session: session,
+      result: ChangeoverDesignResult(
+        continuingLook: brokerLook,
+        assistant: CharacterCustomization(
+          displayName: 'Ruth Calloway',
+          gender: GenderOption.woman,
+          ethnicBackground: 'European American',
+          hairStyle: 'Bob',
+          hairColor: 'Blonde',
+          ageYears: 25,
+          outfit: 'Day Dress',
+        ),
+      ),
+      banks: banks,
+    );
+    expect(session.era!.eraIndex, 5);
+    expect(televisionStanding(session.house), isTrue);
+    expect(
+      session.house!.fixtureFor('television-console')?.pricePaidCents,
+      37500,
+    );
+    final HouseState restored = await services.store.loadHouseState(
+      'firm-television-changeover',
+    );
+    expect(restored.ownsFixture('television-console'), isTrue);
+    expect(restored.ownsFixture('radio-console'), isTrue);
+  });
+
+  // The Era 3 room with the television (Decision 138): the
+  // set stands in the old building's room when the firm
+  // holds it, and the room stands exactly as it stood when
+  // it does not — the radio beside it either way.
+  testWidgets('The Era 3 room carries the television when '
+      'the set stands', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1962, month: 10, day: 15),
+      headBroker: _eraBroker(ageYears: 30),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-television-era3-room',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 3,
+      eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+    );
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'radio-console',
+        boughtOn: GameDate(year: 1950, month: 2, day: 1),
+        pricePaidCents: 15000,
+      ),
+    );
+    unawaited(session.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
+    await tester.pumpAndSettle();
+    // No set bought: the room stands as it stood, the
+    // radio in its place and no television anywhere.
+    expect(
+      find.byKey(const ValueKey<String>('room-television-console')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-radio-console')),
+      findsOneWidget,
+    );
+    // The set bought: it stands in the room, and the radio
+    // stands undisplaced beside it.
+    session.house!.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'television-console',
+        boughtOn: GameDate(year: 1951, month: 3, day: 6),
+        pricePaidCents: 37500,
+      ),
+    );
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('room-television-console')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('room-radio-console')),
+      findsOneWidget,
+    );
+  });
+
+  // The new building's rooms with the television
+  // (Decision 138): the set stands against the great wall
+  // in Era 4's room and in Era 5's, from its one purchase
+  // in Era 3 — and a firm that never bought it stands in
+  // the same rooms with no set anywhere.
+  testWidgets('The new building rooms carry the television '
+      'from its one purchase', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+
+    FirmSession sessionAt({
+      required GameDate date,
+      required int eraIndex,
+      required GameDate eraStartedOn,
+      required String firmID,
+      required bool holdsTelevision,
+    }) {
+      final GameEngine engine = _engineStandingAt(
+        pack,
+        date: date,
+        headBroker: _eraBroker(ageYears: 30),
+        assistant: _eraAssistant(),
+      );
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: firmID,
+        services: services,
+      );
+      session.clientBook = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      session.messageTray = seedMessageTray(openedOn: opened);
+      session.house = seedHouseState(
+        openedOn: opened,
+        headBrokerName: 'Elias Chen',
+      );
+      session.bankruptcy = BankruptcyState();
+      session.circle = seedInnerCircle(openedOn: opened);
+      session.era = EraState(
+        eraIndex: eraIndex,
+        eraStartedOn: eraStartedOn,
+        firmCashAtStartCents: 1000000,
+        holdingsValueAtStartCents: 0,
+      );
+      if (holdsTelevision) {
+        session.house!.fixtures.add(
+          const OwnedFixture(
+            fixtureID: 'television-console',
+            boughtOn: GameDate(year: 1951, month: 3, day: 6),
+            pricePaidCents: 37500,
+          ),
+        );
+      }
+      return session;
+    }
+
+    // Era 4, 1970: no set bought — the great wall stands
+    // as the Era 4 build left it.
+    final FirmSession era4Without = sessionAt(
+      date: const GameDate(year: 1970, month: 6, day: 1),
+      eraIndex: 4,
+      eraStartedOn: const GameDate(year: 1963, month: 1, day: 2),
+      firmID: 'firm-television-era4-without',
+      holdsTelevision: false,
+    );
+    unawaited(era4Without.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(
+      MaterialApp(home: OfficePage(session: era4Without)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('room-television-console')),
+      findsNothing,
+    );
+
+    // Era 4, 1970: the set bought in Era 3 stands against
+    // the great wall.
+    final FirmSession era4With = sessionAt(
+      date: const GameDate(year: 1970, month: 6, day: 1),
+      eraIndex: 4,
+      eraStartedOn: const GameDate(year: 1963, month: 1, day: 2),
+      firmID: 'firm-television-era4-with',
+      holdsTelevision: true,
+    );
+    unawaited(era4With.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: era4With)));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('room-television-console')),
+      findsOneWidget,
+    );
+
+    // Era 5, 1982: the same one purchase, the cable-era
+    // face — the set stands in Era 5's room whole.
+    final FirmSession era5With = sessionAt(
+      date: const GameDate(year: 1982, month: 3, day: 10),
+      eraIndex: 5,
+      eraStartedOn: const GameDate(year: 1975, month: 1, day: 2),
+      firmID: 'firm-television-era5-with',
+      holdsTelevision: true,
+    );
+    unawaited(era5With.open());
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: era5With)));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('room-television-console')),
+      findsOneWidget,
+    );
+  });
+
   // The board law (ruled Dec 12, 2026): the quotations board
   // chalks only the firm's own names — holdings first in the
   // portfolio's order, then watched names in the order they
@@ -14229,10 +14694,7 @@ void main() {
     // transition build): the research assistant's title
     // resumes in 1963.
     expect(assistantRoleTitle(forYear: 1950), 'Secretary and Analyst');
-    expect(
-      assistantRoleTitle(forYear: 1963),
-      'Secretary and Research Analyst',
-    );
+    expect(assistantRoleTitle(forYear: 1963), 'Secretary and Research Analyst');
   });
 
   test('The Era 2 catalog stands as researched', () {
@@ -15519,7 +15981,10 @@ void main() {
       isFalse,
     );
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.last.date, const GameDate(year: 2010, month: 10, day: 3));
+    expect(
+      young.stages.last.date,
+      const GameDate(year: 2010, month: 10, day: 3),
+    );
   });
 
   test('The Era 4 deck carries its markings as data', () {
@@ -15622,11 +16087,15 @@ void main() {
     // Decision 122: the cap stands at $600 with no keying
     // point inside the era.
     expect(
-      bankruptcyWagePriorityCapCents(const GameDate(year: 1963, month: 1, day: 2)),
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 1963, month: 1, day: 2),
+      ),
       60000,
     );
     expect(
-      bankruptcyWagePriorityCapCents(const GameDate(year: 1974, month: 12, day: 31)),
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 1974, month: 12, day: 31),
+      ),
       60000,
     );
   });
@@ -15680,10 +16149,7 @@ void main() {
     expect(holding.valueCents, proceeds);
     expect(holding.stagesLanded, 0);
     expect(holding.stageReachedLabel, 'Not Yet Closed');
-    expect(
-      ventureNextStageLabel(holding),
-      startsWith('Fees at Closing · '),
-    );
+    expect(ventureNextStageLabel(holding), startsWith('Fees at Closing · '));
     final int cashAtSeat = engine.firmPortfolio.cashCents;
     // Nothing lands before the closing.
     reconcileVentures(
@@ -15848,9 +16314,7 @@ void main() {
       incorporatedOn: const GameDate(year: 1955, month: 6, day: 1),
     );
     session.ventures = VentureBookState(openedOn: opened);
-    await tester.pumpWidget(
-      MaterialApp(home: FixturesPage(session: session)),
-    );
+    await tester.pumpWidget(MaterialApp(home: FixturesPage(session: session)));
     await tester.pumpAndSettle();
     final int cashBefore = engine.firmPortfolio.cashCents;
     final Finder plaque = find.text('Offer Shares to the Public');
@@ -15870,10 +16334,7 @@ void main() {
     )!;
     expect(holding.committedCents, record.offeringProceedsCents);
     expect(holding.stagesLanded, 0);
-    expect(
-      find.textContaining('stands on the venture book'),
-      findsWidgets,
-    );
+    expect(find.textContaining('stands on the venture book'), findsWidgets);
     // The closing lands the primary proceeds through the
     // venture roads, exactly once.
     reconcileVentures(
@@ -15889,16 +16350,20 @@ void main() {
     );
     // The private road stands untouched beside it: a house
     // that holds the private form seats nothing.
-    final VentureBookState privateBook = VentureBookState(
-      openedOn: opened,
-    );
+    final VentureBookState privateBook = VentureBookState(openedOn: opened);
     expect(privateBook.holdingFor(kOwnOfferingRecordID), isNull);
   });
 
   test('Listed options stand in the era form entire', () {
     // The desk opens April 26, 1973, and not a day before.
-    expect(optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 25)), isFalse);
-    expect(optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 26)), isTrue);
+    expect(
+      optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 25)),
+      isFalse,
+    );
+    expect(
+      optionsDeskOpen(const GameDate(year: 1973, month: 4, day: 26)),
+      isTrue,
+    );
     // January cycle only, three standing, nine months at the
     // longest.
     expect(
@@ -16052,7 +16517,10 @@ void main() {
     expect(find.text('The Move to the New Building'), findsOneWidget);
     // Era 4 opens in Decision 124's words.
     expect(find.textContaining('Era 4 Opens'), findsWidgets);
-    expect(find.text('The Go-Go Years and the Oil Shock, 1963 to 1974'), findsOneWidget);
+    expect(
+      find.text('The Go-Go Years and the Oil Shock, 1963 to 1974'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Shooting the Moon'), findsOneWidget);
     // The feed froze whole.
     final EraReport report = computeEraReport(session: session);
@@ -16172,10 +16640,7 @@ void main() {
     );
     expect(assistantRoleTitle(forYear: 1988), 'Research Analyst');
     // The Rock Band's heading and passages stand authored.
-    expect(
-      changeoverDepartureHeading(4),
-      'The Band Needs a Keyboard Player',
-    );
+    expect(changeoverDepartureHeading(4), 'The Band Needs a Keyboard Player');
     expect(changeoverDeparturePassage(4), kEra5DeparturePassage);
     expect(changeoverArrivalPassage(4), kEra5ArrivalPassage);
     expect(
@@ -16451,15 +16916,27 @@ void main() {
       ),
       (scheduledAfter * 60 + 50) ~/ 100,
     );
-    expect(negotiatedRatesStanding(const GameDate(year: 1975, month: 4, day: 30)), isFalse);
-    expect(negotiatedRatesStanding(const GameDate(year: 1975, month: 5, day: 1)), isTrue);
+    expect(
+      negotiatedRatesStanding(const GameDate(year: 1975, month: 4, day: 30)),
+      isFalse,
+    );
+    expect(
+      negotiatedRatesStanding(const GameDate(year: 1975, month: 5, day: 1)),
+      isTrue,
+    );
   });
 
   test('The Era 5 instruments stand in the record\u2019s form', () {
     // Puts stand in the record from June 3, 1977, and no
     // name carries them: the pilot's names stand withheld.
-    expect(optionsPutsStanding(const GameDate(year: 1977, month: 6, day: 2)), isFalse);
-    expect(optionsPutsStanding(const GameDate(year: 1977, month: 6, day: 3)), isTrue);
+    expect(
+      optionsPutsStanding(const GameDate(year: 1977, month: 6, day: 2)),
+      isFalse,
+    );
+    expect(
+      optionsPutsStanding(const GameDate(year: 1977, month: 6, day: 3)),
+      isTrue,
+    );
     // The put premium prices by the same form in its put
     // reading: an at-the-money put carries time value; a
     // deep in-the-money put carries at least its intrinsic.
@@ -16531,9 +17008,27 @@ void main() {
       ).every((GameDate m) => optionsIsCycleMonth(m.month)),
       isTrue,
     );
-    expect(optionsStrikeIntervalDollars(150, on: const GameDate(year: 1977, month: 12, day: 31)), 20);
-    expect(optionsStrikeIntervalDollars(150, on: const GameDate(year: 1978, month: 1, day: 1)), 10);
-    expect(optionsStrikeIntervalDollars(250, on: const GameDate(year: 1978, month: 1, day: 1)), 20);
+    expect(
+      optionsStrikeIntervalDollars(
+        150,
+        on: const GameDate(year: 1977, month: 12, day: 31),
+      ),
+      20,
+    );
+    expect(
+      optionsStrikeIntervalDollars(
+        150,
+        on: const GameDate(year: 1978, month: 1, day: 1),
+      ),
+      10,
+    );
+    expect(
+      optionsStrikeIntervalDollars(
+        250,
+        on: const GameDate(year: 1978, month: 1, day: 1),
+      ),
+      20,
+    );
     // The desk's help restates at its dates: the lapse
     // sentence stands in Era 4's form and not in Era 5's.
     expect(
@@ -16659,10 +17154,22 @@ void main() {
   });
 
   test('The index fund stands in its two seasons', () {
-    expect(indexFundStanding(const GameDate(year: 1976, month: 8, day: 30)), isFalse);
-    expect(indexFundStanding(const GameDate(year: 1976, month: 8, day: 31)), isTrue);
-    expect(indexFundWindowOpen(const GameDate(year: 1976, month: 12, day: 31)), isTrue);
-    expect(indexFundWindowOpen(const GameDate(year: 1977, month: 2, day: 1)), isFalse);
+    expect(
+      indexFundStanding(const GameDate(year: 1976, month: 8, day: 30)),
+      isFalse,
+    );
+    expect(
+      indexFundStanding(const GameDate(year: 1976, month: 8, day: 31)),
+      isTrue,
+    );
+    expect(
+      indexFundWindowOpen(const GameDate(year: 1976, month: 12, day: 31)),
+      isTrue,
+    );
+    expect(
+      indexFundWindowOpen(const GameDate(year: 1977, month: 2, day: 1)),
+      isFalse,
+    );
     // A placement inside the window lands in the client's
     // account, the load standing as the firm's revenue.
     final MarketDataPack pack = MarketDataPack(
@@ -16844,8 +17351,7 @@ void main() {
     );
     await _settleUntilLong(
       tester,
-      () =>
-          find.text('The Band Needs a Keyboard Player').evaluate().isNotEmpty,
+      () => find.text('The Band Needs a Keyboard Player').evaluate().isNotEmpty,
     );
     // Era 4's card closes in Decision 124's words, its feed
     // beneath it carrying both holdings open.
@@ -16932,14 +17438,12 @@ void main() {
     );
     await _settleUntilLong(
       tester,
-      () =>
-          find.text('The Band Needs a Keyboard Player').evaluate().isNotEmpty,
+      () => find.text('The Band Needs a Keyboard Player').evaluate().isNotEmpty,
     );
     expect(find.text('The Head Broker Carries On'), findsOneWidget);
     expect(find.text('A Farewell to the Head Broker'), findsNothing);
     expect(find.textContaining('Era 5 Opens'), findsWidgets);
   });
-
 }
 
 /// Reads the preferences' settled-tour record through a fresh

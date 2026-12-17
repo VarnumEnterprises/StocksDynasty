@@ -132,7 +132,8 @@ const List<BrokerPayRule> kBrokerPayRules = <BrokerPayRule>[
     weeklySalaryCents: 1000,
     shareNumerator: 1,
     shareDenominator: 3,
-    note: 'The salary stands at the record\'s one Era 1 '
+    note:
+        'The salary stands at the record\'s one Era 1 '
         'instance: a customer\'s man at 10 dollars per week '
         '(Irving '
         'M. Weiss, hired early 1929 at a midtown boutique '
@@ -258,12 +259,12 @@ class FixtureCatalogEntry {
 /// room the office stands in (lib/technology.dart), which is
 /// presentation, the fixture's proper effect under
 /// Decision 95.
-const List<FixtureCatalogEntry> kEra1FixtureCatalog =
-    <FixtureCatalogEntry>[
+const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
   FixtureCatalogEntry(
     id: 'trans-lux',
     name: 'Trans-Lux Projection Service',
-    description: 'The tape projected on a ground-glass screen '
+    description:
+        'The tape projected on a ground-glass screen '
         'the whole room reads at once, in place of one man '
         'reading a strip of paper at the dome. The projector '
         'and screen are leased with their maintenance; the '
@@ -272,7 +273,8 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
     priceCents: 0,
     monthlyLeaseCents: 5000,
     availableFrom: GameDate(year: 1927, month: 1, day: 1),
-    sourceNote: 'The base rate of the stock quotation '
+    sourceNote:
+        'The base rate of the stock quotation '
         'projection lease stood at 50 dollars a month in '
         'January 1935 (Morny v. Western Union, 40 F. Supp. '
         '193, quoting the Movie Ticker letters of that '
@@ -284,7 +286,8 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'radio-console',
     name: 'Radio Receiver, Console',
-    description: 'A floor-standing console set for the '
+    description:
+        'A floor-standing console set for the '
         'room: the market reports and closing prices the '
         'wire services broadcast, and the era\'s public '
         'moments in its own voice. It brings the firm no '
@@ -292,7 +295,8 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
         'the voice.',
     priceCents: 15000,
     availableFrom: GameDate(year: 1931, month: 1, day: 1),
-    sourceNote: 'The Philco Model 15X console at its '
+    sourceNote:
+        'The Philco Model 15X console at its '
         'documented list price of 150 dollars (June 1932), '
         'standing in the catalog for its class: the same '
         'maker\'s consoles of the window run from 100 to '
@@ -301,38 +305,46 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'burroughs-class-8',
     name: 'Burroughs Class 8 Portable Adding Machine',
-    description: 'A portable adding machine for the house '
+    description:
+        'A portable adding machine for the house '
         'books: the day totals, the client ledgers, and the '
         'cash, figured at a desk instead of in a head.',
     priceCents: 10000,
     availableFrom: GameDate(year: 1925, day: 1, month: 1),
-    sourceNote: 'Burroughs collector reference '
+    sourceNote:
+        'Burroughs collector reference '
         '(burroughsinfo.com); the price of 100 dollars is '
         'corroborated '
         'by a Burroughs Magazine advertisement of May 1927.',
   ),
   FixtureCatalogEntry(
     id: 'burroughs-class-9',
-    name: 'Burroughs Class 9 Portable Adding and '
+    name:
+        'Burroughs Class 9 Portable Adding and '
         'Subtracting Machine',
-    description: 'A portable machine that adds and subtracts: '
+    description:
+        'A portable machine that adds and subtracts: '
         'an account that runs both ways is figured both ways, '
         'at the desk where it stands.',
     priceCents: 20000,
     availableFrom: GameDate(year: 1926, month: 1, day: 1),
-    sourceNote: 'Burroughs collector reference '
+    sourceNote:
+        'Burroughs collector reference '
         '(burroughsinfo.com).',
   ),
   FixtureCatalogEntry(
     id: 'burroughs-class-7',
-    name: 'Burroughs Class 7 Moon-Hopkins Bookkeeping '
+    name:
+        'Burroughs Class 7 Moon-Hopkins Bookkeeping '
         'and Billing Machine',
-    description: 'A bookkeeping and billing machine: the '
+    description:
+        'A bookkeeping and billing machine: the '
         'house statements and the client bills, struck by '
         'machine instead of written out by hand.',
     priceCents: 65000,
     availableFrom: GameDate(year: 1923, month: 1, day: 1),
-    sourceNote: 'Burroughs collector reference '
+    sourceNote:
+        'Burroughs collector reference '
         '(burroughsinfo.com); the model stood in production '
         'from 1923 to 1957.',
   ),
@@ -346,14 +358,16 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'burroughs-classes-20-30',
     name: 'Burroughs Classes 20 to 30 Bookkeeping Machines',
-    description: 'The heavy bookkeeping machines of the '
+    description:
+        'The heavy bookkeeping machines of the '
         'regulated office: the ledgers, the statements, and '
         'the annual reports of a house whose paper the '
         'Commission now reads, figured at speed and struck '
         'clean.',
     priceCents: 155700,
     availableFrom: GameDate(year: 1941, month: 7, day: 1),
-    sourceNote: 'The price of 1,557 dollars stands on the '
+    sourceNote:
+        'The price of 1,557 dollars stands on the '
         'United States government price list of 1941 to 1942 '
         'for the Burroughs Classes 20 to 30: a government '
         'list price, not a retail one, and the entry carries '
@@ -362,26 +376,30 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'burroughs-class-10',
     name: 'Burroughs Class 10 Adding Machine',
-    description: 'A desk adding machine of the postwar '
+    description:
+        'A desk adding machine of the postwar '
         'office: quicker keys, a fuller keyboard, and the '
         'day\u2019s totals figured where the work stands.',
     priceCents: 50000,
     availableFrom: GameDate(year: 1947, month: 1, day: 1),
-    sourceNote: 'Burroughs collector reference '
+    sourceNote:
+        'Burroughs collector reference '
         '(burroughsinfo.com), the same standing as the '
         'Class 8 and Class 9 entries of Era 1.',
   ),
   FixtureCatalogEntry(
     id: 'second-telephone-line',
     name: 'A Second Telephone Line',
-    description: 'A second line into the office: one voice '
+    description:
+        'A second line into the office: one voice '
         'for the orders and one for everything else, in a '
         'decade when the telephone became the room\u2019s '
         'second ticker.',
     priceCents: 0,
     monthlyLeaseCents: 600,
     availableFrom: GameDate(year: 1938, month: 7, day: 1),
-    sourceNote: 'The New York Telephone tariff of the '
+    sourceNote:
+        'The New York Telephone tariff of the '
         'summer of 1938: six dollars a month for the line, '
         'with five dollars to put it in. The catalog\u2019s '
         'lease form charges nothing on the day a lease is '
@@ -391,13 +409,15 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'pbx-trunk',
     name: 'Private Branch Exchange, Additional Trunk',
-    description: 'An additional trunk on the office\u2019s '
+    description:
+        'An additional trunk on the office\u2019s '
         'branch exchange: the board takes another call '
         'without turning one away.',
     priceCents: 0,
     monthlyLeaseCents: 250,
     availableFrom: GameDate(year: 1938, month: 7, day: 1),
-    sourceNote: 'The New York Telephone tariff of the '
+    sourceNote:
+        'The New York Telephone tariff of the '
         'summer of 1938: two dollars and a half a month for '
         'an additional trunk on a private branch exchange.',
   ),
@@ -411,7 +431,8 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
   FixtureCatalogEntry(
     id: 'ibm-selectric',
     name: 'IBM Selectric Typewriter',
-    description: 'The electric typewriter in its new form: '
+    description:
+        'The electric typewriter in its new form: '
         'a typing element in place of the typebars, and the '
         'correspondence of the office struck clean at a '
         'speed the hand machines never reached. The machine '
@@ -419,7 +440,8 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
         'held.',
     priceCents: 39500,
     availableFrom: GameDate(year: 1961, month: 7, day: 31),
-    sourceNote: 'The IBM Selectric typewriter was '
+    sourceNote:
+        'The IBM Selectric typewriter was '
         'introduced on July 31, 1961. It sold for 395 '
         'dollars; the wide-carriage model sold for 445 '
         'dollars (contemporary newspaper account of the '
@@ -433,6 +455,39 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog =
         'dollars on January 2, 1962: the catalog figure is '
         'the introduction price, and the January 1962 step '
         'stands as this entry\u2019s own era note.',
+  ),
+  // ------------------------------------------------------------
+  // The television entry (Decision 138, Dec 16, 2026; the
+  // research of record is TELEVISION-FIXTURE-RESEARCH-
+  // 2026-12-16-v1): the broadcast receiver on the radio's
+  // pattern entire — a one-time purchase at a documented
+  // advertised price, its date traveling with it on the
+  // Trans-Lux pattern. It stands in the catalog from Era
+  // 3's first morning and in the room from its purchase
+  // onward in every later era, its face following the era
+  // as dressing (lib/founding.dart); the radio stands
+  // undisplaced beside it, each at its own price.
+  // ------------------------------------------------------------
+  FixtureCatalogEntry(
+    id: 'television-console',
+    name: 'Television Receiver, Console',
+    description:
+        'A floor-standing console set for the '
+        'room: the nightly newscast and the era\u2019s '
+        'public moments in their own pictures, and from '
+        'the autumn of 1966 the market itself in its '
+        'hours. It brings the firm no price the wire did '
+        'not bring sooner; its gift is the picture.',
+    priceCents: 37500,
+    availableFrom: GameDate(year: 1950, month: 1, day: 1),
+    sourceNote:
+        'The RCA Victor Highland, a 17-inch '
+        'console, at its documented advertised price of '
+        '375 dollars (March 6, 1951), standing in the '
+        'catalog for its class: the same maker\u2019s line '
+        'in the same advertisement runs from 229 dollars '
+        'and 95 cents to 865 dollars, its table models '
+        'from 279 dollars and 95 cents.',
   ),
 ];
 
@@ -540,12 +595,12 @@ class FixtureRegisterEntry {
 /// machines stand outside both lists, carried only as price
 /// ranges in the balance research; the register here holds
 /// the two fixtures the technology pass's rulings name.
-const List<FixtureRegisterEntry> kFixtureRegister =
-    <FixtureRegisterEntry>[
+const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
   FixtureRegisterEntry(
     id: 'teleregister-board',
     name: 'Teleregister Automatic Quotation Board',
-    standingNote: 'The automatic board of 1929: the house\'s '
+    standingNote:
+        'The automatic board of 1929: the house\'s '
         'chosen names with the previous close, the open, the '
         'day\'s high and low, and the last price, kept current '
         'by wire. The board\'s existence and its monthly-lease '
@@ -563,7 +618,8 @@ const List<FixtureRegisterEntry> kFixtureRegister =
   FixtureRegisterEntry(
     id: 'board-enlargement',
     name: 'A Larger Quotations Board',
-    standingNote: 'The board\'s measure is a technology '
+    standingNote:
+        'The board\'s measure is a technology '
         'upgrade (ruled Dec 12, 2026): a larger board, '
         'chalking more of the firm\'s names at once — '
         'fourteen in place of twelve, the two-bank form of '
@@ -575,7 +631,8 @@ const List<FixtureRegisterEntry> kFixtureRegister =
   FixtureRegisterEntry(
     id: 'dow-jones-broad-tape',
     name: 'Dow Jones Broad Tape',
-    standingNote: 'The news ticker of the Dow Jones '
+    standingNote:
+        'The news ticker of the Dow Jones '
         'service: the broad tape that brought the news of '
         'the market into the office as it happened, standing '
         'in brokers\' rooms through the era. Its existence '
@@ -595,7 +652,8 @@ const List<FixtureRegisterEntry> kFixtureRegister =
   FixtureRegisterEntry(
     id: 'quotron-desk-unit',
     name: 'Quotron Desk Quotation System',
-    standingNote: 'Scantlin Electronics\u2019 desk quotation '
+    standingNote:
+        'Scantlin Electronics\u2019 desk quotation '
         'system: the century\u2019s first desk screen, its '
         'first units installed in 1960 and brokers leasing '
         'units in some eight hundred offices by the end of '
@@ -612,7 +670,8 @@ const List<FixtureRegisterEntry> kFixtureRegister =
   FixtureRegisterEntry(
     id: 'trans-video',
     name: 'Trans-Lux Trans-Video Closed-Circuit System',
-    standingNote: 'The closed-circuit video system of '
+    standingNote:
+        'The closed-circuit video system of '
         '1959: a small desk monitor carrying the tickers, '
         'the era\u2019s documented office video. Its form is '
         'documented and no price was found, so it stands in '
@@ -711,21 +770,23 @@ class StaffBroker {
       brokerID: asString(map['brokerID'], 'brokerID'),
       name: asString(map['name'], 'name'),
       isHeadBroker: map['isHeadBroker'] == true,
-      periodCommissionCents:
-          asInt(map['periodCommissionCents'], 'periodCommissionCents'),
+      periodCommissionCents: asInt(
+        map['periodCommissionCents'],
+        'periodCommissionCents',
+      ),
       salaryOwedCents: asInt(map['salaryOwedCents'], 'salaryOwedCents'),
       shareOwedCents: asInt(map['shareOwedCents'], 'shareOwedCents'),
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'brokerID': brokerID,
-        'isHeadBroker': isHeadBroker,
-        'name': name,
-        'periodCommissionCents': periodCommissionCents,
-        'salaryOwedCents': salaryOwedCents,
-        'shareOwedCents': shareOwedCents,
-      };
+    'brokerID': brokerID,
+    'isHeadBroker': isHeadBroker,
+    'name': name,
+    'periodCommissionCents': periodCommissionCents,
+    'salaryOwedCents': salaryOwedCents,
+    'shareOwedCents': shareOwedCents,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -739,13 +800,13 @@ class StaffBroker {
 
   @override
   int get hashCode => Object.hash(
-        brokerID,
-        name,
-        isHeadBroker,
-        periodCommissionCents,
-        salaryOwedCents,
-        shareOwedCents,
-      );
+    brokerID,
+    name,
+    isHeadBroker,
+    periodCommissionCents,
+    salaryOwedCents,
+    shareOwedCents,
+  );
 }
 
 /// One fixture the office holds: the catalog item, the
@@ -798,11 +859,11 @@ class OwnedFixture {
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'boughtOn': boughtOn.toJson(),
-        'fixtureID': fixtureID,
-        if (monthlyLeaseCents > 0) 'monthlyLeaseCents': monthlyLeaseCents,
-        'pricePaidCents': pricePaidCents,
-      };
+    'boughtOn': boughtOn.toJson(),
+    'fixtureID': fixtureID,
+    if (monthlyLeaseCents > 0) 'monthlyLeaseCents': monthlyLeaseCents,
+    'pricePaidCents': pricePaidCents,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -861,13 +922,13 @@ class PayrollLine {
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'brokerID': brokerID,
-        'name': name,
-        'salaryOwedCents': salaryOwedCents,
-        'salaryPaidCents': salaryPaidCents,
-        'shareOwedCents': shareOwedCents,
-        'sharePaidCents': sharePaidCents,
-      };
+    'brokerID': brokerID,
+    'name': name,
+    'salaryOwedCents': salaryOwedCents,
+    'salaryPaidCents': salaryPaidCents,
+    'shareOwedCents': shareOwedCents,
+    'sharePaidCents': sharePaidCents,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -881,13 +942,13 @@ class PayrollLine {
 
   @override
   int get hashCode => Object.hash(
-        brokerID,
-        name,
-        salaryPaidCents,
-        sharePaidCents,
-        salaryOwedCents,
-        shareOwedCents,
-      );
+    brokerID,
+    name,
+    salaryPaidCents,
+    sharePaidCents,
+    salaryOwedCents,
+    shareOwedCents,
+  );
 }
 
 /// One settlement of the payroll: the morning it settled, the
@@ -955,12 +1016,10 @@ class PayrollRecord {
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'date': date.toJson(),
-        'lines': <Object?>[
-          for (final PayrollLine line in lines) line.toJson(),
-        ],
-        'weeks': weeks,
-      };
+    'date': date.toJson(),
+    'lines': <Object?>[for (final PayrollLine line in lines) line.toJson()],
+    'weeks': weeks,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -1003,10 +1062,10 @@ class HouseState {
     List<String>? watchedCompanyIDs,
     List<OptionsPosition>? optionsPositions,
     this.commissionRatePercent = 100,
-  })  : brokers = List<StaffBroker>.of(brokers),
-        fixtures = fixtures ?? <OwnedFixture>[],
-        watchedCompanyIDs = watchedCompanyIDs ?? <String>[],
-        optionsPositions = optionsPositions ?? <OptionsPosition>[];
+  }) : brokers = List<StaffBroker>.of(brokers),
+       fixtures = fixtures ?? <OwnedFixture>[],
+       watchedCompanyIDs = watchedCompanyIDs ?? <String>[],
+       optionsPositions = optionsPositions ?? <OptionsPosition>[];
 
   /// The morning the household opened: the founding morning,
   /// or the standing morning of a firm whose save predates
@@ -1203,57 +1262,55 @@ class HouseState {
       lastLeaseSettledOn: map['lastLeaseSettledOn'] == null
           ? null
           : GameDate.fromJson(map['lastLeaseSettledOn']),
-      leaseOwedCents:
-          asIntOrNull(map['leaseOwedCents'], 'leaseOwedCents') ?? 0,
+      leaseOwedCents: asIntOrNull(map['leaseOwedCents'], 'leaseOwedCents') ?? 0,
       watchedCompanyIDs: <String>[
         for (final Object? entry in asArray(
-            map['watchedCompanyIDs'] ?? const <Object?>[],
-            'watchedCompanyIDs'))
+          map['watchedCompanyIDs'] ?? const <Object?>[],
+          'watchedCompanyIDs',
+        ))
           asString(entry, 'watchedCompanyIDs'),
       ],
       optionsPositions: <OptionsPosition>[
         for (final Object? entry in asArray(
-            map['optionsPositions'] ?? const <Object?>[],
-            'optionsPositions'))
+          map['optionsPositions'] ?? const <Object?>[],
+          'optionsPositions',
+        ))
           OptionsPosition.fromJson(entry),
       ],
       commissionRatePercent:
-          asIntOrNull(
-            map['commissionRatePercent'],
-            'commissionRatePercent',
-          ) ??
+          asIntOrNull(map['commissionRatePercent'], 'commissionRatePercent') ??
           100,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'brokers': <Object?>[
-          for (final StaffBroker broker in brokers) broker.toJson(),
-        ],
-        'fixtures': <Object?>[
-          for (final OwnedFixture fixture in fixtures) fixture.toJson(),
-        ],
-        if (lastCapacityMonthKey != null)
-          'lastCapacityMonthKey': lastCapacityMonthKey,
-        if (lastLeaseSettledOn != null)
-          'lastLeaseSettledOn': lastLeaseSettledOn!.toJson(),
-        if (lastPayroll != null) 'lastPayroll': lastPayroll!.toJson(),
-        'lastSettledOn': lastSettledOn.toJson(),
-        if (leaseOwedCents > 0) 'leaseOwedCents': leaseOwedCents,
-        'openedOn': openedOn.toJson(),
-        if (optionsPositions.isNotEmpty)
-          'optionsPositions': <Object?>[
-            for (final OptionsPosition position in optionsPositions)
-              position.toJson(),
-          ],
-        if (commissionRatePercent != 100)
-          'commissionRatePercent': commissionRatePercent,
-        'tickerForm': tickerForm.toJson(),
-        if (watchedCompanyIDs.isNotEmpty)
-          'watchedCompanyIDs': <Object?>[
-            for (final String id in watchedCompanyIDs) id,
-          ],
-      };
+    'brokers': <Object?>[
+      for (final StaffBroker broker in brokers) broker.toJson(),
+    ],
+    'fixtures': <Object?>[
+      for (final OwnedFixture fixture in fixtures) fixture.toJson(),
+    ],
+    if (lastCapacityMonthKey != null)
+      'lastCapacityMonthKey': lastCapacityMonthKey,
+    if (lastLeaseSettledOn != null)
+      'lastLeaseSettledOn': lastLeaseSettledOn!.toJson(),
+    if (lastPayroll != null) 'lastPayroll': lastPayroll!.toJson(),
+    'lastSettledOn': lastSettledOn.toJson(),
+    if (leaseOwedCents > 0) 'leaseOwedCents': leaseOwedCents,
+    'openedOn': openedOn.toJson(),
+    if (optionsPositions.isNotEmpty)
+      'optionsPositions': <Object?>[
+        for (final OptionsPosition position in optionsPositions)
+          position.toJson(),
+      ],
+    if (commissionRatePercent != 100)
+      'commissionRatePercent': commissionRatePercent,
+    'tickerForm': tickerForm.toJson(),
+    if (watchedCompanyIDs.isNotEmpty)
+      'watchedCompanyIDs': <Object?>[
+        for (final String id in watchedCompanyIDs) id,
+      ],
+  };
 
   /// The canonical byte form of this household: the encoding
   /// the store writes, identical for identical households.
@@ -1277,19 +1334,19 @@ class HouseState {
 
   @override
   int get hashCode => Object.hash(
-        openedOn,
-        lastSettledOn,
-        lastPayroll,
-        lastCapacityMonthKey,
-        tickerForm,
-        lastLeaseSettledOn,
-        leaseOwedCents,
-        Object.hashAll(brokers),
-        Object.hashAll(fixtures),
-        Object.hashAll(watchedCompanyIDs),
-        Object.hashAll(optionsPositions),
-        commissionRatePercent,
-      );
+    openedOn,
+    lastSettledOn,
+    lastPayroll,
+    lastCapacityMonthKey,
+    tickerForm,
+    lastLeaseSettledOn,
+    leaseOwedCents,
+    Object.hashAll(brokers),
+    Object.hashAll(fixtures),
+    Object.hashAll(watchedCompanyIDs),
+    Object.hashAll(optionsPositions),
+    commissionRatePercent,
+  );
 }
 
 bool _stringListsEqual(List<String> a, List<String> b) {

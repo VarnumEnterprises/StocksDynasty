@@ -636,9 +636,7 @@ Future<MarketDataPack> loadFoundingPack(GameDataSet set) {
   return _foundingPackLoads[set] ??= rootBundle
       .loadString(set.foundingPackAsset)
       .then((String text) {
-        final MarketDataPack pack = const PackLoader().loadFromJsonString(
-          text,
-        );
+        final MarketDataPack pack = const PackLoader().loadFromJsonString(text);
         _foundingPacks[set] = pack;
         return pack;
       });
@@ -4793,6 +4791,7 @@ class _OfficePageState extends State<OfficePage> {
                       transLuxStanding: transLuxStanding(_session.house),
                       blackBoxStanding: blackBoxStanding(_session.house),
                       radioStanding: radioStanding(_session.house),
+                      televisionStanding: televisionStanding(_session.house),
                       onDrawerEgg: (int index) {
                         unawaited(_openDrawerEgg(index));
                       },
@@ -5152,6 +5151,21 @@ class _OfficeLine extends StatelessWidget {
 // binds the new room whole: hover and focus labels on
 // every door, the staff-board placement rule, and the
 // calendar in its ruled form.
+//
+// The television fixture (Decision 138, Dec 16, 2026)
+// then stands the broadcast set in both buildings from
+// its purchase: in the old building on the floor against
+// the right wall, between the quotations board and the
+// clock, its base at the desk surface's line; in the new
+// building against the great wall, the span the Era 4
+// build left standing clear. Its face follows the era
+// as dressing under the one purchase — the black-and-
+// white console, color from the fall of 1965, the
+// cable-era set from 1980 — and its screen carries the
+// era's ordinary fare until November 14, 1966, and the
+// market in its hours from that morning. The radio
+// stands undisplaced; Era 6's room takes the same
+// standing at its own build.
 // ---------------------------------------------------------------------------
 
 /// The landing a step at [pace] stepped FROM, standing at
@@ -5382,6 +5396,39 @@ _RoomDress _roomDressFor(GameDate date) {
   return fortiesDressStanding(date) ? _kRoomDressForties : _kRoomDressStanding;
 }
 
+/// The television's face in its years (Decision 138): one
+/// purchase, its face following the era as dressing — the
+/// black-and-white console of the fifties, color from the
+/// mid-1960s, and the cable-era set of the eighties. The
+/// set itself, and what its screen carries, stand in
+/// _TelevisionConsole below.
+enum _TelevisionFace {
+  /// The black-and-white console, 1950 to the color turn.
+  blackAndWhite,
+
+  /// The color console, from the fall of 1965.
+  color,
+
+  /// The cable-era set, from the eighties dress's turn.
+  cable,
+}
+
+/// The television's face on [date]: the black-and-white
+/// console until the color turn of September 1, 1965
+/// (lib/technology.dart, kTelevisionColorFrom), the color
+/// console from that morning, and the cable-era set from
+/// the eighties turn of January 1, 1980, the room's own
+/// dress key carrying the last step.
+_TelevisionFace _televisionFaceFor(GameDate date) {
+  if (eightiesDressStanding(date)) {
+    return _TelevisionFace.cable;
+  }
+  if (date.compareTo(kTelevisionColorFrom) >= 0) {
+    return _TelevisionFace.color;
+  }
+  return _TelevisionFace.blackAndWhite;
+}
+
 /// The room itself: the composed scene and its doors. A pure
 /// presentation of the standing firm's state — every figure it
 /// states (the nameplate's cash, the calendar's date, the
@@ -5400,6 +5447,7 @@ class _OfficeRoom extends StatelessWidget {
     required this.transLuxStanding,
     required this.blackBoxStanding,
     required this.radioStanding,
+    required this.televisionStanding,
     required this.onDrawerEgg,
     required this.onExit,
     required this.onTradingFloor,
@@ -5448,6 +5496,16 @@ class _OfficeRoom extends StatelessWidget {
   /// staff-board placement rule, leaving the set whole
   /// beneath it on the floor.
   final bool radioStanding;
+
+  /// Whether the television console stands in the room
+  /// (Decision 138): the set stands on the floor against
+  /// the room's wall, screen to the room on the clients'
+  /// side, from its purchase onward — in the old building
+  /// on the right wall between the board and the clock,
+  /// in the new building against the great wall the Era 4
+  /// build left standing clear. The radio stands
+  /// undisplaced beside it; a room may carry both.
+  final bool televisionStanding;
 
   /// Opens one desk drawer's egg, by the drawers' order in
   /// kDrawerEggs.
@@ -5508,6 +5566,16 @@ class _OfficeRoom extends StatelessWidget {
   /// staff board, between the glazed door and the desk.
   static const Rect _radioRect = Rect.fromLTWH(0.198, 0.66, 0.098, 0.31);
 
+  /// The television console's place in the old building:
+  /// on the floor against the right wall, between the
+  /// quotations board's right edge and the clock, its
+  /// base at the desk surface's line — the set stands
+  /// behind the desk's right end as the assistant herself
+  /// stands there, its screen clear of the board, the
+  /// book, and the clock, facing the room whole. The
+  /// room's one wall span the built room left open.
+  static const Rect _televisionRect = Rect.fromLTWH(0.809, 0.435, 0.062, 0.19);
+
   /// The clock and the calendar at the picture's far right
   /// edge.
   static const Rect _clockRect = Rect.fromLTWH(0.872, 0.045, 0.108, 0.365);
@@ -5551,42 +5619,36 @@ class _OfficeRoom extends StatelessWidget {
   // spanning the foreground from 0.19 to 0.97.
   static const Rect _nbExitRect = Rect.fromLTWH(0.006, 0.025, 0.16, 0.90);
   static const Rect _nbStaffRect = Rect.fromLTWH(0.18, 0.06, 0.102, 0.56);
-  static const Rect _nbStaffRectRisen = Rect.fromLTWH(
-    0.18,
-    0.012,
-    0.102,
-    0.55,
-  );
+  static const Rect _nbStaffRectRisen = Rect.fromLTWH(0.18, 0.012, 0.102, 0.55);
   static const Rect _nbScreenRect = Rect.fromLTWH(0.312, 0.102, 0.386, 0.195);
   static const Rect _nbBoardRect = Rect.fromLTWH(0.312, 0.315, 0.386, 0.27);
   static const Rect _nbTickerRect = Rect.fromLTWH(0.215, 0.52, 0.085, 0.19);
   static const Rect _nbRadioRect = Rect.fromLTWH(0.185, 0.66, 0.115, 0.31);
+
+  /// The television console's place in the new building:
+  /// on the floor against the great wall, right of the
+  /// brokers' desks and clear of the assistant, its base
+  /// at the head desk's surface line — the span the Era 4
+  /// build left standing clear and empty, and the wall
+  /// the Era 6 room's set stands on in its drawing
+  /// (Mockup 41 v2).
+  static const Rect _nbTelevisionRect = Rect.fromLTWH(
+    0.715,
+    0.545,
+    0.115,
+    0.20,
+  );
   static const Rect _nbClockRect = Rect.fromLTWH(0.91, 0.04, 0.084, 0.37);
   static const Rect _nbPaperRect = Rect.fromLTWH(0.845, 0.60, 0.125, 0.11);
   static const Rect _nbTrayRect = Rect.fromLTWH(0.72, 0.505, 0.105, 0.165);
   static const Rect _nbLedgerRect = Rect.fromLTWH(0.515, 0.57, 0.16, 0.125);
   static const Rect _nbBookRect = Rect.fromLTWH(0.83, 0.545, 0.045, 0.145);
-  static const Rect _nbAssistantRect = Rect.fromLTWH(
-    0.86,
-    0.32,
-    0.125,
-    0.38,
-  );
+  static const Rect _nbAssistantRect = Rect.fromLTWH(0.86, 0.32, 0.125, 0.38);
   static const Rect _nbSettingsRect = Rect.fromLTWH(0.79, 0.755, 0.15, 0.21);
-  static const Rect _nbDeskSurfaceRect = Rect.fromLTWH(
-    0.19,
-    0.70,
-    0.78,
-    0.045,
-  );
+  static const Rect _nbDeskSurfaceRect = Rect.fromLTWH(0.19, 0.70, 0.78, 0.045);
   static const Rect _nbDeskFrontRect = Rect.fromLTWH(0.20, 0.745, 0.76, 0.255);
   static const Rect _nbChairRect = Rect.fromLTWH(0.395, 0.81, 0.17, 0.19);
-  static const Rect _nbTelephoneRect = Rect.fromLTWH(
-    0.308,
-    0.625,
-    0.05,
-    0.085,
-  );
+  static const Rect _nbTelephoneRect = Rect.fromLTWH(0.308, 0.625, 0.05, 0.085);
   static const Rect _nbLampRect = Rect.fromLTWH(0.465, 0.575, 0.04, 0.125);
   static const Rect _nbFolderRect = Rect.fromLTWH(0.682, 0.575, 0.03, 0.12);
   static const Rect _nbBookletRect = Rect.fromLTWH(0.53, 0.655, 0.05, 0.04);
@@ -5651,20 +5713,17 @@ class _OfficeRoom extends StatelessWidget {
     final Rect boardRect = newBuilding ? _nbBoardRect : _boardRect;
     final Rect tickerRect = newBuilding ? _nbTickerRect : _tickerRect;
     final Rect radioRect = newBuilding ? _nbRadioRect : _radioRect;
+    final Rect televisionRect = newBuilding
+        ? _nbTelevisionRect
+        : _televisionRect;
     final Rect clockRect = newBuilding ? _nbClockRect : _clockRect;
     final Rect paperRect = newBuilding ? _nbPaperRect : _paperRect;
     final Rect trayRect = newBuilding ? _nbTrayRect : _trayRect;
     final Rect ledgerRect = newBuilding ? _nbLedgerRect : _ledgerRect;
     final Rect bookRect = newBuilding ? _nbBookRect : _bookRect;
-    final Rect assistantRect = newBuilding
-        ? _nbAssistantRect
-        : _assistantRect;
-    final Rect settingsRect = newBuilding
-        ? _nbSettingsRect
-        : _settingsRect;
-    final List<Rect> drawerRects = newBuilding
-        ? _nbDrawerRects
-        : _drawerRects;
+    final Rect assistantRect = newBuilding ? _nbAssistantRect : _assistantRect;
+    final Rect settingsRect = newBuilding ? _nbSettingsRect : _settingsRect;
+    final List<Rect> drawerRects = newBuilding ? _nbDrawerRects : _drawerRects;
     final Rect deskSurfaceRect = newBuilding
         ? _nbDeskSurfaceRect
         : const Rect.fromLTWH(0.30, 0.625, 0.665, 0.045);
@@ -5830,10 +5889,23 @@ class _OfficeRoom extends StatelessWidget {
                           boardRect,
                           _QuotationBoard(entries: boardEntries, dress: dress),
                         ),
-                        at(
-                          clockRect,
-                          _ClockCalendar(date: date, dress: dress),
-                        ),
+                        at(clockRect, _ClockCalendar(date: date, dress: dress)),
+                        // The television console on the floor
+                        // against the wall (Decision 138),
+                        // while the firm holds the set: drawn
+                        // before the assistant, who stands
+                        // nearer the desk than the set, so
+                        // her figure stands in front of its
+                        // edge where the two meet.
+                        if (televisionStanding)
+                          at(
+                            televisionRect,
+                            _TelevisionConsole(
+                              face: _televisionFaceFor(date),
+                              marketProgramming:
+                                  televisionMarketProgrammingStanding(date),
+                            ),
+                          ),
                         // The assistant stands at the desk's
                         // right end, behind the desk front.
                         at(
@@ -5846,8 +5918,7 @@ class _OfficeRoom extends StatelessWidget {
                         // The radio console on the floor
                         // beneath the staff board, while the
                         // firm holds the set.
-                        if (radioStanding)
-                          at(radioRect, const _RadioConsole()),
+                        if (radioStanding) at(radioRect, const _RadioConsole()),
                         // The new building's fuller house and
                         // its kept places (Mockup 37 v4):
                         // the woven rug under the head desk,
@@ -5871,11 +5942,9 @@ class _OfficeRoom extends StatelessWidget {
                               ),
                             ),
                           ),
-                          for (final Rect deskRect
-                              in _nbBrokerDeskRects)
+                          for (final Rect deskRect in _nbBrokerDeskRects)
                             at(deskRect, const _BrokerDesk()),
-                          for (final Rect standRect
-                              in _nbQuotationStandRects)
+                          for (final Rect standRect in _nbQuotationStandRects)
                             at(standRect, const _QuotationStand()),
                         ],
                         // The desk: the standard layout's
@@ -5921,8 +5990,7 @@ class _OfficeRoom extends StatelessWidget {
                                         (drawerRects[i].top -
                                             deskFrontRect.top),
                                     width: size.width * drawerRects[i].width,
-                                    height:
-                                        size.height * drawerRects[i].height,
+                                    height: size.height * drawerRects[i].height,
                                     child: const _DeskDrawerFront(),
                                   ),
                                 // The shallow drawer over the
@@ -5935,8 +6003,7 @@ class _OfficeRoom extends StatelessWidget {
                                           deskFrontRect.left),
                                   top:
                                       size.height *
-                                      (drawerRects[3].top -
-                                          deskFrontRect.top),
+                                      (drawerRects[3].top - deskFrontRect.top),
                                   width: size.width * drawerRects[3].width,
                                   height: size.height * drawerRects[3].height,
                                   child: const _DeskDrawerFront(),
@@ -5948,12 +6015,10 @@ class _OfficeRoom extends StatelessWidget {
                                 Positioned(
                                   left:
                                       size.width *
-                                      (kneeholeRect.left -
-                                          deskFrontRect.left),
+                                      (kneeholeRect.left - deskFrontRect.left),
                                   top:
                                       size.height *
-                                      (kneeholeRect.top -
-                                          deskFrontRect.top),
+                                      (kneeholeRect.top - deskFrontRect.top),
                                   width: size.width * kneeholeRect.width,
                                   height: size.height * kneeholeRect.height,
                                   child: Container(
@@ -5970,12 +6035,10 @@ class _OfficeRoom extends StatelessWidget {
                                 Positioned(
                                   left:
                                       size.width *
-                                      (deskPanelRect.left -
-                                          deskFrontRect.left),
+                                      (deskPanelRect.left - deskFrontRect.left),
                                   top:
                                       size.height *
-                                      (deskPanelRect.top -
-                                          deskFrontRect.top),
+                                      (deskPanelRect.top - deskFrontRect.top),
                                   width: size.width * deskPanelRect.width,
                                   height: size.height * deskPanelRect.height,
                                   child: const _DeskPanel(),
@@ -6027,11 +6090,7 @@ class _OfficeRoom extends StatelessWidget {
                           // thinner in the book-entry age. The
                           // booklet stands as it stood.
                           if (date.compareTo(
-                                const GameDate(
-                                  year: 1975,
-                                  month: 1,
-                                  day: 1,
-                                ),
+                                const GameDate(year: 1975, month: 1, day: 1),
                               ) >=
                               0)
                             at(folderRect, _FlatStatementFolder(dress: dress))
@@ -7238,6 +7297,269 @@ class _RadioConsole extends StatelessWidget {
   }
 }
 
+/// The television console (Decision 138): a floor-standing
+/// console set of the RCA Victor Highland's class — a wood
+/// cabinet on small feet, its screen in the cabinet's upper
+/// face and its knobs and speaker cloth beneath. Its face
+/// follows the era under the one purchase: the
+/// black-and-white console of the fifties, the color
+/// console from the fall of 1965, and the cable-era set —
+/// a darker cabinet and a wider screen — from 1980. What
+/// the screen carries follows the record with it: the
+/// era's ordinary fare until November 14, 1966, and from
+/// that morning the market in its hours, drawn as rows of
+/// figures over a crawling band — dressing only, carrying
+/// no figure the game states anywhere (Decision 10's
+/// bound: the set brings no price sooner than the wire).
+class _TelevisionConsole extends StatelessWidget {
+  const _TelevisionConsole({
+    required this.face,
+    required this.marketProgramming,
+  });
+
+  /// The set's face on the room's morning.
+  final _TelevisionFace face;
+
+  /// Whether the screen carries the market in its hours:
+  /// from November 14, 1966 (lib/technology.dart).
+  final bool marketProgramming;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool cable = face == _TelevisionFace.cable;
+    final Color screenLight;
+    final Color screenDeep;
+    switch (face) {
+      case _TelevisionFace.blackAndWhite:
+        screenLight = const Color(0xFFE3E1D8);
+        screenDeep = const Color(0xFF9AA094);
+      case _TelevisionFace.color:
+        screenLight = const Color(0xFFDCE8DC);
+        screenDeep = const Color(0xFF7E97A3);
+      case _TelevisionFace.cable:
+        screenLight = const Color(0xFFC9D4D8);
+        screenDeep = const Color(0xFF5E7078);
+    }
+    return Container(
+      key: const ValueKey<String>('room-television-console'),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: cable
+              ? const <Color>[Color(0xFF4A3A30), Color(0xFF33261D)]
+              : const <Color>[Color(0xFF7A4E26), Color(0xFF5A3A1E)],
+        ),
+        border: Border.all(
+          color: cable ? const Color(0xFF241A12) : const Color(0xFF3A2410),
+          width: 2,
+        ),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      padding: const EdgeInsets.fromLTRB(4, 5, 4, 3),
+      child: Column(
+        children: <Widget>[
+          // The screen: the picture the room watches.
+          Expanded(
+            flex: 6,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[screenLight, screenDeep],
+                ),
+                border: Border.all(color: const Color(0xFF241A12), width: 1.5),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: marketProgramming
+                    ? _TelevisionMarketPicture(screenDeep: screenDeep)
+                    : _TelevisionOrdinaryPicture(screenDeep: screenDeep),
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          // The knobs and the speaker cloth beneath the
+          // screen, the console class's own furniture.
+          Expanded(
+            flex: 2,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFC9A86A),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 2,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (int bar = 0; bar < 3; bar++)
+                          Container(width: 2, color: const Color(0xFF5A3A1E)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E3B0),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: kBrassDeep, width: 1.5),
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF2A1A0D),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // The feet.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Container(width: 5, height: 4, color: const Color(0xFF241A12)),
+              Container(width: 5, height: 4, color: const Color(0xFF241A12)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The television's ordinary picture, before the market
+/// stood on it: the era's fare in soft shapes — a lit
+/// studio field, a darker desk line across its lower
+/// third, and the standing figure of the evening's
+/// presenter, carrying no words and no figures.
+class _TelevisionOrdinaryPicture extends StatelessWidget {
+  const _TelevisionOrdinaryPicture({required this.screenDeep});
+
+  /// The picture's deeper tone, the face's own.
+  final Color screenDeep;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double w = constraints.maxWidth;
+        final double h = constraints.maxHeight;
+        return Stack(
+          children: <Widget>[
+            // The presenter's standing figure.
+            Positioned(
+              left: w * 0.40,
+              top: h * 0.18,
+              width: w * 0.20,
+              height: h * 0.52,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: screenDeep.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+            // The desk line the evening's fare sits behind.
+            Positioned(
+              left: w * 0.08,
+              right: w * 0.08,
+              top: h * 0.70,
+              height: h * 0.16,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: screenDeep,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The television's market picture, from November 14,
+/// 1966: rows of small lit ticks standing for the day's
+/// figures, over the crawling band the era's market
+/// programs ran across the screen's foot — shapes only,
+/// no figure stated and none readable.
+class _TelevisionMarketPicture extends StatelessWidget {
+  const _TelevisionMarketPicture({required this.screenDeep});
+
+  /// The picture's deeper tone, the face's own.
+  final Color screenDeep;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double w = constraints.maxWidth;
+        final double h = constraints.maxHeight;
+        return Stack(
+          children: <Widget>[
+            // The rows of figures: lit ticks in uneven
+            // lengths, the board of the air.
+            for (int row = 0; row < 3; row++)
+              Positioned(
+                left: w * 0.08,
+                top: h * (0.10 + row * 0.20),
+                child: Row(
+                  children: <Widget>[
+                    for (int tick = 0; tick < 4; tick++)
+                      Container(
+                        width: w * (0.10 + ((row + tick) % 3) * 0.04),
+                        height: 2.5,
+                        margin: const EdgeInsets.only(right: 3),
+                        color: screenDeep.withValues(alpha: 0.75),
+                      ),
+                  ],
+                ),
+              ),
+            // The crawling band at the screen's foot.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: h * 0.20,
+              child: Container(
+                color: screenDeep.withValues(alpha: 0.9),
+                child: Row(
+                  children: <Widget>[
+                    for (int tick = 0; tick < 6; tick++)
+                      Container(
+                        width: w * 0.08,
+                        height: 2.5,
+                        margin: const EdgeInsets.only(left: 4),
+                        color: const Color(0xFFF3E3B0),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// One drawer front of the office desk: an inset wooden
 /// panel with a brass cup pull, an honest drawer in the
 /// desk's own manner — the fronts of the drawers that carry
@@ -7360,9 +7682,7 @@ class _QuotationStand extends StatelessWidget {
         ),
         // The pedestal and the foot.
         Expanded(
-          child: Center(
-            child: Container(width: 9, color: _kWoodMid),
-          ),
+          child: Center(child: Container(width: 9, color: _kWoodMid)),
         ),
         Container(height: 6, color: _kWoodDark),
       ],
@@ -8387,10 +8707,7 @@ class _FlatStatementFolder extends StatelessWidget {
           children: <Widget>[
             Container(height: 2, color: dress.wordRed),
             const SizedBox(height: 4),
-            Container(
-              height: 1.5,
-              color: dress.ink.withValues(alpha: 0.45),
-            ),
+            Container(height: 1.5, color: dress.ink.withValues(alpha: 0.45)),
           ],
         ),
       ),
