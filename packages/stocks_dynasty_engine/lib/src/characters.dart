@@ -176,6 +176,11 @@ class OfficeCharacter {
 /// title carried forward through 2002, Internet Research
 /// Coordinator from 2003 through 2006, and Digital Coordinator
 /// from 2007 through 2008; the standing title resumes in 2009.
+/// Era 8's keying stands ruled by Decision 158 (Dec 18, 2026):
+/// the Digital Coordinator title carried forward through 2012,
+/// Mobile Coordinator from 2013 through 2016, and Applications
+/// Coordinator from 2017 through 2019; the standing title
+/// resumes in 2020.
 String assistantRoleTitle({required int forYear}) {
   if (forYear < 1942) return 'Office Clerk';
   if (forYear < 1946) return 'Office Secretary';
@@ -211,7 +216,19 @@ String assistantRoleTitle({required int forYear}) {
   if (forYear < 2009) {
     return 'Senior Research Analyst and Digital Coordinator';
   }
-  if (forYear < 2015) return 'Senior Analyst';
+  // Era 8's keying (Decision 158): the digital word carried
+  // forward through 2012, the mobile word from 2013 through
+  // 2016, and the applications word from 2017 through 2019;
+  // the standing title resumes in 2020.
+  if (forYear < 2013) {
+    return 'Senior Research Analyst and Digital Coordinator';
+  }
+  if (forYear < 2017) {
+    return 'Senior Research Analyst and Mobile Coordinator';
+  }
+  if (forYear < 2020) {
+    return 'Senior Research Analyst and Applications Coordinator';
+  }
   return 'AI-Era Research Assistant';
 }
 

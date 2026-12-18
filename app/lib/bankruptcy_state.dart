@@ -270,11 +270,61 @@ const GameDate kWagePriorityRank2005From = GameDate(
 /// fourth keying: April 1, 2007, the Section 104(b)
 /// triennial adjustment raising the cap to $10,950 (72
 /// Federal Register 7082, February 14, 2007), read from
-/// the notice and not computed (Decision 152). The
-/// mechanism's next adjustment (April 1, 2010, $11,725)
-/// belongs to Era 8 and is not carried into this era.
+/// the notice and not computed (Decision 152).
 const GameDate kWagePriority2007From = GameDate(
   year: 2007,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 8
+/// first keying: April 1, 2010, the triennial adjustment
+/// raising the cap to $11,725 (75 Federal Register 8747,
+/// February 19, 2010), read from the Judicial
+/// Conference's notice and not computed (Decision 163).
+/// The era's notices cite the adjustment mechanism as
+/// Section 104(a), where the pre-era notices cited
+/// Section 104(b) — noted on the record in the Era 8
+/// research; the mechanism is the same, and the period
+/// stands at one hundred eighty days and the rank at
+/// fourth at every date in the era.
+const GameDate kWagePriority2010From = GameDate(
+  year: 2010,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 8
+/// second keying: April 1, 2013, the triennial
+/// adjustment raising the cap to $12,475 (78 Federal
+/// Register 12089, February 12, 2013), read from the
+/// notice and not computed (Decision 163).
+const GameDate kWagePriority2013From = GameDate(
+  year: 2013,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 8
+/// third keying: April 1, 2016, the triennial adjustment
+/// raising the cap to $12,850 (81 Federal Register 8748,
+/// February 16, 2016), read from the notice and not
+/// computed (Decision 163).
+const GameDate kWagePriority2016From = GameDate(
+  year: 2016,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 8
+/// fourth keying: April 1, 2019, the triennial
+/// adjustment raising the cap to $13,650 (84 Federal
+/// Register 3488, February 5, 2019), read from the
+/// notice and not computed (Decision 163). The
+/// mechanism's next interval ends April 1, 2022, in
+/// Era 9's span, and is not carried into this era.
+const GameDate kWagePriority2019From = GameDate(
+  year: 2019,
   month: 4,
   day: 1,
 );
@@ -287,8 +337,23 @@ int bankruptcyWagePriorityCapCents(GameDate date) {
   // April 1, 1998. Decision 152 (Dec 17, 2026): $4,650
   // from April 1, 2001, $4,925 from April 1, 2004,
   // $10,000 from April 20, 2005, and $10,950 from
-  // April 1, 2007 — every figure keyed at this same
+  // April 1, 2007. Decision 163 (Dec 18, 2026):
+  // $11,725 from April 1, 2010, $12,475 from April 1,
+  // 2013, $12,850 from April 1, 2016, and $13,650 from
+  // April 1, 2019 — every figure keyed at this same
   // one point.
+  if (date.compareTo(kWagePriority2019From) >= 0) {
+    return 1365000;
+  }
+  if (date.compareTo(kWagePriority2016From) >= 0) {
+    return 1285000;
+  }
+  if (date.compareTo(kWagePriority2013From) >= 0) {
+    return 1247500;
+  }
+  if (date.compareTo(kWagePriority2010From) >= 0) {
+    return 1172500;
+  }
   if (date.compareTo(kWagePriority2007From) >= 0) {
     return 1095000;
   }
@@ -580,12 +645,31 @@ const GameDate kSipcAmended1980From = GameDate(
   day: 10,
 );
 
+/// The morning the Act's cash figure amended in Era 8:
+/// July 22, 2010, the day after the enactment of the
+/// Dodd-Frank Act (Public Law 111-203, Section 929H,
+/// enacted July 21, 2010, 124 Stat. 1856), which struck
+/// the $100,000 cash figure in 15 U.S.C. Section
+/// 78fff-3(a)(1) and substituted the standard maximum
+/// cash advance amount, $250,000 (Decision 165). The
+/// overall $500,000 figure stands unamended entire; the
+/// new five-yearly determination machinery produced no
+/// further figure inside the era, its 2016
+/// determination (Release No. SIPA-174) holding the cash
+/// amount at $250,000 from January 1, 2017.
+const GameDate kSipcAmended2010From = GameDate(
+  year: 2010,
+  month: 7,
+  day: 22,
+);
+
 /// The Act's limit of advances per customer on a judgment
 /// morning, in cents, keyed at this one point: $50,000
 /// from December 30, 1970; $100,000 from May 21, 1978;
-/// $500,000 from October 10, 1980. The 1980 figures stand
-/// unamended through December 31, 1999 entire (Decision
-/// 143's confirmation): no Era 6 keying stands here.
+/// $500,000 from October 10, 1980. The 1980 figure stands
+/// unamended through Era 8 entire (Decision 165): the
+/// 2010 amendment moved the cash figure only, and no
+/// Era 8 keying stands on the overall limit.
 int sipcLimitPerCustomerCents(GameDate date) {
   if (date.compareTo(kSipcAmended1980From) >= 0) {
     return 50000000;
@@ -598,8 +682,12 @@ int sipcLimitPerCustomerCents(GameDate date) {
 
 /// Of that limit, the most that may answer for cash on a
 /// judgment morning, in cents: $20,000; $40,000 from
-/// May 21, 1978; $100,000 from October 10, 1980.
+/// May 21, 1978; $100,000 from October 10, 1980; and
+/// $250,000 from July 22, 2010 (Decision 165).
 int sipcCashLimitPerCustomerCents(GameDate date) {
+  if (date.compareTo(kSipcAmended2010From) >= 0) {
+    return 25000000;
+  }
   if (date.compareTo(kSipcAmended1980From) >= 0) {
     return 10000000;
   }
@@ -646,7 +734,10 @@ String bankruptcySipcSentence(GameDate date) {
   // (Decision 134's recording): the limits amended on
   // May 21, 1978 (Public Law 95-283) and again on
   // October 10, 1980 (Public Law 96-433), each pair named
-  // at full enacted strength between its dates.
+  // at full enacted strength between its dates — and
+  // the cash figure amended once more on July 22, 2010
+  // (Public Law 111-203, Section 929H; Decision 165),
+  // the overall limit standing unamended.
   final String limit = _formatWholeDollars(sipcLimitPerCustomerCents(date));
   final String cashLimit =
       _formatWholeDollars(sipcCashLimitPerCustomerCents(date));

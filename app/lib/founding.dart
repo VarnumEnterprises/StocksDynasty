@@ -5422,16 +5422,49 @@ const _RoomDress _kRoomDressTwoThousands = _RoomDress(
   plateDeep: Color(0xFFFAFAF8),
 );
 
+/// The room's twenty-tens dress (the Era 8 groundwork's
+/// 2010-26 set, from January 1, 2010; Mockup 45): the
+/// pure white paper and the near-black ink, the set's
+/// blue standing in the field where the two-thousands
+/// set stood its own blue, and the blue deepened for
+/// the words — #2456E6, this build's drawing judgment
+/// for word-carrying accents in this set, the set's own
+/// blue standing at 4.50 to 1 on its paper by
+/// computation, at the floor and a hair under it
+/// unrounded — in the standing pattern. The set's
+/// brighter blue #2F6BFF and its slate #64748B carry
+/// dress and fills, never words alone. The brighter and
+/// shaded sheets step from the set's paper in the
+/// standing pattern; the wall keeps the new building's
+/// pale stone, the building standing unmoved.
+const _RoomDress _kRoomDressTwentyTens = _RoomDress(
+  wall: Color(0xFFE9EBEE),
+  wainscot: Color(0xFF2F6BFF),
+  paper: Color(0xFFFFFFFF),
+  paperBright: Color(0xFFFFFFFF),
+  paperShade: Color(0xFFE8EAED),
+  ink: Color(0xFF16181D),
+  wordRed: Color(0xFF2456E6),
+  plateLight: Color(0xFFFFFFFF),
+  plateDeep: Color(0xFFF4F6F8),
+);
+
 /// The dress the room wears on [date]: the standing dress
 /// until the palette turn of January 1, 1940, the forties
 /// dress through the forties, the fifties dress from
 /// January 1, 1950, the sixties dress from January 1,
 /// 1960, and the seventies dress from January 1, 1970
 /// (lib/technology.dart, kFortiesDressFrom and its
-/// successors). The assistant's dress does not turn, and
-/// neither does the screen's glass (the Era 3 groundwork,
-/// Section 4).
+/// successors) — the turns running on through the
+/// eighties, nineties, and two-thousands dresses to the
+/// twenty-tens dress from January 1, 2010, the game's
+/// last palette turn. The assistant's dress does not
+/// turn, and neither does the screen's glass (the Era 3
+/// groundwork, Section 4).
 _RoomDress _roomDressFor(GameDate date) {
+  if (twentyTensDressStanding(date)) {
+    return _kRoomDressTwentyTens;
+  }
   if (twoThousandsDressStanding(date)) {
     return _kRoomDressTwoThousands;
   }
@@ -5846,6 +5879,14 @@ class _OfficeRoom extends StatelessWidget {
     // a date-keyed form on the dress turns' pattern, in
     // the new building the era inherits.
     final bool era6Form = newBuilding && era6RoomFormStanding(date);
+    // The room's Era 8 form (Decision 160; Mockup 45
+    // v6): from January 1, 2009 the wide screen stands
+    // as a flat display panel carrying a modern display
+    // board's face, and the radio stands in its modern
+    // desktop form on its table — a date-keyed
+    // redressing on the same pattern, in the building
+    // Era 7 took, the layout unmoved.
+    final bool era8Form = era8RoomFormStanding(date);
     final Rect televisionRect = newBuilding
         ? (era6Form ? _nbTelevisionBracketRect : _nbTelevisionRect)
         : _televisionRect;
@@ -5935,6 +5976,14 @@ class _OfficeRoom extends StatelessWidget {
                 bookRect,
                 assistantRect,
                 paperRect,
+                // The radio's and the television's
+                // regions stand among the doors' regions
+                // (the News-Door Ruling, Dec 18, 2026):
+                // both fixtures are faces of the
+                // Newspaper door below, and the
+                // nameplates' press rule reads them here.
+                if (radioStanding) radioRect,
+                if (televisionStanding) televisionRect,
                 radioStanding ? staffRisenRect : staffRect,
                 clockRect,
                 settingsRect,
@@ -6017,7 +6066,15 @@ class _OfficeRoom extends StatelessWidget {
                           _StaffBoard(dress: dress),
                         ),
                         if (transLuxStanding)
-                          at(screenRect, _TransLuxScreen(lines: screenLines)),
+                          at(
+                            screenRect,
+                            era8Form
+                                ? _DisplayBoard(
+                                    entries: boardEntries,
+                                    dress: dress,
+                                  )
+                                : _TransLuxScreen(lines: screenLines),
+                          ),
                         at(
                           boardRect,
                           _QuotationBoard(entries: boardEntries, dress: dress),
@@ -6060,10 +6117,24 @@ class _OfficeRoom extends StatelessWidget {
                             ageYears: assistantAgeYears,
                           ),
                         ),
-                        // The radio console on the floor
-                        // beneath the staff board, while the
-                        // firm holds the set.
-                        if (radioStanding) at(radioRect, const _RadioConsole()),
+                        // The radio beneath the staff
+                        // board, while the firm holds the
+                        // set: the floor console of 1931 in
+                        // its years, and from Era 8's
+                        // opening the modern desktop set on
+                        // its side table (Decision 160;
+                        // Mockup 45 v6) — the console's
+                        // working life ran through the
+                        // 1940s, and no room of the later
+                        // eras keeps it standing as the
+                        // room's set.
+                        if (radioStanding)
+                          at(
+                            radioRect,
+                            era8Form
+                                ? const _RadioModernOnTable()
+                                : const _RadioConsole(),
+                          ),
                         // The new building's fuller house and
                         // its kept places (Mockup 37 v4):
                         // the woven rug under the head desk,
@@ -6113,6 +6184,25 @@ class _OfficeRoom extends StatelessWidget {
                             ),
                           for (final Rect standRect in _nbQuotationStandRects)
                             at(standRect, const _QuotationStand()),
+                          // The personal glass as dressing
+                          // (Decision 161): the smartphone
+                          // on the head desk from Era 8's
+                          // opening, and the tablet beside
+                          // it from its sale morning of
+                          // April 3, 2010 — the property of
+                          // the person at the desk, no
+                          // fixture, no price, no door on
+                          // either.
+                          if (era8Form)
+                            at(
+                              const Rect.fromLTWH(0.615, 0.688, 0.026, 0.052),
+                              const _SmartphoneDressing(),
+                            ),
+                          if (tabletDressingStanding(date))
+                            at(
+                              const Rect.fromLTWH(0.775, 0.66, 0.048, 0.08),
+                              const _TabletDressing(),
+                            ),
                         ],
                         // The desk: the standard layout's
                         // kneehole desk, spanning from the
@@ -6397,6 +6487,14 @@ class _OfficeRoom extends StatelessWidget {
                           // Its traversal order is unchanged:
                           // the room's second door, as the
                           // mapping has always carried it.
+                          // The door's faces (the News-Door
+                          // Ruling, Dec 18, 2026): the paper,
+                          // and the radio and the television
+                          // wherever those fixtures stand —
+                          // the room's three carriers of the
+                          // day's news under one door, on the
+                          // Trading Floor door's multi-face
+                          // pattern, in every built room.
                           _RoomDoor(
                             label: 'The Newspaper',
                             semanticsLabel: 'The Newspaper',
@@ -6404,7 +6502,11 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: <Rect>[paperRect],
+                            rects: <Rect>[
+                              paperRect,
+                              if (radioStanding) radioRect,
+                              if (televisionStanding) televisionRect,
+                            ],
                             order: 2,
                             // The paper stands at the room's
                             // right edge, so its plate hugs
@@ -7369,6 +7471,283 @@ class _TransLuxScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The wide screen's Era 8 face (Decision 160; Mockup 45
+/// v6): a flat electronic display panel in the screen's
+/// seat — a thin, even dark charcoal bezel on all four
+/// sides, no maker's plate, no cabinet — carrying a
+/// modern display board's face: a SYMBOL / LAST header
+/// over the board's own names and their standing prices,
+/// in columns at a display board's density, the face lit
+/// evenly with a gentle banding on alternate rows. The
+/// names are the quotations board's own entries, under
+/// the board law entire: the screen and the board are
+/// two faces of the one Trading Floor door, and neither
+/// shows a name the other does not carry.
+class _DisplayBoard extends StatelessWidget {
+  const _DisplayBoard({required this.entries, required this.dress});
+
+  /// The board's own entries, chalked under the board law.
+  final List<BoardEntry> entries;
+
+  /// The room's dress: the face takes the room's paper
+  /// and ink, turning with the room at the palette turns.
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    final int perColumn = entries.isEmpty
+        ? 0
+        : (entries.length + 2) ~/ 3;
+    final List<List<BoardEntry>> columns = <List<BoardEntry>>[
+      for (int start = 0; start < entries.length; start += perColumn)
+        entries.sublist(
+          start,
+          start + perColumn > entries.length
+              ? entries.length
+              : start + perColumn,
+        ),
+    ];
+    Widget entryRow(BoardEntry entry, bool banded) {
+      return Container(
+        color: banded
+            ? dress.paperShade.withValues(alpha: 0.55)
+            : const Color(0x00000000),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        child: Text(
+          '${entry.chalkName}  ${entry.priceText}',
+          maxLines: 1,
+          style: brandSerif(
+            fontSize: 13,
+            color: dress.ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const ValueKey<String>('room-display-board'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF23262B),
+        border: Border.all(color: const Color(0xFF14161A), width: 2),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      padding: const EdgeInsets.all(5),
+      child: Container(
+        decoration: BoxDecoration(
+          color: dress.paperBright,
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'SYMBOL / LAST',
+              maxLines: 1,
+              style: brandSerif(
+                fontSize: 10,
+                color: dress.ink.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (final List<BoardEntry> column in columns)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          for (int i = 0; i < column.length; i++)
+                            entryRow(column[i], i.isOdd),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The radio in its Era 8 form (Decision 160; Mockup 45
+/// v6): a compact modern desktop set — matte black, wider
+/// than tall, a fine speaker grille across most of its
+/// face, one small display window glowing softly in dim
+/// teal with no readable letter, figure, or symbol, and a
+/// pair of small round controls beneath it — standing
+/// centered on a slim modern side table in the console's
+/// seat beneath the staff board: a plain flat top slab
+/// slightly wider than the set, straight slim square
+/// legs, and a plain lower shelf. No wood, no brass, no
+/// retro styling: the 1931 console's working life ran
+/// through the 1940s, and this is the room's set of the
+/// recovery years.
+class _RadioModernOnTable extends StatelessWidget {
+  const _RadioModernOnTable();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey<String>('room-radio-console'),
+      children: <Widget>[
+        // The set, on the table's top.
+        Expanded(
+          flex: 5,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1C1E22),
+              border: Border.all(
+                color: const Color(0xFF0E0F11),
+                width: 1.5,
+              ),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            padding: const EdgeInsets.fromLTRB(6, 5, 6, 4),
+            child: Column(
+              children: <Widget>[
+                // The grille across most of the face.
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      for (int line = 0; line < 4; line++)
+                        Container(
+                          height: 1.5,
+                          color: const Color(0xFF3A3E45),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 3),
+                // The display window and its controls:
+                // a soft teal glow carrying no letter,
+                // figure, or symbol.
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    Container(
+                      width: 26,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3E7C74),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF3A3E45),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF3A3E45),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        // The table: its top slab, its legs, and its
+        // lower shelf.
+        Container(height: 4, color: const Color(0xFF26282C)),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Container(width: 3, color: const Color(0xFF26282C)),
+                      Container(width: 3, color: const Color(0xFF26282C)),
+                    ],
+                  ),
+                ),
+                Container(height: 3, color: const Color(0xFF26282C)),
+                const SizedBox(height: 5),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The smartphone as desk dressing (Decision 161): a slim
+/// dark slab of personal glass lying on the head desk —
+/// the property of the person at the desk, no fixture,
+/// no price, and no door standing on it. Its face carries
+/// no readable letter or figure.
+class _SmartphoneDressing extends StatelessWidget {
+  const _SmartphoneDressing();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-smartphone'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14161A),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      padding: const EdgeInsets.all(2),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2E35),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+/// The tablet as desk dressing (Decision 161): a larger
+/// slim slab of personal glass standing on the head desk
+/// from its sale morning — dressing on the smartphone's
+/// terms entire, its face carrying no readable letter or
+/// figure.
+class _TabletDressing extends StatelessWidget {
+  const _TabletDressing();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-tablet'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14161A),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      padding: const EdgeInsets.all(2.5),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2E35),
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
   }

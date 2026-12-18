@@ -461,15 +461,49 @@ const ReportCardVocabulary kEra7ReportCardVocabulary =
       ),
     );
 
+/// Era 8's standing vocabulary (Decision 159), standing
+/// whole over Decision 101's thresholds unchanged: the
+/// recovery's own words for the same five bands — the
+/// water the book opened under, the telephone in every
+/// client's hand, and the long calm.
+const ReportCardVocabulary kEra8ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'Back Above Water',
+        middle: 'Treading Water',
+        weak: 'Still Underwater',
+      ),
+      clientBook: StandingWords(
+        strong: 'In Every Pocket',
+        middle: 'Within Reach',
+        weak: 'Out of Reach',
+      ),
+      innerCircle: StandingWords(
+        strong: 'The First Call',
+        middle: 'On the Call List',
+        weak: 'Calls Unreturned',
+      ),
+      house: StandingWords(
+        strong: 'Every Desk Connected',
+        middle: 'One Desk Disconnected',
+        weak: 'One Desk and a Telephone',
+      ),
+      dynasty: StandingWords(
+        strong: 'Standing Through the Long Calm',
+        middle: 'Fallen Once',
+        weak: 'Fallen for Good',
+      ),
+    );
+
 /// The standing vocabulary of the era of the given index
 /// (Decision 99). Era 1's, Era 2's, Era 3's, Era 4's,
-/// Era 5's, Era 6's, and Era 7's sets stand authored;
-/// every later era reads Era 1's set until its own is
-/// authored, the way every date the game can currently
-/// reach reads the broadsheet newspaper (Decision 91's
-/// pattern) — each era's set slots into this one choice
-/// point as it is written, and the Legacy Report at 2026
-/// reads its bands from the same point.
+/// Era 5's, Era 6's, Era 7's, and Era 8's sets stand
+/// authored; every later era reads Era 1's set until its
+/// own is authored, the way every date the game can
+/// currently reach reads the broadsheet newspaper
+/// (Decision 91's pattern) — each era's set slots into
+/// this one choice point as it is written, and the Legacy
+/// Report at 2026 reads its bands from the same point.
 ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
   return switch (eraIndex) {
     1 => kEra1ReportCardVocabulary,
@@ -479,6 +513,7 @@ ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
     5 => kEra5ReportCardVocabulary,
     6 => kEra6ReportCardVocabulary,
     7 => kEra7ReportCardVocabulary,
+    8 => kEra8ReportCardVocabulary,
     _ => kEra1ReportCardVocabulary,
   };
 }
@@ -862,6 +897,136 @@ const List<String> kEra7ArrivalPassage = <String>[
       'assistant is glad to be counted among them.',
 ];
 
+/// The Era 7 assistant's departure passage, entire, as
+/// the changeover card 'The Reference Hand Takes Her
+/// Leave' carries it (Decision 158: the passage stands
+/// adopted, replacing the short built form the Era 7
+/// transition build carried at this turn — the named
+/// amendment the ruling directs; the passage stands
+/// verbatim from ERA8-PEOPLE-RESEARCH-2026-12-17-v1,
+/// section 8.1). The tip was one the firm passed along;
+/// what the assistant did with it was done at home, on
+/// her own account, with her own savings — no trade at
+/// the desk, Decision 97 intact in every particular.
+const List<String> kEra8DeparturePassage = <String>[
+  'The assistant has news, and it is filed, '
+      'cross-referenced, and checked against two sources, '
+      'in the manner the firm would expect. Years ago, in '
+      'the ordinary traffic of this desk, the firm passed '
+      'along a tip \u2014 a name spoken in the room, the '
+      'way a hundred names are spoken in a year \u2014 and '
+      'the assistant, at home, with savings of her own, '
+      'bought a small holding in that name and put the '
+      'certificate of the purchase in a drawer. The '
+      'assistant did not sell it in the boom, because the '
+      'assistant had checked what the company was and the '
+      'checking said hold. The assistant did not sell it '
+      'in the bust, for the same reason, stated in the '
+      'same words. The assistant did not sell it this '
+      'autumn either, although the assistant is aware '
+      'that this autumn has tested every holder in the '
+      'country, because the checking, done a third time, '
+      'said the same thing it said the first time. The '
+      'holding is not a fortune of the kind this firm '
+      'makes for its clients. It is a smaller and more '
+      'personal thing: it is enough. The assistant is '
+      'retiring early, while retiring is still a pleasure '
+      'and not a necessity, on the proceeds of having '
+      'once believed this room, at home, in writing, with '
+      'her own money.',
+  'Nothing in this room is being left in disorder. The '
+      'files are in their places, on the screen and on '
+      'the wire both, and a note at the head of each one '
+      'says what that client cares about most and where '
+      'the evidence for it stands. The passwords are '
+      'sealed in the envelope in the top drawer, where '
+      'the new hand will find them on the first morning. '
+      'The reference shelf is catalogued. The corrections '
+      'file \u2014 the one in which this desk keeps every '
+      'figure it ever got wrong, with the right figure '
+      'beside it and the date the right one was found '
+      '\u2014 is up to date through the last trading day '
+      'of the year, and the assistant asks the firm to '
+      'notice that it is the thickest file in the room '
+      'and the one the assistant is proudest of, because '
+      'a desk that keeps its corrections is a desk that '
+      'can be trusted with its certainties.',
+  'The assistant is not going far, and is not going '
+      'idle. There is a public library across the river '
+      'whose reference room has needed a keeper for a '
+      'year, and the assistant has taken the post '
+      '\u2014 part-time, at the hours the assistant '
+      'chooses, at the desk where the whole town comes '
+      'to find things out. It is the same work. It has '
+      'always been the same work. The assistant asks one '
+      'favor. When the firm cannot find a thing \u2014 a '
+      'filing, a figure, an earlier statement, a '
+      'correction to an earlier statement \u2014 the firm '
+      'is to telephone the library before it telephones '
+      'anyone else, and ask for the reference desk, and '
+      'the assistant is to find the thing, and the '
+      'finding is to be free of charge and full of '
+      'opinion, as it has been for nine years. The first '
+      'question is on the assistant. Every question '
+      'after that is to be earned the hard way, one '
+      'checked source at a time.',
+];
+
+/// The Era 8 assistant's arrival passage, entire, as the
+/// changeover card 'The New Hand at the Pocket Desk'
+/// carries it (Decision 158: the successor is Candidate
+/// One, The Application Hand; the passage stands
+/// verbatim from ERA8-PEOPLE-RESEARCH-2026-12-17-v1,
+/// section 8.3 — the arrival passage common to both
+/// candidates).
+const List<String> kEra8ArrivalPassage = <String>[
+  'The new assistant arrives on the first morning of '
+      'the new era before the opening bell, with the '
+      'morning paper read and marked, the screens '
+      'already lit, and a telephone in the pocket that '
+      'has already brought the day\u2019s first prices, '
+      'the day\u2019s first messages, and one question '
+      'from a client who woke before the firm did, and '
+      'asks to be shown three things before the first '
+      'quotation of the day: the client files, the '
+      'machines, and the list of what this house '
+      'promised its clients in the years when every '
+      'promise was easy to keep, and what it said to '
+      'them in the autumn when the promises came due.',
+  'The new assistant has read the files in the week '
+      'before the start, and has learned the desk and '
+      'the pocket together, and has one question ready '
+      'before any answer: what does this house do for '
+      'its clients that no other house does, now that a '
+      'client can reach the market from a kitchen table, '
+      'from a train, from a pavement outside this '
+      'building, at any hour the worry arrives, and the '
+      'market, some mornings, reaches back before the '
+      'coffee has cooled?',
+  'The new assistant keeps the same promise the old '
+      'assistant kept. Nothing is traded, signed, or '
+      'sent on the word of the assistant alone. The '
+      'assistant prepares, presents, and explains, and '
+      'the hand that confirms is the hand of the '
+      'broker. That rule does not change with the face '
+      'at the desk, and it does not change with the '
+      'telephone, and it does not change in a falling '
+      'market or in a rising one, when it matters in '
+      'opposite ways and matters just as much. An order '
+      'a client enters alone is the client\u2019s order '
+      'entire. An order this house places is placed by '
+      'the broker, on the record, in the light.',
+  'The era will change the title on the door as the '
+      'years turn, and the work will grow with the '
+      'title, from the file on the screen to the file '
+      'in the pocket to the answer carried to the '
+      'client before the client has finished asking '
+      'for it. The welcome does not change. This house '
+      'treats its people well, and its people look '
+      'after its clients, and the new assistant is '
+      'glad to be counted among them.',
+];
+
 /// The departure passage the changeover closing the given
 /// era carries, or null where the era's turn stands on the
 /// short built form (the one-line reason of
@@ -869,10 +1034,14 @@ const List<String> kEra7ArrivalPassage = <String>[
 /// Era 2's turn (Decision 114), Era 3's turn
 /// (Decision 123), Era 4's turn (Decision 130), and
 /// Era 5's turn (Decision 139) stand authored. Era 6's
-/// turn and Era 7's turn stand on the short built form by
-/// ruling: the Astronaut Trainee's passage stands at the
-/// 1988 turn only, and no authored passage exists for the
-/// Reference Hand's departure — Era 8's research owns it.
+/// turn stands on the short built form by ruling: the
+/// Astronaut Trainee's passage stands at the 1988 turn
+/// only. Era 7's turn carries the Reference Hand's
+/// adopted passage (Decision 158), Era 8's research
+/// having discharged the debt the Era 7 build left
+/// standing. Era 8's turn stands on the short built
+/// form: the Application Hand's authored passage is
+/// Era 9's research to write, and none is invented here.
 List<String>? changeoverDeparturePassage(int closedEraIndex) {
   return switch (closedEraIndex) {
     1 => kEra2DeparturePassage,
@@ -880,6 +1049,7 @@ List<String>? changeoverDeparturePassage(int closedEraIndex) {
     3 => kEra4DeparturePassage,
     4 => kEra5DeparturePassage,
     5 => kEra6DeparturePassage,
+    7 => kEra8DeparturePassage,
     _ => null,
   };
 }
@@ -888,14 +1058,17 @@ List<String>? changeoverDeparturePassage(int closedEraIndex) {
 /// the era after the given closed era carries: the desk's
 /// hand in every authored turn but Era 6's, where the new
 /// hand takes the screen (Decision 139; ERA6-PEOPLE-
-/// RESEARCH-2026-12-16-v1, section 8.3), and Era 7's,
+/// RESEARCH-2026-12-16-v1, section 8.3), Era 7's,
 /// where the new hand takes the always-on desk
 /// (Decision 148; ERA7-PEOPLE-RESEARCH-2026-12-17-v1,
-/// section 8.3).
+/// section 8.3), and Era 8's, where the new hand takes
+/// the pocket desk (Decision 158; ERA8-PEOPLE-
+/// RESEARCH-2026-12-17-v1, section 8.3).
 String changeoverArrivalHeading(int closedEraIndex) {
   return switch (closedEraIndex) {
     5 => 'The New Hand at the Screen',
     6 => 'The New Hand at the Always-On Desk',
+    7 => 'The New Hand at the Pocket Desk',
     _ => 'The New Hand at the Desk',
   };
 }
@@ -911,6 +1084,7 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
     4 => kEra5ArrivalPassage,
     5 => kEra6ArrivalPassage,
     6 => kEra7ArrivalPassage,
+    7 => kEra8ArrivalPassage,
     _ => null,
   };
 }
@@ -924,9 +1098,12 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
 /// ('The New Machine Down the Hall', Decision 123), and
 /// Era 4's turn joins the band ('The Band Needs a Keyboard
 /// Player', Decision 130), and Era 5's turn writes home
-/// from Houston ('A Letter from Houston', Decision 139).
+/// from Houston ('A Letter from Houston', Decision 139),
+/// and Era 7's turn takes the Reference Hand's leave
+/// ('The Reference Hand Takes Her Leave', Decision 158).
 String changeoverDepartureHeading(int closedEraIndex) {
   return switch (closedEraIndex) {
+    7 => 'The Reference Hand Takes Her Leave',
     5 => 'A Letter from Houston',
     4 => 'The Band Needs a Keyboard Player',
     3 => 'The New Machine Down the Hall',

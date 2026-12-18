@@ -2015,24 +2015,65 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
             'instalment is not a settlement, and the '
             'record stands carried, not closed.',
       ),
-
-      // The tail (Decision 113): Era 9's stage, entered in
-      // the record now so the record closes where the
-      // record itself ends — the last payment of the
-      // deferred interest, October 3, 2010.
+      // The tail's last two instalments (Decision 166,
+      // Dec 18, 2026; ERA8-VENTURE-CATALOG-2026-12-17-
+      // v1, Part II, E8-C2): the nineteenth instalment,
+      // and the twentieth, which is the last payment.
+      // Each instalment's cash amount on the firm's line
+      // stands UNVERIFIED (the catalog's U-4) and is not
+      // booked, on the U-10 precedent: feeCents 0 at
+      // each stage, the interim mark standing at the
+      // carried 425000.
       VentureStage(
-        kind: VentureStageKind.finalOutcome,
-        date: GameDate(year: 2010, month: 10, day: 3),
-        valueAfterCents: 500000,
+        kind: VentureStageKind.interimMark,
+        stageWord: 'Interest Funded',
+        date: GameDate(year: 2009, month: 10, day: 3),
+        valueAfterCents: 425000,
+        feeCents: 0,
         note:
-            'The deferred interest of 1945 to 1952, '
-            'funded into twenty-year bonds on the '
-            'reunification of Germany in 1990, is paid '
-            'out at last: the final payment lands this '
-            'day, and the Young Loan\u2019s long record '
-            'closes with it, ninety years after the loan '
-            'was made and eighty after this house took '
-            'its part.',
+            'The twenty-year funding bonds pay their '
+            'nineteenth annual instalment this day: the '
+            'deferred interest of 1945 to 1952 runs on its '
+            'final course toward its last payment on '
+            'October 3, 2010, in a later book. An '
+            'instalment is not a settlement, and the '
+            'record stands carried, not closed.',
+      ),
+
+      // The last payment (Decision 166): the twentieth
+      // instalment closes the deferred account in fact —
+      // about 69.9 million euro on the Federal
+      // Republic's published record, the schedule's
+      // closing figure and not any instalment's amount
+      // on the firm's line — and the record is NOT
+      // CLOSED, not even at its last payment: Decisions
+      // 112 and 113 reserved the closing to Era 9's
+      // book, in that book's own era. This stage stands
+      // amended by Decision 166 from the final-outcome
+      // form an early build entered ahead of its book
+      // under Decision 113's first form; the closing
+      // itself is Era 9's line to enter, on that line's
+      // ruling.
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        stageWord: 'Interest Funded',
+        date: GameDate(year: 2010, month: 10, day: 3),
+        valueAfterCents: 425000,
+        feeCents: 0,
+        note:
+            'The twenty-year funding bonds pay their '
+            'twentieth and last instalment this day: the '
+            'deferred interest of 1945 to 1952, funded on '
+            'the reunification of Germany in 1990, stands '
+            'paid in full, the last payment of about 69.9 '
+            'million euro closing the whole deferred '
+            'account on the Federal Republic\u2019s '
+            'published record. The payments stand '
+            'complete in fact, and the record is not '
+            'closed \u2014 not even at its last payment: '
+            'its closing stands reserved to a later '
+            'book, in that book\u2019s own era, and the '
+            'record stands carried, not closed.',
       ),
     ],
   ),
@@ -13872,6 +13913,2317 @@ const List<VentureRecord> kEra7VentureCatalog = <VentureRecord>[
 // until then the figure stands at zero and the gap stands
 // named here, never silently filled.
 
+/// The Era 8 venture catalog (ERA8-VENTURE-CATALOG-2026-
+/// 12-17-v1): the era's twenty-eight offerings of 2009 to
+/// 2019, in the order the circulars reach the desk, standing
+/// in three bands on the catalog's own section groupings —
+/// 2009–2012, the low, the silence, and the slow reopening;
+/// 2013–2016, the middle years at the calm's measure;
+/// 2017–2019, the late calm, the unicorn calendar, and the
+/// floor. The mix stands as the research counts it
+/// (section 6): ten whole, eight mixed, eight fallen, and
+/// two that never close — the whole-heaviest book since
+/// Era 6, counted at December 31, 2019, with the calm
+/// unbroken and its breaking handed to Era 9 untouched.
+/// The two carried records stand in Part II of the research
+/// and are NOT in this list (the parent build handles them
+/// separately, as in every earlier book): the German
+/// municipal loan (E1-06) takes NO stage in this era and
+/// carries through performing, not closed, at $3,750; the
+/// Young Loan (E1-18) takes two dated interim stages in
+/// its own record — the funding bonds' annual instalments
+/// of October 3, 2009 and October 3, 2010, the second of
+/// them the last payment — and is expressly NOT CLOSED,
+/// not even at its last payment, its closing reserved to
+/// Era 9's book.
+///
+/// Sizing (the research's section 3; Decision 75 dated by
+/// this book): Ruling R-1's $5,000 standard ticket stands —
+/// the catalog's T-1 — on every Fixed Ticket record: every
+/// initial public offering, hot issue, and small syndicate
+/// participation through 2019 entire. The ticket did not
+/// move in Era 8: no new dated door opened inside
+/// 2009–2019 on any source the research read. The
+/// Jumpstart Our Business Startups Act, signed April 5,
+/// 2012, changed how an offering is filed and disclosed,
+/// not how a participant's line is sized, and is expressly
+/// not a sizing door; the direct listing, carried to the
+/// market by Spotify on April 3, 2018 and by Slack on
+/// June 20, 2019, is not an offering at all — no capital
+/// raised, no underwriter's allotment, no selling group —
+/// and this book takes no record in that form. The three
+/// negotiated doors Era 6 dated and Era 7 confirmed stand
+/// confirmed as this era's inheritance, on this era's own
+/// record: Negotiated — High-Yield from 1977, carried in
+/// standing through the recovery's reopening of the
+/// leveraged markets and the calm's ordinary volumes
+/// (E8-14; range $5,000–$25,000, the catalog's T-2);
+/// Negotiated — Shelf from March 3, 1982, carried in
+/// standing, in the automatic shelf's widened form of
+/// December 1, 2005, as the standing machinery of the
+/// recovery's first sales (E8-06; range $5,000–$50,000,
+/// the catalog's T-3); and Negotiated — 144A from
+/// April 30, 1990, carried in standing as the standing
+/// institutional route beside the public one through the
+/// era entire (E8-12; range $5,000–$25,000, the catalog's
+/// T-4). The credit, repo, and financing-chain lines were
+/// never syndicate tickets in any era and carry their
+/// true forms (E8-03, E8-08, E8-10, E8-16; the catalog's
+/// T-5 and T-6). DATA FORM: allottedCents stands at
+/// $5,000 on every record — on the negotiated records
+/// that figure is the range's floor, the desk's taken
+/// amount being player-sized within the range under
+/// Decision 75's offer-range model; the range itself
+/// stands in the record's header comment and, on the
+/// credit and financing-chain forms, the form stands in
+/// the role line, on the E4-20 pattern. NOTE ON THE
+/// REGIMES: the desk build keys no sizing regime in code,
+/// exactly as Era 6's and Era 7's books stated for their
+/// doors; the regimes stand in the data alone, in the
+/// header comments, the role lines, and the
+/// allottedCents floor.
+///
+/// TUNING REGISTER (the catalog's section 7, carried into
+/// the data): fee and concession amounts are the desk
+/// build's tuning on the documented anchors, as in the
+/// earlier books — two percent on bonds (feeCents 10000
+/// on the $5,000 ticket), three percent on stock
+/// underwritings (15000). Stage values on documented
+/// paths are computed from the record's own figures
+/// where the record gives them (General Motors' $33 to
+/// its $34.19 first-day close; Tesla's $17 to $23.89;
+/// Facebook's $38 to $38.23 and to about half the price
+/// in September 2012; Alibaba's $68 to $93.89; Square's
+/// $9 to $13.07; Snap's $17 to $24.48; Dropbox's $21 to
+/// $28.48; Fitbit's exit priced at the November 2019
+/// agreement's $7.35 against its $20 price; Lyft's $72
+/// to $78.29 and to its $43.02 year-end price; Beyond
+/// Meat's $25 to $65.75; Uber's $45 to $41.57 and to its
+/// $29.74 year-end price). Figures placed as tuning
+/// where the research leaves the figure open, flagged
+/// here as the research flags them: (1) the high-yield,
+/// shelf, 144A, and credit placement and participation
+/// fees (E8-03, E8-06, E8-08, E8-10, E8-12, E8-14,
+/// E8-16) at the bond anchor, 10000, computed on the
+/// range's $5,000 floor as the data form above states —
+/// no syndicate circular existed for the credit and
+/// financing-chain forms, and the research prices no
+/// figure from those forms' own terms (the catalog's
+/// T-5 and T-6). (2) THE ERA-END MULTIPLES WITHOUT A
+/// FIGURE (the catalog's U-5): for Tesla, HCA, Facebook,
+/// Alibaba, and Square the research states the holdings
+/// at large multiples of cost at December 31, 2019
+/// without a December 31 price; their era-end values
+/// stand as tuning on the documented courses — Tesla at
+/// three times cost (1500000), HCA at four times
+/// (2000000), Facebook at four times (2000000), Alibaba
+/// at three times (1500000), and Square at four times
+/// (2000000) — and their interim carry stages stand as
+/// tuning on the same courses. (3) General Motors'
+/// era-end value (550000) is tuning above cost on the
+/// documented course, the research stating the holding
+/// above its offering price at the era's end without a
+/// figure (the catalog's U-8). (4) Snap's and Dropbox's
+/// era-end values (400000 and 475000) and Beyond Meat's
+/// interim and era-end values (1000000 and 1500000) are
+/// tuning on their documented courses, the research
+/// stating the standings — below cost, near cost, and
+/// above cost far below the summer's marks — without
+/// era-end figures.
+///
+/// JUDGMENTS — every record whose dates or figures needed
+/// one, named with its grounds, on the Era 6 addendum's
+/// pattern: (1) MONTH-ONLY DATES stand at the standing
+/// month convention the earlier catalogs use: a
+/// month-precision offer stands on the month's first
+/// morning and its closing at the month's middle:
+/// E8-07 (March 2011). Exact days stand where the
+/// research gives them: E8-04 (November 18, 2010), E8-05
+/// (June 29, 2010), E8-09 (November 4, 2011), and E8-11
+/// (May 18, 2012), with the remaining dated offerings on
+/// their own documented days. (2) YEAR-ONLY DATES stand
+/// at the standing construction — the circular on
+/// January 1, the books closing June 15 — as in Era 4's,
+/// Era 5's, Era 6's, and Era 7's books: E8-01, E8-03,
+/// E8-06, E8-08, E8-12, E8-13, E8-14, E8-16, E8-20, and
+/// E8-28; E8-10's offer stands in 2011 and E8-16's in
+/// 2013 on the research's own dating of those lines.
+/// (3) ERA-END final outcomes stand at December 15,
+/// 2019, the standing era-end mark convention, except
+/// the records whose own dates rule: E8-03 (November 1,
+/// 2009), E8-08 (October 31, 2011), E8-10 (January 19,
+/// 2012), E8-16 (April 29, 2014), E8-24 and E8-26
+/// (December 31, 2019, on the research's own year-end
+/// dating), and the two never-closed records E8-02
+/// (December 31, 2009) and E8-27 (September 30, 2019,
+/// the withdrawal's own date). (4) THE TWO NEVER-CLOSED
+/// RECORDS (E8-02, E8-27) stand on the E7-08 and E7-27
+/// mechanism entire: no fees stage, allottedCents at
+/// the research's $5,000, interim marks at full value,
+/// and the commitment released whole at the final stage
+/// — nothing lost and nothing made. E8-27's offer date
+/// is its registration's public filing date, August 14,
+/// 2019. (5) STAGE PLACEMENTS: an interim stage the
+/// research dates by a range, a season, or a month
+/// alone stands at a single dated point inside it, on
+/// the standing conventions above, its note speaking of
+/// the range and not the day: the multi-year carries of
+/// E8-05, E8-07, E8-11, E8-12, E8-13, E8-14, E8-18,
+/// E8-22, and E8-23; E8-03's July to October 2009 stage
+/// at October 15, 2009; E8-06's 2011–2012 stage at
+/// December 15, 2012; E8-16's 2013–2014 stage at
+/// March 15, 2014; E8-18's November 2019 stage at
+/// November 15, 2019; and E8-25's July to December 2019
+/// stage at October 15, 2019.
+const List<VentureRecord> kEra8VentureCatalog = <VentureRecord>[
+  // ------------------------------------------------------------
+  // E8-01 — a utility new-money bond (2009) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // Fixed Ticket (T-1). Values: the class shape — par at the
+  // era's end.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-2009',
+    catalogRef: 'E8-01',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money First Mortgage Bonds of an Operating '
+        'Electric Utility',
+    offerDate: GameDate(year: 2009, month: 1, day: 1),
+    closingDate: GameDate(year: 2009, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money first mortgage issue of an operating '
+        'electric utility, of a calendar in which '
+        'forty-one operating-company offerings of every '
+        'kind will be made this year if the present pace '
+        'holds — the paper that still sells when the '
+        'calendar has nearly stopped, at yields the '
+        'famine years would have recognized. Utility new '
+        'money in 2009 reads as refuge at a price, as it '
+        'read in 2000 and in 2008, and the price is the '
+        'point.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 '
+        'Moody\u2019s Manual, 2010',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2009, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The utility books closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2015, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Coupons paid at every date through the low, the '
+            'recovery, and the long calm, the marks rising '
+            'with every long instrument in the country as the '
+            'calm lengthens.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end: the '
+            'desk\u2019s steadiest line opens its eighth era '
+            'as it opened its seventh. A whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-02 — an offering that never closed (2009) (the desk's
+  // specific line CONSTRUCTION on a DOCUMENTED calendar and
+  // its documented interruption; the outcome DOCUMENTED by
+  // class): the book's first never-closed line, standing on
+  // the E7-08 and E7-27 mechanism entire — no fees, the
+  // commitment released whole. Fixed Ticket (T-1), committed
+  // and never called.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-2009',
+    catalogRef: 'E8-02',
+    name: 'An Offering That Never Closed',
+    instrumentLine:
+        'Shares of an Operating Company, Filed and '
+        'Withdrawn',
+    offerDate: GameDate(year: 2009, month: 1, day: 1),
+    closingDate: GameDate(year: 2009, month: 12, day: 31),
+    allottedCents: 500000,
+    offerCopy:
+        'A representative operating-company offering of '
+        'the season, filed into the market the crisis has '
+        'frozen — a calendar that will make forty-one '
+        'offerings for the year entire against three '
+        'hundred and eighty in 2000. Seasoned houses '
+        'themselves are selling paper to the government '
+        'under the programmes of the season before they '
+        'sell it to the public at any price. The '
+        'desk\u2019s commitment stands allotted and '
+        'uncalled. In this season the postponements read, '
+        'day by day, as weather.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Standard '
+        'and Poor (index record, Mar 9, 2009)',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2009, month: 3, day: 9),
+        valueAfterCents: 500000,
+        note:
+            'The market\u2019s crisis low this day, the '
+            'Standard and Poor 500 closing at 676.53: the '
+            'sale is postponed, and postponed again — it has '
+            'not occurred, and no fees stand earned.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2009, month: 12, day: 31),
+        valueAfterCents: 500000,
+        note:
+            'The offering is withdrawn unpriced, the '
+            'desk\u2019s commitment returned uncommitted — '
+            'nothing lost and nothing made, the record '
+            'standing as the book\u2019s first never-closed '
+            'line.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-03 — a line in a commercial lender's paper (the 2009
+  // filing) (the desk form CONSTRUCTION, stated in the
+  // record's own text, on the E7-07 pattern; the house and its
+  // course DOCUMENTED entire). Negotiated — Credit / Repo in
+  // its bookkeeping form (T-5 in its form, T-1 in its figure).
+  // Values on the documented course to the filing.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'commercial-lender-paper-2009',
+    catalogRef: 'E8-03',
+    name: 'CIT Group Inc.',
+    instrumentLine:
+        'A Participation in the Paper of the House\u2019s '
+        'Financing Chain, Taken Through the Desk\u2019s '
+        'Bank',
+    offerDate: GameDate(year: 2009, month: 1, day: 1),
+    closingDate: GameDate(year: 2009, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Financing-Chain Participation',
+    offerCopy:
+        'A small participation in the paper standing '
+        'behind a great commercial lender — CIT Group, '
+        'founded in 1908, a lender to small and '
+        'middle-market businesses across the country, '
+        'standing on short-term funding its markets will '
+        'no longer roll. No circular of the standing kind '
+        'exists for a line of this form; the desk\u2019s '
+        'line stands through its bank, in the '
+        'house\u2019s financing chain. The '
+        'recovery\u2019s own wager, on the season\u2019s '
+        'reading: a century-old lender, a government '
+        'facility standing behind it — and a house that '
+        'funds long loans in a market that has stopped '
+        'funding anything long.',
+    citation:
+        'CIT Group Inc. (bankruptcy record), Nov 1, 2009 '
+        '\u00b7 Contemporary accounts (the 2009 rescue '
+        'and exchange), 2009',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2009, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2009, month: 10, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The rescue, the exchange, and its failure stand '
+            'in the open through these months, the '
+            'exchange\u2019s own terms stating in figures '
+            'what the old paper is expected to be worth.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2009, month: 11, day: 1),
+        valueAfterCents: 50000,
+        note:
+            'The house files a pre-arranged Chapter 11 this '
+            'day, after its bondholders decline the exchange: '
+            'the retained line stands as a creditor\u2019s '
+            'claim at a fraction of its face. A fallen '
+            'record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-04 — General Motors Company initial public offering
+  // (November 2010) (DOCUMENTED in offer and in outcome within
+  // the era; the offering's total including the preferred and
+  // the overallotment UNVERIFIED, the catalog's U-2). Fixed
+  // Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($33 to $34.19, 518030); the era-
+  // end value is tuning above cost (see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'general-motors-offering-2010',
+    catalogRef: 'E8-04',
+    name: 'General Motors Company',
+    instrumentLine:
+
+        'Common Stock at \$33 a Share',
+    offerDate: GameDate(year: 2010, month: 11, day: 18),
+    closingDate: GameDate(year: 2010, month: 11, day: 18),
+    allottedCents: 500000,
+    offerCopy:
+        'General Motors — the reorganized motor company, '
+        'standing seventeen months out of the old '
+        'company\u2019s Chapter 11 of June 1, 2009 — '
+        'offers common stock at thirty-three dollars, '
+        'raising about fifteen billion eight hundred '
+        'million in common stock, with preferred stock '
+        'sold beside it, the largest American offering of '
+        'its year; the United States Treasury stands '
+        'among the sellers, reducing the holding it took '
+        'in the rescue. The crisis\u2019s certificate of '
+        'resolution in a single offering, on the '
+        'season\u2019s reading: the government selling, '
+        'the public buying, the price argued in single '
+        'figures — and the skepticism is the '
+        'seller\u2019s identity in reverse from '
+        '2007\u2019s, a rescuer exiting a rescue, with '
+        'figures checkable at every dealership in the '
+        'country.',
+    citation:
+        'General Motors Company (offering record), Nov '
+        '2010 \u00b7 United States Treasury (exit '
+        'record), Dec 2013',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2010, month: 11, day: 18),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed — on the largest sale of its year.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2010, month: 11, day: 18),
+        valueAfterCents: 518030,
+        note:
+            'The first day entire: the shares close at '
+            'thirty-four dollars and nineteen cents, a gain '
+            'of about 3.6 percent — a rescued company sold at '
+            'the largest size of its year and gained less '
+            'than four percent, in a season when four percent '
+            'reads as a certificate.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2013, month: 12, day: 15),
+        valueAfterCents: 525000,
+        note:
+            'The Treasury completes its exit this month, the '
+            'rescue\u2019s account closing on its own record.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'The concession won at closing on the year\u2019s '
+            'largest sale, the retained stake standing above '
+            'cost at the era\u2019s end on a company whose '
+            'survival, at the offering, had been a public act '
+            'rather than a market judgement: a mixed record, '
+            'on the standing convention for rescued issuers.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-05 — Tesla Motors, Inc. initial public offering (June
+  // 2010) (DOCUMENTED in offer and in outcome within the era).
+  // Fixed Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($17 to $23.89, 702647); the era-
+  // end value is tuning at a large multiple (the catalog's U-5
+  // — see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'tesla-offering-2010',
+    catalogRef: 'E8-05',
+    name: 'Tesla Motors, Inc.',
+    instrumentLine:
+
+        '13,300,000 Shares at \$17 a Share',
+    offerDate: GameDate(year: 2010, month: 6, day: 29),
+    closingDate: GameDate(year: 2010, month: 6, day: 29),
+    allottedCents: 500000,
+    offerCopy:
+        'Tesla Motors — the electric motor company, '
+        'founded in 2003, the first American motor '
+        'company to sell itself to the public since Ford '
+        'in 1956 — offers thirteen million three hundred '
+        'thousand shares at seventeen dollars, above its '
+        'range of fourteen to sixteen, raising two '
+        'hundred and twenty-six million one hundred '
+        'thousand, at an underwriting discount of a '
+        'dollar and ten and a half cents a share. A wager '
+        'entire, on the season\u2019s reading: a motor '
+        'company with one model, losses printed in its '
+        'own statements, and a technology the industry '
+        'has declined for a century — and the cars exist, '
+        'and the price, at two hundred and twenty-six '
+        'million entire, is the smallest great argument '
+        'of the reopening.',
+    citation:
+        'Tesla Motors, Inc. (prospectus, Form 424B4), Jun '
+        '28, 2010 \u00b7 Contemporary accounts (first '
+        'day), Jun 29, 2010',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2010, month: 6, day: 29),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2010, month: 6, day: 29),
+        valueAfterCents: 702647,
+        note:
+            'The first day entire: the shares close at '
+            'twenty-three dollars and eighty-nine cents, a '
+            'gain of about 40.5 percent, on a day the general '
+            'market falls by more than two percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2015, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The retained allotment is carried through the '
+            'company\u2019s era course at marks the record '
+            'carries entire, this stage standing at a single '
+            'dated point inside the 2011–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The holding stands at a large multiple of cost '
+            'at the era\u2019s end: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-06 — a seasoned shelf takedown (2010) (the desk's
+  // specific line CONSTRUCTION on a DOCUMENTED form and its
+  // documented standing; the outcome DOCUMENTED by class).
+  // Negotiated — Shelf, in its widened form of December 1,
+  // 2005: Offer Range $5,000–$50,000 (T-3); allottedCents
+  // carries the range's floor. Values: the class shape —
+  // performing at par.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'seasoned-shelf-takedown-2010',
+    catalogRef: 'E8-06',
+    name: 'A Seasoned Shelf Takedown',
+    instrumentLine:
+        'Senior Notes of a Large Seasoned Issuer, Taken '
+        'Down off an Automatic Shelf Registration',
+    offerDate: GameDate(year: 2010, month: 1, day: 1),
+    closingDate: GameDate(year: 2010, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Take-Down',
+    offerCopy:
+        'A takedown of senior notes of a large seasoned '
+        'issuer off an automatic shelf registration '
+        'statement — the form the Securities Offering '
+        'Reform widened on December 1, 2005 — in the '
+        'recovery\u2019s first full calendar year, when '
+        'the paper that sells first is the paper of '
+        'houses that have never stopped being able to '
+        'sell it. Housekeeping at speed in a reopening '
+        'market, on the season\u2019s reading: a great '
+        'issuer, a standing registration, a price set in '
+        'an afternoon — and that plainness, in a year of '
+        'ninety-one offerings, is the form\u2019s whole '
+        'argument.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Gao and '
+        'Ritter (seasoned offering record), 2010',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2010, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The takedown was placed, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2012, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The recovery\u2019s second and third years: the '
+            'class\u2019s marks have recovered with the '
+            'calendar\u2019s, the line serviced at every '
+            'date, this stage standing at a single dated '
+            'point inside the 2011–2012 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end: a whole '
+            'record, and the era\u2019s evidence that the '
+            'shelf door stood open through its opening '
+            'seasons entire, on negotiated terms, as a matter '
+            'of routine.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-07 — HCA Holdings, Inc. initial public offering (March
+  // 2011) (DOCUMENTED in offer and in outcome within the era).
+  // Fixed Ticket (T-1). Dates at the standing month
+  // convention. The era-end value is tuning at a large
+  // multiple (the catalog's U-5 — see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'hca-offering-2011',
+    catalogRef: 'E8-07',
+    name: 'HCA Holdings, Inc.',
+    instrumentLine:
+
+        'Shares at \$30 a Share',
+    offerDate: GameDate(year: 2011, month: 3, day: 1),
+    closingDate: GameDate(year: 2011, month: 3, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'HCA Holdings — the country\u2019s largest '
+        'hospital company, taken private in 2006 in the '
+        'buyout this desk\u2019s Era 7 book carries — '
+        'offers shares at thirty dollars, raising about '
+        'three billion seven hundred and ninety million, '
+        'the largest buyout-backed offering in the '
+        'country\u2019s history to this date. The buyout '
+        'market\u2019s certificate of survival entire, on '
+        'the season\u2019s reading: the largest name of '
+        '2006, sold back to the public by the same houses '
+        'that took it private — and the counterweight is '
+        'the debt the company still carries, stated in '
+        'its circular in figures no reader of 2006\u2019s '
+        'needs explained twice.',
+    citation:
+        'HCA Holdings, Inc. (offering record), Mar 2011 '
+        '\u00b7 Contemporary accounts (the 2011 '
+        'offering), Mar 2011',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2011, month: 3, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2015, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The retained allotment is carried through the '
+            'company\u2019s whole era course as a public '
+            'company, this stage standing at a single dated '
+            'point inside the 2011–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 2000000,
+        note:
+            'The holding stands at a large multiple of cost '
+            'at the era\u2019s end: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-08 — a line in a futures broker's paper (the 2011
+  // filing) (the desk form CONSTRUCTION, stated in the
+  // record's own text, on the E7-07 pattern; the house and its
+  // course DOCUMENTED entire). Negotiated — Credit / Repo in
+  // its bookkeeping form (T-5 in its form, T-1 in its figure).
+  // Values on the documented course to the filing.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'futures-broker-paper-2011',
+    catalogRef: 'E8-08',
+    name: 'MF Global Holdings Ltd.',
+    instrumentLine:
+        'A Participation in the Paper of the House\u2019s '
+        'Financing Chain, Taken Through the Desk\u2019s '
+        'Bank',
+    offerDate: GameDate(year: 2011, month: 1, day: 1),
+    closingDate: GameDate(year: 2011, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Financing-Chain Participation',
+    offerCopy:
+        'A small participation in the paper standing '
+        'behind a great futures and securities broker — '
+        'MF Global, a house standing at the centre of the '
+        'country\u2019s futures markets, its chief '
+        'executive a former governor and senator, its '
+        'book carrying a position of about six billion '
+        'three hundred million in the short-term debt of '
+        'European governments. No circular of the '
+        'standing kind exists for a line of this form; '
+        'the desk\u2019s line stands through its bank. A '
+        'survivor\u2019s market entire, on the '
+        'season\u2019s reading: a great franchise, a '
+        'famous chief executive, a position in government '
+        'paper of the kind the era calls a sure thing in '
+        'print — and the sure thing stands at a multiple '
+        'of the equity beneath it.',
+    citation:
+        'MF Global Holdings Ltd. (bankruptcy record), Oct '
+        '31, 2011 \u00b7 Trustee\u2019s record (customer '
+        'segregated funds), 2011–2012',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2011, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2011, month: 10, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The disclosure, the downgrades, and the '
+            'withdrawal of the counterparties stand in a '
+            'single week of this month, in the open.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2011, month: 10, day: 31),
+        valueAfterCents: 50000,
+        note:
+            'The house files Chapter 11 this day, a shortfall '
+            'in customer segregated funds, estimated at about '
+            'a billion six hundred million, found in the '
+            'filing\u2019s first days: the retained line '
+            'stands as a creditor\u2019s claim at a fraction '
+            'of its face. A fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-09 — Groupon, Inc. initial public offering (November
+  // 2011) (DOCUMENTED in offer and in outcome within the era).
+  // Fixed Ticket (T-1). Values on the documented course: the
+  // retained participation to a fraction of cost.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'groupon-offering-2011',
+    catalogRef: 'E8-09',
+    name: 'Groupon, Inc.',
+    instrumentLine:
+
+        '35,000,000 Shares at \$20 a Share',
+    offerDate: GameDate(year: 2011, month: 11, day: 4),
+    closingDate: GameDate(year: 2011, month: 11, day: 4),
+    allottedCents: 500000,
+    offerCopy:
+        'Groupon — the daily-deals company, founded in '
+        '2008, the fastest-growing company of its season '
+        'on the era\u2019s own accounts — offers '
+        'thirty-five million shares at twenty dollars, '
+        'above its range, raising seven hundred million. '
+        'The wire\u2019s claim on local commerce entire, '
+        'on the season\u2019s reading: tens of millions '
+        'of subscribers, growth at rates the era measures '
+        'in hundreds of percent, a refusal of a great '
+        'search company\u2019s purchase offer standing in '
+        'its story as a certificate — and the '
+        'counterweight is arithmetic any house can do '
+        'from the same circular: the company pays more to '
+        'acquire each subscriber than the '
+        'subscriber\u2019s deals, in the main, return.',
+    citation:
+        'Groupon, Inc. (offering record), Nov 2011 \u00b7 '
+        'Contemporary accounts (first day and 2012 '
+        'course), 2011–2012',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2011, month: 11, day: 4),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed; the shares close their first day at '
+            'twenty-six dollars and eleven cents, a gain of '
+            'about 31 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2012, month: 4, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The shares stand below the offering price, the '
+            'company\u2019s accounts restated in the same '
+            'season.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 50000,
+        note:
+            'The retained participation stands at a fraction '
+            'of cost at the era\u2019s end, on a company '
+            'still alive as a small name in a market that has '
+            'absorbed its form: a fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-10 — a line in a great name's paper (the 2012 filing)
+  // (the desk form CONSTRUCTION, stated in the record's own
+  // text, on the E7-07 pattern; the company and its course
+  // DOCUMENTED entire). Negotiated — Credit / Repo in its
+  // bookkeeping form (T-5 in its form, T-1 in its figure). The
+  // offer stands in 2011 on the research's own dating. Values
+  // on the documented course to the filing.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'great-name-paper-2011',
+    catalogRef: 'E8-10',
+    name: 'Eastman Kodak Company',
+    instrumentLine:
+        'A Participation in the Debt of the House\u2019s '
+        'Financing Chain, Taken Through the Desk\u2019s '
+        'Bank',
+    offerDate: GameDate(year: 2011, month: 1, day: 1),
+    closingDate: GameDate(year: 2011, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Financing-Chain Participation',
+    offerCopy:
+        'A small participation in the debt standing '
+        'behind a great name of the print century — '
+        'Eastman Kodak, founded in the nineteenth '
+        'century, the standing name in photography for a '
+        'hundred years, standing in the networked century '
+        'with a portfolio of patents where its film '
+        'business stood. No circular of the standing kind '
+        'exists for a line of this form; the desk\u2019s '
+        'line stands through its bank. A patent sale '
+        'waiting to happen, on the season\u2019s reading: '
+        'a great name, a portfolio the technology houses '
+        'are said to need, a price that assumes the '
+        'auction — and the company burns cash in every '
+        'quarter the auction is awaited.',
+    citation:
+        'Eastman Kodak Company (bankruptcy record), Jan '
+        '19, 2012 \u00b7 Contemporary accounts (the '
+        'patent sale), 2012',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2011, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2011, month: 12, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The company\u2019s cash falls through the year, '
+            'in the open.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2012, month: 1, day: 19),
+        valueAfterCents: 50000,
+        note:
+            'The company files Chapter 11 this day: the '
+            'retained line stands as a creditor\u2019s claim '
+            'at a fraction of its face. A fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-11 — Facebook, Inc. initial public offering (May 2012)
+  // (DOCUMENTED in offer and in outcome within the era). Fixed
+  // Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($38 to $38.23, 503026) and at
+  // the September 2012 mark (about half the price, 250000);
+  // the era-end value is tuning at a large multiple (the
+  // catalog's U-5 — see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'facebook-offering-2012',
+    catalogRef: 'E8-11',
+    name: 'Facebook, Inc.',
+    instrumentLine:
+
+        '421,233,615 Shares at \$38 a Share',
+    offerDate: GameDate(year: 2012, month: 5, day: 18),
+    closingDate: GameDate(year: 2012, month: 5, day: 18),
+    allottedCents: 500000,
+    offerCopy:
+        'Facebook — the social network, founded in 2004 — '
+        'offers four hundred and twenty-one million two '
+        'hundred and thirty-three thousand six hundred '
+        'and fifteen shares at thirty-eight dollars, at '
+        'the top of a range raised from twenty-eight to '
+        'thirty-five dollars to thirty-four to '
+        'thirty-eight in the offering\u2019s final week, '
+        'raising sixteen billion and valuing the company '
+        'at about a hundred and four billion, the largest '
+        'valuation for a newly public company to this '
+        'date and the largest technology offering in the '
+        'country\u2019s history to this date. The '
+        'wire\u2019s standing doorway entire, on the '
+        'season\u2019s reading: a billion users standing '
+        'in its own statements — and the price has been '
+        'raised, and the size increased by a quarter, in '
+        'the sale\u2019s final week, by sellers a part of '
+        'whose shares are their own.',
+    citation:
+        'Facebook, Inc. (offering record), May 2012 '
+        '\u00b7 Contemporary accounts (the offering and '
+        'first day), May 2012',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2012, month: 5, day: 18),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2012, month: 5, day: 18),
+        valueAfterCents: 503026,
+        note:
+            'The first day entire: the shares open at '
+            'forty-two dollars and five cents after an '
+            'exchange systems failure delays the opening, and '
+            'close at thirty-eight dollars and twenty-three '
+            'cents, a gain of twenty-three cents, held at the '
+            'price in the main by the lead manager\u2019s '
+            'support.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2012, month: 9, day: 15),
+        valueAfterCents: 250000,
+        note:
+            'The shares stand at about half the offering '
+            'price this month.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2016, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The price recovered in the summer of 2013, and '
+            'the retained allotment is carried through the '
+            'company\u2019s whole era course, this stage '
+            'standing at a single dated point inside the '
+            '2013–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 2000000,
+        note:
+            'The holding stands at a large multiple of cost '
+            'at the era\u2019s end: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-12 — a Rule 144A private placement (2012) (the desk's
+  // specific line CONSTRUCTION on a DOCUMENTED regime and its
+  // documented terms; the outcome DOCUMENTED by class).
+  // Negotiated — 144A: Offer Range $5,000–$25,000 (T-4);
+  // allottedCents carries the range's floor. The desk's line
+  // stands through its bank's or its correspondent's
+  // institutional account, on the E6-08 and E7-14 pattern
+  // stated in the record's own text. Values: the class shape —
+  // whole in principal, marked at the private market's
+  // standing discount (425000, on the E7-14 pattern).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'rule-144a-placement-2012',
+    catalogRef: 'E8-12',
+    name: 'A Rule 144A Private Placement',
+    instrumentLine:
+        'Restricted Debentures of a Growing Industrial '
+        'Issuer, Placed Without Registration',
+    offerDate: GameDate(year: 2012, month: 1, day: 1),
+    closingDate: GameDate(year: 2012, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation in a private placement of '
+        'restricted debentures of a growing industrial '
+        'issuer, sold without registration under the '
+        'institutional resale regime dated to April 30, '
+        '1990 — Rule 144A, under which restricted '
+        'securities are resold freely among qualified '
+        'institutional buyers, institutions owning and '
+        'investing a hundred million of securities or '
+        'more. A house of this firm\u2019s size is not '
+        'itself a qualified institutional buyer at the '
+        'rule\u2019s hundred-million line, and its line '
+        'in such a placement stands through its '
+        'bank\u2019s or its correspondent\u2019s '
+        'institutional account. The market\u2019s '
+        'ordinary private form, on the season\u2019s '
+        'reading: a deal documented for institutions, '
+        'traded among institutions, priced off the public '
+        'curve with a discount for its papers.',
+    citation:
+        'Securities and Exchange Commission (Release No. '
+        '33-6862), Apr 1990 \u00b7 Fordham Law Review, '
+        '1992',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2012, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2016, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The retained line is serviced at every date '
+            'through the calm, this stage standing at a '
+            'single dated point inside the 2013–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 425000,
+        note:
+            'The income won at institutional rates, the '
+            'retained stake standing whole in principal and '
+            'marked, at the era\u2019s end, at the private '
+            'market\u2019s standing discount for its form: a '
+            'mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-13 — the recovery crop of 2013, a class record (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED calendar
+  // and its documented proportions; the outcome DOCUMENTED in
+  // its class and proportions). Fixed Ticket (T-1). Values on
+  // the class's documented shape.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'recovery-crop-2013',
+    catalogRef: 'E8-13',
+    name: 'The Recovery Crop of 2013',
+    instrumentLine:
+        'Shares of a Representative Offering of the 2013 '
+        'Calendar',
+    offerDate: GameDate(year: 2013, month: 1, day: 1),
+    closingDate: GameDate(year: 2013, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a representative offering of '
+        'the calm\u2019s first full calendar — a hundred '
+        'and fifty-eight offerings this year, at an '
+        'average first-day return of about 20.5 percent, '
+        'the offerings in the main operating companies '
+        'with revenues, sold into the bull market\u2019s '
+        'fifth year under the Jumpstart Our Business '
+        'Startups Act\u2019s new filing forms standing '
+        'beside the old ones. A new offering reads as '
+        'work again, on the season\u2019s reading: a '
+        'prospectus read for its revenues, a roadshow '
+        'asked about its margins — and the calendar '
+        'stands below its 2000 count still, the '
+        'difference being the companies that would have '
+        'sold in 2000 and do not need to sell in 2013.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Jumpstart '
+        'Our Business Startups Act (Public Law 112-106), '
+        'Apr 5, 2012',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2013, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2016, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The crop is carried through the calm\u2019s '
+            'middle years, this stage standing at a single '
+            'dated point inside the 2014–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 350000,
+        note:
+            'Fees won at closing across the crop, the '
+            'retained stakes dividing in the ordinary '
+            'proportions, the survivors standing as going '
+            'companies: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-14 — an original-issue high-yield debenture (2013) (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED class
+  // and its documented course; the outcome DOCUMENTED in its
+  // class and proportions). Negotiated — High-Yield: Offer
+  // Range $5,000–$25,000 (T-2); allottedCents carries the
+  // range's floor. Values on the class's documented shape.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'high-yield-debenture-2013',
+    catalogRef: 'E8-14',
+    name: 'A High-Yield Debenture',
+    instrumentLine:
+        'Original-Issue High-Yield Debentures of a '
+        'Leveraged Borrower, Placed by Negotiation',
+    offerDate: GameDate(year: 2013, month: 1, day: 1),
+    closingDate: GameDate(year: 2013, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Negotiated Placement',
+    offerCopy:
+        'A participation in an original-issue high-yield '
+        'debenture of the leveraged markets\u2019 '
+        'reopened season — the borrowers of the '
+        'calm\u2019s middle years refinancing and raising '
+        'in a market that has relearned the form after '
+        'its second disgrace, at yields that have '
+        'compressed, year by year of the calm, toward the '
+        'levels the form carried before the crisis. A '
+        'refinancing market entire, on the season\u2019s '
+        'reading: the form restored, its paper priced, '
+        'its issuers\u2019 assets real — and a holder is '
+        'paid, in this season, about what a holder was '
+        'paid in 2005 for the same promise, which is what '
+        'a long calm does to a price of risk.',
+    citation:
+        'Federal Reserve (high-yield record), 2013–2019 '
+        '\u00b7 Moody\u2019s Manual, 2014',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2013, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The placement was taken, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2016, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The retained line is serviced at every date '
+            'through the calm, this stage standing at a '
+            'single dated point inside the 2014–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The income won at the calm\u2019s compressed '
+            'rates, the retained stake standing whole in '
+            'principal on a going borrower and marked at the '
+            'calm\u2019s prices: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-15 — Alibaba Group Holding Limited initial public
+  // offering (September 2014) (DOCUMENTED in offer and in
+  // outcome within the era). Fixed Ticket (T-1). Values
+  // computed from the record's own figures at the first day
+  // ($68 to $93.89, 690368); the era-end value is tuning at a
+  // large multiple (the catalog's U-5 — see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'alibaba-offering-2014',
+    catalogRef: 'E8-15',
+    name: 'Alibaba Group Holding Limited',
+    instrumentLine:
+
+        'American Depositary Shares at \$68 a Share',
+    offerDate: GameDate(year: 2014, month: 9, day: 19),
+    closingDate: GameDate(year: 2014, month: 9, day: 19),
+    allottedCents: 500000,
+    offerCopy:
+        'Alibaba Group Holding — the Chinese commerce '
+        'company, founded in 1999 — offers American '
+        'depositary shares at sixty-eight dollars on the '
+        'New York Stock Exchange, raising about '
+        'twenty-one billion eight hundred million at '
+        'pricing and about twenty-five billion with the '
+        'underwriters\u2019 overallotment, the largest '
+        'initial public offering in the country\u2019s '
+        'history to this date. The calm\u2019s '
+        'certificate of scale entire, on the '
+        'season\u2019s reading: the largest commerce '
+        'market in the world, sold in New York because '
+        'New York\u2019s rules admit its structure — its '
+        'marketplaces having handled, in its prior year, '
+        'a volume of commerce larger than the two great '
+        'American online sellers\u2019 combined.',
+    citation:
+        'Alibaba Group Holding Limited (offering record), '
+        'Sep 2014 \u00b7 Contemporary accounts (the '
+        'offering, about \$25 billion with the '
+        'overallotment), Sep 2014',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2014, month: 9, day: 19),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed — on the largest sale yet made.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2014, month: 9, day: 19),
+        valueAfterCents: 690368,
+        note:
+            'The first day entire: the shares close at '
+            'ninety-three dollars and eighty-nine cents, a '
+            'gain of about 38 percent, in the calm\u2019s '
+            'fullest season.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The holding stands at a large multiple of cost '
+            'at the era\u2019s end: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-16 — a line in a buyout structure's paper (the 2014
+  // filing) (the desk form CONSTRUCTION, stated in the
+  // record's own text, on the E7-07 pattern; the structure and
+  // its course DOCUMENTED entire). Negotiated — Credit / Repo
+  // in its bookkeeping form (T-5 in its form, T-1 in its
+  // figure). The offer stands in 2013 on the research's own
+  // dating. Values on the documented course to the filing.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'buyout-structure-paper-2013',
+    catalogRef: 'E8-16',
+    name: 'Energy Future Holdings Corp.',
+    instrumentLine:
+        'A Participation in the Debt of the '
+        'Structure\u2019s Financing Chain, Taken Through '
+        'the Desk\u2019s Bank',
+    offerDate: GameDate(year: 2013, month: 1, day: 1),
+    closingDate: GameDate(year: 2013, month: 6, day: 15),
+    allottedCents: 500000,
+    roleConferred: 'Participant — Financing-Chain Participation',
+    offerCopy:
+        'A small participation in the debt standing '
+        'behind the largest buyout structure of the '
+        'second peak — Energy Future Holdings, the '
+        'renamed TXU Corporation of this desk\u2019s Era '
+        '7 book, taken private in October 2007 at about '
+        'forty-five billion with about eight billion of '
+        'equity against more than thirty-seven billion of '
+        'debt, its wager standing, in the '
+        'financing\u2019s own terms, on the price of '
+        'natural gas. No circular of the standing kind '
+        'exists for a line of this form; the desk\u2019s '
+        'line stands through its bank. A maturity '
+        'negotiation entire, on the season\u2019s '
+        'reading: a great regulated franchise standing '
+        'beside a competitive business whose wager has '
+        'failed, creditors arguing over a restructuring '
+        'in print.',
+    citation:
+        'Energy Future Holdings Corp. (restructuring '
+        'announcement and Chapter 11 petitions, District '
+        'of Delaware), Apr 29, 2014 \u00b7 Contemporary '
+        'accounts (the TXU buyout, \$45 billion), Feb '
+        '2007',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2013, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2014, month: 3, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'The retained line is carried through the '
+            'structure\u2019s last year, the gas price\u2019s '
+            'course standing in the same newspapers that '
+            'carry the calm, this stage standing at a single '
+            'dated point inside the 2013–2014 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2014, month: 4, day: 29),
+        valueAfterCents: 50000,
+        note:
+            'The company files Chapter 11 this day, with '
+            'about forty billion of debt, to restructure '
+            'under an agreement with its principal creditors '
+            'reached before the filing, the regulated '
+            'delivery business, Oncor, standing outside the '
+            'filing: the retained line stands as a '
+            'creditor\u2019s claim in the restructuring. A '
+            'fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-17 — LendingClub Corporation initial public offering
+  // (December 2014) (DOCUMENTED in offer and in outcome within
+  // the era). Fixed Ticket (T-1). Values on the documented
+  // course: the retained participation to a fraction of cost.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'lendingclub-offering-2014',
+    catalogRef: 'E8-17',
+    name: 'LendingClub Corporation',
+    instrumentLine:
+
+        'Shares at \$15 a Share',
+    offerDate: GameDate(year: 2014, month: 12, day: 11),
+    closingDate: GameDate(year: 2014, month: 12, day: 11),
+    allottedCents: 500000,
+    offerCopy:
+        'LendingClub — the online lending marketplace, '
+        'founded in 2006, matching borrowers with '
+        'investors who fund their loans through its '
+        'platform — offers shares at fifteen dollars, '
+        'above its range, raising about eight hundred and '
+        'seventy million. The bank\u2019s successor '
+        'entire, on the season\u2019s reading: a '
+        'marketplace in place of a balance sheet, '
+        'technology in place of branches — and the '
+        'platform bears none of the loans\u2019 risk and '
+        'all of the loans\u2019 reputation, and a holder '
+        'is buying the second of those.',
+    citation:
+        'LendingClub Corporation (offering record), Dec '
+        '2014 \u00b7 LendingClub Corporation '
+        '(announcement), May 9, 2016',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2014, month: 12, day: 11),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed; the shares close their first day at '
+            'twenty-three dollars and forty-three cents, a '
+            'gain of about 56 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2016, month: 5, day: 9),
+        valueAfterCents: 200000,
+        note:
+            'The company\u2019s founder and chief executive '
+            'resigns this day after an internal review finds '
+            'sales of loans that did not conform to the '
+            'buyer\u2019s instructions and a failure to '
+            'disclose a personal interest, on the '
+            'company\u2019s own announcement: the shares fall '
+            'by about a third on the announcement.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 100000,
+        note:
+            'The retained participation stands at a fraction '
+            'of cost at the era\u2019s end, on a company '
+            'still operating: a fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-18 — Fitbit, Inc. initial public offering (June 2015)
+  // (DOCUMENTED in offer and in outcome within the era). Fixed
+  // Ticket (T-1). Values: the era-end value computed from the
+  // record's own figures (the November 2019 acquisition
+  // agreement at $7.35 against the $20 price, 183750).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'fitbit-offering-2015',
+    catalogRef: 'E8-18',
+    name: 'Fitbit, Inc.',
+    instrumentLine:
+
+        'Shares at \$20 a Share',
+    offerDate: GameDate(year: 2015, month: 6, day: 18),
+    closingDate: GameDate(year: 2015, month: 6, day: 18),
+    allottedCents: 500000,
+    offerCopy:
+        'Fitbit — the wearable-device company, founded in '
+        '2007, standing at the head of its category — '
+        'offers shares at twenty dollars, above its '
+        'range, raising about seven hundred and '
+        'thirty-two million. The wearable future entire, '
+        'on the season\u2019s reading: the device on '
+        'every wrist of the season, a category created in '
+        'the open, profits printed in its own statements '
+        '— and the device stands on the wrist the '
+        'telephone\u2019s makers have already claimed as '
+        'their next territory, and the circular\u2019s '
+        'risk pages say so.',
+    citation:
+        'Fitbit, Inc. (offering record), Jun 2015 \u00b7 '
+        'Contemporary accounts (the acquisition '
+        'agreement, \$7.35 a share), Nov 2019',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2015, month: 6, day: 18),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed; the shares close their first day at '
+            'twenty-nine dollars and sixty-eight cents, a '
+            'gain of about 48 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2017, month: 12, day: 15),
+        valueAfterCents: 200000,
+        note:
+            'The retained allotment is carried down through '
+            'the category\u2019s absorption, this stage '
+            'standing at a single dated point inside the '
+            '2016–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 11, day: 15),
+        valueAfterCents: 183750,
+        note:
+            'The company agrees this month to be acquired by '
+            'a great search company at seven dollars and '
+            'thirty-five cents a share — an era event, the '
+            'acquisition itself closing after the era\u2019s '
+            'end.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 183750,
+        note:
+            'The retained participation stands at a fraction '
+            'of cost, its exit priced inside the era at about '
+            'a third of the offering price: a fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-19 — Square, Inc. initial public offering (November
+  // 2015) (DOCUMENTED in offer and in outcome within the era).
+  // Fixed Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($9 to $13.07, 726111); the era-
+  // end value is tuning at a large multiple (the catalog's U-5
+  // — see the head comment).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'square-offering-2015',
+    catalogRef: 'E8-19',
+    name: 'Square, Inc.',
+    instrumentLine:
+        'Shares at \$9 a Share, Below a Range of \$11 to '
+        '\$13',
+    offerDate: GameDate(year: 2015, month: 11, day: 19),
+    closingDate: GameDate(year: 2015, month: 11, day: 19),
+    allottedCents: 500000,
+    offerCopy:
+        'Square — the payments company, founded in 2009, '
+        'standing behind the small merchants\u2019 card '
+        'readers of the era — offers shares at nine '
+        'dollars, below its range of eleven to thirteen, '
+        'raising about two hundred and forty-three '
+        'million. A priced-down promise entire, on the '
+        'season\u2019s reading: a famous founder, a '
+        'payments franchise among the smallest merchants, '
+        'losses printed in its own statements, and a '
+        'price its managers cut before they sold it — and '
+        'a seller who lowers a price in public has told '
+        'the buyers the one thing a roadshow exists to '
+        'avoid telling them.',
+    citation:
+        'Square, Inc. (offering record), Nov 2015 \u00b7 '
+        'Contemporary accounts (first day), Nov 2015',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2015, month: 11, day: 19),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2015, month: 11, day: 19),
+        valueAfterCents: 726111,
+        note:
+            'The first day entire: the shares close at '
+            'thirteen dollars and seven cents, a gain of '
+            'about 45 percent from the offering price and a '
+            'price standing at the range\u2019s own top.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 2000000,
+        note:
+            'The holding stands at a large multiple of cost '
+            'at the era\u2019s end: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-20 — an equipment trust participation (2016) (the
+  // specific trust CONSTRUCTION; the outcome DOCUMENTED by
+  // class). Fixed Ticket (T-1). Values: the class shape — the
+  // serials retired or retiring on schedule at par.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'equipment-trust-2016',
+    catalogRef: 'E8-20',
+    name: 'An Equipment Trust Participation',
+    instrumentLine:
+        'Equipment Trust Certificates of a First-Class '
+        'Railroad, Against Diesel Locomotives and Freight '
+        'Cars',
+    offerDate: GameDate(year: 2016, month: 1, day: 1),
+    closingDate: GameDate(year: 2016, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Equipment trust certificates of a first-class '
+        'railroad under the Philadelphia plan, against '
+        'diesel locomotives and freight cars — the form '
+        'in its ninth decade on this desk\u2019s books, '
+        'sold in the calm\u2019s thinnest calendar year, '
+        'seventy-five offerings entire, at the era\u2019s '
+        'yields. The trustee holds the equipment, and the '
+        'road pays for its equipment or stops running: '
+        'the paper a house buys when it has stopped '
+        'believing circulars, as it read in 1932, in '
+        '1950, in 1977, in 1987, in 1989, and in 2002.',
+    citation:
+        'Moody\u2019s Manual, 2017 \u00b7 Commercial and '
+        'Financial Chronicle, 2016',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2016, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The equipment trust closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2018, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Serial principal and dividend warrants paid at '
+            'each maturity to this date: the collateral is '
+            'the security.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The serials stand retired or retiring on '
+            'schedule at par at the era\u2019s end: a whole '
+            'record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-21 — Snap Inc. initial public offering (March 2017)
+  // (DOCUMENTED in offer and in outcome within the era). Fixed
+  // Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($17 to $24.48, 720000); the era-
+  // end value is tuning below cost on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'snap-offering-2017',
+    catalogRef: 'E8-21',
+    name: 'Snap Inc.',
+    instrumentLine:
+        'Shares at \$17 a Share, Carrying No Voting '
+        'Rights',
+    offerDate: GameDate(year: 2017, month: 3, day: 2),
+    closingDate: GameDate(year: 2017, month: 3, day: 2),
+    allottedCents: 500000,
+    offerCopy:
+        'Snap — the camera and messaging company, founded '
+        'in 2011 — offers shares at seventeen dollars, '
+        'above its range, raising about three billion '
+        'four hundred million, the shares carrying no '
+        'voting rights, a term the circular states in its '
+        'own pages. The young audience\u2019s own network '
+        'entire, on the season\u2019s reading: the camera '
+        'as the era\u2019s first page, growth printed in '
+        'its own statements, a founder\u2019s control '
+        'stated as a feature — and the shares carry no '
+        'vote at all, in the plainest type of the era, on '
+        'the offering\u2019s cover.',
+    citation:
+        'Snap Inc. (offering record), Mar 2017 \u00b7 '
+        'Contemporary accounts (first day), Mar 2017',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2017, month: 3, day: 2),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed; the shares close their first day at '
+            'twenty-four dollars and forty-eight cents, a '
+            'gain of about 44 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2017, month: 12, day: 15),
+        valueAfterCents: 350000,
+        note:
+            'The shares stand below the offering price, on a '
+            'restated count of the company\u2019s own users '
+            'standing in the same seasons\u2019 accounts.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The concession won at closing on the late '
+            'calm\u2019s emblematic sale, the retained stake '
+            'standing below cost at the era\u2019s end on a '
+            'going firm: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-22 — Blue Apron Holdings, Inc. initial public offering
+  // (June 2017) (DOCUMENTED in offer and in outcome within the
+  // era). Fixed Ticket (T-1). Values on the documented course:
+  // the retained participation to a fraction of cost.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'blue-apron-offering-2017',
+    catalogRef: 'E8-22',
+    name: 'Blue Apron Holdings, Inc.',
+    instrumentLine:
+        'Shares at \$10 a Share, at the Bottom of a Cut '
+        'Range',
+    offerDate: GameDate(year: 2017, month: 6, day: 29),
+    closingDate: GameDate(year: 2017, month: 6, day: 29),
+    allottedCents: 500000,
+    offerCopy:
+        'Blue Apron — the meal-kit company, founded in '
+        '2012, delivering measured ingredients and '
+        'recipes by post — offers shares at ten dollars, '
+        'at the bottom of a range cut from fifteen to '
+        'seventeen dollars to ten to eleven in the '
+        'offering\u2019s final week, raising about three '
+        'hundred million. The wire\u2019s claim on the '
+        'kitchen entire, on the season\u2019s reading: '
+        'subscribers, growth, a great grocer\u2019s '
+        'purchase of a rival standing in the same '
+        'month\u2019s news as the category\u2019s '
+        'certificate — and the company sells heavy goods '
+        'cheap and ships them dear, pays more to win each '
+        'subscriber than the subscriber\u2019s boxes '
+        'return, and has cut its own price by a third in '
+        'the week it sells.',
+    citation:
+        'Blue Apron Holdings, Inc. (offering record), Jun '
+        '2017 \u00b7 Contemporary accounts (the offering '
+        'and its course), 2017',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2017, month: 6, day: 29),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2018, month: 12, day: 15),
+        valueAfterCents: 100000,
+        note:
+            'The retained allotment is carried down through '
+            'the era, this stage standing at a single dated '
+            'point inside the 2017–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 25000,
+        note:
+            'The retained participation stands at a fraction '
+            'of cost at the era\u2019s end, on a company '
+            'still alive as a small name: a fallen record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-23 — Dropbox, Inc. initial public offering (March 2018)
+  // (DOCUMENTED in offer and in outcome within the era). Fixed
+  // Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($21 to $28.48, 678095); the era-
+  // end value is tuning near cost on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'dropbox-offering-2018',
+    catalogRef: 'E8-23',
+    name: 'Dropbox, Inc.',
+    instrumentLine:
+
+        'Shares at \$21 a Share',
+    offerDate: GameDate(year: 2018, month: 3, day: 23),
+    closingDate: GameDate(year: 2018, month: 3, day: 23),
+    allottedCents: 500000,
+    offerCopy:
+        'Dropbox — the file-storage company, founded in '
+        '2007, standing among the first of the '
+        'wire\u2019s household names to sell itself — '
+        'offers shares at twenty-one dollars, above its '
+        'raised range, raising about seven hundred and '
+        'fifty-six million. The platform era\u2019s own '
+        'seasoned name entire, on the season\u2019s '
+        'reading: a decade old, revenues in its own '
+        'statements, a household word for its category — '
+        'and its rivals are the largest houses in the '
+        'market, giving its product away inside their '
+        'own, and the price assumes the toll will hold '
+        'anyway.',
+    citation:
+        'Dropbox, Inc. (offering record), Mar 2018 \u00b7 '
+        'Contemporary accounts (first day), Mar 2018',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2018, month: 3, day: 23),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2018, month: 3, day: 23),
+        valueAfterCents: 678095,
+        note:
+            'The first day entire: the shares close at '
+            'twenty-eight dollars and forty-eight cents, a '
+            'gain of about 36 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 6, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'The retained allotment is carried through the '
+            'late calm at marks on both sides of its price, '
+            'this stage standing at a single dated point '
+            'inside the 2018–2019 carry.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'The concession won, the retained stake standing '
+            'near cost at the era\u2019s end on a going firm, '
+            'its verdict standing in the next era\u2019s '
+            'book: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-24 — Lyft, Inc. initial public offering (March 2019)
+  // (DOCUMENTED in offer and in outcome within the era). Fixed
+  // Ticket (T-1). Values computed from the record's own
+  // figures: the first day ($72 to $78.29, 543681) and the
+  // year-end price ($43.02, 298750).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'lyft-offering-2019',
+    catalogRef: 'E8-24',
+    name: 'Lyft, Inc.',
+    instrumentLine:
+
+        '32,500,000 Shares at \$72 a Share',
+    offerDate: GameDate(year: 2019, month: 3, day: 29),
+    closingDate: GameDate(year: 2019, month: 3, day: 29),
+    allottedCents: 500000,
+    offerCopy:
+        'Lyft — the ride-hailing company, founded in '
+        '2012, the smaller of the country\u2019s two '
+        'great networks of its form — offers thirty-two '
+        'million five hundred thousand shares at '
+        'seventy-two dollars, at the top of its range, '
+        'raising about two billion three hundred and '
+        'forty million, the first of its form to sell '
+        'itself to the public. The future of the '
+        'city\u2019s movement entire, on the '
+        'season\u2019s reading: a network in every '
+        'market, growth printed in its own statements, '
+        'the form\u2019s first sale standing as the '
+        'category\u2019s certificate — and the company '
+        'has lost more, in its last full year before the '
+        'sale, than it raised in several of its private '
+        'rounds, in figures its own circular prints.',
+    citation:
+        'Lyft, Inc. (offering record), Mar 2019 \u00b7 '
+        'Contemporary accounts (first day and year-end), '
+        '2019',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2019, month: 3, day: 29),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 3, day: 29),
+        valueAfterCents: 543681,
+        note:
+            'The first day entire: the shares close at '
+            'seventy-eight dollars and twenty-nine cents, a '
+            'gain of about 8.7 percent.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 31),
+        valueAfterCents: 298750,
+        note:
+            'The concession won at closing on the form\u2019s '
+            'first sale, the retained stake standing at three '
+            'fifths of its price — forty-three dollars and '
+            'two cents a share — at the era\u2019s end on a '
+            'going company, its verdict standing in the next '
+            'era\u2019s book entire: a mixed record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-25 — Beyond Meat, Inc. initial public offering (May
+  // 2019) (DOCUMENTED in offer and in outcome within the era).
+  // Fixed Ticket (T-1). Values computed from the record's own
+  // figures at the first day ($25 to $65.75, 1315000); the
+  // interim and era-end values are tuning on the documented
+  // course (above $200 in the summer, above the price at the
+  // era's end).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'beyond-meat-offering-2019',
+    catalogRef: 'E8-25',
+    name: 'Beyond Meat, Inc.',
+    instrumentLine:
+
+        'Shares at \$25 a Share',
+    offerDate: GameDate(year: 2019, month: 5, day: 2),
+    closingDate: GameDate(year: 2019, month: 5, day: 2),
+    allottedCents: 500000,
+    offerCopy:
+        'Beyond Meat — the plant-based food company, '
+        'founded in 2009 — offers shares at twenty-five '
+        'dollars, above a range raised in the '
+        'offering\u2019s final days, raising about two '
+        'hundred and forty-one million. A category\u2019s '
+        'creation in the open entire, on the '
+        'season\u2019s reading: a product on every menu '
+        'of the season, growth at rates the food industry '
+        'does not produce, a market measured in the '
+        'trillions of the meat trade\u2019s own figures — '
+        'and the sale itself is small, about two hundred '
+        'and forty-one million of stock, a small float, '
+        'and a price set by the queue for it.',
+    citation:
+        'Beyond Meat, Inc. (offering record), May 2019 '
+        '\u00b7 Contemporary accounts (first day and 2019 '
+        'course), 2019',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2019, month: 5, day: 2),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 5, day: 2),
+        valueAfterCents: 1315000,
+        note:
+            'The first day entire: the shares close at '
+            'sixty-five dollars and seventy-five cents, a '
+            'gain of about 163 percent, the largest first-day '
+            'gain of the era\u2019s last year.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 10, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The summer\u2019s peak above two hundred dollars '
+            'and the autumn\u2019s return, this stage '
+            'standing at a single dated point inside the July '
+            'to December 2019 course.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The holding stands above cost at the era\u2019s '
+            'end, far below the first day\u2019s close and '
+            'the summer\u2019s marks: a whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-26 — Uber Technologies, Inc. initial public offering
+  // (May 2019) (DOCUMENTED in offer and in outcome within the
+  // era). Fixed Ticket (T-1). Values computed from the
+  // record's own figures: the first day ($45 to $41.57,
+  // 461889) and the year-end price ($29.74, 330444).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'uber-offering-2019',
+    catalogRef: 'E8-26',
+    name: 'Uber Technologies, Inc.',
+    instrumentLine:
+
+        '180,000,000 Shares at \$45 a Share',
+    offerDate: GameDate(year: 2019, month: 5, day: 10),
+    closingDate: GameDate(year: 2019, month: 5, day: 10),
+    allottedCents: 500000,
+    offerCopy:
+        'Uber Technologies — the ride-hailing company, '
+        'founded in 2009, the largest of its form in the '
+        'world — offers a hundred and eighty million '
+        'shares at forty-five dollars, toward the lower '
+        'end of its range of forty-four to fifty, raising '
+        'eight billion one hundred million and valuing '
+        'the company at about eighty-two billion, the '
+        'largest American offering of its year. The '
+        'private market\u2019s formal monument entire, on '
+        'the season\u2019s reading: the largest of the '
+        'era\u2019s privately valued companies, sold at a '
+        'valuation below its last private marks, by '
+        'managers who price it, in the open, as a '
+        'concession to the season — and its losses stand '
+        'printed in its own circular.',
+    citation:
+        'Uber Technologies, Inc. (offering record), May '
+        '2019 \u00b7 Contemporary accounts (the offering, '
+        'first day, and year-end), 2019',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2019, month: 5, day: 10),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling concession '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 5, day: 10),
+        valueAfterCents: 461889,
+        note:
+            'The first day entire: the shares open at '
+            'forty-two dollars and close at forty-one dollars '
+            'and fifty-seven cents, below the price, in the '
+            'calm\u2019s tenth year.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 31),
+        valueAfterCents: 330444,
+        note:
+            'The concession won, the retained stake standing '
+            'at two thirds of its price — twenty-nine dollars '
+            'and seventy-four cents a share — at the '
+            'era\u2019s end on a going company, its verdict '
+            'standing in the next era\u2019s book: a mixed '
+            'record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-27 — an offering that never closed (the autumn of 2019)
+  // (DOCUMENTED in offer and in outcome entire): the book's
+  // second never-closed line, on the E7-08 and E7-27 mechanism
+  // entire — no fees, the commitment released whole. Fixed
+  // Ticket (T-1), committed and never called. The offer date
+  // is the registration's public filing date, August 14, 2019,
+  // and the closing date the withdrawal's, September 30, 2019,
+  // on the research's own dating.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-2019',
+    catalogRef: 'E8-27',
+    name: 'The We Company',
+    instrumentLine:
+
+        'Shares Registered and Withdrawn Before Pricing',
+    offerDate: GameDate(year: 2019, month: 8, day: 14),
+    closingDate: GameDate(year: 2019, month: 9, day: 30),
+    allottedCents: 500000,
+    offerCopy:
+        'The We Company — the office-leasing company, '
+        'founded in 2010 as WeWork, standing at a private '
+        'valuation of about forty-seven billion on its '
+        'last private round — files a public registration '
+        'statement in a calendar open for every other '
+        'name of the season. The filing reads, in its own '
+        'pages, as a leasing company standing on long '
+        'leases and short memberships, with losses '
+        'doubling as its revenues do and a founder\u2019s '
+        'transactions with the company stated in its own '
+        'pages. The desk\u2019s commitment stands '
+        'allotted and uncalled.',
+    citation:
+        'The We Company (registration statement), Aug 14, '
+        '2019 \u00b7 The We Company (withdrawal of '
+        'registration statement), Sep 30, 2019 \u00b7 '
+        'Contemporary accounts (the rescue), Oct 2019',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 8, day: 14),
+        valueAfterCents: 500000,
+        note:
+            'The registration is made public this day; the '
+            'circular is read, in the open, by the whole '
+            'market at once — and no fees stand earned.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2019, month: 9, day: 24),
+        valueAfterCents: 500000,
+        note:
+            'The company\u2019s founder stands down as chief '
+            'executive this day.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 9, day: 30),
+        valueAfterCents: 500000,
+        note:
+            'The registration is withdrawn this day, the '
+            'desk\u2019s commitment returned uncommitted — '
+            'nothing lost and nothing made, the record '
+            'standing as the book\u2019s second never-closed '
+            'line.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E8-28 — a utility new-money bond (2019) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // Fixed Ticket (T-1). Values: the class shape — par at the
+  // era's end.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-2019',
+    catalogRef: 'E8-28',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money First Mortgage Bonds of an Operating '
+        'Electric Utility',
+    offerDate: GameDate(year: 2019, month: 1, day: 1),
+    closingDate: GameDate(year: 2019, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money first mortgage issue of an operating '
+        'electric utility, of a calendar in which a '
+        'hundred and twelve operating-company offerings '
+        'of every kind will be made this year if the '
+        'present pace holds — the paper that still sells '
+        'when the calendar runs at its late measure, at '
+        'yields the calm itself has compressed to the '
+        'lowest of the game\u2019s span. Utility new '
+        'money in 2019 reads as refuge at the calm\u2019s '
+        'price, as it read in 2009, and the price is the '
+        'point.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 '
+        'Moody\u2019s Manual, 2020',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2019, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+
+            'The utility books closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2019, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at par at the era\u2019s end: the '
+            'desk\u2019s steadiest line closes its eighth era '
+            'as it opened it, in the same form, eleven years '
+            'and one long calm apart. A whole record.',
+      ),
+    ],
+  ),
+];
+
+
+// ------------------------------------------------------------
+// Part II — the carried records' stages in this era
+// (ERA8-VENTURE-CATALOG section 5; Ruling R-3; Decision 77's
+// one data model: the stages land in the Era 1 records
+// themselves, under their Era 1 numbers).
+// ------------------------------------------------------------
+
+// E8-C1 — E1-06, the German municipal dollar loan: NO NEW
+// STAGE IN THIS ERA. The record was read entire for
+// 2009–2019 and no dated stage lands inside the span — the
+// parent build appends NOTHING to the E1-06 record for
+// Era 8. The holding takes NO stage in this era and stands
+// at December 31, 2019 exactly as it stood at December 31,
+// 2008: $5,000 committed, standing at $3,750
+// (valueAfterCents 375000 on its last landed stage,
+// March 31, 1963 — still its last dated stage of any
+// kind), performing since March 31, 1953 at 75 percent of
+// its contractual interest rate under the Agreement on
+// German External Debts, its service the era's only stage
+// for it, carried into Era 9's book — CARRIED THROUGH
+// PERFORMING, NOT CLOSED. The reading stands as the
+// research states it: the Agreement's own original
+// payment schedule had closed in 1983, before Era 6
+// opened, and no redemption, maturity, or final
+// settlement for a loan of this record's class and
+// construction is dated inside 2009–2019. Three
+// neighbouring facts of the era are expressly NOT stages
+// of this record, stated here so no later line enters
+// them by mistake: (i) the funding bonds' last payment
+// of October 3, 2010 belongs to the Dawes and Young
+// loans' deferred-interest account — it is E1-18's stage,
+// at E8-C2 below — and no source read extends it to the
+// Article 7(1) municipal class; (ii) the statement in
+// the later litigation record that Germany finished
+// paying the holders who settled under the Agreement on
+// October 3, 2010 is a statement about the
+// deferred-interest account's close and that case's own
+// classes, and is not a maturity, redemption, or
+// settlement of this record; (iii) the litigation
+// record's municipal-class instruments and their courses
+// through this era are different issuers' instruments,
+// and nothing in their courses is a stage of this
+// record. A stage the record does not carry is not
+// entered, and the gap is stated plainly: this record
+// has no Era 8 stage.
+
+// E8-C2 — E1-18, the Young Loan: the two stages of this
+// era are appended to the 'young-loan' record's stages by
+// the parent build, after its Era 7 stages — the funding
+// bonds' annual instalments of October 3, 2009 and
+// October 3, 2010, the second of them the LAST PAYMENT of
+// the deferred-interest tail. The stages are interimMark,
+// at valueAfterCents 425000 — the holding's standing
+// value, unchanged at its carried mark — and feeCents 0.
+//
+// THE DISTINCTION, STATED ENTIRE, as the research states
+// it: no event of 2009–2019 is this record's settlement,
+// and none is entered as one — not even the last payment
+// of October 3, 2010. What lands inside this era is the
+// tail's own closing course: the last two annual payments
+// of deferred interest on the twenty-year funding bonds
+// issued by the reunified Federal Republic on October 3,
+// 1990 for the deferred sum of some 239.4 million marks,
+// the payments running in annual instalments across the
+// twenty years — eleven standing made or falling due
+// before Era 7 opened (1990–1999), nine inside Era 7
+// (2000–2008), and the last two inside this era, the
+// twentieth and last on October 3, 2010, of about
+// €69.9 million on the Federal Republic's published
+// record, stated as the schedule's closing figure and
+// not as any instalment's amount on the firm's line. With
+// that payment the funding bonds' course stands complete
+// and the deferred-interest tail's payments stand
+// finished, in fact, entire — and the record is expressly
+// NOT CLOSED in this era: Decisions 112 and 113 reserved
+// the tail to Era 9's book, the record is expressly not
+// closed before that book's own era, not even at its last
+// payment, and its closing stands reserved to Era 9's
+// book, in that book's own era, on that line's ruling.
+// The record carries into Era 9's book under Ruling R-3
+// as what it is, in the words every book since Era 2 has
+// carried for it: CARRIED, NOT CLOSED.
+//
+// U-4 READING (stated prominently, as the catalog's U-4
+// and the U-10 precedent require): the instalments' cash
+// amounts on the firm's line are UNVERIFIED in the
+// research — the 239.4 million marks is the whole
+// deferred account's figure across the Dawes and Young
+// loans together, and no source read states the Young
+// dollar tranche's share of it, the funding bonds'
+// per-bond terms for that tranche, or the firm's line's
+// amount at either instalment, and no figure is borrowed
+// from the aggregate or divided out of it. The stages
+// therefore land valueAfterCents 425000 and feeCents 0:
+// NO cash is booked on the firm's line at either stage.
+// If a later ruling takes an amount from the dollar
+// tranche's funding-bond terms, it lands as these
+// stages' feeCents and nowhere else; until then the
+// figure stands at zero and the gap stands named here,
+// never silently filled.
 /// The whole venture catalog, every era in its order: the
 /// list every lookup, offer, and band reads, so an Era 4
 /// holding resolves against its record exactly as an Era 1
@@ -13884,6 +16236,7 @@ const List<VentureRecord> kVentureCatalog = <VentureRecord>[
   ...kEra5VentureCatalog,
   ...kEra6VentureCatalog,
   ...kEra7VentureCatalog,
+  ...kEra8VentureCatalog,
 ];
 
 // ------------------------------------------------------------
@@ -14074,7 +16427,21 @@ String ventureEraBandKey(VentureRecord record) {
   if (year <= 2007) {
     return '2006-2007';
   }
-  return '2008';
+  if (year <= 2008) {
+    return '2008';
+  }
+  // Era 8's bands stand on the Era 8 catalog's own section
+  // groupings (ERA8-VENTURE-CATALOG section 4): the low,
+  // the silence, and the slow reopening; the middle years
+  // at the calm's measure; and the late calm, the unicorn
+  // calendar, and the floor.
+  if (year <= 2012) {
+    return '2009-2012';
+  }
+  if (year <= 2016) {
+    return '2013-2016';
+  }
+  return '2017-2019';
 }
 
 /// One era band's offer records, in the catalog's order: the

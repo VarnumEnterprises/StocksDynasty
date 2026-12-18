@@ -113,6 +113,16 @@ const String kEra6CircleAsset = 'assets/clients/era6-circle.json';
 /// circle at its full six seats.
 const String kEra7CircleAsset = 'assets/clients/era7-circle.json';
 
+/// The Era 8 circle file (the Era 8 transition build, Dec
+/// 18, 2026): the circle's eighth-era roster, loaded and
+/// merged on the Era 7 terms — its six records, the six
+/// returning members under era-suffixed ids beside their
+/// closed earlier records, no new member seated inside the
+/// era, and the era's closing of both seats in its last
+/// year, weeks apart, the table standing empty at the
+/// close for Era 9.
+const String kEra8CircleAsset = 'assets/clients/era8-circle.json';
+
 // ---------------------------------------------------------------------------
 // TUNING — every figure in this build that is judgment rather
 // than record stands in this one block, named as tuning, to be
@@ -654,6 +664,8 @@ Future<CircleRoster> loadCircleRoster() {
     final CircleRoster era6 = parseCircleRoster(era6Text);
     final String era7Text = await rootBundle.loadString(kEra7CircleAsset);
     final CircleRoster era7 = parseCircleRoster(era7Text);
+    final String era8Text = await rootBundle.loadString(kEra8CircleAsset);
+    final CircleRoster era8 = parseCircleRoster(era8Text);
     final CircleRoster merged = CircleRoster(
       investors: <CircleInvestor>[
         ...parsed.investors,
@@ -663,6 +675,7 @@ Future<CircleRoster> loadCircleRoster() {
         ...era5.investors,
         ...era6.investors,
         ...era7.investors,
+        ...era8.investors,
       ],
     );
     _circleRoster = merged;

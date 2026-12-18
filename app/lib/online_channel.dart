@@ -53,6 +53,35 @@
 // prices wire trades alone, and the desk's negotiated
 // schedule prices the desk's.
 //
+// THE ERA 8 FORM (Decision 168, Dec 18, 2026), on
+// ERA8-INSTRUMENTS-DESIGN-2026-12-17-v1, Sections 3, 4,
+// and 6: the wire takes the APPLICATION FORM as its own
+// next face beside its web form — the one self-directed
+// account standing in two faces, quotations, research,
+// portfolio tools, account access, and client-entered
+// orders in the client's hand — the face keyed at the
+// era's opening on the field's own documented course
+// (the first incumbent applications standing in 2008 and
+// 2009), the keying morning a build choice named at the
+// choice point below. The charge's road: the Era 7 point
+// stands until the road's one documented general
+// movement, then a TUNING point of $4.95 inside the
+// documented $4.95 to $6.95 standing of the field,
+// keyed at March 3, 2017 — Schwab's and Fidelity's
+// documented floor figure, on Schwab's own effective
+// morning, the build's tuning point stated here under
+// the decision's label — and then ZERO at its October
+// 2019 keying, Schwab's effective morning of October 7,
+// 2019, zero standing as the market's documented
+// standing and not as a TUNING figure. The era's
+// pre-2019 $0.00 program standings stand held at their
+// conditional standing entire, and the advised desk's
+// ceiling and negotiated middle stand undisplaced. The
+// era's edges — crypto asset dealing and fractional
+// share dealing — stand at neither desk: rival color
+// and lessons only, the fractional question handed to
+// Era 9.
+//
 // THE BOOK'S OWN MOTION: pooled-book and key-client
 // migration onto the wire — its pace, share, trust and
 // attrition standings — is client-book mechanics, every
@@ -97,11 +126,46 @@ const GameDate kWireEra7ChargeFrom = GameDate(year: 2004, month: 1, day: 1);
 /// market's standing waits for 2019, in Era 8's span).
 const int kWireEra7TradeChargeCents = 999;
 
+/// The morning the wire's charge takes its Era 8 first
+/// point: March 3, 2017, the documented movement's floor
+/// morning — Fidelity cutting to $4.95 and Schwab
+/// answering to $4.95 effective that day, TD Ameritrade
+/// to $6.95 effective March 6 and E*TRADE to $6.95
+/// announced March 2 (Decision 168).
+const GameDate kWireEra8ChargeFrom = GameDate(year: 2017, month: 3, day: 3);
+
+/// The wire's Era 8 first flat charge per online equity
+/// trade, in cents: $4.95 — a TUNING point at the
+/// documented standing's own floor figure (Schwab's and
+/// Fidelity's $4.95; the standing runs $4.95 to $6.95),
+/// the build's tuning point under Decision 168's label.
+const int kWireEra8TradeChargeCents = 495;
+
+/// The morning the wire's charge stands at zero:
+/// October 7, 2019, Schwab's effective morning — the
+/// keying date Decision 168 takes (Interactive Brokers
+/// announcing September 26, 2019; Schwab announcing
+/// October 1, effective October 7; TD Ameritrade
+/// effective October 3; E*TRADE effective October 7;
+/// Fidelity announcing October 10; no great house in
+/// the record keeping a general charge past October 10,
+/// 2019). Zero stands as the market's documented
+/// standing, not as a TUNING figure.
+const GameDate kWireZeroChargeFrom = GameDate(year: 2019, month: 10, day: 7);
+
 /// The wire's flat charge standing on [date], in cents:
 /// the Era 6 TUNING point before January 1, 2004, the
-/// Era 7 TUNING point from that morning (Decision 156).
-/// The charge keys here, at this one choice point.
+/// Era 7 TUNING point from that morning (Decision 156),
+/// the Era 8 TUNING point from March 3, 2017, and zero
+/// from October 7, 2019 (Decision 168). The charge keys
+/// here, at this one choice point.
 int wireTradeChargeCentsOn(GameDate date) {
+  if (date.compareTo(kWireZeroChargeFrom) >= 0) {
+    return 0;
+  }
+  if (date.compareTo(kWireEra8ChargeFrom) >= 0) {
+    return kWireEra8TradeChargeCents;
+  }
   return date.compareTo(kWireEra7ChargeFrom) >= 0
       ? kWireEra7TradeChargeCents
       : kWireTradeChargeCents;
@@ -109,11 +173,28 @@ int wireTradeChargeCentsOn(GameDate date) {
 
 /// The wire's charge in the book's words, dollars and
 /// cents: $14.95 in its Era 6 form, $9.99 in its Era 7
-/// form.
+/// form, $4.95 in its Era 8 first form, and $0.00 from
+/// October 7, 2019.
 String wireChargeWords(GameDate date) {
   final int cents = wireTradeChargeCentsOn(date);
   return '\$${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
 }
+
+/// The morning the wire takes its application form:
+/// January 1, 2009, Era 8's opening — the face keyed on
+/// the field's own documented course, the first
+/// incumbent applications standing in 2008 and 2009 at
+/// the era's opening edge (Decision 168). The keying
+/// morning inside that course is a build choice, named
+/// here: the era's first morning, the face standing
+/// beside the web form from the era's opening entire.
+const GameDate kWireAppFormFrom = GameDate(year: 2009, month: 1, day: 1);
+
+/// Whether the wire's application form stands on
+/// [date]: the one self-directed account in its second
+/// face, in the client's hand, from January 1, 2009.
+bool wireAppFormStanding(GameDate date) =>
+    date.compareTo(kWireAppFormFrom) >= 0;
 
 /// Whether the firm's wire stands open on [date]: on or
 /// after February 1, 1996.
@@ -183,18 +264,44 @@ int pooledWireSharePercent(GameDate date) {
   if (date.year < 2003) {
     return 30;
   }
-  return 35;
+  if (date.year < 2009) {
+    return 35;
+  }
+  // The Era 8 extension (Decision 168): the same TUNING
+  // mechanics on the documented direction — the wire in
+  // every pocket through the recovery, its application
+  // form carrying a rising share of the book's own
+  // trading (roughly twenty percent of trades by the
+  // era's second half standing on the telephone alone,
+  // on the instruments study's record), and the road
+  // ending at the zero season with the wire the book's
+  // ordinary road. The steps are the build's, on the
+  // file's own grain.
+  if (date.year < 2013) {
+    return 40;
+  }
+  if (date.year < 2017) {
+    return 45;
+  }
+  return 50;
 }
 
 /// The wire's standing statement for the Client Book, in
 /// the book's own words, or null before the wire stands.
+/// From the application form's morning (Decision 168)
+/// the statement names the wire's second face; before
+/// it, the statement stands exactly as it stood.
 String? wireStandingLine(GameDate date) {
   if (!wireStanding(date)) {
     return null;
   }
   final int share = pooledWireSharePercent(date);
+  final String faces = wireAppFormStanding(date)
+      ? 'on the wire and in the application on the '
+            'client\u2019s own telephone alike'
+      : 'there';
   return 'The firm\u2019s wire stands open since 1996: '
-      'clients enter their own orders there at a flat '
+      'clients enter their own orders $faces at a flat '
       'charge of ${wireChargeWords(date)} the trade, no '
       'recommendation given inside it, and the advised '
       'desk stands undisplaced beside it. About $share '

@@ -60,6 +60,33 @@
 // price computed from an underlying would misstate the
 // daily-reset form entire.
 //
+// THE ERA 8 GROWTH (Decision 167, Dec 18, 2026), on
+// ERA8-INSTRUMENTS-DESIGN-2026-12-17-v1, Sections 1 and
+// 2: the plain index growth only. The era opens with a
+// sponsor change, not a launch: BlackRock's acquisition
+// of Barclays Global Investors completed December 1,
+// 2009, the iShares brand retained — a change of the
+// house standing behind standing holdings, no holding
+// created, closed, or repriced by it. The dated core:
+// the Schwab family from November 3, 2009 — a broker's
+// own plain index family standing beside the independent
+// families — and VOO in September 2010, the third
+// wrapper on the five hundred, priced entire on the S&P
+// 500 series at the desk's TUNING tenth. The factor and
+// strategy index funds stand ruled plain index in form
+// (SPLV, May 2011, the type specimen) and stand named,
+// dated, and unpriced. Pricing standings: the S&P 500,
+// the S&P 100, and the actual Dow entire; the Nasdaq-100
+// whole across the span — the first era of which that is
+// true, QQQ priced at every step of the era; the MidCap
+// 400 a named gap through a third era, MDY and IJH named,
+// dated, and unpriced entire; the Schwab family likewise
+// unpriced, no substitution made. The actively managed
+// funds and the commodity trust stand NOT taken
+// (Decision 167): no index measure stands behind the
+// one, and the other stands where Decision 155 left it —
+// in the deck and the encyclopedia, not on this list.
+//
 // THE PRICING: computed under label from the index measure
 // each fund tracks, WHERE A TRUE SERIES STANDS (the
 // study's T-4: the computation is TUNING in its whole
@@ -413,10 +440,111 @@ const List<EtfRecord> kEra7UnpricedFundRecords = <EtfRecord>[
   ),
 ];
 
+/// VOO: the Vanguard S&P 500 fund, September 2010 — the
+/// third wrapper on the five hundred, priced entire on
+/// the S&P 500 series at the desk's TUNING tenth, on
+/// SPY's documented proportion (Decision 167). The
+/// study carries the month — its inception standing at
+/// September 7 in the sponsor-line accounts and its
+/// first trading at September 9 in the contemporary
+/// industry guide (the study's U-3) — and the desk keys
+/// its standing at the month's first morning, on the
+/// Era 7 list's month-dating pattern, named here as a
+/// build choice.
+const EtfRecord kVooRecord = EtfRecord(
+  id: 'voo',
+  symbol: 'VOO',
+  name: 'Vanguard, on the S&P 500',
+  from: GameDate(year: 2010, month: 9, day: 1),
+  seriesID: kIndexSeriesSP500,
+  proportionMilli: 100,
+);
+
+/// The Era 8 dated core, named and dated and unpriced
+/// entire (Decision 167): the Schwab family — a broker's
+/// own plain index family, slicing the market on the Dow
+/// Jones index forms — and SPLV, the factor form's type
+/// specimen. No Dow Jones total-market, FTSE, REIT, or
+/// constructed index series stands in the delivered
+/// collection, and no substitution is made from the
+/// actual Dow Jones Industrial Average, which is a
+/// different measure from every Dow Jones index in this
+/// table (the study's Section 2). The growth and value
+/// pair stands dated to December 2009 in the
+/// contemporary accounts, their exact days disagreeing
+/// (the study's U-2), and the desk keys their standing
+/// at the month's first morning on the standing
+/// month-dating pattern; SPLV stands dated May 2011 in
+/// the fund records and keys at its first morning on
+/// the same pattern.
+const List<EtfRecord> kEra8UnpricedFundRecords = <EtfRecord>[
+  EtfRecord(
+    id: 'schb',
+    symbol: 'SCHB',
+    name: 'Schwab, on the Dow Jones U.S. Broad Market',
+    from: GameDate(year: 2009, month: 11, day: 3),
+  ),
+  EtfRecord(
+    id: 'schx',
+    symbol: 'SCHX',
+    name: 'Schwab, on the Dow Jones U.S. Large-Cap',
+    from: GameDate(year: 2009, month: 11, day: 3),
+  ),
+  EtfRecord(
+    id: 'scha',
+    symbol: 'SCHA',
+    name: 'Schwab, on the Dow Jones U.S. Small-Cap',
+    from: GameDate(year: 2009, month: 11, day: 3),
+  ),
+  EtfRecord(
+    id: 'schf',
+    symbol: 'SCHF',
+    name: 'Schwab, on the FTSE Developed ex-U.S.',
+    from: GameDate(year: 2009, month: 11, day: 3),
+  ),
+  EtfRecord(
+    id: 'schg',
+    symbol: 'SCHG',
+    name: 'Schwab, on the Dow Jones U.S. Large-Cap Growth',
+    from: GameDate(year: 2009, month: 12, day: 1),
+  ),
+  EtfRecord(
+    id: 'schv',
+    symbol: 'SCHV',
+    name: 'Schwab, on the Dow Jones U.S. Large-Cap Value',
+    from: GameDate(year: 2009, month: 12, day: 1),
+  ),
+  EtfRecord(
+    id: 'schm',
+    symbol: 'SCHM',
+    name: 'Schwab, on the Dow Jones U.S. Mid-Cap',
+    from: GameDate(year: 2011, month: 1, day: 13),
+  ),
+  EtfRecord(
+    id: 'schh',
+    symbol: 'SCHH',
+    name: 'Schwab, on the Dow Jones Equity All REIT',
+    from: GameDate(year: 2011, month: 1, day: 13),
+  ),
+  // SPLV: the factor form's type specimen — a fund
+  // tracking a published index built by rule from the
+  // headline measure, ruled plain index in form by
+  // Decision 167; its constructed measure is not
+  // carried, and it stands unpriced.
+  EtfRecord(
+    id: 'splv',
+    symbol: 'SPLV',
+    name: 'Invesco, on the S&P 500 Low Volatility',
+    from: GameDate(year: 2011, month: 5, day: 1),
+  ),
+];
+
 /// The record list entire, in its standing order: the
-/// Era 6 list and the Era 7 growth (Decision 155) — the
-/// plain index growth only, with the gold trust and the
-/// leveraged and inverse suite standing off the list.
+/// Era 6 list, the Era 7 growth (Decision 155), and the
+/// Era 8 growth (Decision 167) — the plain index growth
+/// only, with the gold trust, the leveraged and inverse
+/// suite, and the actively managed funds standing off
+/// the list.
 const List<EtfRecord> kEtfRecords = <EtfRecord>[
   kSpyRecord,
   kMdyRecord,
@@ -427,6 +555,8 @@ const List<EtfRecord> kEtfRecords = <EtfRecord>[
   kIvvRecord,
   kOefRecord,
   ...kEra7UnpricedFundRecords,
+  kVooRecord,
+  ...kEra8UnpricedFundRecords,
 ];
 
 /// The record standing against one fund id, or null.

@@ -148,6 +148,39 @@
 /// passage of Decision 148 (The New Hand at the Always-On
 /// Desk, its passage verbatim — the Reference Hand) and
 /// Decision 149's title line.
+///
+/// The Era 8 transition build (0.12.x, Dec 18, 2026)
+/// walks the seam twice more on the same machinery. Into
+/// Era 8 (Mockup 44's composition, as Decision 158
+/// amends it): Era 7's card closes in Decision 149's
+/// words in the two-thousands dress, the feed carrying
+/// both German holdings open at their marks, the
+/// succession on the standing pattern, and the
+/// assistant's departure standing now on the adopted
+/// passage — The Reference Hand Takes Her Leave
+/// (Decision 158's named amendment, replacing the short
+/// form the Era 7 build carried at this turn; Mockup 44
+/// stands as drawn) — no move beat, and Era 8's opening
+/// panel standing in the standing dress with the
+/// Application Hand's arrival passage (The New Hand at
+/// the Pocket Desk, its passage verbatim — Decision 158)
+/// and Decision 159's standing words over the settled
+/// thresholds in the long form, with Decision 158's
+/// title line. Out of Era 8 (Mockup 46's approved
+/// composition): Era 8's card closes in Decision 159's
+/// words in the twenty-tens dress, the feed carrying
+/// both German holdings open at their marks — the
+/// municipal loan taking no Era 8 stage, the Young Loan
+/// taking its last two instalments, the second of them
+/// its last payment, the record expressly not closed
+/// (Decision 166) — the succession on the standing
+/// pattern, the assistant departing on the build's
+/// standing short form (the Application Hand's authored
+/// passage is Era 9's research to write), no move beat
+/// (Era 9 keeps the building), and Era 9 opening in the
+/// standing dress with the standing arrival form and
+/// Era 1's standing vocabulary — Era 9's own words are
+/// not yet ruled.
 library;
 
 import 'dart:async';
@@ -1478,8 +1511,10 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
     // nineties dress (Mockup 42): its ink is the 1990s
     // set's #232323. Era 7's card closes in the
     // two-thousands dress (Mockup 44): its ink is the
-    // 2000s set's #1F2430. Every other closing card keeps
-    // the standing ink, as built.
+    // 2000s set's #1F2430. Era 8's card closes in the
+    // twenty-tens dress (Mockup 46): its ink is the
+    // 2010-26 set's #16181D. Every other closing card
+    // keeps the standing ink, as built.
     final Color ink = _closedSpan.index == 4
         ? const Color(0xFF33291F)
         : _closedSpan.index == 5
@@ -1488,6 +1523,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
         ? const Color(0xFF232323)
         : _closedSpan.index == 7
         ? const Color(0xFF1F2430)
+        : _closedSpan.index == 8
+        ? const Color(0xFF16181D)
         : kInkBrown;
     Widget section(String heading, List<String> lines, String band) {
       return Column(
@@ -1852,15 +1889,15 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           wordsRow('The Dynasty', vocabulary.dynasty),
           const SizedBox(height: 10),
           Text(
-            // Era 8's panel states the thresholds without
-            // the newness claim (Mockup 44): its vocabulary
+            // Era 9's panel states the thresholds without
+            // the newness claim (Mockup 46): its vocabulary
             // stands unauthored, and the panel reads the
-            // standing set in its place. Era 7's panel took
+            // standing set in its place. Era 8's panel took
             // the same short form at its own opening
-            // (Mockup 42); its vocabulary stands authored
-            // now (Decision 149), and the panel at the
-            // Era 8 turn reads it in the long form below.
-            _newSpan.index == 8
+            // (Mockup 44); its vocabulary stands authored
+            // now (Decision 159), and the panel at the
+            // Era 9 turn reads it in the long form below.
+            _newSpan.index == 9
                 ? 'The thresholds beneath the words are the '
                       'settled thresholds of the card, unmoved.'
                 : 'The words are new; the thresholds they stand on are '
@@ -1927,6 +1964,18 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               'Research Coordinator through 2006, Senior '
               'Research Analyst and Digital Coordinator from '
               '2007.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
+          if (_newSpan.index == 8) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Senior Research Analyst and Digital '
+              'Coordinator to 2012, Senior Research Analyst '
+              'and Mobile Coordinator through 2016, Senior '
+              'Research Analyst and Applications '
+              'Coordinator from 2017.',
               style: brandSerif(fontSize: 15, color: ink),
             ),
           ],
@@ -2128,6 +2177,49 @@ Widget ventureFeedPanel(EraReport report) {
           'for it inside the era, its last dated stage '
           'stands March 31, 1963, and it stands in Era '
           '8\u2019s book at its mark.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+      ],
+      // Era 8's feed statement (the Era 8 transition build,
+      // on Mockup 46's record): the Young Loan's standing
+      // stated in words at the era's close, in the
+      // drawing's own sentence — the funding bonds paid
+      // their last two instalments inside the era, the
+      // second of them the last payment, the payments
+      // complete in fact, and the record expressly not
+      // closed even at its last payment, its closing
+      // reserved to Era 9's book (Decision 166). The
+      // instalments' cash amounts on the firm's line
+      // stand unverified in the catalog's register (U-4)
+      // and are not booked, on the U-10 precedent. The
+      // municipal loan's standing stands beside it in the
+      // feed panel on the Era 7 pattern; the drawing
+      // states it in its chair words, and the build's
+      // succession carries no chair-words section.
+      if (report.eraIndex == 8 &&
+          report.ventureFeed.any(
+            (VentureFeedRow row) =>
+                row.name == 'German Government International Loan',
+          )) ...<Widget>[
+        const SizedBox(height: 6),
+        Text(
+          'The Young Loan\u2019s record stands carried, not '
+          'closed: its deferred interest, funded in 1990 by '
+          'twenty-year funding bonds, paid an instalment on '
+          'October 3, 2009 and its last payment on '
+          'October 3, 2010 \u2014 the payments complete in '
+          'fact, and the record is not closed, not even at '
+          'its last payment; its closing stands reserved to '
+          'Era 9\u2019s book, in that book\u2019s own era.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'The German municipal loan stands carried through '
+          'performing, not closed: no dated stage landed '
+          'for it inside the era, its last dated stage '
+          'stands March 31, 1963, and it stands in Era '
+          '9\u2019s book at its mark.',
           style: brandSerif(fontSize: 15, color: kInkBrown),
         ),
       ],

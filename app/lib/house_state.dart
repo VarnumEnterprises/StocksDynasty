@@ -594,7 +594,11 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'taken as this catalog\u2019s form: the Bloomberg '
         'terminal at 1,600 dollars a month, keyed to '
         '1,700 dollars a month from 2004 on its own '
-        'Schedule of Services (Decision 151).',
+        'Schedule of Services (Decision 151), and to '
+        '2,250 dollars a month from 2019 on the '
+        'schedule of services of Bloomberg Finance '
+        'L.P., in the City of Miami agreement, order '
+        'dated May 17, 2019 (Decision 161).',
   ),
   FixtureCatalogEntry(
     id: 'desk-workstation-second',
@@ -872,7 +876,15 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'into the 2000s under the Telequote name, and '
         'no rental figure for any year stands in the '
         'record — and Decision 151 builds nothing '
-        'for it.',
+        'for it. The Era 8 research pass of Dec 17, '
+        '2026 searched the 2009 to 2019 sources, the '
+        'board\u2019s eighth pass, and closed empty a '
+        'last time for this line: no source of the '
+        'era states a board rental, a board charge, '
+        'or the board as a living service — the '
+        'maker\u2019s line ended in 1981, twenty-eight '
+        'years before the era opened — and '
+        'Decision 162 builds nothing for it.',
   ),
   FixtureRegisterEntry(
     id: 'board-enlargement',
@@ -957,7 +969,16 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'separate price schedules dated January 20, 1998 '
         'that do not stand in the record read for this '
         'catalog, so the service stands in the register, '
-        'unpriced, its gap named as that schedule.',
+        'unpriced, its gap named as that schedule. From '
+        'March 30, 2007 the service stands in its '
+        'Broadridge form \u2014 the former Brokerage '
+        'Services division of ADP, an independent '
+        'company from that morning \u2014 and the Era 8 '
+        'research of Dec 17, 2026 read it entire in '
+        'that form and priced nothing: its charges '
+        'stand in pricing agreements that do not stand '
+        'in the record, and the gap stands named a '
+        'third era (Decision 161).',
   ),
 ];
 

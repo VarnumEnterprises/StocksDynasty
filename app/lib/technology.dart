@@ -256,9 +256,34 @@ bool ninetiesDressStanding(GameDate date) =>
 const GameDate kTwoThousandsDressFrom = GameDate(year: 2000, month: 1, day: 1);
 
 /// Whether the room stands in its two-thousands dress on
-/// [date]: from the turn of 2000 on.
+/// [date]: from the turn of 2000 until the turn of 2010.
 bool twoThousandsDressStanding(GameDate date) =>
-    date.compareTo(kTwoThousandsDressFrom) >= 0;
+    date.compareTo(kTwoThousandsDressFrom) >= 0 &&
+    date.compareTo(kTwentyTensDressFrom) < 0;
+
+/// The first morning of the room's twenty-tens dress:
+/// the palette turn of January 1, 2010, Era 8's single
+/// turn, mid-era on the standing pattern — Era 8 opens
+/// in the two-thousands set it shares with Era 7's close
+/// and turns a year in (Decision 160; Mockup 45). The
+/// set: paper #FFFFFF, ink #16181D, blue #2F6BFF, and
+/// slate #64748B, navy and brass constant — the 2010-26
+/// set, the game's last palette turn, standing through
+/// Era 9's close at 2026. The set's blue stands at 4.50
+/// to 1 on its paper by computation — at the floor
+/// itself and a hair under it unrounded — so the
+/// word-carrying blue deepens in this set's family, on
+/// the eighties and nineties pattern: #2456E6, at 5.9
+/// to 1, carried in lib/founding.dart's dress as a
+/// build judgment of this build, the set's brighter
+/// blue carrying the field and the fills. The slate
+/// carries dress only.
+const GameDate kTwentyTensDressFrom = GameDate(year: 2010, month: 1, day: 1);
+
+/// Whether the room stands in its twenty-tens dress on
+/// [date]: from the turn of 2010 on.
+bool twentyTensDressStanding(GameDate date) =>
+    date.compareTo(kTwentyTensDressFrom) >= 0;
 
 /// The first morning of the room's Era 6 form: January 1,
 /// 1988, Era 6's opening (Mockup 41 v2, approved). The
@@ -344,6 +369,45 @@ const GameDate kEra7BuildingFrom = GameDate(year: 2000, month: 1, day: 1);
 /// [date]: from the move of January 1, 2000 on.
 bool era7BuildingStanding(GameDate date) =>
     date.compareTo(kEra7BuildingFrom) >= 0;
+
+/// The first morning of the room's Era 8 form: January 1,
+/// 2009, Era 8's opening (Decision 160; Mockup 45 v6).
+/// The building and the layout stand unmoved; what the
+/// form changes is the room's faces, redressed for the
+/// era: the wide screen stands as a flat electronic
+/// display panel carrying a modern display board's face
+/// — many lines of names in decimals at a display
+/// board's density, in place of the projection
+/// cabinet's two streaming lines — and the radio stands
+/// in its modern desktop form on a side table beneath
+/// the staff board, in place of the 1931 console, whose
+/// working life ran through the 1940s. The personal
+/// glass stands on the desks as dressing from the same
+/// morning (Decision 161). The form is date-keyed on
+/// the dress turns' pattern: the date is the switch.
+/// The drawing stands at October 2012, after every
+/// turn; the build keys the era's faces at the era's
+/// opening entire, a build choice named here.
+const GameDate kEra8RoomFormFrom = GameDate(year: 2009, month: 1, day: 1);
+
+/// Whether the room stands in its Era 8 form on [date]:
+/// from Era 8's opening morning on.
+bool era8RoomFormStanding(GameDate date) =>
+    date.compareTo(kEra8RoomFormFrom) >= 0;
+
+/// The first morning the tablet stands on the desk as
+/// dressing: April 3, 2010, the morning the first
+/// tablet of the era's form went on sale at $499
+/// (announced January 27, 2010; ERA8-FIXTURE-PRICES-
+/// 2026-12-17-v1, Section 3; Decision 161). Dressing
+/// only: no catalog entry, no price — the glass is the
+/// property of the person at the desk.
+const GameDate kTabletDressingFrom = GameDate(year: 2010, month: 4, day: 3);
+
+/// Whether the tablet stands on the desk on [date]:
+/// from April 3, 2010.
+bool tabletDressingStanding(GameDate date) =>
+    date.compareTo(kTabletDressingFrom) >= 0;
 
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series
