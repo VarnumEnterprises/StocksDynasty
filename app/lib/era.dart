@@ -120,6 +120,34 @@
 /// again (Decision 121's pattern, Decision 120's second
 /// move), Era 7 opening in the standing dress: its room is
 /// the next line's drawing and is not built here.
+///
+/// The Era 7 transition build (0.11.x, Dec 17, 2026) walks
+/// the seam twice more on the same machinery. Into Era 7
+/// (Mockup 42's approved composition): Era 6's card closes
+/// in Decision 140's words, the feed carrying both German
+/// holdings open at their marks, the succession on the
+/// standing pattern, the move beat as its own section
+/// (Decision 120's second move), and Era 7's opening panel
+/// stands in the standing dress with the build's standing
+/// arrival text and Era 1's standing vocabulary — Era 7's
+/// own words were not yet ruled when that drawing was
+/// made. Out of Era 7 (Mockup 44's approved composition):
+/// Era 7's card closes in Decision 149's words in the
+/// two-thousands dress, the feed carrying both German
+/// holdings open at their marks — the municipal loan
+/// carried through performing with no dated stage in the
+/// era, the Young Loan taking its nine October 3
+/// instalments, none of them a settlement, its cash
+/// amounts unbooked on the U-10 precedent — the
+/// succession on the standing pattern, the assistant
+/// departing on the build's standing short form (no
+/// authored passage exists for the Reference Hand's
+/// departure; Era 8's research owns it), no move beat
+/// (Decision 120's moves stand at Eras 4 and 7 only), and
+/// Era 8 opening in the standing dress with the arrival
+/// passage of Decision 148 (The New Hand at the Always-On
+/// Desk, its passage verbatim — the Reference Hand) and
+/// Decision 149's title line.
 library;
 
 import 'dart:async';
@@ -1448,14 +1476,18 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
     // closes in the eighties dress (Mockup 40): its ink is
     // the 1980s set's #1E1E24. Era 6's card closes in the
     // nineties dress (Mockup 42): its ink is the 1990s
-    // set's #232323. Every other closing card keeps the
-    // standing ink, as built.
+    // set's #232323. Era 7's card closes in the
+    // two-thousands dress (Mockup 44): its ink is the
+    // 2000s set's #1F2430. Every other closing card keeps
+    // the standing ink, as built.
     final Color ink = _closedSpan.index == 4
         ? const Color(0xFF33291F)
         : _closedSpan.index == 5
         ? const Color(0xFF1E1E24)
         : _closedSpan.index == 6
         ? const Color(0xFF232323)
+        : _closedSpan.index == 7
+        ? const Color(0xFF1F2430)
         : kInkBrown;
     Widget section(String heading, List<String> lines, String band) {
       return Column(
@@ -1820,11 +1852,15 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           wordsRow('The Dynasty', vocabulary.dynasty),
           const SizedBox(height: 10),
           Text(
-            // Era 7's panel states the thresholds without
-            // the newness claim (Mockup 42): its vocabulary
+            // Era 8's panel states the thresholds without
+            // the newness claim (Mockup 44): its vocabulary
             // stands unauthored, and the panel reads the
-            // standing set in its place.
-            _newSpan.index == 7
+            // standing set in its place. Era 7's panel took
+            // the same short form at its own opening
+            // (Mockup 42); its vocabulary stands authored
+            // now (Decision 149), and the panel at the
+            // Era 8 turn reads it in the long form below.
+            _newSpan.index == 8
                 ? 'The thresholds beneath the words are the '
                       'settled thresholds of the card, unmoved.'
                 : 'The words are new; the thresholds they stand on are '
@@ -1882,11 +1918,24 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
               style: brandSerif(fontSize: 15, color: ink),
             ),
           ],
+          if (_newSpan.index == 7) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              'The title on the door turns with the years: '
+              'Senior Research Analyst and Online Coordinator '
+              'to 2002, Senior Research Analyst and Internet '
+              'Research Coordinator through 2006, Senior '
+              'Research Analyst and Digital Coordinator from '
+              '2007.',
+              style: brandSerif(fontSize: 15, color: ink),
+            ),
+          ],
           if (_newSpan.index == 2 ||
               _newSpan.index == 3 ||
               _newSpan.index == 4 ||
               _newSpan.index == 5 ||
-              _newSpan.index == 6) ...<Widget>[
+              _newSpan.index == 6 ||
+              _newSpan.index == 7) ...<Widget>[
             const SizedBox(height: 6),
             Text(
               'The venture book opens with the holdings carried '
@@ -2041,6 +2090,44 @@ Widget ventureFeedPanel(EraReport report) {
           'funded by twenty-year funding bonds, and the '
           'tail runs on those bonds to its last payment on '
           'October 3, 2010, in Era 9\u2019s book.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+      ],
+      // Era 7's feed statement (the Era 7 transition build,
+      // on Mockup 44's record): the Young Loan's standing
+      // stated in words at the era's close — the funding
+      // bonds paid their annual instalments through the
+      // era, none of them a settlement, and the tail runs
+      // on to its last payment on October 3, 2010, in Era
+      // 9's book; the municipal loan stands carried through
+      // performing beside it. The instalments' cash amounts
+      // on the firm's line stand unverified in the
+      // catalog's register (U-4) and are not booked, on the
+      // U-10 precedent.
+      if (report.eraIndex == 7 &&
+          report.ventureFeed.any(
+            (VentureFeedRow row) =>
+                row.name == 'German Government International Loan',
+          )) ...<Widget>[
+        const SizedBox(height: 6),
+        Text(
+          'The Young Loan\u2019s record stands carried, not '
+          'closed: its deferred interest, funded in 1990 by '
+          'twenty-year funding bonds, paid an instalment on '
+          'October 3 of every year of the era \u2014 nine '
+          'instalments, 2000 to 2008, eighteen of the twenty '
+          'made or falling due by the era\u2019s end \u2014 and '
+          'the tail runs to its last payment on October 3, '
+          '2010, in Era 9\u2019s book.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'The German municipal loan stands carried through '
+          'performing, not closed: no dated stage landed '
+          'for it inside the era, its last dated stage '
+          'stands March 31, 1963, and it stands in Era '
+          '8\u2019s book at its mark.',
           style: brandSerif(fontSize: 15, color: kInkBrown),
         ),
       ],

@@ -267,12 +267,15 @@ FixturePurchaseOutcome buyFixture({
   if (!entry.isLease) {
     engine.firmPortfolio.debitCash(entry.priceCents);
   }
+  final int leaseCents = entry.id == 'internet-connection'
+      ? internetConnectionMonthlyLeaseCentsOn(today)
+      : entry.monthlyLeaseCents;
   house.fixtures.add(
     OwnedFixture(
       fixtureID: entry.id,
       boughtOn: today,
       pricePaidCents: entry.isLease ? 0 : entry.priceCents,
-      monthlyLeaseCents: entry.monthlyLeaseCents,
+      monthlyLeaseCents: leaseCents,
     ),
   );
   if (tray != null && banks != null) {
@@ -285,7 +288,7 @@ FixturePurchaseOutcome buyFixture({
       subject: 'A Fixture for the Office',
       fact: entry.isLease
           ? 'The firm took the ${entry.name} on its monthly '
-              'lease of ${formatCents(entry.monthlyLeaseCents)}. '
+              'lease of ${formatCents(leaseCents)}. '
               'It stands in the office from this morning, and '
               'the rent settles with the house settlements.'
           : 'The firm bought the ${entry.name} for '
@@ -351,6 +354,85 @@ int wholeMonthsBetween(GameDate from, GameDate through) {
     months -= 1;
   }
   return months < 0 ? 0 : months;
+}
+
+/// The whole months of a lease period standing before a
+/// dated rate change: the dial-up connection's repricing
+/// split (Decision 151). A period ending at or before the
+/// change stands whole before it; a period beginning at
+/// or after it stands whole after it; a period the change
+/// cuts splits at the change's morning, by the same
+/// anniversary count the settlement itself uses.
+int _wholeMonthsBeforeCut(GameDate from, GameDate through, GameDate cut) {
+  if (through.compareTo(cut) <= 0) {
+    return wholeMonthsBetween(from, through);
+  }
+  if (from.compareTo(cut) >= 0) {
+    return 0;
+  }
+  return wholeMonthsBetween(from, cut);
+}
+
+/// One leased fixture's charge for the months a settlement
+/// covers: the stored rate for every fixture but the
+/// dial-up internet connection, whose months read the
+/// rate standing in each of them at the one choice point
+/// (lib/house_state.dart) — 19 dollars and 95 cents before
+/// June 2001, 21 dollars and 95 cents from that morning,
+/// whatever rate the taking stored.
+int _fixtureLeaseChargeCents({
+  required OwnedFixture fixture,
+  required GameDate from,
+  required GameDate through,
+  required int heldMonths,
+}) {
+  if (fixture.fixtureID != 'internet-connection') {
+    return heldMonths * fixture.monthlyLeaseCents;
+  }
+  final int before = _wholeMonthsBeforeCut(
+    from,
+    through,
+    kInternetConnectionRepricedFrom,
+  );
+  final int after = heldMonths - before;
+  return before * 1995 + after * kInternetConnectionRepricedMonthlyCents;
+}
+
+/// One leased fixture's settlement line: the standing
+/// form, or — where a settlement period straddles the
+/// dial-up repricing — both rates stated with the months
+/// each one carried (Decision 151).
+String _fixtureLeaseLine({
+  required OwnedFixture fixture,
+  required String name,
+  required GameDate from,
+  required GameDate through,
+  required int heldMonths,
+  required int charge,
+}) {
+  if (fixture.fixtureID == 'internet-connection') {
+    final int before = _wholeMonthsBeforeCut(
+      from,
+      through,
+      kInternetConnectionRepricedFrom,
+    );
+    final int after = heldMonths - before;
+    if (before > 0 && after > 0) {
+      return 'The $name, ${before == 1 ? 'one month' : '$before months'} '
+          'at ${formatCents(1995)} a month and '
+          '${after == 1 ? 'one month' : '$after months'} at '
+          '${formatCents(kInternetConnectionRepricedMonthlyCents)} a '
+          'month: ${formatCents(charge)}.';
+    }
+    final int rate = after > 0
+        ? kInternetConnectionRepricedMonthlyCents
+        : 1995;
+    return 'The $name, ${heldMonths == 1 ? 'one month' : '$heldMonths months'} '
+        'at ${formatCents(rate)} a month: ${formatCents(charge)}.';
+  }
+  return 'The $name, ${heldMonths == 1 ? 'one month' : '$heldMonths months'} '
+      'at ${formatCents(fixture.monthlyLeaseCents)} a month: '
+      '${formatCents(charge)}.';
 }
 
 /// One settlement of the fixture leases: the months it
@@ -447,14 +529,23 @@ LeaseSettlement? settleFixtureLeases({
     if (heldMonths <= 0) {
       continue;
     }
-    final int charge = heldMonths * fixture.monthlyLeaseCents;
+    final int charge = _fixtureLeaseChargeCents(
+      fixture: fixture,
+      from: from,
+      through: today,
+      heldMonths: heldMonths,
+    );
     charged += charge;
     final FixtureCatalogEntry? entry = fixtureCatalogEntry(fixture.fixtureID);
     lines.add(
-      'The ${entry?.name ?? fixture.fixtureID}, '
-      '${heldMonths == 1 ? 'one month' : '$heldMonths months'} '
-      'at ${formatCents(fixture.monthlyLeaseCents)} a month: '
-      '${formatCents(charge)}.',
+      _fixtureLeaseLine(
+        fixture: fixture,
+        name: entry?.name ?? fixture.fixtureID,
+        from: from,
+        through: today,
+        heldMonths: heldMonths,
+        charge: charge,
+      ),
     );
   }
   int paid = 0;
@@ -580,6 +671,13 @@ String fixtureStandingLine(OwnedFixture fixture) {
   final String name =
       fixtureCatalogEntry(fixture.fixtureID)?.name ?? fixture.fixtureID;
   if (fixture.isLease) {
+    if (fixture.fixtureID == 'internet-connection') {
+      return '$name — held on its lease since '
+          '${formatFullDate(fixture.boughtOn)}, at '
+          '${formatCents(1995)} a month to June 2001 and '
+          '${formatCents(kInternetConnectionRepricedMonthlyCents)} a '
+          'month from that morning.';
+    }
     return '$name — held on its lease of '
         '${formatCents(fixture.monthlyLeaseCents)} a month since '
         '${formatFullDate(fixture.boughtOn)}.';
@@ -1463,6 +1561,9 @@ class _FixturesPageState extends State<FixturesPage> {
   Widget _catalogPanel(HouseState house, FixtureCatalogEntry entry) {
     final OwnedFixture? owned = house.fixtureFor(entry.id);
     final int cash = _engine.firmPortfolio.cashCents;
+    final int leaseCents = entry.id == 'internet-connection'
+        ? internetConnectionMonthlyLeaseCentsOn(_today)
+        : entry.monthlyLeaseCents;
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFFBF5E3),
@@ -1490,7 +1591,7 @@ class _FixturesPageState extends State<FixturesPage> {
           const SizedBox(height: 8),
           Text(
             entry.isLease
-                ? 'Lease — ${formatCents(entry.monthlyLeaseCents)} '
+                ? 'Lease — ${formatCents(leaseCents)} '
                     'a month.'
                 : 'Price — ${formatCents(entry.priceCents)}, paid once.',
             style: brandSerif(
@@ -1533,11 +1634,11 @@ class _FixturesPageState extends State<FixturesPage> {
             DeskPlaque(
               label: entry.isLease
                   ? 'Take the Lease at '
-                      '${formatCents(entry.monthlyLeaseCents)} a Month'
+                      '${formatCents(leaseCents)} a Month'
                   : 'Buy for ${formatCents(entry.priceCents)}',
               semanticsLabel: entry.isLease
                   ? 'Take the lease of the ${entry.name} at '
-                      '${formatCents(entry.monthlyLeaseCents)} a month'
+                      '${formatCents(leaseCents)} a month'
                   : 'Buy the ${entry.name} for '
                       '${formatCents(entry.priceCents)}',
               onPressed: () {

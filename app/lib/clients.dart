@@ -134,6 +134,13 @@ const String kEra5ClientBookAsset = 'assets/clients/era5-clients.json';
 /// Era 5 terms, the Era 6 record winning by id.
 const String kEra6ClientBookAsset = 'assets/clients/era6-clients.json';
 
+/// The Era 7 client file (the Era 7 transition build, Dec
+/// 17, 2026): the book's seventh-era people — the nineteen
+/// carried clients as full records under their standing ids,
+/// and the era's five new clients. Loaded and merged on the
+/// Era 6 terms, the Era 7 record winning by id.
+const String kEra7ClientBookAsset = 'assets/clients/era7-clients.json';
+
 /// The morning the client book's completed form stands:
 /// January 1, 1988, Era 6's opening (Decision 147, Dec 16,
 /// 2026) — two accounts per ordinary client, the
@@ -687,6 +694,9 @@ Future<ClientRoster> loadClientRoster() {
     final String era6Text = await rootBundle.loadString(
       kEra6ClientBookAsset,
     );
+    final String era7Text = await rootBundle.loadString(
+      kEra7ClientBookAsset,
+    );
     final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
     for (final String eraText in <String>[
       era2Text,
@@ -694,6 +704,7 @@ Future<ClientRoster> loadClientRoster() {
       era4Text,
       era5Text,
       era6Text,
+      era7Text,
     ]) {
       for (final ClientPerson person in parseClientPeople(eraText)) {
         final int index = people.indexWhere(

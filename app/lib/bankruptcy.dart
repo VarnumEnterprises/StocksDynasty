@@ -151,20 +151,23 @@ int bankruptcyHoldingsRaisableCents({
 /// pays the standing owing down before new dues at every
 /// payday, so the owing standing at the judgment is the
 /// residue of the most recent paydays: the salary part
-/// counts up to thirteen paydays at the judgment
-/// morning's pay rule — the statute's three months,
-/// mapped onto the cadence (lib/bankruptcy_state.dart) —
-/// and the share part counts as it stands, the share
-/// being settled and read to zero at every payday, so
-/// what stands is the recent paydays' own residue. The
-/// cap itself is keyed by date in lib/bankruptcy_state.dart.
+/// counts up to the window's paydays at the judgment
+/// morning's pay rule — thirteen under the three-month
+/// and ninety-day windows, twenty-six under the one
+/// hundred eighty days from April 20, 2005, each mapped
+/// onto the cadence at the one choice point
+/// (lib/bankruptcy_state.dart) — and the share part
+/// counts as it stands, the share being settled and read
+/// to zero at every payday, so what stands is the recent
+/// paydays' own residue. The cap itself is keyed by date
+/// in lib/bankruptcy_state.dart.
 int bankruptcyPriorityClaimCents({
   required StaffBroker broker,
   required GameDate judgedOn,
 }) {
   final BrokerPayRule rule = brokerPayRuleOn(judgedOn);
   final int salaryWindowCents =
-      kBankruptcyPriorityWindowWeeks * rule.weeklySalaryCents;
+      bankruptcyPriorityWindowWeeks(judgedOn) * rule.weeklySalaryCents;
   final int salaryEligible = broker.salaryOwedCents < salaryWindowCents
       ? broker.salaryOwedCents
       : salaryWindowCents;

@@ -5396,6 +5396,32 @@ const _RoomDress _kRoomDressNineties = _RoomDress(
   plateDeep: Color(0xFFF5F5F2),
 );
 
+/// The room's two-thousands dress (the Era 7 groundwork's
+/// 2000s set, from January 1, 2000; Mockup 43): the near-
+/// white paper and the blue-black ink, the set's blue
+/// standing in the field where the nineties set stood its
+/// teal, and the blue itself carrying the words — the set
+/// carries no deepened word-blue, its blue standing at
+/// 5.7 to 1 on its paper by computation (Mockup 44's
+/// record) — in the standing pattern. The set's green
+/// #3E9B4F carries dress only, in the drawing's accents,
+/// and stands in no field of this dress, as the nineties
+/// set's purple stood in none of its own. The brighter
+/// and shaded sheets step from the set's paper in the
+/// standing pattern; the wall takes the new building's
+/// pale stone.
+const _RoomDress _kRoomDressTwoThousands = _RoomDress(
+  wall: Color(0xFFE9EBEE),
+  wainscot: Color(0xFF2F5FB3),
+  paper: Color(0xFFFAFAF8),
+  paperBright: Color(0xFFFFFFFF),
+  paperShade: Color(0xFFE4E6E3),
+  ink: Color(0xFF1F2430),
+  wordRed: Color(0xFF2F5FB3),
+  plateLight: Color(0xFFFFFFFF),
+  plateDeep: Color(0xFFFAFAF8),
+);
+
 /// The dress the room wears on [date]: the standing dress
 /// until the palette turn of January 1, 1940, the forties
 /// dress through the forties, the fifties dress from
@@ -5406,6 +5432,9 @@ const _RoomDress _kRoomDressNineties = _RoomDress(
 /// neither does the screen's glass (the Era 3 groundwork,
 /// Section 4).
 _RoomDress _roomDressFor(GameDate date) {
+  if (twoThousandsDressStanding(date)) {
+    return _kRoomDressTwoThousands;
+  }
   if (ninetiesDressStanding(date)) {
     return _kRoomDressNineties;
   }
@@ -5439,6 +5468,10 @@ enum _TelevisionFace {
 
   /// The cable-era set, from the eighties dress's turn.
   cable,
+
+  /// The flat panel on the wall, the ordinary form from
+  /// 2005 (lib/technology.dart, kTelevisionFlatFrom).
+  flat,
 }
 
 /// The television's face on [date]: the black-and-white
@@ -5448,6 +5481,9 @@ enum _TelevisionFace {
 /// the eighties turn of January 1, 1980, the room's own
 /// dress key carrying the last step.
 _TelevisionFace _televisionFaceFor(GameDate date) {
+  if (televisionFlatStanding(date)) {
+    return _TelevisionFace.flat;
+  }
   if (eightiesDressStanding(date) || ninetiesDressStanding(date)) {
     return _TelevisionFace.cable;
   }
@@ -5787,6 +5823,14 @@ class _OfficeRoom extends StatelessWidget {
     // measure below reads through these names, so the two
     // layouts never mix in one room.
     final bool newBuilding = newBuildingStanding(date);
+    // The Era 7 building (Decisions 120 and 150; Mockup
+    // 43): from January 1, 2000 the room stands in the
+    // second new building — the standard layout's own
+    // measures, carried whole, in the new shell: the
+    // two-thousands dress on its walls, the tall window
+    // band along the right wall, and the flat panels on
+    // the desks.
+    final bool era7Building = era7BuildingStanding(date);
     final Rect exitRect = newBuilding ? _nbExitRect : _exitRect;
     final Rect staffRect = newBuilding ? _nbStaffRect : _staffRect;
     final Rect staffRisenRect = newBuilding
@@ -6064,6 +6108,7 @@ class _OfficeRoom extends StatelessWidget {
                                   'room-workstation-${screen + 1}',
                                 ),
                                 dress: dress,
+                                flatPanel: era7Building,
                               ),
                             ),
                           for (final Rect standRect in _nbQuotationStandRects)
@@ -7475,6 +7520,53 @@ class _TelevisionConsole extends StatelessWidget {
       case _TelevisionFace.cable:
         screenLight = const Color(0xFFC9D4D8);
         screenDeep = const Color(0xFF5E7078);
+      case _TelevisionFace.flat:
+        screenLight = const Color(0xFFD8E2E8);
+        screenDeep = const Color(0xFF6E8291);
+    }
+    if (face == _TelevisionFace.flat) {
+      // The flat panel (Decision 151): the console body
+      // retired — a slim dark panel in the bracket's
+      // place, its screen standing nearly to its edges,
+      // the bracket bar beneath it where the set hangs.
+      return Container(
+        key: const ValueKey<String>('room-television-console'),
+        decoration: BoxDecoration(
+          color: const Color(0xFF14161A),
+          border: Border.all(color: const Color(0xFF000000), width: 2),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.all(3),
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: <Color>[screenLight, screenDeep],
+                  ),
+                  border: Border.all(
+                    color: const Color(0xFF000000),
+                    width: 1,
+                  ),
+                ),
+                child: marketProgramming
+                    ? _TelevisionMarketPicture(screenDeep: screenDeep)
+                    : _TelevisionOrdinaryPicture(screenDeep: screenDeep),
+              ),
+            ),
+            if (wallMounted)
+              Container(
+                key: const ValueKey<String>('room-television-bracket'),
+                height: 4,
+                margin: const EdgeInsets.only(top: 2),
+                color: const Color(0xFF000000),
+              ),
+          ],
+        ),
+      );
     }
     return Container(
       key: const ValueKey<String>('room-television-console'),
@@ -7662,11 +7754,18 @@ class _MemorialShelf extends StatelessWidget {
 /// the pack did not bring). The keyboard stands before it
 /// as a plain slab.
 class _DeskWorkstation extends StatelessWidget {
-  const _DeskWorkstation({super.key, required this.dress});
+  const _DeskWorkstation({super.key, required this.dress, this.flatPanel = false});
 
   /// The room's dress: the screen's field takes the era's
   /// paper tone, its bars the era's ink.
   final _RoomDress dress;
+
+  /// Whether the screen stands in its flat-panel form:
+  /// the Era 7 room's face (Decision 151) — the deep
+  /// cabinet retired for a slim panel on the same desk,
+  /// the flat face being the workstation's own redressing
+  /// across the era, not a fixture of its own.
+  final bool flatPanel;
 
   @override
   Widget build(BuildContext context) {
@@ -7674,15 +7773,18 @@ class _DeskWorkstation extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
         // The monitor: a deep cabinet, the screen set in
-        // its face.
+        // its face — or, in the flat-panel form, the slim
+        // panel of the Era 7 room on the same desk.
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF2E2E33),
+              color: flatPanel
+                  ? const Color(0xFF191B1F)
+                  : const Color(0xFF2E2E33),
               border: Border.all(color: const Color(0xFF141416), width: 2),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(flatPanel ? 2 : 4),
             ),
-            padding: const EdgeInsets.all(4),
+            padding: EdgeInsets.all(flatPanel ? 2 : 4),
             child: Container(
               decoration: BoxDecoration(
                 color: dress.paper,

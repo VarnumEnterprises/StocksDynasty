@@ -23,7 +23,20 @@
 //
 // THE CHARGE: a flat charge per online equity trade,
 // standing at $14.95 — a TUNING point inside the
-// documented published range the fixture research carries
+// documented published range the fixture research carries.
+// Decision 156 (Dec 17, 2026) keys the charge for Era 7:
+// the form stands unchanged for the era entire — the
+// field consolidated from some 154 houses in 2000 to
+// about sixty by 2006, and no successor account form
+// exists in the record — and the charge leaves its $14.95
+// point for a TUNING point inside the documented mid-era
+// cluster of $9.99 to $12.99, keyed at January 1, 2004 at
+// $9.99, the cluster's own floor figure, labeled TUNING
+// wherever it stands; the documented range at the era's
+// close stands in the file at the choice point below.
+// (The paragraph continues in its Era 6 form:) a flat
+// charge standing at $14.95 inside the documented
+// published range the fixture research carries
 // (E*Trade $14.95 per trade for listed market orders to
 // 5,000 shares, February 1996; e.Schwab $29.95, August
 // 1996; Datek Online $9.99, November 1996; Ameritrade
@@ -67,6 +80,40 @@ const GameDate kWireOpens = GameDate(year: 1996, month: 2, day: 1);
 /// cents: $14.95, a TUNING point inside the documented
 /// published range (Decision 146).
 const int kWireTradeChargeCents = 1495;
+
+/// The morning the wire's charge takes its Era 7 point:
+/// January 1, 2004, the build's tuning keying inside the
+/// documented mid-era cluster (Decision 156).
+const GameDate kWireEra7ChargeFrom = GameDate(year: 2004, month: 1, day: 1);
+
+/// The wire's Era 7 flat charge per online equity trade,
+/// in cents: $9.99 — a TUNING point at the documented
+/// mid-era cluster's own floor figure (TD Ameritrade's
+/// $9.99 standing; the cluster runs $9.99 to $12.99, with
+/// Scottrade's documented $7.00 flat as the field's floor
+/// and BrownCo's $5.00 beneath it in 2004–2005, neither
+/// taken; the two conditional $0.00 program offers of the
+/// record are held in TUNING and not keyed — zero as the
+/// market's standing waits for 2019, in Era 8's span).
+const int kWireEra7TradeChargeCents = 999;
+
+/// The wire's flat charge standing on [date], in cents:
+/// the Era 6 TUNING point before January 1, 2004, the
+/// Era 7 TUNING point from that morning (Decision 156).
+/// The charge keys here, at this one choice point.
+int wireTradeChargeCentsOn(GameDate date) {
+  return date.compareTo(kWireEra7ChargeFrom) >= 0
+      ? kWireEra7TradeChargeCents
+      : kWireTradeChargeCents;
+}
+
+/// The wire's charge in the book's words, dollars and
+/// cents: $14.95 in its Era 6 form, $9.99 in its Era 7
+/// form.
+String wireChargeWords(GameDate date) {
+  final int cents = wireTradeChargeCentsOn(date);
+  return '\$${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+}
 
 /// Whether the firm's wire stands open on [date]: on or
 /// after February 1, 1996.
@@ -125,7 +172,18 @@ int pooledWireSharePercent(GameDate date) {
   if (date.year < 1999) {
     return 20;
   }
-  return 28;
+  if (date.year < 2000) {
+    return 28;
+  }
+  // The Era 7 extension (Decision 156): the same TUNING
+  // mechanics on the documented direction — the wire
+  // grown ordinary through the bust's years, and the
+  // book's trading standing on it the more as the field
+  // consolidates around the survivors.
+  if (date.year < 2003) {
+    return 30;
+  }
+  return 35;
 }
 
 /// The wire's standing statement for the Client Book, in
@@ -137,10 +195,10 @@ String? wireStandingLine(GameDate date) {
   final int share = pooledWireSharePercent(date);
   return 'The firm\u2019s wire stands open since 1996: '
       'clients enter their own orders there at a flat '
-      'charge of \$14.95 the trade, no recommendation given '
-      'inside it, and the advised desk stands undisplaced '
-      'beside it. About $share percent of the book\u2019s '
-      'trading stands on the wire.';
+      'charge of ${wireChargeWords(date)} the trade, no '
+      'recommendation given inside it, and the advised '
+      'desk stands undisplaced beside it. About $share '
+      'percent of the book\u2019s trading stands on the wire.';
 }
 
 /// Buys shares for one client's WIRE account at the price
@@ -186,7 +244,8 @@ WireTradeResult wireBuyShares({
     );
   }
   final int value = point.closeEighths.settlementCents(shares: shares);
-  final int cost = value + kWireTradeChargeCents;
+  final int charge = wireTradeChargeCentsOn(today);
+  final int cost = value + charge;
   if (account.cashCents < cost) {
     return const WireTradeResult(
       done: false,
@@ -195,8 +254,8 @@ WireTradeResult wireBuyShares({
     );
   }
   account.cashCents -= cost;
-  engine.firmPortfolio.creditCash(kWireTradeChargeCents);
-  engine.firmPortfolio.recordRealizedGain(kWireTradeChargeCents);
+  engine.firmPortfolio.creditCash(charge);
+  engine.firmPortfolio.recordRealizedGain(charge);
   final ClientHolding standing =
       account.holdings[companyID] ??
       const ClientHolding(shares: 0, totalCostCents: 0);
@@ -251,7 +310,8 @@ WireTradeResult wireSellShares({
     );
   }
   final int value = point.closeEighths.settlementCents(shares: shares);
-  final int proceeds = value - kWireTradeChargeCents;
+  final int charge = wireTradeChargeCentsOn(today);
+  final int proceeds = value - charge;
   final int costShare = standing.totalCostCents * shares ~/ standing.shares;
   final int urgedShare = standing.urgedShares >= shares
       ? shares
@@ -271,8 +331,8 @@ WireTradeResult wireSellShares({
     );
   }
   account.cashCents += proceeds;
-  engine.firmPortfolio.creditCash(kWireTradeChargeCents);
-  engine.firmPortfolio.recordRealizedGain(kWireTradeChargeCents);
+  engine.firmPortfolio.creditCash(charge);
+  engine.firmPortfolio.recordRealizedGain(charge);
   return const WireTradeResult(
     done: true,
     message: 'The wire order stands filled at the '

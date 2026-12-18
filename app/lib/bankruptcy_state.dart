@@ -101,13 +101,31 @@ int bankruptcySacrificeCents(int standingCents) {
       kBankruptcySacrificeDenominator;
 }
 
-/// The wage priority's window, in weekly paydays (Decision
-/// 105): the era's statute counts the wages of the three
-/// months before the failure, and the game's payroll runs
-/// on weekly paydays — thirteen of them make the window.
-/// How the standing owing is read against it stands in
-/// lib/bankruptcy.dart, at the claim's computation.
+/// The wage priority's standing window, in weekly paydays
+/// (Decision 105): the era's statute counts the wages of
+/// the three months before the failure, and the game's
+/// payroll runs on weekly paydays — thirteen of them make
+/// the window. Decision 129's ninety-day period holds the
+/// same thirteen paydays. Decision 152's one hundred
+/// eighty days, from April 20, 2005, hold twenty-six, and
+/// the count keys at [bankruptcyPriorityWindowWeeks] on
+/// that morning. How the standing owing is read against
+/// the window stands in lib/bankruptcy.dart, at the
+/// claim's computation.
 const int kBankruptcyPriorityWindowWeeks = 13;
+
+/// The wage priority's window in weekly paydays on a
+/// judgment morning (Decisions 105, 129, and 152): the
+/// three-month and ninety-day windows hold thirteen
+/// weekly paydays; the one-hundred-eighty-day window
+/// from April 20, 2005 holds twenty-six. The count keys
+/// here, at this one choice point, beside the window's
+/// words below.
+int bankruptcyPriorityWindowWeeks(GameDate date) {
+  return date.compareTo(kWagePriority2005From) >= 0
+      ? 26
+      : kBankruptcyPriorityWindowWeeks;
+}
 
 /// The wage priority's cap for one broker, in cents, keyed
 /// by the judgment's date at this one choice point
@@ -185,11 +203,78 @@ const GameDate kWagePriority1994From = GameDate(
 /// adjustment under Section 104(b), raising the cap to
 /// $4,300 — read directly from the Judicial Conference
 /// notice (63 Federal Register 7179, February 12, 1998),
-/// not computed (Decision 142). The mechanism's next
-/// adjustment (April 1, 2001, $4,650) belongs to Era 7
-/// and is not carried into this era.
+/// not computed (Decision 142).
 const GameDate kWagePriority1998From = GameDate(
   year: 1998,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 7
+/// first keying: April 1, 2001, the Section 104(b)
+/// triennial adjustment raising the cap to $4,650 (66
+/// Federal Register 10910, February 22, 2001), read from
+/// the notice and not computed (Decision 152).
+const GameDate kWagePriority2001From = GameDate(
+  year: 2001,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 7
+/// second keying: April 1, 2004, the Section 104(b)
+/// triennial adjustment raising the cap to $4,925 (69
+/// Federal Register 8482, February 23, 2004), read from
+/// the notice and not computed (Decision 152).
+const GameDate kWagePriority2004From = GameDate(
+  year: 2004,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap and period took
+/// their Era 7 third keying: April 20, 2005, the
+/// Bankruptcy Abuse Prevention and Consumer Protection
+/// Act of 2005 (Public Law 109-8), Section 1401 raising
+/// the cap to $10,000 and lengthening the period to one
+/// hundred eighty days, each keyed by Section 1406 to
+/// cases commenced on or after the date of enactment
+/// (Decision 152). The priority's rank does NOT move on
+/// this morning: it steps from third to fourth only on
+/// October 17, 2005, at [kWagePriorityRank2005From]
+/// below, so the window between the two mornings stands
+/// at $10,000 and one hundred eighty days in the third
+/// rank — the split keying the research states and the
+/// ruling confirms.
+const GameDate kWagePriority2005From = GameDate(
+  year: 2005,
+  month: 4,
+  day: 20,
+);
+
+/// The morning the wage priority's rank took its Era 7
+/// keying: October 17, 2005, the general effective date
+/// of the 2005 Act under its Section 1501, on which
+/// Section 212's renumbering of the wage priority from
+/// Section 507(a)(3) to Section 507(a)(4) — third in the
+/// order to fourth — took effect (Decision 152). The
+/// cap and the period keyed six months earlier, on
+/// April 20, 2005, and do not move here.
+const GameDate kWagePriorityRank2005From = GameDate(
+  year: 2005,
+  month: 10,
+  day: 17,
+);
+
+/// The morning the wage priority's cap took its Era 7
+/// fourth keying: April 1, 2007, the Section 104(b)
+/// triennial adjustment raising the cap to $10,950 (72
+/// Federal Register 7082, February 14, 2007), read from
+/// the notice and not computed (Decision 152). The
+/// mechanism's next adjustment (April 1, 2010, $11,725)
+/// belongs to Era 8 and is not carried into this era.
+const GameDate kWagePriority2007From = GameDate(
+  year: 2007,
   month: 4,
   day: 1,
 );
@@ -199,7 +284,23 @@ int bankruptcyWagePriorityCapCents(GameDate date) {
   // 30, 1979, $2,000 under Section 507(a)(3) from
   // October 1, 1979. Decision 142 (Dec 16, 2026):
   // $4,000 from October 22, 1994, and $4,300 from
-  // April 1, 1998, keyed at this same one point.
+  // April 1, 1998. Decision 152 (Dec 17, 2026): $4,650
+  // from April 1, 2001, $4,925 from April 1, 2004,
+  // $10,000 from April 20, 2005, and $10,950 from
+  // April 1, 2007 — every figure keyed at this same
+  // one point.
+  if (date.compareTo(kWagePriority2007From) >= 0) {
+    return 1095000;
+  }
+  if (date.compareTo(kWagePriority2005From) >= 0) {
+    return 1000000;
+  }
+  if (date.compareTo(kWagePriority2004From) >= 0) {
+    return 492500;
+  }
+  if (date.compareTo(kWagePriority2001From) >= 0) {
+    return 465000;
+  }
   if (date.compareTo(kWagePriority1998From) >= 0) {
     return 430000;
   }
@@ -236,6 +337,13 @@ bool chandlerActApplies(GameDate date) {
 /// salesmen. The figure and the three-month window do not
 /// move at the line — only the citation and the order do.
 String bankruptcyWagePriorityCitation(GameDate date) {
+  if (date.compareTo(kWagePriorityRank2005From) >= 0) {
+    // Decision 152: from October 17, 2005 the priority
+    // stands renumbered at Section 507(a)(4) — six
+    // months after its cap and period keyed, on the
+    // split keying the ruling confirms.
+    return 'Section 507(a)(4)';
+  }
   if (wagePriorityReformApplies(date)) {
     // Decision 129: from October 1, 1979 the priority
     // stands in the new Code's numbering.
@@ -247,22 +355,32 @@ String bankruptcyWagePriorityCitation(GameDate date) {
 }
 
 /// The wage priority's rank in the order of payment, as a
-/// judgment's morning reads it (Decisions 110 and 129):
-/// second under the Act, third under the Code from
-/// October 1, 1979.
+/// judgment's morning reads it (Decisions 110, 129, and
+/// 152): second under the Act, third under the Code from
+/// October 1, 1979, and fourth from October 17, 2005
+/// only — the April-to-October 2005 window stands in the
+/// third rank at the new cap and the new period.
 String bankruptcyWagePriorityRank(GameDate date) {
+  if (date.compareTo(kWagePriorityRank2005From) >= 0) {
+    return 'fourth';
+  }
   return wagePriorityReformApplies(date) ? 'third' : 'second';
 }
 
 /// The wage priority's window in the terms' own words
-/// (Decisions 105 and 129): the last three months under
-/// the Act; the last ninety days under the Code from
-/// October 1, 1979. The claim's computation reads both
-/// onto the weekly cadence at thirteen paydays — the
-/// ninety days hold thirteen weekly paydays, on days
-/// nought through eighty-four of the window — so the
-/// window's words key here and its count does not move.
+/// (Decisions 105, 129, and 152): the last three months
+/// under the Act; the last ninety days under the Code
+/// from October 1, 1979; the last one hundred eighty
+/// days from April 20, 2005. The claim's computation
+/// reads the windows onto the weekly cadence at
+/// [bankruptcyPriorityWindowWeeks] — thirteen paydays
+/// under the first two windows, twenty-six under the
+/// third — so the window's words and its count key
+/// together, each at its own choice point.
 String bankruptcyWagePriorityWindowWords(GameDate date) {
+  if (date.compareTo(kWagePriority2005From) >= 0) {
+    return 'last one hundred eighty days';
+  }
   return wagePriorityReformApplies(date)
       ? 'last ninety days'
       : 'last three months';

@@ -123,6 +123,7 @@ flutter:
     # to 1999 (ERA6-NEWS-DECK-2026-12-16-v1), loaded with the
     # earlier decks by lib/news.dart and merged in date order.
     - assets/news/news-deck-era6.json
+    - assets/news/news-deck-era7.json
     # The index levels dataset (the Data lane's collection,
     # INDEX-LEVELS-COVERAGE-2026-12-16-v1): the cross-verified
     # weekly levels of the S&P 100 and S&P 500 from 1983, the
@@ -212,6 +213,9 @@ flutter:
     # loader on the Era 5 terms.
     - assets/clients/era6-clients.json
     - assets/clients/era6-circle.json
+    - assets/clients/era7-clients.json
+    - assets/clients/era7-circle.json
+    - assets/clients/era7-rivals.json
     - assets/clients/era6-rivals.json
     # The Era 1 rival houses: the authored pool the founding
     # deals a firm's street from, by the player's own choice of

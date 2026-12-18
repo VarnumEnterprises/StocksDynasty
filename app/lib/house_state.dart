@@ -259,6 +259,41 @@ class FixtureCatalogEntry {
       (availableUntil == null || date < availableUntil!);
 }
 
+/// The dial-up internet connection's documented repricing
+/// (Decision 151, as ruled Dec 17, 2026): the connection
+/// stands in the catalog at 19 dollars and 95 cents a
+/// month from its October 1, 1995 entry, and its charge
+/// moves to 21 dollars and 95 cents a month from June
+/// 2001 — the documented cross-provider figure of that
+/// season, published by AT&T WorldNet and EarthLink
+/// alike (ERA7-FIXTURE-PRICES-2026-12-17-v1, Section
+/// 4.1). America Online's 23 dollars and 90 cents of May
+/// 2001 was one house's figure and is not keyed. The
+/// catalog entry and a lease already taken keep the
+/// entry figure in their own fields; the rate a month is
+/// charged at reads here, at this one choice point, and
+/// the lease settlement in lib/house.dart splits any
+/// period the keying morning cuts.
+const GameDate kInternetConnectionRepricedFrom = GameDate(
+  year: 2001,
+  month: 6,
+  day: 1,
+);
+
+/// The dial-up connection's monthly charge from June 1,
+/// 2001, in cents: 21 dollars and 95 cents, documented.
+const int kInternetConnectionRepricedMonthlyCents = 2195;
+
+/// The dial-up internet connection's monthly charge, in
+/// cents, for a month standing on [date]: the entry
+/// figure before June 2001, the documented moved figure
+/// from that morning on.
+int internetConnectionMonthlyLeaseCentsOn(GameDate date) {
+  return date.compareTo(kInternetConnectionRepricedFrom) >= 0
+      ? kInternetConnectionRepricedMonthlyCents
+      : 1995;
+}
+
 /// The Era 1 fixture catalog: the Burroughs machines at the
 /// record's documented point prices, and — since the
 /// technology pass's priced research landed
@@ -554,7 +589,12 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         '(Computerworld, February 15, 1988) — and the '
         'catalog\u2019s figure of 225 dollars is a TUNING '
         'point inside that range, labeled as tuning '
-        'wherever it stands (Decision 141).',
+        'wherever it stands (Decision 141). The era\u2019s '
+        'premium form stands documented beside it, not '
+        'taken as this catalog\u2019s form: the Bloomberg '
+        'terminal at 1,600 dollars a month, keyed to '
+        '1,700 dollars a month from 2004 on its own '
+        'Schedule of Services (Decision 151).',
   ),
   FixtureCatalogEntry(
     id: 'desk-workstation-second',
@@ -645,7 +685,53 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'nothing on the day a lease is taken, so the '
         'setup charge stands stated here, in the note, '
         'where the record carries it, on the second '
-        'telephone line\u2019s pattern.',
+        'telephone line\u2019s pattern. Its published '
+        'price moves to 21 dollars and 95 cents a month '
+        'from June 2001, the documented cross-provider '
+        'figure of that season (AT&T WorldNet and '
+        'EarthLink alike), and the settlement reads the '
+        'rate standing in each month it covers at the '
+        'choice point above this catalog (Decision 151).',
+  ),
+  // The Era 7 entry (Decision 151, Dec 17, 2026; the
+  // research of record is ERA7-FIXTURE-PRICES-2026-12-
+  // 17-v1, Section 4): broadband, the always-on
+  // connection — a successor fixture standing beside the
+  // dial-up connection, not a redressing of it, the two
+  // priced side by side for the era entire.
+  FixtureCatalogEntry(
+    id: 'broadband-connection',
+    name: 'Broadband Connection',
+    description:
+        'The always-on connection: access by cable '
+        'modem or digital subscriber line, standing '
+        'connected whether or not a session is open, '
+        'occupying no telephone line and dialing '
+        'nothing. It stands beside the dial-up '
+        'connection, not in its place \u2014 a different '
+        'service in kind, sold by different sellers on '
+        'different plant, and the firm\u2019s wire runs '
+        'over whichever connection the house holds.',
+    priceCents: 0,
+    monthlyLeaseCents: 3995,
+    availableFrom: GameDate(year: 2001, month: 1, day: 22),
+    sourceNote:
+        'The Verizon Infospeed DSL tariff, revised '
+        'effective January 22, 2001: 39 dollars and 95 '
+        'cents a month, month to month, for the '
+        '768K/128K tier, with a service activation fee '
+        'of 60 dollars. The catalog\u2019s lease form '
+        'charges nothing on the day a lease is taken, '
+        'so the activation fee stands stated here, in '
+        'the note, where the record carries it, on the '
+        'second telephone line\u2019s pattern. The '
+        'documented averages stand beside the tariff '
+        'point: cable at 39 dollars and 40 cents and '
+        'consumer DSL at 47 dollars and 18 cents in '
+        'January 2001; the all-broadband average at 39 '
+        'dollars in February 2004, 36 dollars in '
+        'December 2005, and 34 dollars and 50 cents in '
+        'April 2008.',
   ),
 ];
 
@@ -777,7 +863,16 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'source of the era states a board rental, a charge, '
         'or the board as a living service at all — the '
         'maker\u2019s line ended with its purchase in 1981 '
-        '— and Decision 141 builds nothing for it.',
+        '— and Decision 141 builds nothing for it. '
+        'The Era 7 research pass of Dec 17, 2026 '
+        'searched the 2000 to 2008 sources, the '
+        'board\u2019s seventh pass, and closed empty '
+        'again: the successor company\u2019s own history '
+        'names the system a living quotation service '
+        'into the 2000s under the Telequote name, and '
+        'no rental figure for any year stands in the '
+        'record — and Decision 151 builds nothing '
+        'for it.',
   ),
   FixtureRegisterEntry(
     id: 'board-enlargement',

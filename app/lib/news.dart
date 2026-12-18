@@ -121,6 +121,12 @@ const String kEra5NewsDeckAsset = 'assets/news/news-deck-era5.json';
 /// order on the same terms.
 const String kEra6NewsDeckAsset = 'assets/news/news-deck-era6.json';
 
+/// The Era 7 news deck's asset path (the Era 7 transition
+/// build, Dec 17, 2026): the fifty-eight dated items of 2000
+/// to 2008, loaded with the earlier decks and merged in date
+/// order on the same terms.
+const String kEra7NewsDeckAsset = 'assets/news/news-deck-era7.json';
+
 /// The historical set's deck files, in the order they merge:
 /// the whole paper of the Real World Data set (Decision 136),
 /// era by era as the decks have landed.
@@ -131,6 +137,7 @@ const List<String> kHistoricalDeckAssets = <String>[
   kEra4NewsDeckAsset,
   kEra5NewsDeckAsset,
   kEra6NewsDeckAsset,
+  kEra7NewsDeckAsset,
 ];
 
 /// The Invented Century's story deck files, in the order they

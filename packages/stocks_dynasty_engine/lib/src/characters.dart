@@ -171,8 +171,11 @@ class OfficeCharacter {
 /// ruled by Decision 130 (Dec 14, 2026), and Era 6's by Decision 139
 /// (Dec 16, 2026): the Computer Coordinator title carried forward
 /// through 1992, Network Coordinator from 1993 through 1995, and
-/// Online Coordinator from 1996 through 1999; the standing title
-/// resumes in 2000.
+/// Online Coordinator from 1996 through 1999. Era 7's keying stands
+/// ruled by Decision 148 (Dec 17, 2026): the Online Coordinator
+/// title carried forward through 2002, Internet Research
+/// Coordinator from 2003 through 2006, and Digital Coordinator
+/// from 2007 through 2008; the standing title resumes in 2009.
 String assistantRoleTitle({required int forYear}) {
   if (forYear < 1942) return 'Office Clerk';
   if (forYear < 1946) return 'Office Secretary';
@@ -195,8 +198,18 @@ String assistantRoleTitle({required int forYear}) {
   if (forYear < 1996) {
     return 'Senior Research Analyst and Network Coordinator';
   }
-  if (forYear < 2000) {
+  if (forYear < 2003) {
     return 'Senior Research Analyst and Online Coordinator';
+  }
+  // Era 7's keying (Decision 148): the wire's word deepens to
+  // the internet's in 2003, and the digital word closes the
+  // era from 2007 through 2008; the standing title resumes
+  // in 2009.
+  if (forYear < 2007) {
+    return 'Senior Research Analyst and Internet Research Coordinator';
+  }
+  if (forYear < 2009) {
+    return 'Senior Research Analyst and Digital Coordinator';
   }
   if (forYear < 2015) return 'Senior Analyst';
   return 'AI-Era Research Assistant';

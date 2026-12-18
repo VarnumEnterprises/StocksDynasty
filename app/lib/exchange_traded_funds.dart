@@ -29,9 +29,36 @@
 // stands carried without a count, the study's U-9; the
 // desk keys its standing at December 1, 1998, a build
 // choice named here) · QQQ (the Nasdaq-100 Index Tracking
-// Stock, March 10, 1999). iShares (May 2000) stands handed
-// to Era 7 and is NOT built. No bond, commodity, leveraged,
-// or inverse fund stands in the span.
+// Stock, March 10, 1999).
+//
+// THE ERA 7 GROWTH (Decision 155, Dec 17, 2026), on
+// ERA7-INSTRUMENTS-DESIGN-2026-12-17-v1, Sections 1 and
+// 2: the plain index growth only. The iShares family
+// arrives in May 2000 (its launch counts disagree across
+// accounts — over forty, more than sixty, sixty-six —
+// and the list carries no count), the WEBS taking the
+// iShares MSCI name inside the same program — a renaming
+// of a standing holding, not a new fund. The dated core
+// stands fund by fund in the list below through October
+// 2000, with EFA in August 2001; the era's second growth
+// is the bond arrival inside the same settled form (the
+// first bond funds July 26, 2002; AGG and TIP in 2003;
+// MBB, HYG, and MUB in 2007 — MBB expressly agency paper,
+// not structured credit). Pricing follows the delivered
+// series' standings: IVV prices entire on the S&P 500
+// and OEF entire on the S&P 100, at the desk's TUNING
+// tenth, labeled; DIA prices whole on the actual Dow;
+// QQQ prices only in carried weeks; the MidCap 400
+// stands a named gap whole — MDY and IJH named, dated,
+// unpriced for the era entire — and the Russell, MSCI,
+// style, small-cap, total-market, and bond-index funds
+// likewise stand named, dated, and unpriced, no
+// parent-series substitution made for any of them. The
+// gold trust of November 2004 and the leveraged and
+// inverse suite of June 2006 stand in the deck and the
+// encyclopedia, NOT on this desk list (Decision 155): a
+// price computed from an underlying would misstate the
+// daily-reset form entire.
 //
 // THE PRICING: computed under label from the index measure
 // each fund tracks, WHERE A TRUE SERIES STANDS (the
@@ -74,6 +101,8 @@ class EtfRecord {
     required this.from,
     this.seriesID,
     this.proportionMilli = 0,
+    this.laterName,
+    this.laterNameFrom,
   });
 
   /// The fund's id in the books ('spy' and its kin).
@@ -87,6 +116,29 @@ class EtfRecord {
 
   /// The fund's first trading morning.
   final GameDate from;
+
+  /// The name the fund takes at a renaming inside its
+  /// standing, where the record carries one (the WEBS
+  /// taking the iShares MSCI name in May 2000, Decision
+  /// 155): a renaming of a standing holding, not a new
+  /// fund — the id, the symbol, and every holding stand
+  /// undisplaced. Null on every unrenamed record.
+  final String? laterName;
+
+  /// The morning the renaming stands from, where the
+  /// record carries one.
+  final GameDate? laterNameFrom;
+
+  /// The fund's name as it stands on [date]: the later
+  /// name from its morning, the standing name before it.
+  String nameOn(GameDate date) {
+    if (laterName != null &&
+        laterNameFrom != null &&
+        date.compareTo(laterNameFrom!) >= 0) {
+      return laterName!;
+    }
+    return name;
+  }
 
   /// The measure's series id in the levels dataset, where
   /// a true series stands for it. Null where the measure
@@ -125,11 +177,18 @@ const EtfRecord kMdyRecord = EtfRecord(
 
 /// WEBS: the World Equity Benchmark Shares, 1996 — named
 /// and dated, its country measures not carried, unpriced.
+/// In May 2000 the shares take the iShares MSCI name
+/// inside the family's rollout (Decision 155): a renaming
+/// of this standing holding, keyed at the rollout's own
+/// morning of May 15, 2000 as a build choice — holdings
+/// keyed by this record's id stand undisplaced.
 const EtfRecord kWebsRecord = EtfRecord(
   id: 'webs',
   symbol: 'WEBS',
   name: 'World Equity Benchmark Shares',
   from: GameDate(year: 1996, month: 1, day: 2),
+  laterName: 'iShares MSCI Series',
+  laterNameFrom: GameDate(year: 2000, month: 5, day: 15),
 );
 
 /// DIA: the DIAMONDS Trust, January 20, 1998 — priced from
@@ -166,8 +225,198 @@ const EtfRecord kQqqRecord = EtfRecord(
   proportionMilli: 1000,
 );
 
-/// The record list entire, in its standing order. iShares
-/// (May 2000) stands handed to Era 7 and is not here.
+/// IVV: the iShares S&P 500 fund, May 15, 2000 — priced
+/// entire on the S&P 500 series at the desk's TUNING
+/// tenth, on SPY's documented proportion (Decision 155).
+const EtfRecord kIvvRecord = EtfRecord(
+  id: 'ivv',
+  symbol: 'IVV',
+  name: 'iShares, on the S&P 500',
+  from: GameDate(year: 2000, month: 5, day: 15),
+  seriesID: kIndexSeriesSP500,
+  proportionMilli: 100,
+);
+
+/// OEF: the iShares S&P 100 fund, October 23, 2000 —
+/// priced entire on the S&P 100 series, which opens on
+/// the very morning the OEX desk opened in 1983; its
+/// proportion TUNING under T-4 (Decision 155).
+const EtfRecord kOefRecord = EtfRecord(
+  id: 'oef',
+  symbol: 'OEF',
+  name: 'iShares, on the S&P 100',
+  from: GameDate(year: 2000, month: 10, day: 23),
+  seriesID: kIndexSeriesSP100,
+  proportionMilli: 100,
+);
+
+/// The Era 7 dated core, named and dated and unpriced
+/// entire (Decision 155): the Russell, style, small-cap,
+/// and total-market funds of the May-to-July 2000 rollout
+/// and EFA of August 2001 — no series for any of their
+/// measures stands in the delivered collection, and no
+/// parent-series substitution is made (the study's U-4).
+/// Month-only and year-only datings in the study stand at
+/// the month's first morning and the year's first
+/// standing morning, named here as build choices: EFA at
+/// August 1, 2001; AGG at September 1, 2003; TIP at
+/// December 1, 2003; MBB at March 1, 2007; MUB at
+/// September 1, 2007; HYG, dated 2007 alone, at
+/// January 2, 2007.
+const List<EtfRecord> kEra7UnpricedFundRecords = <EtfRecord>[
+  EtfRecord(
+    id: 'iwb',
+    symbol: 'IWB',
+    name: 'iShares, on the Russell 1000',
+    from: GameDate(year: 2000, month: 5, day: 15),
+  ),
+  EtfRecord(
+    id: 'iwf',
+    symbol: 'IWF',
+    name: 'iShares, on the Russell 1000 Growth',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'iwd',
+    symbol: 'IWD',
+    name: 'iShares, on the Russell 1000 Value',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'iwm',
+    symbol: 'IWM',
+    name: 'iShares, on the Russell 2000',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'iwv',
+    symbol: 'IWV',
+    name: 'iShares, on the Russell 3000',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'ivw',
+    symbol: 'IVW',
+    name: 'iShares, on the S&P 500 Growth',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'ive',
+    symbol: 'IVE',
+    name: 'iShares, on the S&P 500 Value',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'ijh',
+    symbol: 'IJH',
+    name: 'iShares, on the S&P MidCap 400',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'ijr',
+    symbol: 'IJR',
+    name: 'iShares, on the S&P SmallCap 600',
+    from: GameDate(year: 2000, month: 5, day: 22),
+  ),
+  EtfRecord(
+    id: 'iyy',
+    symbol: 'IYY',
+    name: 'iShares, on the Dow Jones U.S. Index',
+    from: GameDate(year: 2000, month: 6, day: 12),
+  ),
+  EtfRecord(
+    id: 'iwo',
+    symbol: 'IWO',
+    name: 'iShares, on the Russell 2000 Growth',
+    from: GameDate(year: 2000, month: 7, day: 24),
+  ),
+  EtfRecord(
+    id: 'iwn',
+    symbol: 'IWN',
+    name: 'iShares, on the Russell 2000 Value',
+    from: GameDate(year: 2000, month: 7, day: 24),
+  ),
+  EtfRecord(
+    id: 'iwz',
+    symbol: 'IWZ',
+    name: 'iShares, on the Russell 3000 Growth',
+    from: GameDate(year: 2000, month: 7, day: 24),
+  ),
+  EtfRecord(
+    id: 'efa',
+    symbol: 'EFA',
+    name: 'iShares, on the MSCI EAFE',
+    from: GameDate(year: 2001, month: 8, day: 1),
+  ),
+  // The bond arrival, inside the same settled form: the
+  // first bond funds of July 26, 2002, the aggregate and
+  // inflation-linked funds of 2003, and the 2007 three.
+  // No bond index series stands in the collection, so
+  // the whole arrival stands named, dated, and unpriced.
+  EtfRecord(
+    id: 'shy',
+    symbol: 'SHY',
+    name: 'iShares, on the One-to-Three Year Treasury',
+    from: GameDate(year: 2002, month: 7, day: 26),
+  ),
+  EtfRecord(
+    id: 'ief',
+    symbol: 'IEF',
+    name: 'iShares, on the Seven-to-Ten Year Treasury',
+    from: GameDate(year: 2002, month: 7, day: 26),
+  ),
+  EtfRecord(
+    id: 'tlt',
+    symbol: 'TLT',
+    name: 'iShares, on the Twenty-Plus Year Treasury',
+    from: GameDate(year: 2002, month: 7, day: 26),
+  ),
+  EtfRecord(
+    id: 'lqd',
+    symbol: 'LQD',
+    name: 'iShares, on the Investment Grade Corporate Bonds',
+    from: GameDate(year: 2002, month: 7, day: 26),
+  ),
+  EtfRecord(
+    id: 'agg',
+    symbol: 'AGG',
+    name: 'iShares, on the Aggregate Bonds',
+    from: GameDate(year: 2003, month: 9, day: 1),
+  ),
+  EtfRecord(
+    id: 'tip',
+    symbol: 'TIP',
+    name: 'iShares, on the Inflation-Protected Bonds',
+    from: GameDate(year: 2003, month: 12, day: 1),
+  ),
+  EtfRecord(
+    id: 'hyg',
+    symbol: 'HYG',
+    name: 'iShares, on the High Yield Bonds',
+    from: GameDate(year: 2007, month: 1, day: 2),
+  ),
+  // MBB: agency mortgage paper, expressly — the fund
+  // holds the agencies' own pass-through paper, and no
+  // structured credit of the era stands inside it
+  // (Decision 155).
+  EtfRecord(
+    id: 'mbb',
+    symbol: 'MBB',
+    name: 'iShares, on the Agency Mortgage Bonds',
+    from: GameDate(year: 2007, month: 3, day: 1),
+  ),
+  EtfRecord(
+    id: 'mub',
+    symbol: 'MUB',
+    name: 'iShares, on the National Municipal Bonds',
+    from: GameDate(year: 2007, month: 9, day: 1),
+  ),
+];
+
+/// The record list entire, in its standing order: the
+/// Era 6 list and the Era 7 growth (Decision 155) — the
+/// plain index growth only, with the gold trust and the
+/// leveraged and inverse suite standing off the list.
 const List<EtfRecord> kEtfRecords = <EtfRecord>[
   kSpyRecord,
   kMdyRecord,
@@ -175,6 +424,9 @@ const List<EtfRecord> kEtfRecords = <EtfRecord>[
   kDiaRecord,
   kSectorRecord,
   kQqqRecord,
+  kIvvRecord,
+  kOefRecord,
+  ...kEra7UnpricedFundRecords,
 ];
 
 /// The record standing against one fund id, or null.
@@ -233,17 +485,18 @@ String etfStandingLine({
   required GameDate date,
 }) {
   final int? price = etfPriceCents(record: record, levels: levels, date: date);
+  final String name = record.nameOn(date);
   if (price != null) {
-    return '${record.name} — trading since '
+    return '$name — trading since '
         '${record.from.year}, priced under label from the '
         'measure it tracks.';
   }
   if (record.seriesID == null) {
-    return '${record.name} — trading since ${record.from.year}, '
+    return '$name — trading since ${record.from.year}, '
         'named and dated in the record; its measure stands '
         'a named gap, and the fund stands unpriced.';
   }
-  return '${record.name} — trading since ${record.from.year}, '
+  return '$name — trading since ${record.from.year}, '
       'named and dated in the record; its measure does not '
       'reach this week, and the fund stands unpriced until '
       'a measure stands.';

@@ -119,6 +119,22 @@ const GameDate kTelevisionMarketProgrammingFrom = GameDate(
 bool televisionMarketProgrammingStanding(GameDate date) =>
     date.compareTo(kTelevisionMarketProgrammingFrom) >= 0;
 
+/// The first morning of the television's flat face as the
+/// ordinary wall form: January 1, 2005, inside the road
+/// the Era 7 fixture research documents — a flat set on a
+/// wall stands as an early adopter's wall from 2003 and
+/// as the ordinary form from 2005 into 2006 (Decision
+/// 151). The keying morning inside that window is a build
+/// choice, named here; the turn is dressing under the one
+/// purchase, exactly as the color turn stands — no second
+/// fixture is priced for it, because none happened.
+const GameDate kTelevisionFlatFrom = GameDate(year: 2005, month: 1, day: 1);
+
+/// Whether the television stands in its flat face on
+/// [date]: from January 1, 2005.
+bool televisionFlatStanding(GameDate date) =>
+    date.compareTo(kTelevisionFlatFrom) >= 0;
+
 /// The first morning of the regulated room (State 6): the
 /// Securities Exchange Act's year. The room gains no machine
 /// in this state; the date names it for the record and for
@@ -222,9 +238,27 @@ bool eightiesDressStanding(GameDate date) =>
 const GameDate kNinetiesDressFrom = GameDate(year: 1990, month: 1, day: 1);
 
 /// Whether the room stands in its nineties dress on
-/// [date]: from the turn of 1990 on.
+/// [date]: from the turn of 1990 until the turn of 2000.
 bool ninetiesDressStanding(GameDate date) =>
-    date.compareTo(kNinetiesDressFrom) >= 0;
+    date.compareTo(kNinetiesDressFrom) >= 0 &&
+    date.compareTo(kTwoThousandsDressFrom) < 0;
+
+/// The first morning of the room's two-thousands dress:
+/// January 1, 2000, Era 7's opening — the era opens in
+/// its own dress on its first morning, the groundwork's
+/// single palette set for the era entire (Decision 150).
+/// The set: paper #FAFAF8, ink #1F2430, blue #2F5FB3,
+/// and green #3E9B4F, navy and brass constant. The set's
+/// blue carries words on its paper at 5.7 to 1 by
+/// computation, so no deepened word-blue stands in this
+/// set's family (Mockup 44's record); the green carries
+/// dress only.
+const GameDate kTwoThousandsDressFrom = GameDate(year: 2000, month: 1, day: 1);
+
+/// Whether the room stands in its two-thousands dress on
+/// [date]: from the turn of 2000 on.
+bool twoThousandsDressStanding(GameDate date) =>
+    date.compareTo(kTwoThousandsDressFrom) >= 0;
 
 /// The first morning of the room's Era 6 form: January 1,
 /// 1988, Era 6's opening (Mockup 41 v2, approved). The
@@ -293,6 +327,23 @@ const GameDate kNewBuildingFrom = GameDate(year: 1963, month: 1, day: 1);
 /// from the move of January 1, 1963 on.
 bool newBuildingStanding(GameDate date) =>
     date.compareTo(kNewBuildingFrom) >= 0;
+
+/// The first morning in the Era 7 building: January 1,
+/// 2000, Era 7's opening (Decisions 120 and 150). The
+/// firm's second move: the larger building of Mockup 43,
+/// the standard layout translated into the new shell —
+/// the bright high-rise floor, the taller ceiling, the
+/// tall window band along the right wall. Eras 8 and 9
+/// keep this building on the same walls. The room switch
+/// is date-keyed on the standing pattern: the date is the
+/// switch, and the layout the room builds reads it in
+/// lib/founding.dart.
+const GameDate kEra7BuildingFrom = GameDate(year: 2000, month: 1, day: 1);
+
+/// Whether the room stands in the Era 7 building on
+/// [date]: from the move of January 1, 2000 on.
+bool era7BuildingStanding(GameDate date) =>
+    date.compareTo(kEra7BuildingFrom) >= 0;
 
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series
