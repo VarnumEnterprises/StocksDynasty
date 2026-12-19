@@ -54,6 +54,24 @@
 // in its hours from November 14, 1966. The research of
 // record is TELEVISION-FIXTURE-RESEARCH-2026-12-16-v1.
 //
+// The radio and desk amendment (Dec 18, 2026) stands
+// outside the six states on the television's pattern: the
+// one radio purchase of State 5 stands in the room from
+// 1931 onward, and its FORM follows the era as dressing —
+// the wooden console through the 1940s, its working life;
+// the tabletop set of the fifties on its stand in Era 3's
+// room; and in the new building's first three eras the set
+// on the head desk, the desk itself standing larger, in
+// each era's own form — the sixties tabletop set, the
+// seventies desktop set, the eighties desktop unit — the
+// two-thousands desktop set on its stand in Era 7's room,
+// and the modern set on its table in Era 8's. The verdicts
+// stand at Mockup 35 v6, Mockup 37 v9, Mockup 39 v5,
+// Mockup 41 v5, Mockup 43 v6, and Mockup 45 v6, each
+// approved; the form keys stand below with the room's
+// other date keys, and the room reads them in
+// lib/founding.dart.
+//
 // This file holds the pass's working rules: which machines
 // stand for a household, the tape-lag table and the printed
 // tape's date, the quotations board's law, and the desk
@@ -408,6 +426,50 @@ const GameDate kTabletDressingFrom = GameDate(year: 2010, month: 4, day: 3);
 /// from April 3, 2010.
 bool tabletDressingStanding(GameDate date) =>
     date.compareTo(kTabletDressingFrom) >= 0;
+
+/// The first morning of the radio's tabletop form:
+/// January 1, 1950, Era 3's opening (the radio and desk
+/// amendment, Dec 18, 2026; Mockup 35 v6, approved). The
+/// 1931 console's working life runs through the 1940s —
+/// the rooms of Eras 1 and 2 keep it entire — and from
+/// this morning the room's set is the era's tabletop form:
+/// a rounded plastic tabletop set of the fifties on its
+/// low wooden stand, in the console's seat beneath the
+/// staff board. The turn is dressing under the one
+/// purchase of State 5, exactly as the television's face
+/// turns stand — no second fixture is priced for it,
+/// because none happened.
+const GameDate kRadioTabletopFrom = GameDate(year: 1950, month: 1, day: 1);
+
+/// Whether the radio stands in a tabletop form on
+/// [date]: from January 1, 1950 — the console stands
+/// before it, in the rooms of the thirties and forties.
+bool radioTabletopStanding(GameDate date) =>
+    date.compareTo(kRadioTabletopFrom) >= 0;
+
+/// The first morning of the radio's seventies desktop
+/// form: January 1, 1975, Era 5's opening (Mockup 39 v5,
+/// approved). In the new building the set stands on the
+/// larger head desk from the move of 1963 — the sixties
+/// tabletop set until this morning, the seventies desktop
+/// set from it, and the eighties desktop unit from Era
+/// 6's opening (kEra6RoomFormFrom) — each era's form on
+/// the desk's left section, the floor seat beneath the
+/// staff board standing empty in those years.
+const GameDate kRadioSeventiesFrom = GameDate(year: 1975, month: 1, day: 1);
+
+/// Whether the head desk stands in its larger form on
+/// [date]: the new building's first three eras, 1963 to
+/// 1999 (Mockup 37 v9, Mockup 39 v5, and Mockup 41 v5,
+/// each approved Dec 18, 2026). The desk grows at the
+/// move — its left end carried left, its left pedestal
+/// under the new left end, its kneehole widened — and the
+/// radio stands on the new left section as its only
+/// object. Era 7's building takes the standard layout's
+/// desk again, as Decision 150 seats it, and the old
+/// building's desk never grows.
+bool largerDeskStanding(GameDate date) =>
+    newBuildingStanding(date) && !era7BuildingStanding(date);
 
 // ------------------------------------------------------------------
 // Regulation T: the margin schedule's in-era series

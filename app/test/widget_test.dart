@@ -19812,8 +19812,9 @@ void main() {
       find.byKey(const ValueKey<String>('room-television-console')),
       findsOneWidget,
     );
-    // The console radio opens the paper (the News-Door
-    // Ruling, game-wide).
+    // The radio opens the paper (the News-Door Ruling,
+    // game-wide) — in this room the fifties tabletop set
+    // on its stand, on the amendment's form keying.
     await tester.tapAt(
       tester.getCenter(
         find.byKey(const ValueKey<String>('room-radio-console')),
@@ -19841,6 +19842,210 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
     await tester.pumpAndSettle();
     expect(find.byType(NewspaperPage), findsNothing);
+  });
+
+  // The radio and desk amendment (Dec 18, 2026; Mockup
+  // 35 v6, Mockup 37 v9, Mockup 39 v5, Mockup 41 v5,
+  // Mockup 43 v6, and Mockup 45 v6, each approved): the
+  // one radio purchase takes each era's form in the built
+  // rooms — the console in Era 2's room entire, the
+  // fifties tabletop set on its stand in Era 3's, the
+  // era's own set on the larger head desk through the new
+  // building's first three eras, and the two-thousands
+  // desktop set on its stand in Era 7's building — and in
+  // every form the set stands as a face of the Newspaper
+  // door, its press opening the paper from its own seat.
+  testWidgets('The radio takes its era\u2019s form and seat '
+      'across the rooms', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+
+    FirmSession sessionAt({
+      required GameDate date,
+      required int eraIndex,
+      required GameDate eraStartedOn,
+      required String firmID,
+    }) {
+      final GameEngine engine = _engineStandingAt(
+        pack,
+        date: date,
+        headBroker: _eraBroker(ageYears: 40),
+        assistant: _eraAssistant(),
+      );
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: firmID,
+        services: services,
+      );
+      session.clientBook = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      session.messageTray = seedMessageTray(openedOn: opened);
+      session.house = seedHouseState(
+        openedOn: opened,
+        headBrokerName: 'Elias Chen',
+      );
+      session.house!.tickerForm = TickerForm.blackBox;
+      session.house!.fixtures.add(
+        const OwnedFixture(
+          fixtureID: 'radio-console',
+          boughtOn: GameDate(year: 1931, month: 2, day: 1),
+          pricePaidCents: 15000,
+        ),
+      );
+      session.bankruptcy = BankruptcyState();
+      session.circle = seedInnerCircle(openedOn: opened);
+      session.era = EraState(
+        eraIndex: eraIndex,
+        eraStartedOn: eraStartedOn,
+        firmCashAtStartCents: 1000000,
+        holdingsValueAtStartCents: 0,
+      );
+      return session;
+    }
+
+    bool firmSaved(String firmID) {
+      final File file = File('${documents.path}/saves/$firmID.json');
+      if (!file.existsSync()) {
+        return false;
+      }
+      try {
+        GameSave.fromJson(parseJson(file.readAsStringSync()));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Stands the room of one era's morning, proves the set
+    // stands in it and opens the paper from its own seat,
+    // and returns the set's center height on the page —
+    // the measure its seat is read by: the floor seats
+    // stand low, the desk seat high.
+    Future<double> roomAt({
+      required GameDate date,
+      required int eraIndex,
+      required GameDate eraStartedOn,
+      required String firmID,
+    }) async {
+      final FirmSession session = sessionAt(
+        date: date,
+        eraIndex: eraIndex,
+        eraStartedOn: eraStartedOn,
+        firmID: firmID,
+      );
+      unawaited(session.open());
+      await _settleUntilLong(tester, () => firmSaved(firmID));
+      await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('room-radio-console')),
+        findsOneWidget,
+      );
+      await tester.tapAt(
+        tester.getCenter(
+          find.byKey(const ValueKey<String>('room-radio-console')),
+        ),
+      );
+      await _settleUntilLong(
+        tester,
+        () => find.byType(NewspaperPage).evaluate().isNotEmpty,
+      );
+      expect(find.byType(NewspaperPage), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('paper-dismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewspaperPage), findsNothing);
+      return tester
+          .getCenter(find.byKey(const ValueKey<String>('room-radio-console')))
+          .dy;
+    }
+
+    // Era 2, 1941: the console stands in its seat beneath
+    // the staff board, as it always stood.
+    final double consoleSeat = await roomAt(
+      date: const GameDate(year: 1941, month: 10, day: 15),
+      eraIndex: 2,
+      eraStartedOn: const GameDate(year: 1937, month: 1, day: 2),
+      firmID: 'firm-amendment-era2',
+    );
+    // Era 3, 1955: the fifties tabletop set on its stand,
+    // in the console's seat — the same seat, standing at
+    // the same height on the page.
+    final double tabletopSeat = await roomAt(
+      date: const GameDate(year: 1955, month: 6, day: 3),
+      eraIndex: 3,
+      eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
+      firmID: 'firm-amendment-era3',
+    );
+    expect(tabletopSeat, closeTo(consoleSeat, 1.0));
+    // Era 4, 1963: the set stands on the larger head
+    // desk — its center well above the floor seat's, at
+    // the desk's height.
+    final double deskSeat = await roomAt(
+      date: const GameDate(year: 1963, month: 10, day: 16),
+      eraIndex: 4,
+      eraStartedOn: const GameDate(year: 1963, month: 1, day: 2),
+      firmID: 'firm-amendment-era4',
+    );
+    expect(deskSeat, lessThan(tabletopSeat - 40));
+    // The larger desk's drawers work at their new
+    // measures, on the Era 4 room standing: the top
+    // drawer opens its egg.
+    await tester.tap(find.byKey(const ValueKey<String>('room-drawer-0')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('drawer-egg-dialog')),
+      findsOneWidget,
+    );
+    expect(find.text('A Ticket Stub'), findsOneWidget);
+    await tester.tap(find.text('Close the Drawer'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('drawer-egg-dialog')),
+      findsNothing,
+    );
+    // Era 5, 1975, and Era 6, 1995: the desk seat stands
+    // at the one height, each era's own set upon it.
+    final double era5Seat = await roomAt(
+      date: const GameDate(year: 1975, month: 10, day: 15),
+      eraIndex: 5,
+      eraStartedOn: const GameDate(year: 1975, month: 1, day: 2),
+      firmID: 'firm-amendment-era5',
+    );
+    expect(era5Seat, closeTo(deskSeat, 1.0));
+    final double era6Seat = await roomAt(
+      date: const GameDate(year: 1995, month: 6, day: 1),
+      eraIndex: 6,
+      eraStartedOn: const GameDate(year: 1988, month: 1, day: 2),
+      firmID: 'firm-amendment-era6',
+    );
+    expect(era6Seat, closeTo(deskSeat, 1.0));
+    // Era 7, 2005: the two-thousands set on its stand in
+    // the console's seat — its center back down at the
+    // floor seat's height, the desk at its standing
+    // measure again.
+    final double millenniumSeat = await roomAt(
+      date: const GameDate(year: 2005, month: 6, day: 1),
+      eraIndex: 7,
+      eraStartedOn: const GameDate(year: 2000, month: 1, day: 2),
+      firmID: 'firm-amendment-era7',
+    );
+    expect(millenniumSeat, greaterThan(deskSeat + 40));
   });
 }
 

@@ -5167,6 +5167,33 @@ class _OfficeLine extends StatelessWidget {
 // market in its hours from that morning. The radio
 // stands undisplaced; Era 6's room takes the same
 // standing at its own build.
+//
+// The radio and desk amendment (Dec 18, 2026; Mockup 35
+// v6, Mockup 37 v9, Mockup 39 v5, Mockup 41 v5, Mockup 43
+// v6, and Mockup 45 v6, each approved) then carries the
+// approved drawings' radio forms into the built rooms,
+// on the television's own pattern — one purchase, its
+// form following the era as dressing. The wooden console
+// stands in the rooms of Eras 1 and 2 entire, its working
+// life running through the 1940s. From January 1, 1950
+// the room's set is the fifties tabletop set on its low
+// wooden stand, in the console's seat beneath the staff
+// board. In the new building's first three eras the head
+// desk stands LARGER — its left end carried left, its
+// left pedestal under the new left end, its kneehole
+// widened — and the era's set stands on the desk's new
+// left section as its only object, the floor seat beneath
+// the staff board standing empty: the sixties tabletop
+// set in Era 4, the seventies desktop set in Era 5, the
+// eighties desktop unit in Era 6. In Era 7's building the
+// two-thousands desktop set stands on its low stand in
+// the console's seat, the desk at the standard layout's
+// measure again; in Era 8 the modern set stands on its
+// side table, as the Era 8 build left it. The radio
+// remains a face of the Newspaper door in every form, on
+// the News-Door Ruling's terms entire, and the staff
+// board keeps its risen place while the set stands,
+// wherever the set stands.
 // ---------------------------------------------------------------------------
 
 /// The landing a step at [pace] stepped FROM, standing at
@@ -5526,6 +5553,112 @@ _TelevisionFace _televisionFaceFor(GameDate date) {
   return _TelevisionFace.blackAndWhite;
 }
 
+/// The radio's form in its years (the radio and desk
+/// amendment, Dec 18, 2026): one purchase (State 5), its
+/// form following the era as dressing, on the
+/// television's pattern entire. The console's working
+/// life runs through the 1940s; from the fifties the set
+/// is each era's own tabletop or desktop form; and in the
+/// new building's first three eras the set stands on the
+/// larger head desk, its seat moving with the desk. The
+/// sets themselves stand below, beside _RadioConsole.
+enum _RadioForm {
+  /// The floor-standing wooden console of 1931, in the
+  /// rooms of Eras 1 and 2 entire.
+  console,
+
+  /// The fifties tabletop set on its low wooden stand
+  /// (Mockup 35 v6), in the console's seat beneath the
+  /// staff board, Era 3's room.
+  tabletopOnStand,
+
+  /// The sixties tabletop set (Mockup 37 v9), on the
+  /// larger head desk's left section, Era 4's room.
+  tabletopOnDesk,
+
+  /// The seventies desktop set (Mockup 39 v5), on the
+  /// desk's left section, Era 5's room.
+  desktopSeventiesOnDesk,
+
+  /// The eighties desktop unit (Mockup 41 v5), on the
+  /// desk's left section, Era 6's room.
+  desktopEightiesOnDesk,
+
+  /// The two-thousands desktop set (Mockup 43 v4, the
+  /// form Mockup 43 v6 stands on), on its low stand in
+  /// the console's seat, Era 7's room.
+  desktopOnStand,
+
+  /// The modern desktop set on its side table (Decision
+  /// 160; Mockup 45 v6), Era 8's room, as the Era 8
+  /// build left it.
+  modernOnTable,
+}
+
+/// The radio's form on [date]: the console until the
+/// tabletop turn of January 1, 1950 (lib/technology.dart,
+/// kRadioTabletopFrom); the fifties tabletop set on its
+/// stand through Era 3; on the larger head desk through
+/// the new building's first three eras — the sixties
+/// tabletop set, the seventies desktop set from January
+/// 1, 1975 (kRadioSeventiesFrom), the eighties desktop
+/// unit from Era 6's opening; the two-thousands desktop
+/// set on its stand in Era 7's building; and the modern
+/// set on its table from Era 8's opening.
+_RadioForm _radioFormFor(GameDate date) {
+  if (era8RoomFormStanding(date)) {
+    return _RadioForm.modernOnTable;
+  }
+  if (era7BuildingStanding(date)) {
+    return _RadioForm.desktopOnStand;
+  }
+  if (era6RoomFormStanding(date)) {
+    return _RadioForm.desktopEightiesOnDesk;
+  }
+  if (date.compareTo(kRadioSeventiesFrom) >= 0) {
+    return _RadioForm.desktopSeventiesOnDesk;
+  }
+  if (newBuildingStanding(date)) {
+    return _RadioForm.tabletopOnDesk;
+  }
+  if (radioTabletopStanding(date)) {
+    return _RadioForm.tabletopOnStand;
+  }
+  return _RadioForm.console;
+}
+
+/// Whether the radio stands on the head desk in its
+/// form: the new building's first three eras, where the
+/// desk stands larger and the set stands on its left
+/// section (lib/technology.dart, largerDeskStanding).
+bool _radioOnDesk(_RadioForm form) =>
+    form == _RadioForm.tabletopOnDesk ||
+    form == _RadioForm.desktopSeventiesOnDesk ||
+    form == _RadioForm.desktopEightiesOnDesk;
+
+/// The radio set drawn in its form: every form carries
+/// the standing key, so the room's tests and the
+/// Newspaper door's press find the set by the one name
+/// in every era.
+Widget _radioWidgetFor(_RadioForm form) {
+  switch (form) {
+    case _RadioForm.console:
+      return const _RadioConsole();
+    case _RadioForm.tabletopOnStand:
+      return const _RadioTabletopOnStand();
+    case _RadioForm.tabletopOnDesk:
+      return const _RadioTabletop();
+    case _RadioForm.desktopSeventiesOnDesk:
+      return const _RadioDesktopSeventies();
+    case _RadioForm.desktopEightiesOnDesk:
+      return const _RadioDesktopEighties();
+    case _RadioForm.desktopOnStand:
+      return const _RadioDesktopOnStand();
+    case _RadioForm.modernOnTable:
+      return const _RadioModernOnTable();
+  }
+}
+
 /// The room itself: the composed scene and its doors. A pure
 /// presentation of the standing firm's state — every figure it
 /// states (the nameplate's cash, the calendar's date, the
@@ -5589,10 +5722,15 @@ class _OfficeRoom extends StatelessWidget {
   /// box, not the dome.
   final bool blackBoxStanding;
 
-  /// Whether the radio console stands in the room
-  /// (State 5): the staff board rises above it, per the
-  /// staff-board placement rule, leaving the set whole
-  /// beneath it on the floor.
+  /// Whether the radio stands in the room (State 5):
+  /// the staff board rises above it, per the staff-board
+  /// placement rule, and keeps its risen place while the
+  /// set stands, wherever the set stands. The set's form
+  /// follows the era (the radio and desk amendment):
+  /// the console on the floor beneath the board in the
+  /// early rooms, the tabletop and desktop sets of the
+  /// later eras in their seats — on the larger head desk
+  /// through the new building's first three eras.
   final bool radioStanding;
 
   /// Whether the television console stands in the room
@@ -5668,8 +5806,11 @@ class _OfficeRoom extends StatelessWidget {
   /// conversion, the black box alike.
   static const Rect _tickerRect = Rect.fromLTWH(0.375, 0.595, 0.09, 0.195);
 
-  /// The radio console's place: on the floor beneath the
-  /// staff board, between the glazed door and the desk.
+  /// The radio's place in the old building: on the floor
+  /// beneath the staff board, between the glazed door
+  /// and the desk — the console's seat in Eras 1 and 2,
+  /// and the fifties tabletop set's seat on its stand in
+  /// Era 3, the one seat serving both forms.
   static const Rect _radioRect = Rect.fromLTWH(0.198, 0.66, 0.098, 0.31);
 
   /// The television console's place in the old building:
@@ -5729,7 +5870,33 @@ class _OfficeRoom extends StatelessWidget {
   static const Rect _nbScreenRect = Rect.fromLTWH(0.312, 0.102, 0.386, 0.195);
   static const Rect _nbBoardRect = Rect.fromLTWH(0.312, 0.315, 0.386, 0.27);
   static const Rect _nbTickerRect = Rect.fromLTWH(0.215, 0.52, 0.085, 0.19);
+
+  /// The radio's place in the new building, in the years
+  /// the set stands beneath the staff board: Era 7's
+  /// building, where the two-thousands desktop set stands
+  /// on its low stand in the console's seat, and Era 8's,
+  /// where the modern set stands on its side table in the
+  /// same seat. In the building's first three eras the
+  /// set stands on the desk (see _nbRadioOnDeskRect) and
+  /// this seat stands empty.
   static const Rect _nbRadioRect = Rect.fromLTWH(0.185, 0.66, 0.115, 0.31);
+
+  /// The radio's place on the larger head desk (the
+  /// radio and desk amendment; Mockup 37 v9): on the
+  /// desk's new left section, the only object on that
+  /// section, standing on the surface at the desk's left
+  /// end, clear of the ticker machine at its standing
+  /// place beside it. The set's base stands on the desk
+  /// surface's line, as the telephone's and the ticker's
+  /// do. One seat serves the desk's three era forms —
+  /// the sixties tabletop set, the seventies desktop set,
+  /// and the eighties desktop unit.
+  static const Rect _nbRadioOnDeskRect = Rect.fromLTWH(
+    0.152,
+    0.612,
+    0.06,
+    0.093,
+  );
 
   /// The television console's place in the new building:
   /// on the floor against the great wall, right of the
@@ -5800,6 +5967,41 @@ class _OfficeRoom extends StatelessWidget {
   static const Rect _nbDeskSurfaceRect = Rect.fromLTWH(0.19, 0.70, 0.78, 0.045);
   static const Rect _nbDeskFrontRect = Rect.fromLTWH(0.20, 0.745, 0.76, 0.255);
   static const Rect _nbChairRect = Rect.fromLTWH(0.395, 0.81, 0.17, 0.19);
+
+  /// The head desk in its larger form (the radio and
+  /// desk amendment; Mockup 37 v9, carried at Mockup 39
+  /// v5 and Mockup 41 v5): the desk of the new building's
+  /// first three eras — its left end carried left from
+  /// the standing measure, its growth taken from the
+  /// floor around it, its right end and its surface line
+  /// unmoved, so the desk's whole dressing stands where
+  /// it stood on the unchanged right portion. The new
+  /// left section the growth makes carries the radio
+  /// alone (see _nbRadioOnDeskRect). Era 7's building
+  /// takes the standing measures again, on Decision
+  /// 150's seating of the standard layout.
+  static const Rect _nbDeskSurfaceRectLarger = Rect.fromLTWH(
+    0.14,
+    0.70,
+    0.83,
+    0.045,
+  );
+  static const Rect _nbDeskFrontRectLarger = Rect.fromLTWH(
+    0.15,
+    0.745,
+    0.81,
+    0.255,
+  );
+
+  /// The swivel chair at the larger desk: centered on
+  /// the widened kneehole below, as it stands centered
+  /// on the standing kneehole in the desk's other years.
+  static const Rect _nbChairRectLarger = Rect.fromLTWH(
+    0.373,
+    0.81,
+    0.17,
+    0.19,
+  );
   static const Rect _nbTelephoneRect = Rect.fromLTWH(0.308, 0.625, 0.05, 0.085);
   static const Rect _nbLampRect = Rect.fromLTWH(0.465, 0.575, 0.04, 0.125);
   static const Rect _nbFolderRect = Rect.fromLTWH(0.682, 0.575, 0.03, 0.12);
@@ -5813,6 +6015,16 @@ class _OfficeRoom extends StatelessWidget {
   static const Rect _nbKneeholeRect = Rect.fromLTWH(0.37, 0.82, 0.22, 0.13);
   static const Rect _nbDeskPanelRect = Rect.fromLTWH(0.615, 0.76, 0.16, 0.20);
 
+  /// The larger desk's kneehole: widened between the
+  /// pedestals, its left side carried left with the left
+  /// bank, its right side standing where it stood.
+  static const Rect _nbKneeholeRectLarger = Rect.fromLTWH(
+    0.325,
+    0.82,
+    0.265,
+    0.13,
+  );
+
   /// The new building's desk drawers, in the order of
   /// kDrawerEggs, at the wider head desk's measures.
   static const List<Rect> _nbDrawerRects = <Rect>[
@@ -5820,6 +6032,18 @@ class _OfficeRoom extends StatelessWidget {
     Rect.fromLTWH(0.215, 0.822, 0.13, 0.06),
     Rect.fromLTWH(0.215, 0.889, 0.13, 0.06),
     Rect.fromLTWH(0.36, 0.755, 0.24, 0.055),
+  ];
+
+  /// The larger desk's drawers, in the order of
+  /// kDrawerEggs: the left bank carried left under the
+  /// desk's new left end, and the shallow drawer over
+  /// the kneehole widened with it, its right side
+  /// standing where it stood.
+  static const List<Rect> _nbDrawerRectsLarger = <Rect>[
+    Rect.fromLTWH(0.17, 0.755, 0.13, 0.06),
+    Rect.fromLTWH(0.17, 0.822, 0.13, 0.06),
+    Rect.fromLTWH(0.17, 0.889, 0.13, 0.06),
+    Rect.fromLTWH(0.315, 0.755, 0.285, 0.055),
   ];
 
   /// The two brokers' desks of the new building's middle
@@ -5872,7 +6096,17 @@ class _OfficeRoom extends StatelessWidget {
     final Rect screenRect = newBuilding ? _nbScreenRect : _screenRect;
     final Rect boardRect = newBuilding ? _nbBoardRect : _boardRect;
     final Rect tickerRect = newBuilding ? _nbTickerRect : _tickerRect;
-    final Rect radioRect = newBuilding ? _nbRadioRect : _radioRect;
+    // The radio's form on this morning (the radio and
+    // desk amendment): the era's own set, resolved at the
+    // one place the room builds, and its seat with it —
+    // on the larger head desk through the new building's
+    // first three eras, beneath the staff board in every
+    // other room where the set stands.
+    final _RadioForm radioForm = _radioFormFor(date);
+    final bool radioOnDesk = _radioOnDesk(radioForm);
+    final Rect radioRect = radioOnDesk
+        ? _nbRadioOnDeskRect
+        : (newBuilding ? _nbRadioRect : _radioRect);
     // The room's Era 6 form (Mockup 41 v2): from January
     // 1, 1988 the television stands on its wall bracket
     // and the black box at rest on its memorial shelf —
@@ -5897,15 +6131,24 @@ class _OfficeRoom extends StatelessWidget {
     final Rect bookRect = newBuilding ? _nbBookRect : _bookRect;
     final Rect assistantRect = newBuilding ? _nbAssistantRect : _assistantRect;
     final Rect settingsRect = newBuilding ? _nbSettingsRect : _settingsRect;
-    final List<Rect> drawerRects = newBuilding ? _nbDrawerRects : _drawerRects;
+    // The head desk's larger form (the radio and desk
+    // amendment): the new building's first three eras,
+    // its left end carried left and its kneehole widened
+    // (lib/technology.dart, largerDeskStanding). The
+    // desk's measures read through this one resolution,
+    // so the two forms never mix in one room.
+    final bool largerDesk = largerDeskStanding(date);
+    final List<Rect> drawerRects = newBuilding
+        ? (largerDesk ? _nbDrawerRectsLarger : _nbDrawerRects)
+        : _drawerRects;
     final Rect deskSurfaceRect = newBuilding
-        ? _nbDeskSurfaceRect
+        ? (largerDesk ? _nbDeskSurfaceRectLarger : _nbDeskSurfaceRect)
         : const Rect.fromLTWH(0.30, 0.625, 0.665, 0.045);
     final Rect deskFrontRect = newBuilding
-        ? _nbDeskFrontRect
+        ? (largerDesk ? _nbDeskFrontRectLarger : _nbDeskFrontRect)
         : const Rect.fromLTWH(0.31, 0.67, 0.645, 0.33);
     final Rect chairRect = newBuilding
-        ? _nbChairRect
+        ? (largerDesk ? _nbChairRectLarger : _nbChairRect)
         : const Rect.fromLTWH(0.545, 0.79, 0.17, 0.205);
     final Rect telephoneRect = newBuilding
         ? _nbTelephoneRect
@@ -5923,7 +6166,7 @@ class _OfficeRoom extends StatelessWidget {
     // the old building's stand where the built desk front
     // has always carried them.
     final Rect kneeholeRect = newBuilding
-        ? _nbKneeholeRect
+        ? (largerDesk ? _nbKneeholeRectLarger : _nbKneeholeRect)
         : const Rect.fromLTWH(0.49, 0.785, 0.26, 0.165);
     final Rect deskPanelRect = newBuilding
         ? _nbDeskPanelRect
@@ -6119,22 +6362,23 @@ class _OfficeRoom extends StatelessWidget {
                         ),
                         // The radio beneath the staff
                         // board, while the firm holds the
-                        // set: the floor console of 1931 in
-                        // its years, and from Era 8's
+                        // set and the set stands in this
+                        // seat: the floor console of 1931 in
+                        // its years (Eras 1 and 2), the
+                        // fifties tabletop set on its stand
+                        // in Era 3, the two-thousands
+                        // desktop set on its stand in Era
+                        // 7's building, and from Era 8's
                         // opening the modern desktop set on
                         // its side table (Decision 160;
-                        // Mockup 45 v6) — the console's
-                        // working life ran through the
-                        // 1940s, and no room of the later
-                        // eras keeps it standing as the
-                        // room's set.
-                        if (radioStanding)
-                          at(
-                            radioRect,
-                            era8Form
-                                ? const _RadioModernOnTable()
-                                : const _RadioConsole(),
-                          ),
+                        // Mockup 45 v6). In the new
+                        // building's first three eras the
+                        // set stands on the head desk
+                        // instead, and is drawn with the
+                        // desk's dressing below; this seat
+                        // stands empty in those years.
+                        if (radioStanding && !radioOnDesk)
+                          at(radioRect, _radioWidgetFor(radioForm)),
                         // The new building's fuller house and
                         // its kept places (Mockup 37 v4):
                         // the woven rug under the head desk,
@@ -6182,8 +6426,18 @@ class _OfficeRoom extends StatelessWidget {
                                 flatPanel: era7Building,
                               ),
                             ),
-                          for (final Rect standRect in _nbQuotationStandRects)
-                            at(standRect, const _QuotationStand()),
+                          // The second quotation stand,
+                          // beside the first broker's desk
+                          // in the middle ground: it stands
+                          // behind the head desk's back edge,
+                          // as it has since the Era 4 build.
+                          // The first stand stands in the
+                          // left foreground and is drawn with
+                          // the desk below.
+                          at(
+                            _nbQuotationStandRects[1],
+                            const _QuotationStand(),
+                          ),
                           // The personal glass as dressing
                           // (Decision 161): the smartphone
                           // on the head desk from Era 8's
@@ -6304,6 +6558,24 @@ class _OfficeRoom extends StatelessWidget {
                             ),
                           ),
                         ),
+                        // The first quotation stand, in
+                        // the left foreground beside the
+                        // head desk's left end (Mockup 37
+                        // v4): drawn standing in front of
+                        // the desk's left corner, as the
+                        // drawings seat it — in the desk's
+                        // standing years nothing it stands
+                        // over reaches it, and in the larger
+                        // desk's years (the radio and desk
+                        // amendment) the grown front would
+                        // otherwise swallow its pedestal,
+                        // the stand's place beside the
+                        // desk's left end standing unchanged.
+                        if (newBuilding)
+                          at(
+                            _nbQuotationStandRects[0],
+                            const _QuotationStand(),
+                          ),
                         // The swivel chair at the kneehole,
                         // centered on the desk: the desk is
                         // sittable, and the chair stands where
@@ -6331,6 +6603,19 @@ class _OfficeRoom extends StatelessWidget {
                               dress: dress,
                             ),
                           ),
+                        // The radio on the head desk, in
+                        // the new building's first three
+                        // eras (the radio and desk
+                        // amendment): the era's set on the
+                        // larger desk's new left section,
+                        // the only object on that section,
+                        // drawn standing on the desk among
+                        // its dressing — the sixties
+                        // tabletop set, the seventies
+                        // desktop set, and the eighties
+                        // desktop unit in their years.
+                        if (radioStanding && radioOnDesk)
+                          at(radioRect, _radioWidgetFor(radioForm)),
                         at(telephoneRect, _Telephone(dress: dress)),
                         at(paperRect, _MorningPaper(date: date, dress: dress)),
                         at(
@@ -7749,6 +8034,514 @@ class _TabletDressing extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
         ),
       ),
+    );
+  }
+}
+
+/// The radio in its fifties form (the radio and desk
+/// amendment; Mockup 35 v6): a tabletop set of the
+/// fifties — a rounded plastic cabinet in cream with teal
+/// trim, a cloth speaker grille across its front, two
+/// round knobs, and a plain dial window with no readable
+/// lettering or figures on it anywhere — standing on a
+/// low wooden side stand of the period, in the console's
+/// seat beneath the staff board. The console's working
+/// life ran through the 1940s; this is Era 3's set.
+class _RadioTabletopOnStand extends StatelessWidget {
+  const _RadioTabletopOnStand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey<String>('room-radio-console'),
+      children: <Widget>[
+        // The set, on the stand's top.
+        Expanded(
+          flex: 5,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0E6C8),
+              border: Border.all(color: const Color(0xFF1E7A78), width: 2),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            padding: const EdgeInsets.fromLTRB(5, 5, 5, 4),
+            child: Row(
+              children: <Widget>[
+                // The cloth grille across the front.
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFC9B18A),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 2,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (int bar = 0; bar < 4; bar++)
+                          Container(width: 2, color: const Color(0xFF8A6F42)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                // The dial window, blank, and its two
+                // knobs beneath.
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF7EFCE),
+                            border: Border.all(
+                              color: const Color(0xFF1E7A78),
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: <Widget>[
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2A2A2A),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2A2A2A),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // The stand: its top slab, its legs, and its
+        // lower shelf, in the period's wood.
+        Container(height: 4, color: _kWoodMid),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Container(width: 3, color: _kWoodMid),
+                      Container(width: 3, color: _kWoodMid),
+                    ],
+                  ),
+                ),
+                Container(height: 3, color: _kWoodMid),
+                const SizedBox(height: 5),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The radio in its sixties form (the radio and desk
+/// amendment; Mockup 37 v9): a compact tabletop set of
+/// the transistor age — a light molded cabinet with clean
+/// lines, a perforated grille across its front, two small
+/// knobs, and a plain dial window with no readable
+/// lettering or figures on it anywhere — standing on the
+/// larger head desk's left section, the only object on
+/// that section.
+class _RadioTabletop extends StatelessWidget {
+  const _RadioTabletop();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-radio-console'),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAE3D0),
+        border: Border.all(color: const Color(0xFFB9AE94), width: 1.5),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
+      child: Column(
+        children: <Widget>[
+          // The perforated grille: rows of small holes
+          // across the cabinet's front.
+          Expanded(
+            flex: 3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFD8CFB2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: <Widget>[
+                  for (int row = 0; row < 3; row++)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (int hole = 0; hole < 7; hole++)
+                          Container(
+                            width: 2,
+                            height: 2,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF9A8C66),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          // The dial window, blank, and its two knobs.
+          Expanded(
+            flex: 2,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5EEDC),
+                      border: Border.all(
+                        color: const Color(0xFFB9AE94),
+                        width: 1,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF4A4234),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF4A4234),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The radio in its seventies form (the radio and desk
+/// amendment; Mockup 39 v5): a desktop set of the
+/// seventies — woodgrain side panels with a silver-and-
+/// black front face, a horizontal tuning window with no
+/// readable lettering or figures on it anywhere, and a
+/// row of small round knobs — standing on the larger head
+/// desk's left section.
+class _RadioDesktopSeventies extends StatelessWidget {
+  const _RadioDesktopSeventies();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-radio-console'),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xFF2A1A0D), width: 1.5),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Row(
+        children: <Widget>[
+          // The woodgrain side panels.
+          Container(width: 7, color: _kWoodMid),
+          Expanded(
+            child: Column(
+              children: <Widget>[
+                // The silver band and its tuning window,
+                // blank.
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    color: const Color(0xFFC0C4C8),
+                    padding: const EdgeInsets.fromLTRB(4, 3, 4, 3),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8E4D2),
+                        border: Border.all(
+                          color: const Color(0xFF8A8E92),
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ),
+                // The black face and its row of knobs.
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    color: const Color(0xFF1E1E22),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (int knob = 0; knob < 4; knob++)
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFC0C4C8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(width: 7, color: _kWoodMid),
+        ],
+      ),
+    );
+  }
+}
+
+/// The radio in its eighties form (the radio and desk
+/// amendment; Mockup 41 v5): a desktop unit of the late
+/// eighties — a matte black plastic cabinet, a speaker
+/// grille across its front, a small digital display
+/// window glowing softly in amber and completely blank,
+/// and a few small buttons, with no readable lettering
+/// or figures on it anywhere — standing on the larger
+/// head desk's left section.
+class _RadioDesktopEighties extends StatelessWidget {
+  const _RadioDesktopEighties();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-radio-console'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C1E22),
+        border: Border.all(color: const Color(0xFF0E0F11), width: 1.5),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
+      child: Column(
+        children: <Widget>[
+          // The grille across the front.
+          Expanded(
+            flex: 3,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                for (int line = 0; line < 4; line++)
+                  Container(height: 1.5, color: const Color(0xFF3A3E45)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 3),
+          // The display window, glowing blank in amber,
+          // and its buttons.
+          Expanded(
+            flex: 2,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                Container(
+                  width: 22,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFC98A2D),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                for (int button = 0; button < 3; button++)
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF3A3E45),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The radio in its two-thousands form (the radio and
+/// desk amendment; Mockup 43 v4, the form Mockup 43 v6
+/// stands on): a compact desktop set of the century's
+/// turn — black and silver in the period's manner, a
+/// speaker grille across its front, a small digital
+/// display window glowing softly and completely blank, a
+/// few small buttons, and a slim telescopic antenna at
+/// rest — standing on a low wooden stand of the period,
+/// in the console's seat beneath the staff board.
+class _RadioDesktopOnStand extends StatelessWidget {
+  const _RadioDesktopOnStand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey<String>('room-radio-console'),
+      children: <Widget>[
+        // The set, on the stand's top: its antenna at
+        // rest above it, angled back along the top.
+        Expanded(
+          flex: 5,
+          child: Column(
+            children: <Widget>[
+              Container(
+                height: 16,
+                alignment: Alignment.bottomRight,
+                padding: const EdgeInsets.only(right: 12),
+                child: Transform.rotate(
+                  angle: 0.45,
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: 2,
+                    height: 16,
+                    color: const Color(0xFF6E747A),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB9BEC4),
+                    border: Border.all(
+                      color: const Color(0xFF4A4E54),
+                      width: 1.5,
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  padding: const EdgeInsets.all(2),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF14161A),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(5, 4, 5, 3),
+                    child: Column(
+                      children: <Widget>[
+                        // The grille across the face.
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: <Widget>[
+                              for (int line = 0; line < 4; line++)
+                                Container(
+                                  height: 1.5,
+                                  color: const Color(0xFF3A3E45),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        // The display window, glowing
+                        // blank, and its buttons.
+                        Expanded(
+                          flex: 2,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: <Widget>[
+                              Container(
+                                width: 22,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF9FB6C4),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              for (int button = 0; button < 3; button++)
+                                Container(
+                                  width: 5,
+                                  height: 5,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF3A3E45),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // The stand: its top slab, its legs, and its
+        // lower shelf, in the period's wood.
+        Container(height: 4, color: _kWoodMid),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Container(width: 3, color: _kWoodMid),
+                      Container(width: 3, color: _kWoodMid),
+                    ],
+                  ),
+                ),
+                Container(height: 3, color: _kWoodMid),
+                const SizedBox(height: 5),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
