@@ -346,11 +346,9 @@ void main() {
     await tester.tap(find.text('Open the Office'));
     // Opening the office awaits the real starter pack load (a real
     // asset read), which the test clock cannot complete on its own;
-    // give it real time, then settle the navigation.
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    // the wait stands on the load's completion — the founding
+    // morning's paper standing — not on a fixed window of time.
+    await _awaitFoundingPaper(tester);
 
     // The founding morning opens with its paper (Decision 83):
     // the January 2 issue stands over the office, and dismissing
@@ -500,7 +498,8 @@ void main() {
       );
 
       // The suggestions follow the broker's surname: take Whitman &
-      // Co. and open the office, with the pack load given real time.
+      // Co. and open the office, the pack load awaited on its
+      // completion below.
       await tester.tap(find.widgetWithText(ElevatedButton, 'Whitman & Co.'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(
@@ -512,10 +511,7 @@ void main() {
       await tester.ensureVisible(find.text('Open the Office'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open the Office'));
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-      });
-      await tester.pumpAndSettle();
+      await _awaitFoundingPaper(tester);
       // The founding morning's paper stands over this office too
       // (Decision 83); dismissing it lands the walk in the office.
       await _dismissPaperIfStanding(tester);
@@ -872,10 +868,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -1775,10 +1768,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -2215,10 +2205,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -2735,10 +2722,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
 
     // The paper stands over the office: the masthead, the
     // founding morning's dateline, and the January 2 items — the
@@ -3909,10 +3893,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
 
     // The January 2 paper touches General Motors; its plaque is
@@ -10890,10 +10871,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -10957,10 +10935,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -11134,10 +11109,7 @@ void main() {
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    });
-    await tester.pumpAndSettle();
+    await _awaitFoundingPaper(tester);
     expect(find.byType(NewspaperPage), findsOneWidget);
     await _dismissPaperIfStanding(tester);
     expect(find.byType(OfficePage), findsOneWidget);
@@ -11617,7 +11589,7 @@ void main() {
       await reveal(find.text('News'));
       await reveal(
         find.text(
-          'Commercial and Financial Chronicle, Jan 2, 1926 – Dec 27, 2008',
+          'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 3, 2009',
         ),
       );
       await reveal(find.text('Stock Prices'));
@@ -15041,10 +15013,10 @@ void main() {
     expect(clients.forClient('walt-dizney'), isNotNull);
     expect(clients.forClient('howard-hughs'), isNotNull);
     expect(clients.forClient('katharine-hepburne'), isNotNull);
-    // 32 with Era 5's book merged (the Era 5 transition
-    // build): the five new clients of the discount years
+    // 47 with Era 8's book merged (the Era 8 transition
+    // build): the five new clients of the smartphone years
     // stand in the same roster.
-    expect(clients.people.length, 42);
+    expect(clients.people.length, 47);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
@@ -15282,15 +15254,26 @@ void main() {
     );
     expect(german.stages[6].valueAfterCents, 375000);
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 19);
+    expect(young.stages.length, 20);
     expect(young.stages[3].valueAfterCents, 400000);
     expect(young.stages[4].valueAfterCents, 425000);
-    expect(young.stages.last.kind, VentureStageKind.finalOutcome);
+    // The tail's last stage stands since the Era 8 build as
+    // the October 3, 2010 last payment in interim form at
+    // the carried mark (Decision 166): the record carries
+    // no final outcome anywhere, its closing reserved to
+    // Era 9's book.
+    expect(young.stages.last.kind, VentureStageKind.interimMark);
     expect(
       young.stages.last.date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
-    expect(young.stages.last.valueAfterCents, 500000);
+    expect(young.stages.last.valueAfterCents, 425000);
+    expect(
+      young.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
   });
 
   test('Peru\u2019s election stands at the desk in 1953, and '
@@ -15706,13 +15689,13 @@ void main() {
     expect(circle.forInvestor('ben-grahame-3'), isNotNull);
     expect(circle.forInvestor('warren-buffitt'), isNotNull);
     expect(circle.forInvestor('philip-fissher'), isNotNull);
-    expect(circle.investors.length, 46);
+    expect(circle.investors.length, 52);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
     expect(rivals.forHouse('dean-witter-company'), isNotNull);
     expect(rivals.forHouse('aw-jones-company'), isNotNull);
-    expect(rivals.houses.length, 41);
+    expect(rivals.houses.length, 45);
   });
 
   // The changeover into Era 3, in Mockup 34's composition
@@ -16412,17 +16395,17 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 42);
+    expect(book.people.length, 47);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 46);
+    expect(circle.investors.length, 52);
     expect(circle.forInvestor('gerald-tsay'), isNotNull);
     expect(circle.forInvestor('henry-singletown'), isNotNull);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 41);
+    expect(rivals.houses.length, 45);
   });
 
   testWidgets('The Era 4 changeover stands with the '
@@ -16685,9 +16668,11 @@ void main() {
     // The Young Loan takes its two 1980 stages, both interim
     // marks at the carried $4,250, no cash booked at the
     // maturity (the catalog's U-10), and stands NOT closed —
-    // its final stage remains the 2010 tail.
+    // its last stage remains the 2010 tail, standing since
+    // the Era 8 build as the last payment in interim form
+    // (Decision 166).
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 19);
+    expect(young.stages.length, 20);
     final VentureStage tribunal = young.stages[6];
     expect(tribunal.date, const GameDate(year: 1980, month: 5, day: 16));
     expect(tribunal.kind, VentureStageKind.interimMark);
@@ -16698,10 +16683,16 @@ void main() {
     expect(maturity.kind, VentureStageKind.interimMark);
     expect(maturity.valueAfterCents, 425000);
     expect(maturity.feeCents, 0);
-    expect(young.stages.last.kind, VentureStageKind.finalOutcome);
+    expect(young.stages.last.kind, VentureStageKind.interimMark);
     expect(
       young.stages.last.date,
       const GameDate(year: 2010, month: 10, day: 3),
+    );
+    expect(
+      young.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
     );
   });
 
@@ -17266,15 +17257,15 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 42);
+    expect(book.people.length, 47);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 46);
+    expect(circle.investors.length, 52);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 41);
+    expect(rivals.houses.length, 45);
     expect(rivals.forHouse('charles-schwab-company'), isNotNull);
   });
 
@@ -17561,20 +17552,29 @@ void main() {
     // cash booked (the catalog's U-3, on the U-10
     // precedent), its stage word standing as Mockup 42
     // draws it — and the record stands NOT closed, its
-    // final stage the 2010 tail.
+    // last stage the 2010 tail, standing since the Era 8
+    // build as the last payment in interim form
+    // (Decision 166).
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 19);
+    expect(young.stages.length, 20);
     final VentureStage funding = young.stages[8];
     expect(funding.date, const GameDate(year: 1990, month: 10, day: 3));
     expect(funding.kind, VentureStageKind.interimMark);
     expect(funding.stageWord, 'Interest Funded');
     expect(funding.valueAfterCents, 425000);
     expect(funding.feeCents, 0);
-    expect(young.stages.last.kind, VentureStageKind.finalOutcome);
+    expect(young.stages.last.kind, VentureStageKind.interimMark);
     expect(
       young.stages.last.date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
+    expect(
+      young.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+
     // The ledger states the stage's own word where it has
     // landed.
     final VentureHolding holding = VentureHolding(
@@ -17959,7 +17959,7 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 42);
+    expect(book.people.length, 47);
     expect(book.forClient('michael-del'), isNotNull);
     expect(book.forClient('bill-gaites'), isNotNull);
     expect(book.forClient('jeff-bezzos'), isNotNull);
@@ -17968,11 +17968,11 @@ void main() {
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 46);
+    expect(circle.investors.length, 52);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 41);
+    expect(rivals.houses.length, 45);
     expect(rivals.forHouse('etrade-securities'), isNotNull);
     expect(rivals.forHouse('franklin-templeton'), isNotNull);
   });
@@ -20538,11 +20538,30 @@ Future<bool> _dismissPaperIfStanding(WidgetTester tester) async {
   return true;
 }
 
+/// Waits for the founding load to complete after Open the Office
+/// is tapped: the founding morning's paper standing over the
+/// office is the load's own completion sign (Decision 83 — every
+/// founding presents it). The load is real work — the starter
+/// pack's asset reads and their parse — begun in the test's
+/// fake-async zone, so it advances only while the real event
+/// loop turns; its length is the machine's, not the test's. The
+/// founding walks once gave it a fixed 250-millisecond window,
+/// which a slow machine outruns while the load itself succeeds:
+/// the wait therefore stands on the condition, in the long form,
+/// on the standing rule for waits whose chain runs through real
+/// file work. It ends when the paper stands, and not before.
+Future<void> _awaitFoundingPaper(WidgetTester tester) async {
+  await _settleUntilLong(
+    tester,
+    () => find.byType(NewspaperPage).evaluate().isNotEmpty,
+  );
+}
+
 /// Walks the founding flow the way the founding test does and ends
 /// standing in the office: New Firm, Done through both creators in
 /// order (head broker, then assistant) with the default characters,
 /// the founding suggestion as the firm name, and Open the Office,
-/// with the real pack load given real time to complete. The
+/// with the real pack load awaited on its completion. The
 /// founding morning opens with its paper (Decision 83): it stands
 /// over the office as the walk arrives, and the walk dismisses it
 /// before the office's business, as a player does.
@@ -20573,10 +20592,7 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Open the Office'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open the Office'));
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-  });
-  await tester.pumpAndSettle();
+  await _awaitFoundingPaper(tester);
   expect(find.byType(NewspaperPage), findsOneWidget);
   await _dismissPaperIfStanding(tester);
   expect(find.byType(OfficePage), findsOneWidget);
