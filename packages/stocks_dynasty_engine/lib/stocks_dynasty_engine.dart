@@ -20,6 +20,7 @@ export 'src/json_codec.dart';
 export 'src/orders.dart';
 export 'src/portfolio.dart';
 export 'src/price_eighths.dart';
+export 'src/price_unit.dart';
 export 'src/save_state.dart';
 export 'src/sorting.dart' show stableSorted;
 export 'src/uint64_bits.dart' show hex64, mask64, unsignedDecimal;

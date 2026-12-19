@@ -6437,12 +6437,13 @@ class _OfficeRoom extends StatelessWidget {
                           // 2020 both desks stand bare;
                           // from the partial reopening of
                           // May 26, 2020 the first stands
-                          // occupied and the second bare;
-                          // from the return season of June
-                          // 2021 both stand staffed again,
-                          // the room never restored whole
-                          // in its record, as the research
-                          // states it.
+                          // occupied and the second bare,
+                          // and the second stands bare to
+                          // the century's close — the
+                          // room is never restored whole
+                          // inside the span, as the
+                          // research states it (Bug
+                          // Sweep M-7, Dec 19, 2026).
                           for (
                             int desk = 0;
                             desk < _nbBrokerDeskRects.length;

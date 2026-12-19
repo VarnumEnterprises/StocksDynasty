@@ -11,6 +11,7 @@ import 'corporate_actions.dart';
 import 'game_date.dart';
 import 'json_codec.dart';
 import 'price_eighths.dart';
+import 'price_unit.dart';
 import 'sorting.dart';
 
 /// How sure the project is about a data field.
@@ -559,6 +560,18 @@ class PricePoint {
         'verification': verification.toJson(),
       };
 
+  /// The cash settlement, in cents, for a trade of the given
+  /// number of shares at this point's close, where the close count
+  /// is denominated in the given unit — the pack's declared unit
+  /// (Century Ruling 5; Specification v9). The close fields hold
+  /// counts of the pack unit; this is the cash boundary where the
+  /// count becomes money, converting exactly through eighths of a
+  /// cent and rounding once, round-half-up, on the whole
+  /// transaction. With unit eighths the result is exactly
+  /// PriceEighths.settlementCents.
+  int settlementCents({required int shares, required PriceUnit unit}) =>
+      unit.settlementCentsFor(count: closeEighths.eighths, shares: shares);
+
   @override
   bool operator ==(Object other) =>
       other is PricePoint &&
@@ -693,6 +706,13 @@ class MarketDataPack {
   /// Overall honesty label for the pack as shipped.
   final VerificationStatus dataStatus;
 
+  /// The quotation unit the pack's price counts are denominated
+  /// in (Century Ruling 5; Specification v9). Optional and
+  /// additive: a pack written before Specification v9 carries no
+  /// priceUnit field and decodes with null here, which the format
+  /// reads as eighths — see declaredPriceUnit.
+  final PriceUnit? priceUnit;
+
   MarketDataPack({
     required this.packID,
     required this.packVersion,
@@ -701,6 +721,7 @@ class MarketDataPack {
     required List<MarketEvent> events,
     List<CorporateActionLog> corporateActions = const [],
     required this.dataStatus,
+    this.priceUnit,
   })  : companies = List.unmodifiable(companies),
         series = List.unmodifiable(series),
         events = List.unmodifiable(events),
@@ -735,6 +756,13 @@ class MarketDataPack {
                 CorporateActionLog.fromJson(log)
             ],
       dataStatus: VerificationStatus.fromJson(map['dataStatus']),
+      // Optional and additive (Specification v9), on the
+      // corporateActions pattern above: a pack written before the
+      // priceUnit field existed decodes with null here, which the
+      // format reads as eighths — see declaredPriceUnit.
+      priceUnit: map['priceUnit'] == null
+          ? null
+          : PriceUnit.fromJson(map['priceUnit']),
     );
   }
 
@@ -747,8 +775,14 @@ class MarketDataPack {
         'events': [for (final event in events) event.toJson()],
         'packID': packID,
         'packVersion': packVersion,
+        if (priceUnit != null) 'priceUnit': priceUnit!.toJson(),
         'series': [for (final entry in series) entry.toJson()],
       };
+
+  /// The unit this pack's price counts are denominated in: the
+  /// declared priceUnit, or eighths when the pack carries no
+  /// priceUnit field (every pack written before Specification v9).
+  PriceUnit get declaredPriceUnit => priceUnit ?? PriceUnit.eighths;
 
   Company? company(String id) {
     for (final company in companies) {
@@ -794,7 +828,8 @@ class MarketDataPack {
       listEquals(other.series, series) &&
       listEquals(other.events, events) &&
       listEquals(other.corporateActions, corporateActions) &&
-      other.dataStatus == dataStatus;
+      other.dataStatus == dataStatus &&
+      other.priceUnit == priceUnit;
 
   @override
   int get hashCode => Object.hash(
@@ -804,5 +839,6 @@ class MarketDataPack {
       Object.hashAll(series),
       Object.hashAll(events),
       Object.hashAll(corporateActions),
-      dataStatus);
+      dataStatus,
+      priceUnit);
 }

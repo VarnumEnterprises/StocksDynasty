@@ -11289,7 +11289,7 @@ void main() {
     // transition build (Dec 18, 2026): the later decks'
     // carriers stand in the record beside the Chronicle,
     // each source cited once with the run of its issues.
-    expect(group('News').citations, hasLength(168));
+    expect(group('News').citations, hasLength(169));
     expect(
       group('News').citations.first,
       'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 4, 2020',
@@ -11302,7 +11302,7 @@ void main() {
     expect(
       group('News').blocks.single.line,
       contains(
-        '529 items from 466 issues of 168 '
+        '530 items from 467 issues of 169 '
         'chronicles of the trade',
       ),
     );
@@ -19838,7 +19838,19 @@ void main() {
     final NewsDeck deck = parseNewsDeck(
       File('assets/news/news-deck-era9.json').readAsStringSync(),
     );
-    expect(deck.items.length, 60);
+    // Sixty-one items since the sweep fix build
+    // (Dec 19, 2026): Decision 187's record half — the
+    // daily-expirations item of May 7, 2022 — stands in
+    // the deck (Bug Sweep M-6).
+    expect(deck.items.length, 61);
+    expect(
+      deck.items.any(
+        (NewsItem item) =>
+            item.date == const GameDate(year: 2022, month: 5, day: 7) &&
+            item.headline.contains('Every Weekday'),
+      ),
+      isTrue,
+    );
     expect(deck.items.where((NewsItem item) => item.isAnnouncement).length, 4);
     final List<NewsItem> bigDays = deck.items
         .where((NewsItem item) => item.isBigEventDay)
@@ -20007,9 +20019,13 @@ void main() {
     );
     // Decision 177: the emptied office on its documented
     // dates \u2014 emptied from March 23, 2020, the first
-    // brokers back from May 26, 2020, the fuller house
-    // from June 1, 2021, and never restored whole inside
-    // the span.
+    // brokers back from May 26, 2020, and the reduced
+    // standing running from that morning to the
+    // century's close: the room is never restored whole
+    // inside the span (Bug Sweep M-7, Dec 19, 2026 \u2014
+    // this test once encoded the June 1, 2021 full
+    // return the ruling forbids, and stands corrected
+    // at full strength).
     expect(era9RoomFormStanding(const GameDate(year: 2019, month: 12, day: 31)), isFalse);
     expect(era9RoomFormStanding(const GameDate(year: 2020, month: 1, day: 1)), isTrue);
     expect(
@@ -20038,7 +20054,11 @@ void main() {
     );
     expect(
       officeReducedStanding(const GameDate(year: 2021, month: 6, day: 1)),
-      isFalse,
+      isTrue,
+    );
+    expect(
+      officeReducedStanding(const GameDate(year: 2026, month: 12, day: 31)),
+      isTrue,
     );
   });
 
@@ -20070,6 +20090,27 @@ void main() {
     expect(
       wireStandingLine(const GameDate(year: 2019, month: 12, day: 31)),
       isNot(contains('Fractional shares stand dealt at the wire')),
+    );
+    // Beside the zero (Decision 185; Bug Sweep N-3,
+    // Dec 19, 2026): the era's statement carries the
+    // per-contract charge and the assisted and telephone
+    // figures of the two named houses from 2020, and not
+    // before.
+    expect(
+      wireStandingLine(const GameDate(year: 2024, month: 6, day: 1)),
+      contains('Beside the zero stand its companions in the record'),
+    );
+    expect(
+      wireStandingLine(const GameDate(year: 2024, month: 6, day: 1)),
+      contains('65 cents the contract'),
+    );
+    expect(
+      wireStandingLine(const GameDate(year: 2024, month: 6, day: 1)),
+      contains('32 dollars and 95 cents at the Fidelity house'),
+    );
+    expect(
+      wireStandingLine(const GameDate(year: 2019, month: 12, day: 31)),
+      isNot(contains('Beside the zero')),
     );
     // The pooled share's TUNING road runs on.
     expect(pooledWireSharePercent(const GameDate(year: 2021, month: 6, day: 1)), 55);
@@ -20140,6 +20181,188 @@ void main() {
       patternDayTraderFenceStanding(const GameDate(year: 2026, month: 6, day: 4)),
       contains('intraday margin standards'),
     );
+  });
+
+  // The bundled era 8 pack prices at its true values
+  // through the Dart engine (Bug Sweep S-1, Dec 19,
+  // 2026): the pack declares cents, the declaration
+  // survives the canonical round trip entire, and its
+  // opening close — counted 3984 in the pack — settles
+  // at $39.84 the share, not at the $498.00 the eighths
+  // reading gave while the engine dropped the field.
+  test('The bundled era 8 pack prices at its true cents '
+      'values through the engine (Bug Sweep S-1)', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era8.json').readAsStringSync(),
+    );
+    expect(pack.declaredPriceUnit, PriceUnit.cents);
+    final String encoded = canonicalJsonEncode(pack.toJson());
+    expect(encoded, contains('"priceUnit":"cents"'));
+    expect(MarketDataPack.fromJson(parseJson(encoded)), pack);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 2009, month: 1, day: 3),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final outcome = engine.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'apex-lakes-railway',
+        shares: 10,
+      ),
+    );
+    expect(outcome, isA<OrderFilled>());
+    expect((outcome as OrderFilled).fill.tradeValueCents, 39840);
+    expect(
+      engine.firmPortfolio.marketValueCents(
+        pack: pack,
+        asOf: const GameDate(year: 2009, month: 1, day: 3),
+      ),
+      39840,
+    );
+  });
+
+  // A client opens a wire account on her own page and
+  // places an order on it through the panel's plaques,
+  // end to end (Bug Sweep S-2, Dec 19, 2026): the wire
+  // order functions stood built with no caller in the
+  // app until this build wired the panel.
+  testWidgets('A client opens a wire account and places '
+      'an order on it end to end (Bug Sweep S-2)', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era9.json').readAsStringSync(),
+    );
+    const GameDate today = GameDate(year: 2024, month: 6, day: 1);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: today,
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'barbara-striesand',
+      joinedOn: const GameDate(year: 2020, month: 1, day: 4),
+      standing: 60,
+      cashCents: 100000000,
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 2020, month: 1, day: 4),
+      difficulty: Difficulty.standard.rawValue,
+      clients: <ClientAccountState>[account],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-test00000009',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.clientBook = book;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClientDetailPage(
+          session: session,
+          clientID: 'barbara-striesand',
+        ),
+      ),
+    );
+    await _settleUntil(
+      tester,
+      () => find.text('The Wire Account').evaluate().isNotEmpty,
+    );
+    final Finder detail = find.byType(ClientDetailPage);
+    Finder onDetail(Finder matching) =>
+        find.descendant(of: detail, matching: matching);
+    await _scrollDetailTo(tester, onDetail(find.text('Open the Wire Account')));
+    await tester.tap(onDetail(find.text('Open the Wire Account')));
+    await tester.pumpAndSettle();
+    expect(account.wireOpenedOn, today);
+
+    // The order rows stand with the account open: the
+    // first name's Buy plaque places the order through
+    // the panel, and the holding and the cash move.
+    final int cashBefore = account.cashCents;
+    await _scrollDetailTo(tester, onDetail(find.text('Buy 10 Shares')).first);
+    await tester.tap(onDetail(find.text('Buy 10 Shares')).first);
+    await _settleUntilLong(
+      tester,
+      () => account.holdings['apex-lakes-railway']?.shares == 10,
+    );
+    expect(account.holdings['apex-lakes-railway']?.shares, 10);
+    expect(account.cashCents, lessThan(cashBefore));
+    // The era's zero charge: the cash moved by the trade
+    // value alone, at the wire's own settlement — the
+    // standing price reading the panel's gate itself
+    // computes, read from the pack at the morning.
+    final PricePoint point = pack.priceOf(
+      'apex-lakes-railway',
+      asOf: today,
+    )!;
+    expect(
+      account.cashCents,
+      cashBefore - point.closeEighths.settlementCents(shares: 10),
+    );
+  });
+
+  // The connections charge their documented one-time
+  // fees on the taking (Bug Sweep M-8, Dec 19, 2026):
+  // broadband's $60 activation and dial-up's $25 setup,
+  // once each, the figures the catalog's own source
+  // notes carry (Decision 151).
+  test('The connections charge their documented one-time '
+      'fees on the taking (Bug Sweep M-8)', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    const GameDate today = GameDate(year: 2001, month: 1, day: 22);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: today,
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final HouseState house = seedHouseState(
+      openedOn: today,
+      headBrokerName: 'Elias Chen',
+    );
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    final FixtureCatalogEntry broadband = fixtureCatalogEntry(
+      'broadband-connection',
+    )!;
+    expect(broadband.activationCents, 6000);
+    expect(
+      buyFixture(engine: engine, house: house, entry: broadband, today: today),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 6000);
+    // Taken once: a second taking is refused and
+    // charges nothing more.
+    expect(
+      buyFixture(engine: engine, house: house, entry: broadband, today: today),
+      FixturePurchaseOutcome.alreadyOwned,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 6000);
+    final FixtureCatalogEntry dialUp = fixtureCatalogEntry(
+      'internet-connection',
+    )!;
+    expect(dialUp.activationCents, 2500);
+    expect(
+      buyFixture(engine: engine, house: house, entry: dialUp, today: today),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 6000 - 2500);
   });
 
   testWidgets('The century\u2019s close stands on Mockup 48: '

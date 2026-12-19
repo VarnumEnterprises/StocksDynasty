@@ -377,10 +377,14 @@ List<int> indexStrikeLadder(int levelHundredths) {
 
 /// The desk's standing expiries on [today]: the next three
 /// monthly expiries, and — from the LEAPS standing of May
-/// 6, 1993 — the January monthly expiry one, two, and three
-/// years out (the desk's LEAPS form, labeled in the
-/// header). Each stands as its month's first morning, the
-/// form the calendar functions read.
+/// 6, 1993 — the January monthly expiries across the ruled
+/// LEAPS span of twelve to sixty months (Decision 144):
+/// one, two, three, four, and five years out (the desk's
+/// LEAPS form, labeled in the header). The offer once
+/// stopped at three years against the ruled span; the
+/// sweep fix build carries it entire (Bug Sweep N-2,
+/// Dec 19, 2026). Each stands as its month's first
+/// morning, the form the calendar functions read.
 List<GameDate> indexExpiriesOn(GameDate today) {
   final List<GameDate> expiries = <GameDate>[];
   GameDate month = GameDate(year: today.year, month: today.month, day: 1);
@@ -395,7 +399,7 @@ List<GameDate> indexExpiriesOn(GameDate today) {
     );
   }
   if (indexLeapsStanding(today)) {
-    for (int yearsOut = 1; yearsOut <= 3; yearsOut++) {
+    for (int yearsOut = 1; yearsOut <= 5; yearsOut++) {
       final GameDate january = GameDate(
         year: today.year + yearsOut,
         month: 1,

@@ -320,6 +320,17 @@
       "marking": "Decision 42 Announcement (Conditional — See Grounding)"
     },
     {
+      "body": "The options exchange at Chicago has carried the standard measure's expirations to every weekday of the week: contracts on the measure itself now run out on Tuesdays and on Thursdays beside the Mondays, the Wednesdays, and the Fridays that stood before, the Tuesday expirations listed in the spring and the Thursday expirations following in May. A contract on the standard measure may now be had that runs out the very day it is bought, on any day the market stands open.",
+      "citations": [
+        "Cboe Global Markets, Product Announcements, Apr and May 2022"
+      ],
+      "companies": [],
+      "date": "2022-05-07",
+      "grounding": "Verification: the record of Decision 187 (Dec 18, 2026): the Cboe Tuesday and Thursday SPX expirations of April and May 2022 completed the run of weekday expirations on the standard measure — the Monday, Wednesday, and Friday expirations standing before them — so that an index contract expiring the same day stands listed on every weekday. This item carries the record half of that decision into the deck (Bug Sweep M-6, Dec 19, 2026); the game's own index desk keeps its standing expiry forms entire, the daily expirations standing in the record as the design states them. May 7, 2022 was a Saturday.",
+      "headline": "The Measure's Contracts Now Run Out on Every Weekday",
+      "kind": "market"
+    },
+    {
       "body": "A coin of the imaginary moneys that promised to stand always at one dollar fell this week to nothing, carrying its sister coin down with it and some forty thousand million dollars of standing with them, as the promise met more sellers than its machinery could answer. The exchanges of that world shook, and the losses ran outward into every corner of the trade that no board supervises.",
       "citations": [
         "Associated Press Dispatches, May 12, 2022"

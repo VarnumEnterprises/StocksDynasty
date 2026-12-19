@@ -21,6 +21,10 @@ const int mask64 = 0xFFFFFFFFFFFFFFFF;
 
 /// Two's-complement hex of a 64-bit pattern, as two 32-bit halves.
 /// Never use `toUnsigned(64).toRadixString(16)` for this (rule (b)).
+///
+/// Standing note (Bug Sweep N-5, Dec 19, 2026): in the Dart tree
+/// this helper is exercised by the engine tests and diagnostics;
+/// no production code calls it.
 String hex64(int bits) {
   final hi = (bits >>> 32).toRadixString(16).padLeft(8, '0');
   final lo = (bits & 0xFFFFFFFF).toRadixString(16).padLeft(8, '0');
@@ -32,7 +36,3 @@ String hex64(int bits) {
 /// unsigned value; a save's random state routinely exceeds Int64.max).
 String unsignedDecimal(int bits) =>
     BigInt.from(bits).toUnsigned(64).toString();
-
-/// Parses an unsigned decimal string into its 64-bit pattern.
-int parseUnsignedDecimal(String text) =>
-    BigInt.parse(text).toSigned(64).toInt();

@@ -163,16 +163,18 @@ class Portfolio {
 
   /// Market value of all holdings at the prices visible on a date.
   /// Each holding is valued at the settlement value of its shares
-  /// (PriceEighths.settlementCents), so the figure is in cents even
-  /// though quoted prices are in eighths. A holding with no visible
-  /// price contributes zero and is reported by the interface as
-  /// unpriced, never priced by invention.
+  /// under the pack's declared unit (PricePoint.settlementCents),
+  /// so the figure is in cents even though quoted prices are
+  /// counted in the pack's unit. A holding with no visible price
+  /// contributes zero and is reported by the interface as unpriced,
+  /// never priced by invention.
   int marketValueCents({required MarketDataPack pack, required GameDate asOf}) {
     var total = 0;
     for (final entry in _positions.entries) {
       final point = pack.priceOf(entry.key, asOf: asOf);
       if (point != null) {
-        total += point.closeEighths.settlementCents(shares: entry.value.shares);
+        total += point.settlementCents(
+            shares: entry.value.shares, unit: pack.declaredPriceUnit);
       }
     }
     return total;

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 /// Loading and validation of Market Data Packs.
@@ -27,17 +25,15 @@ class PackLoader {
     return pack;
   }
 
-  /// Reads and parses a pack file. Throws on read or parse failure.
-  Future<MarketDataPack> loadFromFile(String path) async {
-    final text = await File(path).readAsString();
-    return loadFromJsonString(text);
-  }
-
   /// Structural validation beyond decoding: every price series and
-  /// every corporate-action log must name a company in the pack, and
-  /// company identifiers must be unique. (Content verification —
-  /// anchors, citations, the two-pass standard — is the harness's
-  /// job, not the loader's.)
+  /// every corporate-action log must name a company in the pack,
+  /// company identifiers must be unique, and no company may carry
+  /// two price series or two corporate-action logs — the model's
+  /// readers return the first match, so a second series or log
+  /// would load cleanly and stand unreachable forever (Bug Sweep
+  /// M-10, Dec 19, 2026). (Content verification — anchors,
+  /// citations, the two-pass standard — is the harness's job, not
+  /// the loader's.)
   void validate(MarketDataPack pack) {
     final ids = <String>{};
     for (final company in pack.companies) {
@@ -46,16 +42,26 @@ class PackLoader {
             'Duplicate company identifier in pack: ${company.id}');
       }
     }
+    final seriesIDs = <String>{};
     for (final series in pack.series) {
       if (!ids.contains(series.companyID)) {
         throw FormatException(
             'Price series names a company not in the pack: ${series.companyID}');
       }
+      if (!seriesIDs.add(series.companyID)) {
+        throw FormatException(
+            'Duplicate price series for company in pack: ${series.companyID}');
+      }
     }
+    final logIDs = <String>{};
     for (final log in pack.corporateActions) {
       if (!ids.contains(log.companyID)) {
         throw FormatException(
             'Corporate-action log names a company not in the pack: ${log.companyID}');
+      }
+      if (!logIDs.add(log.companyID)) {
+        throw FormatException(
+            'Duplicate corporate-action log for company in pack: ${log.companyID}');
       }
     }
   }

@@ -85,6 +85,7 @@ import 'index_fund.dart';
 import 'index_levels.dart';
 import 'online_channel.dart';
 import 'founding.dart';
+import 'technology.dart';
 import 'house_state.dart';
 import 'saves.dart';
 import 'trading.dart' show formatFullDate;
@@ -2244,22 +2245,23 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
         Text(
           'The wire account stands open beside the advised '
           'account: ${person.name} enters his own orders '
-          'there at the flat charge of \$14.95 the trade, '
-          'and no recommendation is given inside it. Orders '
-          'placed on the wire are the client\u2019s own, and '
-          'stand in this account\u2019s holdings as they '
-          'fill at the step.',
+          'there at the flat charge of ${wireChargeWords(_today)} '
+          'the trade, and no recommendation is given inside '
+          'it. Orders placed on the wire are the '
+          'client\u2019s own, and stand in this '
+          'account\u2019s holdings as they fill at the step.',
           style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
         ),
       );
+      children.addAll(_wireOrderRows(person, account));
     } else {
       children.add(
         Text(
           'The firm\u2019s wire stands open: ${person.name} '
           'may open a wire account beside this advised '
           'account, entering his own orders at the flat '
-          'charge of \$14.95 the trade, no recommendation '
-          'given inside it.',
+          'charge of ${wireChargeWords(_today)} the trade, '
+          'no recommendation given inside it.',
           style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
         ),
       );
@@ -2283,6 +2285,185 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       );
     }
     return children;
+  }
+
+  /// The wire's order rows (Decisions 146 and 184): one
+  /// row for each name the pack prices today — the name
+  /// and its standing price, and the plaques the client
+  /// deals by, on the client ETF panel's pattern: ten
+  /// shares at a time whole, and half a share at a time
+  /// in the fractional form from its January 29, 2020
+  /// keying. The plaques call the standing wire order
+  /// functions of lib/online_channel.dart — until this
+  /// build those functions stood built with no caller in
+  /// the app, and no order of any kind could be placed on
+  /// a wire account (Bug Sweep S-2, Dec 19, 2026).
+  List<Widget> _wireOrderRows(
+    ClientPerson person,
+    ClientAccountState account,
+  ) {
+    final List<Company> tradable =
+        <Company>[
+          for (final Company company in _engine.pack.companies)
+            if (company.isTradable(on: _today) &&
+                _engine.pack.priceOf(company.id, asOf: _today) != null)
+              company,
+        ]..sort(
+          (Company a, Company b) => a.name.compareTo(b.name),
+        );
+    if (tradable.isEmpty) {
+      return const <Widget>[];
+    }
+    final List<Widget> children = <Widget>[const SizedBox(height: 10)];
+    // The fractional standings stand stated where they
+    // stand: the fraction is the wire's own bookkeeping,
+    // and this panel is its surface.
+    final List<MapEntry<String, int>> fractional =
+        account.wireFractionalMilliShares.entries.toList()..sort(
+          (
+            MapEntry<String, int> a,
+            MapEntry<String, int> b,
+          ) => _companyName(a.key).compareTo(_companyName(b.key)),
+        );
+    for (final MapEntry<String, int> entry in fractional) {
+      children.add(
+        Text(
+          '${person.name} holds ${_wireFractionalWords(entry.value)} '
+          'of ${_companyName(entry.key)} on the wire.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      children.add(const SizedBox(height: 6));
+    }
+    final int charge = wireTradeChargeCentsOn(_today);
+    for (final Company company in tradable) {
+      final PricePoint point = _engine.pack.priceOf(
+        company.id,
+        asOf: _today,
+      )!;
+      final int wholeValue = point.closeEighths.settlementCents(shares: 10);
+      final ClientHolding? holding = account.holdings[company.id];
+      final int fractionalHeld =
+          account.wireFractionalMilliShares[company.id] ?? 0;
+      children.add(
+        Text(
+          '${company.name} — ${point.closeEighths.displayString} '
+          'the share.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      children.add(const SizedBox(height: 8));
+      children.add(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: <Widget>[
+            if (account.cashCents >= wholeValue + charge)
+              DeskPlaque(
+                label: 'Buy 10 Shares',
+                width: 190,
+                height: 44,
+                onPressed: () {
+                  _placeWireOrder(
+                    wireBuyShares(
+                      engine: _engine,
+                      account: account,
+                      pack: _engine.pack,
+                      companyID: company.id,
+                      shares: 10,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+            if (holding != null && holding.shares >= 10)
+              DeskPlaque(
+                label: 'Sell 10 Shares',
+                width: 190,
+                height: 44,
+                onPressed: () {
+                  _placeWireOrder(
+                    wireSellShares(
+                      engine: _engine,
+                      account: account,
+                      pack: _engine.pack,
+                      companyID: company.id,
+                      shares: 10,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+            if (wireFractionalStanding(_today) &&
+                account.cashCents >=
+                    wireFractionalValueCents(point: point, milliShares: 500) +
+                        charge)
+              DeskPlaque(
+                label: 'Buy Half a Share',
+                width: 210,
+                height: 44,
+                onPressed: () {
+                  _placeWireOrder(
+                    wireBuyFractionalShares(
+                      engine: _engine,
+                      account: account,
+                      pack: _engine.pack,
+                      companyID: company.id,
+                      milliShares: 500,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+            if (wireFractionalStanding(_today) && fractionalHeld >= 500)
+              DeskPlaque(
+                label: 'Sell Half a Share',
+                width: 210,
+                height: 44,
+                onPressed: () {
+                  _placeWireOrder(
+                    wireSellFractionalShares(
+                      engine: _engine,
+                      account: account,
+                      pack: _engine.pack,
+                      companyID: company.id,
+                      milliShares: 500,
+                      today: _today,
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      );
+      children.add(const SizedBox(height: 10));
+    }
+    return children;
+  }
+
+  /// A fractional standing in the panel's words: the
+  /// thousandths read as a decimal of a share (1.500
+  /// shares for fifteen hundred thousandths).
+  String _wireFractionalWords(int milliShares) {
+    final int whole = milliShares ~/ 1000;
+    final String rest = (milliShares % 1000).toString().padLeft(3, '0');
+    return '$whole.$rest ${whole == 1 && milliShares % 1000 == 0 ? 'share' : 'shares'}';
+  }
+
+  /// Places one wire order from its plaque, on the index
+  /// fund panel's pattern: the book saves where the order
+  /// filled, the panel rebuilds, and the order's own
+  /// result stands in a slip at the foot of the page.
+  void _placeWireOrder(WireTradeResult result) {
+    if (result.done) {
+      _saveBook();
+    }
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.message)));
+    }
   }
 
   /// The exchange-traded funds in the account (Decision
@@ -2553,7 +2734,16 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
   /// today, the value, and the gain against what the shares
   /// cost — the whole row spoken as one statement.
   Widget _holdingRow(String companyID, ClientHolding holding) {
-    final PricePoint? point = _engine.pack.priceOf(companyID, asOf: _today);
+    // The price reads the printed tape (tapePriceOf), as
+    // the floor and the board read it: on a late-tape day
+    // of October 1929 the row shows the last printed
+    // price, never the day's own close (Bug Sweep M-5,
+    // Dec 19, 2026).
+    final PricePoint? point = tapePriceOf(
+      engine: _engine,
+      companyID: companyID,
+      house: _session.house,
+    );
     final int? valueCents = point?.closeEighths.settlementCents(
       shares: holding.shares,
     );

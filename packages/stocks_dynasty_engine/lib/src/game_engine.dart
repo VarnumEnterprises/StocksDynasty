@@ -86,6 +86,13 @@ class GameConfig {
       seed: asUInt64Bits(map['seed'], 'seed'),
       difficulty: Difficulty.fromJson(map['difficulty']),
       rivalCount: asInt(map['rivalCount'], 'rivalCount'),
+      // Parity note (Bug Sweep N-6, Dec 19, 2026): a missing
+      // startDate falls back to the constructor's 1926 default
+      // here, where Swift's synthesized Codable requires the key
+      // and rejects the object. The drift is harmless in
+      // direction — Dart accepts an object Swift would reject,
+      // never the reverse — and Dart's own encoder always writes
+      // the key, so no Dart-written save can omit it.
       startDate: map['startDate'] == null
           ? null
           : GameDate.fromJson(map['startDate']),
@@ -373,9 +380,11 @@ class GameEngine {
       return const OrderRejected(OrderRejection.noVisiblePrice);
     }
 
-    // The quoted price is in eighths; the cash settlement is in
-    // cents, rounded half-up on the whole transaction.
-    final tradeValue = point.closeEighths.settlementCents(shares: order.shares);
+    // The quoted price is counted in the pack's declared unit
+    // (Specification v9); the cash settlement is in cents, rounded
+    // half-up on the whole transaction.
+    final tradeValue = point.settlementCents(
+        shares: order.shares, unit: pack.declaredPriceUnit);
     final commission = commissions.commissionCentsOn(today,
         priceEighths: point.closeEighths, shares: order.shares);
 

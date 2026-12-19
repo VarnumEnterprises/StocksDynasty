@@ -195,6 +195,7 @@ class FixtureCatalogEntry {
     required this.availableFrom,
     required this.sourceNote,
     this.monthlyLeaseCents = 0,
+    this.activationCents = 0,
     this.availableUntil,
     this.requiresFixtureID,
   });
@@ -228,6 +229,19 @@ class FixtureCatalogEntry {
 
   /// Whether this entry is a lease rather than a purchase.
   bool get isLease => monthlyLeaseCents > 0;
+
+  /// The one-time charge taken with a lease on the day the
+  /// lease is taken, in cents, where the record carries one:
+  /// a service's setup or activation fee (the dial-up
+  /// connection's 25-dollar setup; broadband's 60-dollar
+  /// activation — Decision 151). Charged once, to firm cash,
+  /// at the taking (lib/house.dart, buyFixture); the rent
+  /// itself settles monthly as every lease's does. Zero on
+  /// every entry whose record carries no such charge. The
+  /// figures stood stated in the two entries' source notes
+  /// only, and no money moved for them, until the sweep
+  /// fix build charged them (Bug Sweep M-8, Dec 19, 2026).
+  final int activationCents;
 
   /// The first morning the fixture can be bought: the era of
   /// its making. A fixture is never sold before its date —
@@ -689,6 +703,7 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'any hour.',
     priceCents: 0,
     monthlyLeaseCents: 1995,
+    activationCents: 2500,
     availableFrom: GameDate(year: 1995, month: 10, day: 1),
     availableUntil: GameDate(year: 2025, month: 10, day: 1),
     sourceNote:
@@ -697,11 +712,9 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         '1995 (EarthLink\u2019s Form 10-K for 1996) and '
         'standing as the cross-provider figure from the '
         'end of 1996, with a one-time setup charge of 25 '
-        'dollars. The catalog\u2019s lease form charges '
-        'nothing on the day a lease is taken, so the '
-        'setup charge stands stated here, in the note, '
-        'where the record carries it, on the second '
-        'telephone line\u2019s pattern. Its published '
+        'dollars, charged to firm cash on the day the '
+        'connection is taken (Bug Sweep M-8, Dec 19, '
+        '2026). Its published '
         'price moves to 21 dollars and 95 cents a month '
         'from June 2001, the documented cross-provider '
         'figure of that season (AT&T WorldNet and '
@@ -739,17 +752,16 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'over whichever connection the house holds.',
     priceCents: 0,
     monthlyLeaseCents: 3995,
+    activationCents: 6000,
     availableFrom: GameDate(year: 2001, month: 1, day: 22),
     sourceNote:
         'The Verizon Infospeed DSL tariff, revised '
         'effective January 22, 2001: 39 dollars and 95 '
         'cents a month, month to month, for the '
         '768K/128K tier, with a service activation fee '
-        'of 60 dollars. The catalog\u2019s lease form '
-        'charges nothing on the day a lease is taken, '
-        'so the activation fee stands stated here, in '
-        'the note, where the record carries it, on the '
-        'second telephone line\u2019s pattern. The '
+        'of 60 dollars, charged to firm cash on the day '
+        'the connection is taken (Bug Sweep M-8, '
+        'Dec 19, 2026). The '
         'documented averages stand beside the tariff '
         'point: cable at 39 dollars and 40 cents and '
         'consumer DSL at 47 dollars and 18 cents in '

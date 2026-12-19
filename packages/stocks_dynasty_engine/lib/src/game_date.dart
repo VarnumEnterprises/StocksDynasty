@@ -254,6 +254,11 @@ class GameClock {
   /// the price visible on that date. In monthly or daily mode this
   /// advances a single step instead. Deterministic: the cadence is
   /// pure date arithmetic from the current date.
+  ///
+  /// Standing note (Bug Sweep N-5, Dec 19, 2026): in the Dart
+  /// tree this is driven by the golden replay and the clock tests
+  /// (the golden cases name it as an operation); the app advances
+  /// its clock through advance and the event road instead.
   GameDate advanceToMonthEnd() {
     if (_granularity != StepGranularity.weekly) return advance();
     final monthEnd = _currentDate.lastDayOfMonth;

@@ -445,6 +445,26 @@ String? wireStandingLine(GameDate date) {
   if (wireT1Standing(date)) {
     line.write(' Settlement stands at T+1 since May 2024.');
   }
+  // Beside the zero (Decision 185; Bug Sweep N-3,
+  // Dec 19, 2026): the zero headline of the era stands
+  // with the charges that stand beside it in the
+  // record — the per-contract charge on listed options
+  // and the assisted and telephone charges of the two
+  // named houses — printed on the wire's own statement
+  // from the era's first morning, as the research
+  // states them.
+  if (date.compareTo(const GameDate(year: 2020, month: 1, day: 1)) >= 0) {
+    line.write(
+      ' Beside the zero stand its companions in the '
+      'record: a charge of 65 cents the contract on '
+      'listed options; a broker-assisted trade at 25 '
+      'dollars at the Schwab house and 32 dollars and '
+      '95 cents at the Fidelity house; and an automated '
+      'telephone trade at 5 dollars at the Schwab house '
+      'and 12 dollars and 95 cents at the Fidelity '
+      'house.',
+    );
+  }
   return line.toString();
 }
 

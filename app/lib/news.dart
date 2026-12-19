@@ -84,6 +84,7 @@ import 'brand.dart';
 import 'company.dart';
 import 'data_set.dart';
 import 'founding.dart';
+import 'links.dart';
 import 'saves.dart';
 
 /// The bundled news deck's asset path, as declared in the app
@@ -922,20 +923,34 @@ class NewspaperPage extends StatelessWidget {
   }
 
   /// The item's citations, at its foot, in the standard format
-  /// the deck carries them in (Decision 63).
+  /// the deck carries them in (Decision 63) — each citation the
+  /// standing CitationLink of lib/links.dart, as the company
+  /// page, the Credits, the Encyclopedia, and the Venture Desk
+  /// carry them: a citation with a destination stands as a
+  /// link, and one without stands as plain text inside the
+  /// link widget itself (Bug Sweep M-2, Dec 19, 2026).
   Widget _citations(NewsItem item) {
     if (item.citations.isEmpty) {
       return const SizedBox.shrink();
     }
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: Text(
-        item.citations.join(' · '),
-        style: brandSerif(
-          fontSize: 13,
-          color: kInkBrown.withValues(alpha: 0.7),
-          height: 1.4,
-        ).copyWith(fontStyle: FontStyle.italic),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          for (int i = 0; i < item.citations.length; i++) ...<Widget>[
+            if (i > 0)
+              Text(
+                ' · ',
+                style: brandSerif(
+                  fontSize: 13,
+                  color: kInkBrown.withValues(alpha: 0.7),
+                  height: 1.4,
+                ),
+              ),
+            CitationLink(citation: item.citations[i], fontSize: 13),
+          ],
+        ],
       ),
     );
   }

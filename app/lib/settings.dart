@@ -17,9 +17,14 @@ import 'saves.dart';
 
 /// The Settings page, carrying the approved sections of Mockup 16
 /// (v3 form) — Links, Sound, Reading and Motion, Play, and Saving.
-/// Two sections still carry their placeholder notes (Sound and
-/// Play); the controls themselves arrive with their own build
-/// steps. Reading and Motion carries no control and promises
+/// Sound carries no control and promises none: no music or sound
+/// effects play yet, and their volume and mute controls arrive
+/// with the Music and Sound line that brings the sounds
+/// themselves (Bug Sweep M-1, Dec 19, 2026). Play carries no
+/// control either: its note states the Game Speed fact and names
+/// the control's seat, the Game Speed pair on the office's
+/// Advance control (Bug Sweep N-1, Dec 19, 2026). Reading and
+/// Motion carries no control and promises
 /// none: its note states the standing facts — text size and
 /// Reduce Motion are the device's own settings, honored by the
 /// game (Decision 106). Links is real:
@@ -129,9 +134,16 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const _SettingsSection(
             heading: 'Sound',
+            // The section promises nothing it does not hold
+            // (Bug Sweep M-1): no music or sound effects play
+            // yet — the Music and Sound line of the roadmap
+            // brings them, and the separate volume and mute
+            // controls this section once promised arrive with
+            // the sounds themselves, to govern something real.
             note:
-                'Music and Sound Effects carry separate volume and '
-                'mute controls.',
+                'No music or sound effects play yet. Their '
+                'separate volume and mute controls arrive with '
+                'the music and sound themselves.',
           ),
           const _SettingsSection(
             heading: 'Reading and Motion',
@@ -149,9 +161,15 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const _SettingsSection(
             heading: 'Play',
+            // The note names the control's seat (Bug Sweep
+            // N-1): the working Game Speed pair stands on the
+            // office's Advance control, beside the clock and
+            // the calendar.
             note:
                 'Game Speed: Weekly is the normal pace. Monthly is '
-                'the fast pace.',
+                'the fast pace. The speed is set in the office, on '
+                'the Advance control, where the Game Speed pair '
+                'stands beside the clock and the calendar.',
           ),
           _SavingSection(
             mode: _mode,

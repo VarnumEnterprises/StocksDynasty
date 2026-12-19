@@ -402,6 +402,12 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
   /// the desk's last word. The positions themselves stand in
   /// the house state.
   IndexLevels? _indexLevels;
+
+  /// Whether the series load failed (Bug Sweep M-3,
+  /// Dec 19, 2026): the desk section states the failure
+  /// plainly where it stands, so a disabled Exercise Now
+  /// never stands without its reason.
+  bool _indexLevelsFailed = false;
   String _indexSymbol = 'OEX';
   bool _indexIsPut = false;
   int _indexContracts = 1;
@@ -424,7 +430,17 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         _settleIndexOptionsExpired();
       }
     } catch (_) {
-      // The desk states the series' absence plainly.
+      // The desk states the series' absence plainly: the
+      // failure stands on the flag, and the desk section
+      // prints its line where the desk stands (Bug Sweep
+      // M-3, Dec 19, 2026).
+      if (mounted) {
+        setState(() {
+          _indexLevelsFailed = true;
+        });
+      } else {
+        _indexLevelsFailed = true;
+      }
     }
   }
 
@@ -1841,6 +1857,31 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
         ),
       ]);
     }
+    // The pattern day trader fence's standing, printed
+    // beside the desk's margin terms (Decision 187; Bug
+    // Sweep M-6, Dec 19, 2026): the fence stands in the
+    // record at its dated forms — the 2001 form from
+    // September 28, 2001, the intraday margin standards
+    // named from June 4, 2026 — and no desk mechanic
+    // stands on it, as its own record states.
+    if (_today.compareTo(kPatternDayTraderFenceFrom) >= 0) {
+      children.addAll(<Widget>[
+        const SizedBox(height: 16),
+        Text(
+          'The Margin Fence',
+          style: brandSerif(
+            fontSize: 18,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          patternDayTraderFenceStanding(_today),
+          style: brandSerif(fontSize: 14, color: kInkBrown, height: 1.45),
+        ),
+      ]);
+    }
     children.addAll(_optionsPositions(house));
     // The index desk (Decision 144): it stands on the floor
     // inside the Options Desk's own section from March 11,
@@ -1886,6 +1927,18 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     ];
     final IndexLevels? levels = _indexLevels;
     if (levels == null || !trueSeriesStands()) {
+      if (_indexLevelsFailed) {
+        children.addAll(<Widget>[
+          const SizedBox(height: 10),
+          Text(
+            'The index series could not be read: the desk '
+            'stands announced and unpriced, and exercise '
+            'and closing stand unavailable until the '
+            'series reads.',
+            style: brandSerif(fontSize: 14, color: kInkBrown, height: 1.45),
+          ),
+        ]);
+      }
       if (_indexMessage != null) {
         children.addAll(<Widget>[
           const SizedBox(height: 12),
@@ -3001,9 +3054,15 @@ class _PortfolioPageState extends State<PortfolioPage> {
   ({PricePoint? point, int? valueCents, int? gainCents}) _figuresFor(
     Position position,
   ) {
-    final PricePoint? point = _engine.pack.priceOf(
-      position.companyID,
-      asOf: _today,
+    // The visible point reads the printed tape (tapePriceOf),
+    // as the floor and the board read it: on a late-tape day
+    // of October 1929 the row stands at the last printed
+    // price, never the day's own close (Bug Sweep M-5,
+    // Dec 19, 2026).
+    final PricePoint? point = tapePriceOf(
+      engine: _engine,
+      companyID: position.companyID,
+      house: _session.house,
     );
     final int? valueCents = point?.closeEighths.settlementCents(
       shares: position.shares,

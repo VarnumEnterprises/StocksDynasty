@@ -60,6 +60,12 @@ class CommissionBand {
       fixedCents: asInt(map['fixedCents'], 'fixedCents'),
       percentBasisPoints:
           asInt(map['percentBasisPoints'], 'percentBasisPoints'),
+      // Parity note (Bug Sweep N-6, Dec 19, 2026): a missing
+      // roundingDownCents defaults to zero here, where Swift's
+      // synthesized Codable requires the key. Harmless in
+      // direction, as on GameConfig.startDate: Dart accepts an
+      // object Swift would reject, and Dart's encoder always
+      // writes the key.
       roundingDownCents: map['roundingDownCents'] == null
           ? 0
           : asInt(map['roundingDownCents'], 'roundingDownCents'),
@@ -254,6 +260,12 @@ class CommissionRevision {
               for (final band in asArray(map['moneyBands'], 'moneyBands'))
                 CommissionMoneyBand.fromJson(band)
             ],
+      // Parity note (Bug Sweep N-6, Dec 19, 2026): the five
+      // figures below default to zero when their keys are absent,
+      // where Swift's synthesized Codable requires the keys.
+      // Harmless in direction, as on GameConfig.startDate: Dart
+      // accepts an object Swift would reject, and Dart's encoder
+      // always writes the keys.
       lotFeeFirstCents: map['lotFeeFirstCents'] == null
           ? 0
           : asInt(map['lotFeeFirstCents'], 'lotFeeFirstCents'),

@@ -156,6 +156,59 @@ void main() {
     expect(() => loader.loadFromJsonString(text), throwsFormatException);
   });
 
+  test('a duplicate price series is rejected, with the company named', () {
+    // Bug Sweep M-10 (Dec 19, 2026): the model's readers return
+    // the first series for a company, so a second series would
+    // load cleanly and stand unreachable forever; validation now
+    // refuses it and names the company it duplicates.
+    const text = '''
+{"packID": "dup-series", "packVersion": 1, "dataStatus": "placeholder",
+ "companies": [
+   {"id": "x", "name": "X", "eraAbbreviationVerification": "placeholder",
+    "modernSymbolVerification": "placeholder", "industry": "F",
+    "listingDate": {"year": 1926, "month": 1, "day": 1}, "note": "n"}
+ ],
+ "series": [
+   {"companyID": "x", "points": []},
+   {"companyID": "x", "points": []}
+ ],
+ "events": [], "corporateActions": []}
+''';
+    expect(
+      () => loader.loadFromJsonString(text),
+      throwsA(isA<FormatException>().having(
+          (e) => e.message, 'message', contains('Duplicate price series'))),
+    );
+    expect(
+      () => loader.loadFromJsonString(text),
+      throwsA(isA<FormatException>()
+          .having((e) => e.message, 'message', contains('x'))),
+    );
+  });
+
+  test('a duplicate corporate-action log is rejected, with the company named',
+      () {
+    const text = '''
+{"packID": "dup-log", "packVersion": 1, "dataStatus": "placeholder",
+ "companies": [
+   {"id": "x", "name": "X", "eraAbbreviationVerification": "placeholder",
+    "modernSymbolVerification": "placeholder", "industry": "F",
+    "listingDate": {"year": 1926, "month": 1, "day": 1}, "note": "n"}
+ ],
+ "series": [],
+ "events": [],
+ "corporateActions": [
+   {"companyID": "x", "actions": []},
+   {"companyID": "x", "actions": []}
+ ]}
+''';
+    expect(
+      () => loader.loadFromJsonString(text),
+      throwsA(isA<FormatException>().having((e) => e.message, 'message',
+          contains('Duplicate corporate-action log'))),
+    );
+  });
+
   test('a series naming an unknown company is rejected', () {
     const text = '''
 {"packID": "orphan", "packVersion": 1, "dataStatus": "placeholder",

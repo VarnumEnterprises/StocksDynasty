@@ -17,6 +17,7 @@
 library;
 
 import 'json_codec.dart';
+import 'price_unit.dart';
 
 class PriceEighths implements Comparable<PriceEighths> {
   /// Total eighths of a dollar. 83 means 10 dollars and 3 eighths.
@@ -30,6 +31,10 @@ class PriceEighths implements Comparable<PriceEighths> {
   PriceEighths.fromDollarsAndEighths(int dollars, int remainder)
       : eighths = dollars * 8 + remainder;
 
+  /// The zero price. Standing note (Bug Sweep N-5, Dec 19, 2026):
+  /// nothing in the Dart tree reads this constant today; it stands
+  /// because the Swift specification carries it (PriceEighths.zero
+  /// in PriceEighths.swift), and the port keeps the surface whole.
   static const PriceEighths zero = PriceEighths(0);
 
   // MARK: - Codable as a bare integer
@@ -117,6 +122,30 @@ class PriceEighths implements Comparable<PriceEighths> {
   /// a remainder of exactly half the divisor rounds up.
   static int roundHalfUpDivide(int numerator, int denominator) =>
       (2 * numerator + denominator) ~/ (2 * denominator);
+
+  // MARK: - Conversion across price units
+
+  /// Builds an eighths price from a count in another price unit
+  /// (Century Ruling 5; Specification v9), when the conversion is
+  /// exact, else null. Two sixteenths are exactly one eighth, so a
+  /// sixteenths count converts when it is even; a cents count
+  /// converts only at whole quarters of a dollar. A count that
+  /// does not convert is carried in eighths of a cent until
+  /// settlement (see PriceUnit), never rounded into eighths.
+  static PriceEighths? exact({required int count, required PriceUnit unit}) {
+    final converted =
+        PriceUnit.convert(count, from: unit, to: PriceUnit.eighths);
+    return converted == null ? null : PriceEighths(converted);
+  }
+
+  /// This price expressed as a count in the given unit, when the
+  /// conversion is exact, else null. Every eighths price converts
+  /// to sixteenths exactly (an eighth is two sixteenths); a price
+  /// converts to cents only when it lands on a whole cent — 10 3/8
+  /// is 1037.5 cents, which is carried in eighths of a cent, not
+  /// rounded.
+  int? exactCount({required PriceUnit unit}) =>
+      PriceUnit.convert(eighths, from: PriceUnit.eighths, to: unit);
 
   static int greatestCommonDivisor(int a, int b) {
     var x = a;

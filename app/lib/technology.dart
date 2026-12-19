@@ -455,20 +455,24 @@ const GameDate kOfficeEmptiedFrom = GameDate(year: 2020, month: 3, day: 23);
 /// following on June 17, 2020), from which one broker's
 /// desk stands occupied again and the other stands
 /// empty, on the record of reduced headcount standing
-/// into 2021.
+/// from that morning to the century's close.
 const GameDate kOfficeReopeningFrom = GameDate(year: 2020, month: 5, day: 26);
 
-/// The morning the room's desks stand staffed in both
-/// places again: June 1, 2021, the great houses' return
-/// season (Goldman Sachs's five-day standing from June
-/// 2021 at their head). The room is never restored whole
-/// inside the span — the finance-and-insurance
+/// No full-return morning stands in the keying (Decision
+/// 177, as Bug Sweep M-7 settled it, Dec 19, 2026): the
+/// great houses' return season of June 2021 stands in the
+/// record — Goldman Sachs's five-day standing from June
+/// 2021 at their head — but the room is never restored
+/// whole inside the span, the finance-and-insurance
 /// work-from-home share standing near two-fifths of paid
-/// days through the era's close on the SWAA record — and
-/// that standing is carried in the room's record text,
-/// the desks standing staffed in the painting from this
-/// morning, as Mockup 48's close painting carries them.
-const GameDate kOfficeFullReturnFrom = GameDate(year: 2021, month: 6, day: 1);
+/// days through the era's close on the SWAA record, and
+/// the hybrid standings of the later years (three days at
+/// Schwab's form, five at JPMorgan's by early 2025)
+/// nowhere restore the second desk entire. The reduced
+/// standing therefore runs from the partial reopening to
+/// the century's close: one desk occupied, the other
+/// bare, and the room stands thinner at the close, as
+/// the ruling states it.
 
 /// Whether the room stands emptied on [date]: both
 /// brokers' desks bare, from the floor's closing to the
@@ -479,10 +483,11 @@ bool officeEmptiedStanding(GameDate date) =>
 
 /// Whether the room stands at its reduced standing on
 /// [date]: one broker's desk occupied, the other bare,
-/// from the partial reopening to the return season.
+/// from the partial reopening to the century's close —
+/// the room is never restored whole inside the span
+/// (Decision 177).
 bool officeReducedStanding(GameDate date) =>
-    date.compareTo(kOfficeReopeningFrom) >= 0 &&
-    date.compareTo(kOfficeFullReturnFrom) < 0;
+    date.compareTo(kOfficeReopeningFrom) >= 0;
 
 /// The first morning the tablet stands on the desk as
 /// dressing: April 3, 2010, the morning the first

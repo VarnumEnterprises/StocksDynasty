@@ -264,8 +264,20 @@ FixturePurchaseOutcome buyFixture({
   if (!entry.isLease && engine.firmPortfolio.cashCents < entry.priceCents) {
     return FixturePurchaseOutcome.insufficientFunds;
   }
+  // A lease carrying a documented one-time charge (the
+  // connections' setup and activation fees, Decision
+  // 151) charges it once, on the taking, like a purchase
+  // price in miniature: the firm must carry it, and the
+  // money moves (Bug Sweep M-8, Dec 19, 2026).
+  if (entry.isLease &&
+      entry.activationCents > 0 &&
+      engine.firmPortfolio.cashCents < entry.activationCents) {
+    return FixturePurchaseOutcome.insufficientFunds;
+  }
   if (!entry.isLease) {
     engine.firmPortfolio.debitCash(entry.priceCents);
+  } else if (entry.activationCents > 0) {
+    engine.firmPortfolio.debitCash(entry.activationCents);
   }
   final int leaseCents = entry.id == 'internet-connection'
       ? internetConnectionMonthlyLeaseCentsOn(today)
@@ -288,7 +300,8 @@ FixturePurchaseOutcome buyFixture({
       subject: 'A Fixture for the Office',
       fact: entry.isLease
           ? 'The firm took the ${entry.name} on its monthly '
-              'lease of ${formatCents(leaseCents)}. '
+              'lease of ${formatCents(leaseCents)}.'
+              '${entry.activationCents > 0 ? ' Its one-time charge of ${formatCents(entry.activationCents)} stands paid this morning.' : ''} '
               'It stands in the office from this morning, and '
               'the rent settles with the house settlements.'
           : 'The firm bought the ${entry.name} for '
@@ -1556,8 +1569,10 @@ class _FixturesPageState extends State<FixturesPage> {
   /// stands on, and its standing — held, with its morning and
   /// its terms, or the taking plaque, or the shortfall stated
   /// in words with no control, as a client ticket states it.
-  /// A lease entry carries no shortfall: nothing is charged
-  /// on its morning, and its rent settles with the house.
+  /// A lease's rent settles with the house; a lease carrying
+  /// a documented one-time charge (the connections' fees)
+  /// charges it on its morning, and its shortfall states
+  /// like a price's (Bug Sweep M-8, Dec 19, 2026).
   Widget _catalogPanel(HouseState house, FixtureCatalogEntry entry) {
     final OwnedFixture? owned = house.fixtureFor(entry.id);
     final int cash = _engine.firmPortfolio.cashCents;
@@ -1593,6 +1608,7 @@ class _FixturesPageState extends State<FixturesPage> {
             entry.isLease
                 ? 'Lease — ${formatCents(leaseCents)} '
                     'a month.'
+                    '${entry.activationCents > 0 ? ' One-time charge — ${formatCents(entry.activationCents)}, paid on the taking.' : ''}'
                 : 'Price — ${formatCents(entry.priceCents)}, paid once.',
             style: brandSerif(
               fontSize: 15.5,
@@ -1628,6 +1644,15 @@ class _FixturesPageState extends State<FixturesPage> {
               'The firm\'s cash of ${formatCents(cash)} cannot '
               'cover the price of '
               '${formatCents(entry.priceCents)}.',
+              style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
+            )
+          else if (entry.isLease &&
+              entry.activationCents > 0 &&
+              cash < entry.activationCents)
+            Text(
+              'The firm\'s cash of ${formatCents(cash)} cannot '
+              'cover the one-time charge of '
+              '${formatCents(entry.activationCents)}.',
               style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.5),
             )
           else

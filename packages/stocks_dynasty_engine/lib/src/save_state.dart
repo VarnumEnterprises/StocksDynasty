@@ -14,6 +14,15 @@
 /// integers exact, UInt64 fields as unsigned decimals — identical
 /// bytes for identical states on every platform, the property the
 /// Swift suite asserts with its sorted-keys encoder.
+///
+/// Standing note (Bug Sweep M-11, Dec 19, 2026): the save-library
+/// stack in this file — SaveLibrary, SaveStoring, AutosaveSession,
+/// and InMemorySaveStore — is Swift-parity surface. The app layer
+/// supersedes it with its own store (the app's lib/saves.dart,
+/// FirmSaveStore and FirmSession), and no production code in the
+/// Dart tree calls these types; they stand for parity with the
+/// reference implementation and for the engine tests, not as a
+/// second road for new work.
 library;
 
 import 'characters.dart';
@@ -45,8 +54,14 @@ class GameSave {
   final OfficeCharacter assistant;
   final List<DelistingResolution> resolutionHistory;
 
-  /// Corporate actions already crossed, so a restored game never
-  /// applies an action twice.
+  /// Corporate actions already crossed, kept as the audit record
+  /// of what the engine applied. No decision reads this record:
+  /// the protection against applying an action twice is the
+  /// crossing rule itself — each step applies the actions in the
+  /// half-open interval (from, through] of the dates it crosses,
+  /// and the clock never runs backward, so a crossed action
+  /// cannot be crossed again, in a running game or a restored
+  /// one (Bug Sweep M-9, Dec 19, 2026).
   final List<AppliedCorporateAction> corporateActionHistory;
 
   GameSave({
@@ -179,6 +194,10 @@ class SaveLibrary {
   /// writes, identical for identical states on every platform.
   String encodeCanonical() => canonicalJsonEncode(toJson());
 
+  /// Decodes a library from its canonical byte form. Standing
+  /// note (Bug Sweep N-5, Dec 19, 2026): in the Dart tree this is
+  /// exercised by the engine tests only; the app layer reads its
+  /// own store's records, not this form.
   static SaveLibrary decodeCanonical(String text) =>
       SaveLibrary.fromJson(parseJson(text));
 

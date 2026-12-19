@@ -242,8 +242,13 @@ class CorporateActionLog {
 }
 
 /// The record of one corporate action the engine crossed during a
-/// step, applied or recorded. Saved with the game so a resumed game
-/// never applies an action twice.
+/// step, applied or recorded. Saved with the game as the audit
+/// record of what was applied. The protection against applying an
+/// action twice is not this record — no decision reads it — but
+/// the crossing rule in the engine: each step applies the actions
+/// in the half-open interval (from, through] of the dates it
+/// crosses, and the clock never runs backward, so a crossed
+/// action cannot be crossed again (Bug Sweep M-9, Dec 19, 2026).
 class AppliedCorporateAction {
   final String companyID;
   final CorporateAction action;
