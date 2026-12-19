@@ -2075,6 +2075,54 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
             'book, in that book\u2019s own era, and the '
             'record stands carried, not closed.',
       ),
+      // The closing (Decision 181, Dec 18, 2026;
+      // ERA9-VENTURE-CATALOG-2026-12-18-v1, Part II,
+      // E9-C2): the record closes in Era 9's book, at
+      // its opening standing, in the form the
+      // reservation's own letter fixed — Decisions 112
+      // and 113 reserved the closing to this book,
+      // entered as the book's act. No dated closing act
+      // stands inside 2020–2026 in any source read, and
+      // the dated form stands excluded by the record
+      // entire. The stage lands valueAfterCents 425000
+      // and feeCents 0: no cash is booked on the firm's
+      // line at the closing, the per-instalment and
+      // maturity cash standing UNVERIFIED (the
+      // catalog's U-4, on the U-10 precedent entire).
+      // The stage's kind stands as a mark, not a final
+      // outcome, on that same precedent: a final outcome
+      // would credit its value to the firm's cash whole,
+      // and the closing credits nothing — the word
+      // 'Closed' is the closing, carried in the stage's
+      // own word as the reunification stage carried its
+      // own, and the holding stands in the book's totals
+      // at its mark to the century's end.
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        stageWord: 'Closed',
+        date: GameDate(year: 2020, month: 1, day: 1),
+        valueAfterCents: 425000,
+        feeCents: 0,
+        note:
+            'The record closes in this book, at its '
+            'opening standing, as the rulings of two '
+            'eras reserved it: the payments stand '
+            'complete in fact since October 3, 2010, the '
+            'deferred interest of 1945 to 1952 paid in '
+            'full on the twenty-year funding bonds, the '
+            'tail\u2019s course run, and no act of the '
+            'record remains outstanding in any source '
+            'read. Entered in Era 1\u2019s catalog in '
+            '1930\u2019s standing and carried through '
+            'nine books, the century\u2019s '
+            'longest-carried record closes in the '
+            'century\u2019s last book, at the standing it '
+            'has carried since its maturity: \$4,250 on '
+            'its \$5,000 line, its instalments\u2019 cash '
+            'on the firm\u2019s line unverified and '
+            'unbooked to the end. The record stands '
+            'closed.',
+      ),
     ],
   ),
   // ------------------------------------------------------------
@@ -16123,6 +16171,2227 @@ const List<VentureRecord> kEra8VentureCatalog = <VentureRecord>[
   ),
 ];
 
+// ------------------------------------------------------------
+// ERA 9 — THE PANDEMIC AND THE AI ERA, 2020–2026 (the Era 9
+// transition build, Dec 18, 2026; Decisions 170–187 stand
+// over the line entire). The catalog's ninth and last book:
+// thirty records, E9-01 to E9-30, on ERA9-VENTURE-CATALOG-
+// 2026-12-18-v1 — counted 10 whole, 8 mixed, 8 fallen, 3
+// never closed, and one (E9-30) standing open at its mark
+// at the century's close, counted in no column, on the
+// staged inward offering's precedent (Decision 126). The
+// $5,000 ticket of Ruling R-1 stands unmoved (the catalog's
+// T-1); the negotiated ranges stand at their carried
+// figures (T-2 to T-5, T-7). The two carried readings of
+// Part II stand after the list: the Young Loan CLOSES in
+// this book at its opening standing (Decision 181), and the
+// municipal loan stands at the century's close as a final
+// standing, not an unfinished one (Decision 182). No record
+// carries out of this book, and no book follows it.
+// ------------------------------------------------------------
+const List<VentureRecord> kEra9VentureCatalog = <VentureRecord>[
+  // ------------------------------------------------------------
+  // E9-01 — a utility new-money bond (2020) (the specific
+  // issue CONSTRUCTION; the outcome DOCUMENTED by class).
+  // Fixed Ticket (T-1). Values: the class shape — par at
+  // the century's end.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'utility-new-money-bond-2020',
+    catalogRef: 'E9-01',
+    name: 'A Utility New-Money Bond',
+    instrumentLine:
+        'New-Money First Mortgage Bonds of an Operating '
+        'Electric Utility',
+    offerDate: GameDate(year: 2020, month: 1, day: 1),
+    closingDate: GameDate(year: 2020, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A new-money first mortgage issue of an operating '
+        'electric utility, of the calendar in which the '
+        'operating-company count stood at 165 in the '
+        'flood\u2019s first year — the paper that sold in '
+        'the pandemic\u2019s spring, when the calendar had '
+        'stopped for everything else, at yields set in a '
+        'market the central bank was buying entire. '
+        'Utility new money in 2020 reads as refuge at a '
+        'price, as it read in 2009 and in 2000, and the '
+        'price is the point.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 '
+        'Moody\u2019s Manual, 2021',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 10000,
+        note:
+            'The utility books closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at its mark at the century\u2019s '
+            'end: coupons paid at every date through the '
+            'fall, the flood, the tightening, and the '
+            'machine years. The desk\u2019s steadiest line '
+            'opens its ninth era as it opened its eighth, '
+            'and closes the century on the same line. A '
+            'whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-02 — an offering that never closed (the spring of
+  // 2020) (the desk's specific line CONSTRUCTION on a
+  // DOCUMENTED calendar and its documented interruption;
+  // the outcome DOCUMENTED by class): the book's first
+  // never-closed line of the era, on the E7-08 and E8-02
+  // mechanism entire — no fees, the commitment released
+  // whole. Fixed Ticket (T-1), committed and never called.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-2020',
+    catalogRef: 'E9-02',
+    name: 'An Offering That Never Closed',
+    instrumentLine:
+        'Shares of an Operating Company, Filed and '
+        'Postponed',
+    offerDate: GameDate(year: 2020, month: 1, day: 1),
+    closingDate: GameDate(year: 2020, month: 12, day: 31),
+    allottedCents: 500000,
+    offerCopy:
+        'A representative operating-company offering of '
+        'the season, filed into the calm the last era '
+        'handed this one — and postponed unpriced as the '
+        'fall arrived, in the weeks when the market-wide '
+        'breakers fired four times and the calendar '
+        'stopped entire. In the spring of 2020 an '
+        'unpriced offering reads as the season\u2019s '
+        'ordinary casualty entire: sound companies and '
+        'promotions alike standing in the same queue at '
+        'the same shut window.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Standard '
+        'and Poor (index record), Mar 23, 2020',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2020, month: 3, day: 23),
+        valueAfterCents: 500000,
+        note:
+            'The market\u2019s pandemic low: the standard '
+            'measure closing at 2,237.40, and the offering '
+            'standing postponed in a calendar that has '
+            'stopped entire.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2020, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The offering postponed and never repriced in '
+            'the form the desk was offered, the desk\u2019s '
+            'commitment returned uncommitted — nothing '
+            'lost and nothing made, the record standing '
+            'as the book\u2019s first never-closed line of '
+            'the era. A venture book that shows only '
+            'closings teaches a market that always '
+            'clears; this era\u2019s opening market did '
+            'not clear — it closed, by act of a virus, in '
+            'a fortnight.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-03 — Snowflake Inc. initial public offering
+  // (September 2020) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course: the
+  // first day at its documented close, the era's end
+  // standing on the documented course without a December
+  // 2026 price (the catalog's U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'snowflake-ipo-2020',
+    catalogRef: 'E9-03',
+    name: 'Snowflake Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2020, month: 9, day: 16),
+    closingDate: GameDate(year: 2020, month: 9, day: 16),
+    allottedCents: 500000,
+    offerCopy:
+        'Snowflake Inc. — the cloud data company, '
+        'founded 2012 — offers 28,000,000 shares at \$120 '
+        'a share, above a range raised twice in the '
+        'offering\u2019s final week, raising \$3.36 billion '
+        'in the offering proper, the largest software '
+        'offering yet made. In September 2020 Snowflake '
+        'reads as the pandemic economy\u2019s own '
+        'infrastructure entire — every company in the '
+        'country moving its figures into the cloud at '
+        'once, the toll standing in the same statements '
+        '— and the counterweight is the price\u2019s own '
+        'arithmetic: above one hundred times the '
+        'company\u2019s trailing sales at the first '
+        'day\u2019s close.',
+    citation:
+        'Snowflake Inc. (offering record), Sep 2020 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Sep 16, 2020',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 9, day: 16),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2020, month: 9, day: 16),
+        valueAfterCents: 1058000,
+        note:
+            'The first day entire: \$120 to \$253.93, the '
+            'flood\u2019s signature in a single session — '
+            'a company priced above a twice-raised range '
+            'doubling before the close, in a season when '
+            'the calendar had been shut five months '
+            'before.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The holding standing as a whole record on '
+            'its documented course: carried through the '
+            'fall of the whole growth calendar in 2022 '
+            'and standing at the era\u2019s close among '
+            'the class\u2019s survivors in their own '
+            'right. A whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-04 — Airbnb, Inc. initial public offering
+  // (December 2020) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'airbnb-ipo-2020',
+    catalogRef: 'E9-04',
+    name: 'Airbnb, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2020, month: 12, day: 10),
+    closingDate: GameDate(year: 2020, month: 12, day: 10),
+    allottedCents: 500000,
+    offerCopy:
+        'Airbnb, Inc. — the lodging marketplace, '
+        'founded 2008 — offers shares at \$68 a share, '
+        'above its range, raising about \$3.5 billion and '
+        'valuing the company at about \$47 billion at the '
+        'price. In December 2020 Airbnb reads as the '
+        'travel trade\u2019s claim on its own recovery '
+        'entire — a marketplace with no buildings, '
+        'standing in its statements with its hosts\u2019 '
+        'properties as its inventory — and the '
+        'skepticism is the spring\u2019s own figures, '
+        'printed in the same circular: the company had '
+        'cut a quarter of its staff in May and raised '
+        'emergency capital at a valuation near half the '
+        'offering\u2019s.',
+    citation:
+        'Airbnb, Inc. (offering record), Dec 2020 '
+        '\u00b7 Contemporary accounts (the offering and '
+        'first day), Dec 2020',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 12, day: 10),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2020, month: 12, day: 10),
+        valueAfterCents: 1064000,
+        note:
+            'The first day entire: the shares opened at '
+            '\$146 and closed at \$144.71 — a company whose '
+            'bookings had fallen by four fifths in the '
+            'pandemic\u2019s spring, sold in its winter at '
+            'twice its price before the close.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The holding standing at a multiple of cost '
+            'on its documented course, the company a '
+            'going concern of the first rank in its '
+            'trade. A whole record — the era\u2019s '
+            'standing proof that the pandemic\u2019s own '
+            'casualties and the pandemic\u2019s own '
+            'beneficiaries were sometimes the same '
+            'company in the same year, at dates eight '
+            'months apart.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-05 — DoorDash, Inc. initial public offering
+  // (December 2020) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'doordash-ipo-2020',
+    catalogRef: 'E9-05',
+    name: 'DoorDash, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2020, month: 12, day: 9),
+    closingDate: GameDate(year: 2020, month: 12, day: 9),
+    allottedCents: 500000,
+    offerCopy:
+        'DoorDash, Inc. — the food delivery company, '
+        'founded 2013 — offers 33,000,000 shares at \$102 '
+        'a share, above its range, raising about \$3.37 '
+        'billion. In December 2020 DoorDash reads as the '
+        'pandemic\u2019s own toll road entire — every '
+        'closed dining room in the country paying it a '
+        'share of every delivered meal — and the '
+        'counterweight stands in the same circular: the '
+        'company had never made a profit, and the price '
+        'assumed the pandemic\u2019s habits would '
+        'outlast the pandemic at the pandemic\u2019s own '
+        'measure.',
+    citation:
+        'DoorDash, Inc. (offering record), Dec 2020 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Dec 9, 2020',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 12, day: 9),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2020, month: 12, day: 9),
+        valueAfterCents: 929000,
+        note:
+            'The first day entire: \$102 to \$189.51, the '
+            'flood\u2019s second signature in two days.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'The shares below the offering price, the '
+            'flood\u2019s whole calendar repriced in the '
+            'same seasons.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 600000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession won at closing '
+            'on one of the year\u2019s great sales, the '
+            'retained stake carried through a fall below '
+            'cost and a recovery on the company\u2019s own '
+            'standing as its trade\u2019s surviving great '
+            'name.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-06 — a blank-check offering (2020), liquidated
+  // (2022) (the desk's specific line CONSTRUCTION on a
+  // DOCUMENTED form, calendar, and course; the outcome
+  // DOCUMENTED by class). Fixed Ticket (T-1) at the
+  // form's own standard price. The trust returned at its
+  // measure: a never-closed line in the form this era
+  // invented for the purpose.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'blank-check-offering-2020',
+    catalogRef: 'E9-06',
+    name: 'A Blank-Check Offering',
+    instrumentLine:
+        'Units of a Special Purpose Acquisition Company, '
+        'at \$10 a Unit',
+    offerDate: GameDate(year: 2020, month: 6, day: 15),
+    closingDate: GameDate(year: 2020, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A special purpose acquisition company — a '
+        'blank-check company, a shell with no business '
+        'of its own — offers units at \$10 a unit entire, '
+        'its proceeds held in trust for an acquisition '
+        'to be found within its stated term, of the '
+        'calendar in which 248 such offerings raised '
+        'about \$83 billion in the flood\u2019s first year '
+        'against 59 in the year before. To its '
+        'defenders the form reads as the public '
+        'market\u2019s answer to the private one\u2019s '
+        'prices — and the counterweight stands printed '
+        'in every prospectus in the same type: the '
+        'sponsor\u2019s founder shares cost almost '
+        'nothing and pay only if a merger closes, at '
+        'any price the merged company can be sold at.',
+    citation:
+        'Ritter (SPAC statistics), 2026 \u00b7 '
+        'SPACInsider (the form\u2019s calendar), '
+        '2020\u20132023',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The form\u2019s season at its height: 613 '
+            'further offerings, the desk\u2019s shell '
+            'seeking its acquisition among hundreds '
+            'standing in the same queue, its sponsor\u2019s '
+            'term running.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The term expired unmerged, the trust '
+            'returned at its measure, the desk\u2019s '
+            'commitment returned with the trust\u2019s '
+            'interest and without a venture standing in '
+            'any company — the record standing as a '
+            'never-closed line in the form this era '
+            'invented for the purpose.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-07 — a line in an electric truck company's merger
+  // paper (the 2020 merger, the 2025 filing) (the desk
+  // form CONSTRUCTION on the E7-07 pattern; the company
+  // and its course DOCUMENTED entire). Negotiated — PIPE
+  // (T-7).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'nikola-pipe-2020',
+    catalogRef: 'E9-07',
+    name: 'Nikola Corporation',
+    instrumentLine:
+        'A Participation in the Private Investment '
+        'Standing Beside a Blank-Check Merger',
+    offerDate: GameDate(year: 2020, month: 6, day: 4),
+    closingDate: GameDate(year: 2020, month: 6, day: 4),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the private investment '
+        'standing beside a blank-check merger — Nikola '
+        'Corporation, the electric truck company, '
+        'founded 2014, which reached the market on June '
+        '4, 2020 by merger with a blank-check company, '
+        'at a value that carried it, within days, to a '
+        'market standing of about \$29 billion, above the '
+        'Ford Motor Company\u2019s, on no delivered '
+        'vehicles and no revenue standing in its '
+        'accounts. The record\u2019s counterweight stands '
+        'in the same accounts, for any reader who prices '
+        'the standing against the deliveries: the '
+        'company had sold nothing.',
+    citation:
+        'Nikola Corporation (merger record), Jun 2020 '
+        '\u00b7 Contemporary accounts (the September '
+        '2020 report and the resignation), Sep 2020 '
+        '\u00b7 Nikola Corporation (bankruptcy record), '
+        'Feb 2025',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 6, day: 4),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The merger closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2020, month: 9, day: 15),
+        valueAfterCents: 250000,
+        note:
+            'A short seller\u2019s report stating, in '
+            'terms, that the company\u2019s demonstrations '
+            'were staged and its orders and technology '
+            'misstated; the founder\u2019s resignation in '
+            'the same month and the investigations '
+            'opened, in a single season.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 100000,
+        note:
+            'The founder\u2019s conviction on securities '
+            'fraud charges, December 2022.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2025, month: 2, day: 19),
+        valueAfterCents: 25000,
+        note:
+            'The filing: the company\u2019s Chapter 11 of '
+            'February 2025, its assets sold in the case, '
+            'its shares extinguished in substance, the '
+            'retained line standing as a claim at a '
+            'fraction of its face. A fallen record — '
+            'the blank-check season\u2019s central '
+            'lesson: the merger form let the price stand '
+            'first and the proof arrive by short seller, '
+            'prosecutor, and bankruptcy court, in that '
+            'order, over five years.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-08 — Robinhood Markets, Inc. initial public
+  // offering (July 2021) (DOCUMENTED entire). Fixed
+  // Ticket (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'robinhood-ipo-2021',
+    catalogRef: 'E9-08',
+    name: 'Robinhood Markets, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2021, month: 7, day: 29),
+    closingDate: GameDate(year: 2021, month: 7, day: 29),
+    allottedCents: 500000,
+    offerCopy:
+        'Robinhood Markets, Inc. — the app-native '
+        'brokerage house of the last era\u2019s record, '
+        'founded 2013, the wire\u2019s app form standing '
+        'as a great house in its own right — offers '
+        'shares at \$38 a share, at the bottom of its '
+        'range. In July 2021 the house reads as the '
+        'telephone crowd\u2019s own doorway selling '
+        'shares in itself — twenty-two million funded '
+        'accounts standing in its statements, the '
+        'January season\u2019s restrictions and hearings '
+        'standing in its story in the same pages — and '
+        'the counterweight stands in the offering\u2019s '
+        'own allocation: a large share of the sale set '
+        'aside for its own customers, at the offering '
+        'price, without the standing lock-up.',
+    citation:
+        'Robinhood Markets, Inc. (offering record), '
+        'Jul 2021 \u00b7 Contemporary accounts (the '
+        'first week and the 2022 course), 2021\u20132022',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 7, day: 29),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 7, day: 29),
+        valueAfterCents: 458000,
+        note:
+            'The first day entire: the crowd\u2019s own '
+            'house, sold to the crowd at the range\u2019s '
+            'bottom, falling on its first day to \$34.82 '
+            'and doubling within a week — the crowd '
+            'season\u2019s temper stated in a single '
+            'name, six months after the season itself.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 104000,
+        note:
+            'The shares below \$8, the flood\u2019s '
+            'repricing entire in one line.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 400000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession won at closing, '
+            'the retained stake carried through a fall '
+            'to a fifth of cost and a recovery on the '
+            'house\u2019s own standing.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-09 — Rivian Automotive, Inc. initial public
+  // offering (November 2021) (DOCUMENTED entire). Fixed
+  // Ticket (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'rivian-ipo-2021',
+    catalogRef: 'E9-09',
+    name: 'Rivian Automotive, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2021, month: 11, day: 10),
+    closingDate: GameDate(year: 2021, month: 11, day: 10),
+    allottedCents: 500000,
+    offerCopy:
+        'Rivian Automotive, Inc. — the electric motor '
+        'company, founded 2009, backed by a great '
+        'commerce house and a great motor company — '
+        'offers 153,000,000 shares at \$78 a share, above '
+        'its raised range, raising \$11.9 billion in the '
+        'offering proper, the largest American sale of '
+        'the flood\u2019s fullest year. In November 2021 '
+        'Rivian reads as the motor trade\u2019s second '
+        'coming entire — and the counterweight is '
+        'arithmetic any house can do from the same '
+        'circular: the company had delivered, at the '
+        'pricing, a number of vehicles in the low '
+        'hundreds, and its valuation stood above motor '
+        'companies delivering millions.',
+    citation:
+        'Rivian Automotive, Inc. (offering record), '
+        'Nov 2021 \u00b7 Contemporary accounts (the '
+        'offering, the first day, and the 2022 course), '
+        '2021\u20132022',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 11, day: 10),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 11, day: 10),
+        valueAfterCents: 645500,
+        note:
+            'The first day entire: \$78 to \$100.73, the '
+            'flood\u2019s largest sale gaining more than '
+            'a quarter of its price in a session.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 75000,
+        note:
+            'A fallen record by the count\u2019s '
+            'convention — the shares at a fraction of '
+            'the price from the tightening of 2022 '
+            'onward, the retained participation standing '
+            'at a fraction of cost on a company still '
+            'producing at the era\u2019s end, its '
+            'factories real and its price, at the '
+            'offering, having capitalized a decade of '
+            'production that had not occurred.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-10 — Coupang, Inc. initial public offering (March
+  // 2021) (DOCUMENTED entire). Fixed Ticket (T-1).
+  // Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'coupang-ipo-2021',
+    catalogRef: 'E9-10',
+    name: 'Coupang, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2021, month: 3, day: 11),
+    closingDate: GameDate(year: 2021, month: 3, day: 11),
+    allottedCents: 500000,
+    offerCopy:
+        'Coupang, Inc. — the Korean commerce company, '
+        'founded 2010, listing in New York — offers '
+        'shares at \$35 a share, raising about \$4.6 '
+        'billion, the largest foreign listing of the '
+        'flood\u2019s season. In March 2021 Coupang reads '
+        'as its home market\u2019s commerce toll entire '
+        '— a delivery network built at a decade\u2019s '
+        'losses standing in its statements as a moat — '
+        'and the counterweight is the distance in every '
+        'sense: a foreign issuer, a home market\u2019s '
+        'economics, and a price set in the flood\u2019s '
+        'fullest spring.',
+    citation:
+        'Coupang, Inc. (offering record), Mar 2021 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Mar 11, 2021',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 3, day: 11),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 3, day: 11),
+        valueAfterCents: 703500,
+        note:
+            'The first day entire: \$35 to \$49.25.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 350000,
+        note:
+            'The shares below the offering price in the '
+            'tightening.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession won, the '
+            'retained stake carried below cost and back '
+            'on the company\u2019s own course, in the '
+            'mixed column beside E9-05 and E9-08, the '
+            'flood\u2019s honest median standing in three '
+            'names across three trades.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-11 — DiDi Global Inc. initial public offering
+  // (June 2021) (DOCUMENTED entire). Fixed Ticket (T-1).
+  // Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'didi-ipo-2021',
+    catalogRef: 'E9-11',
+    name: 'DiDi Global Inc.',
+    instrumentLine: 'Initial Public Offering of American Depositary Shares',
+    offerDate: GameDate(year: 2021, month: 6, day: 30),
+    closingDate: GameDate(year: 2021, month: 6, day: 30),
+    allottedCents: 500000,
+    offerCopy:
+        'DiDi Global Inc. — the Chinese ride-hailing '
+        'company, founded 2012 — offers shares at \$14 a '
+        'share in New York, raising about \$4.4 billion. '
+        'In June 2021 DiDi reads as the ride-hailing '
+        'trade\u2019s other great house entire — the '
+        'survivor of its home market\u2019s own subsidy '
+        'wars, its scale standing in its statements '
+        'beside the American houses\u2019 — and the '
+        'counterweight is jurisdictional, printed in '
+        'the circular\u2019s risk pages in the standing '
+        'language every foreign issuer carries: that '
+        'its home government\u2019s rules could change '
+        'the company\u2019s standing entire.',
+    citation:
+        'DiDi Global Inc. (offering record), Jun 2021 '
+        '\u00b7 Contemporary accounts (the review, the '
+        'fine, and the delisting), 2021\u20132022',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 6, day: 30),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 7, day: 2),
+        valueAfterCents: 400000,
+        note:
+            'The review, two days after the pricing, in '
+            'the open: the home government\u2019s '
+            'cybersecurity review of the company '
+            'announced, its applications removed from '
+            'the stores in the same week.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 6, day: 15),
+        valueAfterCents: 75000,
+        note:
+            'The delisting: the shares delisted from the '
+            'New York Stock Exchange in June 2022, '
+            'standing thereafter in the over-the-counter '
+            'market at a fraction of the offering price.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 50000,
+        note:
+            'A fallen record — the retained '
+            'participation standing at a fraction of '
+            'cost in a delisted line. The era\u2019s '
+            'standing lesson in a risk no circular in '
+            'this book had ever had to price at this '
+            'size: not the company\u2019s trade, not its '
+            'accounts, not its custody — its '
+            'sovereign\u2019s displeasure, announced '
+            'after the price was set and before the '
+            'first week closed.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-12 — a line in an office company's merger paper
+  // (the 2021 merger, the 2023 filing) (the desk form
+  // CONSTRUCTION on the E7-07 pattern; the company and
+  // its course DOCUMENTED entire). Negotiated — PIPE
+  // (T-7). The sequel of E8-27, entered where this era's
+  // record puts it.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'wework-merger-paper-2021',
+    catalogRef: 'E9-12',
+    name: 'WeWork Inc.',
+    instrumentLine:
+        'A Participation in the Paper Standing Behind a '
+        'Blank-Check Merger',
+    offerDate: GameDate(year: 2021, month: 10, day: 21),
+    closingDate: GameDate(year: 2021, month: 10, day: 21),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the paper standing behind a '
+        'flexible-office company — WeWork Inc., founded '
+        '2010, the company whose 2019 registration the '
+        'last era\u2019s book carries as its never-closed '
+        'record — which reached the market on October '
+        '21, 2021 by merger with a blank-check company, '
+        'at a value of about \$9 billion, against the '
+        'about \$47 billion private standing of 2019. '
+        'The counterweight stands in the lease book, '
+        'unchanged in substance since 2019: long leases '
+        'taken at the market\u2019s prices, short '
+        'memberships sold at the tenants\u2019 '
+        'convenience.',
+    citation:
+        'WeWork Inc. (merger record), Oct 2021 \u00b7 '
+        'WeWork Inc. (bankruptcy record), Nov 6, 2023 '
+        '\u00b7 Contemporary accounts (the emergence), '
+        'Jun 2024',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 10, day: 21),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The merger closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 8, day: 15),
+        valueAfterCents: 200000,
+        note:
+            'The merged shares falling through both '
+            'years, the company\u2019s going-concern doubt '
+            'stated in its own filing of August 2023, in '
+            'the open.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2023, month: 11, day: 6),
+        valueAfterCents: 0,
+        note:
+            'The filing: Chapter 11 on November 6, 2023, '
+            'with about \$19 billion of liabilities '
+            'standing in its petition, the company never '
+            'having made a profit in any year of its '
+            'life, and emerging in June 2024 as a private '
+            'company with its old public shares '
+            'cancelled. A fallen record — the offering '
+            'the calm\u2019s market refused in 2019 at '
+            '\$47 billion was sold by the flood\u2019s '
+            'form in 2021 at \$9 billion to substantially '
+            'the same result.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-13 — an original-issue high-yield debenture
+  // (2021) (the desk's specific line CONSTRUCTION on a
+  // DOCUMENTED form and its documented standing; the
+  // outcome DOCUMENTED by class). Negotiated — High-Yield
+  // (T-2: the offer range $5,000–$25,000; the desk's
+  // taken amount stands at the ticket).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'high-yield-debenture-2021',
+    catalogRef: 'E9-13',
+    name: 'An Original-Issue High-Yield Debenture',
+    instrumentLine:
+        'Original-Issue High-Yield Debentures of a '
+        'Leveraged Issuer',
+    offerDate: GameDate(year: 2021, month: 6, day: 15),
+    closingDate: GameDate(year: 2021, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'An original-issue high-yield debenture of a '
+        'leveraged issuer, sold in the flood\u2019s '
+        'fullest credit season — the leveraged markets '
+        'standing open at the floor\u2019s prices, in a '
+        'year when the form the fifth era\u2019s book '
+        'dated to 1977 funded the era\u2019s buyouts and '
+        'refinancings in ordinary course. In 2021 a '
+        'high-yield line reads as the floor\u2019s own '
+        'arithmetic entire — cash yielding nothing, the '
+        'class yielding its standing spread over '
+        'governments, the tightening standing in every '
+        'forecast and in no price — and that plainness '
+        'is the form\u2019s whole argument and its whole '
+        'risk stated in one sentence.',
+    citation:
+        'Contemporary accounts (the leveraged markets), '
+        '2021\u20132023 \u00b7 Moody\u2019s Manual, 2022',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The placement closed, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 425000,
+        note:
+            'The tightening: the class\u2019s marks fell '
+            'with every credit instrument in the country.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'A mixed record by the class\u2019s standing '
+            '— income won at the flood\u2019s spreads, '
+            'the retained stake carried through the '
+            'tightening\u2019s marks and standing '
+            'serviced at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-14 — a seasoned shelf takedown (2020) (the desk's
+  // specific line CONSTRUCTION on a DOCUMENTED form and
+  // its documented standing; the outcome DOCUMENTED by
+  // class). Negotiated — Shelf, in its widened form of
+  // December 1, 2005 (T-3: the offer range $5,000–
+  // $50,000; the desk's taken amount stands at the
+  // ticket).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'shelf-takedown-2020',
+    catalogRef: 'E9-14',
+    name: 'A Seasoned Shelf Takedown',
+    instrumentLine:
+        'Senior Notes of a Large Seasoned Issuer, Taken '
+        'Down off an Automatic Shelf',
+    offerDate: GameDate(year: 2020, month: 4, day: 15),
+    closingDate: GameDate(year: 2020, month: 4, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A takedown of senior notes of a large seasoned '
+        'issuer off an automatic shelf registration '
+        'statement — the form the seventh era\u2019s '
+        'book dated in its widening to December 1, 2005 '
+        '— in the pandemic\u2019s own spring, when the '
+        'era\u2019s great issuers raised, in days and at '
+        'sizes standing among the largest corporate '
+        'sales ever made, the cash the shutdown\u2019s '
+        'length could not be priced without. In the '
+        'spring of 2020 a shelf takedown reads as '
+        'housekeeping at speed in a falling market, and '
+        'that plainness, in a season of four '
+        'market-wide halts, is the form\u2019s whole '
+        'argument: it is the machinery that runs in the '
+        'season when no other machinery does.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 Gao and '
+        'Ritter (seasoned offering record), 2010 \u00b7 '
+        'Contemporary accounts (the spring 2020 '
+        'corporate calendar), 2020',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2020, month: 4, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The takedown closed, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2021, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The support\u2019s seasons; the class\u2019s '
+            'marks recovered with the calendar\u2019s.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'Performing at its mark — a whole record, '
+            'and the era\u2019s evidence for the '
+            'inheritance question: the shelf door the '
+            'fifth era dated and the seventh saw widened '
+            'stood open through the era\u2019s worst '
+            'spring entire, on negotiated terms, as the '
+            'machinery of first resort.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-15 — a Rule 144A private placement (2021) (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED
+  // regime and its documented terms; the outcome
+  // DOCUMENTED by class). Negotiated — 144A (T-4: the
+  // offer range $5,000–$25,000; the desk's taken amount
+  // stands at the ticket).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'rule-144a-placement-2021',
+    catalogRef: 'E9-15',
+    name: 'A Rule 144A Private Placement',
+    instrumentLine:
+        'Restricted Debentures of a Growing Industrial '
+        'Issuer, Placed under Rule 144A',
+    offerDate: GameDate(year: 2021, month: 9, day: 15),
+    closingDate: GameDate(year: 2021, month: 9, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in a private placement of '
+        'restricted debentures of a growing industrial '
+        'issuer, sold without registration under the '
+        'institutional resale regime the sixth era\u2019s '
+        'book dated to April 30, 1990 — Rule 144A, under '
+        'which restricted securities are resold freely '
+        'among qualified institutional buyers. In 2021 '
+        'a 144A line reads as the flood\u2019s quiet room '
+        'entire — the same growth paper the public '
+        'calendar was pricing at the flood\u2019s temper, '
+        'placed among institutions at the private '
+        'market\u2019s discount — and the counterweight '
+        'is the restriction itself, which in 2022\u2019s '
+        'seasons was worth exactly what it had always '
+        'been worth: the difference between a mark and '
+        'a bid.',
+    citation:
+        'Securities Act Release No. 33-6862 (Rule '
+        '144A), Apr 1990 \u00b7 Contemporary accounts '
+        '(the private placement market), 2021',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 9, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The placement closed, and the placement fee '
+            'landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 450000,
+        note:
+            'The tightening\u2019s marks, carried in the '
+            'private market\u2019s own slower hand.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 475000,
+        note:
+            'A mixed record by the class\u2019s standing '
+            '— the fee and income won, the retained '
+            'stake standing in its illiquid private '
+            'structure at the era\u2019s end, on the '
+            'standing convention for the form.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-16 — an offering that never closed (2022) (the
+  // desk's specific line CONSTRUCTION on a DOCUMENTED
+  // calendar and its documented interruption; the outcome
+  // DOCUMENTED by class): the book's second never-closed
+  // line of the era, on the E7-08 and E8-02 mechanism
+  // entire. Fixed Ticket (T-1), committed and never
+  // called.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'offering-never-closed-2022',
+    catalogRef: 'E9-16',
+    name: 'An Offering That Never Closed',
+    instrumentLine:
+        'Shares of an Operating Company, Filed and '
+        'Withdrawn',
+    offerDate: GameDate(year: 2022, month: 1, day: 1),
+    closingDate: GameDate(year: 2022, month: 12, day: 31),
+    allottedCents: 500000,
+    offerCopy:
+        'A representative operating-company offering of '
+        'the season, filed into the reopening that had '
+        'not come — and withdrawn unpriced as the window '
+        'stayed shut, in a year that made 38 '
+        'operating-company offerings entire against 311 '
+        'in the year before. In 2022 an unpriced '
+        'offering reads as the season\u2019s ordinary '
+        'casualty entire — the flood\u2019s companies and '
+        'the sound ones standing in the same queue at '
+        'the same shut window — and the record\u2019s '
+        'proportion is the count\u2019s: 38 offerings, in '
+        'a country that had made 311 the year before.',
+    citation:
+        'Ritter (IPO statistics), 2026 \u00b7 '
+        'Contemporary accounts (the 2022 calendar), 2022',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 6, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The rate road\u2019s whole course, the window '
+            'shut at every month of it.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2022, month: 12, day: 15),
+        valueAfterCents: 500000,
+        note:
+            'The offering withdrawn, the desk\u2019s '
+            'commitment returned uncommitted — nothing '
+            'lost and nothing made, the record standing '
+            'as the book\u2019s second never-closed line. '
+            'Set beside E9-02 as the era\u2019s pair of '
+            'silences, at their difference entire: the '
+            'first was a market closed by a virus in a '
+            'fortnight; the second was a market closed '
+            'by arithmetic over a year, and no support '
+            'was coming for it, because the arithmetic '
+            'was the support\u2019s withdrawal.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-17 — a line in a crypto exchange's private rounds
+  // (the 2021 rounds, the 2022 filing) (the desk form
+  // CONSTRUCTION on the E7-07 pattern; the company and
+  // its course DOCUMENTED entire). Negotiated — PIPE /
+  // Private Round (T-7). Decision 157's line stands over
+  // the record entire: the adjacency stands here as a
+  // venture record and a lesson, never as a desk
+  // instrument (Decision 186).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'ftx-private-rounds-2021',
+    catalogRef: 'E9-17',
+    name: 'FTX Trading Ltd.',
+    instrumentLine:
+        'A Participation in the Late Private Rounds of a '
+        'Crypto-Asset Exchange',
+    offerDate: GameDate(year: 2021, month: 7, day: 15),
+    closingDate: GameDate(year: 2021, month: 7, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the late private rounds of a '
+        'crypto-asset exchange — FTX Trading Ltd., '
+        'founded 2019, standing in July 2021 at a '
+        'valuation of \$18 billion in its Series B and in '
+        'January 2022 at \$32 billion in its Series C, '
+        'with the era\u2019s standing venture houses '
+        'standing in its register in the open. In 2021 a '
+        'line in these rounds reads as the '
+        'adjacency\u2019s claim on the market\u2019s own '
+        'future entire — and the counterweight is '
+        'structural, visible to any reader who asks the '
+        'standing question: the exchange and the trading '
+        'house that traded on it were one man\u2019s two '
+        'pockets, its token was its own creation '
+        'standing as its own collateral, and its '
+        'accounts were audited by no house whose name '
+        'the era\u2019s readers knew.',
+    citation:
+        'FTX Trading Ltd. (bankruptcy record), Nov 11, '
+        '2022 \u00b7 Contemporary accounts (the '
+        '2021\u20132022 rounds and the November 2022 '
+        'week), 2021\u20132022 \u00b7 Sequoia Capital '
+        '(letter to its investors), Nov 9, 2022',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2021, month: 7, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The rounds closed, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2022, month: 11, day: 2),
+        valueAfterCents: 100000,
+        note:
+            'The affiliated house\u2019s balance sheet '
+            'published, November 2, 2022.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2022, month: 11, day: 11),
+        valueAfterCents: 0,
+        note:
+            'The filing: Chapter 11 on November 11, '
+            '2022, days after its affiliated trading '
+            'house\u2019s balance sheet was published and '
+            'its rival\u2019s rescue was offered and '
+            'withdrawn; customer funds standing missing '
+            'in the billions on the estate\u2019s own '
+            'record, the standing venture houses writing '
+            'their lines to zero in the filing\u2019s own '
+            'week, the founder convicted on fraud '
+            'charges in November 2023. A fallen record '
+            '— the era\u2019s custody lesson entire: '
+            'what failed was not the arithmetic, but the '
+            'custody, and custody is a practice before '
+            'it is a rule in every era the nine books '
+            'cover.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-18 — a line in a venture bank's paper (the 2023
+  // failure) (the desk form CONSTRUCTION on the E7-07
+  // pattern; the house and its course DOCUMENTED
+  // entire). Negotiated — Credit / Repo (T-5; the
+  // amount at the ticket on T-1's figure).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'venture-bank-paper-2022',
+    catalogRef: 'E9-18',
+    name: 'Silicon Valley Bank',
+    instrumentLine:
+        'A Participation in the Paper Standing Behind '
+        'the Venture Economy\u2019s Own Bank',
+    offerDate: GameDate(year: 2022, month: 6, day: 15),
+    closingDate: GameDate(year: 2022, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'A participation in the paper standing behind '
+        'the venture economy\u2019s own bank — Silicon '
+        'Valley Bank, the banking house of the '
+        'era\u2019s founders and their funds, standing at '
+        'about \$209 billion of assets at its last '
+        'year-end, its deposits gathered in the '
+        'flood\u2019s seasons from the very companies '
+        'this book\u2019s other records sold, about 94 '
+        'percent of them uninsured at the end of 2022 '
+        'on the supervisory record. The counterweight '
+        'stands in the same statements, in figures any '
+        'reader can price: deposits gathered at the '
+        'floor, invested at the longest maturities, '
+        'uninsured in their nine-tenths, and '
+        'concentrated in a single trade whose own '
+        'fortunes had already turned.',
+    citation:
+        'Silicon Valley Bank (closure record), Mar 10, '
+        '2023 \u00b7 Federal Reserve (review of the '
+        'failure), 2023 \u00b7 Contemporary accounts '
+        '(the March 2023 week), Mar 2023',
+    offerStanding: 'Construction',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2022, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 7500,
+        note:
+            'The line was taken, and the fees landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 3, day: 8),
+        valueAfterCents: 400000,
+        note:
+            'The announcement: the sale of about \$21 '
+            'billion of securities at a loss of about '
+            '\$1.8 billion, and a capital raise to '
+            'follow.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 3, day: 9),
+        valueAfterCents: 150000,
+        note:
+            'The run, in a day: the depositors — '
+            'networked by their funds\u2019 own messages '
+            'at a speed no earlier run in the record '
+            'approached — seeking about \$42 billion.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2023, month: 3, day: 10),
+        valueAfterCents: 100000,
+        note:
+            'The closure: the house closed by its state '
+            'regulator on March 10, 2023, the '
+            'second-largest bank failure in the '
+            'country\u2019s history to that date, the '
+            'retained line standing as a claim in the '
+            'receivership at a fraction of its face. A '
+            'fallen record — the bank that held the '
+            'flood\u2019s proceeds had invested them, at '
+            'the floor\u2019s prices, in the longest '
+            'paper in its market, so that the rate '
+            'road\u2019s turn took the deposits\u2019 '
+            'value and the deposits themselves in the '
+            'same two days.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-19 — Arm Holdings plc initial public offering
+  // (September 2023) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'arm-ipo-2023',
+    catalogRef: 'E9-19',
+    name: 'Arm Holdings plc',
+    instrumentLine:
+        'Initial Public Offering of American Depositary '
+        'Shares',
+    offerDate: GameDate(year: 2023, month: 9, day: 14),
+    closingDate: GameDate(year: 2023, month: 9, day: 14),
+    allottedCents: 500000,
+    offerCopy:
+        'Arm Holdings plc — the chip designer, founded '
+        '1990, standing in the ownership of a great '
+        'Japanese holding house since 2016 — offers '
+        '95,500,000 American depositary shares at \$51 a '
+        'share, at the top of its range, raising \$4.87 '
+        'billion and valuing the company at about \$54.5 '
+        'billion, the largest offering in the country '
+        'since Rivian. In September 2023 Arm reads as '
+        'the reopening\u2019s test entire — a profitable '
+        'company, a real toll, a price argued in the '
+        'open — and the counterweight is the float '
+        'itself: barely a tenth of the company sold, the '
+        'owner standing behind the price with nine '
+        'tenths of the register.',
+    citation:
+        'Arm Holdings plc (offering record), Sep 2023 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Sep 14, 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2023, month: 9, day: 14),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 9, day: 14),
+        valueAfterCents: 623500,
+        note:
+            'The first day entire: \$51 to \$63.59, a '
+            'quarter\u2019s gain on the year\u2019s '
+            'largest sale, in a calendar of 54 — the '
+            'reopening\u2019s temper stated in a single '
+            'session.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 750000,
+        note:
+            'The holding standing as a whole record on '
+            'its documented course: the reading '
+            'machine\u2019s standing toll — its designs '
+            'standing in the era\u2019s telephones and, '
+            'increasingly, in its machine rooms. A '
+            'whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-20 — Maplebear Inc. (Instacart) initial public
+  // offering (September 2023) (DOCUMENTED entire). Fixed
+  // Ticket (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'instacart-ipo-2023',
+    catalogRef: 'E9-20',
+    name: 'Maplebear Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2023, month: 9, day: 19),
+    closingDate: GameDate(year: 2023, month: 9, day: 19),
+    allottedCents: 500000,
+    offerCopy:
+        'Maplebear Inc., trading as Instacart — the '
+        'grocery delivery company, founded 2012, a '
+        'pandemic beneficiary of the first rank — '
+        'offers 22,000,000 shares at \$30 a share, '
+        'raising \$660 million and valuing the company at '
+        'about \$10 billion, against a private standing '
+        'of \$39 billion at the flood\u2019s height. In '
+        'September 2023 Instacart reads as the '
+        'flood\u2019s survivor at the reopening\u2019s '
+        'price entire — and the skepticism is the '
+        'growth\u2019s own course, printed in the same '
+        'circular: the pandemic\u2019s order volumes '
+        'levelled, the company\u2019s second trade '
+        'carrying the argument the first trade no longer '
+        'could.',
+    citation:
+        'Maplebear Inc. (offering record), Sep 2023 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Sep 19, 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2023, month: 9, day: 19),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 9, day: 19),
+        valueAfterCents: 561500,
+        note:
+            'The first day entire: a gain of an eighth '
+            'on a price set at a quarter of the private '
+            'peak — the reopening\u2019s discipline '
+            'stated in a single pair of figures.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 490000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession won, the '
+            'retained stake standing near its cost at '
+            'the era\u2019s end on a company whose flood '
+            'standing the offering itself had written '
+            'down by three quarters before the desk was '
+            'asked to pay it.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-21 — Kenvue Inc. initial public offering (May
+  // 2023) (DOCUMENTED entire). Fixed Ticket (T-1).
+  // Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'kenvue-ipo-2023',
+    catalogRef: 'E9-21',
+    name: 'Kenvue Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2023, month: 5, day: 4),
+    closingDate: GameDate(year: 2023, month: 5, day: 4),
+    allottedCents: 500000,
+    offerCopy:
+        'Kenvue Inc. — the consumer health company, '
+        'separated from its great pharmaceutical parent '
+        'in the largest separation sale of the '
+        'reopening\u2019s season — offers shares at \$22 '
+        'a share, raising about \$3.8 billion, the '
+        'largest offering of 2023 until Arm\u2019s. In '
+        'May 2023 the sale reads as the reopening\u2019s '
+        'first draft entire — a household name of a '
+        'century\u2019s standing, profits in its '
+        'statements, a parent selling a part and '
+        'keeping the rest — and the counterweight '
+        'stands in the separation\u2019s own arithmetic: '
+        'the parent\u2019s retained stake and the new '
+        'company\u2019s borrowings stand in the same '
+        'figures as its brands.',
+    citation:
+        'Kenvue Inc. (offering record), May 2023 '
+        '\u00b7 Contemporary accounts (the 2023 '
+        'offering), May 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2023, month: 5, day: 4),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 490000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession and the income '
+            'won, the retained stake standing near cost '
+            'at the era\u2019s end: a seasoned, '
+            'profitable, slow company sold in a shut '
+            'season at a defensible price, which is '
+            'what the calendar of 54 was mostly for.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-22 — Cava Group, Inc. initial public offering
+  // (June 2023) (DOCUMENTED entire; the issue size
+  // stands without a single reconciled figure, at the
+  // catalog's U-7). Fixed Ticket (T-1). Values TUNING on
+  // the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'cava-ipo-2023',
+    catalogRef: 'E9-22',
+    name: 'Cava Group, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2023, month: 6, day: 15),
+    closingDate: GameDate(year: 2023, month: 6, day: 15),
+    allottedCents: 500000,
+    offerCopy:
+        'Cava Group, Inc. — the Mediterranean '
+        'restaurant company, founded 2006 — offers '
+        'shares at \$22 a share. In June 2023 Cava reads '
+        'as the reopening\u2019s proof that the window '
+        'was open for businesses entire and not only '
+        'for the machine\u2019s — a restaurant '
+        'company\u2019s unit figures, printed and '
+        'checkable at every location in the country — '
+        'and the counterweight is the first day\u2019s '
+        'own arithmetic, standing ready in every '
+        'reader\u2019s mind: a doubling prices a decade '
+        'of openings in a session, and the openings '
+        'still have to happen one dining room at a '
+        'time.',
+    citation:
+        'Cava Group, Inc. (offering record), Jun 2023 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Jun 15, 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2023, month: 6, day: 15),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 6, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The first day entire: the price doubled, in '
+            'a calendar of 54, for a restaurant company '
+            'with its units\u2019 economics standing in '
+            'its statements — the reopening\u2019s '
+            'appetite stated in its plainest form.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 1000000,
+        note:
+            'The holding standing as a whole record on '
+            'its documented course. A whole record — '
+            'set in the book beside E9-19 and E9-20 as '
+            'the reopening\u2019s range entire: a toll, '
+            'a write-down, and a dining room.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-23 — Birkenstock Holding plc initial public
+  // offering (October 2023) (DOCUMENTED entire). Fixed
+  // Ticket (T-1). Values TUNING on the documented course.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'birkenstock-ipo-2023',
+    catalogRef: 'E9-23',
+    name: 'Birkenstock Holding plc',
+    instrumentLine: 'Initial Public Offering of Ordinary Shares',
+    offerDate: GameDate(year: 2023, month: 10, day: 11),
+    closingDate: GameDate(year: 2023, month: 10, day: 11),
+    allottedCents: 500000,
+    offerCopy:
+        'Birkenstock Holding plc — the German sandal '
+        'maker, founded in the eighteenth century, '
+        'standing in a private equity house\u2019s '
+        'ownership since 2021 — offers 32,300,000 shares '
+        'at \$46 a share, raising about \$1.49 billion and '
+        'valuing the company at about \$7.5 billion at '
+        'the price. In October 2023 Birkenstock reads as '
+        'a luxury argument entire — and the '
+        'counterweight is the product itself, standing '
+        'in every shop window in the country at a '
+        'working price: a company can be both a sound '
+        'maker and an overpriced offering.',
+    citation:
+        'Birkenstock Holding plc (offering record), '
+        'Oct 2023 \u00b7 Contemporary accounts (first '
+        'day), Oct 11, 2023',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2023, month: 10, day: 11),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2023, month: 10, day: 11),
+        valueAfterCents: 437000,
+        note:
+            'The first day entire: the reopening\u2019s '
+            'only great sale to fall on its first day, '
+            'closing at \$40.20 — a two-hundred-and-'
+            'fifty-year-old company priced like a '
+            'fashion house and marked, by the close, '
+            'like a shoe company.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 550000,
+        note:
+            'A mixed record by the count\u2019s '
+            'convention — the concession won, the '
+            'retained stake carried below cost and back '
+            'on the company\u2019s own course, the '
+            'shares recovering their offering price '
+            'across the following seasons and standing '
+            'above it at the era\u2019s end.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-24 — Reddit, Inc. initial public offering (March
+  // 2024) (DOCUMENTED entire). Fixed Ticket (T-1). Values
+  // TUNING on the documented course, the late standing on
+  // the November 2026 scorecard (the catalog's U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'reddit-ipo-2024',
+    catalogRef: 'E9-24',
+    name: 'Reddit, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2024, month: 3, day: 21),
+    closingDate: GameDate(year: 2024, month: 3, day: 21),
+    allottedCents: 500000,
+    offerCopy:
+        'Reddit, Inc. — the community platform, founded '
+        '2005, nineteen years a private company — offers '
+        'shares at \$34 a share, valuing the company at '
+        'about \$6.4 billion at the price, with a '
+        'standing share of the offering reserved for the '
+        'platform\u2019s own users and moderators in the '
+        'offering\u2019s own terms. In March 2024 Reddit '
+        'reads as the era\u2019s own archive selling '
+        'itself entire — two decades of the crowd\u2019s '
+        'writing standing in its statements as an asset '
+        'the machine\u2019s houses would pay to read — '
+        'and the counterweight stands in the '
+        'company\u2019s own history, printed in the same '
+        'circular: nineteen years, in the main, without '
+        'a profit.',
+    citation:
+        'Reddit, Inc. (offering record), Mar 2024 '
+        '\u00b7 Contemporary accounts (first day), '
+        'Mar 21, 2024',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2024, month: 3, day: 21),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2024, month: 3, day: 21),
+        valueAfterCents: 742000,
+        note:
+            'The first day entire: \$34 to \$50.44, the '
+            'crowd season\u2019s own platform sold to its '
+            'crowd and to the public in one register, '
+            'three years after the season.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 1500000,
+        note:
+            'The holding standing at a large multiple of '
+            'cost on its documented course — its '
+            'advertising growth and its data-licensing '
+            'sales to the machine\u2019s own houses '
+            'standing in its statements. A whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-25 — Astera Labs, Inc. initial public offering
+  // (March 2024) (DOCUMENTED entire; the issue size at
+  // the catalog's U-7). Fixed Ticket (T-1). Values
+  // TUNING on the documented course, the late standing
+  // on the November 2026 scorecard (U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'astera-labs-ipo-2024',
+    catalogRef: 'E9-25',
+    name: 'Astera Labs, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2024, month: 3, day: 20),
+    closingDate: GameDate(year: 2024, month: 3, day: 20),
+    allottedCents: 500000,
+    offerCopy:
+        'Astera Labs, Inc. — the connectivity chip '
+        'company, founded 2017, its products standing '
+        'between the reading machine\u2019s processors '
+        'and their data — offers shares at \$36 a share. '
+        'In March 2024 Astera Labs reads as the '
+        'machine\u2019s plumbing entire — a small '
+        'revenue standing in its statements beside a '
+        'valuation that priced the machine rooms\u2019 '
+        'whole build-out — and the counterweight is '
+        'concentration, printed in the same circular: a '
+        'handful of great buyers standing for the main '
+        'of its sales, whose own building programmes '
+        'were the price\u2019s whole foundation.',
+    citation:
+        'Astera Labs, Inc. (offering record), Mar 2024 '
+        '\u00b7 Contemporary accounts (first day and '
+        'the November 2026 scorecard), 2024\u20132026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2024, month: 3, day: 20),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2024, month: 3, day: 20),
+        valueAfterCents: 860000,
+        note:
+            'The first day entire: the shares gaining '
+            'about 72 percent — the machine\u2019s toll '
+            'sold beside the crowd\u2019s archive in the '
+            'same week, at the same counters, in the '
+            'same form.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 3080000,
+        note:
+            'The holding standing at a large multiple of '
+            'cost on its documented course — in a '
+            'November 2026 scorecard standing at '
+            '\$221.83, a gain of about 516 percent on the '
+            'offering price. A whole record — set beside '
+            'E9-19 as the machine\u2019s pair entire: '
+            'the designer whose toll stood in every '
+            'telephone, and the connector whose toll '
+            'stood in every machine room.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-26 — CoreWeave, Inc. initial public offering
+  // (March 2025) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course, the
+  // late standing on the November 2026 scorecard (U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'coreweave-ipo-2025',
+    catalogRef: 'E9-26',
+    name: 'CoreWeave, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2025, month: 3, day: 28),
+    closingDate: GameDate(year: 2025, month: 3, day: 28),
+    allottedCents: 500000,
+    offerCopy:
+        'CoreWeave, Inc. — the machine cloud company, '
+        'founded 2017 as a crypto-asset mining house and '
+        'rebuilt entire as the reading machine\u2019s '
+        'landlord, renting the era\u2019s scarce '
+        'processors by the hour to the machine\u2019s own '
+        'great houses — offers 37,500,000 shares at \$40 '
+        'a share, at the bottom of a range cut from '
+        '\$47\u2013\$55 in the offering\u2019s final week, '
+        'raising \$1.5 billion at a valuation of about '
+        '\$23 billion. The counterweight is the circle '
+        'in that arithmetic, visible to every reader: '
+        'the landlord\u2019s tenants were also its '
+        'suppliers\u2019 other customers, and its '
+        'machines were bought with debt against '
+        'contracts with the very houses whose spending '
+        'was the machine\u2019s own wager.',
+    citation:
+        'CoreWeave, Inc. (offering record), Mar 2025 '
+        '\u00b7 Contemporary accounts (the offering, '
+        'the first day, and the November 2026 '
+        'scorecard), 2025\u20132026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2025, month: 3, day: 28),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2025, month: 3, day: 28),
+        valueAfterCents: 500000,
+        note:
+            'The first day entire: a cut price, a cut '
+            'size, and a flat close at \$40.00, on the '
+            'machine\u2019s own signature sale — the '
+            'reopening\u2019s discipline holding at the '
+            'machine\u2019s measure.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 665000,
+        note:
+            'The holding standing as a whole record on '
+            'its documented course, its standing above '
+            'cost at the era\u2019s close carried on the '
+            'scorecard\u2019s figure — \$53.13 in November '
+            '2026 — and not on any price this book sets. '
+            'A whole record.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-27 — Circle Internet Group, Inc. initial public
+  // offering (June 2025) (DOCUMENTED entire). Fixed
+  // Ticket (T-1). Values TUNING on the documented
+  // course, the late standing on the November 2026
+  // scorecard (U-5). Decision 157's line stands over the
+  // record entire (Decision 186).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'circle-ipo-2025',
+    catalogRef: 'E9-27',
+    name: 'Circle Internet Group, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2025, month: 6, day: 5),
+    closingDate: GameDate(year: 2025, month: 6, day: 5),
+    allottedCents: 500000,
+    offerCopy:
+        'Circle Internet Group, Inc. — the stablecoin '
+        'house, founded 2013, issuer of the era\u2019s '
+        'standing dollar token under the era\u2019s new '
+        'statute for such instruments — offers '
+        '34,000,000 shares at \$31 a share, above its '
+        'range, raising about \$1.05 billion in the '
+        'offering proper, a first blank-check attempt of '
+        '2021 standing abandoned in its history. In June '
+        '2025 Circle reads as the adjacency grown '
+        'respectable entire — a reserve standing in '
+        'Treasury paper, an auditor\u2019s name standing '
+        'in its statements, a statute standing behind '
+        'its instrument — and the counterweight is the '
+        'reserve\u2019s own arithmetic: the company\u2019s '
+        'income was, in the main, the interest on other '
+        'people\u2019s dollars, standing at the rate '
+        'road\u2019s measure.',
+    citation:
+        'Circle Internet Group, Inc. (offering record), '
+        'Jun 2025 \u00b7 Contemporary accounts (the '
+        'offering and first day), Jun 2025',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2025, month: 6, day: 5),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2025, month: 6, day: 5),
+        valueAfterCents: 1342500,
+        note:
+            'The first day entire: \$31 to \$83.23, the '
+            'adjacency\u2019s vindication stated in a '
+            'single session, three years after its '
+            'winter.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2025, month: 6, day: 30),
+        valueAfterCents: 4193500,
+        note:
+            'The shares above \$260 within the month, the '
+            'fever\u2019s own measure.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 1003000,
+        note:
+            'The holding standing at a multiple of cost '
+            'on its documented course — \$62.20 in the '
+            'November 2026 scorecard, a gain of about '
+            '101 percent on the offering price. A whole '
+            'record — set beside E9-17 as the '
+            'adjacency\u2019s pair entire: the house '
+            'that took its customers\u2019 funds and lent '
+            'them to itself fell to zero; the house that '
+            'held its customers\u2019 funds in the '
+            'government\u2019s own paper, under a '
+            'statute, and printed the holdings, stood '
+            'at the era\u2019s end at twice its price. '
+            'The difference, in both records, is not '
+            'the token. It is the custody.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-28 — Figma, Inc. initial public offering (July
+  // 2025) (DOCUMENTED entire). Fixed Ticket (T-1).
+  // Values TUNING on the documented course, the late
+  // standing on the November 2026 scorecard (U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'figma-ipo-2025',
+    catalogRef: 'E9-28',
+    name: 'Figma, Inc.',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2025, month: 7, day: 31),
+    closingDate: GameDate(year: 2025, month: 7, day: 31),
+    allottedCents: 500000,
+    offerCopy:
+        'Figma, Inc. — the design software company, '
+        'founded 2012, standing in the market after a '
+        'great software house\u2019s \$20 billion purchase '
+        'of it was stopped by the regulators in December '
+        '2023 — offers shares at \$33 a share, above its '
+        'range. In July 2025 Figma reads as the machine '
+        'years\u2019 first love entire — a beloved '
+        'product, a stopped purchase standing in its '
+        'story as a certificate of value — and the '
+        'counterweight is the float\u2019s arithmetic: '
+        'a small supply against the whole market\u2019s '
+        'demand manufactures a first day, and the first '
+        'day\u2019s price then stands in every later '
+        'account as the measure the company failed, '
+        'when the company had never set it.',
+    citation:
+        'Figma, Inc. (offering record), Jul 2025 '
+        '\u00b7 Contemporary accounts (the offering, '
+        'the first day, and the November 2026 '
+        'scorecard), 2025\u20132026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2025, month: 7, day: 31),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2025, month: 7, day: 31),
+        valueAfterCents: 1750000,
+        note:
+            'The first day entire: \$33 to \$115.50 — the '
+            'era\u2019s standing proof that the '
+            'flood\u2019s temper had survived the flood, '
+            'dormant through the tightening and standing '
+            'ready in the machine years\u2019 first fever.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 239000,
+        note:
+            'A fallen record by the count\u2019s '
+            'convention — the shares falling, across '
+            'the era\u2019s remainder, through their '
+            'offering price and standing at \$15.77 in '
+            'the November 2026 scorecard, below half '
+            'the offering price, on a company still '
+            'standing, its product still the '
+            'trade\u2019s standard. The fall stands in '
+            'the price and not in the business: an '
+            'offering price is a season\u2019s opinion.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-29 — Klarna Group plc initial public offering
+  // (September 2025) (DOCUMENTED entire). Fixed Ticket
+  // (T-1). Values TUNING on the documented course, the
+  // late standing on the November 2026 scorecard (U-5).
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'klarna-ipo-2025',
+    catalogRef: 'E9-29',
+    name: 'Klarna Group plc',
+    instrumentLine: 'Initial Public Offering of Ordinary Shares',
+    offerDate: GameDate(year: 2025, month: 9, day: 10),
+    closingDate: GameDate(year: 2025, month: 9, day: 10),
+    allottedCents: 500000,
+    offerCopy:
+        'Klarna Group plc — the Swedish '
+        'buy-now-pay-later house, founded 2005, standing '
+        'in the record with a private valuation cut of '
+        'about 85 percent standing in its 2022 down '
+        'round, from about \$45 billion to about \$6.7 '
+        'billion — offers 34,300,000 shares at \$40 a '
+        'share, above its \$35\u2013\$37 range, raising '
+        'about \$1.37 billion and valuing the company at '
+        'about \$15 billion. The counterweight is the '
+        'company\u2019s own history, printed in its '
+        'accounts: a valuation that stood at \$45 '
+        'billion, at \$6.7 billion, and at \$15 billion '
+        'inside four years is a price discovering its '
+        'measure in public, and the offering was the '
+        'third of those standings, not the last of them.',
+    citation:
+        'Klarna Group plc (offering record), Sep 2025 '
+        '\u00b7 Contemporary accounts (the offering, '
+        'the first day, and the November 2026 '
+        'scorecard), 2025\u20132026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2025, month: 9, day: 10),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2025, month: 9, day: 10),
+        valueAfterCents: 573000,
+        note:
+            'The first day entire: the shares opened at '
+            '\$52 and closed at \$45.82 — the '
+            'offering\u2019s own morning was the '
+            'stock\u2019s best, a standing no later '
+            'session of the era matched.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.finalOutcome,
+        date: GameDate(year: 2026, month: 12, day: 15),
+        valueAfterCents: 150000,
+        note:
+            'A fallen record by the count\u2019s '
+            'convention — the shares falling below their '
+            'offering price inside a fortnight and '
+            'standing at about \$12 in the November 2026 '
+            'scorecard, about a third of the offering '
+            'price, on a company standing a going '
+            'concern at the era\u2019s end. Set beside '
+            'E9-28 as the machine years\u2019 pair of '
+            'fevers entire.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------
+  // E9-30 — the century's largest offering (June 2026),
+  // standing open at its mark (DOCUMENTED on the
+  // contemporary accounts; the filing figures at the
+  // catalog's U-9). Fixed Ticket (T-1). The record
+  // carries NO final outcome: the holding stands open at
+  // its mark at the century's close, on the staged
+  // inward offering's precedent (Decision 126), and
+  // stands in no column of the count.
+  // ------------------------------------------------------------
+  VentureRecord(
+    id: 'largest-offering-2026',
+    catalogRef: 'E9-30',
+    name: 'The Century\u2019s Largest Offering',
+    instrumentLine: 'Initial Public Offering of Common Shares',
+    offerDate: GameDate(year: 2026, month: 6, day: 12),
+    closingDate: GameDate(year: 2026, month: 6, day: 12),
+    allottedCents: 500000,
+    offerCopy:
+        'The space and machine company\u2019s offering — '
+        'the era\u2019s great private house of both '
+        'trades, founded in the century\u2019s first '
+        'decade, standing in the record as the largest '
+        'private company of the era\u2019s last years — '
+        'offers shares at \$135 a share, raising about '
+        '\$75 billion, the largest offering in the '
+        'record\u2019s whole span by a measure exceeding '
+        'every great sale in the nine books before it. '
+        'The counterweight is the size itself: at \$75 '
+        'billion the sale is not a price discovery but '
+        'a transfer of the era\u2019s savings at a scale '
+        'no syndicate in the nine books had attempted.',
+    citation:
+        'Contemporary accounts (the offering and first '
+        'day), Jun 2026',
+    offerStanding: 'Documented',
+    outcomeStanding: 'Documented',
+    stages: <VentureStage>[
+      VentureStage(
+        kind: VentureStageKind.feesAtClosing,
+        date: GameDate(year: 2026, month: 6, day: 12),
+        valueAfterCents: 500000,
+        feeCents: 15000,
+        note:
+            'The offering closed, and the selling '
+            'concession landed.',
+      ),
+      VentureStage(
+        kind: VentureStageKind.interimMark,
+        date: GameDate(year: 2026, month: 6, day: 12),
+        valueAfterCents: 596000,
+        note:
+            'The first day entire: \$135 to \$160.95, a '
+            'gain of a fifth on the largest sale ever '
+            'made — the century\u2019s last first day, '
+            'and its temper, after a hundred years of '
+            'them, standing at the measure of a great '
+            'company\u2019s ordinary sale. The holding '
+            'stands open at its mark: no final outcome '
+            'stands entered, and none stands in any '
+            'column of the count.',
+      ),
+    ],
+  ),
+];
+
 
 // ------------------------------------------------------------
 // Part II — the carried records' stages in this era
@@ -16224,6 +18493,83 @@ const List<VentureRecord> kEra8VentureCatalog = <VentureRecord>[
 // stages' feeCents and nowhere else; until then the
 // figure stands at zero and the gap stands named here,
 // never silently filled.
+// ------------------------------------------------------------
+// Part II — the carried records' standings in this era
+// (ERA9-VENTURE-CATALOG section 5; Ruling R-3; Decision
+// 77's one data model). These are the last carried
+// entries the series will make: no record carries out of
+// this book, because no book follows it.
+// ------------------------------------------------------------
+
+// E9-C1 — E1-06, the German municipal dollar loan: NO NEW
+// STAGE IN THIS ERA, AND A FINAL STANDING (Decision 182,
+// Dec 18, 2026). The record was read entire for
+// 2020–2026 and no dated stage lands inside the span —
+// this build appends NOTHING to the E1-06 record for
+// Era 9. The holding stands at December 31, 2026 exactly
+// as it has stood since March 31, 1963: $5,000
+// committed, standing at $3,750 (valueAfterCents 375000
+// on its last landed stage, March 31, 1963 — still its
+// last dated stage of any kind), performing at 75
+// percent of its contractual interest rate under the
+// Agreement on German External Debts, its service the
+// era's only stage for it — CARRIED THROUGH PERFORMING,
+// NOT CLOSED, stated in the closing account as A FINAL
+// STANDING, AND NOT AN UNFINISHED ONE: the loan stands
+// at the century's close as it has stood since 1963, a
+// hundred years old in the firm's book and older in its
+// own, its extended maturity still undatable from the
+// record in hand (the catalog's U-3, restated for the
+// last time). No later book reads for its settlement,
+// because no later book stands in the game. The three
+// neighbouring facts the earlier books read and declined
+// stand declined here on the same grounds, in their
+// final form: the funding bonds' last payment of
+// October 3, 2010 belongs to the Dawes and Young loans'
+// account; the litigation record's statement about
+// October 3, 2010 concerns the deferred-interest
+// account's close and that case's own classes; and the
+// litigation record's municipal-class instruments are
+// different issuers' instruments. A stage the record
+// does not carry is not entered: this record has no
+// Era 9 stage, and its standing at the close is final.
+
+// E9-C2 — E1-18, the Young Loan: THE RECORD CLOSES IN
+// THIS BOOK (Decision 181, Dec 18, 2026). The closing
+// stage is appended to the 'young-loan' record's stages
+// by this build, after its Era 8 stages, as the record's
+// last stage, standing at Era 9's book's OPENING
+// standing (January 1, 2020), with the stage word
+// 'Closed' — the first closing word the changeover line
+// has ever carried for this record. The stage's kind
+// stands as a mark, not a final outcome, on the U-10
+// precedent: a final outcome would credit its value to
+// the firm's cash, and the closing credits nothing. The form is the reservation's
+// own letter (Decisions 112 and 113 reserved the closing
+// to this book, entered as the book's act, at the
+// opening standing the reservation itself fixed): no
+// dated closing act stands inside 2020–2026 in any
+// source read — no settlement, no final accounting, no
+// trustee's closing act — and the dated form was
+// therefore excluded by the record entire; the payments
+// stand complete in fact since October 3, 2010, the
+// tail's course run, and the record closes in the book
+// the rulings reserved it to. The stage lands
+// valueAfterCents 425000 and feeCents 0: NO cash is
+// booked on the firm's line at the closing — the
+// per-instalment and maturity cash stands UNVERIFIED
+// (the catalog's U-4, on the U-10 precedent entire; this
+// era's pass read for the figure expressly and found
+// none, and no figure is borrowed from the 239.4
+// million marks aggregate or divided out of it). The
+// game's longest-carried record's last stage: a record
+// entered in Era 1's catalog in 1930's standing, carried
+// through nine books, whose payments ran from the Hoover
+// moratorium's eve to a morning in October 2010, closes
+// the century's venture book's oldest line in the
+// century's last book, as the rulings always said it
+// would.
+
 /// The whole venture catalog, every era in its order: the
 /// list every lookup, offer, and band reads, so an Era 4
 /// holding resolves against its record exactly as an Era 1
@@ -16237,6 +18583,7 @@ const List<VentureRecord> kVentureCatalog = <VentureRecord>[
   ...kEra6VentureCatalog,
   ...kEra7VentureCatalog,
   ...kEra8VentureCatalog,
+  ...kEra9VentureCatalog,
 ];
 
 // ------------------------------------------------------------
@@ -16441,7 +18788,20 @@ String ventureEraBandKey(VentureRecord record) {
   if (year <= 2016) {
     return '2013-2016';
   }
-  return '2017-2019';
+  if (year <= 2019) {
+    return '2017-2019';
+  }
+  // Era 9's bands stand on the Era 9 catalog's own section
+  // groupings (ERA9-VENTURE-CATALOG section 4): the fall,
+  // the silence, and the flood; the shut window, the bills,
+  // and the reopening; and the machine years and the close.
+  if (year <= 2021) {
+    return '2020-2021';
+  }
+  if (year <= 2023) {
+    return '2022-2024';
+  }
+  return '2024-2026';
 }
 
 /// One era band's offer records, in the catalog's order: the

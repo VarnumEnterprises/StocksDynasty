@@ -320,11 +320,35 @@ const GameDate kWagePriority2016From = GameDate(
 /// fourth keying: April 1, 2019, the triennial
 /// adjustment raising the cap to $13,650 (84 Federal
 /// Register 3488, February 5, 2019), read from the
-/// notice and not computed (Decision 163). The
-/// mechanism's next interval ends April 1, 2022, in
-/// Era 9's span, and is not carried into this era.
+/// notice and not computed (Decision 163).
 const GameDate kWagePriority2019From = GameDate(
   year: 2019,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 9
+/// first keying: April 1, 2022, the triennial adjustment
+/// raising the cap to $15,150 (87 Federal Register 6625,
+/// February 4, 2022), read from the notice and not
+/// computed (Decision 178).
+const GameDate kWagePriority2022From = GameDate(
+  year: 2022,
+  month: 4,
+  day: 1,
+);
+
+/// The morning the wage priority's cap took its Era 9
+/// second keying: April 1, 2025, the triennial adjustment
+/// raising the cap to $17,150 (90 Federal Register 8941,
+/// February 19, 2025; the correction at 90 Federal
+/// Register 10643 touches no Section 507(a) figure),
+/// read from the notice and not computed (Decision 178).
+/// $17,150 is the last wage figure the game will ever
+/// carry: the mechanism's next interval ends April 1,
+/// 2028, outside the span entire.
+const GameDate kWagePriority2025From = GameDate(
+  year: 2025,
   month: 4,
   day: 1,
 );
@@ -340,8 +364,16 @@ int bankruptcyWagePriorityCapCents(GameDate date) {
   // April 1, 2007. Decision 163 (Dec 18, 2026):
   // $11,725 from April 1, 2010, $12,475 from April 1,
   // 2013, $12,850 from April 1, 2016, and $13,650 from
-  // April 1, 2019 — every figure keyed at this same
+  // April 1, 2019. Decision 178 (Dec 18, 2026):
+  // $15,150 from April 1, 2022, and $17,150 from
+  // April 1, 2025 — every figure keyed at this same
   // one point.
+  if (date.compareTo(kWagePriority2025From) >= 0) {
+    return 1715000;
+  }
+  if (date.compareTo(kWagePriority2022From) >= 0) {
+    return 1515000;
+  }
   if (date.compareTo(kWagePriority2019From) >= 0) {
     return 1365000;
   }
@@ -656,7 +688,19 @@ const GameDate kSipcAmended1980From = GameDate(
 /// new five-yearly determination machinery produced no
 /// further figure inside the era, its 2016
 /// determination (Release No. SIPA-174) holding the cash
-/// amount at $250,000 from January 1, 2017.
+/// amount at $250,000 from January 1, 2017. The
+/// machinery ran twice more in Era 9 and moved no
+/// figure (Decision 180): the 2021 determination
+/// (Release Nos. SIPA-183 and SIPA-184) held the cash
+/// amount at $250,000 from January 1, 2022, where its
+/// formula indicated $290,000, and the 2026
+/// determination (Release Nos. SIPA-185 and SIPA-186;
+/// Board September 18, 2025, filed January 6, 2026)
+/// held it at $250,000 from January 1, 2027, where its
+/// formula indicated $350,000 — past the century's
+/// close, and the last SIPC standing the game will ever
+/// name. No keying point stands inside Era 9: $500,000
+/// and $250,000 cash at every date of the era.
 const GameDate kSipcAmended2010From = GameDate(
   year: 2010,
   month: 7,

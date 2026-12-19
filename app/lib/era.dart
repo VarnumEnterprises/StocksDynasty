@@ -181,6 +181,35 @@
 /// standing dress with the standing arrival form and
 /// Era 1's standing vocabulary — Era 9's own words are
 /// not yet ruled.
+///
+/// The Era 9 transition build (0.13.x, Dec 18, 2026)
+/// walks the seam a last time, and then closes the book.
+/// Into Era 9 (Mockup 46's composition, as Decision 170
+/// amends it): Era 8's card closes in Decision 159's
+/// words in the twenty-tens dress, the feed carrying
+/// both German holdings open at their marks — the Young
+/// Loan's last payment standing inside Era 8 entire, its
+/// closing reserved to this book (Decision 166) — the
+/// succession on the standing pattern, the assistant
+/// departing on the adopted passage (The Application
+/// Hand Takes Her Leave to Write, Decision 170's named
+/// amendment, replacing the short form the Era 8 build
+/// carried at this turn; Mockup 46 stands as drawn), no
+/// move beat, and Era 9 opening in the standing dress
+/// with the Machine Hand's arrival passage (The New Hand
+/// at the Reading Desk, Decision 171) and Decision 173's
+/// standing words over the settled thresholds. At the
+/// century's close (Mockup 48's approved composition,
+/// Decision 172): no changeover stands — no departure, no
+/// successor, no next era — and the close page carries
+/// the closing panel, the Machine Hand's closing word
+/// (The Assistant, at the Close), Era 9's card, and the
+/// Legacy Report across the full century beneath it, its
+/// bands Era 9's words over Decision 101's thresholds
+/// carried into the century's figures. The Young Loan's
+/// record closes in this book at its opening standing
+/// (Decision 181); the municipal loan stands at its
+/// final standing, not closed (Decision 182).
 library;
 
 import 'dart:async';
@@ -1889,19 +1918,16 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
           wordsRow('The Dynasty', vocabulary.dynasty),
           const SizedBox(height: 10),
           Text(
-            // Era 9's panel states the thresholds without
-            // the newness claim (Mockup 46): its vocabulary
-            // stands unauthored, and the panel reads the
-            // standing set in its place. Era 8's panel took
-            // the same short form at its own opening
-            // (Mockup 44); its vocabulary stands authored
-            // now (Decision 159), and the panel at the
-            // Era 9 turn reads it in the long form below.
-            _newSpan.index == 9
-                ? 'The thresholds beneath the words are the '
-                      'settled thresholds of the card, unmoved.'
-                : 'The words are new; the thresholds they stand on are '
-                      'the settled thresholds of the card, unmoved.',
+            // Every opening panel states the thresholds in
+            // the long form: the words are the new era's
+            // own, the thresholds beneath them the settled
+            // ones. (The Era 8 build carried a short form
+            // for Era 9's panel while its vocabulary stood
+            // unauthored; Decision 173 authored it, and the
+            // panel reads the long form like every other.
+            // Mockup 46 stands as drawn.)
+            'The words are new; the thresholds they stand on are '
+            'the settled thresholds of the card, unmoved.',
             style: brandSerif(fontSize: 15, color: ink),
           ),
           if (_newSpan.index == 2) ...<Widget>[
@@ -2006,7 +2032,7 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
 /// follows the standing table rules: vertical borders between
 /// the columns, one line of plain header, and every figure
 /// stated as text.
-Widget ventureFeedPanel(EraReport report) {
+Widget ventureFeedPanel(EraReport report, {bool atCenturyClose = false}) {
   Widget cell(String text, {bool header = false, bool total = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -2069,7 +2095,12 @@ Widget ventureFeedPanel(EraReport report) {
             ]),
           row(
             <String>[
-              'Carried Open',
+              // At the century's close the totals row stands
+              // in Mockup 48's own heading: nothing carries
+              // out of the last book.
+              report.eraIndex == 9 && atCenturyClose
+                  ? 'Standing at the Close'
+                  : 'Carried Open',
               formatCents(report.ventureFeedCommittedCents),
               '',
               formatCents(report.ventureFeedSettledInCashCents),
@@ -2080,22 +2111,36 @@ Widget ventureFeedPanel(EraReport report) {
         ],
       ),
       const SizedBox(height: 10),
-      Text(
-        'A holding standing open at the era\u2019s turn is carried '
-        'into the next era\u2019s book at its mark, and its '
-        'resolution is entered in that book.',
-        style: brandSerif(fontSize: 15, color: kInkBrown),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        'These holdings stand open at their marks, and their '
-        'figures stand in the firm\u2019s totals from this card '
-        'forward.',
-        style: brandSerif(
-          fontSize: 15,
-          color: kInkBrown,
-        ).copyWith(fontStyle: FontStyle.italic),
-      ),
+      if (report.eraIndex == 9 && atCenturyClose) ...<Widget>[
+        // The century's close (Decision 172, on Mockup
+        // 48's record): no record carries out of the last
+        // book, because no book follows it.
+        Text(
+          'No record carries out of this book, and no book '
+          'follows it.',
+          style: brandSerif(
+            fontSize: 15,
+            color: kInkBrown,
+          ).copyWith(fontStyle: FontStyle.italic),
+        ),
+      ] else ...<Widget>[
+        Text(
+          'A holding standing open at the era\u2019s turn is carried '
+          'into the next era\u2019s book at its mark, and its '
+          'resolution is entered in that book.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'These holdings stand open at their marks, and their '
+          'figures stand in the firm\u2019s totals from this card '
+          'forward.',
+          style: brandSerif(
+            fontSize: 15,
+            color: kInkBrown,
+          ).copyWith(fontStyle: FontStyle.italic),
+        ),
+      ],
       // Era 5's feed statement (the Era 5 transition build,
       // on Mockup 40's record): the Young Loan's standing
       // stated in words at the era's close — its principal
@@ -2223,8 +2268,689 @@ Widget ventureFeedPanel(EraReport report) {
           style: brandSerif(fontSize: 15, color: kInkBrown),
         ),
       ],
+      // Era 9's feed statements (the Era 9 transition
+      // build, on Mockup 48's record): the Young Loan's
+      // closing stated in words at the century's close —
+      // the record closes in this book at its opening
+      // standing, as Decisions 112 and 113 reserved and
+      // Decision 181 ruled, its stage word reading
+      // 'Closed' in the table above for the first time in
+      // the changeover line; and the municipal loan's
+      // final standing stated in the drawing's own words
+      // (Decision 182) — a final standing, and not an
+      // unfinished one.
+      if (report.eraIndex == 9 &&
+          report.ventureFeed.any(
+            (VentureFeedRow row) =>
+                row.name == 'German Government International Loan' &&
+                row.stageReached == 'Closed',
+          )) ...<Widget>[
+        const SizedBox(height: 6),
+        Text(
+          'The Young Loan\u2019s record stands closed in '
+          'this book, at its opening standing: its '
+          'payments stand complete in fact since October '
+          '3, 2010, its tail\u2019s course run, and the '
+          'closing two eras of rulings reserved to this '
+          'book stands entered at its first morning. The '
+          'record stands closed.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'The municipal loan stands as it has stood since '
+          '1963: carried through performing at its mark, '
+          'not closed \u2014 a final standing, and not an '
+          'unfinished one.',
+          style: brandSerif(fontSize: 15, color: kInkBrown),
+        ),
+      ],
     ],
   );
+}
+
+// ---------------------------------------------------------------------------
+// The century's close (Decision 172; Mockup 48's approved
+// composition): no changeover stands at December 2026 — no
+// departure, no successor, no next era — and the Legacy
+// Report across the full century stands as the closing
+// account, its five standings in Era 9's words (Decision
+// 173, one set for both standings) over Decision 101's
+// thresholds carried into the century's figures.
+// ---------------------------------------------------------------------------
+
+/// The Legacy Report, composed for the close: the five
+/// standing words of Era 9's vocabulary read over the
+/// century's figures, and the century's record lines —
+/// the eras closed, the dynasty's line entire, the falls
+/// survived, the venture book's final standings with both
+/// German records' standings inside it, the circle's
+/// final standing, and the assistant's line entire.
+class LegacyReport {
+  const LegacyReport({
+    required this.firmBand,
+    required this.bookBand,
+    required this.circleBand,
+    required this.houseBand,
+    required this.dynastyBand,
+    required this.firmLines,
+    required this.bookLines,
+    required this.circleLines,
+    required this.houseLines,
+    required this.dynastyLines,
+  });
+
+  final String firmBand;
+  final String bookBand;
+  final String circleBand;
+  final String houseBand;
+  final String dynastyBand;
+  final List<String> firmLines;
+  final List<String> bookLines;
+  final List<String> circleLines;
+  final List<String> houseLines;
+  final List<String> dynastyLines;
+}
+
+/// Composes the Legacy Report from the living state at the
+/// century's close: every figure read from the state it
+/// names, the bands Decision 101's thresholds read over
+/// the century's own figures, in Era 9's words entire.
+LegacyReport legacyReportFor({
+  required FirmSession session,
+  CircleRoster? circleRoster,
+}) {
+  final EraState era = session.era!;
+  final GameEngine engine = session.engine;
+  final GameDate today = engine.clock.currentDate;
+  final ReportCardVocabulary vocabulary = kEra9ReportCardVocabulary;
+
+  // The firm entire, at the century's two standings: the
+  // opening read from the first closed era's frozen
+  // opening where one stands (the founding standing
+  // entire), and the close read from the living state.
+  final int openingCents = era.closedEras.isNotEmpty
+      ? era.closedEras.first.firmCashAtStartCents +
+            era.closedEras.first.holdingsAtStartCents
+      : era.firmCashAtStartCents + era.holdingsValueAtStartCents;
+  final int closingCents =
+      engine.firmPortfolio.cashCents + firmHoldingsValueCents(engine, today);
+  final List<String> firmLines = <String>[
+    'The firm opened in January 1926 at '
+        '${formatCents(openingCents)} entire and closes its '
+        'century at ${formatCents(closingCents)} \u2014 '
+        '${_moneyMovement(openingCents, closingCents)}.',
+    'Nine eras stand closed in the firm\u2019s book, from '
+        '${eraSpan(1).name} to ${eraSpan(9).name} \u2014 the '
+        'century stated complete.',
+  ];
+
+  // The book at the close: the pooled standing the era
+  // card reads, stated for the century.
+  final ClientBookState? book = session.clientBook;
+  final List<String> bookLines = <String>[
+    'The client book stands at the close with '
+        '${book?.pooled.clientCount ?? 0} pooled accounts '
+        'holding ${formatCents(book?.pooled.combinedFundsCents ?? 0)}, '
+        'beside the advised accounts the book carries.',
+  ];
+
+  // The circle's final standing: the members standing at
+  // the close, named, and the seats Era 9's own record
+  // closed, stated in the roster's own words.
+  final InnerCircleState? circle = session.circle;
+  int? circleBandFigure = era.warmthCarriedIn;
+  final List<String> standingNames = <String>[];
+  if (circle != null) {
+    for (final CircleMemberState member in circle.members) {
+      if (circleBandFigure == null ||
+          member.account.standing > circleBandFigure) {
+        circleBandFigure = member.account.standing;
+      }
+      if (member.account.closedOn == null) {
+        standingNames.add(
+          circleRoster?.forInvestor(member.investorID)?.name ??
+              member.investorID,
+        );
+      }
+    }
+  }
+  final List<String> circleLines = <String>[
+    standingNames.isEmpty
+        ? 'No seat of the inner circle stands occupied at '
+              'the close.'
+        : 'The inner circle stands at the close: '
+              '${standingNames.join(', ')}.',
+  ];
+  if (circleRoster != null) {
+    for (final CircleInvestor investor in circleRoster.investors) {
+      if (investor.spanStart.year == 2020 && investor.exitDate != null) {
+        circleLines.add(
+          '${investor.name}\u2019s seat closed inside the '
+          'era: ${investor.exitLine}',
+        );
+      }
+    }
+  }
+  circleLines.add(
+    'The circle\u2019s line across the century stands in '
+    'the closed eras\u2019 cards, era by era; its final '
+    'standing is the one above.',
+  );
+
+  // The house at the close: the brokers on staff, the
+  // head broker standing at the desk.
+  final HouseState? house = session.house;
+  final List<String> houseLines = <String>[
+    'The house stands at the close with '
+        '${house?.brokers.length ?? 0} brokers on staff, '
+        'and the head broker who took the desk at the turn '
+        'of 2020 stands at it still: '
+        '${engine.headBroker.customization.displayName}, '
+        'at the desk since ${engine.headBroker.tenureStartYear}.',
+  ];
+
+  // The dynasty: the falls of the century, the line of
+  // head brokers entire, the venture book's final
+  // standings with both German records inside it, and the
+  // assistant's line entire.
+  final List<BankruptcyEvent> falls = <BankruptcyEvent>[
+    if (session.bankruptcy != null) ...session.bankruptcy!.events,
+  ];
+  final List<String> dynastyLines = <String>[];
+  if (falls.isEmpty) {
+    dynastyLines.add(
+      'No bankruptcy judgment stands in the century: the '
+      'dynasty stands unbroken.',
+    );
+  } else {
+    dynastyLines.add(
+      'Bankruptcy judgments across the century: '
+      '${falls.length} '
+      '(${<String>[for (final BankruptcyEvent e in falls) formatMonthYear(e.judgment.judgedOn)].join(', ')}).',
+    );
+  }
+  final List<String> served = <String>[
+    for (final BrokerGeneration generation in era.generations)
+      '${generation.name}, ${generation.tenureStartYear} to '
+          '${generation.tenureEndYear}',
+    '${engine.headBroker.customization.displayName}, '
+        '${engine.headBroker.tenureStartYear} to the close',
+  ];
+  dynastyLines.add(
+    'Head brokers of the house across the century: '
+    '${served.join('; ')}.',
+  );
+  final VentureBookState? ventures = session.ventures;
+  if (ventures != null) {
+    final int settledCount = ventures.holdings
+        .where((VentureHolding h) => h.settled)
+        .length;
+    final int openCount = ventures.holdings.length - settledCount;
+    dynastyLines.add(
+      'The venture book stands at the close with '
+      '${ventures.holdings.length} holdings taken across '
+      'the century: $settledCount settled in their eras, '
+      'and $openCount standing open at their marks.',
+    );
+    for (final VentureHolding holding in ventures.holdings) {
+      if (holding.recordID == 'young-loan') {
+        dynastyLines.add(
+          'The Young Loan stands closed in this book, at '
+          'its opening standing: entered in 1930\u2019s '
+          'standing and carried through nine books, its '
+          'payments complete in fact since October 3, '
+          '2010, its closing entered at Era 9\u2019s first '
+          'morning at its mark of '
+          '${formatCents(holding.valueCents)}, no cash '
+          'booked at the closing, its instalments\u2019 '
+          'cash unverified to the end. The record stands '
+          'closed.',
+        );
+      }
+      if (holding.recordID == 'german-municipal-loan') {
+        dynastyLines.add(
+          'The German municipal loan stands as it has '
+          'stood since 1963: carried through performing '
+          'at ${formatCents(holding.valueCents)}, not '
+          'closed \u2014 a final standing, and not an '
+          'unfinished one.',
+        );
+      }
+    }
+  }
+  final List<String> assistantNames = <String>[
+    for (final ClosedEraRecord record in era.closedEras)
+      if (record.departedAssistantName.isNotEmpty)
+        record.departedAssistantName,
+    engine.assistant.customization.displayName,
+  ];
+  dynastyLines.add(
+    'The assistant\u2019s line entire: '
+    '${assistantNames.length} assistants kept the desk '
+    'across the century \u2014 ${assistantNames.join(', ')} '
+    '\u2014 and the last of them stands at her desk at the '
+    'close, in the final title of the keying, '
+    '${assistantRoleTitle(forYear: 2026)}.',
+  );
+
+  return LegacyReport(
+    firmBand: vocabulary.firm[firmStandingBand(
+      startCents: openingCents,
+      nowCents: closingCents,
+    )],
+    bookBand: vocabulary.clientBook[bookStandingBand(
+      pooledStanding: book?.pooled.standing ?? 0,
+    )],
+    circleBand: vocabulary.innerCircle[circleStandingBand(
+      regard: circleBandFigure,
+    )],
+    houseBand: vocabulary.house[houseStandingBand(
+      brokerCount: house?.brokers.length ?? 0,
+    )],
+    dynastyBand: vocabulary.dynasty[dynastyStandingBand(
+      bankruptciesInEra: falls.length,
+    )],
+    firmLines: firmLines,
+    bookLines: bookLines,
+    circleLines: circleLines,
+    houseLines: houseLines,
+    dynastyLines: dynastyLines,
+  );
+}
+
+/// Presents the century's close where it stands reached
+/// and untaken against the session's firm: the standing is
+/// written first, and the screen is pushed over whatever
+/// screen the step was taken from. A bankruptcy judgment
+/// standing is the first stop, as at a changeover.
+Future<void> presentCenturyClose(
+  BuildContext context,
+  FirmSession session,
+) async {
+  final EraState? era = session.era;
+  if (era == null || era.centuryCloseSeen) {
+    return;
+  }
+  if (!centuryCloseReached(era, session.engine.clock.currentDate)) {
+    return;
+  }
+  if (session.bankruptcy?.pendingJudgment != null) {
+    return;
+  }
+  await session.saveNow();
+  if (!context.mounted) {
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext context) {
+        return CenturyClosePage(session: session);
+      },
+    ),
+  );
+}
+
+/// The century's close screen (Mockup 48's composition):
+/// the closing panel and the assistant's closing word, Era
+/// 9's report card, and the Legacy Report beneath it, full
+/// width. There is no next-era panel and no move beat. The
+/// screen cannot be backed out of — the century has
+/// closed, as at a judgment — and its forward plaque takes
+/// the close: the standing is recorded, and the firm's own
+/// surfaces stand behind it.
+class CenturyClosePage extends StatefulWidget {
+  const CenturyClosePage({super.key, required this.session});
+
+  final FirmSession session;
+
+  @override
+  State<CenturyClosePage> createState() => _CenturyClosePageState();
+}
+
+class _CenturyClosePageState extends State<CenturyClosePage> {
+  FirmSession get _session => widget.session;
+
+  ClientRoster? _clientRoster;
+  CircleRoster? _circleRoster;
+  bool _completing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadClientRoster().then(
+      (ClientRoster roster) {
+        if (mounted) {
+          setState(() {
+            _clientRoster = roster;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+    loadCircleRoster().then(
+      (CircleRoster roster) {
+        if (mounted) {
+          setState(() {
+            _circleRoster = roster;
+          });
+        }
+      },
+      onError: (Object _) {},
+    );
+  }
+
+  Future<void> _openReportCard() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return EraReportCardPage(session: _session);
+        },
+      ),
+    );
+  }
+
+  Future<void> _forward() async {
+    setState(() {
+      _completing = true;
+    });
+    _session.era!.centuryCloseSeen = true;
+    await _session.saveNow();
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final EraReport report = computeEraReport(
+      session: _session,
+      clientRoster: _clientRoster,
+      circleRoster: _circleRoster,
+    );
+    final LegacyReport legacy = legacyReportFor(
+      session: _session,
+      circleRoster: _circleRoster,
+    );
+    const Color ink = Color(0xFF16181D);
+    Widget section(String heading, List<String> lines, String band) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _EraHeading(heading),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Standing: $band.',
+              style: brandSerif(
+                fontSize: 16,
+                color: ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          for (final String line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                line,
+                style: brandSerif(fontSize: 16, color: ink),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: kPaperCream,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: kBrandNavy,
+          foregroundColor: kBrassGold,
+          title: Text(
+            'The Century\u2019s Close',
+            style: brandSerif(
+              fontSize: 22,
+              color: kBrassGold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1180),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 32,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          _session.firmName,
+                          textAlign: TextAlign.center,
+                          style: brandSerif(
+                            fontSize: 30,
+                            color: kBrandNavy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'In-Game Date \u2022 ${formatFullDate(kCenturyCloseMorning)}',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(fontSize: 16, color: kInkBrown),
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 26,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: kBrassDeep, width: 2),
+                          ),
+                          child: Text(
+                            'The Century Closes \u2022 December 2026',
+                            style: brandSerif(
+                              fontSize: 19,
+                              color: kBrandNavy,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        height: 2,
+                        color: kBrassGold.withValues(alpha: 0.8),
+                      ),
+                      LayoutBuilder(
+                        builder:
+                            (BuildContext context, BoxConstraints box) {
+                              final Widget left = Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  const _EraHeading(
+                                    'The Firm Stands at the Close',
+                                  ),
+                                  Text(
+                                    'No farewell stands at this '
+                                    'close, and no chair passes. '
+                                    'The head broker who took the '
+                                    'desk at the turn of 2020 '
+                                    'stands at it still, and the '
+                                    'firm closes its century in '
+                                    'the hands that held it '
+                                    'through its last era: its '
+                                    'book closed at December '
+                                    '2026\u2019s marks, its dynasty '
+                                    'wall complete, the century '
+                                    'stated complete.',
+                                    style: brandSerif(
+                                      fontSize: 16,
+                                      color: ink,
+                                    ),
+                                  ),
+                                  const _EraHeading(
+                                    'A Hundred Years \u2014 1926 to 2026',
+                                  ),
+                                  Text(
+                                    'The century stands complete: '
+                                    'nine eras closed, its book '
+                                    'closed at December 2026\u2019s '
+                                    'marks, its dynasty wall '
+                                    'complete.',
+                                    style: brandSerif(
+                                      fontSize: 16,
+                                      color: ink,
+                                    ),
+                                  ),
+                                ],
+                              );
+                              final Widget right = Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  const _EraHeading(
+                                    'The Assistant, at the Close',
+                                  ),
+                                  for (final String paragraph
+                                      in kCenturyCloseClosingWord)
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 8,
+                                      ),
+                                      child: Text(
+                                        paragraph,
+                                        style: brandSerif(
+                                          fontSize: 16,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              );
+                              if (box.maxWidth >= 860) {
+                                return Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Expanded(child: left),
+                                    const SizedBox(width: 36),
+                                    Expanded(child: right),
+                                  ],
+                                );
+                              }
+                              return Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: <Widget>[left, right],
+                              );
+                            },
+                      ),
+                      const SizedBox(height: 10),
+                      const _EraHeading(
+                        'Era 9 \u2014 The Report Card Closes',
+                      ),
+                      section('The Firm', report.firmLines, report.firmBand),
+                      section(
+                        'The Client Book',
+                        report.bookLines,
+                        report.bookBand,
+                      ),
+                      section(
+                        'The Inner Circle',
+                        report.circleLines,
+                        report.circleBand,
+                      ),
+                      section('The House', report.houseLines, report.houseBand),
+                      section(
+                        'The Dynasty',
+                        report.dynastyLines,
+                        report.dynastyBand,
+                      ),
+                      if (report.ventureFeed.isNotEmpty)
+                        ventureFeedPanel(report, atCenturyClose: true),
+                      const SizedBox(height: 10),
+                      const _EraHeading(
+                        'The Legacy Report \u2014 The Century\u2019s Account',
+                      ),
+                      section('The Firm', legacy.firmLines, legacy.firmBand),
+                      section(
+                        'The Client Book',
+                        legacy.bookLines,
+                        legacy.bookBand,
+                      ),
+                      section(
+                        'The Inner Circle',
+                        legacy.circleLines,
+                        legacy.circleBand,
+                      ),
+                      section('The House', legacy.houseLines, legacy.houseBand),
+                      section(
+                        'The Dynasty',
+                        legacy.dynastyLines,
+                        legacy.dynastyBand,
+                      ),
+                      const SizedBox(height: 26),
+                      Text(
+                        'The record of the century stands closed '
+                        'in the firm\u2019s book.',
+                        textAlign: TextAlign.center,
+                        style: brandSerif(
+                          fontSize: 15,
+                          color: kInkBrown.withValues(alpha: 0.75),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 16,
+                        runSpacing: 12,
+                        children: <Widget>[
+                          DeskPlaque(
+                            label: 'The Era Report Card',
+                            width: 300,
+                            onPressed: _openReportCard,
+                          ),
+                          DeskPlaque(
+                            label: 'Your Firms',
+                            semanticsLabel:
+                                'Take the close and return to the office',
+                            width: 300,
+                            onPressed: _completing ? null : _forward,
+                          ),
+                        ],
+                      ),
+                      if (_completing) ...<Widget>[
+                        const SizedBox(height: 12),
+                        Text(
+                          'The close is being recorded.',
+                          textAlign: TextAlign.center,
+                          style: brandSerif(fontSize: 15, color: kInkBrown),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -2425,6 +3151,33 @@ class _EraReportCardPageState extends State<EraReportCardPage> {
       _section('The Dynasty', report.dynastyLines, report.dynastyBand),
       if (report.ventureFeed.isNotEmpty) ventureFeedPanel(report),
     ];
+    // At the century's close, Era 9's card carries the
+    // Legacy Report beneath it (Decision 172): the
+    // century's account stands on the era's own surface,
+    // in Era 9's words, for as long as the firm stands in
+    // its last era.
+    if (closedRecord == null &&
+        report.eraIndex == 9 &&
+        centuryCloseReached(era, session.engine.clock.currentDate)) {
+      final LegacyReport legacy = legacyReportFor(
+        session: session,
+        circleRoster: _circleRoster,
+      );
+      sections.add(
+        const _EraHeading('The Legacy Report \u2014 The Century\u2019s Account'),
+      );
+      sections.add(_section('The Firm', legacy.firmLines, legacy.firmBand));
+      sections.add(
+        _section('The Client Book', legacy.bookLines, legacy.bookBand),
+      );
+      sections.add(
+        _section('The Inner Circle', legacy.circleLines, legacy.circleBand),
+      );
+      sections.add(_section('The House', legacy.houseLines, legacy.houseBand));
+      sections.add(
+        _section('The Dynasty', legacy.dynastyLines, legacy.dynastyBand),
+      );
+    }
     if (closedRecord == null && era.closedEras.isNotEmpty) {
       sections.add(const _EraHeading('Closed Eras'));
       for (final ClosedEraRecord record in era.closedEras) {

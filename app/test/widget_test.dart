@@ -9292,8 +9292,9 @@ void main() {
   // The Legacy Report at 2026 (Decisions 13 and 99): the
   // card read in the century's last era carries the same
   // bands by the same machinery, and the vocabulary stands
-  // keyed per era at its one choice point — Era 1's settled
-  // set, read by every era until its own is authored.
+  // keyed per era at its one choice point — each era's own
+  // settled set as its line authored it, Era 9's by
+  // Decision 173 (the Era 9 transition build).
   testWidgets('The Legacy Report at 2026 carries the bands', (
     WidgetTester tester,
   ) async {
@@ -9301,7 +9302,7 @@ void main() {
     expect(reportCardVocabularyForEra(1).firm.strong, 'Sound');
     expect(reportCardVocabularyForEra(1).firm.middle, 'Strained');
     expect(reportCardVocabularyForEra(1).firm.weak, 'Failing');
-    expect(reportCardVocabularyForEra(9), same(kEra1ReportCardVocabulary));
+    expect(reportCardVocabularyForEra(9), same(kEra9ReportCardVocabulary));
 
     final MarketDataPack pack = const PackLoader().loadFromJsonString(
       File('assets/packs/starter-1926-h1.json').readAsStringSync(),
@@ -9369,24 +9370,33 @@ void main() {
 
     final EraReport report = computeEraReport(session: session);
     expect(report.eraIndex, 9);
-    expect(report.firmBand, 'Strained');
-    expect(report.bookBand, 'Fair');
-    expect(report.circleBand, 'Cordial');
-    expect(report.houseBand, 'Single Handed');
-    expect(report.dynastyBand, 'Unbroken');
+    expect(report.firmBand, 'Holding From Home');
+    expect(report.bookBand, 'Watching From Home');
+    expect(report.circleBand, 'Heard in Time');
+    expect(report.houseBand, 'One Desk at the Kitchen Table');
+    expect(report.dynastyBand, 'Standing at the Century\u2019s Close');
 
     await tester.pumpWidget(
       MaterialApp(home: EraReportCardPage(session: session)),
     );
     await _settleUntil(
       tester,
-      () => find.text('Standing: Unbroken.').evaluate().isNotEmpty,
+      () =>
+          find.text('Standing: Standing at the Century\u2019s Close.')
+              .evaluate()
+              .isNotEmpty,
     );
-    expect(find.text('Standing: Strained.'), findsOneWidget);
-    expect(find.text('Standing: Fair.'), findsOneWidget);
-    expect(find.text('Standing: Cordial.'), findsOneWidget);
-    expect(find.text('Standing: Single Handed.'), findsOneWidget);
-    expect(find.text('Standing: Unbroken.'), findsOneWidget);
+    expect(find.text('Standing: Holding From Home.'), findsOneWidget);
+    expect(find.text('Standing: Watching From Home.'), findsOneWidget);
+    expect(find.text('Standing: Heard in Time.'), findsOneWidget);
+    expect(
+      find.text('Standing: One Desk at the Kitchen Table.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Standing: Standing at the Century\u2019s Close.'),
+      findsOneWidget,
+    );
   });
 
   // The boundary (the era report card build): a clock standing
@@ -11275,14 +11285,14 @@ void main() {
       group('Company Profiles').blocks.single.line,
       contains('thirty companies stand on the same pair of records'),
     );
-    // The News group spans all eight decks since the Era 8
+    // The News group spans all nine decks since the Era 9
     // transition build (Dec 18, 2026): the later decks'
     // carriers stand in the record beside the Chronicle,
     // each source cited once with the run of its issues.
-    expect(group('News').citations, hasLength(150));
+    expect(group('News').citations, hasLength(168));
     expect(
       group('News').citations.first,
-      'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 3, 2009',
+      'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 4, 2020',
     );
     expect(group('News').citations, contains('Maloney Act, Jun 25, 1938'));
     expect(
@@ -11292,7 +11302,7 @@ void main() {
     expect(
       group('News').blocks.single.line,
       contains(
-        '469 items from 406 issues of 150 '
+        '529 items from 466 issues of 168 '
         'chronicles of the trade',
       ),
     );
@@ -11589,7 +11599,7 @@ void main() {
       await reveal(find.text('News'));
       await reveal(
         find.text(
-          'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 3, 2009',
+          'Commercial and Financial Chronicle, Jan 2, 1926 – Jan 4, 2020',
         ),
       );
       await reveal(find.text('Stock Prices'));
@@ -14701,7 +14711,7 @@ void main() {
     }
     // The combined catalog resolves both eras' records
     // (125 with Era 5's book, the Era 5 transition build).
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     expect(
       ventureRecordFor('philadelphia-electric-refunding')!.catalogRef,
       'E2-01',
@@ -15016,7 +15026,7 @@ void main() {
     // 47 with Era 8's book merged (the Era 8 transition
     // build): the five new clients of the smartphone years
     // stand in the same roster.
-    expect(clients.people.length, 47);
+    expect(clients.people.length, 52);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
@@ -15254,7 +15264,7 @@ void main() {
     );
     expect(german.stages[6].valueAfterCents, 375000);
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 20);
+    expect(young.stages.length, 21);
     expect(young.stages[3].valueAfterCents, 400000);
     expect(young.stages[4].valueAfterCents, 425000);
     // The tail's last stage stands since the Era 8 build as
@@ -15262,12 +15272,12 @@ void main() {
     // the carried mark (Decision 166): the record carries
     // no final outcome anywhere, its closing reserved to
     // Era 9's book.
-    expect(young.stages.last.kind, VentureStageKind.interimMark);
+    expect(young.stages[19].kind, VentureStageKind.interimMark);
     expect(
-      young.stages.last.date,
+      young.stages[19].date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
-    expect(young.stages.last.valueAfterCents, 425000);
+    expect(young.stages[19].valueAfterCents, 425000);
     expect(
       young.stages.any(
         (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
@@ -15689,13 +15699,13 @@ void main() {
     expect(circle.forInvestor('ben-grahame-3'), isNotNull);
     expect(circle.forInvestor('warren-buffitt'), isNotNull);
     expect(circle.forInvestor('philip-fissher'), isNotNull);
-    expect(circle.investors.length, 52);
+    expect(circle.investors.length, 58);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
     expect(rivals.forHouse('dean-witter-company'), isNotNull);
     expect(rivals.forHouse('aw-jones-company'), isNotNull);
-    expect(rivals.houses.length, 45);
+    expect(rivals.houses.length, 46);
   });
 
   // The changeover into Era 3, in Mockup 34's composition
@@ -15935,7 +15945,7 @@ void main() {
 
   test('The Era 4 catalog stands as researched', () {
     expect(kEra4VentureCatalog.length, 25);
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     for (final VentureRecord record in kEra4VentureCatalog) {
       expect(record.allottedCents, 500000, reason: record.id);
       for (int i = 1; i < record.stages.length; i++) {
@@ -15969,7 +15979,7 @@ void main() {
     );
     final VentureRecord young = ventureRecordFor('young-loan')!;
     expect(
-      young.stages.last.date,
+      young.stages[19].date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
   });
@@ -16395,17 +16405,17 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 47);
+    expect(book.people.length, 52);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 52);
+    expect(circle.investors.length, 58);
     expect(circle.forInvestor('gerald-tsay'), isNotNull);
     expect(circle.forInvestor('henry-singletown'), isNotNull);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 45);
+    expect(rivals.houses.length, 46);
   });
 
   testWidgets('The Era 4 changeover stands with the '
@@ -16641,7 +16651,7 @@ void main() {
 
   test('The Era 5 catalog stands as researched', () {
     expect(kEra5VentureCatalog.length, 27);
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     for (final VentureRecord record in kEra5VentureCatalog) {
       for (int i = 1; i < record.stages.length; i++) {
         expect(
@@ -16672,7 +16682,7 @@ void main() {
     // the Era 8 build as the last payment in interim form
     // (Decision 166).
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 20);
+    expect(young.stages.length, 21);
     final VentureStage tribunal = young.stages[6];
     expect(tribunal.date, const GameDate(year: 1980, month: 5, day: 16));
     expect(tribunal.kind, VentureStageKind.interimMark);
@@ -16683,9 +16693,9 @@ void main() {
     expect(maturity.kind, VentureStageKind.interimMark);
     expect(maturity.valueAfterCents, 425000);
     expect(maturity.feeCents, 0);
-    expect(young.stages.last.kind, VentureStageKind.interimMark);
+    expect(young.stages[19].kind, VentureStageKind.interimMark);
     expect(
-      young.stages.last.date,
+      young.stages[19].date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
     expect(
@@ -17257,15 +17267,15 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 47);
+    expect(book.people.length, 52);
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 52);
+    expect(circle.investors.length, 58);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 45);
+    expect(rivals.houses.length, 46);
     expect(rivals.forHouse('charles-schwab-company'), isNotNull);
   });
 
@@ -17516,7 +17526,7 @@ void main() {
 
   test('The Era 6 catalog stands as researched', () {
     expect(kEra6VentureCatalog.length, 29);
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     for (final VentureRecord record in kEra6VentureCatalog) {
       for (int i = 1; i < record.stages.length; i++) {
         expect(
@@ -17556,16 +17566,16 @@ void main() {
     // build as the last payment in interim form
     // (Decision 166).
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 20);
+    expect(young.stages.length, 21);
     final VentureStage funding = young.stages[8];
     expect(funding.date, const GameDate(year: 1990, month: 10, day: 3));
     expect(funding.kind, VentureStageKind.interimMark);
     expect(funding.stageWord, 'Interest Funded');
     expect(funding.valueAfterCents, 425000);
     expect(funding.feeCents, 0);
-    expect(young.stages.last.kind, VentureStageKind.interimMark);
+    expect(young.stages[19].kind, VentureStageKind.interimMark);
     expect(
-      young.stages.last.date,
+      young.stages[19].date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
     expect(
@@ -17959,7 +17969,7 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 47);
+    expect(book.people.length, 52);
     expect(book.forClient('michael-del'), isNotNull);
     expect(book.forClient('bill-gaites'), isNotNull);
     expect(book.forClient('jeff-bezzos'), isNotNull);
@@ -17968,11 +17978,11 @@ void main() {
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 52);
+    expect(circle.investors.length, 58);
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 45);
+    expect(rivals.houses.length, 46);
     expect(rivals.forHouse('etrade-securities'), isNotNull);
     expect(rivals.forHouse('franklin-templeton'), isNotNull);
   });
@@ -18354,7 +18364,7 @@ void main() {
 
   test('The Era 7 catalog stands as researched', () {
     expect(kEra7VentureCatalog.length, 28);
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     for (final VentureRecord record in kEra7VentureCatalog) {
       for (int i = 1; i < record.stages.length; i++) {
         expect(
@@ -18395,7 +18405,7 @@ void main() {
     // PAYMENT in interim form (Decision 166), the closing
     // reserved to Era 9's book.
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 20);
+    expect(young.stages.length, 21);
     for (int i = 0; i < 9; i++) {
       final VentureStage instalment = young.stages[9 + i];
       expect(
@@ -18407,9 +18417,9 @@ void main() {
       expect(instalment.valueAfterCents, 425000);
       expect(instalment.feeCents, 0);
     }
-    expect(young.stages.last.kind, VentureStageKind.interimMark);
+    expect(young.stages[19].kind, VentureStageKind.interimMark);
     expect(
-      young.stages.last.date,
+      young.stages[19].date,
       const GameDate(year: 2010, month: 10, day: 3),
     );
     expect(
@@ -18729,7 +18739,7 @@ void main() {
     final ClientRoster book = (await tester.runAsync(
       () => loadClientRoster(),
     ))!;
-    expect(book.people.length, 47);
+    expect(book.people.length, 52);
     expect(book.forClient('steve-jobes'), isNotNull);
     expect(book.forClient('larry-paige'), isNotNull);
     expect(book.forClient('mark-zuckerburg'), isNotNull);
@@ -18742,7 +18752,7 @@ void main() {
     final CircleRoster circle = (await tester.runAsync(
       () => loadCircleRoster(),
     ))!;
-    expect(circle.investors.length, 52);
+    expect(circle.investors.length, 58);
     // The circle seats no one new in Era 8: its Era 8
     // records are the six carried seats' own, and both
     // closing seats stand emptied in the era — Bogell's
@@ -18760,7 +18770,7 @@ void main() {
     final RivalRoster rivals = (await tester.runAsync(
       () => loadRivalRoster(),
     ))!;
-    expect(rivals.houses.length, 45);
+    expect(rivals.houses.length, 46);
     expect(rivals.forHouse('lehman-brothers'), isNotNull);
     expect(rivals.forHouse('du-pont-glore-forgan-and-company'), isNotNull);
     expect(rivals.forHouse('donaldson-lufkin-and-jenrette'), isNotNull);
@@ -19048,26 +19058,60 @@ void main() {
       assistantRoleTitle(forYear: 2019),
       'Senior Research Analyst and Applications Coordinator',
     );
-    expect(assistantRoleTitle(forYear: 2020), 'AI-Era Research Assistant');
+    // Decision 171's keying (the Era 9 transition build):
+    // the Applications Coordinator through 2022, the
+    // Machine Research Coordinator 2023 to 2024, the
+    // Machine Coordinator from 2025 \u2014 the last title the
+    // game's assistants will carry.
+    expect(
+      assistantRoleTitle(forYear: 2020),
+      'Senior Research Analyst and Applications Coordinator',
+    );
+    expect(
+      assistantRoleTitle(forYear: 2022),
+      'Senior Research Analyst and Applications Coordinator',
+    );
+    expect(
+      assistantRoleTitle(forYear: 2023),
+      'Senior Research Analyst and Machine Research Coordinator',
+    );
+    expect(
+      assistantRoleTitle(forYear: 2024),
+      'Senior Research Analyst and Machine Research Coordinator',
+    );
+    expect(
+      assistantRoleTitle(forYear: 2025),
+      'Senior Research Analyst and Machine Coordinator',
+    );
+    expect(
+      assistantRoleTitle(forYear: 2026),
+      'Senior Research Analyst and Machine Coordinator',
+    );
     // The Application Hand's arrival stands authored
     // under its own heading; her 2019 departure stands
-    // on the short built form, her authored passage
-    // standing in Era 9 research's keeping.
+    // authored since the Era 9 build (Decision 170's
+    // adoption), and the Machine Hand's arrival stands
+    // authored under its own heading (Decision 171).
     expect(changeoverArrivalPassage(7), kEra8ArrivalPassage);
     expect(
       changeoverArrivalHeading(7),
       'The New Hand at the Pocket Desk',
     );
-    expect(changeoverDeparturePassage(8), isNull);
+    expect(changeoverDeparturePassage(8), kEra9DeparturePassage);
     expect(
-      assistantDepartureReason(8),
-      'is leaving to write the great novel of the recovery',
+      changeoverDepartureHeading(8),
+      'The Application Hand Takes Her Leave to Write',
+    );
+    expect(changeoverArrivalPassage(8), kEra9ArrivalPassage);
+    expect(
+      changeoverArrivalHeading(8),
+      'The New Hand at the Reading Desk',
     );
   });
 
   test('The Era 8 catalog stands as researched', () {
     expect(kEra8VentureCatalog.length, 28);
-    expect(kVentureCatalog.length, 210);
+    expect(kVentureCatalog.length, 240);
     for (final VentureRecord record in kEra8VentureCatalog) {
       for (int i = 1; i < record.stages.length; i++) {
         expect(
@@ -19106,7 +19150,7 @@ void main() {
     // not even at its last payment, its closing reserved
     // to Era 9's book.
     final VentureRecord young = ventureRecordFor('young-loan')!;
-    expect(young.stages.length, 20);
+    expect(young.stages.length, 21);
     final VentureStage instalment2009 = young.stages[18];
     expect(
       instalment2009.date,
@@ -19525,13 +19569,21 @@ void main() {
     );
     expect(find.text('Era 8 \u2014 The Report Card Closes'), findsOneWidget);
     expect(find.text('Carried from the Venture Ledger'), findsOneWidget);
-    // The Application Hand departs on the build's
-    // standing short form (Decision 158): her authored
-    // passage is Era 9 research's to write, and none was
-    // invented here.
+    // The Application Hand departs on the adopted
+    // passage (Decision 170, the Era 9 build's named
+    // amendment of the short form the Era 8 build carried
+    // at this turn; Mockup 46 stands as drawn).
     expect(
-      find.textContaining('great novel of the recovery'),
+      find.text('The Application Hand Takes Her Leave to Write'),
       findsOneWidget,
+    );
+    expect(
+      find.textContaining('The book is the recovery\u2019s own story'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('is leaving to write the great novel'),
+      findsNothing,
     );
     expect(find.text('The New Hand at the Pocket Desk'), findsNothing);
     // No move stands at this turn — Era 9 keeps the
@@ -19542,26 +19594,38 @@ void main() {
       find.text('The Pandemic and the AI Era, 2020 to 2026'),
       findsOneWidget,
     );
-    // The Assistant Arrives stands in the standing short
-    // form, its passage unauthored.
-    expect(find.text('The Assistant Arrives'), findsOneWidget);
+    // The Machine Hand's arrival stands authored under
+    // its own heading (Decision 171), with her opening
+    // title on the panel.
+    expect(find.text('The New Hand at the Reading Desk'), findsOneWidget);
     expect(
       find.textContaining('A new assistant takes the desk as the era opens'),
+      findsNothing,
+    );
+    // Era 9's panel reads its own authored vocabulary
+    // (Decision 173) in the standing dress, and states
+    // the thresholds in the long form like every other
+    // opening panel.
+    expect(
+      find.textContaining(
+        'Out the Other Side, and Larger \u00b7 Holding From Home \u00b7 '
+        'Caught in the Fall',
+      ),
       findsOneWidget,
     );
-    // Era 9's panel reads Era 1's standing vocabulary in
-    // the standing dress, and states the thresholds in
-    // the short form that passed to it at this turn.
-    expect(find.textContaining('Sound \u00b7 Strained \u00b7 Failing'), findsOneWidget);
+    expect(
+      find.textContaining('Sound \u00b7 Strained \u00b7 Failing'),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('The words are new; the thresholds they stand on'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining(
         'The thresholds beneath the words are the settled '
         'thresholds of the card, unmoved.',
       ),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('The words are new; the thresholds they stand on'),
       findsNothing,
     );
     // The feed froze whole, the Young Loan standing at
@@ -19583,6 +19647,636 @@ void main() {
       find.textContaining('stands carried through performing, not closed'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('The merged rosters carry Era 9 people, and '
+      'the circle stands at its final standing', (
+    WidgetTester tester,
+  ) async {
+    final ClientRoster book = (await tester.runAsync(
+      () => loadClientRoster(),
+    ))!;
+    expect(book.people.length, 52);
+    // Era 9's five new clients stand in the merged book;
+    // none of the nineteen carried names closes inside
+    // the era.
+    expect(book.forClient('rihannae'), isNotNull);
+    expect(book.forClient('kim-kardashiane'), isNotNull);
+    expect(book.forClient('ryan-reynoldes'), isNotNull);
+    expect(book.forClient('lionel-messie'), isNotNull);
+    expect(book.forClient('jensen-huange'), isNotNull);
+    expect(book.forClient('taylor-swifte'), isNotNull);
+    final CircleRoster circle = (await tester.runAsync(
+      () => loadCircleRoster(),
+    ))!;
+    expect(circle.investors.length, 58);
+    // The two empty seats fill at the era's opening
+    // standing in Era 8's named order: Tepperr seated,
+    // and Simonns seated late and honestly, his seat
+    // closing by his death on May 10, 2024.
+    expect(circle.forInvestor('david-tepperr'), isNotNull);
+    expect(circle.forInvestor('james-simonns'), isNotNull);
+    expect(
+      circle.forInvestor('james-simonns')!.exitKind,
+      CircleExitKind.death,
+    );
+    expect(
+      circle.forInvestor('james-simonns')!.exitDate,
+      const GameDate(year: 2024, month: 5, day: 10),
+    );
+    expect(circle.forInvestor('david-tepperr')!.exitDate, isNull);
+    final RivalRoster rivals = (await tester.runAsync(
+      () => loadRivalRoster(),
+    ))!;
+    expect(rivals.houses.length, 46);
+    // The era's one arrival stands in the merged
+    // register, beside the two houses the era closed.
+    expect(rivals.forHouse('coinbase'), isNotNull);
+    expect(rivals.forHouse('etrade-securities'), isNotNull);
+    expect(rivals.forHouse('ameritrade'), isNotNull);
+  });
+
+  test('Era 9 stands in its own vocabulary over the settled '
+      'thresholds, and the close stands on its own standing', () {
+    final ReportCardVocabulary vocabulary = reportCardVocabularyForEra(9);
+    expect(vocabulary.firm.strong, 'Out the Other Side, and Larger');
+    expect(vocabulary.firm.middle, 'Holding From Home');
+    expect(vocabulary.firm.weak, 'Caught in the Fall');
+    expect(vocabulary.clientBook.strong, 'Stayed Through the Fall');
+    expect(vocabulary.clientBook.middle, 'Watching From Home');
+    expect(vocabulary.clientBook.weak, 'Sold in the Panic');
+    expect(vocabulary.innerCircle.strong, 'Heard at Once');
+    expect(vocabulary.innerCircle.middle, 'Heard in Time');
+    expect(vocabulary.innerCircle.weak, 'No Answer');
+    expect(vocabulary.house.strong, 'Every Desk Staffed');
+    expect(vocabulary.house.middle, 'Two Desks Staffed');
+    expect(vocabulary.house.weak, 'One Desk at the Kitchen Table');
+    expect(vocabulary.dynasty.strong, 'Standing at the Century\u2019s Close');
+    expect(vocabulary.dynasty.middle, 'Fallen Once, and Standing Again');
+    expect(vocabulary.dynasty.weak, 'Fallen Again and Again');
+    // Era 8's set stands untouched beside it.
+    expect(reportCardVocabularyForEra(8).firm.strong, 'Back Above Water');
+    // The century's close (Decision 172): no changeover
+    // stands at Era 9's end in either direction of the
+    // machinery, and the close stands reached only past
+    // December 31, 2026, in Era 9 alone.
+    expect(changeoverDeparturePassage(9), isNull);
+    expect(changeoverArrivalPassage(9), isNull);
+    final EraState era9 = EraState(
+      eraIndex: 9,
+      eraStartedOn: const GameDate(year: 2020, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+    );
+    expect(
+      centuryCloseReached(
+        era9,
+        const GameDate(year: 2026, month: 12, day: 31),
+      ),
+      isFalse,
+    );
+    expect(
+      centuryCloseReached(era9, const GameDate(year: 2027, month: 1, day: 1)),
+      isTrue,
+    );
+    final EraState era8 = EraState(
+      eraIndex: 8,
+      eraStartedOn: const GameDate(year: 2009, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+    );
+    expect(
+      centuryCloseReached(era8, const GameDate(year: 2027, month: 1, day: 1)),
+      isFalse,
+    );
+    expect(
+      kCenturyCloseMorning,
+      const GameDate(year: 2026, month: 12, day: 31),
+    );
+    // The closing word stands in its own keeping, apart
+    // from the changeover maps entire.
+    expect(kCenturyCloseClosingWord.length, 3);
+    expect(
+      kCenturyCloseClosingWord.first,
+      startsWith('The assistant is not leaving'),
+    );
+  });
+
+  test('The Era 9 catalog stands as researched', () {
+    expect(kEra9VentureCatalog.length, 30);
+    expect(kVentureCatalog.length, 240);
+    for (final VentureRecord record in kEra9VentureCatalog) {
+      for (int i = 1; i < record.stages.length; i++) {
+        expect(
+          record.stages[i].date >= record.stages[i - 1].date,
+          isTrue,
+          reason: record.id,
+        );
+      }
+    }
+    // The era's bands stand on the catalog's own section
+    // groupings, keyed on the offer year as every era's
+    // bands are: the private rounds record (E9-17) reads
+    // in the first band on its 2021 offering, its fall
+    // standing in the second section's prose. Era 8's
+    // last band stands restored to its own count beside
+    // them.
+    expect(ventureEraBand('2020-2021').length, 16);
+    expect(ventureEraBand('2022-2024').length, 7);
+    expect(ventureEraBand('2024-2026').length, 7);
+    expect(ventureEraBand('2017-2019').length, 8);
+    // The era's last record stands open at its mark at
+    // the close: no final outcome stands on it.
+    final VentureRecord last = ventureRecordFor('largest-offering-2026')!;
+    expect(
+      last.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+    // The Young Loan closes in this book at its opening
+    // standing (Decision 181): a twenty-first stage at
+    // January 1, 2020 whose word reads Closed, at the
+    // carried mark, no fee, and NO final outcome anywhere
+    // on the record \u2014 the closing books no cash, on the
+    // U-10 precedent entire.
+    final VentureRecord young = ventureRecordFor('young-loan')!;
+    expect(young.stages.length, 21);
+    final VentureStage closing = young.stages[20];
+    expect(closing.date, const GameDate(year: 2020, month: 1, day: 1));
+    expect(closing.kind, VentureStageKind.interimMark);
+    expect(closing.stageWord, 'Closed');
+    expect(closing.valueAfterCents, 425000);
+    expect(closing.feeCents, 0);
+    expect(closing.note, contains('The record closes in this book'));
+    expect(closing.note, contains('The record stands closed.'));
+    expect(
+      young.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+    // The municipal loan takes no Era 9 stage and stands
+    // at its final standing (Decision 182): carried
+    // through performing at $3,750, not closed, its last
+    // stage still March 31, 1963.
+    final VentureRecord german = ventureRecordFor('german-municipal-loan')!;
+    expect(german.stages.length, 8);
+    expect(
+      german.stages.any((VentureStage stage) => stage.date.year >= 2020),
+      isFalse,
+    );
+    expect(
+      german.stages.any(
+        (VentureStage stage) => stage.kind == VentureStageKind.finalOutcome,
+      ),
+      isFalse,
+    );
+  });
+
+  test('The Era 9 deck carries its markings as data', () {
+    final NewsDeck deck = parseNewsDeck(
+      File('assets/news/news-deck-era9.json').readAsStringSync(),
+    );
+    expect(deck.items.length, 60);
+    expect(deck.items.where((NewsItem item) => item.isAnnouncement).length, 4);
+    final List<NewsItem> bigDays = deck.items
+        .where((NewsItem item) => item.isBigEventDay)
+        .toList();
+    expect(bigDays.length, 5);
+    expect(
+      bigDays.map((NewsItem item) => item.date),
+      containsAll(<GameDate>[
+        const GameDate(year: 2020, month: 3, day: 16),
+        const GameDate(year: 2020, month: 3, day: 23),
+        const GameDate(year: 2021, month: 1, day: 27),
+        const GameDate(year: 2024, month: 8, day: 5),
+        const GameDate(year: 2025, month: 4, day: 4),
+      ]),
+    );
+    for (final NewsItem item in deck.items) {
+      expect(item.date.year, inInclusiveRange(2020, 2026));
+    }
+    expect(deck.items.first.date, const GameDate(year: 2020, month: 1, day: 4));
+    expect(deck.items.last.date, const GameDate(year: 2026, month: 12, day: 31));
+    // The newspaper holds its online form through the
+    // era's close \u2014 the successor-form question closed
+    // for the century.
+    expect(
+      newspaperFormForDate(const GameDate(year: 2026, month: 12, day: 31)),
+      NewspaperForm.online,
+    );
+  });
+
+  test('The wage cap keys twice inside Era 9, and SIPC '
+      'stands unmoved entire', () {
+    // Decision 178: $13,650 standing, $15,150 from
+    // April 1, 2022, $17,150 from April 1, 2025 \u2014 180
+    // days and the fourth rank throughout, and $17,150
+    // the last wage figure the game will ever carry.
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 2022, month: 3, day: 31),
+      ),
+      1365000,
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 2022, month: 4, day: 1),
+      ),
+      1515000,
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 2025, month: 3, day: 31),
+      ),
+      1515000,
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 2025, month: 4, day: 1),
+      ),
+      1715000,
+    );
+    expect(
+      bankruptcyWagePriorityCapCents(
+        const GameDate(year: 2026, month: 12, day: 31),
+      ),
+      1715000,
+    );
+    expect(
+      bankruptcyWagePriorityWindowWords(
+        const GameDate(year: 2024, month: 6, day: 1),
+      ),
+      'last one hundred eighty days',
+    );
+    expect(
+      bankruptcyWagePriorityRank(const GameDate(year: 2024, month: 6, day: 1)),
+      'fourth',
+    );
+    // Decision 180: $500,000 and $250,000 cash at every
+    // date of the era, no keying point inside it.
+    expect(
+      sipcLimitPerCustomerCents(const GameDate(year: 2020, month: 1, day: 1)),
+      50000000,
+    );
+    expect(
+      sipcCashLimitPerCustomerCents(
+        const GameDate(year: 2020, month: 1, day: 1),
+      ),
+      25000000,
+    );
+    expect(
+      sipcCashLimitPerCustomerCents(
+        const GameDate(year: 2026, month: 12, day: 31),
+      ),
+      25000000,
+    );
+    // Decision 179: the capital test stands unmoved.
+    expect(
+      capitalTestNetCapitalFloorCents(
+        const GameDate(year: 2025, month: 6, day: 1),
+      ),
+      25000000,
+    );
+  });
+
+  test('Dial-up closes to new purchase in October 2025, '
+      'the reading machine enters in November 2023, and '
+      'the office empties on its dates', () {
+    // Decision 174: the dial-up entry stands open to
+    // September 30, 2025 and closed from October 1,
+    // 2025; holdings stand, the gate being the purchase.
+    final FixtureCatalogEntry dialUp = fixtureCatalogEntry(
+      'internet-connection',
+    )!;
+    expect(
+      dialUp.availableOn(const GameDate(year: 2025, month: 9, day: 30)),
+      isTrue,
+    );
+    expect(
+      dialUp.availableOn(const GameDate(year: 2025, month: 10, day: 1)),
+      isFalse,
+    );
+    // Decision 175: broadband carries at its standing
+    // point entire.
+    final FixtureCatalogEntry broadband = fixtureCatalogEntry(
+      'broadband-connection',
+    )!;
+    expect(broadband.monthlyLeaseCents, 3995);
+    expect(
+      broadband.availableOn(const GameDate(year: 2026, month: 12, day: 31)),
+      isTrue,
+    );
+    // Decision 176: the reading machine at the
+    // documented point, $30 per user per month from
+    // November 1, 2023.
+    final FixtureCatalogEntry reading = fixtureCatalogEntry(
+      'reading-machine',
+    )!;
+    expect(reading.monthlyLeaseCents, 3000);
+    expect(
+      reading.availableOn(const GameDate(year: 2023, month: 10, day: 31)),
+      isFalse,
+    );
+    expect(
+      reading.availableOn(const GameDate(year: 2023, month: 11, day: 1)),
+      isTrue,
+    );
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(readingMachineStanding(house), isFalse);
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'reading-machine',
+        boughtOn: GameDate(year: 2023, month: 11, day: 1),
+        pricePaidCents: 0,
+      ),
+    );
+    expect(readingMachineStanding(house), isTrue);
+    // The Teleregister's note carries its ninth pass,
+    // closed empty \u2014 the register item closes with the
+    // century.
+    expect(
+      fixtureRegisterEntry(
+        'teleregister-board',
+      )!.standingNote.contains('ninth pass'),
+      isTrue,
+    );
+    // Decision 177: the emptied office on its documented
+    // dates \u2014 emptied from March 23, 2020, the first
+    // brokers back from May 26, 2020, the fuller house
+    // from June 1, 2021, and never restored whole inside
+    // the span.
+    expect(era9RoomFormStanding(const GameDate(year: 2019, month: 12, day: 31)), isFalse);
+    expect(era9RoomFormStanding(const GameDate(year: 2020, month: 1, day: 1)), isTrue);
+    expect(
+      officeEmptiedStanding(const GameDate(year: 2020, month: 3, day: 22)),
+      isFalse,
+    );
+    expect(
+      officeEmptiedStanding(const GameDate(year: 2020, month: 3, day: 23)),
+      isTrue,
+    );
+    expect(
+      officeEmptiedStanding(const GameDate(year: 2020, month: 5, day: 25)),
+      isTrue,
+    );
+    expect(
+      officeEmptiedStanding(const GameDate(year: 2020, month: 5, day: 26)),
+      isFalse,
+    );
+    expect(
+      officeReducedStanding(const GameDate(year: 2020, month: 5, day: 26)),
+      isTrue,
+    );
+    expect(
+      officeReducedStanding(const GameDate(year: 2021, month: 5, day: 31)),
+      isTrue,
+    );
+    expect(
+      officeReducedStanding(const GameDate(year: 2021, month: 6, day: 1)),
+      isFalse,
+    );
+  });
+
+  test('The wire carries fractional shares from January '
+      '2020, zero stands entire, and the fence stands at '
+      'its dated forms', () {
+    // Decision 184: fractional dealing at the wire only,
+    // from January 29, 2020, the Fidelity standing.
+    expect(
+      wireFractionalStanding(const GameDate(year: 2020, month: 1, day: 28)),
+      isFalse,
+    );
+    expect(
+      wireFractionalStanding(const GameDate(year: 2020, month: 1, day: 29)),
+      isTrue,
+    );
+    // Decision 185: zero stands entire through the era;
+    // the standing line carries the fractional, the
+    // overnight, and the T+1 faces from their mornings.
+    expect(wireTradeChargeCentsOn(const GameDate(year: 2024, month: 6, day: 1)), 0);
+    expect(
+      wireStandingLine(const GameDate(year: 2024, month: 6, day: 1)),
+      contains('Fractional shares stand dealt at the wire'),
+    );
+    expect(
+      wireStandingLine(const GameDate(year: 2024, month: 6, day: 1)),
+      contains('Settlement stands at T+1 since May 2024'),
+    );
+    expect(
+      wireStandingLine(const GameDate(year: 2019, month: 12, day: 31)),
+      isNot(contains('Fractional shares stand dealt at the wire')),
+    );
+    // The pooled share's TUNING road runs on.
+    expect(pooledWireSharePercent(const GameDate(year: 2021, month: 6, day: 1)), 55);
+    expect(pooledWireSharePercent(const GameDate(year: 2024, month: 6, day: 1)), 60);
+    // The fractional gates refuse in their order: before
+    // the standing, the form does not stand; below the
+    // thousandth, the order is too small; on a name the
+    // packs do not price, nothing executes.
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 2020, month: 6, day: 1),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'wire-fractional-test',
+      joinedOn: const GameDate(year: 2019, month: 1, day: 2),
+      standing: 60,
+      cashCents: 1000000,
+      wireOpenedOn: const GameDate(year: 2019, month: 6, day: 1),
+    );
+    final WireTradeResult early = wireBuyFractionalShares(
+      engine: engine,
+      account: account,
+      pack: pack,
+      companyID: 'any-name',
+      milliShares: 1500,
+      today: const GameDate(year: 2020, month: 1, day: 28),
+    );
+    expect(early.done, isFalse);
+    expect(early.message, contains('do not stand at the wire yet'));
+    final WireTradeResult small = wireBuyFractionalShares(
+      engine: engine,
+      account: account,
+      pack: pack,
+      companyID: 'any-name',
+      milliShares: 0,
+      today: const GameDate(year: 2020, month: 6, day: 1),
+    );
+    expect(small.done, isFalse);
+    expect(small.message, contains('thousandth of a share'));
+    final WireTradeResult unpriced = wireBuyFractionalShares(
+      engine: engine,
+      account: account,
+      pack: pack,
+      companyID: 'any-name',
+      milliShares: 1500,
+      today: const GameDate(year: 2020, month: 6, day: 1),
+    );
+    expect(unpriced.done, isFalse);
+    expect(unpriced.message, contains('No price stands for the name'));
+    expect(account.wireFractionalMilliShares, isEmpty);
+    // Decision 187: the pattern day trader fence at its
+    // dated forms \u2014 the 2001 form through June 3, 2026,
+    // the intraday standards named from June 4, 2026.
+    expect(
+      patternDayTraderFenceStanding(const GameDate(year: 2001, month: 9, day: 27)),
+      contains('No pattern day trader fence'),
+    );
+    expect(
+      patternDayTraderFenceStanding(const GameDate(year: 2026, month: 6, day: 3)),
+      contains('2001 form'),
+    );
+    expect(
+      patternDayTraderFenceStanding(const GameDate(year: 2026, month: 6, day: 4)),
+      contains('intraday margin standards'),
+    );
+  });
+
+  testWidgets('The century\u2019s close stands on Mockup 48: '
+      'no changeover, the closing word, and the Legacy '
+      'Report', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 2027, month: 1, day: 1),
+      headBroker: _eraBroker(ageYears: 84),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-century-close',
+      services: services,
+    );
+    session.clientBook = ClientBookState(
+      openedOn: opened,
+      difficulty: 'standard',
+      clients: <ClientAccountState>[],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.bankruptcy = BankruptcyState();
+    session.circle = seedInnerCircle(openedOn: opened);
+    session.era = EraState(
+      eraIndex: 9,
+      eraStartedOn: const GameDate(year: 2020, month: 1, day: 2),
+      firmCashAtStartCents: 1000000,
+      holdingsValueAtStartCents: 0,
+    );
+    session.ventures = VentureBookState(
+      openedOn: opened,
+      holdings: <VentureHolding>[
+        VentureHolding(
+          recordID: 'german-municipal-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 375000,
+          stagesLanded: 7,
+          acceptedOn: const GameDate(year: 1927, month: 8, day: 8),
+          settled: false,
+        ),
+        VentureHolding(
+          recordID: 'young-loan',
+          committedCents: 500000,
+          paidCents: 500000,
+          valueCents: 425000,
+          stagesLanded: 21,
+          acceptedOn: const GameDate(year: 1930, month: 6, day: 2),
+          settled: false,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: CenturyClosePage(session: session)),
+    );
+    await _settleUntilLong(
+      tester,
+      () => find
+          .textContaining('The Legacy Report \u2014 The Century\u2019s Account')
+          .evaluate()
+          .isNotEmpty,
+    );
+    expect(find.text('The Century\u2019s Close'), findsOneWidget);
+    expect(
+      find.text('The Century Closes \u2022 December 2026'),
+      findsOneWidget,
+    );
+    // No next-era panel and no move beat stand at this
+    // close: the firm stands in its standing hands.
+    expect(find.textContaining('Opens'), findsNothing);
+    expect(find.text('The Move to the New Building'), findsNothing);
+    // The closing word stands under its own heading.
+    expect(find.text('The Assistant, at the Close'), findsOneWidget);
+    expect(
+      find.textContaining('The assistant is not leaving'),
+      findsOneWidget,
+    );
+    // The feed stands at the close in Mockup 48's own
+    // form: the totals row in its closing heading, the
+    // no-carry-out line beneath it, the Young Loan's
+    // stage reading Closed for the first time in the
+    // line, and its closing stated in words.
+    expect(find.text('Standing at the Close'), findsOneWidget);
+    expect(
+      find.textContaining('No record carries out of this book'),
+      findsOneWidget,
+    );
+    expect(find.text('Closed'), findsWidgets);
+    expect(
+      find.textContaining(
+        'The Young Loan\u2019s record stands closed in this book',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'The municipal loan stands as it has stood since 1963',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('a final standing, and not an unfinished one'),
+      findsWidgets,
+    );
+    // The Legacy Report stands beneath the era's card,
+    // full width, in Era 9's words.
+    expect(
+      find.text('The Legacy Report \u2014 The Century\u2019s Account'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Nine eras stand closed in the firm\u2019s book'),
+      findsOneWidget,
+    );
+    // The footer's two plaques stand as drawn.
+    expect(find.text('The Era Report Card'), findsOneWidget);
+    expect(find.text('Your Firms'), findsOneWidget);
   });
 
   testWidgets('The Era 8 room stands redressed on Mockup '

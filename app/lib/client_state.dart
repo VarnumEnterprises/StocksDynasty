@@ -352,8 +352,11 @@ class ClientAccountState {
     this.indexFund = const IndexFundHolding(),
     Map<String, ClientEtfHolding>? etfHoldings,
     this.wireOpenedOn,
+    Map<String, int>? wireFractionalMilliShares,
   })  : holdings = holdings ?? <String, ClientHolding>{},
         etfHoldings = etfHoldings ?? <String, ClientEtfHolding>{},
+        wireFractionalMilliShares =
+            wireFractionalMilliShares ?? <String, int>{},
         history = history ?? <ClientHistoryEntry>[];
 
   /// The roster id of the client (lib/clients.dart).
@@ -425,6 +428,18 @@ class ClientAccountState {
   /// before the wire was built.
   GameDate? wireOpenedOn;
 
+  /// The account's fractional share standings on the wire,
+  /// by company id, in thousandths of a share (Decision
+  /// 184): the wire's own bookkeeping, at the Fidelity
+  /// form's precision of a thousandth of a share, keyed
+  /// January 29, 2020 — fractions are the house's
+  /// bookkeeping and do not travel: a transfer liquidates
+  /// them, in the houses' own terms, and no transfer
+  /// stands in the game. Empty on every account written
+  /// before the fractional form was built, and on every
+  /// account that never dealt in fractions.
+  final Map<String, int> wireFractionalMilliShares;
+
   /// The relationship's record, in the order it accrued.
   final List<ClientHistoryEntry> history;
 
@@ -442,6 +457,20 @@ class ClientAccountState {
       final PricePoint? point = pack.priceOf(entry.key, asOf: asOf);
       if (point != null) {
         total += point.closeEighths.settlementCents(shares: entry.value.shares);
+      }
+    }
+    // The wire's fractional standings (Decision 184):
+    // a fraction's value is its share of the whole
+    // share's price at the morning, settled half-up once
+    // per name, on the dividend settlement's discipline.
+    for (final MapEntry<String, int> entry
+        in wireFractionalMilliShares.entries) {
+      final PricePoint? point = pack.priceOf(entry.key, asOf: asOf);
+      if (point != null) {
+        final int perShareCents = point.closeEighths.settlementCents(
+          shares: 1,
+        );
+        total += (perShareCents * entry.value + 500) ~/ 1000;
       }
     }
     return total;
@@ -509,6 +538,13 @@ class ClientAccountState {
       wireOpenedOn: map['wireOpenedOn'] == null
           ? null
           : GameDate.fromJson(map['wireOpenedOn']),
+      wireFractionalMilliShares: <String, int>{
+        for (final MapEntry<String, Object?> entry
+            in (map['wireFractionalMilliShares'] as Map<String, Object?>? ??
+                    const <String, Object?>{})
+                .entries)
+          entry.key: (entry.value as num).toInt(),
+      },
       history: <ClientHistoryEntry>[
         for (final Object? entry in asArray(map['history'], 'history'))
           ClientHistoryEntry.fromJson(entry),
@@ -537,6 +573,8 @@ class ClientAccountState {
               entry.key: entry.value.toJson(),
           },
         if (wireOpenedOn != null) 'wireOpenedOn': wireOpenedOn!.toJson(),
+        if (wireFractionalMilliShares.isNotEmpty)
+          'wireFractionalMilliShares': wireFractionalMilliShares,
         if (instructionOverride != null)
           'instructionOverride': instructionOverride,
         'joinedOn': joinedOn.toJson(),
@@ -556,6 +594,7 @@ class ClientAccountState {
       other.indexFund == indexFund &&
       _etfHoldingsEqual(other.etfHoldings, etfHoldings) &&
       other.wireOpenedOn == wireOpenedOn &&
+      _mapEquals(other.wireFractionalMilliShares, wireFractionalMilliShares) &&
       _mapEquals(other.holdings, holdings) &&
       _listEquals(other.history, history);
 
@@ -576,6 +615,11 @@ class ClientAccountState {
           ),
         ),
         wireOpenedOn,
+        Object.hashAll(
+          wireFractionalMilliShares.entries.map(
+            (MapEntry<String, int> e) => Object.hash(e.key, e.value),
+          ),
+        ),
         Object.hashAll(
           holdings.entries.map(
             (MapEntry<String, ClientHolding> e) =>

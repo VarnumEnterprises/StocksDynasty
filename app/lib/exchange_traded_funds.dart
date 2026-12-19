@@ -87,6 +87,41 @@
 // one, and the other stands where Decision 155 left it —
 // in the deck and the encyclopedia, not on this list.
 //
+// THE ERA 9 STANDING (Decision 183, Dec 18, 2026), on
+// ERA9-INSTRUMENTS-DESIGN-2026-12-18-v1, Sections 1 and
+// 8: the plain index growth only, and no new dated
+// record stands added in this era — the study names no
+// new specific dated plain index launch for the desk
+// list (its U-2: no exhaustive census of plain index
+// launches was attempted, and the desk list's dated core
+// stands drawn from the sponsor records as earlier
+// eras' cores were), and the build invents none. The
+// dated core stands unmoved entire. Pricing standings:
+// the S&P 500, the S&P 100, the actual Dow, and the
+// Nasdaq-100 all entire and whole across 2020 to 2026,
+// every series running to December 11, 2026, the
+// delivered record's last step. VOO passing SPY in
+// assets on February 18, 2025 stands as the plain list's
+// era milestone — colour, no mechanic. The new kinds
+// stand in the deck and the encyclopedia, NOT on this
+// desk list: the actively managed funds (the
+// semi-transparent form of April 2, 2020; the largest
+// active fund of April 2023; the great conversions of
+// June 14, 2021 — no index measure behind any of them,
+// the ground Decision 167 stated), the coin trusts
+// (the futures fund of October 19, 2021, actively
+// managed in its own form; the spot funds of January
+// 11, 2024 and July 23, 2024), the single-stock daily
+// funds of July 14, 2022 (inside Decision 155's
+// daily-reset bar entire), the machine-themed funds
+// (actively managed, the era's emblem falling under the
+// active ground), and the defined-outcome funds (an
+// index plus a manager's overlay, not the plain form).
+// The bond family stands confirmed as Eras 7 and 8 left
+// it, no choice opened. The MidCap 400 stands a named
+// gap for a fourth era: MDY and IJH named, dated, and
+// unpriced at the century's close.
+//
 // THE PRICING: computed under label from the index measure
 // each fund tracks, WHERE A TRUE SERIES STANDS (the
 // study's T-4: the computation is TUNING in its whole

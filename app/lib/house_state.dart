@@ -598,7 +598,18 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         '2,250 dollars a month from 2019 on the '
         'schedule of services of Bloomberg Finance '
         'L.P., in the City of Miami agreement, order '
-        'dated May 17, 2019 (Decision 161).',
+        'dated May 17, 2019 (Decision 161). The premium '
+        'point\u2019s road runs on in Era 9 on the '
+        'vendor\u2019s renewal rates as reported: 2,500 '
+        'dollars a month from January 1, 2023, and '
+        '2,665 dollars a month from January 1, 2025 '
+        '(NeuGroup\u2019s reports of the vendor\u2019s '
+        'renewal letters, 2022 and October 9, 2024), '
+        'held at reported standing, one step below the '
+        'schedule point, and recorded here on the same '
+        'pattern \u2014 stated, not purchasable. A '
+        'further announced step from January 1, 2027 '
+        'stands outside the game\u2019s span entire.',
   ),
   FixtureCatalogEntry(
     id: 'desk-workstation-second',
@@ -679,6 +690,7 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
     priceCents: 0,
     monthlyLeaseCents: 1995,
     availableFrom: GameDate(year: 1995, month: 10, day: 1),
+    availableUntil: GameDate(year: 2025, month: 10, day: 1),
     sourceNote:
         'Unlimited access at 19 dollars and 95 '
         'cents a month, documented from the autumn of '
@@ -695,7 +707,16 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'figure of that season (AT&T WorldNet and '
         'EarthLink alike), and the settlement reads the '
         'rate standing in each month it covers at the '
-        'choice point above this catalog (Decision 151).',
+        'choice point above this catalog (Decision 151). '
+        'The connection closes to new purchase at '
+        'October 1, 2025 (Decision 174): the form\u2019s '
+        'principal bearer, America Online, discontinued '
+        'its dial-up service on September 30, 2025 '
+        '(announced August 2025), the Census having '
+        'counted 163,401 dial-up-only households in '
+        '2023 and the NetZero and Juno remnants standing '
+        'noted beside it. A connection held stands to '
+        'the era\u2019s end entire.',
   ),
   // The Era 7 entry (Decision 151, Dec 17, 2026; the
   // research of record is ERA7-FIXTURE-PRICES-2026-12-
@@ -735,7 +756,60 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'January 2001; the all-broadband average at 39 '
         'dollars in February 2004, 36 dollars in '
         'December 2005, and 34 dollars and 50 cents in '
-        'April 2008.',
+        'April 2008. The tariff point carries entire '
+        'through Era 9 (Decision 175): no successor '
+        'tariff in catalog form stands in the record of '
+        '2020 to 2026, and the era\u2019s road stands '
+        'documented beside the point \u2014 the Federal '
+        'Communications Commission\u2019s Urban Rate '
+        'Survey all-technology averages at 78 dollars '
+        'and 75 cents in 2020 rising to 98 dollars and '
+        '49 cents in 2025, and published business '
+        'starting prices of 70 dollars (Comcast '
+        'Business) and 65 dollars (Spectrum Business) '
+        '\u2014 published starting prices, not a tariff, '
+        'and the catalog keeps its documented point.',
+  ),
+  // The Era 9 entry (Decision 176, Dec 18, 2026; the
+  // research of record is ERA9-FIXTURE-PRICES-2026-12-
+  // 18-v1, Section 7): the reading machine, in its one
+  // documented priced form — the general office
+  // service's, the trade's own builds standing
+  // documented and unpriced beside it.
+  FixtureCatalogEntry(
+    id: 'reading-machine',
+    name: 'Reading Machine Service',
+    description:
+        'The reading machine, at the desk: the '
+        'machine\u2019s first pass over the morning\u2019s '
+        'filings, transcripts, and statements, each '
+        'summary standing with the documents it read '
+        'named beside it, for the assistant to check '
+        'against the documents themselves. The machine '
+        'prepares a reading; the broker\u2019s hand '
+        'confirms, as with every instrument in this '
+        'room.',
+    priceCents: 0,
+    monthlyLeaseCents: 3000,
+    availableFrom: GameDate(year: 2023, month: 11, day: 1),
+    sourceNote:
+        'The Microsoft 365 Copilot form: 30 dollars '
+        'per user per month, announced July 18, 2023 '
+        'and generally available November 1, 2023 '
+        '(Decision 176). The figure is the general '
+        'office service\u2019s; the opening standing\u2019s '
+        '300-seat minimum was removed in early 2024, a '
+        'launch term held at its standing. The '
+        'trade\u2019s own builds stand documented and '
+        'unpriced beside it: the Morgan Stanley '
+        'Assistant, fully live September 2023 over '
+        'some 100,000 documents; the JPMorgan LLM '
+        'Suite, summer 2024; the Goldman GS AI '
+        'Assistant, June 2025; and the public form of '
+        'November 30, 2022, restricted at the great '
+        'houses in early 2023. The consumer '
+        'subscription of February 2023 prices nothing '
+        'here.',
   ),
 ];
 
@@ -884,7 +958,13 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'or the board as a living service — the '
         'maker\u2019s line ended in 1981, twenty-eight '
         'years before the era opened — and '
-        'Decision 162 builds nothing for it.',
+        'Decision 162 builds nothing for it. The ninth '
+        'pass (Era 9 fixture research, Dec 18, 2026) '
+        'searched the 2020 to 2026 sources and closed '
+        'empty, and the register item closes with the '
+        'century: the board and the larger board\u2019s '
+        'enlargement end the century in this register, '
+        'unpriced.',
   ),
   FixtureRegisterEntry(
     id: 'board-enlargement',
@@ -978,7 +1058,17 @@ const List<FixtureRegisterEntry> kFixtureRegister = <FixtureRegisterEntry>[
         'that form and priced nothing: its charges '
         'stand in pricing agreements that do not stand '
         'in the record, and the gap stands named a '
-        'third era (Decision 161).',
+        'third era (Decision 161). The Era 9 research of '
+        'Dec 18, 2026 read the service entire in its '
+        'Broadridge form a last time: over ten trillion '
+        'dollars a day in United States and Canadian '
+        'equity and fixed income trades on its fiscal '
+        '2023 and 2024 Form 10-K record, the T+1 '
+        'settlement of May 28, 2024 standing in its '
+        'record as its own work \u2014 and its charges '
+        'stand in agreements the record does not carry, '
+        'so the register entry stays unpriced, the gap '
+        'named a fourth era, and the last.',
   ),
 ];
 

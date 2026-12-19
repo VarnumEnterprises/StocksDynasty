@@ -495,15 +495,48 @@ const ReportCardVocabulary kEra8ReportCardVocabulary =
       ),
     );
 
+/// Era 9's standing vocabulary (Decision 173), standing
+/// whole over Decision 101's thresholds unchanged: the
+/// fall survived at home, the book that stayed, and the
+/// century's close. One set serves both standings the
+/// era's words are read at — the Era Report Card and the
+/// Legacy Report across the full century (Decision 172);
+/// the drafted century variants stand recorded in the
+/// research as not taken.
+const ReportCardVocabulary kEra9ReportCardVocabulary =
+    ReportCardVocabulary(
+      firm: StandingWords(
+        strong: 'Out the Other Side, and Larger',
+        middle: 'Holding From Home',
+        weak: 'Caught in the Fall',
+      ),
+      clientBook: StandingWords(
+        strong: 'Stayed Through the Fall',
+        middle: 'Watching From Home',
+        weak: 'Sold in the Panic',
+      ),
+      innerCircle: StandingWords(
+        strong: 'Heard at Once',
+        middle: 'Heard in Time',
+        weak: 'No Answer',
+      ),
+      house: StandingWords(
+        strong: 'Every Desk Staffed',
+        middle: 'Two Desks Staffed',
+        weak: 'One Desk at the Kitchen Table',
+      ),
+      dynasty: StandingWords(
+        strong: 'Standing at the Century\u2019s Close',
+        middle: 'Fallen Once, and Standing Again',
+        weak: 'Fallen Again and Again',
+      ),
+    );
+
 /// The standing vocabulary of the era of the given index
-/// (Decision 99). Era 1's, Era 2's, Era 3's, Era 4's,
-/// Era 5's, Era 6's, Era 7's, and Era 8's sets stand
-/// authored; every later era reads Era 1's set until its
-/// own is authored, the way every date the game can
-/// currently reach reads the broadsheet newspaper
-/// (Decision 91's pattern) — each era's set slots into
-/// this one choice point as it is written, and the Legacy
-/// Report at 2026 reads its bands from the same point.
+/// (Decision 99). Every era's set stands authored, Era 9's
+/// the last (Decision 173); the Legacy Report at 2026
+/// reads its bands from the same point, in Era 9's words
+/// entire (Decision 172).
 ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
   return switch (eraIndex) {
     1 => kEra1ReportCardVocabulary,
@@ -514,6 +547,7 @@ ReportCardVocabulary reportCardVocabularyForEra(int eraIndex) {
     6 => kEra6ReportCardVocabulary,
     7 => kEra7ReportCardVocabulary,
     8 => kEra8ReportCardVocabulary,
+    9 => kEra9ReportCardVocabulary,
     _ => kEra1ReportCardVocabulary,
   };
 }
@@ -1027,6 +1061,176 @@ const List<String> kEra8ArrivalPassage = <String>[
       'glad to be counted among them.',
 ];
 
+/// The Era 8 assistant's departure passage, entire, as
+/// the changeover card 'The Application Hand Takes Her
+/// Leave to Write' carries it (Decision 170: the passage
+/// stands adopted, replacing the short built form the
+/// Era 8 transition build carried at this turn — the
+/// named amendment the ruling directs, Mockup 46
+/// standing as drawn; the passage stands verbatim from
+/// ERA9-PEOPLE-RESEARCH-2026-12-18-v1, section 8.1).
+/// The novel was written at home, on her own hours,
+/// across the era's own years — no trade of any kind,
+/// Decision 97 intact in every particular.
+const List<String> kEra9DeparturePassage = <String>[
+  'The assistant has news, and it has been drafted, revised, '
+      'and saved in three places, in the manner the firm would '
+      'expect. For ten years, in the hours the desk did not own, '
+      'the assistant has been writing a book. It began in the '
+      'winter of the low, on the evenings of the recovery\u2019s '
+      'first year, when the statements were still showing the fall '
+      'and the clients were still deciding whether to believe the '
+      'rise, and it has been written in every year since: in the '
+      'calm\u2019s long afternoons, in the weeks of the sudden '
+      'breaks, in the season the price of the wire fell to nothing '
+      'and the whole Street held its breath to see what the morning '
+      'would bring. The book is the recovery\u2019s own story, told '
+      'at the length the recovery deserved, by the one person in '
+      'this room who read every statement of it twice. The book is '
+      'finished in its draft, and a publisher in the city has read '
+      'the draft and has asked for the finished work by name, and '
+      'the assistant has signed the publisher\u2019s paper with a '
+      'hand that only shook a little.',
+  'Nothing in this room is being left in disorder. The pocket '
+      'desk is documented entire: every program the firm watches, '
+      'what each one does, what each one leaves out, and the dates '
+      'on which each one changed its terms, in a file the new hand '
+      'will find on the first morning, written in the plain words '
+      'this desk has always insisted on. The feeds are listed with '
+      'their sources. The alerts are set to the settings the broker '
+      'chose and not the settings the machines preferred. The '
+      'corrections file \u2014 the one this desk has kept since '
+      'before the assistant\u2019s time, in which every figure the '
+      'firm ever got wrong stands with the right figure beside it '
+      'and the date the right one was found \u2014 is up to date '
+      'through the last trading day of the year, and it is thicker '
+      'than it was when the assistant inherited it, and the '
+      'assistant is prouder of it than of the book, and asks the '
+      'firm to understand that the book could not have been written '
+      'by a hand that did not keep it.',
+  'The assistant is not going far, and is not going idle, and '
+      'is not going to stop reading statements. The book wants a '
+      'winter of finishing, at a desk in a house with a garden the '
+      'assistant has been meaning to learn the names of the plants '
+      'in, and after the winter the book will want its author to '
+      'stand in rooms and answer for it, which is work the '
+      'assistant expects to enjoy in the manner of a person who has '
+      'spent ten years answering for other people\u2019s figures '
+      'and is curious to answer for her own sentences. The '
+      'assistant asks one favor. When the book stands in a shop '
+      'window in this town, the firm is to buy one copy for the '
+      'office, at the full price, on the first day, and the '
+      'assistant is to sign it at the desk where the drafts were '
+      'kept, and no one in this room is to say, in the '
+      'assistant\u2019s hearing, that they always knew. Everyone in '
+      'this room knew. That was the point of telling them. The '
+      'first chapter is on the house. Every chapter after that is '
+      'to be earned the hard way, one true sentence at a time.',
+];
+
+/// The Era 9 assistant's arrival passage, entire, as the
+/// changeover card 'The New Hand at the Reading Desk'
+/// carries it (Decision 171: the successor is Candidate
+/// One, The Machine Hand; the passage stands verbatim
+/// from ERA9-PEOPLE-RESEARCH-2026-12-18-v1, section 8.3
+/// — the arrival passage common to both candidates).
+const List<String> kEra9ArrivalPassage = <String>[
+  'The new assistant arrives on the first morning of the new '
+      'era before the opening bell, with the morning paper read and '
+      'marked in its online form, the screens already lit, the '
+      'pocket desk awake in the assistant\u2019s own hand, and the '
+      'machines\u2019 first summaries of the overnight filings '
+      'standing in their row, each one flagged with the documents '
+      'it read and the documents it did not, and asks to be shown '
+      'three things before the first quotation of the day: the '
+      'client files, the corrections file, and the list of what '
+      'this house promised its clients in the calm\u2019s long '
+      'years, and what it said to them in the seasons when the '
+      'promises were the only steady thing in the statements.',
+  'The new assistant has read the files in the week before the '
+      'start, and has learned the desk and the pocket and the '
+      'machine together, and has one question ready before any '
+      'answer: what does this house do for its clients that no '
+      'other house does, now that a client can reach the market '
+      'from a sickroom, from a closed office, from a pavement '
+      'outside this building, at any hour the worry arrives, and a '
+      'machine can read the morning\u2019s filings before the '
+      'coffee has cooled, and the crowd, some mornings, arrives '
+      'before the bell?',
+  'The new assistant keeps the same promise the old assistant '
+      'kept, and states it in the era\u2019s own terms because the '
+      'era will test it in the era\u2019s own way. Nothing is '
+      'traded, signed, or sent on the word of the assistant alone, '
+      'and nothing is traded, signed, or sent on the word of the '
+      'machine alone. The assistant prepares, presents, and '
+      'explains, and checks the machine\u2019s reading against the '
+      'document the reading claims to rest on, and the hand that '
+      'confirms is the hand of the broker. That rule does not '
+      'change with the face at the desk, and it does not change '
+      'with the telephone, and it does not change when the machine '
+      'learns to write in complete sentences, in a falling market '
+      'or in a rising one, when it matters in opposite ways and '
+      'matters just as much. A summary the broker has not seen '
+      'checked is a rumor with good posture, and this house does '
+      'not act on rumors.',
+  'The era will change the title on the door as the years turn, '
+      'and the work will grow with the title, from the file on the '
+      'screen to the file in the pocket to the reading the machine '
+      'makes and the assistant answers for. The welcome does not '
+      'change. This house treats its people well, and its people '
+      'look after its clients, and the new assistant is glad to be '
+      'counted among them \u2014 and glad, the assistant asks the '
+      'firm to note, to be the hand the firm chose for the years in '
+      'which the reading got faster than the readers, because those '
+      'are the years in which a checked reading is worth the most.',
+];
+
+/// The Machine Hand's closing word, entire, as the
+/// century's close carries it under the heading 'The
+/// Assistant, at the Close' (Decision 172: no departure
+/// stands at December 2026 and no successor follows; the
+/// passage stands verbatim from
+/// ERA9-PEOPLE-RESEARCH-2026-12-18-v1, section 8.5,
+/// Form A). It is not a changeover passage: no
+/// changeover stands at the close, and the word is
+/// consumed by the close composition in era.dart alone.
+const List<String> kCenturyCloseClosingWord = <String>[
+  'The assistant is not leaving, and asks the firm to take that '
+      'sentence in the spirit in which this desk has always filed '
+      'its certainties: checked twice, and meant entire. There is '
+      'no new hand arriving on the first morning of a year this '
+      'desk will not see, and so there is no desk to leave in '
+      'order, no envelope of passwords to seal for a stranger, no '
+      'corrections file to bring up to date against a reader who '
+      'has not yet learned to read it. The corrections file stands '
+      'up to date through the last trading day of the century '
+      'because that is what the file is for, and the assistant '
+      'brought it up to date in the ordinary way, on the ordinary '
+      'afternoon, and intends to go on keeping it for exactly as '
+      'long as the firm goes on standing, which the assistant is '
+      'given to understand is the whole of the arrangement.',
+  'A hundred years of mornings stand in the files behind this '
+      'desk, and the assistant has read the later ones and '
+      'inherited the earlier ones and can report, as the last hand '
+      'to hold the whole of it, that the promise held. Nothing was '
+      'traded, signed, or sent on the word of an assistant alone, '
+      'in any year, in any weather, by any of the nine. The '
+      'machines learned to read, and the readings were checked. The '
+      'crowds arrived, and the statements were explained. The falls '
+      'came from inside the market and from outside it, and the '
+      'hand that confirmed was the hand of the broker, every time, '
+      'in the light. That was the work. It has always been the same '
+      'work.',
+  'The assistant will be at the desk on the last morning at the '
+      'usual hour, with the paper read and the summaries checked '
+      'and one question ready, the same question, asked for the '
+      'last time in the form the century taught: what does this '
+      'house do for its clients that no other house does? The firm '
+      'knows the answer. The firm has been the answer, one checked '
+      'reading at a time, for a hundred years. The assistant is '
+      'glad to be counted among the people who kept it.',
+];
+
 /// The departure passage the changeover closing the given
 /// era carries, or null where the era's turn stands on the
 /// short built form (the one-line reason of
@@ -1039,9 +1243,13 @@ const List<String> kEra8ArrivalPassage = <String>[
 /// only. Era 7's turn carries the Reference Hand's
 /// adopted passage (Decision 158), Era 8's research
 /// having discharged the debt the Era 7 build left
-/// standing. Era 8's turn stands on the short built
-/// form: the Application Hand's authored passage is
-/// Era 9's research to write, and none is invented here.
+/// standing. Era 8's turn carries the Application
+/// Hand's adopted passage (Decision 170), Era 9's
+/// research having discharged the debt the Era 8 build
+/// left standing, on the same pattern. No turn stands
+/// at Era 9's close: the century ends in standing hands
+/// (Decision 172), and no departure passage is read at
+/// it.
 List<String>? changeoverDeparturePassage(int closedEraIndex) {
   return switch (closedEraIndex) {
     1 => kEra2DeparturePassage,
@@ -1050,6 +1258,7 @@ List<String>? changeoverDeparturePassage(int closedEraIndex) {
     4 => kEra5DeparturePassage,
     5 => kEra6DeparturePassage,
     7 => kEra8DeparturePassage,
+    8 => kEra9DeparturePassage,
     _ => null,
   };
 }
@@ -1063,12 +1272,16 @@ List<String>? changeoverDeparturePassage(int closedEraIndex) {
 /// (Decision 148; ERA7-PEOPLE-RESEARCH-2026-12-17-v1,
 /// section 8.3), and Era 8's, where the new hand takes
 /// the pocket desk (Decision 158; ERA8-PEOPLE-
-/// RESEARCH-2026-12-17-v1, section 8.3).
+/// RESEARCH-2026-12-17-v1, section 8.3), and Era 9's,
+/// where the new hand takes the reading desk
+/// (Decision 171; ERA9-PEOPLE-RESEARCH-2026-12-18-v1,
+/// section 8.3).
 String changeoverArrivalHeading(int closedEraIndex) {
   return switch (closedEraIndex) {
     5 => 'The New Hand at the Screen',
     6 => 'The New Hand at the Always-On Desk',
     7 => 'The New Hand at the Pocket Desk',
+    8 => 'The New Hand at the Reading Desk',
     _ => 'The New Hand at the Desk',
   };
 }
@@ -1085,6 +1298,7 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
     5 => kEra6ArrivalPassage,
     6 => kEra7ArrivalPassage,
     7 => kEra8ArrivalPassage,
+    8 => kEra9ArrivalPassage,
     _ => null,
   };
 }
@@ -1100,9 +1314,13 @@ List<String>? changeoverArrivalPassage(int closedEraIndex) {
 /// Player', Decision 130), and Era 5's turn writes home
 /// from Houston ('A Letter from Houston', Decision 139),
 /// and Era 7's turn takes the Reference Hand's leave
-/// ('The Reference Hand Takes Her Leave', Decision 158).
+/// ('The Reference Hand Takes Her Leave', Decision 158),
+/// and Era 8's turn takes the Application Hand's leave
+/// to write ('The Application Hand Takes Her Leave to
+/// Write', Decision 170).
 String changeoverDepartureHeading(int closedEraIndex) {
   return switch (closedEraIndex) {
+    8 => 'The Application Hand Takes Her Leave to Write',
     7 => 'The Reference Hand Takes Her Leave',
     5 => 'A Letter from Houston',
     4 => 'The Band Needs a Keyboard Player',
@@ -1484,6 +1702,7 @@ class EraState {
     this.pendingChangeover,
     List<ClosedEraRecord>? closedEras,
     List<BrokerGeneration>? generations,
+    this.centuryCloseSeen = false,
   }) : bookBaseline = bookBaseline ?? <String, int>{},
        bookSeatedIDs = bookSeatedIDs ?? <String>[],
        pooledAtStart =
@@ -1537,6 +1756,15 @@ class EraState {
   /// crossed an era boundary.
   EraPending? pendingChangeover;
 
+  /// Whether the century's close has been presented and
+  /// taken (Decision 172): the close stands at December
+  /// 2026's end, in Era 9's book, and no changeover follows
+  /// it — the firm stands in its standing hands and the
+  /// Legacy Report stands as the closing account. Written
+  /// before the Era 9 build only as absent, which reads
+  /// false.
+  bool centuryCloseSeen;
+
   /// The eras this firm has closed, in order.
   final List<ClosedEraRecord> closedEras;
 
@@ -1571,6 +1799,7 @@ class EraState {
         for (final Object? entry in _listOr(map['generations']))
           BrokerGeneration.fromJson(entry),
       ],
+      centuryCloseSeen: map['centuryCloseSeen'] == true,
     );
   }
 
@@ -1597,7 +1826,28 @@ class EraState {
       for (final BrokerGeneration generation in generations)
         generation.toJson(),
     ],
+    'centuryCloseSeen': centuryCloseSeen,
   };
+}
+
+/// The last morning of the century: December 31, 2026,
+/// Era 9's span's own end (Decision 172). The close stands
+/// on the first morning after it.
+const GameDate kCenturyCloseMorning = GameDate(
+  year: 2026,
+  month: 12,
+  day: 31,
+);
+
+/// Whether the century's close stands reached for the
+/// firm: it stands in Era 9 and the clock has passed the
+/// century's last morning. No changeover is raised at the
+/// close — Era 9 has no successor span — so the close
+/// carries its own standing, presented once and recorded
+/// on the era record (EraState.centuryCloseSeen).
+bool centuryCloseReached(EraState era, GameDate today) {
+  return era.eraIndex == 9 &&
+      today.compareTo(kCenturyCloseMorning) > 0;
 }
 
 /// Seats a firm's era record on its opening morning: the era

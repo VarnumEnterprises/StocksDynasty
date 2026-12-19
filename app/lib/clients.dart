@@ -148,6 +148,16 @@ const String kEra7ClientBookAsset = 'assets/clients/era7-clients.json';
 /// Era 7 terms, the Era 8 record winning by id.
 const String kEra8ClientBookAsset = 'assets/clients/era8-clients.json';
 
+/// The Era 9 client file (the Era 9 transition build, Dec
+/// 18, 2026): the book's ninth-era people — the nineteen
+/// carried clients as full records under their standing
+/// ids, none of them closing inside the era, and the
+/// era's five new clients. Loaded and merged on the
+/// Era 8 terms, the Era 9 record winning by id. The book
+/// stands at twenty-four active names at the close, the
+/// century's last roster.
+const String kEra9ClientBookAsset = 'assets/clients/era9-clients.json';
+
 /// The morning the client book's completed form stands:
 /// January 1, 1988, Era 6's opening (Decision 147, Dec 16,
 /// 2026) — two accounts per ordinary client, the
@@ -707,6 +717,9 @@ Future<ClientRoster> loadClientRoster() {
     final String era8Text = await rootBundle.loadString(
       kEra8ClientBookAsset,
     );
+    final String era9Text = await rootBundle.loadString(
+      kEra9ClientBookAsset,
+    );
     final List<ClientPerson> people = List<ClientPerson>.of(parsed.people);
     for (final String eraText in <String>[
       era2Text,
@@ -716,6 +729,7 @@ Future<ClientRoster> loadClientRoster() {
       era6Text,
       era7Text,
       era8Text,
+      era9Text,
     ]) {
       for (final ClientPerson person in parseClientPeople(eraText)) {
         final int index = people.indexWhere(

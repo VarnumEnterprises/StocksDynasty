@@ -82,6 +82,45 @@
 // and lessons only, the fractional question handed to
 // Era 9.
 //
+// THE ERA 9 FORM (Decisions 184, 185, and 186, Dec 18,
+// 2026), on ERA9-INSTRUMENTS-DESIGN-2026-12-18-v1,
+// Sections 3, 4, and 5: the zero stands entire — no
+// house in the record reintroduced a general online
+// equity commission in 2020 to 2026 — and the wire's
+// face matures around it: the overnight session stands
+// at the application houses from May 2023 and at the
+// field from February 2025, and settlement stands at
+// T+1 from May 28, 2024, both carried as face and
+// record, no overnight mechanic standing at the weekly
+// step. The crowd season of January 2021 stands as
+// lessons — deck, tutorial, and encyclopedia — and no
+// restriction mechanic stands at either desk. Beside
+// the zero, the documented standings stand as the
+// record carries them: 65 cents the contract on listed
+// options at the great houses through the era (the
+// application houses at nothing), and the assisted
+// standings (25 dollars the broker-assisted trade at
+// Schwab's 2020 schedule; 5 dollars the automated
+// telephone trade) — the advised desk's ceiling and
+// negotiated middle stand undisplaced, the gap named a
+// fourth time and not filled. FRACTIONAL SHARES stand
+// at the wire only (Decision 184), keyed January 29,
+// 2020 on the Fidelity standing — real-time dealing, a
+// thousandth of a share the smallest standing, no
+// advisor plan stated in that house's own terms: the
+// fraction is the wire's own bookkeeping, priced from
+// the whole share at the order's moment, and fractions
+// do not travel — a transfer liquidates them, in the
+// houses' own terms, and no transfer stands in the
+// game. The form's game terms stand TUNING inside the
+// documented family (the study's T-2), labeled wherever
+// they stand. Crypto asset dealing stands at neither
+// desk entire (Decision 186): lessons and rival
+// standings only — the wire-only separate-account form
+// the record carries would need a price the dataset
+// does not carry, the dataset carrying no crypto
+// series, and no price is invented for it.
+//
 // THE BOOK'S OWN MOTION: pooled-book and key-client
 // migration onto the wire — its pace, share, trust and
 // attrition standings — is client-book mechanics, every
@@ -200,6 +239,65 @@ bool wireAppFormStanding(GameDate date) =>
 /// after February 1, 1996.
 bool wireStanding(GameDate date) => date.compareTo(kWireOpens) >= 0;
 
+/// The morning fractional share dealing stands at the
+/// wire: January 29, 2020, Fidelity's documented launch
+/// of its fractional form (real-time dealing, a
+/// thousandth of a share the smallest standing, no
+/// advisor plan stated) — the keying Decision 184 takes,
+/// at the wire only, the advised desk never taking the
+/// form in the era's record entire.
+const GameDate kWireFractionalFrom = GameDate(year: 2020, month: 1, day: 29);
+
+/// Whether fractional share dealing stands at the wire
+/// on [date]: from January 29, 2020, at the wire only.
+bool wireFractionalStanding(GameDate date) =>
+    date.compareTo(kWireFractionalFrom) >= 0;
+
+/// The smallest fractional standing the wire deals in,
+/// in thousandths of a share: one thousandth, the
+/// Fidelity form's documented precision — the point
+/// inside the documented family (a thousandth at
+/// Fidelity; a ten-thousandth at the application house)
+/// standing as the form's TUNING term under Decision
+/// 184's label.
+const int kWireFractionalMinimumMilliShares = 1;
+
+/// The morning the overnight session stands in the
+/// wire's face: May 2023, the application house's 24
+/// Hour Market standing opened — face and record only
+/// (Decision 185): the session stands in the statement
+/// the book reads, and no overnight mechanic stands at
+/// the weekly step. The field's own form (Schwab's 24/5)
+/// stands from February 2025 in the same standing.
+const GameDate kWireOvernightFrom = GameDate(year: 2023, month: 5, day: 1);
+
+/// The field's overnight standing: February 12, 2025,
+/// Schwab's 24/5 standing opened to its clients entire.
+const GameDate kWireOvernightFieldFrom = GameDate(
+  year: 2025,
+  month: 2,
+  day: 12,
+);
+
+/// The morning settlement stands at T+1: May 28, 2024,
+/// the Commission's adopted standard (adopted February
+/// 15, 2023) — a plumbing fact of the era's market,
+/// carried in the wire's face and the record, no desk
+/// mechanic standing on it (Decision 185). Fractional
+/// orders settle on the same standard, in the record's
+/// own terms.
+const GameDate kWireT1From = GameDate(year: 2024, month: 5, day: 28);
+
+/// Whether the overnight session stands in the wire's
+/// face on [date]: at the application houses from May
+/// 2023.
+bool wireOvernightStanding(GameDate date) =>
+    date.compareTo(kWireOvernightFrom) >= 0;
+
+/// Whether settlement stands at T+1 on [date]: from
+/// May 28, 2024.
+bool wireT1Standing(GameDate date) => date.compareTo(kWireT1From) >= 0;
+
 /// Whether one client's wire account stands open: the wire
 /// stands, and the account carries its opening morning.
 bool wireAccountOpen(ClientAccountState account, GameDate date) =>
@@ -283,7 +381,20 @@ int pooledWireSharePercent(GameDate date) {
   if (date.year < 2017) {
     return 45;
   }
-  return 50;
+  if (date.year < 2020) {
+    return 50;
+  }
+  // The Era 9 extension: the same TUNING mechanics on
+  // the documented direction — the wire the book's
+  // ordinary road entire through the pandemic years and
+  // the machine years behind them, its share of the
+  // book's trading standing past half and holding. The
+  // steps are the build's, on the file's own grain,
+  // TUNING under the standing label (the study's T-3).
+  if (date.year < 2023) {
+    return 55;
+  }
+  return 60;
 }
 
 /// The wire's standing statement for the Client Book, in
@@ -300,12 +411,41 @@ String? wireStandingLine(GameDate date) {
       ? 'on the wire and in the application on the '
             'client\u2019s own telephone alike'
       : 'there';
-  return 'The firm\u2019s wire stands open since 1996: '
-      'clients enter their own orders $faces at a flat '
-      'charge of ${wireChargeWords(date)} the trade, no '
-      'recommendation given inside it, and the advised '
-      'desk stands undisplaced beside it. About $share '
-      'percent of the book\u2019s trading stands on the wire.';
+  final StringBuffer line = StringBuffer(
+    'The firm\u2019s wire stands open since 1996: '
+    'clients enter their own orders $faces at a flat '
+    'charge of ${wireChargeWords(date)} the trade, no '
+    'recommendation given inside it, and the advised '
+    'desk stands undisplaced beside it. About $share '
+    'percent of the book\u2019s trading stands on the wire.',
+  );
+  // The Era 9 face (Decisions 184 and 185): fractional
+  // dealing at the wire from its keying, the overnight
+  // session standing in the face from the application
+  // houses' season and the field's, and settlement at
+  // T+1 from its morning — each clause standing only
+  // from its own date, on the app form's pattern.
+  if (wireFractionalStanding(date)) {
+    line.write(
+      ' Fractional shares stand dealt at the wire '
+      'since January 2020, to a thousandth of a share, '
+      'and fractions do not travel between houses.',
+    );
+  }
+  if (wireOvernightStanding(date)) {
+    line.write(
+      date.compareTo(kWireOvernightFieldFrom) >= 0
+          ? ' The overnight session stands open at the '
+                'field\u2019s houses as at the application '
+                'houses.'
+          : ' The overnight session stands open at the '
+                'application houses.',
+    );
+  }
+  if (wireT1Standing(date)) {
+    line.write(' Settlement stands at T+1 since May 2024.');
+  }
+  return line.toString();
 }
 
 /// Buys shares for one client's WIRE account at the price
@@ -375,6 +515,154 @@ WireTradeResult wireBuyShares({
   return const WireTradeResult(
     done: true,
     message: 'The wire order stands filled at the '
+        'step\u2019s price, at the flat charge.',
+  );
+}
+
+/// The value of a fractional standing, in cents: the
+/// whole share's price at the step, taken in thousandths
+/// and settled half-up once per order, on the dividend
+/// settlement's discipline (Decision 184). The fraction
+/// is priced from the whole share at the order's moment,
+/// in the record's own mechanics.
+int wireFractionalValueCents({
+  required PricePoint point,
+  required int milliShares,
+}) {
+  final int perShareCents = point.closeEighths.settlementCents(shares: 1);
+  return (perShareCents * milliShares + 500) ~/ 1000;
+}
+
+/// Buys a fractional standing for one client's WIRE
+/// account at the price standing at the step (Decision
+/// 184): the client's own order, at the wire only, from
+/// the fractional keying of January 29, 2020 — the flat
+/// charge the trade's whole commission on the standing
+/// terms, the fraction standing in the account's own
+/// bookkeeping in thousandths of a share. Fractions do
+/// not travel: no transfer of a fraction stands in the
+/// game, in the houses' own terms.
+WireTradeResult wireBuyFractionalShares({
+  required GameEngine engine,
+  required ClientAccountState account,
+  required MarketDataPack pack,
+  required String companyID,
+  required int milliShares,
+  required GameDate today,
+}) {
+  if (!wireAccountOpen(account, today)) {
+    return const WireTradeResult(
+      done: false,
+      message: 'No wire account stands open for this '
+          'client: the wire account opens beside the '
+          'advised account, and the order is the '
+          'client\u2019s own to place there.',
+    );
+  }
+  if (!wireFractionalStanding(today)) {
+    return const WireTradeResult(
+      done: false,
+      message: 'Fractional shares do not stand at the '
+          'wire yet: the form opens in January 2020.',
+    );
+  }
+  if (milliShares < kWireFractionalMinimumMilliShares) {
+    return const WireTradeResult(
+      done: false,
+      message: 'A fractional standing stands at a '
+          'thousandth of a share or more.',
+    );
+  }
+  final PricePoint? point = pack.priceOf(companyID, asOf: today);
+  if (point == null) {
+    return const WireTradeResult(
+      done: false,
+      message: 'No price stands for the name at this '
+          'step: the wire executes at the prices the '
+          'packs carry, and on silence nothing executes.',
+    );
+  }
+  final int value = wireFractionalValueCents(
+    point: point,
+    milliShares: milliShares,
+  );
+  final int charge = wireTradeChargeCentsOn(today);
+  final int cost = value + charge;
+  if (account.cashCents < cost) {
+    return const WireTradeResult(
+      done: false,
+      message: 'The client\u2019s cash does not carry the '
+          'fraction and the wire\u2019s flat charge.',
+    );
+  }
+  account.cashCents -= cost;
+  engine.firmPortfolio.creditCash(charge);
+  engine.firmPortfolio.recordRealizedGain(charge);
+  account.wireFractionalMilliShares[companyID] =
+      (account.wireFractionalMilliShares[companyID] ?? 0) + milliShares;
+  return const WireTradeResult(
+    done: true,
+    message: 'The fractional order stands filled at the '
+        'step\u2019s price, at the flat charge.',
+  );
+}
+
+/// Sells a fractional standing from one client's WIRE
+/// account at the price standing at the step, on the
+/// same terms entire (Decision 184).
+WireTradeResult wireSellFractionalShares({
+  required GameEngine engine,
+  required ClientAccountState account,
+  required MarketDataPack pack,
+  required String companyID,
+  required int milliShares,
+  required GameDate today,
+}) {
+  if (!wireAccountOpen(account, today)) {
+    return const WireTradeResult(
+      done: false,
+      message: 'No wire account stands open for this '
+          'client: the wire account opens beside the '
+          'advised account, and the order is the '
+          'client\u2019s own to place there.',
+    );
+  }
+  final int standing = account.wireFractionalMilliShares[companyID] ?? 0;
+  if (standing < milliShares ||
+      milliShares < kWireFractionalMinimumMilliShares) {
+    return const WireTradeResult(
+      done: false,
+      message: 'The account does not hold that '
+          'fractional standing in the name.',
+    );
+  }
+  final PricePoint? point = pack.priceOf(companyID, asOf: today);
+  if (point == null) {
+    return const WireTradeResult(
+      done: false,
+      message: 'No price stands for the name at this '
+          'step: the wire executes at the prices the '
+          'packs carry, and on silence nothing executes.',
+    );
+  }
+  final int value = wireFractionalValueCents(
+    point: point,
+    milliShares: milliShares,
+  );
+  final int charge = wireTradeChargeCentsOn(today);
+  final int proceeds = value - charge;
+  final int left = standing - milliShares;
+  if (left <= 0) {
+    account.wireFractionalMilliShares.remove(companyID);
+  } else {
+    account.wireFractionalMilliShares[companyID] = left;
+  }
+  account.cashCents += proceeds;
+  engine.firmPortfolio.creditCash(charge);
+  engine.firmPortfolio.recordRealizedGain(charge);
+  return const WireTradeResult(
+    done: true,
+    message: 'The fractional order stands filled at the '
         'step\u2019s price, at the flat charge.',
   );
 }

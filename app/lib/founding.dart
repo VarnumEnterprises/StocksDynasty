@@ -4793,6 +4793,9 @@ class _OfficePageState extends State<OfficePage> {
                       radioStanding: radioStanding(_session.house),
                       televisionStanding: televisionStanding(_session.house),
                       workstationCount: workstationCount(_session.house),
+                      readingMachineStanding: readingMachineStanding(
+                        _session.house,
+                      ),
                       onDrawerEgg: (int index) {
                         unawaited(_openDrawerEgg(index));
                       },
@@ -5679,6 +5682,7 @@ class _OfficeRoom extends StatelessWidget {
     required this.radioStanding,
     required this.televisionStanding,
     required this.workstationCount,
+    required this.readingMachineStanding,
     required this.onDrawerEgg,
     required this.onExit,
     required this.onTradingFloor,
@@ -5750,6 +5754,12 @@ class _OfficeRoom extends StatelessWidget {
   /// four-screen ceiling. Zero until the firm takes the
   /// first workstation, which no morning before 1988 can.
   final int workstationCount;
+
+  /// Whether the reading machine stands on the head desk
+  /// (Decision 176): the firm holds its service, and its
+  /// panel stands beside the desk's own machines from the
+  /// morning the service is taken.
+  final bool readingMachineStanding;
 
   /// Opens one desk drawer's egg, by the drawers' order in
   /// kDrawerEggs.
@@ -5868,6 +5878,17 @@ class _OfficeRoom extends StatelessWidget {
   static const Rect _nbStaffRect = Rect.fromLTWH(0.18, 0.06, 0.102, 0.56);
   static const Rect _nbStaffRectRisen = Rect.fromLTWH(0.18, 0.012, 0.102, 0.55);
   static const Rect _nbScreenRect = Rect.fromLTWH(0.312, 0.102, 0.386, 0.195);
+
+  /// The display board's seat in its Era 9 form (Mockup
+  /// 47): the same seat, one size past Era 8's measure —
+  /// the era's ordinary desk panel standing in the
+  /// board's place, the wall's other furniture unmoved.
+  static const Rect _nbScreenRectEra9 = Rect.fromLTWH(
+    0.302,
+    0.092,
+    0.406,
+    0.205,
+  );
   static const Rect _nbBoardRect = Rect.fromLTWH(0.312, 0.315, 0.386, 0.27);
   static const Rect _nbTickerRect = Rect.fromLTWH(0.215, 0.52, 0.085, 0.19);
 
@@ -6088,12 +6109,19 @@ class _OfficeRoom extends StatelessWidget {
     // band along the right wall, and the flat panels on
     // the desks.
     final bool era7Building = era7BuildingStanding(date);
+    // The room's Era 9 form (Mockup 47): from January 1,
+    // 2020 the panels stand one size past Era 8's — the
+    // display board's measure grows on the same seat, in
+    // the building Era 7 took, the layout unmoved.
+    final bool era9Form = era9RoomFormStanding(date);
     final Rect exitRect = newBuilding ? _nbExitRect : _exitRect;
     final Rect staffRect = newBuilding ? _nbStaffRect : _staffRect;
     final Rect staffRisenRect = newBuilding
         ? _nbStaffRectRisen
         : _staffRectRisen;
-    final Rect screenRect = newBuilding ? _nbScreenRect : _screenRect;
+    final Rect screenRect = newBuilding
+        ? (era9Form ? _nbScreenRectEra9 : _nbScreenRect)
+        : _screenRect;
     final Rect boardRect = newBuilding ? _nbBoardRect : _boardRect;
     final Rect tickerRect = newBuilding ? _nbTickerRect : _tickerRect;
     // The radio's form on this morning (the radio and
@@ -6402,8 +6430,33 @@ class _OfficeRoom extends StatelessWidget {
                               ),
                             ),
                           ),
-                          for (final Rect deskRect in _nbBrokerDeskRects)
-                            at(deskRect, const _BrokerDesk()),
+                          // The brokers' desks, and the
+                          // emptied office's redressing
+                          // (Decision 177): from the
+                          // floor's closing of March 23,
+                          // 2020 both desks stand bare;
+                          // from the partial reopening of
+                          // May 26, 2020 the first stands
+                          // occupied and the second bare;
+                          // from the return season of June
+                          // 2021 both stand staffed again,
+                          // the room never restored whole
+                          // in its record, as the research
+                          // states it.
+                          for (
+                            int desk = 0;
+                            desk < _nbBrokerDeskRects.length;
+                            desk++
+                          )
+                            at(
+                              _nbBrokerDeskRects[desk],
+                              _BrokerDesk(
+                                emptied:
+                                    officeEmptiedStanding(date) ||
+                                    (desk == 1 &&
+                                        officeReducedStanding(date)),
+                              ),
+                            ),
                           // The desk workstations (Decision
                           // 141), standing on the brokers'
                           // desks while the firm holds them:
@@ -6456,6 +6509,19 @@ class _OfficeRoom extends StatelessWidget {
                             at(
                               const Rect.fromLTWH(0.775, 0.66, 0.048, 0.08),
                               const _TabletDressing(),
+                            ),
+                          // The reading machine's panel
+                          // (Decision 176), standing on the
+                          // head desk while the firm holds
+                          // its service: a slim panel with
+                          // the morning's reading on it,
+                          // beside the desk's own machines —
+                          // dressing of the fixture kind,
+                          // no door on it.
+                          if (readingMachineStanding)
+                            at(
+                              const Rect.fromLTWH(0.70, 0.665, 0.05, 0.07),
+                              const _ReadingMachineDressing(),
                             ),
                         ],
                         // The desk: the standard layout's
@@ -8038,6 +8104,50 @@ class _TabletDressing extends StatelessWidget {
   }
 }
 
+/// The reading machine's panel as desk dressing
+/// (Decision 176): a slim panel standing on the head
+/// desk while the firm holds the service, its face a
+/// document's page in soft bars — the machine's first
+/// reading of the morning's filings, drawn as shapes
+/// with no lettering, on the television's discipline:
+/// no word or figure is invented for it. Dressing of
+/// the fixture kind — the fixture's standing is the
+/// catalog's; no door stands on the panel.
+class _ReadingMachineDressing extends StatelessWidget {
+  const _ReadingMachineDressing();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('room-reading-machine'),
+      decoration: BoxDecoration(
+        color: const Color(0xFF191B1F),
+        border: Border.all(color: const Color(0xFF141416), width: 2),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      padding: const EdgeInsets.all(2),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F6F8),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        padding: const EdgeInsets.all(3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(height: 3, color: const Color(0xFF2456E6)),
+            const SizedBox(height: 3),
+            for (int row = 0; row < 4; row++) ...<Widget>[
+              Container(height: 2.5, color: const Color(0xFF3A3F47)),
+              const SizedBox(height: 2.5),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The radio in its fifties form (the radio and desk
 /// amendment; Mockup 35 v6): a tabletop set of the
 /// fifties — a rounded plastic cabinet in cream with teal
@@ -9162,47 +9272,64 @@ class _DeskDrawerFront extends StatelessWidget {
 /// brokers at these desks are the house's staff, reached
 /// through the staff board's door, and no door stands on
 /// a broker's desk.
+///
+/// In its emptied form (Decision 177) the desk stands
+/// bare: the lamp, the papers, and the telephone gone
+/// from its top, the slab standing empty — the emptied
+/// office's redressing, keyed to the floor's closing of
+/// March 23, 2020, its partial reopening of May 26, 2020,
+/// and the return season of June 2021.
 class _BrokerDesk extends StatelessWidget {
-  const _BrokerDesk();
+  const _BrokerDesk({this.emptied = false});
+
+  /// Whether the desk stands emptied: its top bare, its
+  /// broker working from home.
+  final bool emptied;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        // The lamp and the papers on the desk's top.
+        // The lamp and the papers on the desk's top — or,
+        // in the emptied form, the bare top standing.
         Expanded(
           flex: 3,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              const SizedBox(width: 10),
-              Container(
-                width: 16,
-                height: 10,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF1E6B4F),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    topRight: Radius.circular(8),
-                  ),
+          child: emptied
+              ? const SizedBox.expand()
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 16,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1E6B4F),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(8),
+                          topRight: Radius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Container(
+                        height: 4,
+                        color: const Color(0xFFF8F4EA),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 12,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF262320),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(height: 4, color: const Color(0xFFF8F4EA)),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 12,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF262320),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-            ],
-          ),
         ),
         // The top slab and the front.
         Container(height: 5, color: _kWoodLight),

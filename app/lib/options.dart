@@ -255,6 +255,55 @@ const GameDate kOptionsExerciseByExceptionFrom = GameDate(
 /// 220.8(j)).
 const int kOptionsUniformMarginFloorCents = 25000;
 
+/// The morning the pattern day trader fence's first form
+/// took effect: September 28, 2001 (the 2001 amendments
+/// to the margin rules) — the $25,000 minimum equity
+/// standing and the four-times maintenance excess, in
+/// the form the fence kept for a quarter century.
+const GameDate kPatternDayTraderFenceFrom = GameDate(
+  year: 2001,
+  month: 9,
+  day: 28,
+);
+
+/// The morning the fence's replacement stands named:
+/// June 4, 2026, the intraday margin standards' effective
+/// morning (filed December 29, 2025; approved April 14,
+/// 2026), with the phase-in permitted through October
+/// 20, 2027 stated past the close (Decision 187).
+const GameDate kIntradayMarginStandardsFrom = GameDate(
+  year: 2026,
+  month: 6,
+  day: 4,
+);
+
+/// The pattern day trader fence's standing on [date], in
+/// the record's words (Decision 187): the fence carried
+/// at its dated forms — unnamed before its first form,
+/// the 2001 form through June 3, 2026, and the intraday
+/// margin standards named from June 4, 2026, their
+/// phase-in running past the century's close. The fence
+/// stands in the record and the encyclopedia; no desk
+/// mechanic stands on it, the desk's own margin standing
+/// being the uniform formula above.
+String patternDayTraderFenceStanding(GameDate date) {
+  if (date.compareTo(kIntradayMarginStandardsFrom) >= 0) {
+    return 'The intraday margin standards stand named '
+        'from June 4, 2026, the pattern day trader fence '
+        'of 2001 replaced in the rule\u2019s own terms, '
+        'its phase-in permitted through October 20, '
+        '2027 \u2014 past the century\u2019s close.';
+  }
+  if (date.compareTo(kPatternDayTraderFenceFrom) >= 0) {
+    return 'The pattern day trader fence stands in its '
+        '2001 form: the \$25,000 minimum equity standing '
+        'and the four-times maintenance excess, at the '
+        'margin accounts the fence names.';
+  }
+  return 'No pattern day trader fence stands in the '
+      'record at this date.';
+}
+
 /// Whether listed puts stand in the record on [date]: on
 /// or after June 3, 1977.
 bool optionsPutsStanding(GameDate date) {

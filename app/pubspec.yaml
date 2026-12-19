@@ -128,6 +128,7 @@ flutter:
     # 2019 (ERA8-NEWS-DECK-2026-12-17-v1), loaded with the
     # earlier decks by lib/news.dart and merged in date order.
     - assets/news/news-deck-era8.json
+    - assets/news/news-deck-era9.json
     # The index levels dataset (the Data lane's collection,
     # INDEX-LEVELS-COVERAGE-2026-12-16-v1): the cross-verified
     # weekly levels of the S&P 100 and S&P 500 from 1983, the
@@ -230,6 +231,9 @@ flutter:
     - assets/clients/era8-clients.json
     - assets/clients/era8-circle.json
     - assets/clients/era8-rivals.json
+    - assets/clients/era9-clients.json
+    - assets/clients/era9-circle.json
+    - assets/clients/era9-rivals.json
     # The Era 1 rival houses: the authored pool the founding
     # deals a firm's street from, by the player's own choice of
     # none to ten (Decision 23), and the houses neglect sends

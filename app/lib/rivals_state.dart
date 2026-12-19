@@ -112,6 +112,18 @@ const String kEra7RivalRosterAsset = 'assets/clients/era7-rivals.json';
 /// every house in the register standing as one.
 const String kEra8RivalRosterAsset = 'assets/clients/era8-rivals.json';
 
+/// The Era 9 rival file (the Era 9 transition build, Dec
+/// 18, 2026): the era's registers — the changed houses
+/// under their standing ids, their Era 9 records winning
+/// at load, the era's two dated exits (E*TRADE by
+/// acquisition on October 2, 2020; TD Ameritrade by
+/// combination on October 6, 2020) standing in their
+/// records, and the era's one arrival, the crypto house
+/// of April 14, 2021. The final standing stands stated
+/// exactly: fifteen houses standing, two closed inside
+/// the era.
+const String kEra9RivalRosterAsset = 'assets/clients/era9-rivals.json';
+
 /// The most rival houses a founding may seat (Decision 23's
 /// draft range, 0 to 10).
 const int kMaxRivalHouses = 10;
@@ -266,6 +278,7 @@ Future<RivalRoster> loadRivalRoster() {
     rootBundle.loadString(kEra6RivalRosterAsset),
     rootBundle.loadString(kEra7RivalRosterAsset),
     rootBundle.loadString(kEra8RivalRosterAsset),
+    rootBundle.loadString(kEra9RivalRosterAsset),
   ]).then((List<String> texts) {
     final RivalRoster era1 = parseRivalRoster(texts[0]);
     final List<RivalHouse> era2Houses = parseRivalHouseList(texts[1]);
@@ -280,6 +293,7 @@ Future<RivalRoster> loadRivalRoster() {
       ...parseRivalHouseList(texts[5]),
       ...parseRivalHouseList(texts[6]),
       ...parseRivalHouseList(texts[7]),
+      ...parseRivalHouseList(texts[8]),
     ]) {
       final int index = houses.indexWhere(
         (RivalHouse standing) => standing.id == house.id,

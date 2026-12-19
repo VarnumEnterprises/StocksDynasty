@@ -413,6 +413,77 @@ const GameDate kEra8RoomFormFrom = GameDate(year: 2009, month: 1, day: 1);
 bool era8RoomFormStanding(GameDate date) =>
     date.compareTo(kEra8RoomFormFrom) >= 0;
 
+/// The first morning of the room's Era 9 form: January 1,
+/// 2020, Era 9's opening (Mockup 47, approved). The
+/// building and the layout stand as Era 8 left them; what
+/// the form changes is the panels' measure — the desk
+/// screens one size past Era 8's, the 27-inch panel at
+/// 2560 by 1440 standing as the era's ordinary desk
+/// screen (ERA9-FIXTURE-PRICES-2026-12-18-v1, Section
+/// 1.1) — a date-keyed redressing on the same pattern.
+const GameDate kEra9RoomFormFrom = GameDate(year: 2020, month: 1, day: 1);
+
+/// Whether the room stands in its Era 9 form on [date]:
+/// from Era 9's opening morning on.
+bool era9RoomFormStanding(GameDate date) =>
+    date.compareTo(kEra9RoomFormFrom) >= 0;
+
+/// The reading machine's fixture id in the catalog
+/// (Decision 176): the Microsoft 365 Copilot form, at 30
+/// dollars per user per month from November 1, 2023.
+const String kReadingMachineFixtureID = 'reading-machine';
+
+/// Whether the reading machine stands in the firm's
+/// room: the firm holds its service (Decision 176). Its
+/// presence stands on the head desk from the morning the
+/// service is taken, on the fixture pattern.
+bool readingMachineStanding(HouseState? house) =>
+    house?.ownsFixture(kReadingMachineFixtureID) ?? false;
+
+/// The emptied office's first morning: March 23, 2020,
+/// the morning the Exchange's floor closed (announced
+/// March 18, 2020) and the trade's desks emptied with it
+/// (Decision 177; ERA9-FIXTURE-PRICES-2026-12-18-v1,
+/// Section 6). The redressing stands on the stage
+/// convention of the room's drawings: the head desk and
+/// the assistant stand entire, and the brokers' desks
+/// carry the emptying.
+const GameDate kOfficeEmptiedFrom = GameDate(year: 2020, month: 3, day: 23);
+
+/// The emptied office's partial reopening: May 26, 2020,
+/// the floor's limited reopening (its second phase
+/// following on June 17, 2020), from which one broker's
+/// desk stands occupied again and the other stands
+/// empty, on the record of reduced headcount standing
+/// into 2021.
+const GameDate kOfficeReopeningFrom = GameDate(year: 2020, month: 5, day: 26);
+
+/// The morning the room's desks stand staffed in both
+/// places again: June 1, 2021, the great houses' return
+/// season (Goldman Sachs's five-day standing from June
+/// 2021 at their head). The room is never restored whole
+/// inside the span — the finance-and-insurance
+/// work-from-home share standing near two-fifths of paid
+/// days through the era's close on the SWAA record — and
+/// that standing is carried in the room's record text,
+/// the desks standing staffed in the painting from this
+/// morning, as Mockup 48's close painting carries them.
+const GameDate kOfficeFullReturnFrom = GameDate(year: 2021, month: 6, day: 1);
+
+/// Whether the room stands emptied on [date]: both
+/// brokers' desks bare, from the floor's closing to the
+/// partial reopening.
+bool officeEmptiedStanding(GameDate date) =>
+    date.compareTo(kOfficeEmptiedFrom) >= 0 &&
+    date.compareTo(kOfficeReopeningFrom) < 0;
+
+/// Whether the room stands at its reduced standing on
+/// [date]: one broker's desk occupied, the other bare,
+/// from the partial reopening to the return season.
+bool officeReducedStanding(GameDate date) =>
+    date.compareTo(kOfficeReopeningFrom) >= 0 &&
+    date.compareTo(kOfficeFullReturnFrom) < 0;
+
 /// The first morning the tablet stands on the desk as
 /// dressing: April 3, 2010, the morning the first
 /// tablet of the era's form went on sale at $499

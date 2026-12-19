@@ -180,7 +180,12 @@ class OfficeCharacter {
 /// the Digital Coordinator title carried forward through 2012,
 /// Mobile Coordinator from 2013 through 2016, and Applications
 /// Coordinator from 2017 through 2019; the standing title
-/// resumes in 2020.
+/// resumes in 2020. Era 9's keying stands ruled by Decision 171
+/// (Dec 18, 2026): the Applications Coordinator title carried
+/// forward through 2022, Machine Research Coordinator from
+/// 2023 through 2024, and Machine Coordinator from 2025
+/// through 2026 — the last title the game's assistants will
+/// carry; the keying ends at December 2026.
 String assistantRoleTitle({required int forYear}) {
   if (forYear < 1942) return 'Office Clerk';
   if (forYear < 1946) return 'Office Secretary';
@@ -229,7 +234,18 @@ String assistantRoleTitle({required int forYear}) {
   if (forYear < 2020) {
     return 'Senior Research Analyst and Applications Coordinator';
   }
-  return 'AI-Era Research Assistant';
+  // Era 9's keying (Decision 171): the applications word
+  // carried forward through 2022, the machine research word
+  // from 2023 through 2024, and the machine word from 2025
+  // through 2026 — the last title the game's assistants will
+  // carry; the keying ends at December 2026.
+  if (forYear < 2023) {
+    return 'Senior Research Analyst and Applications Coordinator';
+  }
+  if (forYear < 2025) {
+    return 'Senior Research Analyst and Machine Research Coordinator';
+  }
+  return 'Senior Research Analyst and Machine Coordinator';
 }
 
 /// How proactive the assistant is as a tutor, by difficulty. Classroom

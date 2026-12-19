@@ -51,6 +51,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'bankruptcy.dart';
 import 'brand.dart';
 import 'era.dart';
+import 'era_state.dart';
 import 'founding.dart';
 import 'news.dart';
 import 'saves.dart';
@@ -494,6 +495,21 @@ class _AdvanceControlState extends State<AdvanceControl> {
       }
       return;
     }
+    // The century's close stands presented the same way
+    // (Decision 172): the century has ended, the game has
+    // stopped at the close, and the Legacy Report is taken
+    // before any further step. No changeover can stand
+    // beside it — Era 9 has no successor.
+    if (_session.era != null &&
+        !_session.era!.centuryCloseSeen &&
+        centuryCloseReached(_session.era!, _engine.clock.currentDate)) {
+      await presentCenturyClose(context, _session);
+      if (mounted) {
+        setState(() {});
+        widget.onChanged?.call();
+      }
+      return;
+    }
     _stepping = true;
     try {
       final GameDate before = _engine.clock.currentDate;
@@ -575,6 +591,22 @@ class _AdvanceControlState extends State<AdvanceControl> {
           return;
         }
         await presentChangeover(context, _session);
+        if (mounted) {
+          setState(() {});
+          widget.onChanged?.call();
+        }
+      }
+      // A step that crossed the century's end stops at the
+      // close (Decision 172): the close is presented as the
+      // step's last movement, and the Legacy Report is
+      // taken before the office stands again.
+      if (_session.era != null &&
+          !_session.era!.centuryCloseSeen &&
+          centuryCloseReached(_session.era!, _engine.clock.currentDate)) {
+        if (!mounted) {
+          return;
+        }
+        await presentCenturyClose(context, _session);
         if (mounted) {
           setState(() {});
           widget.onChanged?.call();
