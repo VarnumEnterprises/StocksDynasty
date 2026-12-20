@@ -5785,15 +5785,20 @@ class _OfficeRoom extends StatelessWidget {
   /// The staff board: the standard layout's tall narrow
   /// vertical board beside the glazed door, its cards in
   /// two columns and many rows, running from high on the
-  /// wall down to about desk height.
-  static const Rect _staffRect = Rect.fromLTWH(0.207, 0.06, 0.106, 0.56);
+  /// wall down to about desk height — its foot at the
+  /// final painting's standing place (Mockup 29 v13,
+  /// the Final Office Pass: the foot at 0.595).
+  static const Rect _staffRect = Rect.fromLTWH(0.207, 0.06, 0.106, 0.535);
 
   /// The staff board risen for the radio (the staff-board
   /// placement rule): the same board, hung higher, so the
   /// set standing beneath it on the floor leaves every
   /// pinned card whole, with clean wall between the board's
-  /// foot and the set's crown.
-  static const Rect _staffRectRisen = Rect.fromLTWH(0.207, 0.035, 0.106, 0.56);
+  /// foot and the set's crown — the risen foot at 0.563
+  /// (Mockup 33 v5), the console's crown at 0.643, and
+  /// 0.080 of clean wall between them, as the Radio Seat
+  /// Plan stands it.
+  static const Rect _staffRectRisen = Rect.fromLTWH(0.207, 0.035, 0.106, 0.528);
 
   /// The chalk quotations board's one place in the standard
   /// layout: wide on the center wall, tall, its edges
@@ -5801,13 +5806,19 @@ class _OfficeRoom extends StatelessWidget {
   /// stands here whether the screen stands or not — in 1926
   /// the cabinet's place above it stands empty wall, and
   /// the screen arrives into its place in 1927 without the
-  /// board moving.
-  static const Rect _boardRect = Rect.fromLTWH(0.352, 0.352, 0.453, 0.316);
+  /// board moving. The Final Office Pass (Mockup 29 v13)
+  /// stands the board high, just beneath the cabinet: its
+  /// top at 0.313, the cabinet's foot at 0.310.
+  static const Rect _boardRect = Rect.fromLTWH(0.352, 0.313, 0.453, 0.30);
 
   /// The Trans-Lux screen's place: the short cabinet over
   /// the board, one slim border even on all four sides, its
-  /// print doubled and filling its face.
-  static const Rect _screenRect = Rect.fromLTWH(0.354, 0.127, 0.451, 0.224);
+  /// print doubled and filling its face — a shallow band
+  /// in the final painting's measure (Mockup 29 v13: the
+  /// cabinet 0.190 of the scene's height), its two lines
+  /// of print standing entire inside the glass, never
+  /// running into the border.
+  static const Rect _screenRect = Rect.fromLTWH(0.354, 0.12, 0.451, 0.19);
 
   /// The ticker machine's place: standing on the desk at
   /// its left, the telephone before it — the place the
@@ -5816,22 +5827,41 @@ class _OfficeRoom extends StatelessWidget {
   /// conversion, the black box alike.
   static const Rect _tickerRect = Rect.fromLTWH(0.375, 0.595, 0.09, 0.195);
 
-  /// The radio's place in the old building: on the floor
-  /// beneath the staff board, between the glazed door
-  /// and the desk — the console's seat in Eras 1 and 2,
-  /// and the fifties tabletop set's seat on its stand in
-  /// Era 3, the one seat serving both forms.
-  static const Rect _radioRect = Rect.fromLTWH(0.198, 0.66, 0.098, 0.31);
+  /// The radio's place in the old building: the Radio
+  /// Seat Plan's one seat, on the floor beneath the staff
+  /// board, between the glazed door and the desk — its
+  /// left edge right of the door frame's outer right
+  /// edge (the frame's edge at 0.190, the set's at
+  /// 0.198), its crown at 0.643 beneath the risen board's
+  /// foot with the plan's clean wall between, and its
+  /// feet at 0.97 on the floorboards. The console's seat
+  /// in Eras 1 and 2 (Mockup 33 v5).
+  static const Rect _radioRect = Rect.fromLTWH(0.198, 0.643, 0.098, 0.327);
+
+  /// The fifties tabletop set's place (Mockup 35 v12):
+  /// the seat plan's same footprint — the console's own
+  /// left edge, width, and floor line — with the set on
+  /// its low wooden stand standing lower in it, its
+  /// crown at 0.765 where the console's stood at 0.643,
+  /// as the plan stands it: the stand's legs take the
+  /// footprint, and the crown stands lower than the
+  /// console's did.
+  static const Rect _radioTabletopRect = Rect.fromLTWH(
+    0.198,
+    0.765,
+    0.098,
+    0.205,
+  );
 
   /// The television console's place in the old building:
-  /// on the floor against the right wall, between the
-  /// quotations board's right edge and the clock, its
-  /// base at the desk surface's line — the set stands
-  /// behind the desk's right end as the assistant herself
-  /// stands there, its screen clear of the board, the
-  /// book, and the clock, facing the room whole. The
-  /// room's one wall span the built room left open.
-  static const Rect _televisionRect = Rect.fromLTWH(0.809, 0.435, 0.062, 0.19);
+  /// against the right wall at the quotations board's
+  /// right edge, as the final painting stands it (Mockup
+  /// 35 v12) — a full console at the board's edge, its
+  /// base at the desk surface's line, standing behind
+  /// the desk's right end as the assistant herself stands
+  /// there, its screen clear of the board, the book, and
+  /// the clock, facing the room whole.
+  static const Rect _televisionRect = Rect.fromLTWH(0.79, 0.46, 0.085, 0.27);
 
   /// The clock and the calendar at the picture's far right
   /// edge.
@@ -5977,6 +6007,25 @@ class _OfficeRoom extends StatelessWidget {
     Rect.fromLTWH(0.365, 0.475, 0.105, 0.14),
     Rect.fromLTWH(0.652, 0.49, 0.072, 0.125),
     Rect.fromLTWH(0.468, 0.49, 0.072, 0.125),
+  ];
+
+  /// The desk workstations' places in the room's Era 6
+  /// form (Mockup 41 v6, the Final Office Pass): the
+  /// first screen on the second broker's desk; the second
+  /// and third side by side on the first broker's desk;
+  /// and the fourth on the head desk, at the retired
+  /// black box's ground — the four seats the final
+  /// painting draws, to the documented four-screen
+  /// ceiling. The brokers' screens stand on their desks'
+  /// tops (their feet at 0.615, the desks' own line);
+  /// the head desk's screen stands on its surface at
+  /// 0.70. Era 7's building takes the standing list
+  /// above again, its room standing as built.
+  static const List<Rect> _nbWorkstationRectsEra6 = <Rect>[
+    Rect.fromLTWH(0.555, 0.475, 0.105, 0.14),
+    Rect.fromLTWH(0.352, 0.49, 0.072, 0.125),
+    Rect.fromLTWH(0.43, 0.49, 0.072, 0.125),
+    Rect.fromLTWH(0.222, 0.56, 0.105, 0.14),
   ];
   static const Rect _nbClockRect = Rect.fromLTWH(0.91, 0.04, 0.084, 0.37);
   static const Rect _nbPaperRect = Rect.fromLTWH(0.845, 0.60, 0.125, 0.11);
@@ -6132,15 +6181,31 @@ class _OfficeRoom extends StatelessWidget {
     // other room where the set stands.
     final _RadioForm radioForm = _radioFormFor(date);
     final bool radioOnDesk = _radioOnDesk(radioForm);
+    // The old building's seat follows the form (the
+    // Radio Seat Plan): the console's seat entire, and
+    // the fifties tabletop set's lower standing on the
+    // same footprint in Era 3.
     final Rect radioRect = radioOnDesk
         ? _nbRadioOnDeskRect
-        : (newBuilding ? _nbRadioRect : _radioRect);
+        : (newBuilding
+              ? _nbRadioRect
+              : (radioForm == _RadioForm.tabletopOnStand
+                    ? _radioTabletopRect
+                    : _radioRect));
     // The room's Era 6 form (Mockup 41 v2): from January
     // 1, 1988 the television stands on its wall bracket
     // and the black box at rest on its memorial shelf —
     // a date-keyed form on the dress turns' pattern, in
     // the new building the era inherits.
     final bool era6Form = newBuilding && era6RoomFormStanding(date);
+    // The workstations' seats in the room's Era 6 form
+    // (Mockup 41 v6): the final painting's four seats
+    // while the form stands, in the inherited building
+    // before Era 7's move; the standing list in every
+    // other year the screens stand.
+    final List<Rect> workstationRects = (era6Form && !era7Building)
+        ? _nbWorkstationRectsEra6
+        : _nbWorkstationRects;
     // The room's Era 8 form (Decision 160; Mockup 45
     // v6): from January 1, 2009 the wide screen stands
     // as a flat display panel carrying a modern display
@@ -6467,11 +6532,11 @@ class _OfficeRoom extends StatelessWidget {
                           for (
                             int screen = 0;
                             screen < workstationCount &&
-                                screen < _nbWorkstationRects.length;
+                                screen < workstationRects.length;
                             screen++
                           )
                             at(
-                              _nbWorkstationRects[screen],
+                              workstationRects[screen],
                               _DeskWorkstation(
                                 key: ValueKey<String>(
                                   'room-workstation-${screen + 1}',

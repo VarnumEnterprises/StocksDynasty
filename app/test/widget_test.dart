@@ -20901,15 +20901,19 @@ void main() {
       firmID: 'firm-amendment-era2',
     );
     // Era 3, 1955: the fifties tabletop set on its stand,
-    // in the console's seat — the same seat, standing at
-    // the same height on the page.
+    // on the console seat's own footprint — the same floor
+    // span, standing lower in it, its crown below the
+    // console's crown as the seat plan and the final
+    // painting stand it (Mockup 35 v12, the Final Office
+    // Pass; the conforming build). The footprint's own
+    // measures are pinned in the pass test below.
     final double tabletopSeat = await roomAt(
       date: const GameDate(year: 1955, month: 6, day: 3),
       eraIndex: 3,
       eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
       firmID: 'firm-amendment-era3',
     );
-    expect(tabletopSeat, closeTo(consoleSeat, 1.0));
+    expect(tabletopSeat, greaterThan(consoleSeat + 20));
     // Era 4, 1963: the set stands on the larger head
     // desk — its center well above the floor seat's, at
     // the desk's height.
@@ -20963,6 +20967,346 @@ void main() {
       firmID: 'firm-amendment-era7',
     );
     expect(millenniumSeat, greaterThan(deskSeat + 40));
+  });
+
+  // The Final Office Pass, carried into the built rooms
+  // (the conforming build, Dec 20, 2026, on Gregory's
+  // ruling of the same day): the five rooms whose final
+  // paintings moved from the built standings now stand in
+  // the game as the paintings stand them — Era 1's board
+  // high beneath a shallow screen cabinet (Mockup 29
+  // v13), Era 2's console in the Radio Seat Plan's seat
+  // (Mockup 33 v5), Era 3's tabletop set on the same
+  // footprint with the television at the board's right
+  // edge (Mockup 35 v12), Era 5's back wall at Era 4's
+  // built measures entire (Mockup 39 v6), and Era 6's
+  // four workstations in the final painting's seats
+  // (Mockup 41 v6). The measures are read off the page:
+  // the doors' anchors stand on their regions, and the
+  // fixtures carry their keys.
+  testWidgets('The Final Office Pass standings hold in the '
+      'built rooms', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+
+    bool firmSaved(String firmID) {
+      final File file = File('${documents.path}/saves/$firmID.json');
+      if (!file.existsSync()) {
+        return false;
+      }
+      try {
+        GameSave.fromJson(parseJson(file.readAsStringSync()));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    Rect rectOf(String key) =>
+        tester.getRect(find.byKey(ValueKey<String>(key)));
+
+    // Stands one morning's room and reads the measures of
+    // the furniture standing in it, by their keys.
+    Future<Map<String, Rect>> roomRects({
+      required GameDate date,
+      required int eraIndex,
+      required GameDate eraStartedOn,
+      required String firmID,
+      required List<OwnedFixture> fixtures,
+      bool blackBox = false,
+    }) async {
+      final GameEngine engine = _engineStandingAt(
+        pack,
+        date: date,
+        headBroker: _eraBroker(ageYears: 40),
+        assistant: _eraAssistant(),
+      );
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: firmID,
+        services: services,
+      );
+      session.clientBook = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      session.messageTray = seedMessageTray(openedOn: opened);
+      session.house = seedHouseState(
+        openedOn: opened,
+        headBrokerName: 'Elias Chen',
+      );
+      if (blackBox) {
+        session.house!.tickerForm = TickerForm.blackBox;
+      }
+      session.house!.fixtures.addAll(fixtures);
+      session.bankruptcy = BankruptcyState();
+      session.circle = seedInnerCircle(openedOn: opened);
+      session.era = EraState(
+        eraIndex: eraIndex,
+        eraStartedOn: eraStartedOn,
+        firmCashAtStartCents: 1000000,
+        holdingsValueAtStartCents: 0,
+      );
+      unawaited(session.open());
+      await _settleUntilLong(tester, () => firmSaved(firmID));
+      await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
+      await tester.pumpAndSettle();
+      final Map<String, Rect> rects = <String, Rect>{};
+      for (final String key in <String>[
+        'room-door-exit',
+        'room-door-staffing',
+        'room-trans-lux-screen',
+        'room-quotations-board',
+        'room-radio-console',
+        'room-television-console',
+        'room-workstation-1',
+        'room-workstation-2',
+        'room-workstation-3',
+        'room-workstation-4',
+      ]) {
+        if (find.byKey(ValueKey<String>(key)).evaluate().isNotEmpty) {
+          rects[key] = rectOf(key);
+        }
+      }
+      return rects;
+    }
+
+    const OwnedFixture transLux = OwnedFixture(
+      fixtureID: 'trans-lux',
+      boughtOn: GameDate(year: 1927, month: 2, day: 2),
+      pricePaidCents: 0,
+      monthlyLeaseCents: 5000,
+    );
+    const OwnedFixture radio = OwnedFixture(
+      fixtureID: 'radio-console',
+      boughtOn: GameDate(year: 1931, month: 2, day: 1),
+      pricePaidCents: 15000,
+    );
+    const OwnedFixture television = OwnedFixture(
+      fixtureID: 'television-console',
+      boughtOn: GameDate(year: 1951, month: 3, day: 6),
+      pricePaidCents: 37500,
+    );
+
+    // Era 1, 1927 (Mockup 29 v13): the cabinet stands as
+    // a shallow band over a board hung high, its two
+    // lines of print entire inside the glass, and the
+    // radio's seat stands empty — no set before 1931.
+    final Map<String, Rect> era1 = await roomRects(
+      date: const GameDate(year: 1927, month: 10, day: 15),
+      eraIndex: 1,
+      eraStartedOn: opened,
+      firmID: 'firm-pass-era1',
+      fixtures: const <OwnedFixture>[transLux],
+    );
+    final Rect screen1 = era1['room-trans-lux-screen']!;
+    final Rect board1 = era1['room-quotations-board']!;
+    expect(era1.containsKey('room-radio-console'), isFalse);
+    expect(screen1.height, lessThanOrEqualTo(0.65 * board1.height));
+    final double gap1 = board1.top - screen1.bottom;
+    expect(gap1, greaterThanOrEqualTo(-0.005 * board1.height * 3));
+    expect(gap1, lessThanOrEqualTo(0.03 * board1.height));
+    for (final Element text in find
+        .descendant(
+          of: find.byKey(const ValueKey<String>('room-trans-lux-screen')),
+          matching: find.byType(Text),
+        )
+        .evaluate()) {
+      final Rect textRect = tester.getRect(find.byWidget(text.widget));
+      expect(textRect.left, greaterThanOrEqualTo(screen1.left + 1));
+      expect(textRect.right, lessThanOrEqualTo(screen1.right - 1));
+      expect(textRect.top, greaterThanOrEqualTo(screen1.top + 1));
+      expect(textRect.bottom, lessThanOrEqualTo(screen1.bottom - 1));
+    }
+
+    // Era 2, 1941 (Mockup 33 v5): the console in the
+    // Radio Seat Plan's seat, on the plan's four-point
+    // check — the frame line, the swing, the board's
+    // foot, and the floor. The scene's height is read
+    // off the exit door's own measure (its 0.90 of the
+    // scene), the yardstick the checks are stated in.
+    final Map<String, Rect> era2 = await roomRects(
+      date: const GameDate(year: 1941, month: 10, day: 15),
+      eraIndex: 2,
+      eraStartedOn: const GameDate(year: 1937, month: 1, day: 2),
+      firmID: 'firm-pass-era2',
+      fixtures: const <OwnedFixture>[transLux, radio],
+      blackBox: true,
+    );
+    final Rect exit2 = era2['room-door-exit']!;
+    final Rect staff2 = era2['room-door-staffing']!;
+    final Rect set2 = era2['room-radio-console']!;
+    final double sceneH = exit2.height / 0.90;
+    // 1. The frame line: no part of the set stands left
+    // of the door frame's outer right edge.
+    expect(set2.left, greaterThanOrEqualTo(exit2.right - 1));
+    // 2. The swing: the floor strip before the doorway,
+    // from the frame to the set's own floor line, stands
+    // empty of the set.
+    final Rect doorwayStrip = Rect.fromLTRB(
+      exit2.left,
+      exit2.top,
+      exit2.right,
+      set2.bottom,
+    );
+    expect(set2.overlaps(doorwayStrip), isFalse);
+    // 3. The board's foot: clean wall between the risen
+    // board's foot and the set's crown — the painting's
+    // 0.080 of the scene, and never less than 0.05.
+    expect(staff2.bottom, lessThanOrEqualTo(set2.top - 0.05 * sceneH));
+    // 4. The floor: the set's feet stand on the
+    // floorboards, below the doorway's own foot.
+    expect(set2.bottom, greaterThanOrEqualTo(exit2.bottom + 0.03 * sceneH));
+
+    // Era 3, 1955 (Mockup 35 v12): the tabletop set on
+    // its stand on the console seat's own footprint —
+    // the same left edge, the same width, the same floor
+    // line — its crown lower in the seat; and the
+    // television against the right wall at the board's
+    // right edge.
+    final Map<String, Rect> era3 = await roomRects(
+      date: const GameDate(year: 1955, month: 10, day: 12),
+      eraIndex: 3,
+      eraStartedOn: const GameDate(year: 1950, month: 1, day: 2),
+      firmID: 'firm-pass-era3',
+      fixtures: const <OwnedFixture>[transLux, radio, television],
+      blackBox: true,
+    );
+    final Rect set3 = era3['room-radio-console']!;
+    final Rect board3 = era3['room-quotations-board']!;
+    final Rect tv3 = era3['room-television-console']!;
+    expect(set3.left, closeTo(set2.left, 1.0));
+    expect(set3.width, closeTo(set2.width, 1.0));
+    expect(set3.bottom, closeTo(set2.bottom, 1.0));
+    expect(set3.top, greaterThan(set2.top + 0.05 * sceneH));
+    final double sceneW = exit2.width / 0.184;
+    expect(tv3.left, greaterThanOrEqualTo(board3.right - 0.03 * sceneW));
+    expect(tv3.center.dx, greaterThan(board3.center.dx));
+    expect(tv3.right, lessThanOrEqualTo(exit2.left + sceneW + 1));
+
+    // Eras 4, 5, and 6 (Mockups 37 v9, 39 v6, 41 v6):
+    // one back wall at Era 4's built measures entire —
+    // the screen, the board, and the staff board at the
+    // same measures on a morning of each era, Era 5
+    // standing exactly as Era 4 built it and Era 6
+    // carrying Era 5's room.
+    Future<Map<String, Rect>> backWall({
+      required GameDate date,
+      required int eraIndex,
+      required GameDate eraStartedOn,
+      required String firmID,
+      List<OwnedFixture> extra = const <OwnedFixture>[],
+    }) {
+      return roomRects(
+        date: date,
+        eraIndex: eraIndex,
+        eraStartedOn: eraStartedOn,
+        firmID: firmID,
+        fixtures: <OwnedFixture>[transLux, radio, television, ...extra],
+        blackBox: true,
+      );
+    }
+
+    final Map<String, Rect> era4 = await backWall(
+      date: const GameDate(year: 1970, month: 6, day: 1),
+      eraIndex: 4,
+      eraStartedOn: const GameDate(year: 1963, month: 1, day: 2),
+      firmID: 'firm-pass-era4',
+    );
+    final Map<String, Rect> era5 = await backWall(
+      date: const GameDate(year: 1975, month: 10, day: 15),
+      eraIndex: 5,
+      eraStartedOn: const GameDate(year: 1975, month: 1, day: 2),
+      firmID: 'firm-pass-era5',
+    );
+    for (final String key in <String>[
+      'room-trans-lux-screen',
+      'room-quotations-board',
+      'room-door-staffing',
+    ]) {
+      expect(era5[key]!.left, closeTo(era4[key]!.left, 1.0));
+      expect(era5[key]!.top, closeTo(era4[key]!.top, 1.0));
+      expect(era5[key]!.width, closeTo(era4[key]!.width, 1.0));
+      expect(era5[key]!.height, closeTo(era4[key]!.height, 1.0));
+    }
+
+    // Era 6, 1995 (Mockup 41 v6): the back wall stands
+    // as Era 5's room carries it, and the four
+    // workstations stand in the final painting's seats —
+    // the first on the second broker's desk, the second
+    // and third side by side on the first broker's desk,
+    // and the fourth on the head desk at the retired
+    // black box's ground.
+    final Map<String, Rect> era6 = await backWall(
+      date: const GameDate(year: 1995, month: 6, day: 1),
+      eraIndex: 6,
+      eraStartedOn: const GameDate(year: 1988, month: 1, day: 2),
+      firmID: 'firm-pass-era6',
+      extra: const <OwnedFixture>[
+        OwnedFixture(
+          fixtureID: 'desk-workstation',
+          boughtOn: GameDate(year: 1988, month: 2, day: 1),
+          pricePaidCents: 0,
+        ),
+        OwnedFixture(
+          fixtureID: 'desk-workstation-second',
+          boughtOn: GameDate(year: 1989, month: 2, day: 1),
+          pricePaidCents: 0,
+        ),
+        OwnedFixture(
+          fixtureID: 'desk-workstation-third',
+          boughtOn: GameDate(year: 1990, month: 2, day: 1),
+          pricePaidCents: 0,
+        ),
+        OwnedFixture(
+          fixtureID: 'desk-workstation-fourth',
+          boughtOn: GameDate(year: 1991, month: 2, day: 1),
+          pricePaidCents: 0,
+        ),
+      ],
+    );
+    for (final String key in <String>[
+      'room-trans-lux-screen',
+      'room-quotations-board',
+      'room-door-staffing',
+    ]) {
+      expect(era6[key]!.left, closeTo(era5[key]!.left, 1.0));
+      expect(era6[key]!.top, closeTo(era5[key]!.top, 1.0));
+      expect(era6[key]!.width, closeTo(era5[key]!.width, 1.0));
+      expect(era6[key]!.height, closeTo(era5[key]!.height, 1.0));
+    }
+    final Rect ws1 = era6['room-workstation-1']!;
+    final Rect ws2 = era6['room-workstation-2']!;
+    final Rect ws3 = era6['room-workstation-3']!;
+    final Rect ws4 = era6['room-workstation-4']!;
+    // The brokers' screens stand on their desks' tops,
+    // at the one line.
+    expect(ws2.bottom, closeTo(ws1.bottom, 1.0));
+    expect(ws3.bottom, closeTo(ws1.bottom, 1.0));
+    // The pair stands side by side on the first desk,
+    // left of the second desk's screen, without overlap.
+    expect(ws2.center.dx, lessThan(ws1.center.dx));
+    expect(ws3.center.dx, lessThan(ws1.center.dx));
+    expect(ws2.right, lessThanOrEqualTo(ws3.left + 1));
+    // The fourth stands on the head desk: its feet on
+    // the lower surface, at the black box's ground left
+    // of the brokers' row.
+    expect(ws4.bottom, greaterThan(ws1.bottom + 0.05 * sceneH));
+    expect(ws4.center.dx, lessThan(ws2.center.dx));
   });
 }
 
