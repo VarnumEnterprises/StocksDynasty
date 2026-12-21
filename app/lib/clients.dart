@@ -1629,8 +1629,11 @@ class _ClientBookPageState extends State<ClientBookPage> {
             ],
             // The wire (Decision 146): the book's wire share
             // stated from 1996, client-book mechanics under
-            // label.
-            if (wireStandingLine(_today) != null) ...<Widget>[
+            // label — and only while a connection stands in
+            // the office for the wire to run on (Decision
+            // 189).
+            if (wireStandingLine(_today) != null &&
+                wireConnectionHeld(_session.house)) ...<Widget>[
               const SizedBox(height: 8),
               Text(
                 wireStandingLine(_today)!,
@@ -2240,6 +2243,33 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
       ),
       const SizedBox(height: 4),
     ];
+    if (!wireConnectionHeld(_session.house)) {
+      // The wire's gate (Decision 189): the panel stands,
+      // the prerequisite stated in words, and no plaque —
+      // for an account not yet opened and for one already
+      // open alike, the connection let go closing the
+      // wire's running until one stands again (Decision
+      // 193).
+      children.add(
+        Text(
+          account.wireOpenedOn != null
+              ? 'The wire account stands open, and the wire '
+                  'itself stands closed: no connection stands '
+                  'in the office for it to run on. Take the '
+                  'Internet Connection, the T1 Line, or the '
+                  'Broadband Connection at the Supply Catalog, '
+                  'and the wire runs again.'
+              : 'The wire runs on the firm\u2019s connection, '
+                  'and no connection stands in the office: '
+                  '${person.name} may open a wire account once '
+                  'the Internet Connection, the T1 Line, or the '
+                  'Broadband Connection stands taken at the '
+                  'Supply Catalog.',
+          style: brandSerif(fontSize: 15, color: kInkBrown, height: 1.5),
+        ),
+      );
+      return children;
+    }
     if (account.wireOpenedOn != null) {
       children.add(
         Text(
@@ -2275,6 +2305,7 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
             final String? refusal = openWireAccount(
               account: account,
               today: _today,
+              connectionHeld: wireConnectionHeld(_session.house),
             );
             if (refusal == null) {
               _saveBook();

@@ -138,6 +138,7 @@
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
 import 'client_state.dart';
+import 'house_state.dart';
 
 /// The morning the firm's wire opens: February 1, 1996,
 /// the documented web season's opening month (a build
@@ -303,17 +304,38 @@ bool wireT1Standing(GameDate date) => date.compareTo(kWireT1From) >= 0;
 bool wireAccountOpen(ClientAccountState account, GameDate date) =>
     wireStanding(date) && account.wireOpenedOn != null;
 
+/// Whether a connection stands in the office for the wire
+/// to run on (Decision 189): any of the tree's three
+/// parallel connections — the wire runs over whichever
+/// connection the house holds (Decisions 196 and 228), and
+/// a connection let go closes the wire's running until one
+/// stands again (Decision 193).
+bool wireConnectionHeld(HouseState? house) =>
+    house != null &&
+    (house.ownsFixture('internet-connection') ||
+        house.ownsFixture('t1-line') ||
+        house.ownsFixture('broadband-connection'));
+
 /// Opens the wire account for one client, beside the
 /// advised account: the opening morning stands on the
 /// account, and the advised account stands undisplaced.
-/// A wire opened before its morning does not stand.
+/// A wire opened before its morning does not stand, and
+/// the wire refuses before a connection is taken
+/// (Decision 189).
 String? openWireAccount({
   required ClientAccountState account,
   required GameDate today,
+  required bool connectionHeld,
 }) {
   if (!wireStanding(today)) {
     return 'The firm\u2019s wire does not stand yet: the '
         'web form opens in 1996.';
+  }
+  if (!connectionHeld) {
+    return 'The wire runs on the firm\u2019s connection, and '
+        'no connection stands in the office: take the '
+        'Internet Connection, the T1 Line, or the Broadband '
+        'Connection at the Supply Catalog first.';
   }
   if (account.wireOpenedOn != null) {
     return null;

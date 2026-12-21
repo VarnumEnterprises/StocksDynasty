@@ -4975,7 +4975,7 @@ class _OfficePageState extends State<OfficePage> {
                         const SizedBox(height: 14),
                         Center(
                           child: _PlaqueButton(
-                            label: 'The Fixture Catalog',
+                            label: 'The Supply Catalog',
                             width: 300,
                             onPressed: _openFixtures,
                           ),

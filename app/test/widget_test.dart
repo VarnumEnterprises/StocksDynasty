@@ -6427,9 +6427,9 @@ void main() {
 
     // The catalog: the three machines stand at their researched
     // prices, and the Class 8 is bought at its plaque.
-    await tester.ensureVisible(find.text('The Fixture Catalog'));
+    await tester.ensureVisible(find.text('The Supply Catalog'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('The Fixture Catalog'));
+    await tester.tap(find.text('The Supply Catalog'));
     await tester.pumpAndSettle();
     expect(find.byType(FixturesPage), findsOneWidget);
     expect(
@@ -6441,7 +6441,13 @@ void main() {
       find.textContaining('Burroughs Class 7 Moon-Hopkins'),
       findsOneWidget,
     );
-    final Finder buyPlaque = find.text('Buy for ${formatCents(10000)}');
+    // The enlargement stands at the same 100 dollars on
+    // the tree (Decision 227): the plaque is found by
+    // its own semantics label, the machine named.
+    final Finder buyPlaque = find.bySemanticsLabel(
+      'Buy the Burroughs Class 8 Portable Adding Machine '
+      'for ${formatCents(10000)}',
+    );
     await tester.ensureVisible(buyPlaque);
     await tester.pumpAndSettle();
     await tester.tap(buyPlaque);
@@ -11909,14 +11915,16 @@ void main() {
     expect(engine.firmPortfolio.cashCents, 5000);
   });
 
-  // The technology pass's priced catalog and its register:
-  // the Trans-Lux on its documented lease, the radio at its
-  // documented list price, and the two unpriced fixtures —
-  // the Teleregister board and the larger quotations board —
-  // standing in the register with no price anywhere, the
-  // board's measure already reading the enlargement's id.
+  // The technology pass's priced catalog: the Trans-Lux on
+  // its documented lease, the radio at its documented list
+  // price, and the two fixtures the record carries without
+  // prices — the Teleregister board and the larger
+  // quotations board — standing in the catalog since the
+  // tech tree (Decision 227) at the register price file's
+  // set figures, marked as register nodes, the board's
+  // measure already reading the enlargement's id.
   test('The technology fixtures stand at their researched prices, '
-      'and the register carries none', () {
+      'and the register nodes stand priced in the catalog', () {
     final FixtureCatalogEntry transLux = fixtureCatalogEntry('trans-lux')!;
     expect(transLux.isLease, isTrue);
     expect(transLux.monthlyLeaseCents, 5000);
@@ -11930,17 +11938,26 @@ void main() {
     expect(radio.priceCents, 15000);
     expect(radio.availableFrom, const GameDate(year: 1931, month: 1, day: 1));
 
-    // Neither unpriced fixture stands in the priced catalog.
-    expect(fixtureCatalogEntry('teleregister-board'), isNull);
-    expect(fixtureCatalogEntry('board-enlargement'), isNull);
+    // Both register fixtures stand in the catalog at their
+    // set figures (Decision 227): the board on its lease,
+    // the enlargement bought once.
+    final FixtureCatalogEntry teleregister = fixtureCatalogEntry(
+      'teleregister-board',
+    )!;
     expect(
-      fixtureRegisterEntry('teleregister-board')?.name,
+      teleregister.name,
       'Teleregister Automatic Quotation Board',
     );
-    expect(
-      fixtureRegisterEntry('board-enlargement')?.name,
-      'A Larger Quotations Board',
-    );
+    expect(teleregister.registerNode, isTrue);
+    expect(teleregister.isLease, isTrue);
+    expect(teleregister.monthlyLeaseCents, 7500);
+    final FixtureCatalogEntry enlargement = fixtureCatalogEntry(
+      'board-enlargement',
+    )!;
+    expect(enlargement.name, 'A Larger Quotations Board');
+    expect(enlargement.registerNode, isTrue);
+    expect(enlargement.isLease, isFalse);
+    expect(enlargement.priceCents, 10000);
 
     // The radio refuses before its year and sells in it, at
     // the list price, once.
@@ -13265,9 +13282,8 @@ void main() {
   // Trans-Lux does not stand before its year, and the
   // register states the two unpriced fixtures with no
   // control anywhere on them.
-  testWidgets('The catalog states the ticker service and the register', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('The Supply Catalog states the ticker service '
+      'and the tree whole', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -13275,36 +13291,870 @@ void main() {
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.pumpAndSettle();
     await _foundAndOpenOffice(tester);
-    await tester.ensureVisible(find.text('The Fixture Catalog'));
+    await tester.ensureVisible(find.text('The Supply Catalog'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('The Fixture Catalog'));
+    await tester.tap(find.text('The Supply Catalog'));
     await tester.pumpAndSettle();
     expect(find.byType(FixturesPage), findsOneWidget);
 
     // The service's panel: the dome, at its documented rate.
     expect(find.text('The Ticker Service — the Glass Dome'), findsOneWidget);
-    expect(find.textContaining('Lease — \$25 a month'), findsOneWidget);
-    // The screen is a 1927 service: in January 1926 it does
-    // not stand in the catalog.
-    expect(find.text('Trans-Lux Projection Service'), findsNothing);
-    // The register: the unpriced fixtures, stated, with no
-    // price and no plaque — the Teleregister and the larger
-    // board of Era 1's rulings, and the Dow Jones broad tape
-    // the Era 2 research added to the register (Dec 13, 2026).
-    await tester.ensureVisible(find.text('The Register'));
+    expect(
+      find.textContaining(
+        'Lease — \$25 a month, settled with the house settlements',
+      ),
+      findsOneWidget,
+    );
+    // The tree (Decision 229): every node drawn whole ahead
+    // of its morning — the screen is a 1927 service, and in
+    // January 1926 it stands named and priced with its
+    // opening stated in words.
+    expect(find.text('Trans-Lux Projection Service'), findsOneWidget);
+    expect(find.textContaining('opens January 1, 1927'), findsOneWidget);
+    // The families stand as the tree's headings.
+    expect(find.text('The Ticker Chain'), findsOneWidget);
+    expect(find.text('The Board Family'), findsOneWidget);
+    expect(find.text('The Desk Screens'), findsOneWidget);
+    expect(find.text('The Connections'), findsOneWidget);
+    expect(find.text('The Standing Guard'), findsOneWidget);
+    // The register's nodes stand in their families at their
+    // set figures (Decision 227), each carrying the
+    // register's standing words — twenty-four of them.
+    await tester.ensureVisible(
+      find.text('Teleregister Automatic Quotation Board'),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Teleregister Automatic Quotation Board'), findsOneWidget);
     expect(find.text('A Larger Quotations Board'), findsOneWidget);
     expect(find.text('Dow Jones Broad Tape'), findsOneWidget);
-    // The Era 3 research added the Quotron desk unit and
-    // the Trans-Video to the register (Decision 118): five
-    // unpriced fixtures stand in it now.
     expect(find.text('Quotron Desk Quotation System'), findsOneWidget);
     expect(
       find.text('Trans-Lux Trans-Video Closed-Circuit System'),
       findsOneWidget,
     );
-    expect(find.textContaining('Standing in the register'), findsNWidgets(6));
+    expect(
+      find.textContaining('the record carries no price for it'),
+      findsNWidgets(24),
+    );
+    // A future node of the far end stands drawn whole in
+    // 1926: the Bloomberg terminal, named and priced.
+    await tester.ensureVisible(find.text('Bloomberg Terminal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bloomberg Terminal'), findsOneWidget);
+    // The board's enlargement stands open in January 1926
+    // at its set figure of 100 dollars, and its plaque
+    // takes it.
+    await tester.ensureVisible(
+      find.bySemanticsLabel('Buy the A Larger Quotations Board for \$100'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.bySemanticsLabel('Buy the A Larger Quotations Board for \$100'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('A Larger Quotations Board stands in the office'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Owned outright — a purchase is permanent'),
+      findsOneWidget,
+    );
+  });
+
+  // ---------------------------------------------------------
+  // The tech tree (0.14.x; Decisions 188 to 230, Dec 20,
+  // 2026): the catalog whole at its set figures, the
+  // qualification law's size measure, the Bloomberg branch
+  // and its lock-in, the road back, the per-seat steps, the
+  // unpaid run's cut-off, the wire's gate, and the tree
+  // page's accessibility gate.
+  // ---------------------------------------------------------
+
+  test('The tree catalog stands whole: every node priced, '
+      'the families covering the catalog once each', () {
+    expect(kEra1FixtureCatalog.length, 55);
+    for (final FixtureCatalogEntry entry in kEra1FixtureCatalog) {
+      expect(
+        entry.priceCents > 0 || entry.monthlyLeaseCents > 0,
+        isTrue,
+        reason: entry.id,
+      );
+    }
+    final Set<String> familyIDs = <String>{
+      for (final TechTreeFamily family in kTechTreeFamilies)
+        ...family.nodeIDs,
+    };
+    expect(familyIDs.length, kEra1FixtureCatalog.length);
+    expect(
+      familyIDs,
+      kEra1FixtureCatalog
+          .map((FixtureCatalogEntry entry) => entry.id)
+          .toSet(),
+    );
+    // The register's twenty-four nodes, at the register
+    // price file's figures (Decision 227).
+    const Map<String, (int, int)> registerFigures =
+        <String, (int, int)>{
+          'teleregister-board': (0, 7500),
+          'board-enlargement': (10000, 0),
+          'dow-jones-broad-tape': (0, 3500),
+          'quotron-desk-unit': (0, 10000),
+          'trans-video': (0, 6000),
+          'back-office-processing': (0, 25000),
+          'private-wire': (0, 10000),
+          'instinet': (0, 10000),
+          'dot-superdot': (0, 7500),
+          'fix-connectivity': (250000, 0),
+          'order-management-system': (0, 20000),
+          'algorithmic-trading': (500000, 0),
+          'twx': (0, 1500),
+          'trading-turrets': (0, 5000),
+          'electronic-mail': (0, 2500),
+          'recorded-telephone-lines': (50000, 0),
+          'firm-computer': (1000000, 0),
+          'worm-email-archive': (0, 10000),
+          'cloud': (0, 20000),
+          'client-portal': (0, 15000),
+          'social-media-presence': (0, 5000),
+          'research-distribution': (0, 10000),
+          'blackberry': (0, 4000),
+          'cybersecurity': (0, 15000),
+        };
+    expect(
+      kEra1FixtureCatalog
+          .where((FixtureCatalogEntry entry) => entry.registerNode)
+          .length,
+      24,
+    );
+    registerFigures.forEach((String id, (int, int) figures) {
+      final FixtureCatalogEntry entry = fixtureCatalogEntry(id)!;
+      expect(entry.registerNode, isTrue, reason: id);
+      expect(entry.priceCents, figures.$1, reason: id);
+      expect(entry.monthlyLeaseCents, figures.$2, reason: id);
+    });
+    // FIX prices the implementation; the protocol stands
+    // documented free and royalty-free in its note, and the
+    // archive's fine stands in its note as the price of
+    // absence.
+    expect(
+      fixtureCatalogEntry(
+        'fix-connectivity',
+      )!.sourceNote.contains('free and royalty-free'),
+      isTrue,
+    );
+    expect(
+      fixtureCatalogEntry(
+        'worm-email-archive',
+      )!.sourceNote.contains('1.65 million dollars'),
+      isTrue,
+    );
+    // The prerequisites the walk set beyond the chains.
+    expect(
+      fixtureCatalogEntry('electronic-mail')!.requiresFixtureID,
+      'worm-email-archive',
+    );
+    expect(
+      fixtureCatalogEntry('client-portal')!.requiresFixtureID,
+      'firm-website',
+    );
+    expect(
+      fixtureCatalogEntry('order-management-system')!.requiresFixtureID,
+      'fix-connectivity',
+    );
+    expect(
+      fixtureCatalogEntry('social-media-presence')!.requiresFixtureID,
+      'worm-email-archive',
+    );
+    expect(
+      fixtureCatalogEntry('cybersecurity')!.requiresFixtureID,
+      'internet-connection',
+    );
+  });
+
+  test('The face turns, the T1, the website, and the '
+      'per-seat services stand at their ruled figures', () {
+    // Decision 226: the faces at 50, 75, 499.95, and 100.
+    expect(fixtureCatalogEntry('radio-tabletop-face')!.priceCents, 5000);
+    expect(
+      fixtureCatalogEntry('radio-tabletop-face')!.requiresFixtureID,
+      'radio-console',
+    );
+    expect(fixtureCatalogEntry('radio-desktop-face')!.priceCents, 7500);
+    expect(
+      fixtureCatalogEntry('television-color-face')!.priceCents,
+      49995,
+    );
+    expect(
+      fixtureCatalogEntry('television-color-face')!.requiresFixtureID,
+      'television-console',
+    );
+    expect(
+      fixtureCatalogEntry('television-market-programming')!.priceCents,
+      10000,
+    );
+    // Decision 228: the T1 at 750 a month, keyed April
+    // 1989, closed to new purchase at June 30, 2021.
+    final FixtureCatalogEntry t1 = fixtureCatalogEntry('t1-line')!;
+    expect(t1.monthlyLeaseCents, 75000);
+    expect(
+      t1.availableOn(const GameDate(year: 1989, month: 3, day: 31)),
+      isFalse,
+    );
+    expect(
+      t1.availableOn(const GameDate(year: 1989, month: 4, day: 1)),
+      isTrue,
+    );
+    expect(
+      t1.availableOn(const GameDate(year: 2021, month: 6, day: 29)),
+      isTrue,
+    );
+    expect(
+      t1.availableOn(const GameDate(year: 2021, month: 6, day: 30)),
+      isFalse,
+    );
+    // Decision 203: the website at the build's point inside
+    // the documented small-firm range, 7,500 dollars once.
+    final FixtureCatalogEntry website = fixtureCatalogEntry(
+      'firm-website',
+    )!;
+    expect(website.priceCents, 750000);
+    expect(
+      website.availableFrom,
+      const GameDate(year: 1996, month: 1, day: 1),
+    );
+    // Decisions 190 and 222: the per-seat services.
+    final FixtureCatalogEntry reading = fixtureCatalogEntry(
+      'reading-machine',
+    )!;
+    expect(reading.perSeat, isTrue);
+    expect(reading.monthlyLeaseCents, 3000);
+    final FixtureCatalogEntry crm = fixtureCatalogEntry(
+      'client-relationship-system',
+    )!;
+    expect(crm.perSeat, isTrue);
+    expect(crm.monthlyLeaseCents, 6500);
+    // Decision 212: co-location at the documented 1,200 a
+    // month, under the size measure.
+    final FixtureCatalogEntry colo = fixtureCatalogEntry('co-location')!;
+    expect(colo.monthlyLeaseCents, 120000);
+    expect(colo.netWorthGateCents, kTechTreeNetWorthGateCents);
+    expect(kTechTreeNetWorthGateCents, 50000000);
+    // Decision 195: the Bloomberg road at its choice point.
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      160000,
+    );
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 2003, month: 12, day: 31),
+      ),
+      160000,
+    );
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 2004, month: 1, day: 1),
+      ),
+      170000,
+    );
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 2019, month: 1, day: 1),
+      ),
+      225000,
+    );
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 2023, month: 1, day: 1),
+      ),
+      250000,
+    );
+    expect(
+      bloombergMonthlyLeaseCentsOn(
+        const GameDate(year: 2025, month: 1, day: 1),
+      ),
+      266500,
+    );
+  });
+
+  test('The second line\u2019s putting-in charge is charged '
+      'at the taking (Decision 192)', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1938, month: 7, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    final FixtureCatalogEntry line = fixtureCatalogEntry(
+      'second-telephone-line',
+    )!;
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: line,
+        today: const GameDate(year: 1938, month: 7, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    // Five dollars left the cash at the taking; the rent
+    // itself waits on the settlement.
+    expect(engine.firmPortfolio.cashCents, 1000000 - 500);
+    // A firm holding four dollars cannot take the line.
+    final GameEngine poor = _foundingEngine(pack);
+    poor.firmPortfolio.debitCash(1000000 - 4);
+    final HouseState poorHouse = seedHouseState(
+      openedOn: const GameDate(year: 1938, month: 7, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(
+      buyFixture(
+        engine: poor,
+        house: poorHouse,
+        entry: line,
+        today: const GameDate(year: 1938, month: 7, day: 1),
+      ),
+      FixturePurchaseOutcome.insufficientFunds,
+    );
+    expect(poorHouse.fixtureFor('second-telephone-line'), isNull);
+  });
+
+  test('The Bloomberg branch: the stored rate, the keyed '
+      'settlement, the term, and the desk form', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final FixtureCatalogEntry bloomberg = fixtureCatalogEntry(
+      'bloomberg-terminal',
+    )!;
+    final FixtureCatalogEntry workstation = fixtureCatalogEntry(
+      'desk-workstation',
+    )!;
+    // The taking stores the road's first point, and the
+    // settlement splits at the 2004 keying.
+    final GameEngine engine = _foundingEngine(pack);
+    engine.firmPortfolio.creditCash(20000000);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1999, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: bloomberg,
+        today: const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(
+      house.fixtureFor('bloomberg-terminal')!.monthlyLeaseCents,
+      160000,
+    );
+    final LeaseSettlement settled = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 2004, month: 7, day: 1),
+    )!;
+    expect(
+      settled.lines.any(
+        (String line) => line.contains(
+          '60 months at \$1,600 a month and 6 months at '
+          '\$1,700 a month: \$106,200.',
+        ),
+      ),
+      isTrue,
+    );
+    // The two-year minimum term holds the road back, and
+    // opens it at the term's morning.
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: bloomberg,
+        today: const GameDate(year: 2000, month: 6, day: 1),
+      ),
+      FixtureReturnOutcome.termStanding,
+    );
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: bloomberg,
+        today: const GameDate(year: 2001, month: 1, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    expect(house.fixtureFor('bloomberg-terminal'), isNull);
+    // The desk form refuses both ways, and the returns free
+    // it: a workstation standing refuses the terminal.
+    final GameEngine engine2 = _foundingEngine(pack);
+    final HouseState house2 = seedHouseState(
+      openedOn: const GameDate(year: 1988, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(
+      buyFixture(
+        engine: engine2,
+        house: house2,
+        entry: workstation,
+        today: const GameDate(year: 1988, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(
+      buyFixture(
+        engine: engine2,
+        house: house2,
+        entry: bloomberg,
+        today: const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.deskFormHeld,
+    );
+    expect(
+      returnFixture(
+        engine: engine2,
+        house: house2,
+        entry: workstation,
+        today: const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    expect(
+      buyFixture(
+        engine: engine2,
+        house: house2,
+        entry: bloomberg,
+        today: const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(
+      buyFixture(
+        engine: engine2,
+        house: house2,
+        entry: workstation,
+        today: const GameDate(year: 1999, month: 1, day: 1),
+      ),
+      FixturePurchaseOutcome.deskFormHeld,
+    );
+  });
+
+  test('The road back: chains unwind from their end, '
+      'purchases are permanent, and a return stops the rent', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1988, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    final FixtureCatalogEntry first = fixtureCatalogEntry(
+      'desk-workstation',
+    )!;
+    final FixtureCatalogEntry second = fixtureCatalogEntry(
+      'desk-workstation-second',
+    )!;
+    buyFixture(
+      engine: engine,
+      house: house,
+      entry: first,
+      today: const GameDate(year: 1988, month: 1, day: 1),
+    );
+    buyFixture(
+      engine: engine,
+      house: house,
+      entry: second,
+      today: const GameDate(year: 1988, month: 1, day: 1),
+    );
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: first,
+        today: const GameDate(year: 1988, month: 6, day: 1),
+      ),
+      FixtureReturnOutcome.chainBlocked,
+    );
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: second,
+        today: const GameDate(year: 1988, month: 6, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: first,
+        today: const GameDate(year: 1988, month: 6, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    // A purchase carries no road back.
+    final FixtureCatalogEntry radio = fixtureCatalogEntry('radio-console')!;
+    final HouseState house2 = seedHouseState(
+      openedOn: const GameDate(year: 1931, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    buyFixture(
+      engine: engine,
+      house: house2,
+      entry: radio,
+      today: const GameDate(year: 1931, month: 1, day: 1),
+    );
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house2,
+        entry: radio,
+        today: const GameDate(year: 1931, month: 6, day: 1),
+      ),
+      FixtureReturnOutcome.notALease,
+    );
+    // A returned lease stops its rent at the next
+    // settlement: the Trans-Lux's 50 dollars stands for
+    // the two months held and no further.
+    final FixtureCatalogEntry transLux = fixtureCatalogEntry('trans-lux')!;
+    final HouseState house3 = seedHouseState(
+      openedOn: const GameDate(year: 1927, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    buyFixture(
+      engine: engine,
+      house: house3,
+      entry: transLux,
+      today: const GameDate(year: 1927, month: 1, day: 1),
+    );
+    final LeaseSettlement held = settleFixtureLeases(
+      engine: engine,
+      house: house3,
+      today: const GameDate(year: 1927, month: 3, day: 1),
+    )!;
+    expect(held.chargedCents, 2 * 2500 + 2 * 5000);
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house3,
+        entry: transLux,
+        today: const GameDate(year: 1927, month: 3, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    final LeaseSettlement after = settleFixtureLeases(
+      engine: engine,
+      house: house3,
+      today: const GameDate(year: 1927, month: 5, day: 1),
+    )!;
+    expect(after.chargedCents, 2 * 2500);
+  });
+
+  test('The per-seat services step by seats, capped by the '
+      'desks in the room', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 2023, month: 11, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    final FixtureCatalogEntry reading = fixtureCatalogEntry(
+      'reading-machine',
+    )!;
+    expect(fixtureSeatCap(house), 1);
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 11, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(house.fixtureFor('reading-machine')!.seats, 1);
+    // One desk in the room: the second seat refuses.
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 11, day: 1),
+      ),
+      FixturePurchaseOutcome.seatLimitReached,
+    );
+    house.brokers.add(
+      StaffBroker(
+        brokerID: 'broker-june-park',
+        name: 'June Park',
+        isHeadBroker: false,
+      ),
+    );
+    expect(fixtureSeatCap(house), 2);
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 11, day: 1),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(house.fixtureFor('reading-machine')!.seats, 2);
+    // The settlement reads the charge once for each seat.
+    final LeaseSettlement settled = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 2023, month: 12, day: 1),
+    )!;
+    expect(settled.chargedCents, 2500 + 2 * 3000);
+    expect(
+      settled.lines.any(
+        (String line) => line.contains('for each of 2 seats'),
+      ),
+      isTrue,
+    );
+    // The road back steps a seat down, then lets the
+    // service go.
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 12, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    expect(house.fixtureFor('reading-machine')!.seats, 1);
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 12, day: 1),
+      ),
+      FixtureReturnOutcome.returned,
+    );
+    expect(house.fixtureFor('reading-machine'), isNull);
+    expect(
+      returnFixture(
+        engine: engine,
+        house: house,
+        entry: reading,
+        today: const GameDate(year: 2023, month: 12, day: 1),
+      ),
+      FixtureReturnOutcome.notHeld,
+    );
+  });
+
+  test('The cut-off ends the taken leases at the third '
+      'unpaid settlement, and the owing stands entire', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1927, month: 1, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    final FixtureCatalogEntry transLux = fixtureCatalogEntry('trans-lux')!;
+    final FixtureCatalogEntry enlargement = fixtureCatalogEntry(
+      'board-enlargement',
+    )!;
+    buyFixture(
+      engine: engine,
+      house: house,
+      entry: transLux,
+      today: const GameDate(year: 1927, month: 1, day: 1),
+    );
+    buyFixture(
+      engine: engine,
+      house: house,
+      entry: enlargement,
+      today: const GameDate(year: 1927, month: 1, day: 1),
+    );
+    expect(boardMeasure(house), 14);
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
+    expect(engine.firmPortfolio.cashCents, 0);
+    final LeaseSettlement first = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1927, month: 2, day: 1),
+    )!;
+    expect(first.paidCents, 0);
+    expect(first.cutOffNames, isEmpty);
+    expect(house.leaseUnpaidRun, 1);
+    final LeaseSettlement second = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1927, month: 3, day: 1),
+    )!;
+    expect(second.cutOffNames, isEmpty);
+    expect(house.leaseUnpaidRun, 2);
+    final LeaseSettlement third = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1927, month: 4, day: 1),
+    )!;
+    expect(third.cutOffNames, <String>['Trans-Lux Projection Service']);
+    expect(house.fixtureFor('trans-lux'), isNull);
+    // The purchase stands, the ticker stands, and the
+    // owing stands entire in the book.
+    expect(house.fixtureFor('board-enlargement'), isNotNull);
+    expect(boardMeasure(house), 14);
+    expect(house.leaseOwedCents, 3 * 7500);
+    expect(house.leaseUnpaidRun, 0);
+    // Funded again, the next settlement pays the owing
+    // first: the whole of it, ahead of the month's own
+    // ticker rent standing in the same charge.
+    engine.firmPortfolio.creditCash(100000);
+    final LeaseSettlement cleared = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1927, month: 5, day: 1),
+    )!;
+    expect(cleared.chargedCents, 22500 + 2500);
+    expect(cleared.paidCents, 25000);
+    expect(house.leaseOwedCents, 0);
+  });
+
+  test('Co-location waits on the size measure '
+      '(Decisions 212 and 225)', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 2010, month: 9, day: 21),
+      headBrokerName: 'Elias Chen',
+    );
+    final FixtureCatalogEntry colo = fixtureCatalogEntry('co-location')!;
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: colo,
+        today: const GameDate(year: 2010, month: 9, day: 21),
+      ),
+      FixturePurchaseOutcome.belowNetWorthGate,
+    );
+    expect(house.fixtureFor('co-location'), isNull);
+    engine.firmPortfolio.creditCash(60000000);
+    expect(
+      buyFixture(
+        engine: engine,
+        house: house,
+        entry: colo,
+        today: const GameDate(year: 2010, month: 9, day: 21),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(house.fixtureFor('co-location'), isNotNull);
+  });
+
+  test('The wire refuses before a connection is taken '
+      '(Decision 189)', () {
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'clara-bowtie',
+      joinedOn: const GameDate(year: 1996, month: 3, day: 1),
+      standing: 78,
+    );
+    // Before the wire's own morning, connection or none.
+    expect(
+      openWireAccount(
+        account: account,
+        today: const GameDate(year: 1996, month: 1, day: 15),
+        connectionHeld: true,
+      ),
+      isNotNull,
+    );
+    final String? refusal = openWireAccount(
+      account: account,
+      today: const GameDate(year: 1996, month: 3, day: 1),
+      connectionHeld: false,
+    );
+    expect(refusal, isNotNull);
+    expect(refusal, contains('no connection stands in the office'));
+    expect(account.wireOpenedOn, isNull);
+    expect(
+      openWireAccount(
+        account: account,
+        today: const GameDate(year: 1996, month: 3, day: 1),
+        connectionHeld: true,
+      ),
+      isNull,
+    );
+    expect(
+      account.wireOpenedOn,
+      const GameDate(year: 1996, month: 3, day: 1),
+    );
+    // The gate reads the house's own holdings.
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1996, month: 3, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    expect(wireConnectionHeld(house), isFalse);
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 't1-line',
+        boughtOn: GameDate(year: 1996, month: 3, day: 1),
+        pricePaidCents: 0,
+        monthlyLeaseCents: 75000,
+      ),
+    );
+    expect(wireConnectionHeld(house), isTrue);
+  });
+
+  test('The house book round-trips the seats and the '
+      'unpaid run', () {
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 2023, month: 11, day: 1),
+      headBrokerName: 'Elias Chen',
+    );
+    house.fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'reading-machine',
+        boughtOn: GameDate(year: 2023, month: 11, day: 1),
+        pricePaidCents: 0,
+        monthlyLeaseCents: 3000,
+        seats: 3,
+      ),
+    );
+    house.leaseUnpaidRun = 2;
+    final HouseState restored = HouseState.fromJson(
+      parseJson(house.encodeCanonical()),
+    );
+    expect(restored, house);
+    expect(restored.fixtureFor('reading-machine')!.seats, 3);
+    expect(restored.leaseUnpaidRun, 2);
+  });
+
+  testWidgets('The Supply Catalog page passes the '
+      'accessibility gate', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    _tempSaveFolder(tester);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.pumpAndSettle();
+    await _foundAndOpenOffice(tester);
+    await tester.ensureVisible(find.text('The Supply Catalog'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Supply Catalog'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FixturesPage), findsOneWidget);
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
   });
 
   // The watch control (the board law): a name marked at its
@@ -14973,13 +15823,21 @@ void main() {
     )!;
     expect(line.isLease, isTrue);
     expect(line.monthlyLeaseCents, 600);
+    // The putting-in charge stands charged at the taking
+    // (Decision 192).
+    expect(line.activationCents, 500);
     expect(fixtureCatalogEntry('burroughs-class-10')!.priceCents, 50000);
-    // The broad tape stands in the register, unpriced, with
-    // the Teleregister and the larger board.
-    expect(fixtureRegisterEntry('dow-jones-broad-tape'), isNotNull);
-    expect(fixtureRegisterEntry('teleregister-board'), isNotNull);
-    expect(fixtureRegisterEntry('board-enlargement'), isNotNull);
-    expect(fixtureCatalogEntry('dow-jones-broad-tape'), isNull);
+    // The broad tape stands in the catalog as a register
+    // node at its set figure (Decision 227), with the
+    // Teleregister and the larger board.
+    final FixtureCatalogEntry broadTape = fixtureCatalogEntry(
+      'dow-jones-broad-tape',
+    )!;
+    expect(broadTape.registerNode, isTrue);
+    expect(broadTape.isLease, isTrue);
+    expect(broadTape.monthlyLeaseCents, 3500);
+    expect(fixtureCatalogEntry('teleregister-board'), isNotNull);
+    expect(fixtureCatalogEntry('board-enlargement'), isNotNull);
   });
 
   test('The room dress turns on the first of January 1940', () {
@@ -15667,12 +16525,22 @@ void main() {
       selectric.availableOn(const GameDate(year: 1961, month: 7, day: 31)),
       isTrue,
     );
-    // Decision 118: the Quotron waits in the register — no
-    // desk screen is built, and no catalog entry prices it.
-    expect(fixtureRegisterEntry('quotron-desk-unit'), isNotNull);
-    expect(fixtureCatalogEntry('quotron-desk-unit'), isNull);
-    expect(fixtureRegisterEntry('trans-video'), isNotNull);
-    expect(fixtureCatalogEntry('trans-video'), isNull);
+    // The tech tree (Decision 227) seats the desk screens
+    // in the catalog as register nodes at their set
+    // figures: the Quotron desk unit at 100 dollars a
+    // month, the Trans-Video terminal at 60.
+    final FixtureCatalogEntry quotron = fixtureCatalogEntry(
+      'quotron-desk-unit',
+    )!;
+    expect(quotron.registerNode, isTrue);
+    expect(quotron.isLease, isTrue);
+    expect(quotron.monthlyLeaseCents, 10000);
+    final FixtureCatalogEntry transVideo = fixtureCatalogEntry(
+      'trans-video',
+    )!;
+    expect(transVideo.registerNode, isTrue);
+    expect(transVideo.isLease, isTrue);
+    expect(transVideo.monthlyLeaseCents, 6000);
   });
 
   testWidgets('The merged rosters carry Era 3 people', (
@@ -17720,14 +18588,15 @@ void main() {
       selectric.availableOn(const GameDate(year: 1988, month: 1, day: 1)),
       isFalse,
     );
-    // The register gained the back office's entry, and the
-    // Teleregister's note carries its sixth pass.
-    expect(
-      kFixtureRegister.any(
-        (FixtureRegisterEntry entry) => entry.id == 'back-office-processing',
-      ),
-      isTrue,
-    );
+    // The catalog carries the back office's node (the
+    // register emptied into the catalog at the tech tree,
+    // Decision 227), at its set figure of 250 dollars a
+    // month.
+    final FixtureCatalogEntry backOffice = fixtureCatalogEntry(
+      'back-office-processing',
+    )!;
+    expect(backOffice.registerNode, isTrue);
+    expect(backOffice.monthlyLeaseCents, 25000);
   });
 
   test('The wage cap keys twice inside Era 6 and the '
@@ -18537,9 +19406,9 @@ void main() {
     // The Teleregister's note carries its seventh pass,
     // closed empty.
     expect(
-      fixtureRegisterEntry(
+      fixtureCatalogEntry(
         'teleregister-board',
-      )!.standingNote.contains('seventh pass'),
+      )!.sourceNote.contains('seventh pass'),
       isTrue,
     );
   });
@@ -19477,9 +20346,9 @@ void main() {
     // The Teleregister's note carries its eighth pass,
     // closed empty (Decision 162).
     expect(
-      fixtureRegisterEntry(
+      fixtureCatalogEntry(
         'teleregister-board',
-      )!.standingNote.contains('eighth pass'),
+      )!.sourceNote.contains('eighth pass'),
       isTrue,
     );
   });
@@ -20012,9 +20881,9 @@ void main() {
     // closed empty \u2014 the register item closes with the
     // century.
     expect(
-      fixtureRegisterEntry(
+      fixtureCatalogEntry(
         'teleregister-board',
-      )!.standingNote.contains('ninth pass'),
+      )!.sourceNote.contains('ninth pass'),
       isTrue,
     );
     // Decision 177: the emptied office on its documented
@@ -20269,6 +21138,20 @@ void main() {
       services: SaveServices.inDirectory(documents),
     );
     session.clientBook = book;
+    // The wire's gate (Decision 189): the firm's office
+    // holds a broadband connection for the wire to run
+    // on.
+    session.house = seedHouseState(
+      openedOn: const GameDate(year: 2020, month: 1, day: 4),
+      headBrokerName: 'Elias Chen',
+    )..fixtures.add(
+      const OwnedFixture(
+        fixtureID: 'broadband-connection',
+        boughtOn: GameDate(year: 2020, month: 1, day: 4),
+        pricePaidCents: 0,
+        monthlyLeaseCents: 3995,
+      ),
+    );
 
     await tester.pumpWidget(
       MaterialApp(
