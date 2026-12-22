@@ -255,9 +255,12 @@ CreditsRecord buildCreditsRecord({
   final List<CreditsGroup> groups = <CreditsGroup>[];
 
   // Encyclopedia Entries: the distinct sources of every entry
-  // in the book, in the book's own order.
+  // in the book, in the book's own order. The book stands in
+  // its content pack (Decision 242); the generation reads the
+  // standing book the pack loaded, as it read the constants
+  // before them.
   final List<String> entrySources = _distinctInOrder(<String>[
-    for (final EncyclopediaEntry entry in kEncyclopediaEntries.values)
+    for (final EncyclopediaEntry entry in standingEncyclopediaEntries())
       ...entry.sources,
   ]);
   if (entrySources.isNotEmpty) {

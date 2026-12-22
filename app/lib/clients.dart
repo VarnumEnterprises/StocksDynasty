@@ -77,6 +77,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'circle.dart';
+import 'encyclopedia.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
 import 'company.dart';
@@ -1800,6 +1801,14 @@ class _ClientDetailPageState extends State<ClientDetailPage> {
         ),
         const SizedBox(height: 14),
         Center(child: ClientMedallion(name: person.name, size: 76)),
+        const SizedBox(height: 12),
+        // The first layer of the two-layer rule (Decision
+        // 107), stood here by the 0.16.x audit (Decision 251).
+        const InMomentHelpLine(
+          'This page is the client\u2019s own account, held apart '
+          'from the firm\u2019s money entire. What the client holds '
+          'and how the client stands with the firm stand below.',
+        ),
         const SizedBox(height: 20),
         _panel(
           children: <Widget>[

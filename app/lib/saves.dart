@@ -105,6 +105,36 @@ enum LinkOpenMode {
   }
 }
 
+/// How the encyclopedia's advantage-bearing entries stand, the
+/// player's own choice under Decision 247: no knowledge in the
+/// book is gated by era, and the one exception — content that
+/// would give a player an unfair advantage read early — stands
+/// under this choice. Timed is the standard the game ships
+/// with: such an entry appears at its era. Under All at Once,
+/// it stands open from the start.
+enum EncyclopediaForesightMode {
+  timed('Timed', 'timed'),
+  allAtOnce('All at Once', 'allAtOnce');
+
+  const EncyclopediaForesightMode(this.label, this.storageName);
+
+  /// The words on the Settings plaque.
+  final String label;
+
+  /// The value written in the preferences file.
+  final String storageName;
+
+  static EncyclopediaForesightMode fromStorageName(String? name) {
+    for (final EncyclopediaForesightMode mode
+        in EncyclopediaForesightMode.values) {
+      if (mode.storageName == name) {
+        return mode;
+      }
+    }
+    return EncyclopediaForesightMode.timed;
+  }
+}
+
 /// A fresh firm identifier: filesystem-safe, unique to the founding,
 /// and never reused, so two firms can never share a file. The
 /// identifier is the file's name, so it is kept to letters, digits,
@@ -1678,6 +1708,30 @@ class AppPreferences {
   Future<void> setLinkOpenMode(LinkOpenMode mode) async {
     final Map<String, Object?> values = await _values();
     values['linkOpenMode'] = mode.storageName;
+    await _writeValues(values);
+  }
+
+  /// The player's encyclopedia standing (Decision 247), Timed
+  /// until they choose otherwise on the Settings page. It
+  /// stands in the same preferences file, under its own key.
+  Future<EncyclopediaForesightMode> encyclopediaForesightMode() async {
+    final Map<String, Object?> values = await _values();
+    final Object? value = values['encyclopediaForesightMode'];
+    if (value is String) {
+      return EncyclopediaForesightMode.fromStorageName(value);
+    }
+    return EncyclopediaForesightMode.timed;
+  }
+
+  /// Records the player's encyclopedia standing, in memory and
+  /// on disk. A failed write is thrown as writeFailed so the
+  /// Settings page can say so; the in-memory choice still
+  /// stands for the run.
+  Future<void> setEncyclopediaForesightMode(
+    EncyclopediaForesightMode mode,
+  ) async {
+    final Map<String, Object?> values = await _values();
+    values['encyclopediaForesightMode'] = mode.storageName;
     await _writeValues(values);
   }
 

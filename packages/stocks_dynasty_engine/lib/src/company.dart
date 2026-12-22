@@ -8,6 +8,7 @@
 library;
 
 import 'corporate_actions.dart';
+import 'encyclopedia_entry.dart';
 import 'game_date.dart';
 import 'json_codec.dart';
 import 'offering.dart';
@@ -712,6 +713,15 @@ class MarketDataPack {
   /// with an empty list, on the corporateActions pattern.
   final List<OfferingRecord> offerings;
 
+  /// The encyclopedia entries the pack carries (the 0.16.x
+  /// line, Decision 242): the entry record kind rides a market
+  /// pack beside the book's own content pack, so an era pack
+  /// can carry entries of its own. Optional and additive: a
+  /// pack written before the entry record existed carries no
+  /// encyclopediaEntries field and decodes with an empty list,
+  /// on the offerings pattern.
+  final List<EncyclopediaEntryRecord> encyclopediaEntries;
+
   /// Overall honesty label for the pack as shipped.
   final VerificationStatus dataStatus;
 
@@ -730,13 +740,15 @@ class MarketDataPack {
     required List<MarketEvent> events,
     List<CorporateActionLog> corporateActions = const [],
     List<OfferingRecord> offerings = const [],
+    List<EncyclopediaEntryRecord> encyclopediaEntries = const [],
     required this.dataStatus,
     this.priceUnit,
   })  : companies = List.unmodifiable(companies),
         series = List.unmodifiable(series),
         events = List.unmodifiable(events),
         corporateActions = List.unmodifiable(corporateActions),
-        offerings = List.unmodifiable(offerings);
+        offerings = List.unmodifiable(offerings),
+        encyclopediaEntries = List.unmodifiable(encyclopediaEntries);
 
   factory MarketDataPack.fromJson(Object? json) {
     final map = asObject(json, 'MarketDataPack');
@@ -776,6 +788,17 @@ class MarketDataPack {
               for (final offering in asArray(map['offerings'], 'offerings'))
                 OfferingRecord.fromJson(offering)
             ],
+      // Optional and additive, on the offerings pattern: a
+      // pack written before the entry record existed carries
+      // no encyclopediaEntries field and decodes with an empty
+      // list.
+      encyclopediaEntries: map['encyclopediaEntries'] == null
+          ? const []
+          : [
+              for (final entry
+                  in asArray(map['encyclopediaEntries'], 'encyclopediaEntries'))
+                EncyclopediaEntryRecord.fromJson(entry)
+            ],
       dataStatus: VerificationStatus.fromJson(map['dataStatus']),
       // Optional and additive (Specification v9), on the
       // corporateActions pattern above: a pack written before the
@@ -800,6 +823,13 @@ class MarketDataPack {
         // stood.
         if (offerings.isNotEmpty)
           'offerings': [for (final offering in offerings) offering.toJson()],
+        // Written only where the pack carries entries, on the
+        // offerings pattern: a pack with no entries encodes
+        // exactly as it did before the record kind stood.
+        if (encyclopediaEntries.isNotEmpty)
+          'encyclopediaEntries': [
+            for (final entry in encyclopediaEntries) entry.toJson()
+          ],
         'packID': packID,
         'packVersion': packVersion,
         if (priceUnit != null) 'priceUnit': priceUnit!.toJson(),
@@ -843,6 +873,15 @@ class MarketDataPack {
     ];
   }
 
+  /// The encyclopedia entry standing under one term in this
+  /// pack, or null where the pack carries none.
+  EncyclopediaEntryRecord? encyclopediaEntryFor(String term) {
+    for (final entry in encyclopediaEntries) {
+      if (entry.term == term) return entry;
+    }
+    return null;
+  }
+
   PriceSeries? seriesFor(String companyID) {
     for (final entry in series) {
       if (entry.companyID == companyID) return entry;
@@ -874,6 +913,7 @@ class MarketDataPack {
       listEquals(other.events, events) &&
       listEquals(other.corporateActions, corporateActions) &&
       listEquals(other.offerings, offerings) &&
+      listEquals(other.encyclopediaEntries, encyclopediaEntries) &&
       other.dataStatus == dataStatus &&
       other.priceUnit == priceUnit;
 
@@ -886,6 +926,7 @@ class MarketDataPack {
       Object.hashAll(events),
       Object.hashAll(corporateActions),
       Object.hashAll(offerings),
+      Object.hashAll(encyclopediaEntries),
       dataStatus,
       priceUnit);
 }

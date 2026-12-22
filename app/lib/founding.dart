@@ -88,6 +88,7 @@ import 'clients.dart';
 import 'company.dart';
 import 'conversation.dart';
 import 'data_set.dart';
+import 'encyclopedia.dart';
 import 'era.dart';
 import 'era_state.dart';
 import 'house.dart';
@@ -637,9 +638,24 @@ Future<MarketDataPack> loadFoundingPack(GameDataSet set) {
   }
   return _foundingPackLoads[set] ??= rootBundle
       .loadString(set.foundingPackAsset)
-      .then((String text) {
+      .then((String text) async {
         final MarketDataPack pack = const PackLoader().loadFromJsonString(text);
         _foundingPacks[set] = pack;
+        // The encyclopedia standings ride the founding load
+        // (Decisions 242 and 247): the book's content pack
+        // stands, the pack's own entries stand over it by term,
+        // and the player's foresight choice stands read, so
+        // every surface the office opens reads the one book.
+        // They ride as passengers, never in series: the
+        // founding never waits on the book, and the surfaces
+        // that need the book await it at their own opening, as
+        // the office's contents door does.
+        unawaited(
+          ensureEncyclopediaBookLoaded().then((_) {
+            applyPackEntriesToStandingBook(pack.encyclopediaEntries);
+          }),
+        );
+        unawaited(loadStandingEncyclopediaForesightMode());
         return pack;
       });
 }
@@ -4488,6 +4504,25 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openEncyclopediaContents() async {
+    await ensureEncyclopediaBookLoaded();
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return EncyclopediaContentsPage(
+            date: _session.engine.clock.currentDate,
+          );
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openStaffing() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -5044,6 +5079,14 @@ class _OfficePageState extends State<OfficePage> {
                             label: 'The New Issues Desk',
                             width: 300,
                             onPressed: _openNewIssuesDesk,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: _PlaqueButton(
+                            label: 'The Game Encyclopedia',
+                            width: 300,
+                            onPressed: _openEncyclopediaContents,
                           ),
                         ),
                         if (trayUnreadLine(widget.session.messageTray)

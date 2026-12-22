@@ -37,6 +37,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'encyclopedia.dart';
 import 'firms.dart';
 import 'founding.dart';
 import 'links.dart';
@@ -46,6 +47,13 @@ import 'settings.dart';
 export 'brand.dart';
 
 void main() {
+  // The encyclopedia standings load with the startup (Decisions
+  // 242 and 247): the book's content pack and the player's
+  // foresight choice, so the book stands ready before the first
+  // office opens. The founding load stands them again on its
+  // own chain, so a failed startup load is offered again there.
+  unawaited(ensureEncyclopediaBookLoaded());
+  unawaited(loadStandingEncyclopediaForesightMode());
   runApp(const StocksDynastyApp());
 }
 

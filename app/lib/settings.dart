@@ -12,11 +12,15 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart';
+import 'encyclopedia.dart';
 import 'founding.dart';
 import 'saves.dart';
 
 /// The Settings page, carrying the approved sections of Mockup 16
 /// (v3 form) — Links, Sound, Reading and Motion, Play, and Saving.
+/// The Encyclopedia section stands with them since the 0.16.x
+/// line: the player's foresight standing of Decision 247, a real
+/// control in the same form as the Links and Saving controls.
 /// Sound carries no control and promises none: no music or sound
 /// effects play yet, and their volume and mute controls arrive
 /// with the Music and Sound line that brings the sounds
@@ -48,6 +52,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   AutosaveMode _mode = AutosaveMode.eachTurn;
   LinkOpenMode _linkMode = LinkOpenMode.defaultBrowser;
+  EncyclopediaForesightMode _foresightMode = EncyclopediaForesightMode.timed;
 
   @override
   void initState() {
@@ -59,11 +64,38 @@ class _SettingsPageState extends State<SettingsPage> {
     final AppPreferences preferences = resolveSaveServices().preferences;
     final AutosaveMode mode = await preferences.autosaveMode();
     final LinkOpenMode linkMode = await preferences.linkOpenMode();
+    final EncyclopediaForesightMode foresightMode =
+        await preferences.encyclopediaForesightMode();
+    standingEncyclopediaForesightMode = foresightMode;
     if (mounted) {
       setState(() {
         _mode = mode;
         _linkMode = linkMode;
+        _foresightMode = foresightMode;
       });
+    }
+  }
+
+  Future<void> _chooseForesightMode(EncyclopediaForesightMode mode) async {
+    setState(() {
+      _foresightMode = mode;
+    });
+    standingEncyclopediaForesightMode = mode;
+    try {
+      await resolveSaveServices().preferences.setEncyclopediaForesightMode(
+        mode,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The encyclopedia choice could not be written just now. '
+              'It stands for this visit and will be offered again.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -177,6 +209,12 @@ class _SettingsPageState extends State<SettingsPage> {
               unawaited(_chooseMode(mode));
             },
           ),
+          _EncyclopediaSection(
+            mode: _foresightMode,
+            onChoose: (EncyclopediaForesightMode mode) {
+              unawaited(_chooseForesightMode(mode));
+            },
+          ),
         ],
       ),
     );
@@ -245,6 +283,84 @@ class _LinksSection extends StatelessWidget {
             'Default Browser is the standard the game ships with. '
             'The license link always opens inside the game, under '
             'either choice.',
+            style: brandSerif(
+              fontSize: 15,
+              color: kInkBrown.withValues(alpha: 0.85),
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Encyclopedia section with its working foresight
+/// control (Decision 247): the label and the two plaques —
+/// Timed and All at Once — in the same house style as the
+/// sections above, and the note stating the standing fact
+/// plainly: no knowledge in the book is gated by era, and the
+/// one exception stands under this choice alone.
+class _EncyclopediaSection extends StatelessWidget {
+  const _EncyclopediaSection({required this.mode, required this.onChoose});
+
+  final EncyclopediaForesightMode mode;
+  final ValueChanged<EncyclopediaForesightMode> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'The Encyclopedia',
+              style: brandSerif(
+                fontSize: 24,
+                color: kBrandNavy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(width: 56, height: 2, color: kBrassGold),
+          const SizedBox(height: 12),
+          Text(
+            'Advantage-Bearing Entries',
+            style: brandSerif(
+              fontSize: 16,
+              color: kInkBrown,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: <Widget>[
+              for (final EncyclopediaForesightMode option
+                  in EncyclopediaForesightMode.values)
+                _SettingsOptionPlaque(
+                  label: option.label,
+                  selected: option == mode,
+                  onPressed: () {
+                    onChoose(option);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'No knowledge in the encyclopedia is gated by era: '
+            'every entry stands open in every era. The one '
+            'exception is an entry carrying knowledge that would '
+            'give a player an unfair advantage read early. Timed '
+            'is the standard the game ships with: those entries '
+            'appear at their era. Under All at Once, they stand '
+            'open from the start.',
             style: brandSerif(
               fontSize: 15,
               color: kInkBrown.withValues(alpha: 0.85),

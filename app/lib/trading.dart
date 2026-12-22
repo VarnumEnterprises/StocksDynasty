@@ -67,6 +67,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'company.dart';
+import 'encyclopedia.dart';
 import 'exchange_traded_funds.dart';
 import 'index_levels.dart';
 import 'index_options.dart';
@@ -3220,6 +3221,16 @@ class _PortfolioPageState extends State<PortfolioPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // The first layer of the two-layer rule
+                    // (Decision 107), stood here by the 0.16.x
+                    // audit (Decision 251): the sentence the page
+                    // owed, in the standing widget.
+                    const InMomentHelpLine(
+                      'Your holdings stand here at their standing '
+                      'prices. A company name opens its page, and '
+                      'the Trade plaque beside it opens the ticket.',
+                    ),
+                    const SizedBox(height: 12),
                     _FigureBand(
                       figures: <({String label, String value})>[
                         (
@@ -3248,11 +3259,25 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     ),
                     if (portfolio.dividendIncomeCents > 0) ...<Widget>[
                       const SizedBox(height: 12),
-                      Text(
-                        'Dividend Income Received to Date: '
-                        '${formatCents(portfolio.dividendIncomeCents)}',
-                        textAlign: TextAlign.center,
-                        style: brandSerif(fontSize: 15, color: kInkBrown),
+                      // The covered concept in the line stands as
+                      // its dotted encyclopedia link (Decision
+                      // 246: the links at Decision 64(b)'s
+                      // widest, the portfolio among the screens).
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          EncyclopediaLink(
+                            term: 'Dividend',
+                            date: _today,
+                            fontSize: 15,
+                          ),
+                          Text(
+                            ' Income Received to Date: '
+                            '${formatCents(portfolio.dividendIncomeCents)}',
+                            style: brandSerif(fontSize: 15, color: kInkBrown),
+                          ),
+                        ],
                       ),
                     ],
                     const SizedBox(height: 18),

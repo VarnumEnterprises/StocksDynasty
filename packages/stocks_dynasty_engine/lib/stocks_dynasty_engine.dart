@@ -14,6 +14,7 @@ export 'src/characters.dart';
 export 'src/company.dart';
 export 'src/corporate_actions.dart';
 export 'src/deterministic_random.dart';
+export 'src/encyclopedia_entry.dart';
 export 'src/game_date.dart';
 export 'src/game_engine.dart';
 export 'src/json_codec.dart';

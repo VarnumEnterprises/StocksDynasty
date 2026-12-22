@@ -60,6 +60,7 @@ import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 import 'advance.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'encyclopedia.dart';
 import 'clients.dart' show ClientRoster, loadClientRoster;
 import 'founding.dart' show formatCents;
 import 'news.dart' show kWeekdayNames;
@@ -838,6 +839,17 @@ class _NewIssuesDeskPageState extends State<NewIssuesDeskPage> {
         ],
         const SizedBox(height: 26),
         _legend(),
+        const SizedBox(height: 18),
+        // The first layer of the two-layer rule (Decision
+        // 107), stood here by the 0.16.x audit (Decision 251):
+        // the desk carried its legend and its panels, and no
+        // sentence of its own saying what the desk is for.
+        const InMomentHelpLine(
+          'New issues stand here as the record announces them. '
+          'On an offering morning the firm may take its allotted '
+          'participation at the offering price, or pass; the '
+          'name joins the board on its first-trading morning.',
+        ),
         if (deskEmpty) ...<Widget>[
           const SizedBox(height: 26),
           Text(
@@ -1132,6 +1144,45 @@ class _NewIssuesDeskPageState extends State<NewIssuesDeskPage> {
     );
   }
 
+  /// The allotment line of a card, with the covered concept
+  /// standing as its dotted encyclopedia link (Decision 246:
+  /// the links at Decision 64(b)'s widest, the New Issues Desk
+  /// among the screens). The fixed ticket's line opens with the
+  /// Allotted Participation itself, so the term leads the line
+  /// as a link and the offer's figures follow it; the range
+  /// form's line names no covered term and stands as a card
+  /// line entire. The words are the standing line's own —
+  /// offeringAllotmentLine states them, and this widget only
+  /// seats the link inside them.
+  Widget _allotmentLine(OfferingRecord offering) {
+    if (offering.sizingForm != OfferingSizingForm.fixedTicket) {
+      return _cardLine(offeringAllotmentLine(offering));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          EncyclopediaLink(
+            term: 'Allotted Participation',
+            date: _today,
+            fontSize: 15.5,
+          ),
+          Text(
+            ' — ${offering.allottedShares} Shares · '
+            '${formatCents(offering.ticketCents)} · Stated by the '
+            'Offer Under the Fixed Ticket',
+            style: brandSerif(
+              fontSize: 15.5,
+              color: kInkBrown,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _sourceLine(String sourceNote) {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
@@ -1157,7 +1208,7 @@ class _NewIssuesDeskPageState extends State<NewIssuesDeskPage> {
         'a Share',
         emphasis: true,
       ),
-      _cardLine(offeringAllotmentLine(offering)),
+      _allotmentLine(offering),
       if (offering.role != null)
         _cardLine('The Role the Record Confers — ${offering.role}'),
       _cardLine(
@@ -1408,7 +1459,7 @@ class _NewIssuesDeskPageState extends State<NewIssuesDeskPage> {
           'a Share',
           emphasis: true,
         ),
-        _cardLine(offeringAllotmentLine(offering)),
+        _allotmentLine(offering),
         if (offering.role != null)
           _cardLine('The Role the Record Confers — ${offering.role}'),
         _cardLine(

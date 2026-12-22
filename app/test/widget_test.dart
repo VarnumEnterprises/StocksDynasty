@@ -237,7 +237,7 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
   });
 
-  testWidgets('Settings opens the settings page with its five sections', (
+  testWidgets('Settings opens the settings page with its six sections', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -253,6 +253,13 @@ void main() {
     expect(find.text('Reading and Motion'), findsOneWidget);
     expect(find.text('Play'), findsOneWidget);
     expect(find.text('Saving'), findsOneWidget);
+    // The Encyclopedia section stands last (Decision 247's
+    // choice), below the fold the page opens on: the page is
+    // dragged to its foot to bring the section into the built
+    // window.
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('The Encyclopedia'), findsOneWidget);
   });
 
   testWidgets('New Firm founds a firm and opens the office', (
@@ -2677,10 +2684,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    // ...and the dividend income line stands under the band.
+    // ...and the dividend income line stands under the band,
+    // its first word the encyclopedia's dotted link (Decision
+    // 246), so the line's remainder carries the words and the
+    // figure.
     expect(
-      find.text(
-        'Dividend Income Received to Date: '
+      find.textContaining(
+        'Income Received to Date: '
         '${formatCents(expectedDividendCents)}',
       ),
       findsOneWidget,
@@ -3931,9 +3941,11 @@ void main() {
   // Dividend label is a dotted link whose semantics carry the
   // summary; a press raises the summary card, anchored at the
   // word; the card's own final line opens the article page,
-  // where a term with no article yet stands in the plain
-  // in-preparation state; and See Also leads onward to the one
-  // full article, Employees, in the approved Mockup 19 form.
+  // where a summary-complete entry stands as its finished form
+  // and states its standing in words (Decision 243 — the
+  // in-preparation state is abolished entire); and See Also
+  // leads onward to the one full article, Employees, in the
+  // approved Mockup 19 form.
   testWidgets('Encyclopedia links teach in place and lead to the article', (
     WidgetTester tester,
   ) async {
@@ -3992,16 +4004,18 @@ void main() {
     );
     expect(find.text('Read the Full Article'), findsOneWidget);
 
-    // The card's final line opens the article page: Dividend's
-    // article is in preparation, and the page says so in the
-    // same form — never a dead end.
+    // The card's final line opens the article page: Dividend
+    // stands summary-complete, and the page states the standing
+    // in words in the same form — never a dead end, and never
+    // an entry in preparation (Decision 243).
     await tester.tap(find.text('Read the Full Article'));
     await tester.pumpAndSettle();
     expect(find.byType(EncyclopediaArticlePage), findsOneWidget);
     expect(
-      find.textContaining('The full article for this entry is in preparation'),
+      find.textContaining('This entry stands complete at summary length'),
       findsOneWidget,
     );
+    expect(find.textContaining('in preparation'), findsNothing);
 
     // See Also leads onward: Employees carries the full article.
     final Finder seeAlso = find.descendant(
@@ -22852,6 +22866,515 @@ void main() {
     // of the brokers' row.
     expect(ws4.bottom, greaterThan(ws1.bottom + 0.05 * sceneH));
     expect(ws4.center.dx, lessThan(ws2.center.dx));
+  });
+
+  // The 0.16.x encyclopedia machinery (Decisions 241 to 252):
+  // the book in its content pack, the contents surface in both
+  // forms, the wiki form with its history face, the growth of
+  // entries, the advantage standing, and the Settings choice
+  // that governs it. Fixture books stand in the trial form, as
+  // the line's other fixtures do; the seed book test reads the
+  // bundled pack itself.
+  EncyclopediaEntryRecord encyclopediaFixtureEntry({
+    required String term,
+    EncyclopediaStanding standing = EncyclopediaStanding.summaryComplete,
+    List<List<EncyclopediaTextSpan>>? articleParagraphs,
+    List<String> sources = const <String>['Fixture Source, Jan 1930'],
+    bool sourcesStandingEmpty = false,
+    int era = 1,
+    String subject = 'Offerings and Syndicates',
+    bool advantageBearing = false,
+    List<EncyclopediaGrowthSection> growthSections =
+        const <EncyclopediaGrowthSection>[],
+  }) {
+    return EncyclopediaEntryRecord(
+      term: term,
+      summary: 'The fixture summary of $term.',
+      standing: standing,
+      articleParagraphs: articleParagraphs,
+      sources: sources,
+      sourcesStandingEmpty: sourcesStandingEmpty,
+      era: era,
+      subject: subject,
+      advantageBearing: advantageBearing,
+      growthSections: growthSections,
+    );
+  }
+
+  EncyclopediaEntryRecord growthFixtureEntry() {
+    return encyclopediaFixtureEntry(
+      term: 'Options',
+      subject: 'Instruments and the Trading Desk',
+      growthSections: <EncyclopediaGrowthSection>[
+        EncyclopediaGrowthSection(
+          date: const GameDate(year: 1973, month: 4, day: 26),
+          heading: 'Listed Options',
+          paragraphs: <List<EncyclopediaTextSpan>>[
+            <EncyclopediaTextSpan>[
+              EncyclopediaTextSpan.text(
+                'The exchange for listed options opened.',
+              ),
+            ],
+          ],
+        ),
+        EncyclopediaGrowthSection(
+          date: const GameDate(year: 2008, month: 9, day: 15),
+          heading: 'The Crisis Lesson',
+          paragraphs: <List<EncyclopediaTextSpan>>[
+            <EncyclopediaTextSpan>[
+              EncyclopediaTextSpan.text('The crisis taught its lesson.'),
+            ],
+          ],
+          advantageBearing: true,
+        ),
+      ],
+    );
+  }
+
+  testWidgets('The book loads from its own content pack, ten '
+      'entries standing', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    expect(standingEncyclopediaEntries(), hasLength(10));
+    expect(encyclopediaEntryFor('Employees')!.hasFullArticle, isTrue);
+    expect(
+      encyclopediaEntryFor('Employees')!.sources,
+      <String>[
+        "Moody's Manual, 1926",
+        'Commercial and Financial Chronicle, Oct 1926',
+      ],
+    );
+    expect(encyclopediaEntryFor('Dividend')!.sourcesStandingEmpty, isTrue);
+    expect(encyclopediaEntryFor('Headquarters'), isNull);
+    expect(
+      standingEncyclopediaEntries()
+          .where(
+            (EncyclopediaEntry entry) =>
+                entry.standing == EncyclopediaStanding.summaryComplete,
+          )
+          .length,
+      9,
+    );
+  });
+
+  testWidgets('The contents surface stands in the book form with '
+      'browse, search, and standings in words', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaContentsPage(
+          date: const GameDate(year: 1935, month: 10, day: 9),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Browse by Subject'), findsOneWidget);
+    expect(find.text('Browse by Era'), findsOneWidget);
+    expect(find.text('Search the Encyclopedia'), findsOneWidget);
+    expect(find.text('Search every entry, in every era.'), findsOneWidget);
+    expect(
+      find.text('Every entry stands open in every era. The book '
+          'holds nothing back.'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey<String>('encyclopedia-contents-row-Dividend'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Summary Complete'), findsWidgets);
+    expect(find.text('Full Article'), findsOneWidget);
+    expect(find.textContaining('in preparation'), findsNothing);
+
+    // Search narrows the contents to the word's own entries.
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('encyclopedia-search-field')),
+      'syndicate',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey<String>('encyclopedia-contents-row-Syndicate'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey<String>('encyclopedia-contents-row-Dividend'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('The contents surface stands in the wiki form after '
+      'the turn, with the sidebar furniture', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaContentsPage(
+          date: const GameDate(year: 2005, month: 10, day: 12),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('The GameWiki'), findsWidgets);
+    expect(find.text('Contents A to Z'), findsOneWidget);
+    expect(find.text('Credits and Sources'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('gamewiki-search-field')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('encyclopedia-search-field')),
+      findsOneWidget,
+    );
+  });
+
+  test('The form turns on the in-game date after 2001', () {
+    expect(
+      encyclopediaFormForDate(
+        const GameDate(year: 2001, month: 12, day: 31),
+      ),
+      EncyclopediaForm.book,
+    );
+    expect(
+      encyclopediaFormForDate(const GameDate(year: 2002, month: 1, day: 1)),
+      EncyclopediaForm.wiki,
+    );
+    expect(
+      encyclopediaFormForDate(
+        const GameDate(year: 2005, month: 10, day: 12),
+      ),
+      EncyclopediaForm.wiki,
+    );
+  });
+
+  test('Growth sections appear as their dates pass, and an '
+      'advantage-bearing section rides the standing', () {
+    final EncyclopediaEntry entry = EncyclopediaEntry.fromRecord(
+      growthFixtureEntry(),
+    );
+    addTearDown(() {
+      standingEncyclopediaForesightMode = EncyclopediaForesightMode.timed;
+    });
+
+    standingEncyclopediaForesightMode = EncyclopediaForesightMode.timed;
+    expect(
+      visibleGrowthSections(
+        entry,
+        const GameDate(year: 1930, month: 1, day: 5),
+      ),
+      isEmpty,
+    );
+    expect(
+      visibleGrowthSections(
+        entry,
+        const GameDate(year: 1980, month: 5, day: 4),
+      ).map((EncyclopediaGrowth growth) => growth.heading),
+      <String>['Listed Options'],
+    );
+    // The advantage-bearing section stands back before its
+    // date under Timed, and stands open under All at Once.
+    expect(
+      visibleGrowthSections(
+        entry,
+        const GameDate(year: 2005, month: 10, day: 12),
+      ).map((EncyclopediaGrowth growth) => growth.heading),
+      <String>['Listed Options'],
+    );
+    standingEncyclopediaForesightMode =
+        EncyclopediaForesightMode.allAtOnce;
+    expect(
+      visibleGrowthSections(
+        entry,
+        const GameDate(year: 2005, month: 10, day: 12),
+      ).map((EncyclopediaGrowth growth) => growth.heading),
+      <String>['Listed Options', 'The Crisis Lesson'],
+    );
+    expect(
+      visibleGrowthSections(
+        entry,
+        const GameDate(year: 2010, month: 1, day: 4),
+      ).map((EncyclopediaGrowth growth) => growth.heading),
+      <String>['Listed Options', 'The Crisis Lesson'],
+    );
+  });
+
+  testWidgets('An advantage-bearing entry stands back under Timed '
+      'and open under All at Once', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() {
+      standingEncyclopediaForesightMode = EncyclopediaForesightMode.timed;
+    });
+    standEncyclopediaBook(<EncyclopediaEntryRecord>[
+      encyclopediaFixtureEntry(term: 'Dividend'),
+      encyclopediaFixtureEntry(
+        term: 'Credit Default Swap',
+        era: 8,
+        subject: 'Instruments and the Trading Desk',
+        advantageBearing: true,
+        sources: const <String>[],
+        sourcesStandingEmpty: true,
+      ),
+    ]);
+
+    standingEncyclopediaForesightMode = EncyclopediaForesightMode.timed;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaContentsPage(
+          date: const GameDate(year: 1930, month: 1, day: 5),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey<String>('encyclopedia-contents-row-Dividend'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'encyclopedia-contents-row-Credit Default Swap',
+        ),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('appear at their era under the Timed standing'),
+      findsOneWidget,
+    );
+
+    standingEncyclopediaForesightMode =
+        EncyclopediaForesightMode.allAtOnce;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaContentsPage(
+          date: const GameDate(year: 1930, month: 1, day: 5),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'encyclopedia-contents-row-Credit Default Swap',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('The book article page carries the growth standing '
+      'on the morning', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final EncyclopediaEntry entry = EncyclopediaEntry.fromRecord(
+      growthFixtureEntry(),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaArticlePage(
+          entry: entry,
+          date: const GameDate(year: 1930, month: 1, day: 5),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Listed Options'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaArticlePage(
+          entry: entry,
+          date: const GameDate(year: 1980, month: 5, day: 4),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Listed Options (Added 1973)'), findsOneWidget);
+  });
+
+  testWidgets('The wiki article page carries its contents box and '
+      'its history face', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    standEncyclopediaBook(<EncyclopediaEntryRecord>[growthFixtureEntry()]);
+    final EncyclopediaEntry entry = EncyclopediaEntry.fromRecord(
+      growthFixtureEntry(),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaArticlePage(
+          entry: entry,
+          date: const GameDate(year: 2005, month: 10, day: 12),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(EncyclopediaWikiArticlePage), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('gamewiki-contents-box')),
+      findsOneWidget,
+    );
+    expect(find.text('Listed Options (Added 1973)'), findsWidgets);
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('gamewiki-history-face')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('standing on this morning'),
+      findsWidgets,
+    );
+    expect(find.textContaining('Wikipedia'), findsNothing);
+  });
+
+  testWidgets('A summary-complete entry states its standing and '
+      'its empty source list plainly', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final EncyclopediaEntry entry = EncyclopediaEntry.fromRecord(
+      encyclopediaFixtureEntry(
+        term: 'Dividend',
+        sources: const <String>[],
+        sourcesStandingEmpty: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: EncyclopediaArticlePage(entry: entry, date: const GameDate(year: 1935, month: 10, day: 9))),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('This entry stands complete at summary length'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('source list for this entry stands empty'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('in preparation'), findsNothing);
+  });
+
+  testWidgets('The Encyclopedia choice on Settings persists in '
+      'the preferences', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() {
+      standingEncyclopediaForesightMode = EncyclopediaForesightMode.timed;
+    });
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('The Encyclopedia'), findsOneWidget);
+    expect(find.text('Advantage-Bearing Entries'), findsOneWidget);
+    await tester.ensureVisible(find.text('All at Once'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'All at Once'));
+    await tester.pumpAndSettle();
+    expect(
+      standingEncyclopediaForesightMode,
+      EncyclopediaForesightMode.allAtOnce,
+    );
+
+    final File preferencesFile = File('${documents.path}/preferences.json');
+    await _settleUntil(tester, preferencesFile.existsSync);
+    await tester.runAsync(() async {
+      final EncyclopediaForesightMode mode =
+          await AppPreferences.inDirectory(documents)
+              .encyclopediaForesightMode();
+      expect(mode, EncyclopediaForesightMode.allAtOnce);
+    });
+  });
+
+  testWidgets('The New Issues Desk carries its dotted link and '
+      'its first-layer line', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_offeringFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1928, month: 10, day: 10));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-encyclopedia-desk',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.offerings = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    session.clientBook = _offeringClientBook(
+      const GameDate(year: 1928, month: 9, day: 28),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: NewIssuesDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NewIssuesDeskPage), findsOneWidget);
+    // The audit's first-layer line stands on the desk
+    // (Decision 251).
+    expect(find.byType(InMomentHelpLine), findsOneWidget);
+    expect(
+      find.textContaining('New issues stand here as the record '
+          'announces them'),
+      findsOneWidget,
+    );
+    // The fixed ticket's allotment line leads with the covered
+    // concept as its dotted link (Decision 246).
+    final Finder allotment = find.descendant(
+      of: find.byType(NewIssuesDeskPage),
+      matching: find.byType(EncyclopediaLink),
+    );
+    expect(allotment, findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(NewIssuesDeskPage),
+        matching: find.text('Allotted Participation'),
+      ),
+      findsWidgets,
+    );
   });
 }
 

@@ -25,6 +25,122 @@ class PackLoader {
     return pack;
   }
 
+  /// Parses the encyclopedia content pack (Decision 242) from
+  /// JSON text: the book as its own pack, one book for both
+  /// data sets. The entry population is validated whole, as a
+  /// book: its cross-references (the See Also names and the
+  /// article's own cross-links) must resolve inside the set
+  /// being loaded, because a book that names an entry it does
+  /// not carry would strand a link on a dead end.
+  EncyclopediaBookPack loadEncyclopediaBookFromJsonString(String text) {
+    final pack = EncyclopediaBookPack.fromJson(parseJson(text));
+    validateEncyclopediaEntries(pack.entries);
+    return pack;
+  }
+
+  /// Structural validation of one entry population (the 0.16.x
+  /// line): terms unique and stated; the ruled standing
+  /// coherent with the text carried — a full-article entry
+  /// carries its article, a summary-complete entry carries
+  /// none (Decision 243); the source discipline of Decision
+  /// 250 carried as data — a list stands on the entry, or the
+  /// entry carries the standing-empty marker, and the two
+  /// never mix; era and subject keys stated for the browse of
+  /// Decision 245; growth sections in ascending date order
+  /// with text standing in each (Decision 249).
+  void validateEncyclopediaEntries(List<EncyclopediaEntryRecord> entries) {
+    final terms = <String>{};
+    for (final entry in entries) {
+      if (entry.term.isEmpty) {
+        throw const FormatException('Encyclopedia entry carries no term');
+      }
+      if (!terms.add(entry.term)) {
+        throw FormatException(
+            'Duplicate encyclopedia entry term: ${entry.term}');
+      }
+      if (entry.summary.isEmpty) {
+        throw FormatException(
+            'Encyclopedia entry carries no summary: ${entry.term}');
+      }
+      switch (entry.standing) {
+        case EncyclopediaStanding.fullArticle:
+          if (entry.articleParagraphs == null ||
+              entry.articleParagraphs!.isEmpty) {
+            throw FormatException(
+                'Full-article entry carries no article: ${entry.term}');
+          }
+        case EncyclopediaStanding.summaryComplete:
+          if (entry.articleParagraphs != null) {
+            throw FormatException(
+                'Summary-complete entry carries an article: ${entry.term}');
+          }
+      }
+      if (entry.sourcesStandingEmpty) {
+        if (entry.sources.isNotEmpty) {
+          throw FormatException(
+              'Entry marked with a standing-empty source list carries '
+              'sources: ${entry.term}');
+        }
+      } else if (entry.sources.isEmpty) {
+        throw FormatException(
+            'Entry carries no source list and no standing-empty marker: '
+            '${entry.term}');
+      }
+      if (entry.era < 1 || entry.era > 9) {
+        throw FormatException(
+            'Entry era key stands outside the century: ${entry.term}');
+      }
+      if (entry.subject.isEmpty) {
+        throw FormatException(
+            'Entry carries no subject key: ${entry.term}');
+      }
+      GameDate? lastGrowth;
+      for (final section in entry.growthSections) {
+        if (section.heading.isEmpty || section.paragraphs.isEmpty) {
+          throw FormatException(
+              'Growth section stands empty: ${entry.term}');
+        }
+        if (lastGrowth != null && section.date <= lastGrowth) {
+          throw FormatException(
+              'Growth sections stand out of date order: ${entry.term}');
+        }
+        lastGrowth = section.date;
+      }
+    }
+    // The cross-references resolve inside the set: every See
+    // Also name and every linked run in an article, an
+    // illustration, or a growth section names an entry the
+    // set itself carries.
+    void checkSpan(EncyclopediaTextSpan span, String term) {
+      final linked = span.term;
+      if (linked != null && !terms.contains(linked)) {
+        throw FormatException(
+            'Entry $term links to an entry the set does not carry: '
+            '$linked');
+      }
+    }
+
+    for (final entry in entries) {
+      for (final seeAlso in entry.seeAlso) {
+        if (!terms.contains(seeAlso)) {
+          throw FormatException(
+              'Entry ${entry.term} names a See Also entry the set does '
+              'not carry: $seeAlso');
+        }
+      }
+      final runs = <EncyclopediaTextSpan>[
+        if (entry.articleParagraphs != null)
+          for (final paragraph in entry.articleParagraphs!) ...paragraph,
+        if (entry.illustration != null) ...entry.illustration!.spans,
+        for (final section in entry.growthSections)
+          for (final paragraph in section.paragraphs) ...paragraph,
+      ];
+      for (final span in runs) {
+        checkSpan(span, entry.term);
+      }
+    }
+  }
+
   /// Structural validation beyond decoding: every price series and
   /// every corporate-action log must name a company in the pack,
   /// company identifiers must be unique, and no company may carry
@@ -115,5 +231,9 @@ class PackLoader {
         }
       }
     }
+    // The encyclopedia entries the pack carries (the 0.16.x
+    // line) stand under the same population validation as the
+    // book's own pack.
+    validateEncyclopediaEntries(pack.encyclopediaEntries);
   }
 }

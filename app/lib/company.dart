@@ -467,6 +467,17 @@ class CompanyDetailPage extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 14),
+        // The first layer of the two-layer rule (Decision
+        // 107), stood here by the 0.16.x audit (Decision 251):
+        // the page carried the second layer entire — its
+        // dotted links — and no sentence of its own.
+        const InMomentHelpLine(
+          'This page states the company as the record carries '
+          'it. A word in dotted type is an encyclopedia link: '
+          'its card gives the gist in place, and its article '
+          'gives the whole lesson.',
+        ),
+        const SizedBox(height: 12),
         _priceBlock(current, previous),
         if (session.house != null) ...<Widget>[
           const SizedBox(height: 14),
