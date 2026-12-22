@@ -93,6 +93,8 @@ import 'era_state.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
+import 'offering_state.dart';
+import 'offerings.dart';
 import 'posture.dart';
 import 'rivals.dart';
 import 'rivals_state.dart';
@@ -3450,6 +3452,13 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // out of firm cash alone — ahead of the era record and
     // the turn's write.
     session.ventures = seedVentureBook(openedOn: engine.clock.currentDate);
+    // The firm's New Issues book is seated beside the venture
+    // book (the 0.15.x line, Decisions 231 to 240): an empty
+    // book at the founding — the desk's population stands in
+    // the pack, not in any standing a seating could invent —
+    // and the turn observer brings it forward with the
+    // venture book, ahead of the era record.
+    session.offerings = seedOfferingBook(openedOn: engine.clock.currentDate);
     session.turnObserver = () {
       final ClientBookState? book = session.clientBook;
       if (book != null) {
@@ -3530,6 +3539,26 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
         reconcileVentures(
           book: ventureBook,
           engine: engine,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: banks,
+          firmSeed: engine.config.seed,
+        );
+      }
+      // The New Issues book is brought forward with the
+      // venture book and ahead of the era record (the 0.15.x
+      // line): the withdrawals the turn crossed return their
+      // takings entire, the roster takings seat on their
+      // first-trading mornings, and the off-roster stages
+      // land — each movement in the purse that took it, the
+      // firm's or the client's own, and no movement crossing
+      // the wall between them.
+      final OfferingBookState? offeringBook = session.offerings;
+      if (offeringBook != null) {
+        reconcileOfferings(
+          book: offeringBook,
+          engine: engine,
+          clientBook: session.clientBook,
           today: engine.clock.currentDate,
           tray: session.messageTray,
           banks: banks,
@@ -4446,6 +4475,19 @@ class _OfficePageState extends State<OfficePage> {
     }
   }
 
+  Future<void> _openNewIssuesDesk() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return NewIssuesDeskPage(session: _session);
+        },
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _openStaffing() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -4994,6 +5036,14 @@ class _OfficePageState extends State<OfficePage> {
                             label: 'The Venture Ledger',
                             width: 300,
                             onPressed: _openVentureLedger,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: _PlaqueButton(
+                            label: 'The New Issues Desk',
+                            width: 300,
+                            onPressed: _openNewIssuesDesk,
                           ),
                         ),
                         if (trayUnreadLine(widget.session.messageTray)

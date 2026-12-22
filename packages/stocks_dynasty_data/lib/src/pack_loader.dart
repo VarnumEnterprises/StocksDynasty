@@ -64,5 +64,56 @@ class PackLoader {
             'Duplicate corporate-action log for company in pack: ${log.companyID}');
       }
     }
+    // The offering records (the 0.15.x line): identifiers
+    // unique; a named company must stand in the pack; the two
+    // mornings coherent with the record's kind — a roster
+    // offering carries its company and its first-trading
+    // morning, an off-roster offering carries neither; and
+    // the completion standing coherent — an offering that
+    // never completes carries its withdrawal morning and its
+    // word, a completed offering carries neither.
+    final offeringIDs = <String>{};
+    for (final offering in pack.offerings) {
+      if (!offeringIDs.add(offering.id)) {
+        throw FormatException(
+            'Duplicate offering identifier in pack: ${offering.id}');
+      }
+      final companyID = offering.companyID;
+      if (companyID != null && !ids.contains(companyID)) {
+        throw FormatException(
+            'Offering names a company not in the pack: ${offering.id}');
+      }
+      switch (offering.kind) {
+        case OfferingKind.rosterArrival:
+          if (companyID == null || offering.firstTradingDate == null) {
+            throw FormatException(
+                'Roster offering carries no company or no first-trading '
+                'date: ${offering.id}');
+          }
+          if (offering.firstTradingDate! < offering.offeringDate) {
+            throw FormatException(
+                'Roster offering trades before it is offered: '
+                '${offering.id}');
+          }
+        case OfferingKind.offRosterStaged:
+          if (companyID != null || offering.firstTradingDate != null) {
+            throw FormatException(
+                'Off-roster offering carries a company or a first-trading '
+                'date: ${offering.id}');
+          }
+      }
+      if (offering.completes) {
+        if (offering.withdrawalDate != null || offering.withdrawalWord != null) {
+          throw FormatException(
+              'Completed offering carries a withdrawal: ${offering.id}');
+        }
+      } else {
+        if (offering.withdrawalDate == null || offering.withdrawalWord == null) {
+          throw FormatException(
+              'Offering that never completes carries no withdrawal: '
+              '${offering.id}');
+        }
+      }
+    }
   }
 }

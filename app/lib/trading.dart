@@ -73,6 +73,7 @@ import 'index_options.dart';
 import 'founding.dart';
 import 'commission.dart';
 import 'house_state.dart';
+import 'offerings.dart';
 import 'options.dart';
 import 'saves.dart';
 import 'technology.dart';
@@ -1339,6 +1340,22 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
     return 2;
   }
 
+  /// The offering standing of the selected name (Decision
+  /// 239, the second seat of the 0.15.x line): the offering
+  /// stated beside the gate words on this ticket, over the
+  /// same records and the same book the New Issues Desk
+  /// reads — one data model, both seats, on the Decision 77
+  /// precedent. Null where no offering of the name stands
+  /// announced on this morning.
+  String? _offeringLine(Company company) {
+    return companyScreenOfferingLine(
+      pack: _engine.pack,
+      book: _session.offerings,
+      company: company,
+      today: _today,
+    );
+  }
+
   Widget _buildTicket() {
     final String? companyID = _selectedCompanyID;
     final Company? company = companyID == null
@@ -1431,6 +1448,17 @@ class _TradingFloorPageState extends State<TradingFloorPage> {
           _buildFigures(point),
           const SizedBox(height: 18),
           _buildOrderButtons(company, held),
+        ],
+        // The offering standing of the name, beside the gate
+        // words above (Decision 239, the second seat): stated
+        // where an offering of this name stands announced, in
+        // the same words the desk states it from.
+        if (_offeringLine(company) != null) ...<Widget>[
+          const SizedBox(height: 12),
+          Text(
+            _offeringLine(company)!,
+            style: brandSerif(fontSize: 15.5, color: kInkBrown, height: 1.45),
+          ),
         ],
         if (_tradeMessage != null) ...<Widget>[
           const SizedBox(height: 16),

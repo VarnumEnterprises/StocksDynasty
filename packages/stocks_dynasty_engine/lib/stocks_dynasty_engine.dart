@@ -17,6 +17,7 @@ export 'src/deterministic_random.dart';
 export 'src/game_date.dart';
 export 'src/game_engine.dart';
 export 'src/json_codec.dart';
+export 'src/offering.dart';
 export 'src/orders.dart';
 export 'src/portfolio.dart';
 export 'src/price_eighths.dart';

@@ -195,6 +195,8 @@ import 'package:stocks_dynasty/index_options.dart';
 import 'package:stocks_dynasty/links.dart';
 import 'package:stocks_dynasty/main.dart';
 import 'package:stocks_dynasty/news.dart';
+import 'package:stocks_dynasty/offering_state.dart';
+import 'package:stocks_dynasty/offerings.dart';
 import 'package:stocks_dynasty/online_channel.dart';
 import 'package:stocks_dynasty/options.dart';
 import 'package:stocks_dynasty/posture.dart';
@@ -14657,6 +14659,666 @@ void main() {
   });
 
   // ---------------------------------------------------------
+  // The 0.15.x line — IPOs (Decisions 231 to 240): the
+  // offering record stands in the pack, the New Issues Desk
+  // states the pipeline by each record's own lead, the
+  // allotment is taken in the firm name or a client's own
+  // name on the offering morning, a roster taking seats at
+  // first trading, an off-roster taking resolves in stages
+  // and is never a position, and an offering that never
+  // completes returns its takings entire. The fixture pack
+  // stands in the Invented Century trial form; no verified
+  // offering data stands anywhere in these tests.
+  // ---------------------------------------------------------
+
+  test('The New Issues book seeds empty and round-trips', () {
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    expect(book.participations, isEmpty);
+    expect(book.passedKeys, isEmpty);
+    book.participations.add(
+      OfferingParticipation(
+        offeringID: 'offering-meridian-radio',
+        clientID: null,
+        shares: 200,
+        priceCents: 2000,
+        takenOn: const GameDate(year: 1928, month: 10, day: 10),
+        valueCents: 400000,
+      ),
+    );
+    book.passedKeys.add('offering-klamath-timber@josie-bacon');
+    final OfferingBookState restored = OfferingBookState.fromJson(
+      book.toJson(),
+    );
+    expect(restored, book);
+    expect(restored.encodeCanonical(), book.encodeCanonical());
+    expect(
+      restored.participationFor('offering-meridian-radio')!.totalCents,
+      400000,
+    );
+    expect(
+      restored.passedOffering(
+        'offering-klamath-timber',
+        clientID: 'josie-bacon',
+      ),
+      isTrue,
+    );
+  });
+
+  test('The pipeline stands visible by the lead each record '
+      'carries', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    // Meridian's lead is twelve days: the morning before its
+    // announcement morning it does not stand; on the morning
+    // itself it stands ahead.
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 1928, month: 9, day: 27),
+      ).map((OfferingRecord o) => o.id),
+      isNot(contains('offering-meridian-radio')),
+    );
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 1928, month: 9, day: 28),
+      ).map((OfferingRecord o) => o.id),
+      contains('offering-meridian-radio'),
+    );
+    // On the mockup morning, Meridian stands open, Allegheny
+    // stands ahead, and Interstate — withdrawn on October 5 —
+    // stands withdrawn and nowhere else.
+    const GameDate mockupMorning = GameDate(
+      year: 1928,
+      month: 10,
+      day: 10,
+    );
+    expect(
+      offeringsOpenToday(pack: pack, today: mockupMorning)
+          .map((OfferingRecord o) => o.id),
+      containsAll(<String>[
+        'offering-meridian-radio',
+        'offering-harbor-light',
+      ]),
+    );
+    expect(
+      offeringsStandingAhead(pack: pack, today: mockupMorning)
+          .map((OfferingRecord o) => o.id),
+      contains('offering-allegheny-phonograph'),
+    );
+    expect(
+      offeringsWithdrawn(pack: pack, today: mockupMorning)
+          .map((OfferingRecord o) => o.id),
+      <String>['offering-interstate-vending'],
+    );
+  });
+
+  test('A fixed-ticket taking moves firm cash at the taking '
+      'and seats at first trading', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingRecord offering = pack.offering(
+      'offering-meridian-radio',
+    )!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    // A day early the offering does not stand open.
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 1928, month: 10, day: 9),
+      ),
+      OfferingTakeOutcome.notOpen,
+    );
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    // The money moves at the taking: 200 shares at $20.
+    expect(engine.firmPortfolio.cashCents, cashBefore - 400000);
+    expect(engine.firmPortfolio.positionFor('meridian-radio'), isNull);
+    // Between the mornings the reconciliation seats nothing.
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 10, day: 14),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.positionFor('meridian-radio'), isNull);
+    // On the first-trading morning the position seats at its
+    // offering cost.
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 10, day: 15),
+      firmSeed: 42,
+    );
+    final Position? position = engine.firmPortfolio.positionFor(
+      'meridian-radio',
+    );
+    expect(position, isNotNull);
+    expect(position!.shares, 200);
+    expect(position.totalCostCents, 400000);
+    expect(
+      book.participationFor('offering-meridian-radio')!.seated,
+      isTrue,
+    );
+  });
+
+  test('A client taking moves only the client purse, and '
+      'seats in the client account', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingRecord offering = pack.offering(
+      'offering-meridian-radio',
+    )!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    final ClientBookState clientBook = _offeringClientBook(
+      const GameDate(year: 1928, month: 9, day: 28),
+    );
+    final int firmCashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: clientBook,
+        offering: offering,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+        clientID: 'josie-bacon',
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    final ClientAccountState account = clientBook.accountFor(
+      'josie-bacon',
+    )!;
+    // The client's own cash carries the taking; the firm's
+    // cash does not move, and the pooled book does not move.
+    expect(account.cashCents, 500000 - 400000);
+    expect(engine.firmPortfolio.cashCents, firmCashBefore);
+    expect(clientBook.pooled.combinedFundsCents, 600000);
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: clientBook,
+      today: const GameDate(year: 1928, month: 10, day: 15),
+      firmSeed: 42,
+    );
+    // The position seats in the client's own holdings; the
+    // firm holds nothing of the name.
+    expect(account.holdings['meridian-radio']!.shares, 200);
+    expect(account.holdings['meridian-radio']!.totalCostCents, 400000);
+    expect(engine.firmPortfolio.positionFor('meridian-radio'), isNull);
+  });
+
+  test('A taking is refused where the purse cannot carry it, '
+      'and a pass stands for good', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingRecord offering = pack.offering(
+      'offering-meridian-radio',
+    )!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    final ClientBookState clientBook = _offeringClientBook(
+      const GameDate(year: 1928, month: 9, day: 28),
+    );
+    clientBook.accountFor('josie-bacon')!.cashCents = 1000;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: clientBook,
+        offering: offering,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+        clientID: 'josie-bacon',
+      ),
+      OfferingTakeOutcome.insufficientFunds,
+    );
+    expect(book.participations, isEmpty);
+    // A pass in the firm name stands for good: the morning
+    // does not reopen for the purse that passed.
+    passOffering(book: book, offering: offering);
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: clientBook,
+        offering: offering,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+      ),
+      OfferingTakeOutcome.alreadyPassed,
+    );
+  });
+
+  test('The offer-range form takes a size inside the range '
+      'and refuses one outside it', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingRecord offering = pack.offering(
+      'offering-klamath-timber',
+    )!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 10, day: 22),
+    );
+    const GameDate morning = GameDate(year: 1928, month: 10, day: 31);
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: morning,
+        shares: 501,
+      ),
+      OfferingTakeOutcome.outOfRange,
+    );
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: morning,
+        shares: 49,
+      ),
+      OfferingTakeOutcome.outOfRange,
+    );
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: morning,
+        shares: 250,
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 250000);
+    expect(book.participationFor('offering-klamath-timber')!.shares, 250);
+  });
+
+  test('An off-roster participation resolves in stages and '
+      'is never a position', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingRecord offering = pack.offering(
+      'offering-klamath-timber',
+    )!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 10, day: 22),
+    );
+    takeOfferingAllotment(
+      engine: engine,
+      book: book,
+      clientBook: null,
+      offering: offering,
+      today: const GameDate(year: 1928, month: 10, day: 31),
+      shares: 250,
+    );
+    final OfferingParticipation taking = book.participationFor(
+      'offering-klamath-timber',
+    )!;
+    // The closing lands its fee in the firm cash.
+    final int cashAfterTaking = engine.firmPortfolio.cashCents;
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 11, day: 30),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.cashCents, cashAfterTaking + 750);
+    expect(taking.stagesLanded, 1);
+    // The mark resets the standing value and moves no money.
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1929, month: 6, day: 28),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.cashCents, cashAfterTaking + 750);
+    expect(taking.valueCents, 28000);
+    // The final outcome pays the last value and settles.
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1931, month: 6, day: 30),
+      firmSeed: 42,
+    );
+    expect(
+      engine.firmPortfolio.cashCents,
+      cashAfterTaking + 750 + 31000,
+    );
+    expect(taking.settled, isTrue);
+    // At no point did a position stand in the firm book.
+    expect(engine.firmPortfolio.positions, isEmpty);
+  });
+
+  test('An offering that never completes returns its '
+      'takings entire', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final GameEngine engine = _foundingEngine(pack);
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 18),
+    );
+    // The off-roster taking: subscribed October 2, withdrawn
+    // October 5.
+    final OfferingRecord interstate = pack.offering(
+      'offering-interstate-vending',
+    )!;
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: interstate,
+        today: const GameDate(year: 1928, month: 10, day: 2),
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 250000);
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 10, day: 5),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore);
+    expect(
+      book.participationFor('offering-interstate-vending')!.refunded,
+      isTrue,
+    );
+    // The roster taking: subscribed on its morning, withdrawn
+    // two mornings later — refunded entire, and its
+    // first-trading morning seats nothing.
+    final OfferingRecord harbor = pack.offering('offering-harbor-light')!;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: harbor,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    final int cashAfterHarbor = engine.firmPortfolio.cashCents;
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 10, day: 12),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.cashCents, cashAfterHarbor + 120000);
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1928, month: 10, day: 17),
+      firmSeed: 42,
+    );
+    expect(engine.firmPortfolio.positionFor('harbor-light'), isNull);
+  });
+
+  test('The company screen states the offering standing in '
+      'words', () {
+    final MarketDataPack pack = _offeringFixturePack();
+    final Company company = pack.company('meridian-radio')!;
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    // Before the announcement morning, nothing stands.
+    expect(
+      companyScreenOfferingLine(
+        pack: pack,
+        book: book,
+        company: company,
+        today: const GameDate(year: 1928, month: 9, day: 27),
+      ),
+      isNull,
+    );
+    // Announced ahead of its morning.
+    expect(
+      companyScreenOfferingLine(
+        pack: pack,
+        book: book,
+        company: company,
+        today: const GameDate(year: 1928, month: 9, day: 28),
+      ),
+      contains('stands announced'),
+    );
+    // Open on its morning.
+    expect(
+      companyScreenOfferingLine(
+        pack: pack,
+        book: book,
+        company: company,
+        today: const GameDate(year: 1928, month: 10, day: 10),
+      ),
+      contains('stands open this morning'),
+    );
+    // Held between the mornings, with the firm's allotment
+    // stated where one stands.
+    book.participations.add(
+      OfferingParticipation(
+        offeringID: 'offering-meridian-radio',
+        clientID: null,
+        shares: 200,
+        priceCents: 2000,
+        takenOn: const GameDate(year: 1928, month: 10, day: 10),
+        valueCents: 400000,
+      ),
+    );
+    expect(
+      companyScreenOfferingLine(
+        pack: pack,
+        book: book,
+        company: company,
+        today: const GameDate(year: 1928, month: 10, day: 12),
+      ),
+      contains('The firm holds an allotment of 200 shares'),
+    );
+    // After first trading, the came-to-market words.
+    expect(
+      companyScreenOfferingLine(
+        pack: pack,
+        book: book,
+        company: company,
+        today: const GameDate(year: 1928, month: 10, day: 16),
+      ),
+      contains('came to market'),
+    );
+  });
+
+  testWidgets('The New Issues Desk stands as drawn on the '
+      'mockup morning', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_offeringFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1928, month: 10, day: 10));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-offerings1',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.offerings = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    session.clientBook = _offeringClientBook(
+      const GameDate(year: 1928, month: 9, day: 28),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: NewIssuesDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NewIssuesDeskPage), findsOneWidget);
+    expect(find.text('The New Issues Desk'), findsOneWidget);
+    expect(find.text('Firm Capital'), findsOneWidget);
+    // The legend of standings stands over the panels.
+    expect(find.text('Open — Ready to Take'), findsOneWidget);
+    expect(
+      find.text('Standing Ahead — Announced, Its Morning to Come'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Held — Allotment Taken, Trading to Come'),
+      findsOneWidget,
+    );
+    expect(find.text('Withdrawn — Money Returned Entire'), findsOneWidget);
+    // The open panel, with its two mornings apart and its
+    // book rows.
+    expect(find.text('Open This Morning'), findsOneWidget);
+    expect(find.text('Meridian Radio Corporation'), findsWidgets);
+    expect(
+      find.text('Offering Morning — Wednesday, October 10, 1928 · '
+          'This Morning'),
+      findsWidgets,
+    );
+    expect(
+      find.text('First Trading — Monday, October 15, 1928'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The Firm Book — Taken in the Firm Name'),
+      findsWidgets,
+    );
+    await _settleUntilLong(
+      tester,
+      () => find
+          .text('The Client Book — Josie Bacon — Taken in the '
+              'Client Name')
+          .evaluate()
+          .isNotEmpty,
+    );
+    // The pipeline stands ahead, and the withdrawn panel
+    // states its offering with no participation standing.
+    expect(find.text('Standing Ahead — Announced Offerings'), findsOneWidget);
+    expect(find.text('Allegheny Phonograph Company'), findsOneWidget);
+    expect(
+      find.text('Withdrawn — The Offering Did Not Complete'),
+      findsOneWidget,
+    );
+    expect(find.text('Interstate Vending Machine Company'), findsOneWidget);
+    expect(
+      find.text('No Participation Stood on This Offering.'),
+      findsOneWidget,
+    );
+    // The firm takes the Meridian allotment at its plaque;
+    // the money moves, and the held panel states the
+    // standing between the mornings.
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    await tester.ensureVisible(
+      find.bySemanticsLabel(
+        'Take the Allotment in the Firm Name — Meridian Radio '
+        'Corporation',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.bySemanticsLabel(
+        'Take the Allotment in the Firm Name — Meridian Radio '
+        'Corporation',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(engine.firmPortfolio.cashCents, cashBefore - 400000);
+    expect(find.text('Held — Awaiting First Trading'), findsOneWidget);
+    expect(
+      find.text('The Board Morning Is Still to Come.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('The New Issues Desk passes the accessibility '
+      'guidelines', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_offeringFixturePack());
+    engine.clock.moveTo(const GameDate(year: 1928, month: 10, day: 10));
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-offerings2',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.offerings = seedOfferingBook(
+      openedOn: const GameDate(year: 1928, month: 9, day: 28),
+    );
+    session.clientBook = _offeringClientBook(
+      const GameDate(year: 1928, month: 9, day: 28),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: NewIssuesDeskPage(session: session)),
+    );
+    await tester.pumpAndSettle();
+    // The desk is a core flow of the firm: the same automated
+    // gate the trading floor stands under (Decision 106).
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
+  testWidgets('The New Issues book is written with the firm '
+      'and read back whole', (WidgetTester tester) async {
+    final Directory documents = _tempSaveFolder(tester);
+    final GameEngine engine = _foundingEngine(_offeringFixturePack());
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Chen & Co.',
+      firmID: 'firm-test-offerings3',
+      services: SaveServices.inDirectory(documents),
+    );
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: engine.clock.currentDate,
+    );
+    session.offerings = book;
+    await tester.runAsync(() async {
+      await session.saveNow();
+    });
+    final File file = File(
+      '${documents.path}/saves/offerings/firm-test-offerings3.json',
+    );
+    await _settleUntilLong(tester, () => file.existsSync());
+    late final OfferingBookState loaded;
+    await tester.runAsync(() async {
+      loaded = await FirmSaveStore.inDirectory(documents)
+          .loadOfferingBook('firm-test-offerings3');
+    });
+    expect(loaded, book);
+    expect(loaded.encodeCanonical(), book.encodeCanonical());
+  });
+
+  // ---------------------------------------------------------
   // Decision 51 — Hardcore venture randomization: on
   // Classroom and Standard the outcomes land exactly as the
   // catalog records them; on Hardcore each era band's outcome
@@ -23035,6 +23697,242 @@ GameEngine _foundingEngineWithDifficulty(
 /// company and no series — the founding engine steps onto
 /// January 2, 1926 over it exactly as it does over the lag
 /// fixture's pack.
+/// A fixture pack in the Invented Century trial form
+/// (placeholder standing, invented names, staggered listing
+/// dates), carrying the 0.15.x line's offering population in
+/// miniature: a roster offering open on the mockup's morning,
+/// one standing ahead, an off-roster name resolving in
+/// stages, and two offerings that never complete — one of
+/// each kind — for the withdrawal road.
+MarketDataPack _offeringFixturePack() {
+  Company fixtureCompany(String id, String name, GameDate listing) {
+    return Company(
+      id: id,
+      name: name,
+      eraAbbreviation: null,
+      eraAbbreviationVerification: VerificationStatus.placeholder,
+      modernSymbol: null,
+      modernSymbolVerification: VerificationStatus.placeholder,
+      industry: 'Testing',
+      listingDate: listing,
+      delisting: null,
+      note: 'Test fixture.',
+    );
+  }
+
+  return MarketDataPack(
+    packID: 'offering-fixture-pack',
+    packVersion: 1,
+    companies: <Company>[
+      fixtureCompany(
+        'meridian-radio',
+        'Meridian Radio Corporation',
+        const GameDate(year: 1928, month: 10, day: 15),
+      ),
+      fixtureCompany(
+        'allegheny-phonograph',
+        'Allegheny Phonograph Company',
+        const GameDate(year: 1928, month: 10, day: 24),
+      ),
+      fixtureCompany(
+        'harbor-light',
+        'Harbor Light Electric Company',
+        const GameDate(year: 1929, month: 3, day: 1),
+      ),
+    ],
+    series: <PriceSeries>[
+      PriceSeries(
+        companyID: 'meridian-radio',
+        points: const <PricePoint>[
+          PricePoint(
+            date: GameDate(year: 1928, month: 10, day: 15),
+            closeEighths: PriceEighths(168),
+            verification: VerificationStatus.placeholder,
+          ),
+          PricePoint(
+            date: GameDate(year: 1928, month: 10, day: 22),
+            closeEighths: PriceEighths(176),
+            verification: VerificationStatus.placeholder,
+          ),
+        ],
+      ),
+      PriceSeries(
+        companyID: 'allegheny-phonograph',
+        points: const <PricePoint>[
+          PricePoint(
+            date: GameDate(year: 1928, month: 10, day: 24),
+            closeEighths: PriceEighths(128),
+            verification: VerificationStatus.placeholder,
+          ),
+        ],
+      ),
+    ],
+    events: const <MarketEvent>[],
+    offerings: <OfferingRecord>[
+      OfferingRecord(
+        id: 'offering-meridian-radio',
+        companyID: 'meridian-radio',
+        name: 'Meridian Radio Corporation',
+        tradeLine: 'Radio Receivers and Cabinets',
+        kind: OfferingKind.rosterArrival,
+        offeringDate: const GameDate(year: 1928, month: 10, day: 10),
+        firstTradingDate: const GameDate(year: 1928, month: 10, day: 15),
+        offeringPriceCents: 2000,
+        sizingForm: OfferingSizingForm.fixedTicket,
+        allottedShares: 200,
+        rangeMinShares: null,
+        rangeMaxShares: null,
+        role: 'Participant',
+        announcementLeadDays: 12,
+        dateStanding: OfferingDateStanding.exact,
+        dateStandingWords: null,
+        completes: true,
+        withdrawalDate: null,
+        withdrawalWord: null,
+        sourceNote: 'Fixture source.',
+        verification: VerificationStatus.placeholder,
+      ),
+      OfferingRecord(
+        id: 'offering-allegheny-phonograph',
+        companyID: 'allegheny-phonograph',
+        name: 'Allegheny Phonograph Company',
+        tradeLine: 'Phonographs and Records',
+        kind: OfferingKind.rosterArrival,
+        offeringDate: const GameDate(year: 1928, month: 10, day: 18),
+        firstTradingDate: const GameDate(year: 1928, month: 10, day: 24),
+        offeringPriceCents: 1500,
+        sizingForm: OfferingSizingForm.fixedTicket,
+        allottedShares: 100,
+        rangeMinShares: null,
+        rangeMaxShares: null,
+        role: null,
+        announcementLeadDays: 10,
+        dateStanding: OfferingDateStanding.exact,
+        dateStandingWords: null,
+        completes: true,
+        withdrawalDate: null,
+        withdrawalWord: null,
+        sourceNote: 'Fixture source.',
+        verification: VerificationStatus.placeholder,
+      ),
+      OfferingRecord(
+        id: 'offering-klamath-timber',
+        companyID: null,
+        name: 'Klamath Timber and Land Company',
+        tradeLine: 'Timber Lands',
+        kind: OfferingKind.offRosterStaged,
+        offeringDate: const GameDate(year: 1928, month: 10, day: 31),
+        firstTradingDate: null,
+        offeringPriceCents: 1000,
+        sizingForm: OfferingSizingForm.offerRange,
+        allottedShares: null,
+        rangeMinShares: 50,
+        rangeMaxShares: 500,
+        role: null,
+        announcementLeadDays: 9,
+        dateStanding: OfferingDateStanding.boundedClaim,
+        dateStandingWords: 'Trading evidenced by November 1928.',
+        completes: true,
+        withdrawalDate: null,
+        withdrawalWord: null,
+        stages: const <OfferingStage>[
+          OfferingStage(
+            kind: OfferingStageKind.feesAtClosing,
+            date: GameDate(year: 1928, month: 11, day: 30),
+            valueAfterCents: 25000,
+            feeCents: 750,
+            note: 'The closing lands.',
+          ),
+          OfferingStage(
+            kind: OfferingStageKind.interimMark,
+            date: GameDate(year: 1929, month: 6, day: 28),
+            valueAfterCents: 28000,
+            note: 'The mark lands.',
+          ),
+          OfferingStage(
+            kind: OfferingStageKind.finalOutcome,
+            date: GameDate(year: 1931, month: 6, day: 30),
+            valueAfterCents: 31000,
+            note: 'The outcome lands.',
+          ),
+        ],
+        sourceNote: 'Fixture source.',
+        verification: VerificationStatus.placeholder,
+      ),
+      OfferingRecord(
+        id: 'offering-interstate-vending',
+        companyID: null,
+        name: 'Interstate Vending Machine Company',
+        tradeLine: 'Vending Machines',
+        kind: OfferingKind.offRosterStaged,
+        offeringDate: const GameDate(year: 1928, month: 10, day: 2),
+        firstTradingDate: null,
+        offeringPriceCents: 2500,
+        sizingForm: OfferingSizingForm.fixedTicket,
+        allottedShares: 100,
+        rangeMinShares: null,
+        rangeMaxShares: null,
+        role: null,
+        announcementLeadDays: 14,
+        dateStanding: OfferingDateStanding.exact,
+        dateStandingWords: null,
+        completes: false,
+        withdrawalDate: const GameDate(year: 1928, month: 10, day: 5),
+        withdrawalWord: 'Withdrawn',
+        sourceNote: 'Fixture source.',
+        verification: VerificationStatus.placeholder,
+      ),
+      OfferingRecord(
+        id: 'offering-harbor-light',
+        companyID: 'harbor-light',
+        name: 'Harbor Light Electric Company',
+        tradeLine: 'Electric Lamps and Fixtures',
+        kind: OfferingKind.rosterArrival,
+        offeringDate: const GameDate(year: 1928, month: 10, day: 10),
+        firstTradingDate: const GameDate(year: 1928, month: 10, day: 17),
+        offeringPriceCents: 1200,
+        sizingForm: OfferingSizingForm.fixedTicket,
+        allottedShares: 100,
+        rangeMinShares: null,
+        rangeMaxShares: null,
+        role: null,
+        announcementLeadDays: 12,
+        dateStanding: OfferingDateStanding.exact,
+        dateStandingWords: null,
+        completes: false,
+        withdrawalDate: const GameDate(year: 1928, month: 10, day: 12),
+        withdrawalWord: 'Withdrawn',
+        sourceNote: 'Fixture source.',
+        verification: VerificationStatus.placeholder,
+      ),
+    ],
+    dataStatus: VerificationStatus.placeholder,
+  );
+}
+
+/// A client book standing for the offering tests: one key
+/// account, Josie Bacon's, with cash of her own, and the
+/// pooled book beside it.
+ClientBookState _offeringClientBook(GameDate openedOn) {
+  return ClientBookState(
+    openedOn: openedOn,
+    difficulty: Difficulty.standard.rawValue,
+    clients: <ClientAccountState>[
+      ClientAccountState(
+        clientID: 'josie-bacon',
+        joinedOn: openedOn,
+        standing: 70,
+        cashCents: 500000,
+      ),
+    ],
+    pooled: PooledBookState(
+      clientCount: 20,
+      combinedFundsCents: 600000,
+      standing: 60,
+    ),
+  );
+}
+
 MarketDataPack _ventureFixturePack() {
   return MarketDataPack(
     packID: 'venture-fixture-pack',

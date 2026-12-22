@@ -10,6 +10,7 @@ library;
 import 'corporate_actions.dart';
 import 'game_date.dart';
 import 'json_codec.dart';
+import 'offering.dart';
 import 'price_eighths.dart';
 import 'price_unit.dart';
 import 'sorting.dart';
@@ -703,6 +704,14 @@ class MarketDataPack {
   /// (Dataset ruling, Question 5).
   final List<CorporateActionLog> corporateActions;
 
+  /// The era offerings the pack carries (the 0.15.x line,
+  /// Decisions 231 to 240): one record per offering, its two
+  /// mornings, its price, and its allotment terms as data.
+  /// Optional and additive: a pack written before the offering
+  /// record existed carries no offerings field and decodes
+  /// with an empty list, on the corporateActions pattern.
+  final List<OfferingRecord> offerings;
+
   /// Overall honesty label for the pack as shipped.
   final VerificationStatus dataStatus;
 
@@ -720,12 +729,14 @@ class MarketDataPack {
     required List<PriceSeries> series,
     required List<MarketEvent> events,
     List<CorporateActionLog> corporateActions = const [],
+    List<OfferingRecord> offerings = const [],
     required this.dataStatus,
     this.priceUnit,
   })  : companies = List.unmodifiable(companies),
         series = List.unmodifiable(series),
         events = List.unmodifiable(events),
-        corporateActions = List.unmodifiable(corporateActions);
+        corporateActions = List.unmodifiable(corporateActions),
+        offerings = List.unmodifiable(offerings);
 
   factory MarketDataPack.fromJson(Object? json) {
     final map = asObject(json, 'MarketDataPack');
@@ -755,6 +766,16 @@ class MarketDataPack {
                   in asArray(map['corporateActions'], 'corporateActions'))
                 CorporateActionLog.fromJson(log)
             ],
+      // Optional and additive, on the corporateActions pattern:
+      // a pack written before the offering record existed
+      // carries no offerings field and decodes with an empty
+      // list.
+      offerings: map['offerings'] == null
+          ? const []
+          : [
+              for (final offering in asArray(map['offerings'], 'offerings'))
+                OfferingRecord.fromJson(offering)
+            ],
       dataStatus: VerificationStatus.fromJson(map['dataStatus']),
       // Optional and additive (Specification v9), on the
       // corporateActions pattern above: a pack written before the
@@ -773,6 +794,12 @@ class MarketDataPack {
         ],
         'dataStatus': dataStatus.toJson(),
         'events': [for (final event in events) event.toJson()],
+        // Written only where the pack carries offerings, on
+        // the priceUnit pattern: a pack with no offerings
+        // encodes exactly as it did before the record kind
+        // stood.
+        if (offerings.isNotEmpty)
+          'offerings': [for (final offering in offerings) offering.toJson()],
         'packID': packID,
         'packVersion': packVersion,
         if (priceUnit != null) 'priceUnit': priceUnit!.toJson(),
@@ -796,6 +823,24 @@ class MarketDataPack {
       if (log.companyID == companyID) return log;
     }
     return null;
+  }
+
+  /// The offering standing against one identifier, or null.
+  OfferingRecord? offering(String id) {
+    for (final offering in offerings) {
+      if (offering.id == id) return offering;
+    }
+    return null;
+  }
+
+  /// The offerings that bring one company to market, in the
+  /// pack's own order. An off-roster offering names no company
+  /// and stands under no company's seat.
+  List<OfferingRecord> offeringsForCompany(String companyID) {
+    return [
+      for (final offering in offerings)
+        if (offering.companyID == companyID) offering
+    ];
   }
 
   PriceSeries? seriesFor(String companyID) {
@@ -828,6 +873,7 @@ class MarketDataPack {
       listEquals(other.series, series) &&
       listEquals(other.events, events) &&
       listEquals(other.corporateActions, corporateActions) &&
+      listEquals(other.offerings, offerings) &&
       other.dataStatus == dataStatus &&
       other.priceUnit == priceUnit;
 
@@ -839,6 +885,7 @@ class MarketDataPack {
       Object.hashAll(series),
       Object.hashAll(events),
       Object.hashAll(corporateActions),
+      Object.hashAll(offerings),
       dataStatus,
       priceUnit);
 }

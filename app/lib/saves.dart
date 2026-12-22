@@ -49,6 +49,7 @@ import 'era_state.dart';
 import 'house_state.dart';
 import 'rivals_state.dart';
 import 'tray_state.dart';
+import 'offering_state.dart';
 import 'venture_state.dart';
 
 /// The autosave cadence of Decision 80, in the player's own terms,
@@ -237,6 +238,14 @@ class FirmSaveStore {
   /// reason as the streets': the firm list's read of the
   /// saves folder never meets a venture book.
   static const String ventureBooksFolderName = 'ventures';
+
+  /// The folder inside the saves folder where the New Issues
+  /// books stand (the 0.15.x line, lib/offering_state.dart):
+  /// one file per firm, named for the firm as the saves are.
+  /// A folder of its own for the same reason as the venture
+  /// books': the firm list's read of the saves folder never
+  /// meets an offering book.
+  static const String offeringBooksFolderName = 'offerings';
 
   /// The folder inside the saves folder where the dynasty's
   /// Legacy record stands (lib/bankruptcy_state.dart): one
@@ -1202,6 +1211,107 @@ class FirmSaveStore {
     }
   }
 
+  Future<Directory> _offeringBooksDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory offerings = Directory(
+      path.join(saves.path, offeringBooksFolderName),
+    );
+    if (!await offerings.exists()) {
+      await offerings.create(recursive: true);
+    }
+    return offerings;
+  }
+
+  File _offeringBookFileFor(Directory offerings, String firmID) {
+    return File(path.join(offerings.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's New Issues book beside its save,
+  /// atomically, the save's own way, inside the session's one
+  /// save chain immediately after the venture book: firm,
+  /// book, tray, household, bankruptcy record, circle, era
+  /// record, street, venture book, and offering book are
+  /// never written by two hands at once.
+  Future<void> saveOfferingBook(String firmID, OfferingBookState book) async {
+    final String bytes;
+    try {
+      bytes = book.encodeCanonical();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory offeringsDir;
+    try {
+      offeringsDir = await _offeringBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _offeringBookFileFor(offeringsDir, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's New Issues book back. A missing file is
+  /// readFailed, as with a missing save; a file that does not
+  /// decode is decodingFailed, and the file is left exactly as
+  /// it stands. The restore route decides what either means
+  /// for the firm (lib/firms.dart): a firm whose book cannot
+  /// be read — every firm founded before the 0.15.x line —
+  /// opens with an empty book seated at its standing date,
+  /// and the firm itself is never refused for its offering
+  /// book's sake.
+  Future<OfferingBookState> loadOfferingBook(String firmID) async {
+    final Directory offeringsDir;
+    try {
+      offeringsDir = await _offeringBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _offeringBookFileFor(offeringsDir, firmID);
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      return OfferingBookState.fromJson(parseJson(text));
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's New Issues book — the companion of
+  /// [deleteFirm] on the Your Firms Remove. A file already
+  /// gone is not an error.
+  Future<void> deleteOfferingBook(String firmID) async {
+    final Directory offeringsDir;
+    try {
+      offeringsDir = await _offeringBooksDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _offeringBookFileFor(offeringsDir, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
   Future<File> _legacyRecordFile() async {
     final Directory saves = await _savesDirectory();
     final Directory legacy = Directory(
@@ -1815,6 +1925,20 @@ class FirmSession {
   /// and 98).
   VentureBookState? ventures;
 
+  /// The firm's New Issues book (lib/offering_state.dart),
+  /// where one stands: set beside the venture book by the
+  /// founding and the restore, and written inside the same
+  /// save chain immediately after it — firm, book, tray,
+  /// household, bankruptcy record, circle, era record,
+  /// street, venture book, and offering book land together
+  /// or fail together. The turn observer brings the offering
+  /// book forward with the venture book, ahead of the era
+  /// record, as the turns complete: a seating moves shares
+  /// into a book, a stage moves a purse, and a withdrawal
+  /// returns a taking's money entire — each purse moved only
+  /// in its own name (Decisions 98 and 236).
+  OfferingBookState? offerings;
+
   /// The century this firm stands in (Decisions 136 and 137):
   /// the data set the player chose at the founding, set beside
   /// the venture book by the founding and the restore, and
@@ -1992,6 +2116,10 @@ class FirmSession {
       final VentureBookState? standingVentures = ventures;
       if (standingVentures != null) {
         await services.store.saveVentureBook(firmID, standingVentures);
+      }
+      final OfferingBookState? standingOfferings = offerings;
+      if (standingOfferings != null) {
+        await services.store.saveOfferingBook(firmID, standingOfferings);
       }
     } catch (_) {
       onSaveError?.call(

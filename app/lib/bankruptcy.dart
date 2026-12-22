@@ -1102,6 +1102,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
     // Best effort only, as stated above.
   }
   try {
+    await services.store.deleteOfferingBook(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
     await services.store.deleteDataSetRecord(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.

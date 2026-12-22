@@ -38,6 +38,8 @@ import 'founding.dart';
 import 'house.dart';
 import 'house_state.dart';
 import 'news.dart';
+import 'offering_state.dart';
+import 'offerings.dart';
 import 'rivals_state.dart';
 import 'saves.dart';
 import 'staffing.dart';
@@ -548,6 +550,56 @@ Future<void> openSavedFirm(
     // The venture book could not be seated: the firm opens
     // without one, as firms opened before this build.
   }
+  // The restored firm's New Issues book stands beside its
+  // venture book (the 0.15.x line, lib/offering_state.dart),
+  // under the venture book's own discipline: the saved book
+  // is read back as it was left — its participations, their
+  // standings, the offers passed; a firm whose save predates
+  // the desk — or whose book cannot be read — opens with an
+  // empty book seated at its standing date, the desk's
+  // population standing in the pack and no landing invented
+  // behind the seating. The firm is never refused for its
+  // offering book's sake. Where the book stands, the turn
+  // observer is extended to bring it forward with the
+  // venture book and ahead of the era record, as at the
+  // founding; the reconciliation lays its memoranda where
+  // the tray and the banks stand.
+  try {
+    OfferingBookState? offeringBook;
+    try {
+      offeringBook = await services.store.loadOfferingBook(save.firmID);
+    } catch (_) {
+      offeringBook = null;
+    }
+    offeringBook ??= seedOfferingBook(openedOn: save.clock.currentDate);
+    session.offerings = offeringBook;
+    LineBanks? offeringBanks;
+    try {
+      offeringBanks = await loadLineBanks();
+    } catch (_) {
+      offeringBanks = null;
+    }
+    final LineBanks? standingOfferingBanks = offeringBanks;
+    final void Function()? standingObserver = session.turnObserver;
+    session.turnObserver = () {
+      standingObserver?.call();
+      final OfferingBookState? standingBook = session.offerings;
+      if (standingBook != null) {
+        reconcileOfferings(
+          book: standingBook,
+          engine: engine,
+          clientBook: session.clientBook,
+          today: engine.clock.currentDate,
+          tray: session.messageTray,
+          banks: standingOfferingBanks,
+          firmSeed: engine.config.seed,
+        );
+      }
+    };
+  } catch (_) {
+    // The New Issues book could not be seated: the firm opens
+    // without one, as firms opened before this build.
+  }
   // The restored firm's era record stands beside its circle
   // (the era report card build, lib/era_state.dart), under the
   // circle's own discipline: the saved record is read back as
@@ -892,6 +944,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // same terms.
     try {
       await _services.store.deleteVentureBook(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's New Issues book goes with its venture book,
+    // on the same terms.
+    try {
+      await _services.store.deleteOfferingBook(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }
