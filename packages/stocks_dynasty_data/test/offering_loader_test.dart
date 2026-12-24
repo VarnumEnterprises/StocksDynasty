@@ -135,6 +135,98 @@ void main() {
     expect(() => loader.loadFromJsonString(text), throwsFormatException);
   });
 
+  // The sizing, stage, and listing-pair checks (Bug Sweep
+  // M-1, Dec 23, 2026): the loader is the one gate the
+  // verified offering population must pass, and the desk
+  // machinery trusts all three standings entire.
+
+  test('a fixed-ticket offering with no allotted shares is rejected', () {
+    final text = packText(
+        rosterOffering.replaceAll('"allottedShares": 200,', ''));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('a fixed-ticket offering carrying range figures is rejected', () {
+    final text = packText(rosterOffering.replaceAll(
+        '"allottedShares": 200,',
+        '"allottedShares": 200,\n'
+        '      "rangeMinShares": 50,\n'
+        '      "rangeMaxShares": 400,'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('an offer-range offering with no range figures is rejected', () {
+    final text = packText(rosterOffering
+        .replaceAll('"sizingForm": "fixedTicket"', '"sizingForm": "offerRange"')
+        .replaceAll('"allottedShares": 200,', ''));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('an offer-range offering with its minimum above its maximum is '
+      'rejected', () {
+    final text = packText(rosterOffering
+        .replaceAll('"sizingForm": "fixedTicket"', '"sizingForm": "offerRange"')
+        .replaceAll('"allottedShares": 200,',
+            '"rangeMinShares": 400,\n      "rangeMaxShares": 50,'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('an offer-range offering carrying a ticket is rejected', () {
+    final text = packText(rosterOffering
+        .replaceAll('"sizingForm": "fixedTicket"', '"sizingForm": "offerRange"')
+        .replaceAll('"allottedShares": 200,',
+            '"allottedShares": 200,\n'
+            '      "rangeMinShares": 50,\n'
+            '      "rangeMaxShares": 400,'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('a coherent offer-range offering loads whole', () {
+    final text = packText(rosterOffering
+        .replaceAll('"sizingForm": "fixedTicket"', '"sizingForm": "offerRange"')
+        .replaceAll('"allottedShares": 200,',
+            '"rangeMinShares": 50,\n      "rangeMaxShares": 400,'));
+    final pack = loader.loadFromJsonString(text);
+    final offering = pack.offering('offering-fixture-radio')!;
+    expect(offering.rangeMinShares, 50);
+    expect(offering.rangeMaxShares, 400);
+    expect(offering.allottedShares, isNull);
+  });
+
+  test('an off-roster offering with no stages is rejected', () {
+    final text = packText(offRosterOffering.replaceAll(
+        RegExp(r'\n      "stages": \[[\s\S]*?\],'), ''));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('offering stages standing out of date order are rejected', () {
+    final text = packText(offRosterOffering.replaceAll(
+        '"note": "The closing lands."}',
+        '"note": "The closing lands."},\n'
+        '        {"kind": "interimMark", "date": {"year": 1928, "month": 11, '
+        '"day": 15}, "valueAfterCents": 26000, "note": "An earlier mark."}'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('a final outcome standing before the last stage is rejected', () {
+    final text = packText(offRosterOffering.replaceAll(
+        '"note": "The closing lands."}',
+        '"note": "The closing lands."},\n'
+        '        {"kind": "finalOutcome", "date": {"year": 1929, "month": 3, '
+        '"day": 1}, "valueAfterCents": 30000, "note": "The outcome lands."},\n'
+        '        {"kind": "interimMark", "date": {"year": 1929, "month": 6, '
+        '"day": 1}, "valueAfterCents": 31000, "note": "A mark after it."}'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
+  test('a roster offering trading on a morning other than its company '
+      'listing morning is rejected', () {
+    final text = packText(rosterOffering.replaceAll(
+        '"firstTradingDate": {"year": 1928, "month": 10, "day": 15}',
+        '"firstTradingDate": {"year": 1928, "month": 10, "day": 16}'));
+    expect(() => loader.loadFromJsonString(text), throwsFormatException);
+  });
+
   test('an offering that never completes carries its withdrawal', () {
     final withdrawn = rosterOffering
         .replaceAll('"completes": true,',

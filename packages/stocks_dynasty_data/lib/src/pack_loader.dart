@@ -187,7 +187,22 @@ class PackLoader {
     // morning, an off-roster offering carries neither; and
     // the completion standing coherent — an offering that
     // never completes carries its withdrawal morning and its
-    // word, a completed offering carries neither.
+    // word, a completed offering carries neither. The sizing,
+    // the stages, and the listing pair stand checked with
+    // them (Bug Sweep M-1, Dec 23, 2026): a fixed ticket
+    // carries its allotted shares and no range figures, an
+    // offer-range record carries both range figures in
+    // order and no ticket; an off-roster record carries at
+    // least one stage, its stages stand in ascending date
+    // order, and a final outcome stands last where one
+    // stands; and a roster offering's first-trading morning
+    // is its company's own listing morning — the pair
+    // Decision 233's research carries together, which the
+    // desk's seating and the board's gate each read from
+    // their own side.
+    final companiesByID = <String, Company>{
+      for (final company in pack.companies) company.id: company,
+    };
     final offeringIDs = <String>{};
     for (final offering in pack.offerings) {
       if (!offeringIDs.add(offering.id)) {
@@ -228,6 +243,76 @@ class PackLoader {
           throw FormatException(
               'Offering that never completes carries no withdrawal: '
               '${offering.id}');
+        }
+      }
+      // The sizing stands coherent with its form (Decision
+      // 235): the desk card prints the ticket and steps the
+      // range, and trusts both to stand as the form states.
+      switch (offering.sizingForm) {
+        case OfferingSizingForm.fixedTicket:
+          if (offering.allottedShares == null ||
+              offering.allottedShares! <= 0) {
+            throw FormatException(
+                'Fixed-ticket offering carries no allotted shares: '
+                '${offering.id}');
+          }
+          if (offering.rangeMinShares != null ||
+              offering.rangeMaxShares != null) {
+            throw FormatException(
+                'Fixed-ticket offering carries range figures: '
+                '${offering.id}');
+          }
+        case OfferingSizingForm.offerRange:
+          if (offering.rangeMinShares == null ||
+              offering.rangeMaxShares == null) {
+            throw FormatException(
+                'Offer-range offering carries no range figures: '
+                '${offering.id}');
+          }
+          if (offering.rangeMinShares! > offering.rangeMaxShares!) {
+            throw FormatException(
+                'Offer-range offering names a minimum above its '
+                'maximum: ${offering.id}');
+          }
+          if (offering.allottedShares != null) {
+            throw FormatException(
+                'Offer-range offering carries a ticket: ${offering.id}');
+          }
+      }
+      // The stages stand in ascending date order, a final
+      // outcome last where one stands: the reconcile lands
+      // them in the record's order, and a stage standing
+      // behind the outcome would never land at all.
+      GameDate? lastStage;
+      for (int i = 0; i < offering.stages.length; i++) {
+        final stage = offering.stages[i];
+        if (lastStage != null && stage.date <= lastStage) {
+          throw FormatException(
+              'Offering stages stand out of date order: ${offering.id}');
+        }
+        lastStage = stage.date;
+        if (stage.kind == OfferingStageKind.finalOutcome &&
+            i != offering.stages.length - 1) {
+          throw FormatException(
+              'Offering final outcome stands before its last stage: '
+              '${offering.id}');
+        }
+      }
+      if (offering.kind == OfferingKind.offRosterStaged &&
+          offering.stages.isEmpty) {
+        throw FormatException(
+            'Off-roster offering carries no stages: ${offering.id}');
+      }
+      // The listing pair: a roster offering's first-trading
+      // morning is its company's listing morning, the two
+      // researched as a pair (Decision 233).
+      if (offering.kind == OfferingKind.rosterArrival) {
+        final company = companiesByID[offering.companyID];
+        if (company != null &&
+            offering.firstTradingDate != company.listingDate) {
+          throw FormatException(
+              'Roster offering trades on a morning other than its '
+              'company listing morning: ${offering.id}');
         }
       }
     }

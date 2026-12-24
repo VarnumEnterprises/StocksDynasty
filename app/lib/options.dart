@@ -1362,8 +1362,7 @@ OptionsTradeResult optionsBuyCall({
         return const OptionsTradeResult(
           done: false,
           message: 'The house limit on one position stands '
-              'reached (TUNING: the study carries no era '
-              'position limit).',
+              'reached.',
         );
       }
       firm.debitCash(premium + commission);
@@ -1381,8 +1380,7 @@ OptionsTradeResult optionsBuyCall({
     return const OptionsTradeResult(
       done: false,
       message: 'The house limit on one position stands '
-          'reached (TUNING: the study carries no era '
-          'position limit).',
+          'reached.',
     );
   }
   firm.debitCash(premium + commission);

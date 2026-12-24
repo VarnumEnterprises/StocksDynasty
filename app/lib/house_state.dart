@@ -1033,7 +1033,7 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'dollars: a point set by the game where the '
         'record is silent (TECH-TREE-FACE-PRICES-2026-'
         '12-20-v1; Decision 226). The room\u2019s face '
-        'follows its own date keys (lib/technology.dart); '
+        'follows its own date keys; '
         'the node carries the taking.',
   ),
   FixtureCatalogEntry(
@@ -1063,8 +1063,7 @@ const List<FixtureCatalogEntry> kEra1FixtureCatalog = <FixtureCatalogEntry>[
         'game where the record is silent (TECH-TREE-'
         'FACE-PRICES-2026-12-20-v1; Decision 226). The '
         'node is keyed to the first true desktop form, '
-        'the seventies set of January 1, 1975 '
-        '(lib/technology.dart, kRadioSeventiesFrom).',
+        'the seventies set of January 1, 1975.',
   ),
   FixtureCatalogEntry(
     id: 'television-color-face',
@@ -2637,6 +2636,7 @@ class HouseState {
     this.lastPayroll,
     this.lastCapacityMonthKey,
     this.tickerForm = TickerForm.glassDome,
+    this.tickerConvertedOn,
     this.lastLeaseSettledOn,
     this.leaseOwedCents = 0,
     this.leaseUnpaidRun = 0,
@@ -2695,6 +2695,18 @@ class HouseState {
   /// (tickerMonthlyLeaseCents), the machine the room draws,
   /// and whether the tape can run late on the firm.
   TickerForm tickerForm;
+
+  /// The morning the black-box conversion landed, where it
+  /// has: the lease settlement splits a period straddling
+  /// it at the morning, the months before it at the dome's
+  /// rate and the months from it at the box's, on the keyed
+  /// leases' segment pattern (Bug Sweep N-2, Dec 23, 2026).
+  /// Null while the dome stands, and null on a household
+  /// written before the morning was kept — such a household
+  /// charges its straddling period at the standing form's
+  /// rate entire, the morning standing nowhere in its book
+  /// to split at.
+  GameDate? tickerConvertedOn;
 
   /// The morning through which the fixture leases stand
   /// settled: the anchor the lease settlement counts its
@@ -2877,6 +2889,9 @@ class HouseState {
           ? map['lastCapacityMonthKey'] as String
           : null,
       tickerForm: TickerForm.fromJson(map['tickerForm']),
+      tickerConvertedOn: map['tickerConvertedOn'] == null
+          ? null
+          : GameDate.fromJson(map['tickerConvertedOn']),
       lastLeaseSettledOn: map['lastLeaseSettledOn'] == null
           ? null
           : GameDate.fromJson(map['lastLeaseSettledOn']),
@@ -2949,6 +2964,8 @@ class HouseState {
       ],
     if (commissionRatePercent != 100)
       'commissionRatePercent': commissionRatePercent,
+    if (tickerConvertedOn != null)
+      'tickerConvertedOn': tickerConvertedOn!.toJson(),
     'tickerForm': tickerForm.toJson(),
     if (watchedCompanyIDs.isNotEmpty)
       'watchedCompanyIDs': <Object?>[
@@ -2968,6 +2985,7 @@ class HouseState {
       other.lastPayroll == lastPayroll &&
       other.lastCapacityMonthKey == lastCapacityMonthKey &&
       other.tickerForm == tickerForm &&
+      other.tickerConvertedOn == tickerConvertedOn &&
       other.lastLeaseSettledOn == lastLeaseSettledOn &&
       other.leaseOwedCents == leaseOwedCents &&
       other.leaseUnpaidRun == leaseUnpaidRun &&
@@ -2989,6 +3007,7 @@ class HouseState {
     lastPayroll,
     lastCapacityMonthKey,
     tickerForm,
+    tickerConvertedOn,
     lastLeaseSettledOn,
     leaseOwedCents,
     leaseUnpaidRun,

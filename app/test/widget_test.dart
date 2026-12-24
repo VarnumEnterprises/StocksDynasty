@@ -160,7 +160,9 @@
 // leaves the saved firm exactly where it stood.
 
 import 'dart:async';
+import 'dart:convert' show utf8;
 import 'dart:io';
+import 'dart:typed_data' show ByteData;
 import 'dart:ui' show PointerDeviceKind, SemanticsAction;
 
 import 'package:flutter/foundation.dart'
@@ -23374,6 +23376,299 @@ void main() {
         matching: find.text('Allotted Participation'),
       ),
       findsWidgets,
+    );
+  });
+
+  // The Dec 23, 2026 sweep fix build (0.17.x): the seven
+  // findings of BUG-SWEEP-2026-12-23-v1, each with its proof.
+  // M-1's proofs stand in the data package's offering loader
+  // tests; M-3's stands as the whole-tree scan the report
+  // names, over the rendered strings of the app tree.
+
+  testWidgets('A founding pack\u2019s entries replace the '
+      'standing book\u2019s overrides, never accumulate '
+      '(Bug Sweep M-2)', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    // The bundled book stands entire: ten entries, Dividend
+    // in the book's own words.
+    expect(standingEncyclopediaEntries(), hasLength(10));
+    final String bookSummary = encyclopediaEntryFor('Dividend')!.summary;
+    // A first pack stands its own Dividend and a term of
+    // its own over the book.
+    applyPackEntriesToStandingBook(<EncyclopediaEntryRecord>[
+      encyclopediaFixtureEntry(term: 'Dividend'),
+      encyclopediaFixtureEntry(term: 'Pack Only Term'),
+    ]);
+    expect(
+      encyclopediaEntryFor('Dividend')!.summary,
+      'The fixture summary of Dividend.',
+    );
+    expect(encyclopediaEntryFor('Pack Only Term'), isNotNull);
+    // A second founding, on a pack carrying nothing, stands
+    // the book from the book pack alone: the first pack's
+    // override and its own term are gone entire.
+    applyPackEntriesToStandingBook(const <EncyclopediaEntryRecord>[]);
+    expect(encyclopediaEntryFor('Pack Only Term'), isNull);
+    expect(encyclopediaEntryFor('Dividend')!.summary, bookSummary);
+    expect(standingEncyclopediaEntries(), hasLength(10));
+  });
+
+  testWidgets('A book that cannot be read states its failure '
+      'on the contents surface (Bug Sweep N-3)',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    expect(encyclopediaBookLoadFailed(), isFalse);
+    // A fresh run's book stands empty before its first
+    // load: stand it empty, as a new app's book stands.
+    standEncyclopediaBook(const <EncyclopediaEntryRecord>[]);
+    // The book asset's read fails: the load completes, the
+    // book stands empty, and the failure stands recorded.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', (
+      ByteData? message,
+    ) async {
+      final String key = utf8.decode(
+        message!.buffer.asUint8List(
+          message.offsetInBytes,
+          message.lengthInBytes,
+        ),
+      );
+      return key == kEncyclopediaBookAsset ? null : ByteData(0);
+    });
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', null);
+    expect(encyclopediaBookLoadFailed(), isTrue);
+    expect(standingEncyclopediaEntries(), isEmpty);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EncyclopediaContentsPage(
+          date: const GameDate(year: 1935, month: 10, day: 9),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('The book could not be read. It will be offered '
+          'again at the next founding.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('holds nothing back'), findsNothing);
+    // The book reads again at the next load, and the
+    // failure clears with it.
+    await tester.runAsync(() async {
+      await reloadStandingEncyclopediaBook();
+    });
+    expect(encyclopediaBookLoadFailed(), isFalse);
+    expect(standingEncyclopediaEntries(), hasLength(10));
+  });
+
+  test('The options house limit refuses in the desk\u2019s own '
+      'words at both sites (Bug Sweep M-4)', () {
+    final MarketDataPack pack = MarketDataPack(
+      packID: 'sweep-fix-options-fixture',
+      packVersion: 1,
+      companies: <Company>[
+        Company(
+          id: 'fixture-xerox',
+          name: 'Xerox',
+          eraAbbreviation: 'XRX',
+          eraAbbreviationVerification: VerificationStatus.placeholder,
+          modernSymbol: null,
+          modernSymbolVerification: VerificationStatus.placeholder,
+          industry: 'Testing',
+          listingDate: const GameDate(year: 1926, month: 1, day: 1),
+          delisting: null,
+          note: 'Test fixture.',
+        ),
+      ],
+      series: <PriceSeries>[
+        PriceSeries(
+          companyID: 'fixture-xerox',
+          points: <PricePoint>[
+            for (final GameDate day in <GameDate>[
+              const GameDate(year: 1974, month: 5, day: 6),
+              const GameDate(year: 1974, month: 5, day: 13),
+              const GameDate(year: 1974, month: 5, day: 20),
+              const GameDate(year: 1974, month: 5, day: 27),
+              const GameDate(year: 1974, month: 6, day: 3),
+            ])
+              PricePoint(
+                date: day,
+                closeEighths: const PriceEighths(160),
+                verification: VerificationStatus.placeholder,
+              ),
+          ],
+        ),
+      ],
+      events: const <MarketEvent>[],
+      dataStatus: VerificationStatus.placeholder,
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    engine.firmPortfolio.creditCash(50000000);
+    const GameDate today = GameDate(year: 1974, month: 6, day: 3);
+    final GameDate expiry =
+        optionsExpiriesOn(today, companyKey: 'fixture-xerox').first;
+    final List<OptionsPosition> positions = <OptionsPosition>[];
+    // The fresh-purchase site: more than the limit at once.
+    final OptionsTradeResult fresh = optionsBuyCall(
+      engine: engine,
+      positions: positions,
+      companyID: 'fixture-xerox',
+      strikeCents: 2000,
+      expiryMonth: expiry,
+      contracts: kOptionsPositionLimitContracts + 1,
+      today: today,
+    );
+    expect(fresh.done, isFalse);
+    expect(
+      fresh.message,
+      'The house limit on one position stands reached.',
+    );
+    expect(positions, isEmpty);
+    // The standing-position site: a held sixty, sixty more.
+    final OptionsTradeResult first = optionsBuyCall(
+      engine: engine,
+      positions: positions,
+      companyID: 'fixture-xerox',
+      strikeCents: 2000,
+      expiryMonth: expiry,
+      contracts: 60,
+      today: today,
+    );
+    expect(first.done, isTrue);
+    expect(positions.single.contracts, 60);
+    final OptionsTradeResult standing = optionsBuyCall(
+      engine: engine,
+      positions: positions,
+      companyID: 'fixture-xerox',
+      strikeCents: 2000,
+      expiryMonth: expiry,
+      contracts: 60,
+      today: today,
+    );
+    expect(standing.done, isFalse);
+    expect(
+      standing.message,
+      'The house limit on one position stands reached.',
+    );
+    expect(positions.single.contracts, 60);
+  });
+
+  testWidgets('A lease refused for its charge is refused in '
+      'the charge\u2019s words (Bug Sweep N-1)',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = _tempSaveFolder(tester);
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    const GameDate today = GameDate(year: 2001, month: 1, day: 22);
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: today,
+      headBroker: _eraBroker(ageYears: 42),
+      assistant: _eraAssistant(),
+    );
+    const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+    final FirmSession session = FirmSession(
+      engine: engine,
+      firmName: 'Test and Co.',
+      firmID: 'firm-sweep-fix-lease-notice',
+      services: SaveServices.inDirectory(documents),
+    );
+    session.house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    session.messageTray = seedMessageTray(openedOn: opened);
+    await tester.pumpWidget(MaterialApp(home: FixturesPage(session: session)));
+    await tester.pumpAndSettle();
+    // The broadband plaque stands while the cash carries
+    // its charge; the cash then falls below the charge, and
+    // the tap is answered in the charge's own words.
+    final Finder plaque = find.text('Take the Lease at \$39.95 a Month');
+    await tester.ensureVisible(plaque);
+    await tester.pumpAndSettle();
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents - 5000);
+    await tester.tap(plaque);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('cannot cover the charge of \$60'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('price of \$0'), findsNothing);
+    expect(session.house!.fixtureFor('broadband-connection'), isNull);
+  });
+
+  test('The ticker settlement splits a straddling period at '
+      'the conversion morning (Bug Sweep N-2)', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(pack);
+    const GameDate opened = GameDate(year: 1929, month: 10, day: 2);
+    final HouseState house = seedHouseState(
+      openedOn: opened,
+      headBrokerName: 'Elias Chen',
+    );
+    // The anchor seats at the opening; nothing falls due.
+    expect(
+      settleFixtureLeases(engine: engine, house: house, today: opened),
+      isNull,
+    );
+    // The conversion lands on January 2, 1930, and its
+    // morning stands kept on the household.
+    expect(
+      convertTickerToBlackBox(
+        engine: engine,
+        house: house,
+        today: const GameDate(year: 1930, month: 1, day: 2),
+      ),
+      FixturePurchaseOutcome.bought,
+    );
+    expect(
+      house.tickerConvertedOn,
+      const GameDate(year: 1930, month: 1, day: 2),
+    );
+    // Six months settle together: the three before the
+    // conversion at the dome's $25, the three from it at
+    // the box's $30 — and the line states both rates.
+    final LeaseSettlement split = settleFixtureLeases(
+      engine: engine,
+      house: house,
+      today: const GameDate(year: 1930, month: 4, day: 2),
+    )!;
+    expect(split.months, 6);
+    expect(split.chargedCents, 3 * 2500 + 3 * 3000);
+    expect(
+      split.lines.any(
+        (String line) => line.contains(
+          '3 months at \$25 a month and 3 months at \$30 a '
+          'month: \$165',
+        ),
+      ),
+      isTrue,
+    );
+    // The kept morning round-trips with the household.
+    final HouseState restored = HouseState.fromJson(
+      parseJson(house.encodeCanonical()),
+    );
+    expect(restored, house);
+    expect(
+      restored.tickerConvertedOn,
+      const GameDate(year: 1930, month: 1, day: 2),
     );
   });
 }

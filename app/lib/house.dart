@@ -652,6 +652,10 @@ FixturePurchaseOutcome convertTickerToBlackBox({
     return FixturePurchaseOutcome.notYetAvailable;
   }
   house.tickerForm = TickerForm.blackBox;
+  // The morning stands kept on the household, so a lease
+  // settlement whose period straddles it splits the charge
+  // at the morning (Bug Sweep N-2, Dec 23, 2026).
+  house.tickerConvertedOn = today;
   if (tray != null && banks != null) {
     addHouseMemorandum(
       tray: tray,
@@ -890,7 +894,10 @@ const int kFixtureLeaseCutOffRun = 3;
 /// the morning it was taken — a lease is charged for each
 /// whole month the firm has held it, and no month is charged
 /// twice or skipped: the anchor advances by the whole months
-/// settled, exactly as the payroll's anchor does.
+/// settled, exactly as the payroll's anchor does. The
+/// ticker's own charge splits at the black-box conversion
+/// morning where a period straddles it (Bug Sweep N-2,
+/// Dec 23, 2026).
 ///
 /// The settlement runs after the payroll in the turn's
 /// chain (the era's own order: wages before rent), pays what
@@ -928,13 +935,45 @@ LeaseSettlement? settleFixtureLeases({
       'owing from the last settlement.',
     );
   }
-  final int tickerCharge = months * tickerMonthlyLeaseCents(house);
+  // The ticker service charges at the rate of the form
+  // standing through the period: a period straddling the
+  // black-box conversion splits at the conversion morning,
+  // on the keyed leases' segment pattern — the whole months
+  // before it at the dome's rate, the months from it at the
+  // box's (Bug Sweep N-2, Dec 23, 2026). A household whose
+  // book keeps no conversion morning charges the period at
+  // its standing form's rate entire.
+  final GameDate? tickerConvertedOn = house.tickerConvertedOn;
+  final List<(int, int)> tickerSegments = <(int, int)>[];
+  if (tickerConvertedOn == null) {
+    tickerSegments.add((months, tickerMonthlyLeaseCents(house)));
+  } else {
+    final int before = _wholeMonthsBeforeCut(anchor, today, tickerConvertedOn);
+    if (before > 0) {
+      tickerSegments.add((before, kTickerLeaseGlassDomeCents));
+    }
+    if (months - before > 0) {
+      tickerSegments.add((months - before, kTickerLeaseBlackBoxCents));
+    }
+  }
+  int tickerCharge = 0;
+  for (final (int segmentMonths, int rate) in tickerSegments) {
+    tickerCharge += segmentMonths * rate;
+  }
   charged += tickerCharge;
-  lines.add(
-    'The ticker service, ${months == 1 ? 'one month' : '$months months'} '
-    'at ${formatCents(tickerMonthlyLeaseCents(house))} a month: '
-    '${formatCents(tickerCharge)}.',
-  );
+  final StringBuffer tickerLine = StringBuffer('The ticker service, ');
+  for (int i = 0; i < tickerSegments.length; i++) {
+    final (int segmentMonths, int rate) = tickerSegments[i];
+    if (i > 0) {
+      tickerLine.write(' and ');
+    }
+    tickerLine.write(
+      '${segmentMonths == 1 ? 'one month' : '$segmentMonths months'} '
+      'at ${formatCents(rate)} a month',
+    );
+  }
+  tickerLine.write(': ${formatCents(tickerCharge)}.');
+  lines.add(tickerLine.toString());
   for (final OwnedFixture fixture in house.fixtures) {
     if (!fixture.isLease) {
       continue;
@@ -1852,10 +1891,21 @@ class _FixturesPageState extends State<FixturesPage> {
         // answers, a failure stated by the office's handler.
         unawaited(_session.saveNow());
       case FixturePurchaseOutcome.insufficientFunds:
-        _notice = 'The firm\'s cash of '
-            '${formatCents(_engine.firmPortfolio.cashCents)} '
-            'cannot cover the price of '
-            '${formatCents(entry.priceCents)}.';
+        // The notice names the figure the refusal turned
+        // on: a lease's documented one-time charge where
+        // the entry is a lease carrying one — a lease
+        // entry carries no purchase price, and the notice
+        // once named $0.00 for it (Bug Sweep N-1, Dec 23,
+        // 2026) — and its price otherwise.
+        _notice = entry.isLease && entry.activationCents > 0
+            ? 'The firm\'s cash of '
+                  '${formatCents(_engine.firmPortfolio.cashCents)} '
+                  'cannot cover the charge of '
+                  '${formatCents(entry.activationCents)}.'
+            : 'The firm\'s cash of '
+                  '${formatCents(_engine.firmPortfolio.cashCents)} '
+                  'cannot cover the price of '
+                  '${formatCents(entry.priceCents)}.';
       case FixturePurchaseOutcome.alreadyOwned:
         _notice = 'The office already holds the ${entry.name}.';
       case FixturePurchaseOutcome.notYetAvailable:
@@ -2282,8 +2332,8 @@ class _FixturesPageState extends State<FixturesPage> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'The wire\u2019s road, at its one choice point '
-            'in lib/online_channel.dart: 14 dollars and 95 '
+            'The wire\u2019s road, at its one choice point: '
+            '14 dollars and 95 '
             'cents a trade from 1996, 9 dollars and 99 cents '
             'from January 1, 2004, 4 dollars and 95 cents '
             'from March 3, 2017, and nothing from October 7, '

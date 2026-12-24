@@ -240,7 +240,16 @@ const String kEncyclopediaBookAsset =
 /// as an unlinked term stood before the pack existed.
 Map<String, EncyclopediaEntry> _standingBook = <String, EncyclopediaEntry>{};
 List<EncyclopediaEntry> _standingBookOrder = <EncyclopediaEntry>[];
-List<EncyclopediaEntryRecord> _standingRecords =
+
+/// The records of the book's own content pack, as the book
+/// load last read them: the base every founding stands its
+/// pack's entries over. The standing is per game — the pack
+/// the firm plays carries its entries with its data — so a
+/// founding replaces the book from this base and its own
+/// pack's entries alone, and no earlier game's pack text
+/// stands in a later game's book (Bug Sweep M-2, Dec 23,
+/// 2026).
+List<EncyclopediaEntryRecord> _bookPackRecords =
     <EncyclopediaEntryRecord>[];
 Future<void>? _bookLoad;
 
@@ -261,7 +270,6 @@ void standEncyclopediaBook(
 }) {
   final Map<String, EncyclopediaEntry> byTerm = <String, EncyclopediaEntry>{};
   final List<EncyclopediaEntry> order = <EncyclopediaEntry>[];
-  final List<EncyclopediaEntryRecord> merged = <EncyclopediaEntryRecord>[];
   void place(EncyclopediaEntryRecord record) {
     final EncyclopediaEntry entry = EncyclopediaEntry.fromRecord(record);
     if (byTerm.containsKey(entry.term)) {
@@ -269,10 +277,8 @@ void standEncyclopediaBook(
         (EncyclopediaEntry standing) => standing.term == entry.term,
       );
       order[at] = entry;
-      merged[at] = record;
     } else {
       order.add(entry);
-      merged.add(record);
     }
     byTerm[entry.term] = entry;
   }
@@ -285,23 +291,38 @@ void standEncyclopediaBook(
   }
   _standingBook = byTerm;
   _standingBookOrder = order;
-  _standingRecords = merged;
 }
 
-/// Stands a market pack's own entries over the standing book
-/// (Decision 242): the founding calls this with its pack's
-/// entries, so an era pack's entries join the one book, the
-/// pack's word standing over the book's by term.
+/// Stands a market pack's own entries over the book (Decision
+/// 242): the founding calls this with its pack's entries, so
+/// an era pack's entries join the one book, the pack's word
+/// standing over the book's by term. The standing replaces,
+/// never accumulates: the book is stood again from the book
+/// pack's own records and this pack's entries alone, so a
+/// firm founded on one data set and a firm founded after it
+/// on the other (Decisions 136 and 137) each read their own
+/// game's book (Bug Sweep M-2, Dec 23, 2026).
 void applyPackEntriesToStandingBook(List<EncyclopediaEntryRecord> records) {
-  if (records.isEmpty) {
-    return;
-  }
-  standEncyclopediaBook(_standingRecords, standingOver: records);
+  standEncyclopediaBook(_bookPackRecords, standingOver: records);
 }
 
 /// The entry for [term], or null where the term takes no link.
 EncyclopediaEntry? encyclopediaEntryFor(String term) {
   return _standingBook[term];
+}
+
+/// Whether the book's last load failed: the standing the
+/// contents surface states in place of its standing line
+/// when the book could not be read, so an empty book never
+/// stands under words that claim it holds nothing back
+/// (Bug Sweep N-3, Dec 23, 2026). Read false again the
+/// moment a load stands the book.
+bool _bookLoadFailed = false;
+
+/// Whether the book's last load failed (Bug Sweep N-3,
+/// Dec 23, 2026): see [_bookLoadFailed].
+bool encyclopediaBookLoadFailed() {
+  return _bookLoadFailed;
 }
 
 /// Loads the book's content pack, once, and stands it. A pack
@@ -317,10 +338,13 @@ Future<void> ensureEncyclopediaBookLoaded() {
       .then((String text) {
         final EncyclopediaBookPack pack =
             const PackLoader().loadEncyclopediaBookFromJsonString(text);
+        _bookPackRecords = pack.entries;
+        _bookLoadFailed = false;
         standEncyclopediaBook(pack.entries);
       })
       .catchError((Object _) {
         _bookLoad = null;
+        _bookLoadFailed = true;
       });
 }
 
@@ -2007,7 +2031,15 @@ class _EncyclopediaContentsPageState extends State<EncyclopediaContentsPage> {
           ),
         const SizedBox(height: 6),
         Text(
-          _anyEntryStandingBack
+          // A book that could not be read states its failure
+          // where the standing line stands, in one plain
+          // line, rather than claiming over an empty book
+          // that it holds nothing back (Bug Sweep N-3,
+          // Dec 23, 2026).
+          encyclopediaBookLoadFailed()
+              ? 'The book could not be read. It will be offered '
+                  'again at the next founding.'
+              : _anyEntryStandingBack
               ? 'Entries carrying knowledge that would give a '
                   'player an unfair advantage appear at their era '
                   'under the Timed standing, or stand open from '
