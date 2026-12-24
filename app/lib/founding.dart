@@ -1049,9 +1049,10 @@ class _SectionHeading extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// The portrait: a drawn placeholder in flat era shapes, parameterized
-// by the draft's look. Production portrait art replaces the painter
-// in a later pass.
+// The portrait: the painted character manner of Mockup 21, drawn by
+// the portrait painter below and parameterized by the draft's look —
+// the face modeled in light, the hair laid in strands and sheen, the
+// clothing shaded at its folds.
 // ---------------------------------------------------------------------------
 
 /// The framed portrait panel of Mockup 4: the portrait itself and,
@@ -1194,20 +1195,27 @@ class _PortraitSwatch extends StatelessWidget {
   }
 }
 
-/// Draws one bust portrait in the restyled character manner of
-/// Mockup 21 (Gregory's character ruling, Dec 8, 2026, approved as
-/// drawn Dec 11, 2026): an adult face built on its construction —
-/// a shaped head with a jaw and chin in the preset's face shape,
-/// never a circle; eyes with lids and irises under arched brows; a
-/// nose carried by its shadow and base; closed lips; painted
-/// shading under the cheekbones and along the jaw; an adult neck
-/// and shoulders. The hair is laid in its style over the crown,
-/// and the hat when the outfit carries one. Age is drawn, not
-/// stored: every mark of age derives from [ageYears] through
-/// portraitAgeFactor, so the face at any age is this same face,
-/// older (Decision 38). The preset's drawing facts (skin tone,
-/// face shape, glasses, mustache) name whose face it is; the
-/// look's own hair and outfit lay over them.
+/// Draws one bust portrait in the painted character manner of
+/// Mockup 21 (Gregory's character ruling, Dec 8, 2026, approved
+/// as drawn Dec 11, 2026) — the manner the people of the Final
+/// Office Pass rooms are painted in, carried into the drawing
+/// code. The face is built on its construction and then modeled
+/// in light: a shaped head with a jaw and chin in the preset's
+/// face shape, never a circle; the face lit from its upper
+/// left, with soft shadow standing along its sides, at its
+/// temples, and under its cheekbones and jaw; eyes with lids,
+/// creases, and two-tone irises under arched, strand-drawn
+/// brows; a nose carried by its lit ridge, its shadow side,
+/// and the shade beneath its base; closed lips with the light
+/// standing on the lower lip; hair laid over its mass in
+/// strands and sheen, in the style chosen; and clothing
+/// shaded at its folds, all of it standing in the backdrop's
+/// painted light. Age is drawn, not stored: every mark of age
+/// derives from [ageYears] through portraitAgeFactor, so the
+/// face at any age is this same face, older (Decision 38).
+/// The preset's drawing facts (skin tone, face shape, glasses,
+/// mustache) name whose face it is; the look's own hair and
+/// outfit lay over them.
 class _PortraitPainter extends CustomPainter {
   _PortraitPainter({
     required this.skinTone,
@@ -1229,6 +1237,23 @@ class _PortraitPainter extends CustomPainter {
   final bool mustache;
   final int ageYears;
 
+  /// [color] shaded toward black by [amount] of its standing.
+  Color _darken(Color color, double amount) =>
+      Color.alphaBlend(Color.fromRGBO(0, 0, 0, amount), color);
+
+  /// [color] lifted toward white by [amount] of its standing.
+  Color _lighten(Color color, double amount) =>
+      Color.alphaBlend(Color.fromRGBO(255, 255, 255, amount), color);
+
+  /// A paint softened at its edges — the painted shading of
+  /// the game's illustration, where a hard shape would stand
+  /// flat. Every modeled shadow and light on the face, the
+  /// hair, and the clothing is laid with a softened paint at
+  /// the measure the surface calls for.
+  Paint _softPaint(Color color, double sigma) => Paint()
+    ..color = color
+    ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
+
   @override
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
@@ -1236,43 +1261,76 @@ class _PortraitPainter extends CustomPainter {
     final double cx = w / 2;
     final double t = portraitAgeFactor(ageYears);
     final Color hair = portraitHairColorFor(hairColor, ageYears);
-    final Color skinShadow = Color.alphaBlend(
-      const Color(0x33000000),
-      skinTone,
-    );
-    final Color skinDeep = Color.alphaBlend(const Color(0x52000000), skinTone);
+    final Color skinDeep = _darken(skinTone, 0.32);
 
     // The face's measure: an adult head, taller than it is wide,
     // its width set against the shoulders below.
-    final double fw = w * 0.185;
-    final double fh = fw * (faceShape == 'Long' ? 1.46 : 1.30);
-    final double faceCy = h * 0.42;
+    final double fw = w * 0.20;
+    final double fh = fw * (faceShape == 'Long' ? 1.44 : 1.30);
+    final double faceCy = h * 0.415;
     final double neckBase = faceCy + fh * 1.52;
     final double shoulderY = faceCy + fh * 1.34;
+    final double soft = fw * 0.06;
 
-    // The backdrop.
+    // The backdrop, in painted light: a warm glow standing
+    // behind the head and the green deepening toward the frame,
+    // where the flat field stood before — the fall of light the
+    // game's painted portraits sit in. The brass rule of
+    // Mockup 4's drawing stands across its head.
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = kPortraitGreen);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[const Color(0x30FFEFC4), const Color(0x00FFEFC4)],
+        ).createShader(
+          Rect.fromCircle(center: Offset(cx, faceCy - fh * 0.05), radius: h * 0.66),
+        ),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[const Color(0x00000000), const Color(0x2A000000)],
+          stops: const <double>[0.58, 1.0],
+        ).createShader(
+          Rect.fromCircle(center: Offset(cx, h * 0.44), radius: h * 0.80),
+        ),
+    );
     canvas.drawRect(
       Rect.fromLTWH(0, h * 0.06, w, h * 0.02),
       Paint()..color = kBrassGold.withValues(alpha: 0.35),
     );
-    // The neck: shadowed under the jaw, skin below.
+
+    // The neck: its mass in skin, the jaw's shadow standing
+    // across its head, and a lit column down its center where
+    // the light takes it.
     final Path neck = Path()
-      ..moveTo(cx - fw * 0.34, faceCy + fh * 0.72)
-      ..lineTo(cx - fw * 0.46, neckBase)
-      ..lineTo(cx + fw * 0.46, neckBase)
-      ..lineTo(cx + fw * 0.34, faceCy + fh * 0.72)
+      ..moveTo(cx - fw * 0.32, faceCy + fh * 0.70)
+      ..lineTo(cx - fw * 0.44, neckBase)
+      ..lineTo(cx + fw * 0.44, neckBase)
+      ..lineTo(cx + fw * 0.32, faceCy + fh * 0.70)
       ..close();
-    canvas.drawPath(neck, Paint()..color = skinShadow);
-    canvas.drawRect(
-      Rect.fromLTRB(
-        cx - fw * 0.44,
-        faceCy + fh * 1.04,
-        cx + fw * 0.44,
-        neckBase,
+    canvas.drawPath(neck, Paint()..color = skinTone);
+    canvas.save();
+    canvas.clipPath(neck);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 0.88),
+        width: fw * 0.95,
+        height: fh * 0.48,
       ),
-      Paint()..color = skinTone,
+      _softPaint(skinDeep.withValues(alpha: 0.36), soft * 1.1),
     );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 1.32),
+        width: fw * 0.50,
+        height: fh * 0.42,
+      ),
+      _softPaint(_lighten(skinTone, 0.35).withValues(alpha: 0.15), soft),
+    );
+    canvas.restore();
 
     // The shoulders and outfit body.
     final Path shoulders = Path()
@@ -1294,7 +1352,35 @@ class _PortraitPainter extends CustomPainter {
       ..lineTo(cx + w * 0.47, h)
       ..close();
     canvas.drawPath(shoulders, Paint()..color = _outfitBaseColor());
+    // The shadow the head casts across the head of the chest.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, shoulderY + fh * 0.05),
+        width: fw * 1.70,
+        height: fh * 0.34,
+      ),
+      _softPaint(const Color(0xFF000000).withValues(alpha: 0.15), soft),
+    );
     _paintOutfitDetails(canvas, size, cx, shoulderY, fw, fh);
+    // The clothing's own fall of light: lit down its center,
+    // shaded at its sides, as cloth stands in the paintings.
+    canvas.save();
+    canvas.clipPath(shoulders);
+    final Rect torsoRect = Rect.fromLTRB(0, shoulderY, w, h);
+    canvas.drawRect(
+      torsoRect,
+      Paint()
+        ..shader = LinearGradient(
+          colors: <Color>[
+            const Color(0x30000000),
+            const Color(0x00000000),
+            const Color(0x00000000),
+            const Color(0x30000000),
+          ],
+          stops: const <double>[0.0, 0.22, 0.78, 1.0],
+        ).createShader(torsoRect),
+    );
+    canvas.restore();
 
     // The ears, then the face over their inner halves.
     final Paint skinPaint = Paint()..color = skinTone;
@@ -1308,49 +1394,41 @@ class _PortraitPainter extends CustomPainter {
         skinPaint,
       );
     }
-    canvas.drawPath(_facePath(cx, faceCy, fw, fh), skinPaint);
-
-    // Painted shading: under the cheekbones, and along the jaw —
-    // the jaw's shadow deepens as age writes on the face.
+    final Path face = _facePath(cx, faceCy, fw, fh);
+    canvas.drawPath(face, skinPaint);
+    _paintFaceModeling(canvas, face, cx, faceCy, fw, fh, skinDeep, t, soft);
+    // The painted edge the face stands against the backdrop
+    // with, as the game's portraits are edged.
+    canvas.drawPath(
+      face,
+      _softPaint(skinDeep.withValues(alpha: 0.20), soft * 0.5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fw * 0.035,
+    );
+    // The ears' inner shading, standing on their outer halves.
     for (final double side in <double>[-1, 1]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + side * fw * 0.60, faceCy + fh * 0.37),
-          width: fw * 0.72,
-          height: fh * 0.22,
-        ),
-        Paint()..color = skinDeep.withValues(alpha: 0.07),
+      final Offset earC = Offset(cx + side * fw * 1.0, faceCy + fh * 0.04);
+      final Path innerEar = Path()
+        ..moveTo(earC.dx - side * fw * 0.01, earC.dy - fh * 0.075)
+        ..quadraticBezierTo(
+          earC.dx + side * fw * 0.06,
+          earC.dy,
+          earC.dx - side * fw * 0.005,
+          earC.dy + fh * 0.075,
+        );
+      canvas.drawPath(
+        innerEar,
+        Paint()
+          ..color = skinDeep.withValues(alpha: 0.40)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.028
+          ..strokeCap = StrokeCap.round,
       );
     }
-    final Paint jawPaint = Paint()
-      ..color = skinDeep.withValues(alpha: 0.08 + 0.10 * t)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = fw * 0.10
-      ..strokeCap = StrokeCap.round;
-    final double jaw = _jawFactor();
-    canvas.drawLine(
-      Offset(cx - fw * (jaw + 0.14), faceCy + fh * 0.58),
-      Offset(cx - fw * jaw * 0.72, faceCy + fh * 0.86),
-      jawPaint,
-    );
-    canvas.drawLine(
-      Offset(cx + fw * (jaw + 0.14), faceCy + fh * 0.58),
-      Offset(cx + fw * jaw * 0.72, faceCy + fh * 0.86),
-      jawPaint,
-    );
-    // A soft shadow under the lower lip.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, faceCy + fh * 0.78),
-        width: fw * 0.30,
-        height: fh * 0.07,
-      ),
-      Paint()..color = skinDeep.withValues(alpha: 0.08),
-    );
 
     // The hair, and the hat when the outfit carries one.
     if (outfit == 'Fedora and Coat') {
-      _paintFedora(canvas, cx, faceCy, fw, fh);
+      _paintFedora(canvas, cx, faceCy, fw, fh, skinDeep);
     } else {
       _paintHair(canvas, cx, faceCy, fw, fh, hair, t);
     }
@@ -1374,6 +1452,16 @@ class _PortraitPainter extends CustomPainter {
           Offset(cx + side * fw * 1.0, faceCy - fh * 0.06),
           glassPaint,
         );
+        // The light standing on the lens.
+        canvas.drawLine(
+          Offset(cx + side * fw * 0.37 - fw * 0.15, faceCy + fh * 0.02 - fh * 0.055),
+          Offset(cx + side * fw * 0.37 + fw * 0.03, faceCy + fh * 0.02 + fh * 0.05),
+          Paint()
+            ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.10)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fw * 0.05
+            ..strokeCap = StrokeCap.round,
+        );
       }
       canvas.drawLine(
         Offset(cx - fw * 0.045, faceCy + fh * 0.02),
@@ -1381,6 +1469,104 @@ class _PortraitPainter extends CustomPainter {
         glassPaint,
       );
     }
+  }
+
+  /// The face's painted modeling, clipped to the face itself:
+  /// the light standing from the upper left, the shadowed
+  /// sides and temples, the shade under the cheekbones, the
+  /// cheeks' warmth, the jaw's shade deepening with age, the
+  /// soft shadow under the lower lip, and the chin's small
+  /// light — the modeling the flat fill stood without.
+  void _paintFaceModeling(
+    Canvas canvas,
+    Path face,
+    double cx,
+    double faceCy,
+    double fw,
+    double fh,
+    Color skinDeep,
+    double t,
+    double soft,
+  ) {
+    canvas.save();
+    canvas.clipPath(face);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - fw * 0.30, faceCy - fh * 0.42),
+        width: fw * 1.55,
+        height: fh * 1.30,
+      ),
+      _softPaint(_lighten(skinTone, 0.55).withValues(alpha: 0.17), soft * 1.4),
+    );
+    for (final double side in <double>[-1, 1]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + side * fw * 0.88, faceCy + fh * 0.08),
+          width: fw * 0.52,
+          height: fh * 1.45,
+        ),
+        _softPaint(skinDeep.withValues(alpha: 0.19), soft * 1.2),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + side * fw * 0.74, faceCy - fh * 0.52),
+          width: fw * 0.40,
+          height: fh * 0.42,
+        ),
+        _softPaint(skinDeep.withValues(alpha: 0.12), soft),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + side * fw * 0.58, faceCy + fh * 0.40),
+          width: fw * 0.74,
+          height: fh * 0.24,
+        ),
+        _softPaint(skinDeep.withValues(alpha: 0.16), soft),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + side * fw * 0.50, faceCy + fh * 0.30),
+          width: fw * 0.52,
+          height: fh * 0.20,
+        ),
+        _softPaint(const Color(0xFFB4552D).withValues(alpha: 0.055), soft),
+      );
+    }
+    final Paint jawPaint = _softPaint(
+      skinDeep.withValues(alpha: 0.17 + 0.10 * t),
+      soft * 0.8,
+    )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = fw * 0.13
+      ..strokeCap = StrokeCap.round;
+    final double jaw = _jawFactor();
+    canvas.drawLine(
+      Offset(cx - fw * (jaw + 0.14), faceCy + fh * 0.58),
+      Offset(cx - fw * jaw * 0.72, faceCy + fh * 0.86),
+      jawPaint,
+    );
+    canvas.drawLine(
+      Offset(cx + fw * (jaw + 0.14), faceCy + fh * 0.58),
+      Offset(cx + fw * jaw * 0.72, faceCy + fh * 0.86),
+      jawPaint,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 0.78),
+        width: fw * 0.30,
+        height: fh * 0.07,
+      ),
+      _softPaint(skinDeep.withValues(alpha: 0.10), soft * 0.6),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 0.90),
+        width: fw * 0.34,
+        height: fh * 0.10,
+      ),
+      _softPaint(_lighten(skinTone, 0.50).withValues(alpha: 0.10), soft * 0.6),
+    );
+    canvas.restore();
   }
 
   /// The jaw's width as a fraction of the face's half width, by
@@ -1442,11 +1628,15 @@ class _PortraitPainter extends CustomPainter {
     return path;
   }
 
-  /// The features of the adult face: arched brows, eyes with lids
-  /// and irises, the nose carried by shadow and base, closed lips,
-  /// the preset's mustache where it carries one, and the lines age
-  /// writes — every age mark laid at the age factor's measure, so
-  /// at 0 nothing of age stands on the face at all.
+  /// The features of the adult face: arched brows with their
+  /// strands drawn in, eyes standing in their sockets with
+  /// lids, creases, and two-tone irises, the nose carried by
+  /// its lit ridge, its shadow side, and the shade beneath its
+  /// base, closed lips with the light on the lower lip, the
+  /// preset's mustache where it carries one — a full sweep in
+  /// the hair's color, as the approved faces wear it — and the
+  /// lines age writes, every age mark laid at the age factor's
+  /// measure, so at 0 nothing of age stands on the face at all.
   void _paintFeatures(
     Canvas canvas,
     double cx,
@@ -1458,29 +1648,56 @@ class _PortraitPainter extends CustomPainter {
     double t,
   ) {
     final Color ink = const Color(0xFF2A2320);
+    final double soft = fw * 0.06;
 
-    // Brows: filled arches in the hair color, tapering at the
-    // outer end, set above the eyes at the adult brow line.
+    // Brows: filled arches in the hair color, full at the inner
+    // third and tapering to the outer end, with their strands
+    // drawn over them in a deeper shade of the hair.
     for (final double side in <double>[-1, 1]) {
-      final double inner = cx + side * fw * 0.10;
-      final double outer = cx + side * fw * 0.64;
-      final double peak = cx + side * fw * 0.38;
-      final double baseY = faceCy - fh * 0.185;
+      final double inner = cx + side * fw * 0.09;
+      final double outer = cx + side * fw * 0.66;
+      final double peak = cx + side * fw * 0.36;
+      final double baseY = faceCy - fh * 0.195;
       final Path brow = Path()
         ..moveTo(inner, baseY)
-        ..quadraticBezierTo(peak, baseY - fh * 0.015, outer, baseY - fh * 0.045)
-        ..lineTo(outer, baseY - fh * 0.095)
-        ..quadraticBezierTo(peak, baseY - fh * 0.085, inner, baseY - fh * 0.062)
+        ..quadraticBezierTo(peak, baseY - fh * 0.030, outer, baseY - fh * 0.038)
+        ..lineTo(outer, baseY - fh * 0.066)
+        ..quadraticBezierTo(peak, baseY - fh * 0.105, inner, baseY - fh * 0.056)
         ..close();
       canvas.drawPath(brow, Paint()..color = hair);
+      final Paint browStrand = Paint()
+        ..color = _darken(hair, 0.30).withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fw * 0.016
+        ..strokeCap = StrokeCap.round;
+      for (final double u in <double>[0.22, 0.46, 0.70]) {
+        final double sx = inner + (outer - inner) * u;
+        final double lift = fh * (0.052 + 0.026 * (1 - (u - 0.4).abs() / 0.6));
+        canvas.drawLine(
+          Offset(sx - side * fw * 0.045, baseY - lift + fh * 0.020),
+          Offset(sx + side * fw * 0.045, baseY - lift),
+          browStrand,
+        );
+      }
     }
 
-    // Eyes: an almond of white, the iris and pupil within, the
-    // upper lid lined — adult eyes, open and level.
+    // Eyes: standing in the socket's shade, an almond of white,
+    // the two-tone iris and pupil within, the upper lid lined
+    // and lashed at its outer reach, the crease above it and
+    // the lower lid's fine line below — adult eyes, open and
+    // level.
     for (final double side in <double>[-1, 1]) {
       final Offset eyeC = Offset(cx + side * fw * 0.37, faceCy + fh * 0.02);
-      final double eyeW = fw * 0.37;
-      final double eyeH = eyeW * 0.42;
+      final double eyeW = fw * 0.42;
+      final double eyeH = eyeW * 0.40;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(eyeC.dx, eyeC.dy - eyeH * 0.95),
+          width: eyeW * 1.18,
+          height: eyeH * 1.15,
+        ),
+        _softPaint(skinDeep.withValues(alpha: 0.15), soft * 0.7),
+      );
       final Path almond = Path()
         ..moveTo(eyeC.dx - eyeW / 2, eyeC.dy)
         ..quadraticBezierTo(
@@ -1496,29 +1713,48 @@ class _PortraitPainter extends CustomPainter {
           eyeC.dy,
         )
         ..close();
-      canvas.drawPath(almond, Paint()..color = const Color(0xFFF7F1E3));
+      canvas.drawPath(almond, Paint()..color = const Color(0xFFF9F3E4));
       canvas.save();
       canvas.clipPath(almond);
+      canvas.drawRect(
+        Rect.fromLTRB(
+          eyeC.dx - eyeW / 2,
+          eyeC.dy - eyeH,
+          eyeC.dx + eyeW / 2,
+          eyeC.dy - eyeH * 0.30,
+        ),
+        Paint()..color = skinDeep.withValues(alpha: 0.10),
+      );
       canvas.drawCircle(
         eyeC,
-        eyeH * 0.54,
+        eyeH * 0.56,
         Paint()..color = const Color(0xFF4A3220),
       );
       canvas.drawCircle(
-        eyeC,
-        eyeH * 0.27,
-        Paint()..color = const Color(0xFF201812),
+        Offset(eyeC.dx, eyeC.dy + eyeH * 0.17),
+        eyeH * 0.44,
+        Paint()..color = const Color(0xFF8A5A30).withValues(alpha: 0.85),
       );
       canvas.drawCircle(
-        Offset(eyeC.dx - eyeH * 0.16, eyeC.dy - eyeH * 0.18),
-        eyeH * 0.11,
+        eyeC,
+        eyeH * 0.28,
+        Paint()..color = const Color(0xFF1B130C),
+      );
+      canvas.drawCircle(
+        Offset(eyeC.dx - eyeH * 0.17, eyeC.dy - eyeH * 0.19),
+        eyeH * 0.13,
         Paint()..color = const Color(0xFFFFFFFF),
+      );
+      canvas.drawCircle(
+        Offset(eyeC.dx + eyeH * 0.21, eyeC.dy + eyeH * 0.23),
+        eyeH * 0.06,
+        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.80),
       );
       canvas.restore();
       final Paint lidPaint = Paint()
         ..color = ink
         ..style = PaintingStyle.stroke
-        ..strokeWidth = fw * 0.042
+        ..strokeWidth = fw * 0.044
         ..strokeCap = StrokeCap.round;
       final Path lid = Path()
         ..moveTo(eyeC.dx - eyeW / 2, eyeC.dy)
@@ -1529,13 +1765,63 @@ class _PortraitPainter extends CustomPainter {
           eyeC.dy,
         );
       canvas.drawPath(lid, lidPaint);
+      // The lash's weight at the lid's outer reach.
+      final Path lash = Path()
+        ..moveTo(eyeC.dx + side * eyeW * 0.16, eyeC.dy - eyeH * 0.80)
+        ..quadraticBezierTo(
+          eyeC.dx + side * eyeW * 0.36,
+          eyeC.dy - eyeH * 0.52,
+          eyeC.dx + side * eyeW / 2,
+          eyeC.dy,
+        );
+      canvas.drawPath(
+        lash,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.058
+          ..strokeCap = StrokeCap.round,
+      );
+      // The crease above the lid, and the lower lid's fine line.
+      final Path crease = Path()
+        ..moveTo(eyeC.dx - eyeW * 0.42, eyeC.dy - eyeH * 0.88)
+        ..quadraticBezierTo(
+          eyeC.dx,
+          eyeC.dy - eyeH * 1.48,
+          eyeC.dx + eyeW * 0.42,
+          eyeC.dy - eyeH * 0.88,
+        );
+      canvas.drawPath(
+        crease,
+        Paint()
+          ..color = skinDeep.withValues(alpha: 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.024
+          ..strokeCap = StrokeCap.round,
+      );
+      final Path lowerLid = Path()
+        ..moveTo(eyeC.dx - eyeW * 0.40, eyeC.dy + eyeH * 0.30)
+        ..quadraticBezierTo(
+          eyeC.dx,
+          eyeC.dy + eyeH * 0.72,
+          eyeC.dx + eyeW * 0.40,
+          eyeC.dy + eyeH * 0.30,
+        );
+      canvas.drawPath(
+        lowerLid,
+        Paint()
+          ..color = skinDeep.withValues(alpha: 0.30)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.020
+          ..strokeCap = StrokeCap.round,
+      );
       // The lines age writes at the eyes' outer corners, and the
       // softening under the eyes.
       if (t > 0) {
         final Paint ageLine = Paint()
           ..color = skinDeep.withValues(alpha: 0.45 * t)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = fw * 0.032
+          ..strokeWidth = fw * 0.034
           ..strokeCap = StrokeCap.round;
         for (final double fan in <double>[-0.05, 0.03]) {
           canvas.drawLine(
@@ -1565,7 +1851,17 @@ class _PortraitPainter extends CustomPainter {
     }
 
     // The nose: its bridge carried by a soft shadow down one
-    // side, its base by a curved line and the nostrils' shade.
+    // side and the light down the other, its tip lit, its base
+    // by a curved line, the nostrils' wings and shade, and the
+    // soft shadow the nose stands over.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 0.452),
+        width: fw * 0.30,
+        height: fh * 0.055,
+      ),
+      _softPaint(skinDeep.withValues(alpha: 0.16), soft * 0.6),
+    );
     final Path bridge = Path()
       ..moveTo(cx + fw * 0.015, faceCy + fh * 0.08)
       ..quadraticBezierTo(
@@ -1582,7 +1878,35 @@ class _PortraitPainter extends CustomPainter {
         faceCy + fh * 0.10,
       )
       ..close();
-    canvas.drawPath(bridge, Paint()..color = skinDeep.withValues(alpha: 0.16));
+    canvas.drawPath(bridge, _softPaint(skinDeep.withValues(alpha: 0.18), soft * 0.5));
+    final Path ridge = Path()
+      ..moveTo(cx - fw * 0.020, faceCy + fh * 0.09)
+      ..quadraticBezierTo(
+        cx - fw * 0.045,
+        faceCy + fh * 0.22,
+        cx - fw * 0.038,
+        faceCy + fh * 0.33,
+      )
+      ..lineTo(cx + fw * 0.012, faceCy + fh * 0.335)
+      ..quadraticBezierTo(
+        cx + fw * 0.008,
+        faceCy + fh * 0.22,
+        cx + fw * 0.028,
+        faceCy + fh * 0.10,
+      )
+      ..close();
+    canvas.drawPath(
+      ridge,
+      _softPaint(_lighten(skinTone, 0.50).withValues(alpha: 0.16), soft * 0.6),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy + fh * 0.352),
+        width: fw * 0.13,
+        height: fh * 0.05,
+      ),
+      _softPaint(_lighten(skinTone, 0.50).withValues(alpha: 0.20), soft * 0.6),
+    );
     final Paint nosePaint = Paint()
       ..color = ink.withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
@@ -1597,7 +1921,21 @@ class _PortraitPainter extends CustomPainter {
         faceCy + fh * 0.395,
       );
     canvas.drawPath(base, nosePaint);
+    final Paint wingPaint = Paint()
+      ..color = ink.withValues(alpha: 0.38)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = fw * 0.026
+      ..strokeCap = StrokeCap.round;
     for (final double side in <double>[-1, 1]) {
+      final Path wing = Path()
+        ..moveTo(cx + side * fw * 0.128, faceCy + fh * 0.378)
+        ..quadraticBezierTo(
+          cx + side * fw * 0.168,
+          faceCy + fh * 0.388,
+          cx + side * fw * 0.155,
+          faceCy + fh * 0.418,
+        );
+      canvas.drawPath(wing, wingPaint);
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(cx + side * fw * 0.072, faceCy + fh * 0.412),
@@ -1621,19 +1959,20 @@ class _PortraitPainter extends CustomPainter {
           ..moveTo(cx + side * fw * 0.155, faceCy + fh * 0.415)
           ..quadraticBezierTo(
             cx + side * fw * 0.235,
-            faceCy + fh * 0.50,
+            faceCy + fh * 0.49,
             cx + side * fw * 0.295,
-            faceCy + fh * 0.575,
+            faceCy + fh * 0.558,
           );
         canvas.drawPath(fold, foldPaint);
       }
     }
 
-    // The mouth: closed lips, the upper lip's bow over the fuller
-    // lower lip, the mouth's line between them.
-    final double mouthY = faceCy + fh * 0.635;
-    final double mouthHalf = fw * 0.295;
-    final Color lipColor = Color.lerp(skinTone, const Color(0xFF9A5240), 0.55)!;
+    // The mouth: closed lips, the upper lip's bow over the
+    // fuller lower lip with the light standing on it, the
+    // mouth's line between them, and the corners' soft shade.
+    final double mouthY = faceCy + fh * 0.62;
+    final double mouthHalf = fw * 0.30;
+    final Color lipColor = Color.lerp(skinTone, const Color(0xFF9A5240), 0.60)!;
     final Path upperLip = Path()
       ..moveTo(cx - mouthHalf, mouthY)
       ..quadraticBezierTo(
@@ -1654,11 +1993,19 @@ class _PortraitPainter extends CustomPainter {
     final Path lowerLip = Path()
       ..moveTo(cx - mouthHalf, mouthY)
       ..quadraticBezierTo(cx, mouthY + fh * 0.018, cx + mouthHalf, mouthY)
-      ..quadraticBezierTo(cx, mouthY + fh * 0.088, cx - mouthHalf, mouthY)
+      ..quadraticBezierTo(cx, mouthY + fh * 0.098, cx - mouthHalf, mouthY)
       ..close();
     canvas.drawPath(
       lowerLip,
       Paint()..color = lipColor.withValues(alpha: 0.82),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - fw * 0.05, mouthY + fh * 0.052),
+        width: fw * 0.20,
+        height: fh * 0.035,
+      ),
+      _softPaint(const Color(0xFFFFFFFF).withValues(alpha: 0.16), soft * 0.5),
     );
     final Path mouthLine = Path()
       ..moveTo(cx - mouthHalf, mouthY)
@@ -1666,35 +2013,61 @@ class _PortraitPainter extends CustomPainter {
     canvas.drawPath(
       mouthLine,
       Paint()
-        ..color = ink.withValues(alpha: 0.6)
+        ..color = ink.withValues(alpha: 0.65)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = fw * 0.034
+        ..strokeWidth = fw * 0.036
         ..strokeCap = StrokeCap.round,
     );
+    for (final double side in <double>[-1, 1]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + side * mouthHalf, mouthY + fh * 0.012),
+          width: fw * 0.07,
+          height: fh * 0.03,
+        ),
+        _softPaint(skinDeep.withValues(alpha: 0.22), soft * 0.5),
+      );
+    }
 
-    // The mustache, where the preset carries one: two sweeps from
-    // the center above the upper lip, in the hair's own color as
-    // age has written it.
+    // The mustache, where the preset carries one: two full
+    // sweeps from the center above the upper lip, in the hair's
+    // own color as age has written it, with their strands drawn
+    // over them — the mustache the approved faces wear, standing
+    // clear of the mouth rather than reading as its shadow.
     if (mustache) {
       final Paint mustachePaint = Paint()..color = hair;
+      final Paint mustacheStrand = Paint()
+        ..color = _lighten(hair, 0.30).withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fw * 0.018
+        ..strokeCap = StrokeCap.round;
       for (final double side in <double>[-1, 1]) {
         final Path sweep = Path()
-          ..moveTo(cx, mouthY - fh * 0.088)
+          ..moveTo(cx, mouthY - fh * 0.105)
           ..quadraticBezierTo(
             cx + side * fw * 0.17,
-            mouthY - fh * 0.110,
-            cx + side * fw * 0.330,
-            mouthY - fh * 0.062,
+            mouthY - fh * 0.138,
+            cx + side * fw * 0.325,
+            mouthY - fh * 0.078,
           )
           ..quadraticBezierTo(
-            cx + side * fw * 0.20,
-            mouthY - fh * 0.040,
+            cx + side * fw * 0.19,
+            mouthY - fh * 0.058,
             cx + side * fw * 0.045,
-            mouthY - fh * 0.045,
+            mouthY - fh * 0.064,
           )
-          ..quadraticBezierTo(cx, mouthY - fh * 0.050, cx, mouthY - fh * 0.088)
+          ..quadraticBezierTo(cx, mouthY - fh * 0.068, cx, mouthY - fh * 0.105)
           ..close();
         canvas.drawPath(sweep, mustachePaint);
+        final Path strand = Path()
+          ..moveTo(cx + side * fw * 0.07, mouthY - fh * 0.100)
+          ..quadraticBezierTo(
+            cx + side * fw * 0.18,
+            mouthY - fh * 0.118,
+            cx + side * fw * 0.285,
+            mouthY - fh * 0.082,
+          );
+        canvas.drawPath(strand, mustacheStrand);
       }
     }
 
@@ -1735,6 +2108,13 @@ class _PortraitPainter extends CustomPainter {
     }
   }
 
+  /// The clothing's own detail, modeled as the paintings model
+  /// it: lapels with their fold's shade and lit edge, a knotted
+  /// tie with the light down it, a vest's shaded shirt front and
+  /// highlighted buttons and doubled watch chain, a dress's
+  /// shaded neckline and folded skirt of a bodice with the beads
+  /// standing in their own shadow, a coat's folded lapels over
+  /// its shaded shirt.
   void _paintOutfitDetails(
     Canvas canvas,
     Size size,
@@ -1745,6 +2125,7 @@ class _PortraitPainter extends CustomPainter {
   ) {
     final double w = size.width;
     final double h = size.height;
+    final double soft = fw * 0.06;
     switch (outfit) {
       case 'Pinstripe Suit':
         // The lapels, the shirt front between them, and the tie.
@@ -1757,6 +2138,29 @@ class _PortraitPainter extends CustomPainter {
             ..lineTo(cx + side * fw * 0.05, shoulderY + fh * 0.42)
             ..close();
           canvas.drawPath(lapel, lapelPaint);
+          // The fold's shade along the lapel's inner edge, and
+          // the light standing on its outer edge.
+          final Path fold = Path()
+            ..moveTo(cx + side * fw * 0.065, shoulderY + fh * 0.44)
+            ..lineTo(cx + side * fw * 0.185, shoulderY + fh * 1.02);
+          canvas.drawPath(
+            fold,
+            _softPaint(const Color(0xFF000000).withValues(alpha: 0.22), soft * 0.6)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.05
+              ..strokeCap = StrokeCap.round,
+          );
+          final Path edge = Path()
+            ..moveTo(cx + side * fw * 0.545, shoulderY + fh * 0.315)
+            ..lineTo(cx + side * fw * 0.205, shoulderY + fh * 1.045);
+          canvas.drawPath(
+            edge,
+            Paint()
+              ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.14)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.028
+              ..strokeCap = StrokeCap.round,
+          );
         }
         final Path shirt = Path()
           ..moveTo(cx - fw * 0.30, shoulderY + fh * 0.03)
@@ -1772,6 +2176,23 @@ class _PortraitPainter extends CustomPainter {
           ..lineTo(cx - fw * 0.045, shoulderY + fh * 0.62)
           ..close();
         canvas.drawPath(tie, Paint()..color = kEraRust);
+        // The tie's knot, and the light down its length.
+        final Path knot = Path()
+          ..moveTo(cx - fw * 0.082, shoulderY + fh * 0.055)
+          ..lineTo(cx + fw * 0.082, shoulderY + fh * 0.055)
+          ..lineTo(cx + fw * 0.062, shoulderY + fh * 0.145)
+          ..lineTo(cx - fw * 0.062, shoulderY + fh * 0.145)
+          ..close();
+        canvas.drawPath(knot, Paint()..color = _darken(kEraRust, 0.18));
+        canvas.drawLine(
+          Offset(cx - fw * 0.012, shoulderY + fh * 0.16),
+          Offset(cx - fw * 0.006, shoulderY + fh * 0.60),
+          Paint()
+            ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.16)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fw * 0.022
+            ..strokeCap = StrokeCap.round,
+        );
         // Pinstripes.
         final Paint stripePaint = Paint()
           ..color = const Color(0xFFF3E9D2).withValues(alpha: 0.35)
@@ -1806,21 +2227,58 @@ class _PortraitPainter extends CustomPainter {
             ..close();
           canvas.drawPath(panel, vestPaint);
         }
-        final Paint chainPaint = Paint()
-          ..color = kBrassGold
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2;
+        // The shirt front's shade, standing in the vest's
+        // opening beside its buttons.
+        for (final double side in <double>[-1, 1]) {
+          canvas.drawLine(
+            Offset(cx + side * fw * 0.155, shoulderY + fh * 0.30),
+            Offset(cx + side * fw * 0.115, shoulderY + fh * 1.05),
+            _softPaint(const Color(0xFF000000).withValues(alpha: 0.13), soft * 0.7)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.07
+              ..strokeCap = StrokeCap.round,
+          );
+        }
+        // The watch chain, doubled against its shadow, with the
+        // fob standing at its reach.
+        final Rect chainRect = Rect.fromLTRB(
+          cx - fw * 0.55,
+          shoulderY + fh * 0.58,
+          cx + fw * 0.55,
+          shoulderY + fh * 1.30,
+        );
         canvas.drawArc(
-          Rect.fromLTRB(
-            cx - fw * 0.55,
-            shoulderY + fh * 0.58,
-            cx + fw * 0.55,
-            shoulderY + fh * 1.30,
-          ),
+          chainRect,
           0.35,
           2.45,
           false,
-          chainPaint,
+          Paint()
+            ..color = const Color(0xFF000000).withValues(alpha: 0.22)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+        canvas.drawArc(
+          chainRect.shift(const Offset(0, -1.5)),
+          0.35,
+          2.45,
+          false,
+          Paint()
+            ..color = kBrassGold
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+        canvas.drawCircle(
+          Offset(cx + fw * 0.475, shoulderY + fh * 0.905),
+          fw * 0.055,
+          Paint()..color = kBrassGold,
+        );
+        canvas.drawCircle(
+          Offset(cx + fw * 0.475, shoulderY + fh * 0.905),
+          fw * 0.055,
+          Paint()
+            ..color = _darken(kBrassGold, 0.30)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fw * 0.018,
         );
         final Paint buttonPaint = Paint()..color = const Color(0xFF3E2F23);
         for (final double depth in <double>[0.52, 0.78, 1.04]) {
@@ -1828,6 +2286,11 @@ class _PortraitPainter extends CustomPainter {
             Offset(cx - fw * 0.115, shoulderY + fh * depth),
             fw * 0.035,
             buttonPaint,
+          );
+          canvas.drawCircle(
+            Offset(cx - fw * 0.128, shoulderY + fh * depth - fw * 0.013),
+            fw * 0.011,
+            Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.35),
           );
         }
         break;
@@ -1841,7 +2304,50 @@ class _PortraitPainter extends CustomPainter {
           ),
           Paint()..color = skinTone,
         );
+        // The neckline's shade standing on the skin at its
+        // edge, and the light on the chest below it.
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: Offset(cx, shoulderY + fh * 0.02),
+            width: fw * 1.18,
+            height: fh * 0.52,
+          ),
+          0.25,
+          math.pi - 0.5,
+          false,
+          _softPaint(_darken(skinTone, 0.32).withValues(alpha: 0.22), soft * 0.6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fw * 0.05,
+        );
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(cx, shoulderY + fh * 0.30),
+            width: fw * 0.80,
+            height: fh * 0.30,
+          ),
+          _softPaint(_lighten(skinTone, 0.45).withValues(alpha: 0.10), soft),
+        );
+        // The bodice's soft folds.
+        for (final double fx in <double>[-0.95, -0.55, 0.55, 0.95]) {
+          final Path fold = Path()
+            ..moveTo(cx + fx * fw * 0.9, shoulderY + fh * 0.72)
+            ..quadraticBezierTo(
+              cx + fx * fw * 1.02,
+              shoulderY + fh * 1.25,
+              cx + fx * fw * 0.94,
+              h,
+            );
+          canvas.drawPath(
+            fold,
+            _softPaint(const Color(0xFF000000).withValues(alpha: 0.13), soft)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.09
+              ..strokeCap = StrokeCap.round,
+          );
+        }
         final Paint beadPaint = Paint()..color = const Color(0xFFF6EFDC);
+        final Paint beadShadow = Paint()
+          ..color = const Color(0xFF000000).withValues(alpha: 0.20);
         for (final double radius in <double>[0.50, 0.68]) {
           final int beads = 14;
           for (int i = 0; i <= beads; i++) {
@@ -1851,6 +2357,7 @@ class _PortraitPainter extends CustomPainter {
               cx + fw * radius * math.cos(angle) * 1.05,
               shoulderY + fh * 0.06 + fw * radius * math.sin(angle) * 0.95,
             );
+            canvas.drawCircle(bead + const Offset(0.8, 1.3), 2.2, beadShadow);
             canvas.drawCircle(bead, 2.2, beadPaint);
           }
         }
@@ -1863,6 +2370,16 @@ class _PortraitPainter extends CustomPainter {
           ..lineTo(cx, shoulderY + fh * 0.80)
           ..close();
         canvas.drawPath(shirtV, Paint()..color = const Color(0xFFF6EFDC));
+        for (final double side in <double>[-1, 1]) {
+          canvas.drawLine(
+            Offset(cx + side * fw * 0.185, shoulderY + fh * 0.10),
+            Offset(cx + side * fw * 0.045, shoulderY + fh * 0.72),
+            _softPaint(const Color(0xFF000000).withValues(alpha: 0.12), soft * 0.7)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.06
+              ..strokeCap = StrokeCap.round,
+          );
+        }
         final Paint lapelPaint = Paint()..color = const Color(0xFF3E2F23);
         for (final double side in <double>[-1, 1]) {
           final Path lapel = Path()
@@ -1872,6 +2389,17 @@ class _PortraitPainter extends CustomPainter {
             ..lineTo(cx + side * fw * 0.62, shoulderY + fh * 0.62)
             ..close();
           canvas.drawPath(lapel, lapelPaint);
+          final Path edge = Path()
+            ..moveTo(cx + side * fw * 0.175, shoulderY + fh * 0.90)
+            ..lineTo(cx + side * fw * 0.075, shoulderY + fh * 0.06);
+          canvas.drawPath(
+            edge,
+            Paint()
+              ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = fw * 0.026
+              ..strokeCap = StrokeCap.round,
+          );
         }
         break;
     }
@@ -1884,7 +2412,7 @@ class _PortraitPainter extends CustomPainter {
   /// brows. The line recedes as age writes: the control and the
   /// temples both rise, and the temples draw in, by the age
   /// factor's measure.
-  double _hairlineControl(double t) => 1.08 + 0.10 * t;
+  double _hairlineControl(double t) => 1.04 + 0.10 * t;
 
   double _templeDrop(double t) => 0.30 + 0.06 * t;
 
@@ -1940,6 +2468,81 @@ class _PortraitPainter extends CustomPainter {
     );
   }
 
+  /// One strand of hair: a single curved stroke from [from]
+  /// through [via] to [to], in [color] at [width].
+  void _hairStrand(
+    Canvas canvas,
+    Offset from,
+    Offset via,
+    Offset to,
+    Color color,
+    double width,
+  ) {
+    final Path strand = Path()
+      ..moveTo(from.dx, from.dy)
+      ..quadraticBezierTo(via.dx, via.dy, to.dx, to.dy);
+    canvas.drawPath(
+      strand,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  /// The hair's painted modeling, laid over any cap style's
+  /// mass: the sheen where the light takes the crown, and the
+  /// shade standing along the hairline — the modeling the
+  /// smooth helmet stood without.
+  void _paintHairLight(
+    Canvas canvas,
+    Path mass,
+    double cx,
+    double faceCy,
+    double fw,
+    double fh,
+    Color hair,
+    double t,
+  ) {
+    canvas.save();
+    canvas.clipPath(mass);
+    final Paint sheen = _softPaint(
+      _lighten(hair, 0.38).withValues(alpha: 0.30),
+      fw * 0.05,
+    )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = fw * 0.17
+      ..strokeCap = StrokeCap.round;
+    final Path sheenPath = Path()
+      ..moveTo(cx - fw * 0.62, faceCy - fh * 0.84)
+      ..quadraticBezierTo(
+        cx - fw * 0.28,
+        faceCy - fh * 1.09,
+        cx + fw * 0.30,
+        faceCy - fh * 1.05,
+      );
+    canvas.drawPath(sheenPath, sheen);
+    final Paint lineShade = _softPaint(
+      _darken(hair, 0.30).withValues(alpha: 0.50),
+      fw * 0.03,
+    )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = fw * 0.075
+      ..strokeCap = StrokeCap.round;
+    final Path line = Path();
+    for (int i = 0; i <= 12; i++) {
+      final Offset point = _hairlinePoint(cx, faceCy, fw, fh, t, i / 12);
+      if (i == 0) {
+        line.moveTo(point.dx, point.dy);
+      } else {
+        line.lineTo(point.dx, point.dy);
+      }
+    }
+    canvas.drawPath(line, lineShade);
+    canvas.restore();
+  }
+
   void _paintHair(
     Canvas canvas,
     double cx,
@@ -1951,11 +2554,16 @@ class _PortraitPainter extends CustomPainter {
   ) {
     final Paint hairPaint = Paint()..color = hair;
     if (hairStyle == 'Bob / Cloche') {
-      _paintBob(canvas, cx, faceCy, fw, fh, hairPaint, t);
+      _paintBob(canvas, cx, faceCy, fw, fh, hairPaint, hair, t);
       return;
     }
-    // The cap over the crown for the remaining styles.
-    canvas.drawPath(_hairCap(cx, faceCy, fw, fh, t), hairPaint);
+    // The cap over the crown for the remaining styles, modeled
+    // in its light before the style's own work stands on it.
+    final Path cap = _hairCap(cx, faceCy, fw, fh, t);
+    canvas.drawPath(cap, hairPaint);
+    _paintHairLight(canvas, cap, cx, faceCy, fw, fh, hair, t);
+    canvas.save();
+    canvas.clipPath(cap);
     switch (hairStyle) {
       case 'Curly':
         // Curls along the crown rim, riding the cap's outer edge,
@@ -1963,57 +2571,164 @@ class _PortraitPainter extends CustomPainter {
         // itself. Every curl stops clear of the face's features:
         // the rim curls sit outside the features' span, and the
         // fringe ends above the brows.
-        for (int i = 0; i <= 8; i++) {
-          final double angle = math.pi + (math.pi * i / 8);
-          final Offset curl = Offset(
-            cx + fw * 1.02 * math.cos(angle),
-            faceCy - fh * 0.10 + fh * 1.0 * math.sin(angle),
-          );
-          canvas.drawCircle(curl, fw * 0.185, hairPaint);
-        }
-        for (final double u in <double>[0.14, 0.29, 0.43, 0.57, 0.71, 0.86]) {
-          final Offset point = _hairlinePoint(cx, faceCy, fw, fh, t, u);
-          canvas.drawCircle(
-            Offset(point.dx, point.dy - fh * 0.05),
-            fw * 0.125,
-            hairPaint,
-          );
-        }
+        _paintCurls(canvas, cx, faceCy, fw, fh, hair, t);
         break;
       case 'Side Part':
-        // The part: a thin backdrop line down from the crown to
-        // the hairline, off center, staying inside the cap.
-        final Paint partPaint = Paint()
-          ..color = kPortraitGreen
-          ..strokeWidth = fw * 0.05;
-        canvas.drawLine(
-          Offset(cx + fw * 0.38, faceCy - fh * 1.02),
-          Offset(cx + fw * 0.26, faceCy - fh * (0.60 + 0.05 * t)),
-          partPaint,
-        );
+        _paintSidePart(canvas, cx, faceCy, fw, fh, hair, t);
         break;
       case 'Slicked Back':
       default:
-        // Two sheen strokes over the cap.
-        final Paint sheenPaint = Paint()
-          ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.10)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = fw * 0.07
-          ..strokeCap = StrokeCap.round;
-        canvas.drawArc(
-          Rect.fromCenter(
-            center: Offset(cx, faceCy - fh * 0.06),
-            width: fw * 1.62,
-            height: fh * 1.86,
-          ),
-          math.pi * 1.18,
-          math.pi * 0.42,
-          false,
-          sheenPaint,
-        );
+        // Strands swept back from the hairline over the crown,
+        // alternating the hair's shade and its light, as combed
+        // hair stands in the paintings.
+        for (int i = 0; i < 6; i++) {
+          final double u = 0.16 + 0.14 * i;
+          final Offset start = _hairlinePoint(cx, faceCy, fw, fh, t, u);
+          final Offset end = Offset(
+            cx + (0.5 - u) * fw * 0.55,
+            faceCy - fh * 1.13,
+          );
+          final Offset via = Offset(
+            (start.dx + end.dx) / 2,
+            faceCy - fh * 1.03,
+          );
+          _hairStrand(
+            canvas,
+            Offset(start.dx, start.dy - fh * 0.012),
+            via,
+            end,
+            i.isEven
+                ? _darken(hair, 0.28).withValues(alpha: 0.35)
+                : _lighten(hair, 0.30).withValues(alpha: 0.18),
+            fw * 0.026,
+          );
+        }
         break;
     }
+    canvas.restore();
     _paintTempleGray(canvas, cx, faceCy, fw, fh, t);
+  }
+
+  /// The curls of the Curly style, modeled one by one: each
+  /// curl carries the shade standing at its lower arc and, on
+  /// every other curl, the light standing on its upper arc —
+  /// a head of separate curls, as the approved faces wear
+  /// them, in place of the one bumpy mass.
+  void _paintCurls(
+    Canvas canvas,
+    double cx,
+    double faceCy,
+    double fw,
+    double fh,
+    Color hair,
+    double t,
+  ) {
+    void curl(Offset center, double radius, bool lit) {
+      canvas.drawCircle(center, radius, Paint()..color = hair);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius * 0.90),
+        math.pi * 0.15,
+        math.pi * 0.70,
+        false,
+        Paint()
+          ..color = _darken(hair, 0.30).withValues(alpha: 0.32)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.045
+          ..strokeCap = StrokeCap.round,
+      );
+      if (lit) {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: radius * 0.88),
+          math.pi * 1.18,
+          math.pi * 0.55,
+          false,
+          Paint()
+            ..color = _lighten(hair, 0.32).withValues(alpha: 0.30)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = fw * 0.040
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
+
+    for (int i = 0; i <= 10; i++) {
+      final double angle = math.pi + (math.pi * i / 10);
+      final Offset center = Offset(
+        cx + fw * 1.04 * math.cos(angle),
+        faceCy - fh * 0.06 + fh * 1.02 * math.sin(angle),
+      );
+      curl(center, fw * (0.165 + 0.045 * math.sin(i * 2.3).abs()), i.isEven);
+    }
+    for (int i = 0; i <= 8; i++) {
+      final double angle = math.pi + (math.pi * (i + 0.5) / 9);
+      final Offset center = Offset(
+        cx + fw * 0.92 * math.cos(angle),
+        faceCy - fh * 0.06 + fh * 0.90 * math.sin(angle),
+      );
+      curl(center, fw * 0.145, i.isOdd);
+    }
+    for (int i = 0; i <= 7; i++) {
+      final double u = 0.13 + 0.105 * i;
+      final Offset point = _hairlinePoint(cx, faceCy, fw, fh, t, u);
+      curl(Offset(point.dx, point.dy - fh * 0.045), fw * 0.105, i.isEven);
+    }
+  }
+
+  /// The Side Part's own work: the part itself, a narrow wedge
+  /// of the hair's shade running from the crown to the
+  /// hairline and ending at the hairline — never crossing onto
+  /// the forehead, as the earlier line did — and the strands
+  /// swept away from it to either side, the greater mass
+  /// sweeping across, as the style is worn.
+  void _paintSidePart(
+    Canvas canvas,
+    double cx,
+    double faceCy,
+    double fw,
+    double fh,
+    Color hair,
+    double t,
+  ) {
+    final Offset crown = Offset(cx + fw * 0.33, faceCy - fh * 1.12);
+    final Offset partBase = _hairlinePoint(cx, faceCy, fw, fh, t, 0.35);
+    final Path wedge = Path()
+      ..moveTo(crown.dx - fw * 0.018, crown.dy)
+      ..lineTo(partBase.dx - fw * 0.016, partBase.dy + fh * 0.012)
+      ..lineTo(partBase.dx + fw * 0.020, partBase.dy + fh * 0.012)
+      ..lineTo(crown.dx + fw * 0.022, crown.dy)
+      ..close();
+    canvas.drawPath(wedge, Paint()..color = _darken(hair, 0.38));
+    // The greater mass, sweeping from the part across to the
+    // left hairline.
+    for (int i = 0; i < 4; i++) {
+      final double u = 0.45 + 0.13 * i;
+      final Offset end = _hairlinePoint(cx, faceCy, fw, fh, t, u);
+      _hairStrand(
+        canvas,
+        Offset(crown.dx + fw * 0.02, crown.dy + fh * 0.03),
+        Offset((crown.dx + end.dx) / 2, faceCy - fh * 1.06),
+        Offset(end.dx, end.dy - fh * 0.015),
+        i.isEven
+            ? _darken(hair, 0.28).withValues(alpha: 0.32)
+            : _lighten(hair, 0.30).withValues(alpha: 0.17),
+        fw * 0.026,
+      );
+    }
+    // The lesser mass, swept down to the right hairline.
+    for (int i = 0; i < 2; i++) {
+      final double u = 0.10 + 0.12 * i;
+      final Offset end = _hairlinePoint(cx, faceCy, fw, fh, t, u);
+      _hairStrand(
+        canvas,
+        Offset(crown.dx - fw * 0.01, crown.dy + fh * 0.03),
+        Offset((crown.dx + end.dx) / 2, faceCy - fh * 1.04),
+        Offset(end.dx, end.dy - fh * 0.015),
+        i.isEven
+            ? _darken(hair, 0.28).withValues(alpha: 0.32)
+            : _lighten(hair, 0.30).withValues(alpha: 0.17),
+        fw * 0.026,
+      );
+    }
   }
 
   /// The graying at the temples: soft silver wedges standing over
@@ -2049,7 +2764,9 @@ class _PortraitPainter extends CustomPainter {
   /// jaw, the face redrawn over it, straight side locks hugging
   /// the OUTSIDE of the face from the temples to the jaw, and the
   /// shared cap over the crown. The bob reads by framing the
-  /// face, never by covering it.
+  /// face, never by covering it. Its mass is modeled like the
+  /// other styles: the shade standing at its lower fall, strands
+  /// down its locks, and the shade where a lock meets the face.
   void _paintBob(
     Canvas canvas,
     double cx,
@@ -2057,54 +2774,144 @@ class _PortraitPainter extends CustomPainter {
     double fw,
     double fh,
     Paint hairPaint,
+    Color hair,
     double t,
   ) {
     // The back mass, falling behind the head to below the jaw.
     final RRect back = RRect.fromRectAndCorners(
       Rect.fromLTRB(
-        cx - fw * 1.20,
-        faceCy - fh * 1.08,
-        cx + fw * 1.20,
-        faceCy + fh * 1.10,
+        cx - fw * 1.26,
+        faceCy - fh * 1.20,
+        cx + fw * 1.26,
+        faceCy + fh * 1.14,
       ),
-      topLeft: Radius.circular(fw * 0.60),
-      topRight: Radius.circular(fw * 0.60),
-      bottomLeft: Radius.circular(fw * 0.45),
-      bottomRight: Radius.circular(fw * 0.45),
+      topLeft: Radius.circular(fw * 0.88),
+      topRight: Radius.circular(fw * 0.88),
+      bottomLeft: Radius.circular(fw * 0.52),
+      bottomRight: Radius.circular(fw * 0.52),
     );
     canvas.drawRRect(back, hairPaint);
+    canvas.save();
+    canvas.clipPath(Path()..addRRect(back));
+    canvas.drawRect(
+      Rect.fromLTRB(
+        cx - fw * 1.26,
+        faceCy + fh * 0.55,
+        cx + fw * 1.26,
+        faceCy + fh * 1.14,
+      ),
+      _softPaint(_darken(hair, 0.30).withValues(alpha: 0.30), fw * 0.06),
+    );
+    canvas.restore();
     // The head again, so the bob frames the face rather than
     // covering it.
     canvas.drawPath(_facePath(cx, faceCy, fw, fh), Paint()..color = skinTone);
-    // The side locks: panels outside the face, from just above
-    // the temples down past the jaw.
+    // The side locks: panels outside the face, bowed gently
+    // outward, from just above the temples down past the jaw.
     for (final double side in <double>[-1, 1]) {
       final Path panel = Path()
-        ..moveTo(cx + side * fw * 0.90, faceCy - fh * 0.30)
-        ..lineTo(cx + side * fw * 1.20, faceCy - fh * 0.46)
-        ..lineTo(cx + side * fw * 1.20, faceCy + fh * 1.10)
+        ..moveTo(cx + side * fw * 0.88, faceCy - fh * 0.34)
         ..quadraticBezierTo(
-          cx + side * fw * 1.06,
-          faceCy + fh * 1.17,
+          cx + side * fw * 1.30,
+          faceCy - fh * 0.30,
+          cx + side * fw * 1.26,
+          faceCy + fh * 0.45,
+        )
+        ..quadraticBezierTo(
+          cx + side * fw * 1.24,
+          faceCy + fh * 1.06,
+          cx + side * fw * 1.02,
+          faceCy + fh * 1.10,
+        )
+        ..quadraticBezierTo(
           cx + side * fw * 0.90,
-          faceCy + fh * 1.02,
+          faceCy + fh * 1.12,
+          cx + side * fw * 0.88,
+          faceCy + fh * 0.95,
         )
         ..close();
       canvas.drawPath(panel, hairPaint);
+      // The lock's strands, running down its fall.
+      for (int i = 0; i < 3; i++) {
+        final double xo = 0.99 + 0.09 * i;
+        _hairStrand(
+          canvas,
+          Offset(cx + side * fw * xo, faceCy - fh * 0.26),
+          Offset(cx + side * fw * (xo + 0.10), faceCy + fh * 0.42),
+          Offset(cx + side * fw * (xo - 0.02), faceCy + fh * 1.04),
+          _darken(hair, 0.28).withValues(alpha: 0.24),
+          fw * 0.024,
+        );
+      }
+      _hairStrand(
+        canvas,
+        Offset(cx + side * fw * 1.13, faceCy - fh * 0.22),
+        Offset(cx + side * fw * 1.22, faceCy + fh * 0.42),
+        Offset(cx + side * fw * 1.10, faceCy + fh * 1.02),
+        _lighten(hair, 0.30).withValues(alpha: 0.16),
+        fw * 0.024,
+      );
+      // The shade standing where the lock meets the face.
+      final Path meeting = Path()
+        ..moveTo(cx + side * fw * 0.885, faceCy - fh * 0.30)
+        ..quadraticBezierTo(
+          cx + side * fw * 0.865,
+          faceCy + fh * 0.32,
+          cx + side * fw * 0.885,
+          faceCy + fh * 0.92,
+        );
+      canvas.drawPath(
+        meeting,
+        _softPaint(_darken(hair, 0.32).withValues(alpha: 0.35), fw * 0.025)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.05
+          ..strokeCap = StrokeCap.round,
+      );
     }
     // The cap over the crown, closing along the hairline like
-    // every other style.
-    canvas.drawPath(_hairCap(cx, faceCy, fw, fh, t), hairPaint);
+    // every other style, with the shared modeling over it.
+    final Path cap = _hairCap(cx, faceCy, fw, fh, t);
+    canvas.drawPath(cap, hairPaint);
+    _paintHairLight(canvas, cap, cx, faceCy, fw, fh, hair, t);
     _paintTempleGray(canvas, cx, faceCy, fw, fh, t);
   }
 
+  /// The fedora of the Fedora and Coat outfit: the hair
+  /// standing at the temples below its brim, the brim's soft
+  /// shadow across the hairline, the crown shaded at its side
+  /// and pinched at its front, its brass band with the knot at
+  /// its side, and the brim's own lit edge — the hat the
+  /// approved rooms wear, in place of the plain block that
+  /// stood before.
   void _paintFedora(
     Canvas canvas,
     double cx,
     double faceCy,
     double fw,
     double fh,
+    Color skinDeep,
   ) {
+    final Color hair = portraitHairColorFor(hairColor, ageYears);
+    final double soft = fw * 0.06;
+    // The hair standing at the temples below the brim.
+    for (final double side in <double>[-1, 1]) {
+      final Path wedge = Path()
+        ..moveTo(cx + side * fw * 0.84, faceCy - fh * 0.52)
+        ..lineTo(cx + side * fw * 1.05, faceCy - fh * 0.50)
+        ..lineTo(cx + side * fw * 1.02, faceCy + fh * 0.18)
+        ..lineTo(cx + side * fw * 0.88, faceCy + fh * 0.10)
+        ..close();
+      canvas.drawPath(wedge, Paint()..color = hair);
+    }
+    // The brim's soft shadow across the hairline.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy - fh * 0.50),
+        width: fw * 2.30,
+        height: fh * 0.20,
+      ),
+      _softPaint(skinDeep.withValues(alpha: 0.13), soft),
+    );
     final Paint hatPaint = Paint()..color = const Color(0xFF4A3826);
     // The crown, sitting on top of the head.
     final RRect crown = RRect.fromRectAndCorners(
@@ -2118,7 +2925,26 @@ class _PortraitPainter extends CustomPainter {
       topRight: Radius.circular(fw * 0.30),
     );
     canvas.drawRRect(crown, hatPaint);
-    // The band.
+    canvas.save();
+    canvas.clipPath(Path()..addRRect(crown));
+    canvas.drawRect(
+      Rect.fromLTRB(cx + fw * 0.18, faceCy - fh * 1.34, cx + fw * 0.68, faceCy - fh * 0.58),
+      _softPaint(const Color(0xFF000000).withValues(alpha: 0.20), soft),
+    );
+    // The front pinch: two soft shades drawing in at the
+    // crown's front.
+    for (final double side in <double>[-1, 1]) {
+      canvas.drawLine(
+        Offset(cx + side * fw * 0.30, faceCy - fh * 1.30),
+        Offset(cx + side * fw * 0.10, faceCy - fh * 0.98),
+        _softPaint(const Color(0xFF000000).withValues(alpha: 0.22), soft * 0.6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fw * 0.06
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    canvas.restore();
+    // The band, with its knot standing at the side.
     canvas.drawRect(
       Rect.fromLTRB(
         cx - fw * 0.68,
@@ -2128,9 +2954,28 @@ class _PortraitPainter extends CustomPainter {
       ),
       Paint()..color = kBrassGold,
     );
+    canvas.drawRect(
+      Rect.fromLTRB(
+        cx - fw * 0.68,
+        faceCy - fh * 0.635,
+        cx + fw * 0.68,
+        faceCy - fh * 0.60,
+      ),
+      Paint()..color = _darken(kBrassGold, 0.25),
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(
+        cx + fw * 0.52,
+        faceCy - fh * 0.80,
+        cx + fw * 0.66,
+        faceCy - fh * 0.58,
+      ),
+      Paint()..color = _darken(kBrassGold, 0.18),
+    );
     // The brim, riding on top of the head: its lowest edge, over
     // the center of the forehead, stays above the brow line, and
-    // the eyes are never under it.
+    // the eyes are never under it. The light stands along its
+    // upper edge.
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(cx, faceCy - fh * 0.56),
@@ -2138,6 +2983,21 @@ class _PortraitPainter extends CustomPainter {
         height: fh * 0.30,
       ),
       hatPaint,
+    );
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx, faceCy - fh * 0.56),
+        width: fw * 2.82,
+        height: fh * 0.27,
+      ),
+      math.pi * 1.12,
+      math.pi * 0.55,
+      false,
+      Paint()
+        ..color = _lighten(const Color(0xFF4A3826), 0.30).withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = fw * 0.045
+        ..strokeCap = StrokeCap.round,
     );
   }
 
@@ -2163,13 +3023,15 @@ class _PortraitPainter extends CustomPainter {
 /// Both drafts live in the flow state, so leaving for the firm page
 /// and coming Back loses nothing.
 ///
-/// The forward path walks the two creators in order: Done on the
-/// head broker steps forward to the assistant creator, and Done on
-/// the assistant leaves for firm naming. The tabs stand for free
-/// movement between the creators at any point. Firm naming is
-/// reachable only through the assistant step's Done, so coming Back
-/// from firm naming lands on the assistant creator — the last step
-/// of the forward path — with both people as the player left them.
+/// The forward path walks the two creators in order under the
+/// one forward button: on the head broker the button reads Next
+/// and steps forward to the assistant creator; on the assistant
+/// it reads Done and leaves for firm naming (Gregory's ruling,
+/// Dec 24, 2026). The tabs stand for free movement between the
+/// creators at any point. Firm naming is reachable only through
+/// the assistant step's Done, so coming Back from firm naming
+/// lands on the assistant creator — the last step of the forward
+/// path — with both people as the player left them.
 class FoundingFlowPage extends StatefulWidget {
   const FoundingFlowPage({super.key});
 
@@ -2246,15 +3108,17 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
     });
   }
 
-  /// Done walks the creation step in its order (Gregory's
-  /// direction, Dec 7, 2026): on the head broker it steps forward
-  /// to the assistant creator, so no firm is ever seated with an
-  /// assistant the player never created; on the assistant it
-  /// leaves for firm naming, as before. The tabs remain for free
-  /// movement between the creators — a player who steps back to
-  /// the head broker and presses Done again walks forward through
-  /// the assistant step again, so the forward path always passes
-  /// both creators in order.
+  /// The forward button walks the creation step in its order
+  /// (Gregory's direction, Dec 7, 2026; the button's readings are
+  /// his ruling of Dec 24, 2026): on the head broker, where the
+  /// button reads Next, it steps forward to the assistant
+  /// creator, so no firm is ever seated with an assistant the
+  /// player never created; on the assistant, where the button
+  /// reads Done, it leaves for firm naming, as before. The tabs
+  /// remain for free movement between the creators — a player
+  /// who steps back to the head broker and presses Next again
+  /// walks forward through the assistant step again, so the
+  /// forward path always passes both creators in order.
   void _done() {
     _syncNames();
     if (_activeTab == 0) {
@@ -2335,7 +3199,7 @@ class _FoundingFlowPageState extends State<FoundingFlowPage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: _PlaqueButton(
-                        label: 'Done',
+                        label: _activeTab == 0 ? 'Next' : 'Done',
                         width: 220,
                         onPressed: _done,
                       ),
@@ -2556,8 +3420,10 @@ class ChangeoverDesignResult {
 /// the face stand as the same person, older, and no control on
 /// the tab can move them. The assistant tab is a full creation
 /// in both modes (Decision 39: a new assistant each era).
-/// Done walks the tabs in the founding's order — broker first,
-/// assistant second — and the page returns its result to the
+/// The forward button walks the tabs in the founding's order
+/// and under the founding's readings (Gregory's ruling,
+/// Dec 24, 2026) — Next on the broker tab, Done on the
+/// assistant — and the page returns its result to the
 /// changeover, which seats the new era.
 class ChangeoverDesignPage extends StatefulWidget {
   const ChangeoverDesignPage({
@@ -2697,9 +3563,12 @@ class _ChangeoverDesignPageState extends State<ChangeoverDesignPage> {
     });
   }
 
-  /// Done walks the page in the founding's order: on the head
-  /// broker it steps forward to the assistant creator; on the
-  /// assistant it hands the result back to the changeover.
+  /// The forward button walks the page in the founding's order
+  /// and under the founding's readings (Gregory's ruling,
+  /// Dec 24, 2026): on the head broker, where the button reads
+  /// Next, it steps forward to the assistant creator; on the
+  /// assistant, where the button reads Done, it hands the
+  /// result back to the changeover.
   void _done() {
     _syncNames();
     if (_activeTab == 0) {
@@ -2796,7 +3665,7 @@ class _ChangeoverDesignPageState extends State<ChangeoverDesignPage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: _PlaqueButton(
-                        label: 'Done',
+                        label: _activeTab == 0 ? 'Next' : 'Done',
                         width: 220,
                         onPressed: _done,
                       ),

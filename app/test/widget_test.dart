@@ -4,7 +4,7 @@
 // These replace the flutter create counter test, which named a class the
 // app no longer carries. They check the title screen's content, that
 // the Settings door opens the settings page, that the New Firm door
-// founds a firm and opens its office, that Done on the head broker
+// founds a firm and opens its office, that Next on the head broker
 // creator steps forward to the assistant creator — and the firm
 // seats the assistant the player made there, under the name they
 // typed — that the founding flow's back chain steps one page at a
@@ -279,15 +279,17 @@ void main() {
     expect(find.text('Create Your Head Broker'), findsOneWidget);
     expect(find.text('Randomize Look'), findsOneWidget);
     expect(find.text('Randomize Name'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
 
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // Done on the head broker steps forward to the assistant
-    // creator (Gregory's direction, Dec 7, 2026): the walk passes
+    // Next on the head broker steps forward to the assistant
+    // creator, and Done stands only on the assistant (Gregory's
+    // ruling, Dec 24, 2026): the walk passes
     // both creators before the firm is named, so no firm is seated
     // with the drawn default assistant standing in for one the
     // player never made.
@@ -420,7 +422,7 @@ void main() {
   });
 
   testWidgets(
-    'Done on the head broker steps forward to the assistant creator',
+    'Next on the head broker steps forward to the assistant creator',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -437,16 +439,22 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Arthur Whitman');
       await tester.pumpAndSettle();
 
-      // Done here does not leave for firm naming: it steps forward
-      // to the assistant creator (Gregory's direction, Dec 7, 2026),
-      // so the assistant is created, never defaulted.
-      await tester.ensureVisible(find.text('Done'));
+      // The head broker stage offers Next and no Done (Gregory's
+      // ruling, Dec 24, 2026): Next here does not leave for firm
+      // naming — it steps forward to the assistant creator, so
+      // the assistant is created, never defaulted.
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Done'), findsNothing);
+      await tester.ensureVisible(find.text('Next'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.text('Create Your Assistant'), findsOneWidget);
       expect(find.text('Assistant Name'), findsOneWidget);
       expect(find.text('Found Your Firm'), findsNothing);
+      // The assistant stage carries Done, and Next is gone.
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Next'), findsNothing);
 
       // Make the assistant the player's own: a typed name, and one
       // look choice changed — the Curly hairstyle in place of the
@@ -552,6 +560,46 @@ void main() {
         ),
         findsOneWidget,
       );
+    },
+  );
+
+  // The creation flow's button readings stand pinned
+  // (Gregory's ruling, Dec 24, 2026): Next on the head broker,
+  // Done on the assistant, and Done completes creation as it
+  // always has.
+  testWidgets(
+    'The creation flow reads Next on the head broker and Done on the assistant',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const StocksDynastyApp());
+      await tester.tap(find.text('New Firm'));
+      await tester.pumpAndSettle();
+
+      // The head broker stage offers Next, and no Done.
+      expect(find.text('Create Your Head Broker'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Done'), findsNothing);
+
+      // Next lands on the assistant stage.
+      await tester.ensureVisible(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Your Assistant'), findsOneWidget);
+
+      // The assistant stage offers Done, and no Next.
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Next'), findsNothing);
+
+      // Done completes creation: the walk leaves for firm naming.
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Found Your Firm'), findsOneWidget);
     },
   );
 
@@ -830,9 +878,9 @@ void main() {
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -926,9 +974,9 @@ void main() {
       await tester.pumpWidget(const StocksDynastyApp());
       await tester.tap(find.text('New Firm'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Done'));
+      await tester.ensureVisible(find.text('Next'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Done'));
       await tester.pumpAndSettle();
@@ -1875,9 +1923,9 @@ void main() {
     // difficulty change.
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -2310,9 +2358,9 @@ void main() {
     // Found a Hardcore firm, as the minimal offer test founds it.
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -2832,9 +2880,9 @@ void main() {
     // one that reads the paper first.
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -4001,9 +4049,9 @@ void main() {
     // helper dismisses the paper, and this test meets it first.
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -10072,7 +10120,7 @@ void main() {
   // office presents the standing changeover as it opens; the
   // celebration names the departures and carries no creation
   // controls; the design page opens on the labeled descendant;
-  // Done walks broker then assistant; and the office stands in
+  // Next walks broker then Done assistant; and the office stands in
   // the new era when the flow gives the firm back — with the
   // closed era's card standing in the report card's own list.
   testWidgets('The office presents the changeover, and the '
@@ -10190,17 +10238,26 @@ void main() {
       find.textContaining('family descendant of Elias Chen'),
       findsOneWidget,
     );
-    // Done walks to the assistant creator, then completes.
+    // Next walks to the assistant creator, then Done completes
+    // (the founding's readings, Gregory's ruling, Dec 24, 2026).
+    final Finder nextPlaque = find.descendant(
+      of: find.byType(ChangeoverDesignPage),
+      matching: find.text('Next'),
+    );
     final Finder donePlaque = find.descendant(
       of: find.byType(ChangeoverDesignPage),
       matching: find.text('Done'),
     );
-    await tester.ensureVisible(donePlaque);
-    await tester.tap(donePlaque);
+    expect(nextPlaque, findsOneWidget);
+    expect(donePlaque, findsNothing);
+    await tester.ensureVisible(nextPlaque);
+    await tester.tap(nextPlaque);
     await _settleUntilLong(
       tester,
       () => find.text('Create Your Assistant').evaluate().isNotEmpty,
     );
+    expect(donePlaque, findsOneWidget);
+    expect(nextPlaque, findsNothing);
     await tester.ensureVisible(donePlaque);
     await tester.tap(donePlaque);
     await _settleUntilLong(
@@ -10995,9 +11052,9 @@ void main() {
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -11057,9 +11114,9 @@ void main() {
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -11229,9 +11286,9 @@ void main() {
     await tester.pumpWidget(const StocksDynastyApp());
     await tester.tap(find.text('New Firm'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Done'));
+    await tester.ensureVisible(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Done'));
     await tester.pumpAndSettle();
@@ -26169,9 +26226,9 @@ Future<void> _standFoundingOnRealWorld(WidgetTester tester) async {
 Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.tap(find.text('New Firm'));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Done'));
+  await tester.ensureVisible(find.text('Next'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Done'));
+  await tester.tap(find.text('Next'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text('Done'));
   await tester.pumpAndSettle();
