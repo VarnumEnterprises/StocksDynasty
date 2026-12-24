@@ -51,6 +51,18 @@
     {
       "date": "2003-06-14",
       "kind": "company",
+      "headline": "Varnum Enterprises Buys Quietly",
+      "body": "Varnum Enterprises has bought two regional supply houses and a maker of machine parts, all in a single quarter, all at prices the sellers described as fair and the buyers declined to describe at all. The house pays cash, keeps the managers, and asks only for the earnings. In a market still nursing the losses of the break, the quiet buyer with money in the bank is becoming a familiar sight.",
+      "companies": [
+        "varnum-enterprises"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2003-06-14",
+      "kind": "company",
       "headline": "Xylon at Fifty",
       "body": "Xylon Plastics marks fifty years on the board, in a trade it helped to invent. The resins that were a wonder in 1952 are the wallpaper of the world in 2003, and the house has moved up the chain from commodity to specialty with each decade. A plastics share is no longer a speculation on the future. It is a claim on the present, which is what the founders always said it would become.",
       "companies": [

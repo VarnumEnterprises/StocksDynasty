@@ -63,6 +63,18 @@
       ]
     },
     {
+      "date": "1996-06-08",
+      "kind": "company",
+      "headline": "Varnum Enterprises Comes to Market",
+      "body": "Varnum Enterprises has come to market in a small offering, and the board has mostly looked the other way. The house, founded last year by Gregory Varnum, owns other businesses outright and buys them the old way: at plain prices, for cash and earnings, with the managers kept on. Its undertakings already include Rewind Supplies Company and the work of Mission Assembled. The issue prices patience, which is seldom the fashion and often the bargain.",
+      "companies": [
+        "varnum-enterprises"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
       "date": "1998-05-02",
       "kind": "company",
       "headline": "Harbor Payments Comes to Market",

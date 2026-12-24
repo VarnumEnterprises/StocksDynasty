@@ -15644,6 +15644,294 @@ void main() {
   });
 
   // ---------------------------------------------------------
+  // The descriptions and decks intake (0.17.x, Dec 24,
+  // 2026): the trial data sync build carried the two new
+  // companies' packs into the app, and the Data lane's
+  // canonical folder carries their description entries and
+  // their story items in the era decks beside the packs.
+  // The app's copies of the descriptions file and the decks
+  // are intake transformations — each record carried into
+  // the game's own shape under the game's field names — so
+  // no byte copy could refresh them; this build re-ran the
+  // intake for the two companies alone. The proofs below
+  // read the bundled files through the game's own parsers
+  // and the detail page itself: both companies' Company
+  // Detail descriptions stand, and their story items stand
+  // in their eras' decks in the game's own reading. The
+  // standing thirty descriptions and the standing deck
+  // items stand entry for entry as they stood, verified in
+  // the build's own check against the canonical files; the
+  // counts below pin the after-standing whole.
+  // ---------------------------------------------------------
+
+  test('The Invented Century descriptions carry MCK Records '
+      'and Varnum Enterprises in the intake form', () {
+    final CompanyDescriptions book = parseCompanyDescriptions(
+      File(
+        'assets/descriptions/company-descriptions-trial.json',
+      ).readAsStringSync(),
+    );
+    // The whole set stands in the book: the standing thirty
+    // and the two carried in by this intake.
+    expect(book.records.length, 32);
+    // MCK Records: the name as the set's packs carry it, the
+    // as-of morning of its first trading, and the text the
+    // canonical entry carries — the Michigan label, founded
+    // in 2009 by Mckeel, its shop named in the text.
+    final CompanyDescription mck = book.forCompany('mck-records')!;
+    expect(mck.name, 'MCK Records');
+    expect(mck.asOf, const GameDate(year: 2010, month: 6, day: 19));
+    expect(
+      mck.text,
+      startsWith(
+        'A Michigan independent record label, founded in 2009 '
+        'by Mckeel, who remains its owner, its founder, and '
+        'its Artist-in-Charge',
+      ),
+    );
+    expect(mck.text, contains('176 Threads'));
+    expect(mck.text, contains('gear.mck176.com'));
+    expect(mck.citations, <String>[
+      'Invented Century set — build record '
+          'TRIAL-DATA-COVERAGE-2026-12-16-v1',
+    ]);
+    // Varnum Enterprises: the conglomerate house, founded in
+    // 1995, its description accurate as of its first trading
+    // morning, its undertakings named in the text.
+    final CompanyDescription varnum = book.forCompany(
+      'varnum-enterprises',
+    )!;
+    expect(varnum.name, 'Varnum Enterprises');
+    expect(
+      varnum.asOf,
+      const GameDate(year: 1996, month: 6, day: 8),
+    );
+    expect(
+      varnum.text,
+      startsWith(
+        'A diversified conglomerate house, founded in 1995 '
+        'by Gregory Varnum',
+      ),
+    );
+    expect(
+      varnum.text,
+      contains('Rewind Supplies Company and the work of '
+          'Mission Assembled'),
+    );
+    expect(varnum.citations, <String>[
+      'Invented Century set — build record '
+          'TRIAL-DATA-COVERAGE-2026-12-16-v1',
+    ]);
+    // A standing record stands as it stood before the
+    // intake: the first name of the set, in its own form.
+    final CompanyDescription apex = book.forCompany(
+      'apex-lakes-railway',
+    )!;
+    expect(apex.name, 'Apex and Lakes Railway Company');
+    expect(apex.asOf, const GameDate(year: 1926, month: 1, day: 2));
+    expect(
+      apex.text,
+      startsWith('A northern trunk railroad, built to carry '
+          'the wealth of the upper lakes country to market.'),
+    );
+  });
+
+  test('The two companies\u2019 story items stand in the '
+      'Invented Century decks in the game\u2019s own reading', () {
+    NewsDeck deckOf(int era) => parseNewsDeck(
+      File('assets/news/news-deck-trial-era$era.json')
+          .readAsStringSync(),
+    );
+    // The whole paper of the set, era by era: the standing
+    // counts with the eight carried-in items standing in
+    // Eras 6 through 9 and none elsewhere.
+    const Map<int, int> counts = <int, int>{
+      1: 14,
+      2: 11,
+      3: 11,
+      4: 10,
+      5: 10,
+      6: 11,
+      7: 13,
+      8: 15,
+      9: 13,
+    };
+    final Map<int, NewsDeck> decks = <int, NewsDeck>{
+      for (int era = 1; era <= 9; era++) era: deckOf(era),
+    };
+    for (int era = 1; era <= 9; era++) {
+      expect(decks[era]!.items.length, counts[era], reason: 'era$era');
+    }
+    // Each carried-in item stands on its own morning, under
+    // its own headline, touching its own company alone.
+    const List<(int, GameDate, String, String)> carriedIn =
+        <(int, GameDate, String, String)>[
+          (
+            6,
+            GameDate(year: 1996, month: 6, day: 8),
+            'Varnum Enterprises Comes to Market',
+            'varnum-enterprises',
+          ),
+          (
+            7,
+            GameDate(year: 2003, month: 6, day: 14),
+            'Varnum Enterprises Buys Quietly',
+            'varnum-enterprises',
+          ),
+          (
+            8,
+            GameDate(year: 2009, month: 6, day: 13),
+            'Varnum Enterprises Shops in the Wreckage',
+            'varnum-enterprises',
+          ),
+          (
+            8,
+            GameDate(year: 2010, month: 6, day: 19),
+            'MCK Records Comes to Market',
+            'mck-records',
+          ),
+          (
+            8,
+            GameDate(year: 2017, month: 6, day: 10),
+            'MCK Records at the Center of the Streaming Age',
+            'mck-records',
+          ),
+          (
+            9,
+            GameDate(year: 2023, month: 6, day: 10),
+            'Varnum Enterprises Sells a Division',
+            'varnum-enterprises',
+          ),
+          (
+            9,
+            GameDate(year: 2024, month: 9, day: 14),
+            'MCK Records at Fifteen',
+            'mck-records',
+          ),
+          (
+            9,
+            GameDate(year: 2026, month: 6, day: 13),
+            'Varnum Enterprises at Thirty',
+            'varnum-enterprises',
+          ),
+        ];
+    for (final (int era, GameDate date, String headline, String id)
+        in carriedIn) {
+      final NewsItem item = decks[era]!.items.firstWhere(
+        (NewsItem candidate) => candidate.headline == headline,
+        orElse: () => throw StateError('missing in era$era: $headline'),
+      );
+      expect(item.date, date, reason: headline);
+      expect(item.kind, 'company', reason: headline);
+      expect(item.companyIDs, <String>[id], reason: headline);
+    }
+    // The merged paper, read the way the load reads it —
+    // every deck's items in date order — carries all eight
+    // among its hundred and eight.
+    final List<NewsItem> merged = <NewsItem>[
+      for (int era = 1; era <= 9; era++) ...decks[era]!.items,
+    ]..sort((NewsItem a, NewsItem b) => a.date.compareTo(b.date));
+    expect(merged.length, 108);
+    expect(
+      merged.where((NewsItem item) => item.companyIDs.contains('mck-records')),
+      hasLength(3),
+    );
+    expect(
+      merged.where(
+        (NewsItem item) => item.companyIDs.contains('varnum-enterprises'),
+      ),
+      hasLength(5),
+    );
+  });
+
+  testWidgets('Company detail carries the two companies\u2019 '
+      'descriptions on the Invented Century', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-descriptions-intake-',
+    );
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    // The expectations are read from the bundled descriptions
+    // file itself, through the game's own parser — never
+    // written down by hand.
+    final CompanyDescriptions book = parseCompanyDescriptions(
+      File(
+        'assets/descriptions/company-descriptions-trial.json',
+      ).readAsStringSync(),
+    );
+    final SaveServices services = SaveServices.inDirectory(documents);
+
+    Future<void> openDetail(
+      MarketDataPack pack,
+      GameDate date,
+      String companyID,
+    ) async {
+      final GameEngine engine = _engineStandingAt(
+        pack,
+        date: date,
+        headBroker: _eraBroker(ageYears: 40),
+        assistant: _eraAssistant(),
+      );
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: 'firm-descriptions-intake',
+        services: services,
+      );
+      session.dataSet = GameDataSet.inventedCentury;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CompanyDetailPage(session: session, companyID: companyID),
+        ),
+      );
+      // The description stands on the page as the file
+      // carries it, word for word.
+      final String text = book.forCompany(companyID)!.text;
+      await _settleUntilLong(
+        tester,
+        () => find.text(text).evaluate().isNotEmpty,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CompanyDetailPage),
+          matching: find.text(text),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    // The run stands on the Invented Century for these two
+    // pages: the descriptions the page reads are the set's
+    // own, and no game here mixes sets.
+    standOnDataSet(GameDataSet.inventedCentury);
+    final MarketDataPack era8 = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era8.json').readAsStringSync(),
+    );
+    await openDetail(
+      era8,
+      const GameDate(year: 2010, month: 6, day: 20),
+      'mck-records',
+    );
+    final MarketDataPack era6 = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era6.json').readAsStringSync(),
+    );
+    await openDetail(
+      era6,
+      const GameDate(year: 1996, month: 6, day: 15),
+      'varnum-enterprises',
+    );
+    // The run stands back on the historical set for the
+    // tests that follow.
+    standOnDataSet(GameDataSet.realWorld);
+  });
+
+  // ---------------------------------------------------------
   // Decision 51 — Hardcore venture randomization: on
   // Classroom and Standard the outcomes land exactly as the
   // catalog records them; on Hardcore each era band's outcome

@@ -27,12 +27,36 @@
       ]
     },
     {
+      "date": "2009-06-13",
+      "kind": "company",
+      "headline": "Varnum Enterprises Shops in the Wreckage",
+      "body": "Varnum Enterprises is shopping. The conglomerate that came to market quietly in 1996 has spent the panic doing what it was built to do: buying sound businesses from frightened sellers at prices set by fear rather than by earnings. The house held its cash through the boom, took its share of the fall, and now holds a list of purchases that reads like an inventory of other houses' regrets.",
+      "companies": [
+        "varnum-enterprises"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
       "date": "2010-06-12",
       "kind": "company",
       "headline": "Ironclad at the Forefront of the Rebuild",
       "body": "Ironclad Industries reports its strongest order book since the panic, as the rebuilding of the world resumes and the heavy industries lead it. The house that began with rails and beams now sells into every capital budget on the continent. The furnaces are lit, the divisions are hiring, and the shares have recovered the greater part of the fall.",
       "companies": [
         "ironclad-steel"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2010-06-19",
+      "kind": "company",
+      "headline": "MCK Records Comes to Market",
+      "body": "MCK Records has come to market in one of the largest offerings of the era, and the issue was taken in size before the ink on the prospectus was dry. The label is a Michigan house, founded in 2009 by Mckeel, its owner, founder, and Artist-in-Charge, and it sells the music its artists make and the clothing of its shop, 176 Threads. A label owned by the artist at its center is a new kind of security, and the market has priced it as a success.",
+      "companies": [
+        "mck-records"
       ],
       "citations": [
         "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
@@ -104,6 +128,18 @@
       "body": "Sunfield Energy has been delisted and struck from the board, its remaining value consumed by its debts. The company did not pass through bankruptcy; it simply wound down past the point at which a listing could be kept, and the exchange closed the file. The sun still shines on the panels. It no longer shines on the shares, which end at a nominal value.",
       "companies": [
         "sunfield-energy"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "2017-06-10",
+      "kind": "company",
+      "headline": "MCK Records at the Center of the Streaming Age",
+      "body": "MCK Records reports another year of growth, carried by the great change in its trade: the record has become a stream, the stream has become a subscription, and the subscription pays the label every month whether the radio plays the song or not. The house that Mckeel founded in Michigan in 2009 now stands among the large entertainment listings of the board, and its artists record for a label owned by one of their own.",
+      "companies": [
+        "mck-records"
       ],
       "citations": [
         "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
