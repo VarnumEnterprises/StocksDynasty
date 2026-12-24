@@ -223,6 +223,7 @@ import 'brand.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
 import 'clients.dart';
+import 'client_trading.dart';
 import 'data_set.dart';
 import 'era_state.dart';
 import 'founding.dart';
@@ -897,6 +898,82 @@ EraReport reportForClosedEra({
 }
 
 // ---------------------------------------------------------------------------
+// The seam window's settlement (the M-1 fix of the Dec 24,
+// 2026 bug sweep): the crossings of the changeover step run
+// on the incoming pack, for the firm and for every client
+// and circle account alike.
+// ---------------------------------------------------------------------------
+
+/// Settles the seam window on the pack the engine has just
+/// been reseated on: the crossings of (from, through] — the
+/// closing era's last morning to the seam step's landing —
+/// read from the incoming era's pack, for the firm's own
+/// book first and then for the key book's accounts and the
+/// circle's accounts over the same interval, each by its
+/// standing road.
+///
+/// The step that crossed the changeover ran its crossings
+/// on the outgoing pack — the reseat stood behind it, in
+/// the turn observer, and behind the player's completion of
+/// the changeover besides — and every later window opens on
+/// the landing morning, so an action or a delisting the
+/// incoming pack dates in its opening mornings fell in no
+/// window that ever ran. This settlement is that window,
+/// run at the reseat, before the new era's baselines are
+/// read: each record in it applies exactly once, in date
+/// order — the outgoing pack is its era's slice and carries
+/// nothing in the window, and no later window opens behind
+/// the landing — and nothing on the outgoing side of the
+/// seam runs twice, because the seam step's own crossings
+/// read the outgoing pack's records, not these.
+///
+/// The key book settles as an interval of its own
+/// (settleClientBookInterval): its anchor already stands at
+/// the landing, settled there on the outgoing pack by the
+/// seam turn's settler, and stands unmoved — the next
+/// turn's settlement opens on the landing. The circle
+/// settles over the same interval by its standing road; the
+/// circle it settles is the closing era's, whose members'
+/// accounts these are — the new era's circle seats empty
+/// (Decision 90) at the changeover's own later step, as it
+/// always has. Where a roster does not stand, the money
+/// still settles, as at every settlement: the urged side
+/// waits for a reading that stands. Returns the firm's own
+/// crossings, as a step's report carries them.
+({List<DelistingResolution> resolutions, List<AppliedCorporateAction> actions})
+    settleChangeoverSeam({
+  required GameEngine engine,
+  required GameDate from,
+  required GameDate through,
+  ClientBookState? book,
+  ClientRoster? clientRoster,
+  InnerCircleState? circle,
+  CircleRoster? circleRoster,
+}) {
+  final ({List<DelistingResolution> resolutions, List<AppliedCorporateAction> actions})
+      crossed = engine.processCrossingsInWindow(from: from, through: through);
+  if (book != null) {
+    settleClientBookInterval(
+      engine: engine,
+      book: book,
+      from: from,
+      through: through,
+      roster: clientRoster,
+    );
+  }
+  if (circle != null) {
+    settleCircleAccounts(
+      engine: engine,
+      circle: circle,
+      circleRoster: circleRoster,
+      from: from,
+      through: through,
+    );
+  }
+  return crossed;
+}
+
+// ---------------------------------------------------------------------------
 // The changeover's completion: the closed era frozen, the new
 // era seated, the tray told — in that order, and written at
 // once, the way the bankruptcy's moment is written.
@@ -916,6 +993,8 @@ Future<void> completeChangeover({
   required FirmSession session,
   required ChangeoverDesignResult result,
   LineBanks? banks,
+  ClientRoster? clientRoster,
+  CircleRoster? circleRoster,
 }) async {
   final EraState era = session.era!;
   final EraPending pending = era.pendingChangeover!;
@@ -1061,6 +1140,35 @@ Future<void> completeChangeover({
             sequence.add(nextPack.packID);
           }
           session.packSequence = sequence;
+          // The seam window runs on the incoming pack here,
+          // before the new era's baselines are read below
+          // (the M-1 fix of the Dec 24, 2026 bug sweep):
+          // the crossings the incoming pack dates in its
+          // opening mornings — from the closing era's last
+          // morning, so a record dated on the new era's
+          // first morning itself also runs, to this
+          // morning, the seam step's landing — for the firm
+          // and for every client and circle account alike,
+          // by settleChangeoverSeam. The window opens on
+          // the closing era's last morning on the pack
+          // format's own discipline: an era pack is its
+          // era's slice and carries nothing at or before
+          // that morning, so nothing in the window can have
+          // run on the outgoing pack, and the next window
+          // of every book opens on the landing.
+          settleChangeoverSeam(
+            engine: engine,
+            from: GameDate(
+              year: closedSpan.lastYear,
+              month: 12,
+              day: 31,
+            ),
+            through: today,
+            book: book,
+            clientRoster: clientRoster,
+            circle: circle,
+            circleRoster: circleRoster,
+          );
         }
       } catch (_) {
         // The era pack could not be read: the firm carries
@@ -1372,6 +1480,8 @@ class _EraChangeoverPageState extends State<EraChangeoverPage> {
       session: _session,
       result: result,
       banks: _banks,
+      clientRoster: _clientRoster,
+      circleRoster: _circleRoster,
     );
     if (mounted) {
       Navigator.of(context).pop();

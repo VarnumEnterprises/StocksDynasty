@@ -727,12 +727,45 @@ void _applyClientCorporateAction({
   if (today.compareTo(anchor) <= 0) {
     return null;
   }
+  settleClientBookInterval(
+    engine: engine,
+    book: book,
+    from: anchor,
+    through: today,
+    roster: roster,
+  );
+  book.accountsSettledThrough = today;
+  return (from: anchor, through: today);
+}
+
+/// Settles the key book's accounts over one stated interval
+/// on the engine's standing pack, without touching the
+/// book's anchor: every open account's crossings of (from,
+/// through], read and applied by settleClientAccountCrossings,
+/// a delisting's urged slice settled by the book's own law
+/// where the client's record stands in the roster, as in
+/// the turn settlement above. The turn settlement reads its
+/// interval off the anchor; the era changeover's seam
+/// settlement (lib/era.dart) hands this road the seam
+/// window on the incoming pack as an interval of its own —
+/// the anchor already stands at the seam step's landing,
+/// settled there on the outgoing pack, and stands unmoved
+/// by the seam: the next turn's settlement opens on the
+/// landing, so no seam morning is settled twice and none
+/// is settled late.
+void settleClientBookInterval({
+  required GameEngine engine,
+  required ClientBookState book,
+  required GameDate from,
+  required GameDate through,
+  ClientRoster? roster,
+}) {
   for (final ClientAccountState account in book.clients) {
     settleClientAccountCrossings(
       engine: engine,
       account: account,
-      from: anchor,
-      through: today,
+      from: from,
+      through: through,
       onDelisting: (ClientDelistingSettlement settlement) {
         final ClientPerson? person = roster?.forClient(account.clientID);
         if (person != null) {
@@ -749,6 +782,4 @@ void _applyClientCorporateAction({
       },
     );
   }
-  book.accountsSettledThrough = today;
-  return (from: anchor, through: today);
 }

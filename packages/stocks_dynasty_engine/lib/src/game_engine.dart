@@ -367,6 +367,40 @@ class GameEngine {
     _pack = next;
   }
 
+  /// Runs the crossings of one stated window on the pack the
+  /// engine now stands on, outside any step: every corporate
+  /// action and delisting the standing pack dates in (from,
+  /// through] for a held company, in date order, at the
+  /// step's own arithmetic — the same code a step runs over
+  /// its own interval, handed a window no step will ever
+  /// open. The clock does not move; nothing here is a step,
+  /// and nothing a step has already crossed is crossed again,
+  /// because the window is the caller's to state exactly.
+  ///
+  /// The one standing caller is the app layer's era
+  /// changeover (the M-1 fix of the Dec 24, 2026 bug sweep):
+  /// the step that crosses a changeover runs its crossings on
+  /// the outgoing pack, and the reseat stands behind that
+  /// step — in the turn observer, and behind the player's own
+  /// completion of the changeover — so the incoming pack's
+  /// opening mornings fall in no step's window: not the seam
+  /// step's, which ran on the old pack, and not the next
+  /// step's, which opens on the landing morning the seam step
+  /// reached. The changeover therefore reseats the engine and
+  /// then runs the seam window here, on the incoming pack,
+  /// before the new era's baselines are read: an action or a
+  /// delisting the incoming pack dates in its opening week
+  /// applies exactly once, in date order, on the changeover
+  /// step's own crossing, for the firm as for the accounts
+  /// the app layer settles over the same window.
+  ({List<DelistingResolution> resolutions, List<AppliedCorporateAction> actions})
+      processCrossingsInWindow({
+    required GameDate from,
+    required GameDate through,
+  }) {
+    return _processCrossings(from: from, through: through);
+  }
+
   // MARK: - Trading
 
   /// Executes one market order for the firm portfolio at the latest

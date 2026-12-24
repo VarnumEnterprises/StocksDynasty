@@ -24608,6 +24608,374 @@ void main() {
     },
   );
 
+  test('m-1 fix: the seam window settles on the incoming pack, '
+      'for the firm and the accounts alike', () {
+    Company seamCompany(String id, {DelistingRecord? delisting}) {
+      return Company(
+        id: id,
+        name: 'Seam $id',
+        eraAbbreviation: 'SM',
+        eraAbbreviationVerification: VerificationStatus.placeholder,
+        modernSymbol: null,
+        modernSymbolVerification: VerificationStatus.placeholder,
+        industry: 'Testing',
+        listingDate: const GameDate(year: 1974, month: 1, day: 1),
+        delisting: delisting,
+        note: 'Test fixture.',
+      );
+    }
+
+    PriceSeries seamSeries(String id, List<GameDate> dates) {
+      return PriceSeries(
+        companyID: id,
+        points: <PricePoint>[
+          for (final GameDate date in dates)
+            PricePoint(
+              date: date,
+              closeEighths: const PriceEighths(800),
+              verification: VerificationStatus.placeholder,
+            ),
+        ],
+      );
+    }
+
+    // The outgoing pack: both names priced into December
+    // 1974, and nothing of either dated in the new era.
+    final MarketDataPack outgoing = MarketDataPack(
+      packID: 'seam-outgoing',
+      packVersion: 1,
+      companies: <Company>[
+        seamCompany('seam-dividend'),
+        seamCompany('seam-delisting'),
+      ],
+      series: <PriceSeries>[
+        seamSeries('seam-dividend', const <GameDate>[
+          GameDate(year: 1974, month: 12, day: 2),
+        ]),
+        seamSeries('seam-delisting', const <GameDate>[
+          GameDate(year: 1974, month: 12, day: 2),
+        ]),
+      ],
+      events: const <MarketEvent>[],
+      dataStatus: VerificationStatus.placeholder,
+    );
+    // The incoming pack: a cash dividend of a dollar a
+    // share on the new era's second morning, and a
+    // delisting at $25 a share on its third — the seam
+    // window's whole population, standing where no step's
+    // window ever opens.
+    final MarketDataPack incoming = MarketDataPack(
+      packID: 'seam-incoming',
+      packVersion: 1,
+      companies: <Company>[
+        seamCompany('seam-dividend'),
+        seamCompany(
+          'seam-delisting',
+          delisting: DelistingRecord(
+            date: const GameDate(year: 1975, month: 1, day: 3),
+            cause: DelistingCause.mergerOrAcquisition,
+            valuePerShareCents: 2500,
+            verification: VerificationStatus.placeholder,
+            note: 'Test fixture.',
+          ),
+        ),
+      ],
+      series: <PriceSeries>[
+        seamSeries('seam-dividend', const <GameDate>[
+          GameDate(year: 1975, month: 1, day: 2),
+        ]),
+        seamSeries('seam-delisting', const <GameDate>[
+          GameDate(year: 1975, month: 1, day: 2),
+        ]),
+      ],
+      events: const <MarketEvent>[],
+      corporateActions: <CorporateActionLog>[
+        CorporateActionLog(
+          companyID: 'seam-dividend',
+          actions: <CorporateAction>[
+            CorporateAction(
+              date: const GameDate(year: 1975, month: 1, day: 2),
+              kind: CorporateActionKind.cashDividend,
+              cashPerShareEighthsOfCent: 800,
+              verification: VerificationStatus.placeholder,
+              note: 'Test fixture.',
+            ),
+          ],
+        ),
+      ],
+      dataStatus: VerificationStatus.placeholder,
+    );
+
+    final GameEngine engine = _engineStandingAt(
+      outgoing,
+      date: const GameDate(year: 1974, month: 12, day: 30),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    expect(
+      engine.execute(
+        const Order(
+          side: OrderSide.buy,
+          companyID: 'seam-dividend',
+          shares: 10,
+        ),
+      ),
+      isA<OrderFilled>(),
+    );
+    expect(
+      engine.execute(
+        const Order(
+          side: OrderSide.buy,
+          companyID: 'seam-delisting',
+          shares: 10,
+        ),
+      ),
+      isA<OrderFilled>(),
+    );
+    final int cashAfterBuys = engine.firmPortfolio.cashCents;
+
+    // A key account holding both names, its anchor standing
+    // at the seam step's landing as the seam turn's settler
+    // left it, and a circle member holding the dividend
+    // name.
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'clara-bowtie',
+      joinedOn: const GameDate(year: 1974, month: 12, day: 30),
+      standing: 50,
+      cashCents: 5000,
+      holdings: <String, ClientHolding>{
+        'seam-dividend': const ClientHolding(
+          shares: 100,
+          totalCostCents: 10000,
+        ),
+        'seam-delisting': const ClientHolding(
+          shares: 10,
+          totalCostCents: 1000,
+        ),
+      },
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1974, month: 12, day: 30),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[account],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+      accountsSettledThrough: const GameDate(year: 1975, month: 1, day: 4),
+    );
+    final CircleMemberState member = CircleMemberState(
+      investorID: 'seam-investor',
+      metOn: const GameDate(year: 1974, month: 12, day: 30),
+      account: ClientAccountState(
+        clientID: 'seam-investor',
+        joinedOn: const GameDate(year: 1974, month: 12, day: 30),
+        standing: 50,
+        cashCents: 2000,
+        holdings: <String, ClientHolding>{
+          'seam-dividend': const ClientHolding(
+            shares: 50,
+            totalCostCents: 5000,
+          ),
+        },
+      ),
+    );
+    final InnerCircleState circle = InnerCircleState(
+      openedOn: const GameDate(year: 1974, month: 12, day: 30),
+      members: <CircleMemberState>[member],
+    );
+
+    // The reseat, and the seam window run on the incoming
+    // pack in the changeover's own form: the closing era's
+    // last morning to the seam step's landing.
+    engine.reseatPack(incoming);
+    engine.clock.moveTo(const GameDate(year: 1975, month: 1, day: 4));
+    final crossed = settleChangeoverSeam(
+      engine: engine,
+      from: const GameDate(year: 1974, month: 12, day: 31),
+      through: const GameDate(year: 1975, month: 1, day: 4),
+      book: book,
+      circle: circle,
+    );
+
+    // The firm's crossings: the dividend paid on its ten
+    // shares, and the delisting resolved at its recorded
+    // terms.
+    expect(crossed.actions, hasLength(1));
+    expect(crossed.actions.single.cashPaidCents, 1000);
+    expect(crossed.resolutions, hasLength(1));
+    expect(crossed.resolutions.single.payoutCents, 25000);
+    expect(
+      crossed.resolutions.single.date,
+      const GameDate(year: 1975, month: 1, day: 3),
+    );
+    expect(engine.firmPortfolio.cashCents, cashAfterBuys + 26000);
+    expect(engine.firmPortfolio.sharesOf('seam-dividend'), 10);
+    expect(engine.firmPortfolio.sharesOf('seam-delisting'), 0);
+
+    // The client's crossings over the same window: the
+    // dividend on its hundred shares and the delisting's
+    // payout stand in its own cash, the delisted holding
+    // closed, the closing in its history — and the book's
+    // anchor stands exactly where the seam turn left it.
+    expect(account.cashCents, 5000 + 10000 + 25000);
+    expect(account.holdings['seam-dividend']?.shares, 100);
+    expect(account.holdings.containsKey('seam-delisting'), isFalse);
+    expect(
+      account.history.any(
+        (ClientHistoryEntry entry) => entry.text.contains('closed out'),
+      ),
+      isTrue,
+    );
+    expect(
+      book.accountsSettledThrough,
+      const GameDate(year: 1975, month: 1, day: 4),
+    );
+
+    // The circle member's account over the same window.
+    expect(member.account.cashCents, 2000 + 5000);
+
+    // And the next step opens on the landing: nothing in
+    // the seam window crosses a second time, on any book.
+    final StepReport report = engine.step();
+    expect(report.newDate, const GameDate(year: 1975, month: 1, day: 11));
+    expect(report.corporateActions, isEmpty);
+    expect(report.resolutions, isEmpty);
+    expect(engine.firmPortfolio.cashCents, cashAfterBuys + 26000);
+    expect(account.cashCents, 5000 + 10000 + 25000);
+  });
+
+  testWidgets(
+    'm-1 fix: the changeover itself crosses the incoming '
+    'pack\u2019s opening mornings',
+    (WidgetTester tester) async {
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-seam-changeover-',
+      );
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final MarketDataPack era4 = const PackLoader().loadFromJsonString(
+        File('assets/packs/pack-trial-era4.json').readAsStringSync(),
+      );
+      final SaveServices services = SaveServices.inDirectory(documents);
+      final GameEngine engine = _engineStandingAt(
+        era4,
+        date: const GameDate(year: 1975, month: 1, day: 4),
+        headBroker: _eraBroker(ageYears: 30),
+        assistant: _eraAssistant(),
+      );
+      // Ironclad, held across the 1975 seam: Era 5's pack
+      // carries its name change on January 2, 1975, inside
+      // the seam window — the one live instance the Dec 24
+      // sweep found in the bundled packs.
+      final OrderOutcome bought = engine.execute(
+        const Order(
+          side: OrderSide.buy,
+          companyID: 'ironclad-steel',
+          shares: 10,
+        ),
+      );
+      expect(bought, isA<OrderFilled>());
+      expect(engine.corporateActionHistory, isEmpty);
+      const GameDate opened = GameDate(year: 1963, month: 1, day: 2);
+      final ClientBookState book = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: 'firm-m1-fix-01',
+        services: services,
+      );
+      session.dataSet = GameDataSet.inventedCentury;
+      session.packSequence = <String>['pack-trial-era4'];
+      session.clientBook = book;
+      session.messageTray = seedMessageTray(openedOn: opened);
+      session.house = seedHouseState(
+        openedOn: opened,
+        headBrokerName: 'Elias Chen',
+      );
+      session.bankruptcy = BankruptcyState();
+      session.circle = circle;
+      final EraState era = seedEraState(
+        engine: engine,
+        openedOn: opened,
+        book: book,
+        circle: circle,
+      );
+      session.era = era;
+      reconcileEraState(era: era, engine: engine, book: book, circle: circle);
+      expect(era.pendingChangeover, isNotNull);
+
+      unawaited(
+        completeChangeover(
+          session: session,
+          result: ChangeoverDesignResult(
+            successor: CharacterCustomization(
+              displayName: 'Marcus Chen',
+              gender: GenderOption.man,
+              ethnicBackground: 'Chinese American',
+              hairStyle: 'Side Part',
+              hairColor: 'Black',
+              ageYears: 24,
+              outfit: 'Three-Piece Suit',
+            ),
+            assistant: CharacterCustomization(
+              displayName: 'Ada Whitfield',
+              gender: GenderOption.woman,
+              ethnicBackground: 'European American',
+              hairStyle: 'Bob / Cloche',
+              hairColor: 'Brown',
+              ageYears: 22,
+              outfit: 'Flapper Dress',
+            ),
+          ),
+        ),
+      );
+      await _settleUntilLong(
+        tester,
+        () =>
+            _readOnlySavedFirm(documents)?.packID == 'pack-trial-era5' &&
+            File(
+              '${documents.path}/saves/pack-sequences/'
+              '${session.firmID}.json',
+            ).existsSync(),
+      );
+
+      // The firm stands on Era 5's pack, and the seam
+      // window crossed with the changeover: the name change
+      // of January 2 stands in the firm's own history,
+      // where before the fix it fell in no window that ran.
+      expect(engine.pack.packID, 'pack-trial-era5');
+      expect(session.packSequence, <String>[
+        'pack-trial-era4',
+        'pack-trial-era5',
+      ]);
+      expect(engine.firmPortfolio.sharesOf('ironclad-steel'), 10);
+      expect(engine.corporateActionHistory, hasLength(1));
+      final AppliedCorporateAction crossed =
+          engine.corporateActionHistory.single;
+      expect(crossed.companyID, 'ironclad-steel');
+      expect(crossed.action.kind, CorporateActionKind.nameChange);
+      expect(
+        crossed.action.date,
+        const GameDate(year: 1975, month: 1, day: 2),
+      );
+    },
+  );
+
   testWidgets(
     'playthrough fix: a firm standing on its era pack restores '
     'on it',

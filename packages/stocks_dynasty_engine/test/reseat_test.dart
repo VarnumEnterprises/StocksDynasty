@@ -106,5 +106,93 @@ void main() {
       engine.reseatPack(eraB());
       expect(engine.pack.company('new-era-co'), isNotNull);
     });
+
+    test('testSeamWindowRunsOnTheIncomingPack', () {
+      // The incoming pack carries a cash dividend and a
+      // delisting in its opening mornings — the window no
+      // step ever opens (the M-1 fix of the Dec 24, 2026
+      // bug sweep): the seam step crossed on the old pack,
+      // and the next step opens on the landing.
+      final seamPack = MarketDataPack(
+        packID: 'fixture-era-seam',
+        packVersion: 1,
+        companies: [
+          Fixtures.company(id: 'steady-rail'),
+          Fixtures.company(
+            id: 'takeover-target',
+            delisting: DelistingRecord(
+              date: const GameDate(year: 1926, month: 1, day: 4),
+              cause: DelistingCause.mergerOrAcquisition,
+              valuePerShareCents: 21000,
+              verification: VerificationStatus.placeholder,
+              note: 'Test fixture.',
+            ),
+          ),
+        ],
+        series: [
+          PriceSeries(
+            companyID: 'steady-rail',
+            points: Fixtures.points([(1, 1, 800)]),
+          ),
+          PriceSeries(
+            companyID: 'takeover-target',
+            points: Fixtures.points([(1, 1, 800)]),
+          ),
+        ],
+        events: const [],
+        corporateActions: [
+          CorporateActionLog(
+            companyID: 'steady-rail',
+            actions: [
+              CorporateAction(
+                date: const GameDate(year: 1926, month: 1, day: 3),
+                kind: CorporateActionKind.cashDividend,
+                cashPerShareEighthsOfCent: 200,
+                verification: VerificationStatus.placeholder,
+                note: 'Test fixture.',
+              ),
+            ],
+          ),
+        ],
+        dataStatus: VerificationStatus.placeholder,
+      );
+      final engine = Fixtures.engine();
+      engine.execute(const Order(
+          side: OrderSide.buy, companyID: 'steady-rail', shares: 10));
+      engine.execute(const Order(
+          side: OrderSide.buy, companyID: 'takeover-target', shares: 10));
+      final cashBefore = engine.firmPortfolio.cashCents;
+      engine.reseatPack(seamPack);
+      final crossed = engine.processCrossingsInWindow(
+        from: const GameDate(year: 1925, month: 12, day: 31),
+        through: const GameDate(year: 1926, month: 1, day: 8),
+      );
+      // The dividend paid: 200 eighths of a cent over 10
+      // shares, converted once — 250 cents. The delisting
+      // resolved on the incoming pack's terms: 10 shares
+      // at 21000.
+      expect(crossed.actions.length, 1);
+      expect(crossed.actions.single.cashPaidCents, 250);
+      expect(crossed.resolutions.length, 1);
+      expect(crossed.resolutions.single.payoutCents, 210000);
+      expect(
+          engine.firmPortfolio.cashCents, cashBefore + 250 + 210000);
+      expect(engine.firmPortfolio.sharesOf('takeover-target'), 0);
+      expect(engine.corporateActionHistory.length, 1);
+      expect(engine.resolutionHistory.length, 1);
+      // The clock never moved — the window run is no step —
+      // and the window that opens on the landing crosses
+      // none of it again.
+      expect(engine.clock.currentDate,
+          const GameDate(year: 1926, month: 1, day: 1));
+      final after = engine.processCrossingsInWindow(
+        from: const GameDate(year: 1926, month: 1, day: 8),
+        through: const GameDate(year: 1926, month: 1, day: 15),
+      );
+      expect(after.actions, isEmpty);
+      expect(after.resolutions, isEmpty);
+      expect(
+          engine.firmPortfolio.cashCents, cashBefore + 250 + 210000);
+    });
   });
 }
