@@ -18,6 +18,17 @@
 // "Invented Century" — and no other name stands for either set
 // on the game's surfaces.
 //
+// Gregory's ruling (Dec 24, 2026): for now the game runs on
+// the fictional set alone. At the founding's selection the
+// Invented Century stands as the selectable set, and Real
+// World Data stands presented as a coming soon feature —
+// named, visible, and not selectable. The gate stands at the
+// selection alone: both sets' packs, the era chains, and the
+// save and restore standings stand exactly as built, and a
+// firm founded on either set plays and restores as it did.
+// The addition of the real world data stands as a future
+// roadmap item, ahead of the first public release.
+//
 // The standing of a run: one game stands in the office at a
 // time, and the loaders (the founding pack in lib/founding.dart,
 // the news decks in lib/news.dart, the company descriptions in
@@ -42,6 +53,7 @@ enum GameDataSet {
     'Real World Data',
     'real-world-data',
     'assets/packs/starter-1926-h1.json',
+    false,
   ),
 
   /// The mock set: the invented century the dataset line built
@@ -52,12 +64,14 @@ enum GameDataSet {
     'Invented Century',
     'invented-century',
     'assets/packs/pack-trial-era1.json',
+    true,
   );
 
   const GameDataSet(
     this.presentationName,
     this.storageName,
     this.foundingPackAsset,
+    this.standsToBeChosen,
   );
 
   /// The name the set stands under on every surface of the
@@ -79,6 +93,18 @@ enum GameDataSet {
   /// lands, as the historical packs were bundled when they
   /// landed.
   final String foundingPackAsset;
+
+  /// Whether the set stands to be chosen at a founding
+  /// (Gregory's ruling, Dec 24, 2026): for now the game runs
+  /// on the Invented Century alone, so that set stands to be
+  /// chosen and the Real World set does not — its card on the
+  /// founding page presents it as a coming soon feature,
+  /// named and visible, and refuses its taking. The standing
+  /// gates the selection alone: the set's packs, its era
+  /// chain, and every save founded on it stand exactly as
+  /// built, and a firm standing on the set plays and restores
+  /// untouched.
+  final bool standsToBeChosen;
 
   /// The one plain sentence the founding page carries for this
   /// set, saying what the set is (Decision 136): the choice is

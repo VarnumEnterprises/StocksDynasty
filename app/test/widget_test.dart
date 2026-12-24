@@ -339,14 +339,14 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
 
-    // Choose the historical century, by its own name: the hint
+    // Stand the founding on the historical century: the hint
     // under the office plaque gives way once a century stands.
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The standing is stood by the founding state's own field
+    // (see _standFoundingOnRealWorld): the page itself
+    // presents this set as coming soon and refuses its
+    // taking, and the walk under the selection is what this
+    // test exercises.
+    await _standFoundingOnRealWorld(tester);
     expect(
       find.text('The office opens once a century stands chosen.'),
       findsNothing,
@@ -513,12 +513,10 @@ void main() {
       // completion below.
       await tester.tap(find.widgetWithText(ElevatedButton, 'Whitman & Co.'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.widgetWithText(ElevatedButton, 'Real World Data'),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-      await tester.pumpAndSettle();
+      // The century: stood on the Real World set by the
+      // founding state's own field (see
+      // _standFoundingOnRealWorld).
+      await _standFoundingOnRealWorld(tester);
       await tester.ensureVisible(find.text('Open the Office'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open the Office'));
@@ -906,6 +904,127 @@ void main() {
     // The run stands back on the historical set for the tests
     // that follow.
     standOnDataSet(GameDataSet.realWorld);
+  });
+
+  // Gregory's ruling (Dec 24, 2026): for now the game runs on
+  // the fictional set alone. The founding page offers the
+  // Invented Century as the selectable set, and presents Real
+  // World Data as a coming soon feature — named, visible, and
+  // not selectable: its card carries the standing in words,
+  // its plaque carries no press, and a taking attempted on it
+  // leaves the choice unstood.
+  testWidgets(
+    'The founding presents Real World Data as coming soon and '
+    'refuses its taking',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      _tempSaveFolder(tester);
+
+      await tester.pumpWidget(const StocksDynastyApp());
+      await tester.tap(find.text('New Firm'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FirmNamingPage), findsOneWidget);
+
+      // Both sets stand named at the head of the page, each
+      // with its one plain sentence, and the Real World card
+      // carries its standing in words.
+      expect(find.text('Real World Data'), findsOneWidget);
+      expect(find.text('Invented Century'), findsOneWidget);
+      expect(find.text('Coming soon.'), findsOneWidget);
+
+      // The Real World plaque carries no press; the Invented
+      // Century plaque stands ready to be taken.
+      final ElevatedButton realWorldPlaque = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Real World Data'),
+      );
+      expect(realWorldPlaque.onPressed, isNull);
+      final ElevatedButton inventedPlaque = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Invented Century'),
+      );
+      expect(inventedPlaque.onPressed, isNotNull);
+
+      // A taking attempted on the coming soon card leaves the
+      // choice unstood: the office plaque still stands
+      // disabled, and its hint still stands.
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Real World Data'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The office opens once a century stands chosen.'),
+        findsOneWidget,
+      );
+      final ElevatedButton officePlaque = tester.widget<ElevatedButton>(
+        find.ancestor(
+          of: find.text('Open the Office'),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+      expect(officePlaque.onPressed, isNull);
+
+      // The fictional set takes as it always has: its taking
+      // stands the choice, and the hint gives way.
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Invented Century'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Invented Century'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The office opens once a century stands chosen.'),
+        findsNothing,
+      );
+    },
+  );
+
+  // The gate stands at the selection alone (Gregory's ruling,
+  // Dec 24, 2026): a firm founded on the Real World set saves
+  // and restores exactly as it did — in its own century, on
+  // its own pack — and the restore reads the century from the
+  // firm's own record as it always has.
+  testWidgets('A Real World save still restores', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory documents = _tempSaveFolder(tester);
+
+    await tester.pumpWidget(const StocksDynastyApp());
+    await _foundAndOpenOffice(tester);
+
+    // The founded firm stands on the historical set's own
+    // pack, as its save names it.
+    await _settleUntilLong(tester, () => _readOnlySavedFirm(documents) != null);
+    expect(_readOnlySavedFirm(documents)?.packID, 'starter-1926-h1');
+
+    // Out to the title and back by Continue: the office opens
+    // on the same firm, and the run stands in the Real World
+    // century the firm was founded in.
+    await _leaveOfficeToTitle(tester);
+    await _continueToOffice(tester);
+    expect(standingDataSet, GameDataSet.realWorld);
+    expect(
+      find.descendant(
+        of: find.byType(OfficePage),
+        matching: find.text('Chen & Co.'),
+      ),
+      findsOneWidget,
+    );
   });
 
   // The standing set is part of the game's saved state, named
@@ -1770,12 +1889,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -2207,12 +2324,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -2727,12 +2842,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -3898,12 +4011,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -10898,12 +11009,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -10962,12 +11071,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -11136,12 +11243,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Real World Data'),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-    await tester.pumpAndSettle();
+    // The century: stood on the Real World set by the
+    // founding state's own field (see
+    // _standFoundingOnRealWorld).
+    await _standFoundingOnRealWorld(tester);
     await tester.ensureVisible(find.text('Open the Office'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open the Office'));
@@ -25652,6 +25757,39 @@ Future<void> _awaitFoundingPaper(WidgetTester tester) async {
   );
 }
 
+/// Stands the founding page on the Real World set by the
+/// founding state's own field — the field the set's card
+/// wrote before Gregory's ruling of Dec 24, 2026 made the
+/// set a coming soon feature at the selection: named and
+/// visible on the page, its plaque disabled, its taking
+/// refused. The machinery standing under the selection —
+/// the set's packs, its era chain, its saves and restores —
+/// stands exactly as built, and the walks that exercise it
+/// stand the state directly, here. The press of the standing
+/// difficulty's card that follows changes nothing — the
+/// standing tier stands chosen again — and turns the page,
+/// so the office plaque reads the choice as it reads a
+/// player's.
+Future<void> _standFoundingOnRealWorld(WidgetTester tester) async {
+  final FirmNamingPage page = tester.widget<FirmNamingPage>(
+    find.byType(FirmNamingPage),
+  );
+  page.state.dataSet = GameDataSet.realWorld;
+  final String difficultyTitle = switch (page.state.difficulty) {
+    Difficulty.classroom => 'Classroom',
+    Difficulty.standard => 'Standard',
+    Difficulty.hardcore => 'Hardcore',
+  };
+  final Finder standingDifficulty = find.descendant(
+    of: find.byType(FirmNamingPage),
+    matching: find.widgetWithText(ElevatedButton, difficultyTitle),
+  );
+  await tester.ensureVisible(standingDifficulty);
+  await tester.pumpAndSettle();
+  await tester.tap(standingDifficulty);
+  await tester.pumpAndSettle();
+}
+
 /// Walks the founding flow the way the founding test does and ends
 /// standing in the office: New Firm, Done through both creators in
 /// order (head broker, then assistant) with the default characters,
@@ -25674,16 +25812,14 @@ Future<void> _foundAndOpenOffice(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(ElevatedButton, 'Chen & Co.'));
   await tester.pumpAndSettle();
   // The century choice stands at the head of the naming page
-  // (Decisions 136 and 137): the walk chooses the historical
-  // set by its own name, as a player does — nothing is
-  // preselected, and the office does not open until a century
-  // stands chosen.
-  await tester.ensureVisible(
-    find.widgetWithText(ElevatedButton, 'Real World Data'),
-  );
-  await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(ElevatedButton, 'Real World Data'));
-  await tester.pumpAndSettle();
+  // (Decisions 136 and 137): nothing is preselected, and the
+  // office does not open until a century stands chosen. The
+  // walk stands the founding on the historical set by the
+  // founding state's own field (see
+  // _standFoundingOnRealWorld): the page presents the set as
+  // coming soon and refuses its taking, and the machinery
+  // under the selection is what the walk exercises.
+  await _standFoundingOnRealWorld(tester);
   await tester.ensureVisible(find.text('Open the Office'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open the Office'));

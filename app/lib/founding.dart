@@ -3841,11 +3841,18 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
                           dataSet: set,
                           selected: _founding.dataSet == set,
                           packLanded: _packLanded[set],
-                          onPressed: () {
-                            setState(() {
-                              _founding.dataSet = set;
-                            });
-                          },
+                          // A set that does not stand to be
+                          // chosen (Gregory's ruling, Dec 24,
+                          // 2026) carries no press at all: its
+                          // card stands disabled, and the
+                          // choice can never stand on it.
+                          onPressed: set.standsToBeChosen
+                              ? () {
+                                  setState(() {
+                                    _founding.dataSet = set;
+                                  });
+                                }
+                              : null,
                         ),
                       ),
                     const SizedBox(height: 14),
@@ -4201,6 +4208,13 @@ class _DifficultyCard extends StatelessWidget {
 /// stands to be chosen all the same — the choice is never
 /// refused for the pack's sake; the gate states the standing
 /// again at the door, and no firm opens until the pack lands.
+///
+/// A set that does not stand to be chosen (Gregory's ruling,
+/// Dec 24, 2026) stands in the same dress with its standing
+/// stated on its card — coming soon, plainly, as a fact of
+/// the game — and its plaque carries no press: named and
+/// visible, and not selectable, while the set itself and
+/// every firm standing on it stand exactly as built.
 class _DataSetCard extends StatelessWidget {
   const _DataSetCard({
     required this.dataSet,
@@ -4215,17 +4229,27 @@ class _DataSetCard extends StatelessWidget {
   /// Whether the set's founding pack stands landed, or null
   /// while the manifest reading is still in flight: the card
   /// states nothing about the pack until the reading lands.
+  /// A set that does not stand to be chosen states its coming
+  /// soon standing instead — the pack's standing is not the
+  /// card's news where the set itself has not arrived.
   final bool? packLanded;
-  final VoidCallback onPressed;
+
+  /// The card's press, or null where the set does not stand
+  /// to be chosen: the plaque stands disabled, and no taking
+  /// of it can stand.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final bool notLanded = packLanded == false;
+    final bool comingSoon = !dataSet.standsToBeChosen;
+    final bool notLanded = !comingSoon && packLanded == false;
     final String semanticsLabel =
         '${dataSet.presentationName}. ${dataSet.foundingSentence}'
+        '${comingSoon ? ' Coming soon.' : ''}'
         '${notLanded ? ' Its first pack has not landed yet.' : ''}';
     return Semantics(
       button: true,
+      enabled: !comingSoon,
       selected: selected,
       label: semanticsLabel,
       onTap: onPressed,
@@ -4266,6 +4290,15 @@ class _DataSetCard extends StatelessWidget {
                         height: 1.4,
                       ),
                     ),
+                    if (comingSoon)
+                      Text(
+                        'Coming soon.',
+                        style: brandSerif(
+                          fontSize: 15,
+                          color: kInkBrown.withValues(alpha: 0.75),
+                          height: 1.4,
+                        ),
+                      ),
                     if (notLanded)
                       Text(
                         'Its first pack has not landed yet.',
