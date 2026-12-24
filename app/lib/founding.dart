@@ -6733,6 +6733,166 @@ Widget _radioWidgetFor(_RadioForm form) {
 /// states (the nameplate's cash, the calendar's date, the
 /// tray's count) is read from the values handed to it as the
 /// office builds, and every door fires the office's own opener.
+/// The wall's upper field: the dress's plaster, laid as a
+/// painted field in the settled room's finish — a gentle fall
+/// of light from the room's top, the plaster's mottling in
+/// soft patches, and a deepening toward the chair rail where
+/// the wall meets the wainscot. The mottling is fixed by the
+/// field's own measures, the same on every morning: a wall,
+/// not a weather.
+class _PlasterField extends StatelessWidget {
+  const _PlasterField({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _PlasterPainter(color),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _PlasterPainter extends CustomPainter {
+  _PlasterPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect field = Offset.zero & size;
+    canvas.drawRect(
+      field,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Color.lerp(color, const Color(0xFFFFFFFF), 0.10)!,
+            color,
+            Color.lerp(color, const Color(0xFF8A6136), 0.13)!,
+          ],
+          stops: const <double>[0, 0.72, 1],
+        ).createShader(field),
+    );
+    // The mottling: soft patches of lighter and darker
+    // plaster at fixed measures of the field.
+    const List<List<double>> patches = <List<double>>[
+      <double>[0.08, 0.18, 0.16, 0.30, 1],
+      <double>[0.30, 0.62, 0.20, 0.26, -1],
+      <double>[0.52, 0.10, 0.14, 0.34, -1],
+      <double>[0.66, 0.48, 0.22, 0.30, 1],
+      <double>[0.86, 0.22, 0.15, 0.28, -1],
+      <double>[0.94, 0.70, 0.12, 0.24, 1],
+      <double>[0.16, 0.80, 0.18, 0.22, -1],
+      <double>[0.44, 0.86, 0.16, 0.20, 1],
+    ];
+    for (final List<double> patch in patches) {
+      final Rect oval = Rect.fromCenter(
+        center: Offset(patch[0] * size.width, patch[1] * size.height),
+        width: patch[2] * size.width,
+        height: patch[3] * size.height,
+      );
+      canvas.drawOval(
+        oval,
+        Paint()
+          ..color = patch[4] > 0
+              ? const Color(0x0DFFFFFF)
+              : const Color(0x0A6B4A2C)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PlasterPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// The wall's lower field: the dress's wainscot green, paneled
+/// in the settled room's finish — raised panels at a steady
+/// rhythm across the wall, each with its molding line, the
+/// field lit from above and deepening toward the floor.
+class _WainscotField extends StatelessWidget {
+  const _WainscotField({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    // The field stands on a ColoredBox of the dress's own
+    // color — the standing tests read the wainscot's dress
+    // off it, and a ColoredBox with a child paints in this
+    // toolchain — with the paneled finish painted over it.
+    return ColoredBox(
+      color: color,
+      child: CustomPaint(
+        painter: _WainscotPainter(color),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _WainscotPainter extends CustomPainter {
+  _WainscotPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect field = Offset.zero & size;
+    canvas.drawRect(
+      field,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Color.lerp(color, const Color(0xFFFFFFFF), 0.07)!,
+            color,
+            Color.lerp(color, const Color(0xFF000000), 0.22)!,
+          ],
+          stops: const <double>[0, 0.35, 1],
+        ).createShader(field),
+    );
+    // The panels: a stile-to-stile rhythm of about a hundred
+    // measures, each panel inset from its stiles with a
+    // molding groove and a lit inner edge.
+    final Color groove = Color.lerp(color, const Color(0xFF000000), 0.30)!;
+    final Color lit = Color.lerp(color, const Color(0xFFFFFFFF), 0.16)!;
+    const double rhythm = 104;
+    final double top = size.height * 0.10;
+    final double bottom = size.height * 0.94;
+    for (double x = 6; x + 40 < size.width; x += rhythm) {
+      final Rect panel = Rect.fromLTRB(x + 10, top, x + rhythm - 10, bottom);
+      canvas.drawRect(panel, Paint()..color = groove);
+      final Rect face = panel.deflate(3);
+      canvas.drawRect(
+        face,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              Color.lerp(color, const Color(0xFFFFFFFF), 0.04)!,
+              Color.lerp(color, const Color(0xFF000000), 0.10)!,
+            ],
+          ).createShader(face),
+      );
+      canvas.drawRect(
+        Rect.fromLTRB(face.left, face.top, face.right, face.top + 2),
+        Paint()..color = lit,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WainscotPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 class _OfficeRoom extends StatelessWidget {
   const _OfficeRoom({
     required this.firmName,
@@ -7408,18 +7568,25 @@ class _OfficeRoom extends StatelessWidget {
                         // take the room's dress: the plaster
                         // turns to the forties ivory and the
                         // wainscot to the war decade's olive
-                        // past the palette turn.
+                        // past the palette turn. The fields are
+                        // painted fields, not bare color boxes:
+                        // a childless ColoredBox paints nothing
+                        // under the standing toolchain (probe-
+                        // verified in the Office Fidelity
+                        // Build), which is why the room stood
+                        // in the frame's dark wood where the
+                        // mockup has plaster and paneling.
                         Positioned.fill(
                           child: Column(
                             children: <Widget>[
                               Expanded(
                                 flex: 52,
-                                child: ColoredBox(color: dress.wall),
+                                child: _PlasterField(color: dress.wall),
                               ),
                               Container(height: 5, color: _kWoodMid),
                               Expanded(
                                 flex: 48,
-                                child: ColoredBox(color: dress.wainscot),
+                                child: _WainscotField(color: dress.wainscot),
                               ),
                             ],
                           ),
@@ -7666,12 +7833,18 @@ class _OfficeRoom extends StatelessWidget {
                           deskSurfaceRect,
                           Container(
                             decoration: const BoxDecoration(
-                              color: _kWoodLight,
-                              border: Border(
-                                top: BorderSide(
-                                  color: Color(0xFFB98D54),
-                                  width: 2,
-                                ),
+                              // The slab in the settled finish:
+                              // its polished top catching the
+                              // room's light (Office Fidelity
+                              // Build).
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0xFFB98D54),
+                                  _kWoodLight,
+                                  Color(0xFF75512F),
+                                ],
                               ),
                             ),
                           ),
@@ -7679,7 +7852,17 @@ class _OfficeRoom extends StatelessWidget {
                         at(
                           deskFrontRect,
                           Container(
-                            color: _kWoodMid,
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0xFF75512F),
+                                  _kWoodMid,
+                                  Color(0xFF54381E),
+                                ],
+                              ),
+                            ),
                             child: Stack(
                               children: <Widget>[
                                 // The left bank: three honest
@@ -8489,7 +8672,11 @@ class _RoomNameplate extends StatelessWidget {
 }
 
 /// A pendant lamp of the room: a cord and a brass lantern with
-/// its warm glow. Dressing only.
+/// its warm glow, hanging at a lantern's own measure in its
+/// ground — the settled room's painting hangs small lamps,
+/// where the first drawing filled the whole ground with the
+/// lantern and read as a glowing panel (Office Fidelity
+/// Build). Dressing only.
 class _PendantLamp extends StatelessWidget {
   const _PendantLamp();
 
@@ -8500,20 +8687,28 @@ class _PendantLamp extends StatelessWidget {
         Expanded(flex: 3, child: Container(width: 2, color: _kWoodDark)),
         Expanded(
           flex: 4,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const RadialGradient(
-                colors: <Color>[Color(0xFFFFE9A8), Color(0xFFD2A636)],
-              ),
-              border: Border.all(color: kBrassDeep, width: 2),
-              borderRadius: BorderRadius.circular(6),
-              boxShadow: const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x66D2A636),
-                  blurRadius: 14,
-                  spreadRadius: 2,
+          child: Center(
+            child: FractionallySizedBox(
+              widthFactor: 0.58,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const RadialGradient(
+                      colors: <Color>[Color(0xFFFFE9A8), Color(0xFFD2A636)],
+                    ),
+                    border: Border.all(color: kBrassDeep, width: 2),
+                    borderRadius: BorderRadius.circular(7),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x59D2A636),
+                        blurRadius: 16,
+                        spreadRadius: 3,
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -8536,43 +8731,59 @@ class _WallDoor extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints constraints) {
         final double w = constraints.maxWidth;
         final double h = constraints.maxHeight;
-        // One pane of the glazing: clear glass over the
-        // bullpen's soft shapes — a lamp's glow and a desk's
-        // line, unfocused, carrying no information.
+        // One pane of the glazing: glass over the bullpen
+        // standing beyond — in the settled room's finish
+        // (Mockup 29 v13; Office Fidelity Build) the panes
+        // look into the clerks' room itself: its warm light,
+        // its desk rows with their green banker's lamps,
+        // its hanging lamps, and a clerk's soft figure,
+        // unfocused through the glass and carrying no
+        // information. Three standings of the scene serve
+        // the four panes.
         Widget pane(int glowSpot) {
           return Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFC3CFC0),
               border: Border.all(color: _kWoodDark, width: 2),
               borderRadius: BorderRadius.circular(2),
             ),
-            child: Stack(
-              children: <Widget>[
-                Positioned(
-                  left: 6 + glowSpot * 7.0,
-                  top: 5,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color(0x668A6136),
-                      shape: BoxShape.circle,
-                    ),
-                    child: SizedBox(width: 9, height: 9),
-                  ),
+            clipBehavior: Clip.antiAlias,
+            child: CustomPaint(
+              painter: _BullpenPanePainter(glowSpot),
+              child: const SizedBox.expand(),
+            ),
+          );
+        }
+
+        // One raised panel of the door's lower half: a
+        // molding groove around a lit wooden face.
+        Widget panel() {
+          return Container(
+            decoration: BoxDecoration(
+              color: _kWoodDark,
+              borderRadius: BorderRadius.circular(2),
+            ),
+            padding: const EdgeInsets.all(2.5),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xFF7A5133), Color(0xFF5F3D20)],
                 ),
-                Positioned(
-                  left: 4,
-                  right: 4,
-                  bottom: 4,
-                  child: Container(height: 3, color: const Color(0x557A4E26)),
-                ),
-              ],
+                border: Border.all(color: const Color(0xFF8A6136), width: 1),
+                borderRadius: BorderRadius.circular(1.5),
+              ),
             ),
           );
         }
 
         return Container(
           decoration: BoxDecoration(
-            color: _kWoodMid,
+            gradient: const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: <Color>[Color(0xFF75512F), _kWoodMid, Color(0xFF5F3D20)],
+            ),
             border: Border.all(color: _kWoodDark, width: 3),
             borderRadius: BorderRadius.circular(3),
           ),
@@ -8609,22 +8820,25 @@ class _WallDoor extends StatelessWidget {
                 right: w * 0.09,
                 top: h * 0.50,
                 height: h * 0.24,
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: _kWoodDark, width: 2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+                child: panel(),
               ),
               Positioned(
                 left: w * 0.09,
                 right: w * 0.09,
                 bottom: h * 0.04,
                 height: h * 0.16,
+                child: panel(),
+              ),
+              // The knob on its backplate.
+              Positioned(
+                right: w * 0.045,
+                top: h * 0.462,
                 child: Container(
+                  width: 13,
+                  height: 34,
                   decoration: BoxDecoration(
-                    border: Border.all(color: _kWoodDark, width: 2),
-                    borderRadius: BorderRadius.circular(2),
+                    color: kBrassDeep,
+                    borderRadius: BorderRadius.circular(6),
                   ),
                 ),
               ),
@@ -8633,7 +8847,9 @@ class _WallDoor extends StatelessWidget {
                 top: h * 0.485,
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
-                    color: kBrassGold,
+                    gradient: RadialGradient(
+                      colors: <Color>[Color(0xFFE5C266), kBrassGold],
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox(width: 11, height: 11),
@@ -8647,11 +8863,102 @@ class _WallDoor extends StatelessWidget {
   }
 }
 
+/// The bullpen seen through one of the door's panes: the
+/// clerks' room in soft focus — its warm light, a bright back
+/// window, desk rows with green banker's lamps, a hanging
+/// lamp, and a clerk's figure — drawn at three standings for
+/// the four panes. Dressing only; nothing in it is read.
+class _BullpenPanePainter extends CustomPainter {
+  _BullpenPanePainter(this.variant);
+
+  /// Which standing of the scene this pane carries (0–2).
+  final int variant;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect field = Offset.zero & size;
+    canvas.drawRect(
+      field,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFFD5CCAB), Color(0xFFB3A37E), Color(0xFF8F7E57)],
+        ).createShader(field),
+    );
+    final double w = size.width;
+    final double h = size.height;
+    // The bright back window.
+    canvas.drawRect(
+      Rect.fromLTWH(w * (0.10 + variant * 0.14), h * 0.06, w * 0.52, h * 0.34),
+      Paint()
+        ..color = const Color(0x38FFF6DA)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    // The hanging lamp: a cord and its warm glow.
+    final double lampX = w * (0.62 - variant * 0.18);
+    canvas.drawRect(
+      Rect.fromLTWH(lampX - 0.75, 0, 1.5, h * 0.16),
+      Paint()..color = const Color(0xFF4A3A20),
+    );
+    canvas.drawCircle(
+      Offset(lampX, h * 0.21),
+      w * 0.10,
+      Paint()
+        ..color = const Color(0x8CFFD98A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    // A clerk's figure, soft in the glass.
+    final double figX = w * (0.30 + variant * 0.22);
+    final double figBase = h * 0.86;
+    final Paint figure = Paint()
+      ..color = const Color(0x734A3A22)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6);
+    canvas.drawCircle(Offset(figX, figBase - h * 0.30), w * 0.085, figure);
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTWH(figX - w * 0.15, figBase - h * 0.235, w * 0.30, h * 0.24),
+        topLeft: Radius.circular(w * 0.13),
+        topRight: Radius.circular(w * 0.13),
+      ),
+      figure,
+    );
+    // The desk rows: two warm masses across the lower pane.
+    final Paint desk = Paint()..color = const Color(0xA65F4630);
+    canvas.drawRect(Rect.fromLTWH(-w * 0.05, h * 0.66, w * 1.1, h * 0.075), desk);
+    canvas.drawRect(Rect.fromLTWH(-w * 0.05, h * 0.84, w * 1.1, h * 0.09), desk);
+    // The banker's lamps' green glows on the desks.
+    for (final double spot in <double>[0.24 + variant * 0.1, 0.72 - variant * 0.08]) {
+      canvas.drawCircle(
+        Offset(w * spot, h * 0.625),
+        w * 0.075,
+        Paint()
+          ..color = const Color(0x99558A6C)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+    }
+    // The glass's own sheen, one diagonal breath.
+    final Path sheen = Path()
+      ..moveTo(w * 0.52, 0)
+      ..lineTo(w * 0.86, 0)
+      ..lineTo(w * 0.40, h)
+      ..lineTo(w * 0.10, h)
+      ..close();
+    canvas.drawPath(sheen, Paint()..color = const Color(0x12FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_BullpenPanePainter oldDelegate) =>
+      oldDelegate.variant != variant;
+}
+
 /// The staff board: the standard layout's tall narrow
-/// vertical board — a framed board with its pinned name
-/// cards in two columns and many rows, every card whole.
-/// The cards carry pins and ruled lines only, no invented
-/// names (the drawing's own discipline).
+/// vertical board — a framed board standing as the dense
+/// card index the settled room's painting draws (Mockup 29
+/// v13): many small cards in a close grid, three across and
+/// eight down, each card whole. The cards carry pins and a
+/// hand's strokes only, no invented names (the drawing's own
+/// discipline).
 class _StaffBoard extends StatelessWidget {
   const _StaffBoard({required this.dress});
 
@@ -8663,21 +8970,27 @@ class _StaffBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF8A6136),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF97753F), Color(0xFF8A6136), Color(0xFF6E4C26)],
+        ),
         border: Border.all(color: _kWoodDark, width: 3),
         borderRadius: BorderRadius.circular(3),
       ),
-      padding: const EdgeInsets.all(7),
+      padding: const EdgeInsets.all(6),
       child: Column(
         children: <Widget>[
-          for (int row = 0; row < 6; row++) ...<Widget>[
-            if (row > 0) const SizedBox(height: 6),
+          for (int row = 0; row < 8; row++) ...<Widget>[
+            if (row > 0) const SizedBox(height: 4),
             Expanded(
               child: Row(
                 children: <Widget>[
-                  for (int col = 0; col < 2; col++) ...<Widget>[
-                    if (col > 0) const SizedBox(width: 6),
-                    Expanded(child: _StaffCard(dress: dress)),
+                  for (int col = 0; col < 3; col++) ...<Widget>[
+                    if (col > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: _StaffCard(dress: dress, seed: row * 3 + col),
+                    ),
                   ],
                 ],
               ),
@@ -8689,22 +9002,42 @@ class _StaffBoard extends StatelessWidget {
   }
 }
 
-/// One pinned card of the staff board: cream paper, a brass
-/// pin, and two ruled lines where a name and a book would be
-/// written — texture, not information.
+/// One pinned card of the staff board: cream paper, a pin,
+/// and the strokes of a hand at varied lengths where a name
+/// and a book would be written — texture, not information.
+/// A few cards take the pale tints index cards came in, and
+/// one card in the board stands turned a breath off square,
+/// as pinned cards do.
 class _StaffCard extends StatelessWidget {
-  const _StaffCard({required this.dress});
+  const _StaffCard({required this.dress, required this.seed});
 
-  /// The room's dress: the card's paper and its ruled lines'
-  /// ink.
+  /// The room's dress: the card's paper and its strokes' ink.
   final _RoomDress dress;
+
+  /// The card's place in the index: its strokes' lengths and
+  /// its tint are settled by it, the same on every morning.
+  final int seed;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final List<double> strokes = <double>[
+      0.92,
+      0.78 - (seed % 3) * 0.09,
+      0.84 - (seed % 2) * 0.13,
+      0.66 + (seed % 3) * 0.07,
+      0.88 - (seed % 4) * 0.06,
+      0.55 + (seed % 4) * 0.08,
+    ];
+    final Color cardColor = switch (seed) {
+      7 => const Color(0xFFE9E4C8),
+      13 => const Color(0xFFE8DCD2),
+      18 => const Color(0xFFDCE2D8),
+      _ => dress.paper,
+    };
+    Widget card = Container(
       decoration: BoxDecoration(
-        color: dress.paper,
-        borderRadius: BorderRadius.circular(2),
+        color: cardColor,
+        borderRadius: BorderRadius.circular(1.5),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color(0x330F0803),
@@ -8713,33 +9046,38 @@ class _StaffCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: const EdgeInsets.fromLTRB(3, 2, 3, 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Center(
+          Center(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: kBrassDeep,
+                color: seed % 6 == 5 ? dress.wordRed : kBrassDeep,
                 shape: BoxShape.circle,
               ),
-              child: SizedBox(width: 4, height: 4),
+              child: const SizedBox(width: 3, height: 3),
             ),
           ),
-          const SizedBox(height: 3),
-          Container(height: 2, color: dress.ink.withValues(alpha: 0.55)),
           const SizedBox(height: 2),
-          FractionallySizedBox(
-            widthFactor: 0.6,
-            alignment: Alignment.centerLeft,
-            child: Container(
-              height: 2,
-              color: dress.ink.withValues(alpha: 0.35),
+          for (int i = 0; i < strokes.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(height: 2),
+            FractionallySizedBox(
+              widthFactor: strokes[i],
+              alignment: Alignment.centerLeft,
+              child: Container(
+                height: 1.4,
+                color: dress.ink.withValues(alpha: i == 0 ? 0.6 : 0.42),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
+    if (seed == 10) {
+      card = Transform.rotate(angle: -0.018, child: card);
+    }
+    return card;
   }
 }
 
@@ -8803,25 +9141,60 @@ class _QuotationBoard extends StatelessWidget {
       ];
     }
 
+    // The board in the settled room's finish (Office
+    // Fidelity Build): a wooden frame with depth at its
+    // rails, the slate a chalk-worked surface — smudged
+    // where old chalkings were wiped, one patch still
+    // ghosting through — and a chalk stick standing on the
+    // frame's lower ledge, as the painting sets it.
     return Container(
       key: const ValueKey<String>('room-quotations-board'),
       decoration: BoxDecoration(
-        color: _kChalkBoard,
-        border: Border.all(color: _kWoodDark, width: 4),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFF6E4C26), Color(0xFF503418), Color(0xFF3A2614)],
+        ),
+        border: Border.all(color: _kWoodDark, width: 2),
         borderRadius: BorderRadius.circular(3),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-      child: Column(
+      padding: const EdgeInsets.all(6),
+      child: Stack(
         children: <Widget>[
-          Text(
-            'QUOTATIONS',
-            style: brandSerif(
-              fontSize: 14,
-              color: dress.paper,
-              letterSpacing: 5,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[Color(0xFF2A3833), _kChalkBoard, Color(0xFF1B2721)],
+                ),
+              ),
+              child: CustomPaint(
+                painter: _ChalkSlatePainter(),
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+            child: Column(
+              children: <Widget>[
+                Text(
+                  'QUOTATIONS',
+                  style: brandSerif(
+                    fontSize: 14,
+                    color: dress.paper,
+                    letterSpacing: 5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Container(
+                  width: 118,
+                  height: 2,
+                  color: dress.paper.withValues(alpha: 0.45),
+                ),
+                const SizedBox(height: 6),
           Expanded(
             child: entries.isEmpty
                 ? Row(
@@ -8863,10 +9236,80 @@ class _QuotationBoard extends StatelessWidget {
                     ],
                   ),
           ),
+              ],
+            ),
+          ),
+          // The chalk stick on the lower ledge, at the
+          // board's right hand, as the painting sets it.
+          Positioned(
+            right: 14,
+            bottom: 1,
+            child: Transform.rotate(
+              angle: -0.03,
+              child: Container(
+                width: 26,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: dress.paper,
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: const <BoxShadow>[
+                    BoxShadow(
+                      color: Color(0x400F0803),
+                      blurRadius: 1,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
+}
+
+/// The chalk-worked slate's surface: soft wipes where old
+/// chalkings were rubbed away, and one ghost patch at the
+/// board's left where a much-wiped name still shadows
+/// through. Fixed measures — the same slate every morning.
+class _ChalkSlatePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const List<List<double>> wipes = <List<double>>[
+      <double>[0.24, 0.30, 0.30, 0.16],
+      <double>[0.70, 0.22, 0.26, 0.13],
+      <double>[0.55, 0.62, 0.34, 0.15],
+      <double>[0.16, 0.78, 0.24, 0.12],
+      <double>[0.84, 0.80, 0.22, 0.12],
+    ];
+    for (final List<double> wipe in wipes) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(wipe[0] * size.width, wipe[1] * size.height),
+          width: wipe[2] * size.width,
+          height: wipe[3] * size.height,
+        ),
+        Paint()
+          ..color = const Color(0x09FFFFFF)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+    }
+    // The ghost patch: a denser rubbed field at the left.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * 0.13, size.height * 0.52),
+        width: size.width * 0.17,
+        height: size.height * 0.34,
+      ),
+      Paint()
+        ..color = const Color(0x10FFFFFF)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChalkSlatePainter oldDelegate) => false;
 }
 
 /// The Trans-Lux screen (technology State 1): the short
@@ -8891,7 +9334,15 @@ class _TransLuxScreen extends StatelessWidget {
     return Container(
       key: const ValueKey<String>('room-trans-lux-screen'),
       decoration: BoxDecoration(
-        color: _kWoodDark,
+        // The cabinet in the settled room's finish: dark
+        // wood with its grain's fall of light, a lit top
+        // rail, and depth at its edges (Office Fidelity
+        // Build).
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[Color(0xFF503418), _kWoodDark, Color(0xFF2A1A0D)],
+        ),
         border: Border.all(color: const Color(0xFF2A1A0D), width: 2),
         borderRadius: BorderRadius.circular(3),
       ),
@@ -8902,34 +9353,62 @@ class _TransLuxScreen extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0xFFF3EDCF), Color(0xFFE4DCAE)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    Color(0xFFF7F1D8),
+                    Color(0xFFF3EDCF),
+                    Color(0xFFE0D5A4),
+                  ],
                 ),
                 border: Border.all(color: kBrassDeep, width: 1),
                 borderRadius: BorderRadius.circular(2),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    for (final String line in lines)
-                      Text(
-                        line,
-                        maxLines: 1,
-                        style: brandSerif(
-                          fontSize: 27,
-                          color: const Color(0xFF33301F),
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
+              child: Stack(
+                children: <Widget>[
+                  Positioned.fill(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          for (final String line in lines)
+                            Text(
+                              line,
+                              maxLines: 1,
+                              style: brandSerif(
+                                fontSize: 27,
+                                color: const Color(0xFF33301F),
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // The ground glass's glare: a soft breath of
+                  // light across its top, as the painting's
+                  // glass carries.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 14,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[Color(0x2EFFFFFF), Color(0x00FFFFFF)],
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -9818,7 +10297,10 @@ class _RadioConsole extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(5, 6, 5, 3),
       child: Column(
         children: <Widget>[
-          // The grille: vertical bars over the speaker cloth.
+          // The grille: vertical bars over the speaker cloth,
+          // the cloth woven in the settled finish (Office
+          // Fidelity Build) — a fine crosshatch over its
+          // warm field.
           Expanded(
             flex: 5,
             child: Container(
@@ -9826,18 +10308,31 @@ class _RadioConsole extends StatelessWidget {
                 color: const Color(0xFFC9A86A),
                 borderRadius: BorderRadius.circular(4),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  for (int bar = 0; bar < 5; bar++)
-                    Container(width: 3, color: const Color(0xFF5A3A1E)),
-                ],
+              clipBehavior: Clip.antiAlias,
+              child: CustomPaint(
+                painter: _GrilleClothPainter(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      for (int bar = 0; bar < 5; bar++)
+                        Container(
+                          width: 3,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF5A3A1E),
+                            borderRadius: BorderRadius.circular(1.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 4),
-          // The dial and its knobs.
+          // The dial and its knobs: the dial glass lit from
+          // within, the knobs shaded.
           Expanded(
             flex: 3,
             child: Row(
@@ -9847,7 +10342,10 @@ class _RadioConsole extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF2A1A0D),
+                    gradient: RadialGradient(
+                      center: Alignment(-0.3, -0.3),
+                      colors: <Color>[Color(0xFF5A4632), Color(0xFF2A1A0D)],
+                    ),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -9855,7 +10353,9 @@ class _RadioConsole extends StatelessWidget {
                   width: 15,
                   height: 15,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3E3B0),
+                    gradient: const RadialGradient(
+                      colors: <Color>[Color(0xFFFFF3C4), Color(0xFFF3E3B0), Color(0xFFD9BC72)],
+                    ),
                     shape: BoxShape.circle,
                     border: Border.all(color: kBrassDeep, width: 2),
                   ),
@@ -9864,7 +10364,10 @@ class _RadioConsole extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF2A1A0D),
+                    gradient: RadialGradient(
+                      center: Alignment(-0.3, -0.3),
+                      colors: <Color>[Color(0xFF5A4632), Color(0xFF2A1A0D)],
+                    ),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -9883,6 +10386,26 @@ class _RadioConsole extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The radio grille's speaker cloth: a fine woven crosshatch
+/// in two warm tones, drawn at a cloth's own rhythm.
+class _GrilleClothPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint thread = Paint()
+      ..color = const Color(0x2E5A3A1E)
+      ..strokeWidth = 1;
+    for (double x = 2; x < size.width; x += 4) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), thread);
+    }
+    for (double y = 2; y < size.height; y += 4) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), thread);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GrilleClothPainter oldDelegate) => false;
 }
 
 /// The television console (Decision 138): a floor-standing
@@ -10368,7 +10891,9 @@ class _TelevisionMarketPicture extends StatelessWidget {
 /// One drawer front of the office desk: an inset wooden
 /// panel with a brass cup pull, an honest drawer in the
 /// desk's own manner — the fronts of the drawers that carry
-/// the eggs.
+/// the eggs. In the settled finish (Office Fidelity Build)
+/// the front carries its molding: a lit wooden face inside
+/// its groove, and the cup pull shaded as a cup stands.
 class _DeskDrawerFront extends StatelessWidget {
   const _DeskDrawerFront();
 
@@ -10376,19 +10901,33 @@ class _DeskDrawerFront extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: _kWoodLight,
-        border: Border.all(color: const Color(0xFF4A2F18), width: 2),
+        color: const Color(0xFF4A2F18),
         borderRadius: BorderRadius.circular(3),
       ),
-      child: Center(
-        child: Container(
-          width: 26,
-          height: 9,
-          decoration: const BoxDecoration(
-            color: kBrassDeep,
-            borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(9),
-              bottomRight: Radius.circular(9),
+      padding: const EdgeInsets.all(2.5),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[Color(0xFF9A7040), _kWoodLight, Color(0xFF75512F)],
+          ),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: Center(
+          child: Container(
+            width: 26,
+            height: 9,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFFE5C266), kBrassDeep],
+              ),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(9),
+                bottomRight: Radius.circular(9),
+              ),
             ),
           ),
         ),
@@ -10574,38 +11113,65 @@ class _SwivelChair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The wooden swivel chair of the settled room's
+    // painting (Office Fidelity Build): a curved top rail,
+    // turned spindles beneath it, and the leather seat —
+    // where the first drawing stood a dark slatted block.
     return Column(
       children: <Widget>[
-        // The back: the curved rail and its slats.
+        // The back: the curved rail and its spindles.
         Expanded(
           flex: 6,
-          child: Container(
-            decoration: BoxDecoration(
-              color: _kWoodDark,
-              border: Border.all(color: const Color(0xFF2A1A0D), width: 2),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(26),
-                topRight: Radius.circular(26),
-                bottomLeft: Radius.circular(4),
-                bottomRight: Radius.circular(4),
+          child: Column(
+            children: <Widget>[
+              Container(
+                height: 13,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[Color(0xFF8A6136), Color(0xFF5F3D20)],
+                  ),
+                  border: Border.all(color: const Color(0xFF2A1A0D), width: 1.5),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                    bottomLeft: Radius.circular(3),
+                    bottomRight: Radius.circular(3),
+                  ),
+                ),
               ),
-            ),
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: <Widget>[
-                for (int slat = 0; slat < 3; slat++)
-                  Container(width: 5, color: _kWoodLight),
-              ],
-            ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      for (int spindle = 0; spindle < 4; spindle++)
+                        Container(
+                          width: 4,
+                          decoration: BoxDecoration(
+                            color: _kWoodMid,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 3),
-        // The seat.
+        // The seat, in shaded leather.
         Container(
-          height: 10,
+          height: 11,
           decoration: BoxDecoration(
-            color: _kLeather,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFF8A4630), _kLeather, Color(0xFF5F2C1C)],
+            ),
             border: Border.all(color: const Color(0xFF2A1A0D), width: 1.5),
             borderRadius: BorderRadius.circular(4),
           ),
@@ -10679,7 +11245,14 @@ class _BlackBoxHead extends StatelessWidget {
           width: 48,
           height: 36,
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1B1E),
+            // The japanned case in the settled finish: a
+            // beveled black with its light caught at the top
+            // (Office Fidelity Build).
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFF333338), Color(0xFF1B1B1E), Color(0xFF101012)],
+            ),
             border: Border.all(color: const Color(0xFF000000), width: 2),
             borderRadius: BorderRadius.circular(5),
           ),
@@ -10689,18 +11262,24 @@ class _BlackBoxHead extends StatelessWidget {
               Container(width: 26, height: 3, color: dress.paper),
               const SizedBox(height: 5),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
                 decoration: BoxDecoration(
                   color: kBrassDeep,
                   borderRadius: BorderRadius.circular(2),
                 ),
-                child: Text(
-                  'W.U.',
-                  style: brandSerif(
-                    fontSize: 8,
-                    color: dress.paperBright,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1,
+                // The plate letters the maker clean, as
+                // Mockup 30 draws them.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'WESTERN UNION',
+                    maxLines: 1,
+                    style: brandSerif(
+                      fontSize: 8,
+                      color: dress.paperBright,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                 ),
               ),
@@ -10714,7 +11293,11 @@ class _BlackBoxHead extends StatelessWidget {
 }
 
 /// The ticker's dome and works, at the machine's natural
-/// measure (see _TickerMachine).
+/// measure (see _TickerMachine): a glass dome over the brass
+/// works — the tape's two spools and the strip running
+/// between them, the glass lit at its left — standing on the
+/// brass base plate, as the settled room's painting draws it
+/// (Office Fidelity Build).
 class _TickerHead extends StatelessWidget {
   const _TickerHead();
 
@@ -10726,32 +11309,84 @@ class _TickerHead extends StatelessWidget {
           width: 44,
           height: 34,
           decoration: BoxDecoration(
-            color: const Color(0xFFD8C58F),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                Color(0xFFF2E7C4),
+                Color(0xFFD8C58F),
+                Color(0xFFB89B58),
+              ],
+            ),
             border: Border.all(color: kBrassDeep, width: 2),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(22),
               topRight: Radius.circular(22),
             ),
           ),
-          child: Center(
-            child: Container(
-              width: 22,
-              height: 12,
-              decoration: BoxDecoration(
-                color: kBrassDeep,
-                borderRadius: BorderRadius.circular(3),
+          child: Stack(
+            children: <Widget>[
+              // The tape running between the spools.
+              Positioned(
+                left: 8,
+                right: 8,
+                top: 15,
+                child: Container(height: 3, color: const Color(0xFFF8F4EA)),
               ),
-            ),
+              // The two spools of the works.
+              for (final double left in <double>[6, 27])
+                Positioned(
+                  left: left,
+                  top: 10,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: kBrassDeep,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _kWoodDark, width: 1),
+                    ),
+                    child: const SizedBox(width: 11, height: 11),
+                  ),
+                ),
+              // The glass's highlight down its left.
+              Positioned(
+                left: 5,
+                top: 4,
+                child: Transform.rotate(
+                  angle: 0.18,
+                  child: Container(
+                    width: 5,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: const Color(0x59FFFFFF),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        Container(height: 8, width: 52, color: _kWoodDark),
+        // The brass base plate on its wooden foot.
+        Container(
+          height: 3,
+          width: 48,
+          decoration: BoxDecoration(
+            color: kBrassGold,
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+        Container(height: 6, width: 52, color: _kWoodDark),
       ],
     );
   }
 }
 
 /// The ticker's tape and stand, at the machine's natural
-/// measure (see _TickerMachine).
+/// measure (see _TickerMachine): the printed strip running
+/// down from the head — its print standing as ticks along
+/// the strip, as tape print reads at the room's distance —
+/// and a length of it spilled at the stand's foot, as the
+/// settled room's painting spills it across the desk.
 class _TickerTape extends StatelessWidget {
   const _TickerTape({required this.dress});
 
@@ -10768,9 +11403,27 @@ class _TickerTape extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 const SizedBox(width: 12),
-                Container(width: 9, color: dress.paper),
+                Container(
+                  width: 9,
+                  color: dress.paper,
+                  child: CustomPaint(painter: _TapePrintPainter(dress.ink)),
+                ),
                 const Spacer(),
               ],
+            ),
+          ),
+          // The spilled length at the stand's foot.
+          Container(
+            width: 58,
+            alignment: Alignment.centerLeft,
+            child: Transform.rotate(
+              angle: -0.05,
+              child: Container(
+                width: 34,
+                height: 5,
+                color: dress.paper,
+                child: CustomPaint(painter: _TapePrintPainter(dress.ink)),
+              ),
             ),
           ),
           Container(height: 10, width: 58, color: _kWoodDark),
@@ -10778,6 +11431,40 @@ class _TickerTape extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The tape's print at the room's distance: a settled rhythm
+/// of short ticks down the strip — texture standing for the
+/// print, carrying no reading.
+class _TapePrintPainter extends CustomPainter {
+  _TapePrintPainter(this.ink);
+
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint tick = Paint()..color = ink.withValues(alpha: 0.55);
+    final double step = size.height > size.width ? 5 : 4;
+    final int count = ((size.height > size.width ? size.height : size.width) / step).floor();
+    for (int i = 0; i < count; i++) {
+      final double along = 2 + i * step;
+      final double length = (i % 3 == 2) ? 0.45 : 0.7;
+      if (size.height > size.width) {
+        canvas.drawRect(
+          Rect.fromLTWH(1.5, along, size.width * length, 1.1),
+          tick,
+        );
+      } else {
+        canvas.drawRect(
+          Rect.fromLTWH(along, 1.2, 1.1, size.height * length),
+          tick,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TapePrintPainter oldDelegate) => oldDelegate.ink != ink;
 }
 
 /// The clock and the calendar, one furniture piece: the
@@ -10806,95 +11493,210 @@ class _ClockCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final String weekday =
         kWeekdayNames[DateTime(date.year, date.month, date.day).weekday - 1];
-    return Column(
-      children: <Widget>[
-        AspectRatio(aspectRatio: 1, child: _ClockFace(dress: dress)),
-        const SizedBox(height: 6),
-        Expanded(
-          child: Container(
-            key: const ValueKey<String>('room-calendar'),
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: dress.paper,
-              border: Border.all(color: _kWoodDark, width: 1.5),
-              borderRadius: BorderRadius.circular(3),
-              boxShadow: const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x330F0803),
-                  blurRadius: 3,
-                  offset: Offset(0, 1),
-                ),
-              ],
+    // The corner's measure (Office Fidelity Build): the
+    // clock and the calendar stand compact at the top of
+    // their ground, as the settled room's painting sets
+    // them — the clock at a narrower measure than the card,
+    // the ruled form whole beneath it, and the pad's printed
+    // month grid as dressing below. The form the card used
+    // to take stretched to fill the whole ground, which set
+    // the day's number down where the assistant's panel
+    // stands and hid its lower half behind her; laid
+    // compact, the month, the day, the weekday, and the
+    // year all complete above the panel's top edge, and the
+    // calendar reads whole, as the mockup reads. The whole
+    // corner is laid at its natural measure and fitted down
+    // to whatever ground the room gives it, so the form
+    // stands whole at every size the room is shown.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: 112,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            FractionallySizedBox(
+              widthFactor: 0.78,
+              child: AspectRatio(aspectRatio: 1, child: _ClockFace(dress: dress)),
             ),
-            child: Column(
-              children: <Widget>[
-                Container(
-                  width: double.infinity,
-                  // The month band carries a word, so it takes
-                  // the dress's word-carrying red — the deep
-                  // rust of Decision 106, not the bright rust
-                  // of the painting — which past the palette
-                  // turn is the forties set's own deep red.
-                  color: dress.wordRed,
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      kMonthNames[date.month - 1].toUpperCase(),
+        const SizedBox(height: 4),
+        Container(
+          key: const ValueKey<String>('room-calendar'),
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: dress.paper,
+            border: Border.all(color: _kWoodDark, width: 1.5),
+            borderRadius: BorderRadius.circular(3),
+            boxShadow: const <BoxShadow>[
+              BoxShadow(
+                color: Color(0x330F0803),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: double.infinity,
+                // The month band carries a word, so it takes
+                // the dress's word-carrying red — the deep
+                // rust of Decision 106, not the bright rust
+                // of the painting — which past the palette
+                // turn is the forties set's own deep red.
+                color: dress.wordRed,
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    kMonthNames[date.month - 1].toUpperCase(),
+                    style: brandSerif(
+                      fontSize: 12,
+                      color: dress.paper,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ),
+              ),
+              // The ruled calendar form (Dec 12, 2026): the
+              // day stands large as a plain number in the
+              // deep rust, the weekday reads plainly beneath
+              // it with no "the" after it, and the year
+              // takes the smallest line — the three lines at
+              // their natural measures with the form's
+              // hairlines between them, top-laid in the card
+              // so the form stands whole at the corner's
+              // standing measure.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 3, 6, 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      '${date.day}',
                       style: brandSerif(
-                        fontSize: 12,
-                        color: dress.paper,
+                        fontSize: 27,
+                        color: dress.wordRed,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 2,
+                        height: 1.05,
                       ),
                     ),
-                  ),
-                ),
-                // The ruled calendar form (Dec 12, 2026): the
-                // day stands large as a plain number in the
-                // deep rust, the weekday reads plainly beneath
-                // it with no "the" after it, and the year
-                // takes the smallest line. The three lines
-                // stand in one fitted block, so the card
-                // carries the form whole at any size the room
-                // is shown.
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          '${date.day}',
-                          style: brandSerif(
-                            fontSize: 30,
-                            color: dress.wordRed,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          weekday,
-                          style: brandSerif(
-                            fontSize: 12.5,
-                            color: dress.ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '${date.year}',
-                          style: brandSerif(fontSize: 11, color: dress.ink),
-                        ),
-                      ],
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 1,
+                      ),
+                      color: dress.ink.withValues(alpha: 0.35),
                     ),
-                  ),
+                    Text(
+                      weekday,
+                      style: brandSerif(
+                        fontSize: 12.5,
+                        color: dress.ink,
+                        fontWeight: FontWeight.w600,
+                        height: 1.1,
+                      ),
+                    ),
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 1,
+                      ),
+                      color: dress.ink.withValues(alpha: 0.35),
+                    ),
+                    Text(
+                      '${date.year}',
+                      style: brandSerif(
+                        fontSize: 11,
+                        color: dress.ink,
+                        height: 1.1,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      ],
+        const SizedBox(height: 5),
+            // The pad's printed month below the form, as the
+            // painting carries it: a small grid of day dots for
+            // the month standing, the room's own day ringed in
+            // the rust. Dressing only — the form above carries
+            // the date's reading.
+            _CalendarMonthGrid(date: date, dress: dress),
+          ],
+        ),
+      ),
     );
   }
+}
+
+/// The calendar pad's printed month: seven columns of day
+/// dots under a hairline, the standing day ringed in the
+/// dress's rust. Pure dressing, drawn from the date's own
+/// calendar facts.
+class _CalendarMonthGrid extends StatelessWidget {
+  const _CalendarMonthGrid({required this.date, required this.dress});
+
+  final GameDate date;
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _CalendarMonthGridPainter(date, dress),
+      child: const SizedBox(width: 64, height: 40),
+    );
+  }
+}
+
+class _CalendarMonthGridPainter extends CustomPainter {
+  _CalendarMonthGridPainter(this.date, this.dress);
+
+  final GameDate date;
+  final _RoomDress dress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final DateTime first = DateTime(date.year, date.month, 1);
+    final int daysInMonth = DateTime(date.year, date.month + 1, 0).day;
+    // Weeks open on Sunday on the pad's printing.
+    final int leadBlanks = first.weekday % 7;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, 1),
+      Paint()..color = dress.ink.withValues(alpha: 0.30),
+    );
+    final double cellW = size.width / 7;
+    const double cellH = 6.4;
+    final Paint dot = Paint()..color = dress.ink.withValues(alpha: 0.45);
+    for (int day = 1; day <= daysInMonth; day++) {
+      final int slot = leadBlanks + day - 1;
+      final Offset center = Offset(
+        (slot % 7) * cellW + cellW / 2,
+        4 + (slot ~/ 7) * cellH + cellH / 2,
+      );
+      if (day == date.day) {
+        canvas.drawCircle(center, 2.6, Paint()..color = dress.wordRed);
+        canvas.drawCircle(
+          center,
+          1.1,
+          Paint()..color = dress.paper,
+        );
+      } else {
+        canvas.drawCircle(center, 1.1, dot);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CalendarMonthGridPainter oldDelegate) =>
+      oldDelegate.date != date || oldDelegate.dress != dress;
 }
 
 /// The wall clock's face: cream, brass-rimmed, its hands at
@@ -10943,27 +11745,50 @@ class _ClockFace extends StatelessWidget {
             ),
             child: Stack(
               children: <Widget>[
+                // The hours in Roman numerals, as the
+                // settled room's painting letters its clock
+                // — the clockmaker's IIII for the four, as
+                // faces of the era were struck.
                 for (int i = 0; i < 12; i++)
                   Positioned(
                     left:
                         center.dx +
-                        (side * 0.40) *
+                        (side * 0.355) *
                             math.cos((i * 30 - 90) * math.pi / 180) -
-                        1.5,
+                        side * 0.09,
                     top:
                         center.dy +
-                        (side * 0.40) *
+                        (side * 0.355) *
                             math.sin((i * 30 - 90) * math.pi / 180) -
-                        1.5,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: dress.ink,
-                        shape: BoxShape.circle,
+                        side * 0.055,
+                    width: side * 0.18,
+                    height: side * 0.11,
+                    child: Center(
+                      child: Text(
+                        const <String>[
+                          'XII',
+                          'I',
+                          'II',
+                          'III',
+                          'IIII',
+                          'V',
+                          'VI',
+                          'VII',
+                          'VIII',
+                          'IX',
+                          'X',
+                          'XI',
+                        ][i],
+                        style: brandSerif(
+                          fontSize: side * 0.095,
+                          color: dress.ink,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                        ),
                       ),
-                      child: const SizedBox(width: 3, height: 3),
                     ),
                   ),
-                hand(272.5, side * 0.27, 4),
+                hand(272.5, side * 0.24, 4),
                 hand(30, side * 0.40, 3),
                 Center(
                   child: DecoratedBox(
@@ -11094,13 +11919,22 @@ class _Telephone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The candlestick-era desk telephone in the settled
+    // finish (Office Fidelity Build): the receiver shaded
+    // across its bar, the body a beveled black, and the
+    // dial a true rotary — a ring of finger holes around
+    // its center card.
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
         Container(
           height: 10,
           decoration: BoxDecoration(
-            color: const Color(0xFF1C1A18),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFF3A362F), Color(0xFF1C1A18)],
+            ),
             borderRadius: BorderRadius.circular(5),
           ),
         ),
@@ -11108,17 +11942,46 @@ class _Telephone extends StatelessWidget {
         Container(
           height: 30,
           decoration: BoxDecoration(
-            color: const Color(0xFF262320),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[Color(0xFF38342E), Color(0xFF262320), Color(0xFF17150F)],
+            ),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
             child: Container(
-              width: 17,
-              height: 17,
+              width: 19,
+              height: 19,
               decoration: BoxDecoration(
                 color: dress.paper,
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFF1C1A18), width: 2),
+              ),
+              child: Stack(
+                children: <Widget>[
+                  for (int i = 0; i < 8; i++)
+                    Positioned(
+                      left: 6.2 + 5.6 * math.cos(i * math.pi / 4),
+                      top: 6.2 + 5.6 * math.sin(i * math.pi / 4),
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Color(0xFF262320),
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox(width: 2.6, height: 2.6),
+                      ),
+                    ),
+                  const Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: kBrassDeep,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SizedBox(width: 4, height: 4),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -11155,7 +12018,7 @@ class _MorningPaper extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -11184,10 +12047,81 @@ class _MorningPaper extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 4),
           Container(height: 1.5, color: dress.ink.withValues(alpha: 0.6)),
-          const SizedBox(height: 5),
-          for (int i = 0; i < 3; i++) ...<Widget>[
+          const SizedBox(height: 4),
+          // The front page's photograph, as the painting
+          // carries one: a gray printed block with the soft
+          // masses of its subject — texture only; the items
+          // themselves stand in the paper the door opens.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                flex: 2,
+                child: Container(
+                  height: 14,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[Color(0xFFC0BBB0), Color(0xFF8E897C)],
+                    ),
+                  ),
+                  child: Stack(
+                    children: <Widget>[
+                      Positioned(
+                        left: 3,
+                        bottom: 0,
+                        child: Container(
+                          width: 9,
+                          height: 8,
+                          color: const Color(0xFF6E6A5E),
+                        ),
+                      ),
+                      Positioned(
+                        left: 14,
+                        bottom: 0,
+                        child: Container(
+                          width: 7,
+                          height: 11,
+                          color: const Color(0xFF7C776A),
+                        ),
+                      ),
+                      Positioned(
+                        right: 4,
+                        top: 3,
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: Color(0x99E8E4DA),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const SizedBox(width: 5, height: 5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  children: <Widget>[
+                    for (int i = 0; i < 3; i++) ...<Widget>[
+                      if (i > 0) const SizedBox(height: 4),
+                      Container(
+                        height: 2,
+                        color: dress.ink.withValues(alpha: 0.35),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          for (int i = 0; i < 2; i++) ...<Widget>[
             if (i > 0) const SizedBox(height: 4),
             Row(
               children: <Widget>[
@@ -11298,17 +12232,23 @@ class _LetterTray extends StatelessWidget {
             Container(height: 3, color: kBrassDeep),
           ],
         ),
-        const Positioned(
+        // The tray's side rails. These stood as childless
+        // ColoredBoxes, which paint nothing under the
+        // standing toolchain (see the wall's note in
+        // _OfficeRoom) — the rails have been missing from
+        // the tray as built; they stand now as painted
+        // containers (Office Fidelity Build).
+        Positioned(
           left: 0,
           top: 0,
           bottom: 0,
-          child: SizedBox(width: 3, child: ColoredBox(color: kBrassDeep)),
+          child: SizedBox(width: 3, child: Container(color: kBrassDeep)),
         ),
-        const Positioned(
+        Positioned(
           right: 0,
           top: 0,
           bottom: 0,
-          child: SizedBox(width: 3, child: ColoredBox(color: kBrassDeep)),
+          child: SizedBox(width: 3, child: Container(color: kBrassDeep)),
         ),
         Positioned(
           key: const ValueKey<String>('room-tray-badge'),
@@ -11346,7 +12286,9 @@ class _LetterTray extends StatelessWidget {
 }
 
 /// The green banker lamp between the tray and the ledger:
-/// dressing only.
+/// dressing only — its glass shade shaded across its curve,
+/// its warm light pooling beneath it, on a brass stem and
+/// base (Office Fidelity Build).
 class _BankerLamp extends StatelessWidget {
   const _BankerLamp();
 
@@ -11357,15 +12299,52 @@ class _BankerLamp extends StatelessWidget {
         Container(
           height: 16,
           decoration: const BoxDecoration(
-            color: kEraGreen,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[Color(0xFF3E8A6E), kEraGreen, Color(0xFF17453A)],
+            ),
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(16),
               topRight: Radius.circular(16),
             ),
           ),
         ),
-        Expanded(child: Container(width: 3, color: kBrassDeep)),
-        Container(height: 4, width: 22, color: kBrassDeep),
+        // The light pooled under the shade.
+        Container(
+          height: 4,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0x66FFD98A), Color(0x00FFD98A)],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Container(
+            width: 3,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: <Color>[Color(0xFFC49A3F), kBrassDeep],
+              ),
+            ),
+          ),
+        ),
+        Container(
+          height: 5,
+          width: 24,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFFE5C266), kBrassDeep],
+            ),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
       ],
     );
   }
@@ -11383,33 +12362,60 @@ class _OpenLedger extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Each page in the settled finish (Office Fidelity
+    // Build): the paper shaded toward the gutter, and the
+    // figures page carrying its red margin line down the
+    // figures column, as a ruled ledger page stands.
     Widget page(bool figures) {
       return Container(
-        color: dress.paperBright,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Column(
-          children: <Widget>[
-            for (int i = 0; i < 5; i++) ...<Widget>[
-              if (i > 0) const SizedBox(height: 5),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Container(
-                      height: 2,
-                      color: dress.ink.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  if (figures) ...<Widget>[
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 18,
-                      height: 2,
-                      color: dress.ink.withValues(alpha: 0.45),
-                    ),
-                  ],
-                ],
-              ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: figures ? Alignment.centerRight : Alignment.centerLeft,
+            end: figures ? Alignment.centerLeft : Alignment.centerRight,
+            colors: <Color>[
+              dress.paperBright,
+              Color.lerp(dress.paperBright, dress.paperShade, 0.55)!,
             ],
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Stack(
+          children: <Widget>[
+            Column(
+              children: <Widget>[
+                for (int i = 0; i < 5; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(height: 5),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Container(
+                          height: 2,
+                          color: dress.ink.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      if (figures) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 18,
+                          height: 2,
+                          color: dress.ink.withValues(alpha: 0.45),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            ),
+            if (figures)
+              Positioned(
+                right: 27,
+                top: 2,
+                bottom: 2,
+                child: Container(
+                  width: 1,
+                  color: dress.wordRed.withValues(alpha: 0.45),
+                ),
+              ),
           ],
         ),
       );
@@ -11417,7 +12423,11 @@ class _OpenLedger extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: _kLeather,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF8A4630), _kLeather, Color(0xFF542A1B)],
+        ),
         borderRadius: BorderRadius.circular(3),
         boxShadow: const <BoxShadow>[
           BoxShadow(
@@ -11432,7 +12442,17 @@ class _OpenLedger extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(child: page(false)),
-          Container(width: 3, color: _kLeather),
+          // The gutter: the spine's shadow between the pages.
+          Container(
+            width: 3,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: <Color>[Color(0xFF542A1B), Color(0xFF2E170D), Color(0xFF542A1B)],
+              ),
+            ),
+          ),
           Expanded(child: page(true)),
         ],
       ),
