@@ -429,3 +429,326 @@ UrgedSettlement? settleUrgedSale({
     urgedShares: urgedSold,
   );
 }
+
+// ---------------------------------------------------------------------------
+// The accounts' own settlements (the playthrough fix build):
+// a key account seated with cash must also LIVE — the
+// dividends its holdings earn and the resolutions its
+// delisted names come to are the account's proceeds, and
+// they credit the account, in the client's name, exactly as
+// a sale's proceeds do. The crossings are the standing
+// pack's own record — the same corporate actions and
+// delisting records the engine settles the firm's own book
+// by, read over the mornings since the book's anchor, at
+// the engine's own arithmetic, position by position. The
+// money is client money throughout (Decision 98): no figure
+// of it touches the firm's cash, and no commission stands
+// on a settlement — nothing was traded.
+// ---------------------------------------------------------------------------
+
+/// One delisting resolved inside a client's account: the
+/// name, the shares it closed, the money it paid into the
+/// account, and the morning it resolved on. The book's
+/// settlements report these to their callers so the urged
+/// record of the position can be settled by the book's own
+/// law (Decision 94) at the same morning.
+class ClientDelistingSettlement {
+  const ClientDelistingSettlement({
+    required this.companyID,
+    required this.companyName,
+    required this.shares,
+    required this.payoutCents,
+    required this.date,
+    required this.cause,
+  });
+
+  /// The company whose name left the board.
+  final String companyID;
+
+  /// The company's name, as the pack carries it.
+  final String companyName;
+
+  /// The shares the account held at the resolution.
+  final int shares;
+
+  /// The money the resolution paid into the account, in
+  /// cents: the recorded value per share over the shares.
+  final int payoutCents;
+
+  /// The morning the name delisted.
+  final GameDate date;
+
+  /// The recorded cause of the delisting.
+  final DelistingCause cause;
+}
+
+/// Settles one account's crossings over the mornings of
+/// (from, through] on the engine's standing pack: every
+/// corporate action of every name the account holds, in
+/// date order, and the delisting resolution of any name
+/// whose delisting morning falls inside the interval — the
+/// engine's own crossing order, action before delisting on
+/// a shared date, applied to the account's own holdings at
+/// the engine's own arithmetic. Cash dividends credit the
+/// account's cash; splits and stock dividends restate the
+/// holding's shares and cost (and its urged record with
+/// them) with the engine's cash-in-lieu for a fractional
+/// remainder; a delisting pays its recorded value into the
+/// account and closes the holding. [onDelisting] is called
+/// with the resolution's figures BEFORE the holding closes,
+/// so the caller's urged settlement reads the record as it
+/// stood. Returns the resolutions made. A closed account
+/// settles nothing: its record is history.
+List<ClientDelistingSettlement> settleClientAccountCrossings({
+  required GameEngine engine,
+  required ClientAccountState account,
+  required GameDate from,
+  required GameDate through,
+  void Function(ClientDelistingSettlement settlement)? onDelisting,
+}) {
+  final List<ClientDelistingSettlement> settlements =
+      <ClientDelistingSettlement>[];
+  if (account.isClosed) {
+    return settlements;
+  }
+  final MarketDataPack pack = engine.pack;
+  final List<String> heldIDs = account.holdings.keys.toList()..sort();
+  for (final String companyID in heldIDs) {
+    final Company? company = pack.company(companyID);
+    if (company == null) {
+      continue;
+    }
+    final List<CorporateAction> actions =
+        pack
+            .corporateActionLogFor(companyID)
+            ?.actionsIn(from: from, through: through) ??
+        const <CorporateAction>[];
+    final DelistingRecord? record = company.delisting;
+    final DelistingRecord? delisting =
+        (record != null &&
+            record.date.compareTo(from) > 0 &&
+            record.date.compareTo(through) <= 0 &&
+            !record.tradingContinues)
+        ? record
+        : null;
+    // One timeline for the company, the engine's own order:
+    // actions in date order, the delisting after any action
+    // on the same date.
+    final List<({GameDate date, int order, CorporateAction? action})>
+    timeline = <({GameDate date, int order, CorporateAction? action})>[
+      for (int i = 0; i < actions.length; i++)
+        (date: actions[i].date, order: i, action: actions[i]),
+      if (delisting != null)
+        (date: delisting.date, order: actions.length, action: null),
+    ];
+    timeline.sort((
+      ({GameDate date, int order, CorporateAction? action}) a,
+      ({GameDate date, int order, CorporateAction? action}) b,
+    ) {
+      final int byDate = a.date.compareTo(b.date);
+      return byDate != 0 ? byDate : a.order.compareTo(b.order);
+    });
+    for (final entry in timeline) {
+      final CorporateAction? action = entry.action;
+      if (action != null) {
+        _applyClientCorporateAction(
+          account: account,
+          pack: pack,
+          companyID: companyID,
+          action: action,
+        );
+      } else if (delisting != null) {
+        final ClientHolding? holding = account.holdings[companyID];
+        if (holding == null) {
+          continue;
+        }
+        final int payout = delisting.valuePerShareCents * holding.shares;
+        final ClientDelistingSettlement settlement =
+            ClientDelistingSettlement(
+              companyID: companyID,
+              companyName: company.name,
+              shares: holding.shares,
+              payoutCents: payout,
+              date: delisting.date,
+              cause: delisting.cause,
+            );
+        onDelisting?.call(settlement);
+        account.cashCents += payout;
+        account.holdings.remove(companyID);
+        account.history.add(
+          ClientHistoryEntry(
+            date: delisting.date,
+            text:
+                'The shares of ${company.name} were closed out '
+                'at the name\u2019s delisting, at '
+                '${formatCents(delisting.valuePerShareCents)} a '
+                'share — ${formatCents(payout)} stands in the '
+                'account.',
+          ),
+        );
+        settlements.add(settlement);
+      }
+    }
+  }
+  return settlements;
+}
+
+/// Applies one corporate action to one account's holding of
+/// a name, at the engine's own arithmetic (its crossing
+/// code, read for a client's holding): a cash dividend pays
+/// the per-share amount over the whole holding, converted
+/// once, round-half-up; a split or stock dividend restates
+/// the shares and the cost by the ratio, the fractional
+/// remainder paid in cash at the action morning's price;
+/// the recorded-only kinds move nothing.
+void _applyClientCorporateAction({
+  required ClientAccountState account,
+  required MarketDataPack pack,
+  required String companyID,
+  required CorporateAction action,
+}) {
+  final ClientHolding? holding = account.holdings[companyID];
+  if (holding == null || holding.shares <= 0) {
+    return;
+  }
+  switch (action.kind) {
+    case CorporateActionKind.split:
+    case CorporateActionKind.stockDividend:
+      final int? numerator = action.ratioNumerator;
+      final int? denominator = action.ratioDenominator;
+      if (numerator == null ||
+          denominator == null ||
+          numerator <= 0 ||
+          denominator <= 0) {
+        // A ratio action without a usable ratio is recorded
+        // only, as the engine records it: nothing is
+        // invented for it here either.
+        return;
+      }
+      final int totalUnits = holding.shares * numerator;
+      final int wholeShares = totalUnits ~/ denominator;
+      final int remainderUnits = totalUnits.remainder(denominator);
+      int basisRemoved = 0;
+      int cashInLieu = 0;
+      if (remainderUnits > 0) {
+        basisRemoved =
+            holding.totalCostCents * remainderUnits ~/ totalUnits;
+        final PricePoint? point = pack.priceOf(
+          companyID,
+          asOf: action.date,
+        );
+        if (point != null) {
+          final int numeratorCents =
+              point.closeEighths.eighths * remainderUnits * 25;
+          cashInLieu = PriceEighths.roundHalfUpDivide(
+            numeratorCents,
+            2 * denominator,
+          );
+        }
+      }
+      // The urged record restates by the same ratio, on its
+      // own figures, so the slice the firm urged keeps its
+      // share of the holding through the restatement.
+      int urgedShares = holding.urgedShares;
+      int urgedCostCents = holding.urgedCostCents;
+      if (urgedShares > 0) {
+        final int urgedTotalUnits = urgedShares * numerator;
+        final int urgedWhole = urgedTotalUnits ~/ denominator;
+        final int urgedRemainder = urgedTotalUnits.remainder(denominator);
+        int urgedBasisRemoved = 0;
+        if (urgedRemainder > 0 && urgedTotalUnits > 0) {
+          urgedBasisRemoved =
+              urgedCostCents * urgedRemainder ~/ urgedTotalUnits;
+        }
+        urgedShares = urgedWhole;
+        urgedCostCents -= urgedBasisRemoved;
+      }
+      if (cashInLieu > 0) {
+        account.cashCents += cashInLieu;
+      }
+      if (wholeShares <= 0) {
+        account.holdings.remove(companyID);
+      } else {
+        account.holdings[companyID] = ClientHolding(
+          shares: wholeShares,
+          totalCostCents: holding.totalCostCents - basisRemoved,
+          urgedShares: urgedShares,
+          urgedCostCents: urgedCostCents,
+        );
+      }
+    case CorporateActionKind.cashDividend:
+      // The per-share amount is carried in eighths of a
+      // cent; the payment converts once, for the whole
+      // holding, round-half-up — the engine's own rule.
+      final int payout = PriceEighths.roundHalfUpDivide(
+        (action.cashPerShareEighthsOfCent ?? 0) * holding.shares,
+        8,
+      );
+      if (payout > 0) {
+        account.cashCents += payout;
+      }
+    case CorporateActionKind.rights:
+    case CorporateActionKind.externalRights:
+    case CorporateActionKind.externalDistribution:
+    case CorporateActionKind.merger:
+    case CorporateActionKind.nameChange:
+      // Recorded only, as the engine records them: no money
+      // moves and no share count changes.
+      return;
+  }
+}
+
+/// Settles the key book's accounts for the turn: the
+/// crossings of (the book's anchor, today] read into every
+/// open account, and the anchor advanced to [today]. Called
+/// by the session's turn settler beside the payroll and the
+/// leases (lib/saves.dart), so the money the settlement
+/// moves has moved before the turn's write and before any
+/// figure is stated for the turn. A delisting's urged slice
+/// is settled by the book's own law where the client's
+/// record stands in the roster; where it does not, the money
+/// still settles and the urged record closes with the
+/// holding. Returns the interval settled, or null where
+/// nothing was settled — a book whose anchor has never been
+/// set (written before the anchor existed) anchors at
+/// [today] and settles nothing behind it, and a turn that
+/// does not advance the morning settles nothing.
+({GameDate from, GameDate through})? settleClientBookAccounts({
+  required GameEngine engine,
+  required ClientBookState book,
+  required GameDate today,
+  ClientRoster? roster,
+}) {
+  final GameDate? anchor = book.accountsSettledThrough;
+  if (anchor == null) {
+    book.accountsSettledThrough = today;
+    return null;
+  }
+  if (today.compareTo(anchor) <= 0) {
+    return null;
+  }
+  for (final ClientAccountState account in book.clients) {
+    settleClientAccountCrossings(
+      engine: engine,
+      account: account,
+      from: anchor,
+      through: today,
+      onDelisting: (ClientDelistingSettlement settlement) {
+        final ClientPerson? person = roster?.forClient(account.clientID);
+        if (person != null) {
+          settleUrgedSale(
+            account: account,
+            person: person,
+            companyID: settlement.companyID,
+            companyName: settlement.companyName,
+            soldShares: settlement.shares,
+            proceedsCents: settlement.payoutCents,
+            today: settlement.date,
+          );
+        }
+      },
+    );
+  }
+  book.accountsSettledThrough = today;
+  return (from: anchor, through: today);
+}

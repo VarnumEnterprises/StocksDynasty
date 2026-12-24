@@ -810,9 +810,49 @@ Set<String> _openingIDs(
   return ids;
 }
 
+/// The cash a key client's account is seated with, in cents
+/// (the playthrough fix build): a key account opens with
+/// money of its own, on the client book's own scale — the
+/// pooled book's seeded fund for one pooled client, read
+/// from the roster's own seed for the book's difficulty,
+/// taken ten times over. TUNING: the multiple is a design
+/// figure, set here — ten times the pooled client's fund
+/// (the Era 1 seeds carry $300 to a pooled client at every
+/// difficulty, so a key account opens with $3,000), a sum
+/// that works an ordinary round lot of the era's names at
+/// the desk without standing near the inner circle's seated
+/// fortunes, which are the circle's own scale and not this
+/// book's. Where a seed carries no pooled clients to read
+/// the scale from, the figure stands at the fallback below.
+/// The money is the client's, in the client's name, from
+/// the account's first morning (Decision 98's wall stands
+/// entire: it is never the firm's).
+const int kKeyClientSeatCashMultiple = 10;
+
+/// The seat cash where no pooled seed stands to read the
+/// book's scale from, in cents: $3,000, the figure the
+/// seeded books produce.
+const int kKeyClientSeatCashFallbackCents = 300000;
+
+/// The seat cash for one key account of a book, read from
+/// the roster's pooled seed for the book's difficulty: the
+/// book's own per-client fund, taken at the multiple above.
+int keyClientSeatCashCents(ClientRoster roster, String difficulty) {
+  final PooledSeed? seed = roster.pooledSeeds[difficulty];
+  if (seed == null || seed.clientCount <= 0) {
+    return kKeyClientSeatCashFallbackCents;
+  }
+  final int perClientCents = seed.combinedFundsCents ~/ seed.clientCount;
+  if (perClientCents <= 0) {
+    return kKeyClientSeatCashFallbackCents;
+  }
+  return perClientCents * kKeyClientSeatCashMultiple;
+}
+
 /// Seats a new firm's book (Decision 18): the opening faces
 /// joined on the opening morning at their starting standing,
-/// and the pooled book at its seeded aggregate.
+/// each with its own cash in its account (the playthrough
+/// fix build), and the pooled book at its seeded aggregate.
 ClientBookState seedClientBook({
   required ClientRoster roster,
   required Difficulty difficulty,
@@ -822,6 +862,10 @@ ClientBookState seedClientBook({
     roster,
     difficulty.rawValue,
     openedOn,
+  );
+  final int seatCashCents = keyClientSeatCashCents(
+    roster,
+    difficulty.rawValue,
   );
   final List<ClientAccountState> accounts = <ClientAccountState>[];
   for (final ClientPerson person in roster.people) {
@@ -833,6 +877,7 @@ ClientBookState seedClientBook({
         clientID: person.id,
         joinedOn: openedOn,
         standing: person.startingStanding,
+        cashCents: seatCashCents,
         history: <ClientHistoryEntry>[
           ClientHistoryEntry(date: openedOn, text: kClientJoinedLine),
         ],
@@ -851,6 +896,10 @@ ClientBookState seedClientBook({
       combinedFundsCents: seed.combinedFundsCents,
       standing: seed.standing,
     ),
+    // The accounts' settlements stand read from the opening
+    // morning (the playthrough fix build): nothing behind
+    // the founding is ever settled into an account.
+    accountsSettledThrough: openedOn,
   );
 }
 
@@ -894,6 +943,7 @@ bool reconcileClientBook(
             clientID: person.id,
             joinedOn: arrival,
             standing: person.startingStanding,
+            cashCents: keyClientSeatCashCents(roster, book.difficulty),
             history: <ClientHistoryEntry>[
               ClientHistoryEntry(date: arrival, text: kClientJoinedLine),
             ],

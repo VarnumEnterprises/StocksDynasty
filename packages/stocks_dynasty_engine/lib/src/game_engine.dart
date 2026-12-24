@@ -264,7 +264,25 @@ class StepReport {
 /// one identical state. The engine knows nothing about any interface.
 class GameEngine {
   final GameConfig config;
-  final MarketDataPack pack;
+
+  /// The market record the engine stands on. The engine is
+  /// founded (or restored) on one pack and reads every price,
+  /// company, action, and event from it — and, since the
+  /// playthrough fix build, the app layer may re-seat the
+  /// engine on the next era's pack of the same data set at an
+  /// era changeover ([reseatPack]): the one road by which the
+  /// standing pack ever changes, taken between steps, never
+  /// inside one. The Swift reference engine carries no
+  /// reseat — its harness games stand on one pack entire, as
+  /// this engine's golden scenarios do — so the reseat is the
+  /// Dart engine's one documented divergence, and no standing
+  /// behavior reads it: every figure the engine states is
+  /// read from the pack it stands on at the stating.
+  MarketDataPack _pack;
+
+  /// The market record the engine stands on.
+  MarketDataPack get pack => _pack;
+
   final CommissionSchedule commissions;
 
   final GameClock _clock;
@@ -289,11 +307,12 @@ class GameEngine {
 
   GameEngine({
     required this.config,
-    required this.pack,
+    required MarketDataPack pack,
     CommissionSchedule? commissions,
     required this.headBroker,
     required this.assistant,
-  })  : commissions = commissions ?? CommissionSchedule.nyseFixed,
+  })  : _pack = pack,
+        commissions = commissions ?? CommissionSchedule.nyseFixed,
         // Weekly steps are the normal speed (Decision 41). The player
         // may switch to monthly fast speed at any time.
         _clock = GameClock(
@@ -316,9 +335,10 @@ class GameEngine {
   /// restored from — the value semantics the Swift engine relies on.
   GameEngine.restoring({
     required GameSave save,
-    required this.pack,
+    required MarketDataPack pack,
     CommissionSchedule? commissions,
-  })  : config = save.config,
+  })  : _pack = pack,
+        config = save.config,
         commissions = commissions ?? CommissionSchedule.nyseFixed,
         _clock = GameClock.fromJson(save.clock.toJson()),
         _firmPortfolio = Portfolio.fromJson(save.firmPortfolio.toJson()),
@@ -327,6 +347,25 @@ class GameEngine {
         assistant = OfficeCharacter.fromJson(save.assistant.toJson()),
         _resolutionHistory = List.of(save.resolutionHistory),
         _corporateActionHistory = List.of(save.corporateActionHistory);
+
+  /// Re-seats the engine on the next market record: the app
+  /// layer's era changeover hands the engine the incoming
+  /// era's pack of the same data set, and from that moment
+  /// every price, company, corporate action, delisting, and
+  /// event the engine reads is the new pack's. Nothing else
+  /// moves: the clock, the firm's cash and positions, the
+  /// brokers, the random stream, and the histories stand
+  /// exactly as they stood — a position's company keeps its
+  /// identity across the seam, and the new pack's record of
+  /// it (its later prices, its actions, its delisting where
+  /// one stands) governs from the reseat forward. A save
+  /// taken after a reseat names the new pack as its own, the
+  /// way a save has always named the pack it was made
+  /// against. Called only between steps, at the changeover;
+  /// no step ever crosses a reseat.
+  void reseatPack(MarketDataPack next) {
+    _pack = next;
+  }
 
   // MARK: - Trading
 

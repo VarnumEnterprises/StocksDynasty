@@ -124,6 +124,123 @@ GameDataSet dataSetForPackID(String packID) {
       : GameDataSet.realWorld;
 }
 
+// ---------------------------------------------------------------------------
+// The era chain (the playthrough fix build, under the 0.17.x
+// line): a game stands on its set's founding pack at the
+// founding, and at each era changeover the game re-seats on
+// the incoming era's pack of the same set, so every era is
+// played on its own era's record — the prices that move,
+// the names that enter, the actions and delistings that
+// land. The chain is era-keyed: the pack for an era is the
+// set's pack of that era, under the dataset line's shipped
+// file names and pack identities, stated here the way the
+// founding pack's name is stated on the set itself. A pack
+// that has not landed does not break the chain: the firm
+// carries on on the pack it stands on (the founding's own
+// not-landed discipline), and the chain takes the era's
+// pack up when it lands.
+// ---------------------------------------------------------------------------
+
+/// The asset of [set]'s pack for the era of [eraIndex] (1 to
+/// 9): the record the game stands on for that era once it has
+/// landed. For the Invented Century, the trial pack of the
+/// era. For the Real World, the assembled era pack — its Era
+/// 1 pack is the dataset line's assembled whole-era pack,
+/// which stands beside the founding slice (the founding
+/// pack, December 1925 to July 1926) the game founds on.
+String eraPackAsset(GameDataSet set, int eraIndex) {
+  switch (set) {
+    case GameDataSet.inventedCentury:
+      return 'assets/packs/pack-trial-era$eraIndex.json';
+    case GameDataSet.realWorld:
+      return 'assets/packs/starter-era$eraIndex.json';
+  }
+}
+
+/// The pack identity [set]'s era pack for [eraIndex]
+/// carries, as the dataset line ships it: the name a save's
+/// pack sequence records for the era, and the name the
+/// restore checks a loaded era pack against.
+String eraPackID(GameDataSet set, int eraIndex) {
+  switch (set) {
+    case GameDataSet.inventedCentury:
+      return 'pack-trial-era$eraIndex';
+    case GameDataSet.realWorld:
+      return 'starter-era$eraIndex';
+  }
+}
+
+/// The pack identity of [set]'s founding pack, as shipped:
+/// the name every save of the set opens its pack sequence
+/// with (a restarted book opens its sequence on the pack it
+/// stands on, which the bankruptcy build states at its own
+/// seating).
+String foundingPackID(GameDataSet set) {
+  switch (set) {
+    case GameDataSet.inventedCentury:
+      return 'pack-trial-era1';
+    case GameDataSet.realWorld:
+      return 'starter-1926-h1';
+  }
+}
+
+/// The era index (1 to 9) whose pack of [set] carries
+/// [packID], or null where the identity is not one of the
+/// set's era packs. The founding pack of the Invented
+/// Century is its Era 1 pack and reads 1; the Real World
+/// founding slice is no era's pack and reads null.
+int? eraIndexOfPackID(GameDataSet set, String packID) {
+  for (int eraIndex = 1; eraIndex <= 9; eraIndex++) {
+    if (eraPackID(set, eraIndex) == packID) {
+      return eraIndex;
+    }
+  }
+  return null;
+}
+
+/// Whether [packID] names a pack of [set]'s chain: its
+/// founding pack, or one of its nine era packs. The restore
+/// reads a saved firm's pack sequence against this — a
+/// sequence naming another set's pack, or no pack the game
+/// carries, does not stand.
+bool packBelongsToSet(GameDataSet set, String packID) {
+  return packID == foundingPackID(set) ||
+      eraIndexOfPackID(set, packID) != null;
+}
+
+/// [packID]'s place in [set]'s chain, or null where the
+/// pack is not the set's: an era pack stands at its era
+/// index, and the founding pack stands at its own era, 1 —
+/// for the Invented Century the founding pack is its Era 1
+/// pack outright, and for the Real World the founding slice
+/// IS Era 1's pack for a firm founded on it. The assembled
+/// Real World Era 1 pack does not succeed the slice inside
+/// the era: the two disagree on the founding window's own
+/// board — the slice lists the founding companies from
+/// January 2, 1926, where the assembled pack lists them on
+/// their real dates (United States Steel on January 3,
+/// 1928) — so re-seating a founded firm onto it mid-era
+/// would strike names off the board the firm was founded
+/// trading. The succession waits on the data reconciling,
+/// or on the Era 2 pack landing, whose changeover carries
+/// the firm up the chain from either Era 1 pack alike.
+/// The chain only ever moves forward: a reseat — at a
+/// changeover or at a restore — takes the pack of the era
+/// the firm stands in only where that pack stands further
+/// along the chain than the pack the firm stands on, so a
+/// firm is never carried backward onto an earlier era's
+/// record.
+int? packChainPosition(GameDataSet set, String packID) {
+  final int? eraIndex = eraIndexOfPackID(set, packID);
+  if (eraIndex != null) {
+    return eraIndex;
+  }
+  if (packID == foundingPackID(set)) {
+    return 1;
+  }
+  return null;
+}
+
 /// The set the standing game stands on, for the length of the
 /// run: set by the founding as the player chooses, and by the
 /// restore from the saved firm's record before anything loads.
@@ -161,5 +278,31 @@ Future<bool> dataSetFoundingPackStandsLanded(GameDataSet set) async {
   );
   final bool landed = manifest.listAssets().contains(set.foundingPackAsset);
   _foundingPackLanded[set] = landed;
+  return landed;
+}
+
+final Map<String, bool> _eraPackLanded = <String, bool>{};
+
+/// Whether [set]'s pack for the era of [eraIndex] stands
+/// bundled with the game — landed, in the founding page's
+/// word. Read from the app's own asset manifest, as the
+/// founding pack's standing is read, and kept per set and
+/// era for the length of the run. Where the era's pack has
+/// not landed, the changeover carries the firm on on the
+/// pack it stands on, and the restore states the same
+/// standing by leaving the firm on its recorded pack.
+Future<bool> eraPackStandsLanded(GameDataSet set, int eraIndex) async {
+  final String key = '${set.storageName}:$eraIndex';
+  final bool? known = _eraPackLanded[key];
+  if (known != null) {
+    return known;
+  }
+  final AssetManifest manifest = await AssetManifest.loadFromAssetBundle(
+    rootBundle,
+  );
+  final bool landed = manifest
+      .listAssets()
+      .contains(eraPackAsset(set, eraIndex));
+  _eraPackLanded[key] = landed;
   return landed;
 }

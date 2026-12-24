@@ -1168,6 +1168,7 @@ class BankruptcyJudgment {
     this.capitalTest = false,
     this.indebtednessCents = 0,
     this.netCapitalCents = 0,
+    this.closesFirm = false,
   });
 
   /// The morning the judgment landed: a step settlement's
@@ -1214,6 +1215,21 @@ class BankruptcyJudgment {
   /// it). Zero on a judgment of the standing form.
   final int netCapitalCents;
 
+  /// Whether this judgment CLOSES the firm (the playthrough
+  /// fix build, under the 0.17.x line): the judgment found
+  /// the firm with nothing left to settle with — no cash,
+  /// and no holding that raises anything at its sacrifice
+  /// realization, and no venture standing at a mark — against
+  /// what it owed, so a Carry On settlement would raise
+  /// nothing, pay nothing, and open the same empty firm to
+  /// be judged again. A closing judgment offers no Carry On
+  /// road: the firm is closed, its closing account is read
+  /// on the judgment screen, and the new book is the road
+  /// there is. False on every judgment the firm can settle
+  /// its way out of, and on every record written before the
+  /// terminus was built.
+  final bool closesFirm;
+
   /// All that stands owing to the brokers, in cents.
   int get totalOwedCents => salaryOwedCents + shareOwedCents;
 
@@ -1243,12 +1259,14 @@ class BankruptcyJudgment {
       netCapitalCents: map['netCapitalCents'] is int
           ? map['netCapitalCents'] as int
           : 0,
+      closesFirm: map['closesFirm'] == true,
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
         'cashCents': cashCents,
         if (capitalTest) 'capitalTest': true,
+        if (closesFirm) 'closesFirm': true,
         'holdingsValueCents': holdingsValueCents,
         if (indebtednessCents != 0)
           'indebtednessCents': indebtednessCents,
@@ -1268,7 +1286,8 @@ class BankruptcyJudgment {
       other.shareOwedCents == shareOwedCents &&
       other.capitalTest == capitalTest &&
       other.indebtednessCents == indebtednessCents &&
-      other.netCapitalCents == netCapitalCents;
+      other.netCapitalCents == netCapitalCents &&
+      other.closesFirm == closesFirm;
 
   @override
   int get hashCode => Object.hash(
@@ -1280,6 +1299,7 @@ class BankruptcyJudgment {
         capitalTest,
         indebtednessCents,
         netCapitalCents,
+        closesFirm,
       );
 }
 

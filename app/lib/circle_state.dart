@@ -2132,3 +2132,49 @@ bool reconcileInnerCircle({
 
   return changed;
 }
+
+/// Settles the circle's accounts over the mornings of (from,
+/// through] (the playthrough fix build): the members'
+/// accounts are client accounts of the same standing as the
+/// key book's — seated with their own cash at their meetings,
+/// and living on it since — so their holdings' crossings
+/// settle by the same road the key book's settle by
+/// (lib/client_trading.dart): dividends credit the account,
+/// and a delisting resolves at its recorded terms, its
+/// urged slice settled by the circle's own measure where
+/// the investor's record stands in the roster. Called by
+/// the session's turn settler over the same interval the
+/// key book settled, under the book's anchor; the money is
+/// the member's throughout (Decision 98).
+void settleCircleAccounts({
+  required GameEngine engine,
+  required InnerCircleState circle,
+  required GameDate from,
+  required GameDate through,
+  CircleRoster? circleRoster,
+}) {
+  for (final CircleMemberState member in circle.members) {
+    settleClientAccountCrossings(
+      engine: engine,
+      account: member.account,
+      from: from,
+      through: through,
+      onDelisting: (ClientDelistingSettlement settlement) {
+        final CircleInvestor? investor = circleRoster?.forInvestor(
+          member.investorID,
+        );
+        if (investor != null) {
+          settleCircleUrgedSale(
+            member: member,
+            investor: investor,
+            companyID: settlement.companyID,
+            companyName: settlement.companyName,
+            soldShares: settlement.shares,
+            proceedsCents: settlement.payoutCents,
+            today: settlement.date,
+          );
+        }
+      },
+    );
+  }
+}

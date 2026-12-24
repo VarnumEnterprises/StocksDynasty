@@ -62,6 +62,7 @@ import 'advance.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'client_trading.dart';
 import 'circle_state.dart';
 import 'clients.dart';
 import 'era_state.dart';
@@ -142,6 +143,42 @@ int bankruptcyHoldingsRaisableCents({
     );
   }
   return total;
+}
+
+/// Whether the firm stands with nothing left to settle
+/// with (the playthrough fix build): no cash, and nothing
+/// the Carry On settlement could raise — its own holdings
+/// at their sacrifice realization (Decision 104) come to
+/// nothing, whether because it holds none or because none
+/// of them carries a price on the morning, and no venture
+/// of its book stands unsettled at a mark. A judgment that
+/// finds the firm standing so closes it (the judgment
+/// carries the standing, lib/bankruptcy_state.dart): there
+/// is nothing for a settlement to settle with, and a
+/// reduced firm opened on nothing would meet the same
+/// judgment at the next settlement, forever. While the
+/// firm holds anything to settle with or earn on — a cent
+/// of cash, a priced holding, a venture at a mark — this
+/// reads false and the roads stand untouched.
+bool bankruptcyFirmStandsEmpty({
+  required GameEngine engine,
+  required GameDate today,
+  VentureBookState? ventures,
+}) {
+  if (engine.firmPortfolio.cashCents > 0) {
+    return false;
+  }
+  if (bankruptcyHoldingsRaisableCents(engine: engine, today: today) > 0) {
+    return false;
+  }
+  if (ventures != null) {
+    for (final VentureHolding holding in ventures.holdings) {
+      if (!holding.settled && holding.valueCents > 0) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 /// One broker's wage-priority claim at a Carry On
@@ -355,6 +392,15 @@ bool _evaluateCapitalTest({
   if (!breach) {
     return false;
   }
+  // The terminus reads here as at the payroll's judgment
+  // (the playthrough fix build): a failing computation that
+  // finds the firm with nothing left to settle with closes
+  // it, on whichever test judged it.
+  final bool closesFirm = bankruptcyFirmStandsEmpty(
+    engine: engine,
+    today: today,
+    ventures: ventures,
+  );
   record.pendingJudgment = BankruptcyJudgment(
     judgedOn: today,
     cashCents: portfolio.cashCents,
@@ -367,6 +413,7 @@ bool _evaluateCapitalTest({
     capitalTest: true,
     indebtednessCents: indebtedness,
     netCapitalCents: netCapital,
+    closesFirm: closesFirm,
   );
   record.owingWatchSince = null;
   record.owingWatchSettledThrough = null;
@@ -385,7 +432,7 @@ bool _evaluateCapitalTest({
           '${formatCents(indebtedness)} against a net '
           'capital of ${formatCents(netCapital)} \u2014 '
           '$breachWords. The rule carries no cure window. '
-          'The choice of roads stands in front of the firm.',
+          '${closesFirm ? 'There is nothing left to settle with, and the firm is closed: its closing stands in the dynasty\u2019s record, and a new book is the road there is.' : 'The choice of roads stands in front of the firm.'}',
     );
   }
   return true;
@@ -411,7 +458,12 @@ bool _evaluateCapitalTest({
 /// the judgment land — the draft patience of the terms, so a
 /// short payroll that clears within its cycle never meets
 /// this screen. No reserve stands anywhere in the reading
-/// (Decision 102): the insolvency test alone judges.
+/// (Decision 102): the insolvency test alone judges. And a
+/// judgment that lands on a firm with nothing left to
+/// settle with — no cash, no holding that raises anything,
+/// no venture at a mark — is recorded as a closing judgment
+/// (the playthrough fix build): the firm is closed, and the
+/// new book is the only road from it.
 bool evaluateBankruptcy({
   required GameEngine engine,
   required HouseState house,
@@ -469,12 +521,23 @@ bool evaluateBankruptcy({
   if (house.lastSettledOn.serialDay <= settledThrough.serialDay) {
     return false;
   }
+  // The terminus (the playthrough fix build): a judgment
+  // that finds the firm with nothing left to settle with
+  // closes it — the standing is read on the judgment's own
+  // figures and the venture book's marks, and carried on
+  // the judgment itself.
+  final bool closesFirm = bankruptcyFirmStandsEmpty(
+    engine: engine,
+    today: today,
+    ventures: ventures,
+  );
   record.pendingJudgment = BankruptcyJudgment(
     judgedOn: today,
     cashCents: portfolio.cashCents,
     holdingsValueCents: holdingsValue,
     salaryOwedCents: house.totalSalaryOwedCents,
     shareOwedCents: house.totalShareOwedCents,
+    closesFirm: closesFirm,
   );
   record.owingWatchSince = null;
   record.owingWatchSettledThrough = null;
@@ -493,8 +556,8 @@ bool evaluateBankruptcy({
           'commission share — the cash stands at '
           '${formatCents(portfolio.cashCents)}, and everything '
           'the firm can raise, its holdings at sacrifice '
-          'prices, comes to ${formatCents(raisable)}. The '
-          'choice of roads stands in front of the firm.',
+          'prices, comes to ${formatCents(raisable)}. '
+          '${closesFirm ? 'There is nothing left to settle with, and the firm is closed: its closing stands in the dynasty\u2019s record, and a new book is the road there is.' : 'The choice of roads stands in front of the firm.'}',
     );
   }
   return true;
@@ -549,6 +612,17 @@ BankruptcyEvent applyCarryOn({
   final BankruptcyJudgment? standing = record.pendingJudgment;
   if (standing == null) {
     throw StateError('No judgment stands to carry on from.');
+  }
+  if (standing.closesFirm) {
+    // The terminus (the playthrough fix build): a judgment
+    // that closes the firm leaves no firm to carry on — the
+    // settlement would raise nothing, pay nothing, and open
+    // the same empty firm to the same judgment. The screen
+    // never offers the road on such a judgment; this guard
+    // is the settlement's own statement of the standing.
+    throw StateError(
+      'A judgment that closes the firm leaves no firm to carry on.',
+    );
   }
   final BankruptcyJudgment judgment = standing;
   final Portfolio portfolio = engine.firmPortfolio;
@@ -870,6 +944,13 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   // save, so the dynasty's next book opens in the century the
   // fallen one stood in.
   session.dataSet = oldSession.dataSet;
+  // The new book's pack sequence opens on the pack it stands
+  // on (the playthrough fix build): the restart is founded
+  // on the closed firm's own pack, as the data set comment
+  // above states, and its sequence names that pack first —
+  // the chain takes the later eras' packs up at the new
+  // book's own changeovers, forward from where it stands.
+  session.packSequence = <String>[pack.packID];
   session.clientBook = seedClientBook(
     roster: roster,
     difficulty: oldSave.config.difficulty,
@@ -977,6 +1058,30 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
         banks: banks,
         firmSeed: engine.config.seed,
       );
+    }
+    // The client accounts settle in the same chain (the
+    // playthrough fix build), as at the founding: their own
+    // crossings credited to their own accounts, and the
+    // circle's over the same interval.
+    final ClientBookState? standingBook = session.clientBook;
+    if (standingBook != null) {
+      final ({GameDate from, GameDate through})? settled =
+          settleClientBookAccounts(
+            engine: engine,
+            book: standingBook,
+            roster: roster,
+            today: engine.clock.currentDate,
+          );
+      final InnerCircleState? standingCircle = session.circle;
+      if (settled != null && standingCircle != null) {
+        settleCircleAccounts(
+          engine: engine,
+          circle: standingCircle,
+          circleRoster: circleRoster,
+          from: settled.from,
+          through: settled.through,
+        );
+      }
     }
   };
   session.bankruptcy = BankruptcyState(businessBeganOn: openedOn);
@@ -1108,6 +1213,11 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   }
   try {
     await services.store.deleteDataSetRecord(oldSession.firmID);
+  } catch (_) {
+    // Best effort only, as stated above.
+  }
+  try {
+    await services.store.deletePackSequenceRecord(oldSession.firmID);
   } catch (_) {
     // Best effort only, as stated above.
   }
@@ -1356,7 +1466,17 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        judgment.capitalTest
+                        judgment.closesFirm
+                            ? 'The cash is gone, the holdings are '
+                                  'gone, and there is nothing left '
+                                  'to settle with. The obligations '
+                                  'stand owing against a firm that '
+                                  'holds nothing at all. It happens '
+                                  'to careful houses in hard years, '
+                                  'and it has happened to this one. '
+                                  'The firm is closed. What matters '
+                                  'now is the new book.'
+                            : judgment.capitalTest
                             ? 'The annual computation has been '
                                   'read under '
                                   '${capitalTestRuleName(judgment.judgedOn)}, '
@@ -1518,6 +1638,71 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
     );
   }
 
+  /// The closing form of the screen (the playthrough fix
+  /// build): where the judgment closes the firm, the closing
+  /// is stated plainly — nothing left to settle with, the
+  /// owing discharged against the closed firm, the closing
+  /// to stand in the dynasty's Legacy record — and the one
+  /// road there is stands below it: the new book. The state
+  /// of the house above is the closing account, read in this
+  /// screen's own form, as it stands on the judgment.
+  Widget _buildClosing(
+    BankruptcyJudgment judgment,
+    Difficulty difficulty,
+  ) {
+    final Widget beginAgain = _roadPanel(
+      heading: "Begin Again at the Era's Start",
+      body:
+          'The old book closes, and a new book opens in '
+          'January 1926. The family and the name carry over, '
+          'and everything learned stays learned. The '
+          'positions, the clients, and the capital of the '
+          'closed firm are gone.',
+      terms:
+          'The terms, in figures: the new book opens with '
+          '${formatCents(difficulty.startingCapitalCents)}, '
+          'the ${bankruptcyDifficultyWord(difficulty)} '
+          'starting capital, and the opening clients of a '
+          'new firm. The closed firm\u2019s owing of '
+          '${formatCents(judgment.totalOwedCents)} dies with '
+          'the closed firm.'
+          '${bankruptcySipcSentence(judgment.judgedOn)}',
+      buttonLabel: 'Begin Again',
+      buttonSemantics: "Begin Again at the Era's Start",
+      onPressed: _working ? null : _beginAgain,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          'The Firm Is Closed',
+          style: brandSerif(
+            fontSize: 17,
+            color: kBrandNavy,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'There is nothing left to settle with: no cash in '
+          'the house, no holding that raises anything at a '
+          'sacrifice price, no venture standing at a mark. A '
+          'settlement could raise nothing and pay nothing, '
+          'and a firm opened on nothing would meet this same '
+          'judgment at the next settlement, and at every one '
+          'after it. So the firm is closed. Its owing is '
+          'discharged against the closed firm, and its '
+          'closing is written into the dynasty\u2019s record '
+          'when the new book opens. The road below is the '
+          'road there is.',
+          style: brandSerif(fontSize: 16, color: kInkBrown, height: 1.5),
+        ),
+        const SizedBox(height: 16),
+        beginAgain,
+      ],
+    );
+  }
+
   /// The two roads, side by side where the window holds
   /// them and one above the other where it does not — the
   /// mockup's panels, each with its heading, its words, its
@@ -1526,6 +1711,12 @@ class _BankruptcyPageState extends State<BankruptcyPage> {
     BankruptcyJudgment judgment,
     Difficulty difficulty,
   ) {
+    // The terminus (the playthrough fix build): a judgment
+    // that closes the firm presents the closing, not the
+    // roads — there is no Carry On from nothing.
+    if (judgment.closesFirm) {
+      return _buildClosing(judgment, difficulty);
+    }
     // The Carry On figures, read from the judgment and the
     // house's own record by the settlement's one
     // computation (Decision 105): what the wage priority

@@ -317,11 +317,14 @@ class _VentureLedgerPageState extends State<VentureLedgerPage> {
 
   /// The feed to the firm's totals, as drawn: the ruled
   /// panel under its deep-rust head restating the book's
-  /// three figures in the form the totals take them, and
-  /// beneath it the era-turn carry in the book's own words
-  /// (Ruling R-3), the pairing of desk and Ledger stated
-  /// from the Ledger's side (Decision 77), and the sources
-  /// line in the citation discipline's plain form.
+  /// figures in the form the totals take them — with the
+  /// opening book's inherited settlements stated apart
+  /// where the book carries any (the playthrough fix
+  /// build, Fix 4) — and beneath it the era-turn carry in
+  /// the book's own words (Ruling R-3), the pairing of desk
+  /// and Ledger stated from the Ledger's side (Decision
+  /// 77), and the sources line in the citation
+  /// discipline's plain form.
   Widget _totalsPanel(VentureBookState book) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -353,6 +356,19 @@ class _VentureLedgerPageState extends State<VentureLedgerPage> {
                 'Stages Settled in Cash',
                 formatCents(book.totalSettledInCashCents),
               ),
+              // The opening book's inherited settlements
+              // (the playthrough fix build, Fix 4): the fees
+              // of the stages that stood landed when the
+              // book was seated stand apart from Settled in
+              // Cash, as settled before the founding — the
+              // cash they name moved in the house's past,
+              // never in the firm's play. The line stands
+              // only where the book carries any.
+              if (book.totalSettledBeforeFoundingCents > 0)
+                _figureRow(
+                  'Settled Before the Founding',
+                  formatCents(book.totalSettledBeforeFoundingCents),
+                ),
               _figureRow(
                 'Ventures at Standing Value',
                 formatCents(book.totalValueCents),

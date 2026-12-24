@@ -29,6 +29,7 @@ import 'bankruptcy.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'client_trading.dart';
 import 'circle_state.dart';
 import 'clients.dart';
 import 'company.dart';
@@ -129,9 +130,62 @@ Future<void> openSavedFirm(
     }
     return;
   }
-  final MarketDataPack pack;
+  // The firm's pack sequence is read beside its century
+  // (the playthrough fix build): the packs the firm has
+  // stood on, in the order it stood on them, in the store's
+  // own record (lib/saves.dart). A firm whose save predates
+  // the record — or whose record cannot be read — stands on
+  // the one pack its save names: before the record existed
+  // the game stood on one pack for the whole of a game, so
+  // the save's own pack identity is its whole sequence.
+  List<String>? recordedSequence;
   try {
-    pack = await loadFoundingPack(dataSet);
+    recordedSequence = await services.store.loadPackSequenceRecord(
+      save.firmID,
+    );
+  } catch (_) {
+    recordedSequence = null;
+  }
+  final List<String> sequence = recordedSequence ?? <String>[save.packID];
+  // The pack check the restore has always made, read
+  // against the sequence: the sequence must belong to the
+  // firm's century entire, and the save's own pack identity
+  // must be the pack the sequence stands on. A save that
+  // disagrees with its sequence, or a sequence naming
+  // another set's pack, is a firm of a different market
+  // record, and it is refused below as it always has been —
+  // the check is reworked to the sequence, not removed.
+  bool sequenceStands = sequence.isNotEmpty && sequence.last == save.packID;
+  if (sequenceStands) {
+    for (final String entry in sequence) {
+      if (!packBelongsToSet(dataSet, entry)) {
+        sequenceStands = false;
+        break;
+      }
+    }
+  }
+  if (!sequenceStands) {
+    if (context.mounted) {
+      await showPlainMessage(
+        context,
+        title: 'Saved Firm',
+        message:
+            'This saved firm belongs to a different market record '
+            'than the data bundled with the game, so it cannot be '
+            'opened. The saved firm has been left untouched.',
+      );
+    }
+    return;
+  }
+  // The pack the firm stands on — the sequence's last pack —
+  // loaded by its own road: the founding pack through the
+  // founding load, an era pack through the era load.
+  final int? standingEraIndex = eraIndexOfPackID(dataSet, sequence.last);
+  MarketDataPack pack;
+  try {
+    pack = standingEraIndex == null
+        ? await loadFoundingPack(dataSet)
+        : await loadEraPack(dataSet, standingEraIndex);
   } catch (_) {
     if (context.mounted) {
       await showPlainMessage(
@@ -177,6 +231,30 @@ Future<void> openSavedFirm(
     );
     return;
   }
+  // The era's own pack, where it stands further along the
+  // chain (the playthrough fix build): a firm whose save
+  // stands in a later era than the pack it stands on — a
+  // save written before the packs chained, standing on its
+  // founding pack deep into a later era — is re-seated on
+  // its era's pack at this restore, and the sequence takes
+  // the pack up. A pack that has not landed, or that does
+  // not carry its era's own identity, leaves the firm on
+  // the pack it stands on, exactly as it stood.
+  final int eraIndex = eraForYear(save.clock.currentDate.year).index;
+  final int standingPosition = packChainPosition(dataSet, pack.packID) ?? -1;
+  if (eraIndex > standingPosition &&
+      await eraPackStandsLanded(dataSet, eraIndex)) {
+    try {
+      final MarketDataPack eraPack = await loadEraPack(dataSet, eraIndex);
+      if (eraPack.packID == eraPackID(dataSet, eraIndex)) {
+        pack = eraPack;
+        sequence.add(eraPack.packID);
+      }
+    } catch (_) {
+      // The era pack could not be read: the firm carries on
+      // on the pack it stands on.
+    }
+  }
   final GameEngine engine = GameEngine.restoring(save: save, pack: pack);
   final FirmSession session = FirmSession(
     engine: engine,
@@ -189,6 +267,13 @@ Future<void> openSavedFirm(
   // the record is written beside the save on every write from
   // here, and the firm is never carried into the other set.
   session.dataSet = dataSet;
+  // The restored firm's pack sequence rides the session
+  // beside its century (the playthrough fix build): the
+  // sequence the restore read and checked — with the era's
+  // pack taken up where the restore re-seated the firm on
+  // it — written beside the save on every write from here,
+  // and lengthened at each changeover the firm crosses.
+  session.packSequence = sequence;
   // The restored firm's client book stands beside its save (the
   // clients build, lib/client_state.dart): the saved book is read
   // back and reconciled to the save's standing morning, so the
@@ -329,6 +414,26 @@ Future<void> openSavedFirm(
       banks = null;
     }
     final LineBanks? standingBanks = banks;
+    // The rosters the client accounts' settlement reads its
+    // urged settlements against (the playthrough fix build),
+    // warmed beside the banks: a roster that cannot be read
+    // leaves the settlement's money standing — the accounts
+    // still settle — with the urged side waiting for a
+    // reading that stands.
+    ClientRoster? settlerRoster;
+    try {
+      settlerRoster = await loadClientRoster();
+    } catch (_) {
+      settlerRoster = null;
+    }
+    CircleRoster? settlerCircleRoster;
+    try {
+      settlerCircleRoster = await loadCircleRoster();
+    } catch (_) {
+      settlerCircleRoster = null;
+    }
+    final ClientRoster? standingRoster = settlerRoster;
+    final CircleRoster? standingCircleRoster = settlerCircleRoster;
     session.turnSettler = () {
       final HouseState? standingHouse = session.house;
       if (standingHouse != null) {
@@ -350,6 +455,30 @@ Future<void> openSavedFirm(
           banks: standingBanks,
           firmSeed: engine.config.seed,
         );
+      }
+      // The client accounts settle in the same chain (the
+      // playthrough fix build), as at the founding: their
+      // own crossings credited to their own accounts, and
+      // the circle's over the same interval.
+      final ClientBookState? standingBook = session.clientBook;
+      if (standingBook != null) {
+        final ({GameDate from, GameDate through})? settled =
+            settleClientBookAccounts(
+              engine: engine,
+              book: standingBook,
+              roster: standingRoster,
+              today: engine.clock.currentDate,
+            );
+        final InnerCircleState? standingCircle = session.circle;
+        if (settled != null && standingCircle != null) {
+          settleCircleAccounts(
+            engine: engine,
+            circle: standingCircle,
+            circleRoster: standingCircleRoster,
+            from: settled.from,
+            through: settled.through,
+          );
+        }
       }
     };
     // The firm's bankruptcy record restores beside the
@@ -746,6 +875,18 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
   /// plainly in place of a figure.
   MarketDataPack? _inventedPack;
 
+  /// Each listed firm's standing pack, by firm id, where the
+  /// firm stands on an era pack past its set's founding pack
+  /// (the playthrough fix build): resolved at the reload from
+  /// the firm's own pack sequence record, so a firm that has
+  /// crossed its changeovers is valued on the pack it stands
+  /// on — its holdings at its own era's prices — and not on
+  /// the founding record it left behind. A firm whose
+  /// standing pack could not be read is valued on its set's
+  /// founding pack, as every firm was before this build.
+  final Map<String, MarketDataPack> _firmStandingPacks =
+      <String, MarketDataPack>{};
+
   @override
   void initState() {
     super.initState();
@@ -817,6 +958,39 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
         inventedPack = null;
       }
     }
+    // Each firm's standing pack is resolved beside its
+    // century (the playthrough fix build): the last pack of
+    // the firm's own sequence, loaded where it is an era pack
+    // past the founding pack. A sequence that cannot be read
+    // leaves the firm on its save's own identity, and a pack
+    // that cannot be read leaves the row to the founding
+    // pack's valuation, as it always stood.
+    final Map<String, MarketDataPack> firmStandingPacks =
+        <String, MarketDataPack>{};
+    for (final SavedFirm firm in result.firms) {
+      final GameDataSet set = firmSets[firm.save.firmID]!;
+      String standingID = firm.save.packID;
+      try {
+        final List<String>? sequence = await _services.store
+            .loadPackSequenceRecord(firm.save.firmID);
+        if (sequence != null && sequence.isNotEmpty) {
+          standingID = sequence.last;
+        }
+      } catch (_) {
+        // The save's own pack identity stands, as above.
+      }
+      final int? eraIndex = eraIndexOfPackID(set, standingID);
+      if (eraIndex != null && standingID != foundingPackID(set)) {
+        try {
+          firmStandingPacks[firm.save.firmID] = await loadEraPack(
+            set,
+            eraIndex,
+          );
+        } catch (_) {
+          // The founding pack values the row, as it always has.
+        }
+      }
+    }
     if (mounted) {
       setState(() {
         _loading = false;
@@ -826,6 +1000,9 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
           ..clear()
           ..addAll(firmSets);
         _inventedPack = inventedPack;
+        _firmStandingPacks
+          ..clear()
+          ..addAll(firmStandingPacks);
       });
     }
   }
@@ -960,6 +1137,13 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
     // firm of the same name's id.
     try {
       await _services.store.deleteDataSetRecord(save.firmID);
+    } catch (_) {
+      // Best effort only, as stated above.
+    }
+    // The firm's pack sequence record goes with its data set
+    // record, on the same terms and for the same reason.
+    try {
+      await _services.store.deletePackSequenceRecord(save.firmID);
     } catch (_) {
       // Best effort only, as stated above.
     }
@@ -1098,15 +1282,21 @@ class _YourFirmsPageState extends State<YourFirmsPage> {
   /// one-line headers, and uniform row heights with long names
   /// wrapping onto two lines inside them. On a narrow window the
   /// grid scrolls sideways at its ruled minimum width.
-  /// The pack a listed firm is valued on: its own century's
-  /// founding pack (Decisions 136 and 137) — the historical
-  /// pack the page loads as its base, or the Invented Century's
-  /// pack where a firm of that set stands in the book. Null
-  /// where the firm's set's pack could not be read: the row
-  /// states the standing plainly in place of a figure, and the
-  /// firm itself still opens at its door, where the restore
-  /// states the standing in full.
+  /// The pack a listed firm is valued on: the pack the firm
+  /// stands on (the playthrough fix build) — the last pack of
+  /// its own sequence, where the reload read it — and behind
+  /// it, its own century's founding pack (Decisions 136 and
+  /// 137): the historical pack the page loads as its base, or
+  /// the Invented Century's pack where a firm of that set
+  /// stands in the book. Null where the firm's set's pack
+  /// could not be read: the row states the standing plainly
+  /// in place of a figure, and the firm itself still opens at
+  /// its door, where the restore states the standing in full.
   MarketDataPack? _packForFirm(SavedFirm firm) {
+    final MarketDataPack? standing = _firmStandingPacks[firm.save.firmID];
+    if (standing != null) {
+      return standing;
+    }
     final GameDataSet set =
         _firmSets[firm.save.firmID] ?? dataSetForPackID(firm.save.packID);
     switch (set) {

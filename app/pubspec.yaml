@@ -95,6 +95,15 @@ flutter:
     # researched populations land era by era under Decision 241.
     - assets/encyclopedia/encyclopedia-book.json
     - assets/packs/starter-1926-h1.json
+    # The Real World Data set's assembled Era 1 pack (the
+    # playthrough fix build): the dataset line's whole-era
+    # assembly, bundled byte-identical as it shipped — the
+    # pack a Real World firm stands on for Era 1 once the
+    # restore takes it up from the founding slice, through
+    # the same PackLoader. The set's later era packs are
+    # declared here as the dataset line lands them, the way
+    # the Invented Century's stand below.
+    - assets/packs/starter-era1.json
     # The Invented Century's founding pack (Decisions 136 and
     # 137): the Data lane's trial era-one pack, bundled
     # byte-identical from data-proof/trial as it shipped — the
@@ -103,6 +112,19 @@ flutter:
     # later era packs stand in assets/packs beside the starter
     # years' packs, bundled as the game comes to load them.
     - assets/packs/pack-trial-era1.json
+    # The Invented Century's later era packs (the playthrough
+    # fix build): the set's eras two through nine, bundled
+    # byte-identical from data-proof/trial as they shipped —
+    # the packs the era changeovers re-seat the engine on as
+    # each era turns, through the same PackLoader.
+    - assets/packs/pack-trial-era2.json
+    - assets/packs/pack-trial-era3.json
+    - assets/packs/pack-trial-era4.json
+    - assets/packs/pack-trial-era5.json
+    - assets/packs/pack-trial-era6.json
+    - assets/packs/pack-trial-era7.json
+    - assets/packs/pack-trial-era8.json
+    - assets/packs/pack-trial-era9.json
     # The Era 1 news deck: the dated items the morning paper
     # prints (Decision 83), built from the Chronicle record by
     # data-proof/starter-slice (NEWS-DECK-REPORT-2026-12-07-v1).

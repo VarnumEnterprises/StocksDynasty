@@ -301,6 +301,20 @@ class FirmSaveStore {
   /// as the check the record is read against (lib/firms.dart).
   static const String dataSetRecordsFolderName = 'data-sets';
 
+  /// The folder inside the saves folder where the firms' pack
+  /// sequence records stand (the playthrough fix build): one
+  /// file per firm, named for the firm as the saves are, each
+  /// carrying the sequence of packs the firm has stood on, in
+  /// the order it stood on them — the record the restore
+  /// checks the save's own pack identity against, so a firm
+  /// that has crossed its era changeovers restores on the
+  /// pack it stands on, not the pack it was founded on. A
+  /// folder of its own, for the data set records' own reason.
+  /// The record stands in the app layer's store for the data
+  /// set record's own reason: the engine's save format is the
+  /// Swift oracle's, byte for byte, and gains no field.
+  static const String packSequenceRecordsFolderName = 'pack-sequences';
+
   Future<Directory> _savesDirectory() async {
     final Directory documents = await documentsDirectory();
     final Directory saves = Directory(
@@ -1536,6 +1550,136 @@ class FirmSaveStore {
       throw const SaveStoreException(SaveStoreError.writeFailed);
     }
   }
+
+  Future<Directory> _packSequenceRecordsDirectory() async {
+    final Directory saves = await _savesDirectory();
+    final Directory records = Directory(
+      path.join(saves.path, packSequenceRecordsFolderName),
+    );
+    if (!await records.exists()) {
+      await records.create(recursive: true);
+    }
+    return records;
+  }
+
+  File _packSequenceRecordFileFor(Directory records, String firmID) {
+    return File(path.join(records.path, '$firmID.json'));
+  }
+
+  /// Writes one firm's pack sequence record beside its save,
+  /// atomically, the save's own way, as the data set record is
+  /// written. The record names the packs the firm has stood
+  /// on, in the order it stood on them, under packSequence —
+  /// the founding pack first, and the pack the firm stands on
+  /// last, which is the pack its save names. The session calls
+  /// this inside its one save chain, immediately after the
+  /// data set record, so the sequence and its firm are never
+  /// written by two hands at once.
+  Future<void> savePackSequenceRecord(
+    String firmID,
+    List<String> packSequence,
+  ) async {
+    final String bytes;
+    try {
+      bytes = canonicalJsonEncode(<String, Object?>{
+        'packSequence': <Object?>[for (final String id in packSequence) id],
+      });
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.encodingFailed);
+    }
+    final Directory records;
+    try {
+      records = await _packSequenceRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File target = _packSequenceRecordFileFor(records, firmID);
+    final File temp = File('${target.path}.tmp');
+    try {
+      await temp.writeAsString(bytes, flush: true);
+      try {
+        await temp.rename(target.path);
+      } on FileSystemException {
+        if (await target.exists()) {
+          await target.delete();
+        }
+        await temp.rename(target.path);
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
+
+  /// Reads one firm's pack sequence record back: the packs
+  /// the firm has stood on, in order, or null where no record
+  /// stands — a firm founded before the record existed, whose
+  /// sequence the restore reads as the one pack its save
+  /// names (lib/firms.dart). A record that stands but does
+  /// not decode, or carries no sequence, is decodingFailed,
+  /// and the file is left exactly as it stands; a record that
+  /// cannot be read at all is readFailed. The restore route
+  /// decides what either means for the firm.
+  Future<List<String>?> loadPackSequenceRecord(String firmID) async {
+    final Directory records;
+    try {
+      records = await _packSequenceRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    final File file = _packSequenceRecordFileFor(records, firmID);
+    if (!await file.exists()) {
+      return null;
+    }
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.readFailed);
+    }
+    try {
+      final Object? decoded = parseJson(text);
+      if (decoded is! Map<String, Object?>) {
+        throw const FormatException('The record is not a JSON object.');
+      }
+      final Object? rawSequence = decoded['packSequence'];
+      if (rawSequence is! List<Object?> || rawSequence.isEmpty) {
+        throw const FormatException('The record carries no pack sequence.');
+      }
+      final List<String> sequence = <String>[];
+      for (final Object? entry in rawSequence) {
+        if (entry is! String) {
+          throw const FormatException(
+            'The pack sequence carries a name that is not a name.',
+          );
+        }
+        sequence.add(entry);
+      }
+      return sequence;
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.decodingFailed);
+    }
+  }
+
+  /// Removes one firm's pack sequence record — the companion
+  /// of [deleteFirm] on the Your Firms Remove, as the data
+  /// set record's removal is. A file already gone is not an
+  /// error.
+  Future<void> deletePackSequenceRecord(String firmID) async {
+    final Directory records;
+    try {
+      records = await _packSequenceRecordsDirectory();
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+    final File file = _packSequenceRecordFileFor(records, firmID);
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      throw const SaveStoreException(SaveStoreError.writeFailed);
+    }
+  }
 }
 
 /// The app's own small preferences, kept apart from the firm saves:
@@ -2008,6 +2152,20 @@ class FirmSession {
   /// restore.
   GameDataSet? dataSet;
 
+  /// The packs this firm has stood on, in the order it stood
+  /// on them (the playthrough fix build): the founding pack
+  /// first, the pack the engine stands on last. The founding,
+  /// the restore, and the restart each set it beside the data
+  /// set; the era changeover appends the incoming era's pack
+  /// as the engine re-seats on it. Written inside the same
+  /// save chain immediately after the data set record, in the
+  /// store's own record ([FirmSaveStore.savePackSequenceRecord]),
+  /// so the restore can check the save's pack identity
+  /// against the sequence and stand the firm on the pack it
+  /// stands on. A session with no sequence recorded writes
+  /// its firm exactly as sessions always have.
+  List<String>? packSequence;
+
   /// Called as each turn completes, before the turn's write:
   /// the founding and the restore set it to bring the client
   /// book forward to the engine's new morning (arrivals and
@@ -2138,6 +2296,13 @@ class FirmSession {
       final GameDataSet? standingSet = dataSet;
       if (standingSet != null) {
         await services.store.saveDataSetRecord(firmID, standingSet);
+      }
+      final List<String>? standingSequence = packSequence;
+      if (standingSequence != null) {
+        await services.store.savePackSequenceRecord(
+          firmID,
+          standingSequence,
+        );
       }
       final ClientBookState? book = clientBook;
       if (book != null) {

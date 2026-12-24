@@ -700,6 +700,7 @@ class ClientBookState {
     required this.difficulty,
     required List<ClientAccountState> clients,
     required this.pooled,
+    this.accountsSettledThrough,
   }) : clients = List<ClientAccountState>.of(clients);
 
   /// The morning the book opened: the founding morning for a
@@ -716,6 +717,20 @@ class ClientBookState {
 
   /// The pooled book's aggregate standing.
   final PooledBookState pooled;
+
+  /// The morning the key accounts' own settlements stand
+  /// read through (the playthrough fix build): the dividends
+  /// and delisting resolutions of the accounts' holdings are
+  /// settled over the mornings since this anchor by the
+  /// turn's client settlement (lib/client_trading.dart), and
+  /// the anchor advances with each settlement, the
+  /// household's own anchor discipline. A book seated by a
+  /// founding carries the founding morning here. A book
+  /// written before the anchor existed reads null: its first
+  /// settlement under this build sets the anchor at its own
+  /// morning and settles nothing behind it — no history is
+  /// invented for the mornings the book stood unwatched.
+  GameDate? accountsSettledThrough;
 
   /// The account standing against one roster id, or null where
   /// the client has not joined this firm's book.
@@ -758,10 +773,15 @@ class ClientBookState {
           ClientAccountState.fromJson(entry),
       ],
       pooled: PooledBookState.fromJson(map['pooled']),
+      accountsSettledThrough: map['accountsSettledThrough'] == null
+          ? null
+          : GameDate.fromJson(map['accountsSettledThrough']),
     );
   }
 
   Map<String, Object?> toJson() => <String, Object?>{
+        if (accountsSettledThrough != null)
+          'accountsSettledThrough': accountsSettledThrough!.toJson(),
         'clients': <Object?>[
           for (final ClientAccountState account in clients) account.toJson(),
         ],
@@ -780,7 +800,8 @@ class ClientBookState {
       other.openedOn == openedOn &&
       other.difficulty == difficulty &&
       _listEquals(other.clients, clients) &&
-      other.pooled == pooled;
+      other.pooled == pooled &&
+      other.accountsSettledThrough == accountsSettledThrough;
 
   @override
   int get hashCode => Object.hash(
@@ -788,5 +809,6 @@ class ClientBookState {
         difficulty,
         Object.hashAll(clients),
         pooled,
+        accountsSettledThrough,
       );
 }

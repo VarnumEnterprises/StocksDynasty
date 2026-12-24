@@ -223,6 +223,7 @@ import 'brand.dart';
 import 'circle_state.dart';
 import 'client_state.dart';
 import 'clients.dart';
+import 'data_set.dart';
 import 'era_state.dart';
 import 'founding.dart';
 import 'house_state.dart';
@@ -1025,6 +1026,48 @@ Future<void> completeChangeover({
     ventureFeed: ventureFeedForBook(session.ventures),
   );
   era.closedEras.add(record);
+
+  // The pack turns with the era (the playthrough fix build):
+  // the closed era stands frozen on the pack it was played
+  // on — its record above was read from the living state on
+  // that pack — and the incoming era is played on its own
+  // era's pack of the firm's century. Where the era's pack
+  // stands further along the set's chain than the pack the
+  // firm stands on, and stands landed, the engine re-seats
+  // on it here, before the new era's baselines are read, and
+  // the firm's pack sequence takes the pack up, so the
+  // write below carries the new standing entire. Where the
+  // era's pack has not landed — or cannot be read, or does
+  // not carry its era's own identity — the firm carries on
+  // on the pack it stands on, the founding's own not-landed
+  // discipline, and the sequence stands as it stood.
+  final GameDataSet? standingSet = session.dataSet;
+  if (standingSet != null) {
+    final int standingPosition =
+        packChainPosition(standingSet, engine.pack.packID) ?? -1;
+    if (newSpan.index > standingPosition &&
+        await eraPackStandsLanded(standingSet, newSpan.index)) {
+      try {
+        final MarketDataPack nextPack = await loadEraPack(
+          standingSet,
+          newSpan.index,
+        );
+        if (nextPack.packID == eraPackID(standingSet, newSpan.index)) {
+          final String standingBefore = engine.pack.packID;
+          engine.reseatPack(nextPack);
+          final List<String> sequence =
+              session.packSequence ?? <String>[standingBefore];
+          if (sequence.isEmpty || sequence.last != nextPack.packID) {
+            sequence.add(nextPack.packID);
+          }
+          session.packSequence = sequence;
+        }
+      } catch (_) {
+        // The era pack could not be read: the firm carries
+        // on on the pack it stands on.
+      }
+    }
+  }
 
   // The retiring broker's generation joins the dynasty's wall
   // (Decision 46): the look as it stood, the age read at the

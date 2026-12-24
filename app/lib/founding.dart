@@ -82,6 +82,7 @@ import 'bankruptcy.dart';
 import 'bankruptcy_state.dart';
 import 'brand.dart';
 import 'client_state.dart';
+import 'client_trading.dart';
 import 'circle.dart';
 import 'circle_state.dart';
 import 'clients.dart';
@@ -656,6 +657,43 @@ Future<MarketDataPack> loadFoundingPack(GameDataSet set) {
           }),
         );
         unawaited(loadStandingEncyclopediaForesightMode());
+        return pack;
+      });
+}
+
+final Map<String, MarketDataPack> _eraPacks = <String, MarketDataPack>{};
+final Map<String, Future<MarketDataPack>> _eraPackLoads =
+    <String, Future<MarketDataPack>>{};
+
+/// The one load of a data set's pack for one era, shared by
+/// every changeover and every restore that stands on it (the
+/// playthrough fix build). The load runs through the data
+/// package's PackLoader, as the founding pack's load does,
+/// and the parsed pack is kept per set and era for the
+/// length of the run. The encyclopedia standings ride the
+/// load as they ride the founding load: a pack's own entries
+/// stand over the book by term. A failed load is never
+/// replaced by invented data: the future fails, and the
+/// caller — the changeover or the restore — answers by its
+/// own discipline.
+Future<MarketDataPack> loadEraPack(GameDataSet set, int eraIndex) {
+  final String key = '${set.storageName}:$eraIndex';
+  final MarketDataPack? ready = _eraPacks[key];
+  if (ready != null) {
+    return Future<MarketDataPack>.value(ready);
+  }
+  return _eraPackLoads[key] ??= rootBundle
+      .loadString(eraPackAsset(set, eraIndex))
+      .then((String text) async {
+        final MarketDataPack pack = const PackLoader().loadFromJsonString(
+          text,
+        );
+        _eraPacks[key] = pack;
+        unawaited(
+          ensureEncyclopediaBookLoaded().then((_) {
+            applyPackEntriesToStandingBook(pack.encyclopediaEntries);
+          }),
+        );
         return pack;
       });
 }
@@ -3440,6 +3478,13 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // firm the book restores stands in the century it was
     // founded in, and no restored game ever mixes sets.
     session.dataSet = dataSet;
+    // The firm's pack sequence opens on the founding pack
+    // (the playthrough fix build): the record the restore
+    // will check the firm's saves against, written beside
+    // the data set record in the same chain — the founding
+    // pack first, and each era's pack appended at its
+    // changeover as the engine re-seats on it.
+    session.packSequence = <String>[pack.packID];
     // The firm's client book is seated at the founding (the
     // clients build, Decisions 18 and 98): the opening book for
     // the firm's difficulty, seated as of the opening morning,
@@ -3628,6 +3673,32 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
           banks: banks,
           firmSeed: engine.config.seed,
         );
+      }
+      // The client accounts settle in the same chain (the
+      // playthrough fix build): the dividends and delisting
+      // resolutions of the accounts' own holdings over the
+      // mornings since the book's anchor credit the accounts
+      // — client money, in the clients' names — and the
+      // circle's accounts settle over the same interval.
+      final ClientBookState? standingBook = session.clientBook;
+      if (standingBook != null) {
+        final ({GameDate from, GameDate through})? settled =
+            settleClientBookAccounts(
+              engine: engine,
+              book: standingBook,
+              roster: roster,
+              today: engine.clock.currentDate,
+            );
+        final InnerCircleState? standingCircle = session.circle;
+        if (settled != null && standingCircle != null) {
+          settleCircleAccounts(
+            engine: engine,
+            circle: standingCircle,
+            circleRoster: circleRoster,
+            from: settled.from,
+            through: settled.through,
+          );
+        }
       }
     };
     // The firm's bankruptcy record is seated beside the

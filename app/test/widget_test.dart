@@ -4183,7 +4183,10 @@ void main() {
   // held. Clara Bowtie's card opens her own page (Mockup 11),
   // carrying her story as of the founding morning and no later
   // segment, her style and temperament, her standing
-  // instructions, and her account in its empty no-funds form.
+  // instructions, and her account standing funded at its
+  // seating (the playthrough fix build: a key client's account
+  // is seated with its own cash — the funds held are the pooled
+  // book's $6,000 and the three key accounts' $3,000 each).
   testWidgets('Client book opens from the office and shows the desk', (
     WidgetTester tester,
   ) async {
@@ -4202,7 +4205,7 @@ void main() {
     expect(onBook(find.text('Firm Cash')), findsOneWidget);
     expect(onBook(find.text('\$10,000')), findsOneWidget);
     expect(onBook(find.text('Client Funds Held')), findsOneWidget);
-    expect(onBook(find.text('\$6,000')), findsOneWidget);
+    expect(onBook(find.text('\$15,000')), findsOneWidget);
     expect(
       onBook(
         find.text(
@@ -4274,14 +4277,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Her account stands funded at its seating: her cash
+    // figure and her account value both read her $3,000,
+    // and the empty form stands nowhere.
+    expect(onDetail(find.text('\$3,000')), findsNWidgets(2));
     expect(
-      onDetail(
-        find.text(
-          'No funds placed yet. Shares bought for her account will '
-          'stand here.',
-        ),
-      ),
-      findsOneWidget,
+      onDetail(find.textContaining('No funds placed yet')),
+      findsNothing,
     );
   });
 
@@ -15836,9 +15838,14 @@ void main() {
   // landed stages settled into the firm's cash, and its
   // standing value, in closing order, under the totals the
   // firm's totals take. The settled-in-cash figure states
-  // what landed, in every mode: a fee is the record's own
-  // figure under any deal, and a settled holding's last
-  // value is the dealt one where the deal dealt one.
+  // what landed in play, in every mode: a fee is the
+  // record's own figure under any deal, and a settled
+  // holding's last value is the dealt one where the deal
+  // dealt one. The fees of the stages that stood landed
+  // when the opening book was seated state apart, as
+  // settled before the founding (the playthrough fix
+  // build, Fix 4): that cash moved in the house's past,
+  // never in the firm's play.
   // Expectations are read from the catalog's own data,
   // never worked out by hand.
   // ---------------------------------------------------------
@@ -15849,31 +15856,54 @@ void main() {
       openedOn: const GameDate(year: 1926, month: 1, day: 2),
     );
     // At the founding standing, each seeded holding's
-    // settled-in-cash is the fees of the stages standing
-    // landed behind the founding, read from the records
-    // themselves; the book's total is their sum.
+    // settled-in-cash counts only the fees of the stages
+    // landed in play — none, at the seating — and its
+    // settled-before-the-founding counts the fees of the
+    // stages standing landed at the seating, read from the
+    // records themselves; the book's totals are their sums.
     int expectedTotal = 0;
+    int expectedInheritedTotal = 0;
     for (final VentureHolding holding in book.holdings) {
       final VentureRecord record = holding.record!;
       int expected = 0;
+      int expectedInherited = 0;
       for (int i = 0; i < holding.stagesLanded; i++) {
         final VentureStage stage = record.stages[i];
         if (stage.kind == VentureStageKind.feesAtClosing) {
-          expected += stage.feeCents;
+          if (i < holding.stagesStandingAtSeating) {
+            expectedInherited += stage.feeCents;
+          } else {
+            expected += stage.feeCents;
+          }
         }
       }
       expect(holding.settledInCashCents, expected, reason: record.id);
+      expect(
+        holding.settledBeforeFoundingCents,
+        expectedInherited,
+        reason: record.id,
+      );
       expectedTotal += expected;
+      expectedInheritedTotal += expectedInherited;
     }
     expect(book.totalSettledInCashCents, expectedTotal);
+    expect(book.totalSettledBeforeFoundingCents, expectedInheritedTotal);
     // The Caribbean Sugar Bonds stand not yet closed at the
-    // founding: nothing of theirs has settled into cash.
+    // founding: nothing of theirs has settled either way.
     expect(book.holdingFor('standing-caribbean-sugar')!.settledInCashCents, 0);
+    expect(
+      book.holdingFor('standing-caribbean-sugar')!.settledBeforeFoundingCents,
+      0,
+    );
     // The drawing's standing book: the three fees — forty,
-    // ninety, and fifty dollars — stand settled in cash.
-    expect(book.totalSettledInCashCents, 18000);
+    // ninety, and fifty dollars — stand settled before the
+    // founding, and no part of them stands in cash: no cash
+    // of the firm's ever moved for them.
+    expect(book.totalSettledInCashCents, 0);
+    expect(book.totalSettledBeforeFoundingCents, 18000);
     // The Caribbean closing lands its fees into the cash,
-    // and the Ledger's figure moves with the landing.
+    // and the Ledger's figure moves with the landing; the
+    // inherited figure stands as it stood.
     final GameEngine engine = _foundingEngine(_ventureFixturePack());
     final VentureBookState liveBook = seedVentureBook(
       openedOn: engine.clock.currentDate,
@@ -15894,7 +15924,8 @@ void main() {
       liveBook.holdingFor(caribbean.id)!.settledInCashCents,
       fees.feeCents,
     );
-    expect(liveBook.totalSettledInCashCents, 18000 + fees.feeCents);
+    expect(liveBook.totalSettledInCashCents, fees.feeCents);
+    expect(liveBook.totalSettledBeforeFoundingCents, 18000);
   });
 
   test('The Ledger settles a final outcome into cash at '
@@ -15916,14 +15947,15 @@ void main() {
     );
     final VentureHolding holding = book.holdingFor(record.id)!;
     expect(holding.settled, isTrue);
-    // The two payments the venture ever made into the cash:
-    // the fees at its closing and its last value at the end.
-    // The marks between paid nothing, and the Ledger says so
-    // by carrying no more than these two.
-    expect(
-      holding.settledInCashCents,
-      fees.feeCents + finalStage.valueAfterCents,
-    );
+    // The two payments the venture ever made: its fees at
+    // its closing — settled before the founding, in the
+    // book the firm inherited, and carried apart — and its
+    // last value at the end, the one payment that moved
+    // into the firm's cash in play. The marks between paid
+    // nothing, and the Ledger says so by carrying no more
+    // than these two, each in its own figure.
+    expect(holding.settledBeforeFoundingCents, fees.feeCents);
+    expect(holding.settledInCashCents, finalStage.valueAfterCents);
   });
 
   test('The Ledger states the dealt outcome on Hardcore', () {
@@ -16112,8 +16144,13 @@ void main() {
     // The three figures stand in the totals row and again
     // in the panel that carries them to the firm's totals;
     // the standing value stands a third time in its plaque.
+    // The drawing's three fees stand once, in the panel's
+    // own line apart from Settled in Cash: settled before
+    // the founding, in the book the firm inherited (the
+    // playthrough fix build, Fix 4).
     expect(find.text('\$18,500'), findsNWidgets(2));
-    expect(find.text('\$180'), findsNWidgets(2));
+    expect(find.text('\$180'), findsOneWidget);
+    expect(find.text('Settled Before the Founding'), findsOneWidget);
     expect(find.text('\$19,145'), findsNWidgets(3));
     expect(find.text('Standing Value'), findsNWidgets(2));
     expect(find.text("Carried to the Firm's Totals"), findsOneWidget);
@@ -23671,6 +23708,845 @@ void main() {
       const GameDate(year: 1930, month: 1, day: 2),
     );
   });
+
+  // ---------------------------------------------------------------------
+  // The playthrough fix build (0.17.x): the packs chain at
+  // the changeovers, the key-client accounts live, and Carry
+  // On has a terminus. The proving run of the build stands
+  // in its report; these are the suite's own pins.
+  // ---------------------------------------------------------------------
+
+  test('playthrough fix: the era chain names each set\u2019s packs', () {
+    // The Invented Century: the founding pack is its Era 1
+    // pack, and the chain runs era by era to Era 9.
+    expect(
+      eraPackAsset(GameDataSet.inventedCentury, 2),
+      'assets/packs/pack-trial-era2.json',
+    );
+    expect(eraPackID(GameDataSet.inventedCentury, 9), 'pack-trial-era9');
+    expect(foundingPackID(GameDataSet.inventedCentury), 'pack-trial-era1');
+    expect(
+      packChainPosition(GameDataSet.inventedCentury, 'pack-trial-era1'),
+      1,
+    );
+    expect(
+      packChainPosition(GameDataSet.inventedCentury, 'pack-trial-era5'),
+      5,
+    );
+    // The Real World: the founding slice is Era 1's pack
+    // for a firm founded on it, standing at the same place
+    // in the chain as the assembled Era 1 pack — the
+    // assembled pack does not succeed the slice inside the
+    // era (their founding-window boards disagree).
+    expect(foundingPackID(GameDataSet.realWorld), 'starter-1926-h1');
+    expect(eraPackID(GameDataSet.realWorld, 1), 'starter-era1');
+    expect(eraPackAsset(GameDataSet.realWorld, 1),
+        'assets/packs/starter-era1.json');
+    expect(packChainPosition(GameDataSet.realWorld, 'starter-1926-h1'), 1);
+    expect(packChainPosition(GameDataSet.realWorld, 'starter-era1'), 1);
+    expect(packChainPosition(GameDataSet.realWorld, 'starter-era9'), 9);
+    // A pack of one set is no pack of the other.
+    expect(packBelongsToSet(GameDataSet.inventedCentury, 'starter-era1'),
+        isFalse);
+    expect(packBelongsToSet(GameDataSet.realWorld, 'pack-trial-era2'),
+        isFalse);
+    expect(packBelongsToSet(GameDataSet.realWorld, 'starter-era1'), isTrue);
+    expect(
+      packChainPosition(GameDataSet.inventedCentury, 'starter-1926-h1'),
+      isNull,
+    );
+  });
+
+  test('playthrough fix: the pack sequence record round-trips', () async {
+    final Directory documents = Directory.systemTemp.createTempSync(
+      'stocks-sequences-',
+    );
+    addTearDown(() {
+      if (documents.existsSync()) {
+        documents.deleteSync(recursive: true);
+      }
+    });
+    final FirmSaveStore store = SaveServices.inDirectory(documents).store;
+    expect(await store.loadPackSequenceRecord('firm-x'), isNull);
+    await store.savePackSequenceRecord('firm-x', <String>[
+      'pack-trial-era1',
+      'pack-trial-era2',
+    ]);
+    expect(
+      await store.loadPackSequenceRecord('firm-x'),
+      <String>['pack-trial-era1', 'pack-trial-era2'],
+    );
+    await store.deletePackSequenceRecord('firm-x');
+    expect(await store.loadPackSequenceRecord('firm-x'), isNull);
+  });
+
+  testWidgets(
+    'playthrough fix: the changeover re-seats the firm on the '
+    'incoming era\u2019s pack',
+    (WidgetTester tester) async {
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-changeover-',
+      );
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final MarketDataPack era1 = const PackLoader().loadFromJsonString(
+        File('assets/packs/pack-trial-era1.json').readAsStringSync(),
+      );
+      final SaveServices services = SaveServices.inDirectory(documents);
+      final GameEngine engine = _engineStandingAt(
+        era1,
+        date: const GameDate(year: 1937, month: 1, day: 4),
+        headBroker: _eraBroker(ageYears: 30),
+        assistant: _eraAssistant(),
+      );
+      // A continuing name, held across the seam.
+      final OrderOutcome bought = engine.execute(
+        const Order(
+          side: OrderSide.buy,
+          companyID: 'apex-lakes-railway',
+          shares: 10,
+        ),
+      );
+      expect(bought, isA<OrderFilled>());
+      const GameDate opened = GameDate(year: 1926, month: 1, day: 2);
+      final ClientBookState book = ClientBookState(
+        openedOn: opened,
+        difficulty: 'standard',
+        clients: <ClientAccountState>[],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+      );
+      final InnerCircleState circle = seedInnerCircle(openedOn: opened);
+      final FirmSession session = FirmSession(
+        engine: engine,
+        firmName: 'Test and Co.',
+        firmID: 'firm-playthrough-fix-01',
+        services: services,
+      );
+      session.dataSet = GameDataSet.inventedCentury;
+      session.packSequence = <String>['pack-trial-era1'];
+      session.clientBook = book;
+      session.messageTray = seedMessageTray(openedOn: opened);
+      session.house = seedHouseState(
+        openedOn: opened,
+        headBrokerName: 'Elias Chen',
+      );
+      session.bankruptcy = BankruptcyState();
+      session.circle = circle;
+      final EraState era = seedEraState(
+        engine: engine,
+        openedOn: opened,
+        book: book,
+        circle: circle,
+      );
+      session.era = era;
+      reconcileEraState(era: era, engine: engine, book: book, circle: circle);
+      expect(era.pendingChangeover, isNotNull);
+      expect(engine.pack.packID, 'pack-trial-era1');
+
+      // The changeover runs on the test's own zone, pumped
+      // the suite's way: its pack load rides the bundle, and
+      // its closing write chains on the session's own save
+      // chain — the two advance together only under pumping.
+      unawaited(
+        completeChangeover(
+          session: session,
+          result: ChangeoverDesignResult(
+            assistant: CharacterCustomization(
+              displayName: 'Ada Whitfield',
+              gender: GenderOption.woman,
+              ethnicBackground: 'European American',
+              hairStyle: 'Bob / Cloche',
+              hairColor: 'Brown',
+              ageYears: 22,
+              outfit: 'Flapper Dress',
+            ),
+          ),
+        ),
+      );
+      // The wait stands on the written save and its
+      // sequence record, not on the reseat: the reseat
+      // lands mid-changeover, and the write that carries
+      // the new standing is the changeover's own last
+      // step, its chain advancing under the pumping.
+      await _settleUntilLong(
+        tester,
+        () =>
+            _readOnlySavedFirm(documents)?.packID == 'pack-trial-era2' &&
+            File(
+              '${documents.path}/saves/pack-sequences/'
+              '${session.firmID}.json',
+            ).existsSync(),
+      );
+
+      // The engine stands on Era 2's pack, the sequence names
+      // it, the holding carried across untouched, and the
+      // written save and record carry the new standing.
+      expect(engine.pack.packID, 'pack-trial-era2');
+      expect(session.packSequence, <String>[
+        'pack-trial-era1',
+        'pack-trial-era2',
+      ]);
+      expect(engine.firmPortfolio.sharesOf('apex-lakes-railway'), 10);
+      expect(engine.pack.company('victory-aircraft'), isNotNull);
+      late final GameSave saved;
+      late final List<String>? savedSequence;
+      await tester.runAsync(() async {
+        saved = await services.store.loadFirm(session.firmID);
+        savedSequence = await services.store.loadPackSequenceRecord(
+          session.firmID,
+        );
+      });
+      expect(saved.packID, 'pack-trial-era2');
+      expect(savedSequence, <String>['pack-trial-era1', 'pack-trial-era2']);
+    },
+  );
+
+  testWidgets(
+    'playthrough fix: a firm standing on its era pack restores '
+    'on it',
+    (WidgetTester tester) async {
+      // The restore's own composition, at the level the
+      // store and the loaders carry it: the office road the
+      // restore opens is the suite's standing tests' own
+      // (the tour tests walk it whole); what this build
+      // changed is what the restore reads and checks, and
+      // that is what stands proved here.
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-restore-era-',
+      );
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final SaveServices services = SaveServices.inDirectory(documents);
+      final MarketDataPack era2 = const PackLoader().loadFromJsonString(
+        File('assets/packs/pack-trial-era2.json').readAsStringSync(),
+      );
+      final GameEngine standing = _engineStandingAt(
+        era2,
+        date: const GameDate(year: 1937, month: 3, day: 1),
+        headBroker: _eraBroker(ageYears: 41),
+        assistant: _eraAssistant(),
+      );
+      expect(
+        standing.execute(
+          const Order(
+            side: OrderSide.buy,
+            companyID: 'apex-lakes-railway',
+            shares: 10,
+          ),
+        ),
+        isA<OrderFilled>(),
+      );
+      final GameSave save = standing.makeSave(
+        firmID: 'firm-playthrough-fix-02',
+        firmName: 'Test and Co.',
+      );
+      late final List<String> sequence;
+      await tester.runAsync(() async {
+        await services.store.saveFirm(save);
+        await services.store.saveDataSetRecord(
+          save.firmID,
+          GameDataSet.inventedCentury,
+        );
+        await services.store.savePackSequenceRecord(save.firmID, <String>[
+          'pack-trial-era1',
+          'pack-trial-era2',
+        ]);
+        sequence =
+            (await services.store.loadPackSequenceRecord(save.firmID))!;
+      });
+
+      // The restore's reading: the sequence stands beside
+      // the save, its last entry is the save's own pack, and
+      // every entry belongs to the firm's century.
+      expect(sequence.last, save.packID);
+      for (final String entry in sequence) {
+        expect(packBelongsToSet(GameDataSet.inventedCentury, entry), isTrue);
+      }
+      // The standing pack loads by its own road — an era
+      // pack through the era load — and the firm re-seats
+      // on it whole: pack, date, and holdings as they stood.
+      late final MarketDataPack pack;
+      await tester.runAsync(() async {
+        pack = await loadEraPack(
+          GameDataSet.inventedCentury,
+          eraIndexOfPackID(GameDataSet.inventedCentury, sequence.last)!,
+        );
+      });
+      final GameEngine restored = GameEngine.restoring(
+        save: save,
+        pack: pack,
+      );
+      expect(restored.pack.packID, 'pack-trial-era2');
+      expect(
+        restored.clock.currentDate,
+        const GameDate(year: 1937, month: 3, day: 1),
+      );
+      expect(restored.firmPortfolio.sharesOf('apex-lakes-railway'), 10);
+    },
+  );
+
+  test(
+    'playthrough fix: a sequence naming another set\u2019s pack '
+    'fails the restore\u2019s check',
+    () {
+      // The check the restore has always made, reworked to
+      // the sequence: every entry must belong to the firm's
+      // century, and the sequence must stand on the save's
+      // own pack. A Real World pack in an Invented Century
+      // sequence fails the first; a sequence standing on
+      // any pack but the save's fails the second.
+      expect(
+        packBelongsToSet(GameDataSet.inventedCentury, 'starter-era1'),
+        isFalse,
+      );
+      expect(
+        packBelongsToSet(GameDataSet.realWorld, 'pack-trial-era2'),
+        isFalse,
+      );
+      expect(
+        packBelongsToSet(GameDataSet.inventedCentury, 'pack-trial-era2'),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'playthrough fix: a Real World firm restores on its '
+    'founding slice, the assembled Era 1 pack not succeeding '
+    'it inside the era',
+    (WidgetTester tester) async {
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-restore-h1-',
+      );
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final SaveServices services = SaveServices.inDirectory(documents);
+      final MarketDataPack slice = const PackLoader().loadFromJsonString(
+        File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+      );
+      final GameEngine standing = _engineStandingAt(
+        slice,
+        date: const GameDate(year: 1926, month: 6, day: 1),
+        headBroker: _eraBroker(ageYears: 34),
+        assistant: _eraAssistant(),
+      );
+      final GameSave save = standing.makeSave(
+        firmID: 'firm-playthrough-fix-03',
+        firmName: 'Test and Co.',
+      );
+      expect(save.packID, 'starter-1926-h1');
+      late final List<String> sequence;
+      await tester.runAsync(() async {
+        await services.store.saveFirm(save);
+        await services.store.saveDataSetRecord(
+          save.firmID,
+          GameDataSet.realWorld,
+        );
+        await services.store.savePackSequenceRecord(save.firmID, <String>[
+          'starter-1926-h1',
+        ]);
+        sequence =
+            (await services.store.loadPackSequenceRecord(save.firmID))!;
+      });
+      expect(sequence.last, save.packID);
+      // The slice is no era's pack: the standing pack loads
+      // by the founding road, and the firm re-seats on it.
+      expect(
+        eraIndexOfPackID(GameDataSet.realWorld, sequence.last),
+        isNull,
+      );
+      late final MarketDataPack pack;
+      await tester.runAsync(() async {
+        pack = await loadFoundingPack(GameDataSet.realWorld);
+      });
+      final GameEngine restored = GameEngine.restoring(
+        save: save,
+        pack: pack,
+      );
+      expect(restored.pack.packID, 'starter-1926-h1');
+      // And no reseat stands against it: the slice's place
+      // in the chain is its own era's, so the restore's
+      // forward-only rule leaves the firm on the board it
+      // was founded trading — the assembled Era 1 pack,
+      // whose companies list on their real dates (United
+      // States Steel on January 3, 1928, where the slice
+      // lists it from January 2, 1926), does not succeed it
+      // inside the era.
+      expect(
+        packChainPosition(GameDataSet.realWorld, 'starter-1926-h1'),
+        eraForYear(1926).index,
+      );
+    },
+  );
+
+  test('playthrough fix: key clients are seated with their own cash', () {
+    final ClientRoster roster = parseClientRoster(
+      File('assets/clients/era1-clients.json').readAsStringSync(),
+    );
+    // The book's own scale: $300 stands to one pooled client
+    // in the Era 1 seed at every difficulty, and a key
+    // account opens with ten times it.
+    expect(keyClientSeatCashCents(roster, 'standard'), 300000);
+    final ClientBookState book = seedClientBook(
+      roster: roster,
+      difficulty: Difficulty.standard,
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    expect(book.clients, hasLength(3));
+    for (final ClientAccountState account in book.clients) {
+      expect(account.cashCents, 300000);
+    }
+    expect(
+      book.accountsSettledThrough,
+      const GameDate(year: 1926, month: 1, day: 2),
+    );
+    // An arrival seats with the same cash: the fourth face
+    // of the roster's order reaches the book a month in.
+    reconcileClientBook(
+      book,
+      roster,
+      const GameDate(year: 1926, month: 2, day: 2),
+    );
+    final ClientAccountState? arrived = book.accountFor('louie-strongarm');
+    expect(arrived, isNotNull);
+    expect(arrived!.cashCents, 300000);
+    expect(book.accountFor('josie-bacon'), isNull);
+  });
+
+  test('playthrough fix: a client account\u2019s dividends credit it', () {
+    final MarketDataPack era1 = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era1.json').readAsStringSync(),
+    );
+    final GameEngine engine = _foundingEngine(era1);
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'clara-bowtie',
+      joinedOn: const GameDate(year: 1926, month: 1, day: 2),
+      standing: 50,
+      cashCents: 300000,
+      holdings: <String, ClientHolding>{
+        'apex-lakes-railway': const ClientHolding(
+          shares: 100,
+          totalCostCents: 500000,
+        ),
+      },
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[account],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+      accountsSettledThrough: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    // The March 13 dividend: 298 eighths of a cent a share
+    // over 100 shares, converted once, round-half-up — 3725.
+    final settled = settleClientBookAccounts(
+      engine: engine,
+      book: book,
+      today: const GameDate(year: 1926, month: 4, day: 1),
+    );
+    expect(settled, isNotNull);
+    expect(account.cashCents, 303725);
+    expect(
+      book.accountsSettledThrough,
+      const GameDate(year: 1926, month: 4, day: 1),
+    );
+    // The same interval settles nothing twice.
+    expect(
+      settleClientBookAccounts(
+        engine: engine,
+        book: book,
+        today: const GameDate(year: 1926, month: 4, day: 1),
+      ),
+      isNull,
+    );
+    expect(account.cashCents, 303725);
+    // The June 12 dividend: 387 over 100 shares is 4837.5,
+    // settled round-half-up at 4838.
+    settleClientBookAccounts(
+      engine: engine,
+      book: book,
+      today: const GameDate(year: 1926, month: 7, day: 1),
+    );
+    expect(account.cashCents, 303725 + 4838);
+    // Client money throughout: the firm's cash never moved.
+    expect(engine.firmPortfolio.cashCents, 1000000);
+  });
+
+  test(
+    'playthrough fix: a client holding resolves at its delisting',
+    () {
+      final MarketDataPack era2 = const PackLoader().loadFromJsonString(
+        File('assets/packs/pack-trial-era2.json').readAsStringSync(),
+      );
+      final GameEngine engine = _engineStandingAt(
+        era2,
+        date: const GameDate(year: 1949, month: 1, day: 1),
+        headBroker: _eraBroker(ageYears: 40),
+        assistant: _eraAssistant(),
+      );
+      final ClientPerson person = ClientPerson(
+        id: 'clara-bowtie',
+        name: 'Clara Bowtie',
+        pronoun: 'she',
+        investsIn: 'Bakeries',
+        controlStyle: ClientControlStyle.discretionary,
+        styleLine: 'A careful holder.',
+        instructionLine: 'Hold what pays.',
+        temperament: ClientTemperament.measured,
+        startingStanding: 50,
+        spanStart: const GameDate(year: 1926, month: 1, day: 1),
+        spanEnd: const GameDate(year: 1960, month: 1, day: 1),
+        exitDate: null,
+        exitDateIsDay: false,
+        exitLine: null,
+        bioSegments: const <ClientBioSegment>[],
+      );
+      final ClientRoster roster = ClientRoster(
+        people: <ClientPerson>[person],
+        openingCounts: const <String, int>{},
+        pooledSeeds: const <String, PooledSeed>{},
+        pooledFlavor: '',
+      );
+      final ClientAccountState account = ClientAccountState(
+        clientID: 'clara-bowtie',
+        joinedOn: const GameDate(year: 1949, month: 1, day: 1),
+        standing: 50,
+        cashCents: 1000,
+        holdings: <String, ClientHolding>{
+          'pioneer-baking': const ClientHolding(
+            shares: 10,
+            totalCostCents: 20000,
+            urgedShares: 10,
+            urgedCostCents: 20000,
+          ),
+        },
+      );
+      final ClientBookState book = ClientBookState(
+        openedOn: const GameDate(year: 1949, month: 1, day: 1),
+        difficulty: 'standard',
+        clients: <ClientAccountState>[account],
+        pooled: PooledBookState(
+          clientCount: 20,
+          combinedFundsCents: 600000,
+          standing: 60,
+        ),
+        accountsSettledThrough: const GameDate(year: 1949, month: 1, day: 1),
+      );
+      // Pioneer Baking is wound up on May 2, 1949 at $23.50
+      // a share on Era 2's record: the account takes $235,
+      // the holding closes, the closing stands in its
+      // history, and the urged slice's gain moves standing.
+      settleClientBookAccounts(
+        engine: engine,
+        book: book,
+        roster: roster,
+        today: const GameDate(year: 1949, month: 6, day: 1),
+      );
+      expect(account.cashCents, 1000 + 23500);
+      expect(account.holdings, isEmpty);
+      expect(
+        account.history.any(
+          (ClientHistoryEntry entry) => entry.text.contains('closed out'),
+        ),
+        isTrue,
+      );
+      expect(account.standing, 55);
+    },
+  );
+
+  test('playthrough fix: a split restates a client holding', () {
+    final MarketDataPack era2 = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era2.json').readAsStringSync(),
+    );
+    final GameEngine engine = _engineStandingAt(
+      era2,
+      date: const GameDate(year: 1941, month: 3, day: 10),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final ClientAccountState account = ClientAccountState(
+      clientID: 'henry-fjord',
+      joinedOn: const GameDate(year: 1941, month: 3, day: 10),
+      standing: 50,
+      cashCents: 5000,
+      holdings: <String, ClientHolding>{
+        'apex-lakes-railway': const ClientHolding(
+          shares: 10,
+          totalCostCents: 12000,
+          urgedShares: 10,
+          urgedCostCents: 12000,
+        ),
+      },
+    );
+    final ClientBookState book = ClientBookState(
+      openedOn: const GameDate(year: 1941, month: 3, day: 10),
+      difficulty: 'standard',
+      clients: <ClientAccountState>[account],
+      pooled: PooledBookState(
+        clientCount: 20,
+        combinedFundsCents: 600000,
+        standing: 60,
+      ),
+      accountsSettledThrough: const GameDate(year: 1941, month: 3, day: 10),
+    );
+    // The two-for-one split of March 15, 1941, in a window
+    // carrying no dividend: shares and the urged record
+    // double, cost and cash stand.
+    settleClientBookAccounts(
+      engine: engine,
+      book: book,
+      today: const GameDate(year: 1941, month: 3, day: 20),
+    );
+    final ClientHolding holding = account.holdings['apex-lakes-railway']!;
+    expect(holding.shares, 20);
+    expect(holding.totalCostCents, 12000);
+    expect(holding.urgedShares, 20);
+    expect(holding.urgedCostCents, 12000);
+    expect(account.cashCents, 5000);
+  });
+
+  test('playthrough fix: an empty firm\u2019s judgment closes it', () {
+    final MarketDataPack era1 = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era1.json').readAsStringSync(),
+    );
+    // The empty firm: no cash, no holdings, a payroll owing.
+    final GameEngine engine = _foundingEngine(era1);
+    engine.firmPortfolio.debitCash(engine.firmPortfolio.cashCents);
+    final HouseState house = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    house.headBroker.salaryOwedCents = 5000;
+    final BankruptcyState record = BankruptcyState();
+    // The first unpayable settlement opens the watch; the
+    // judgment waits for a further settlement, as it always
+    // has (the grace watch stands entire).
+    expect(
+      evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: const GameDate(year: 1926, month: 2, day: 1),
+      ),
+      isFalse,
+    );
+    expect(record.pendingJudgment, isNull);
+    house.lastSettledOn = const GameDate(year: 1926, month: 3, day: 1);
+    expect(
+      evaluateBankruptcy(
+        engine: engine,
+        house: house,
+        record: record,
+        today: const GameDate(year: 1926, month: 3, day: 2),
+      ),
+      isTrue,
+    );
+    final BankruptcyJudgment judgment = record.pendingJudgment!;
+    expect(judgment.cashCents, 0);
+    expect(judgment.holdingsValueCents, 0);
+    expect(judgment.closesFirm, isTrue);
+    // And the closing judgment round-trips with the record.
+    final BankruptcyState restored = BankruptcyState.fromJson(
+      parseJson(record.encodeCanonical()),
+    );
+    expect(restored.pendingJudgment, judgment);
+    // No Carry On stands from a closing judgment.
+    expect(
+      () => applyCarryOn(
+        engine: engine,
+        record: record,
+        today: const GameDate(year: 1926, month: 3, day: 2),
+      ),
+      throwsStateError,
+    );
+
+    // The control: a firm holding anything to settle with
+    // is judged in the standing form, its roads untouched.
+    final GameEngine holding = _foundingEngine(era1);
+    final OrderOutcome bought = holding.execute(
+      const Order(
+        side: OrderSide.buy,
+        companyID: 'apex-lakes-railway',
+        shares: 10,
+      ),
+    );
+    expect(bought, isA<OrderFilled>());
+    holding.firmPortfolio.debitCash(holding.firmPortfolio.cashCents);
+    final int holdingsValue = bankruptcyHoldingsRaisableCents(
+      engine: holding,
+      today: const GameDate(year: 1926, month: 1, day: 2),
+    );
+    expect(holdingsValue, greaterThan(0));
+    final HouseState house2 = seedHouseState(
+      openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      headBrokerName: 'Elias Chen',
+    );
+    house2.headBroker.salaryOwedCents = holdingsValue + 5000;
+    final BankruptcyState record2 = BankruptcyState();
+    evaluateBankruptcy(
+      engine: holding,
+      house: house2,
+      record: record2,
+      today: const GameDate(year: 1926, month: 2, day: 1),
+    );
+    house2.lastSettledOn = const GameDate(year: 1926, month: 3, day: 1);
+    evaluateBankruptcy(
+      engine: holding,
+      house: house2,
+      record: record2,
+      today: const GameDate(year: 1926, month: 3, day: 2),
+    );
+    expect(record2.pendingJudgment, isNotNull);
+    expect(record2.pendingJudgment!.closesFirm, isFalse);
+  });
+
+  testWidgets(
+    'playthrough fix: the bankruptcy screen reads the closing '
+    'where the judgment closes the firm',
+    (WidgetTester tester) async {
+      final Directory documents = Directory.systemTemp.createTempSync(
+        'stocks-closing-',
+      );
+      addTearDown(() {
+        if (documents.existsSync()) {
+          documents.deleteSync(recursive: true);
+        }
+      });
+      final MarketDataPack pack = const PackLoader().loadFromJsonString(
+        File('assets/packs/starter-1926-h1.json').readAsStringSync(),
+      );
+      FirmSession sessionFor(BankruptcyJudgment judgment) {
+        final FirmSession session = FirmSession(
+          engine: _foundingEngine(pack),
+          firmName: 'Test and Co.',
+          firmID: 'firm-playthrough-fix-04',
+          services: SaveServices.inDirectory(documents),
+        );
+        session.bankruptcy = BankruptcyState(
+          pendingJudgment: judgment,
+        );
+        return session;
+      }
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BankruptcyPage(
+            session: sessionFor(
+              const BankruptcyJudgment(
+                judgedOn: GameDate(year: 1931, month: 10, day: 24),
+                cashCents: 0,
+                holdingsValueCents: 0,
+                salaryOwedCents: 5000,
+                shareOwedCents: 0,
+                closesFirm: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('The Firm Is Closed'), findsOneWidget);
+      expect(find.text('Carry On'), findsNothing);
+      expect(find.text('Begin Again'), findsOneWidget);
+
+      // The control: a standing judgment keeps both roads.
+      // (The tree is cleared first: the page reads its
+      // judgment once, at its state's creation.)
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BankruptcyPage(
+            session: sessionFor(
+              const BankruptcyJudgment(
+                judgedOn: GameDate(year: 1931, month: 10, day: 24),
+                cashCents: 0,
+                holdingsValueCents: 12000,
+                salaryOwedCents: 5000,
+                shareOwedCents: 0,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('The Firm Is Closed'), findsNothing);
+      expect(find.text('Carry On'), findsOneWidget);
+      expect(find.text('Begin Again'), findsOneWidget);
+    },
+  );
+
+  test(
+    'playthrough fix: the seeded book\u2019s fees stand settled '
+    'before the founding, never in cash',
+    () {
+      final VentureBookState book = seedVentureBook(
+        openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      );
+      // Every seeded holding carries its seating count from
+      // its record's seeded standing.
+      for (final VentureHolding holding in book.holdings) {
+        expect(
+          holding.stagesStandingAtSeating,
+          holding.record!.seededStagesLanded,
+          reason: holding.recordID,
+        );
+        expect(holding.settledInCashCents, 0, reason: holding.recordID);
+      }
+      // The drawing's three fees — $40, $90, and $50 — stand
+      // in the inherited figure entire, and no part of them
+      // stands in Settled in Cash: no cash of the firm's
+      // ever moved for them. The book's other standings are
+      // untouched: $18,500 committed, $19,145 at value.
+      expect(book.totalSettledInCashCents, 0);
+      expect(book.totalSettledBeforeFoundingCents, 18000);
+      expect(book.totalCommittedCents, 1850000);
+      expect(book.totalValueCents, 1914500);
+      // The seating count round-trips with the book.
+      final VentureBookState restored = VentureBookState.fromJson(
+        parseJson(book.encodeCanonical()),
+      );
+      expect(restored, book);
+      // And a book written before the count existed reads
+      // it from the records' seeded standings: strip the
+      // field from the written form, and the same book
+      // reads back.
+      final Map<String, Object?> written =
+          (parseJson(book.encodeCanonical()) as Map)
+              .cast<String, Object?>();
+      for (final Object? entry in written['holdings'] as List) {
+        (entry as Map).remove('stagesStandingAtSeating');
+      }
+      expect(VentureBookState.fromJson(written), book);
+      // A holding taken in play carries no inheritance.
+      final VentureHolding taken = VentureHolding(
+        recordID: 'standing-caribbean-sugar',
+        committedCents: 350000,
+        paidCents: 0,
+        valueCents: 350000,
+        stagesLanded: 0,
+        acceptedOn: const GameDate(year: 1926, month: 1, day: 2),
+      );
+      expect(taken.stagesStandingAtSeating, 0);
+      expect(taken.settledBeforeFoundingCents, 0);
+    },
+  );
 }
 
 /// Reads the preferences' settled-tour record through a fresh
