@@ -255,6 +255,34 @@
     "day": 6
    },
    "note": "Invented company of the trial set. A frozen foods house of the supermarket age. This company is invented; no such company traded."
+  },
+  {
+   "id": "mck-records",
+   "name": "MCK Records",
+   "eraAbbreviation": "MCK Records",
+   "eraAbbreviationVerification": "unverified",
+   "modernSymbolVerification": "unverified",
+   "industry": "Music and Recorded Entertainment",
+   "listingDate": {
+    "year": 2010,
+    "month": 6,
+    "day": 19
+   },
+   "note": "Mock company of the trial set, dressed on a real house: MCK Records, the Michigan independent record label founded in 2009 by Mckeel, its owner, founder, and Artist-in-Charge. In this set the label comes to market in 2010 in one of the great offerings of its era and trades on as a large and successful listing. This company is invented; no such company traded."
+  },
+  {
+   "id": "varnum-enterprises",
+   "name": "Varnum Enterprises",
+   "eraAbbreviation": "Varnum Ent.",
+   "eraAbbreviationVerification": "unverified",
+   "modernSymbolVerification": "unverified",
+   "industry": "Conglomerates",
+   "listingDate": {
+    "year": 1996,
+    "month": 6,
+    "day": 8
+   },
+   "note": "Mock company of the trial set, dressed on a real house: Varnum Enterprises, established in 1995, the house behind Rewind Supplies Company and Mission Assembled. In this set the house comes to market in 1996 in a small offering and compounds across three decades into one of the great conglomerates of the century's close. This company is invented; no such company traded."
   }
  ],
  "series": [
@@ -62501,6 +62529,6922 @@
      "monthLowEighths": 5304
     }
    ]
+  },
+  {
+   "companyID": "mck-records",
+   "points": [
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 4
+     },
+     "closeEighths": 6345,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 11
+     },
+     "closeEighths": 5880,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 18
+     },
+     "closeEighths": 5726,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 25
+     },
+     "closeEighths": 5339,
+     "verification": "unverified",
+     "monthHighEighths": 6450,
+     "monthLowEighths": 5180
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 1
+     },
+     "closeEighths": 5029,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 8
+     },
+     "closeEighths": 4993,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 15
+     },
+     "closeEighths": 5028,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 22
+     },
+     "closeEighths": 5290,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 29
+     },
+     "closeEighths": 4527,
+     "verification": "unverified",
+     "monthHighEighths": 5364,
+     "monthLowEighths": 4439
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 7
+     },
+     "closeEighths": 4494,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 14
+     },
+     "closeEighths": 4581,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 21
+     },
+     "closeEighths": 3949,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 28
+     },
+     "closeEighths": 3978,
+     "verification": "unverified",
+     "monthHighEighths": 4650,
+     "monthLowEighths": 3848
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 4
+     },
+     "closeEighths": 3785,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 11
+     },
+     "closeEighths": 4014,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 18
+     },
+     "closeEighths": 4085,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 25
+     },
+     "closeEighths": 4142,
+     "verification": "unverified",
+     "monthHighEighths": 4202,
+     "monthLowEighths": 3681
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 2
+     },
+     "closeEighths": 4127,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 9
+     },
+     "closeEighths": 4249,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 16
+     },
+     "closeEighths": 4228,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 23
+     },
+     "closeEighths": 4279,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 30
+     },
+     "closeEighths": 4261,
+     "verification": "unverified",
+     "monthHighEighths": 4360,
+     "monthLowEighths": 4076
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 6
+     },
+     "closeEighths": 4426,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 13
+     },
+     "closeEighths": 4297,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 20
+     },
+     "closeEighths": 4312,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 27
+     },
+     "closeEighths": 4478,
+     "verification": "unverified",
+     "monthHighEighths": 4542,
+     "monthLowEighths": 4177
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 4
+     },
+     "closeEighths": 4336,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 11
+     },
+     "closeEighths": 4430,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 18
+     },
+     "closeEighths": 4883,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 25
+     },
+     "closeEighths": 4618,
+     "verification": "unverified",
+     "monthHighEighths": 4971,
+     "monthLowEighths": 4278
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 1
+     },
+     "closeEighths": 4800,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 8
+     },
+     "closeEighths": 4972,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 15
+     },
+     "closeEighths": 5113,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 22
+     },
+     "closeEighths": 5188,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 29
+     },
+     "closeEighths": 4907,
+     "verification": "unverified",
+     "monthHighEighths": 5257,
+     "monthLowEighths": 4702
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 5
+     },
+     "closeEighths": 5037,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 12
+     },
+     "closeEighths": 4862,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 19
+     },
+     "closeEighths": 4696,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 26
+     },
+     "closeEighths": 4946,
+     "verification": "unverified",
+     "monthHighEighths": 5153,
+     "monthLowEighths": 4559
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 3
+     },
+     "closeEighths": 4822,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 10
+     },
+     "closeEighths": 4918,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 17
+     },
+     "closeEighths": 4733,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 24
+     },
+     "closeEighths": 4553,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 31
+     },
+     "closeEighths": 4686,
+     "verification": "unverified",
+     "monthHighEighths": 4991,
+     "monthLowEighths": 4412
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 7
+     },
+     "closeEighths": 4616,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 14
+     },
+     "closeEighths": 4768,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 21
+     },
+     "closeEighths": 4562,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 28
+     },
+     "closeEighths": 4430,
+     "verification": "unverified",
+     "monthHighEighths": 4881,
+     "monthLowEighths": 4308
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 5
+     },
+     "closeEighths": 4508,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 12
+     },
+     "closeEighths": 4809,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 19
+     },
+     "closeEighths": 4484,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 26
+     },
+     "closeEighths": 4486,
+     "verification": "unverified",
+     "monthHighEighths": 4921,
+     "monthLowEighths": 4347
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 2
+     },
+     "closeEighths": 4439,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 9
+     },
+     "closeEighths": 4363,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 16
+     },
+     "closeEighths": 4528,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 23
+     },
+     "closeEighths": 4504,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 30
+     },
+     "closeEighths": 4445,
+     "verification": "unverified",
+     "monthHighEighths": 4671,
+     "monthLowEighths": 4255
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 6
+     },
+     "closeEighths": 4550,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 13
+     },
+     "closeEighths": 4685,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 20
+     },
+     "closeEighths": 4744,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 27
+     },
+     "closeEighths": 4544,
+     "verification": "unverified",
+     "monthHighEighths": 4853,
+     "monthLowEighths": 4413
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 6
+     },
+     "closeEighths": 4394,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 13
+     },
+     "closeEighths": 4616,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 20
+     },
+     "closeEighths": 4361,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 27
+     },
+     "closeEighths": 4092,
+     "verification": "unverified",
+     "monthHighEighths": 4714,
+     "monthLowEighths": 4014
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 3
+     },
+     "closeEighths": 4065,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 10
+     },
+     "closeEighths": 4165,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 17
+     },
+     "closeEighths": 4206,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 24
+     },
+     "closeEighths": 4429,
+     "verification": "unverified",
+     "monthHighEighths": 4568,
+     "monthLowEighths": 3997
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 1
+     },
+     "closeEighths": 4360,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 8
+     },
+     "closeEighths": 4344,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 15
+     },
+     "closeEighths": 4347,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 22
+     },
+     "closeEighths": 4387,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 29
+     },
+     "closeEighths": 4599,
+     "verification": "unverified",
+     "monthHighEighths": 4687,
+     "monthLowEighths": 4248
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 5
+     },
+     "closeEighths": 4639,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 12
+     },
+     "closeEighths": 2341,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 19
+     },
+     "closeEighths": 2389,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 26
+     },
+     "closeEighths": 2383,
+     "verification": "unverified",
+     "monthHighEighths": 4740,
+     "monthLowEighths": 2278
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 3
+     },
+     "closeEighths": 2329,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 10
+     },
+     "closeEighths": 2280,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 17
+     },
+     "closeEighths": 2188,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 24
+     },
+     "closeEighths": 2223,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 31
+     },
+     "closeEighths": 2232,
+     "verification": "unverified",
+     "monthHighEighths": 2389,
+     "monthLowEighths": 2137
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 7
+     },
+     "closeEighths": 2162,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 14
+     },
+     "closeEighths": 2311,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 21
+     },
+     "closeEighths": 2443,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 28
+     },
+     "closeEighths": 2544,
+     "verification": "unverified",
+     "monthHighEighths": 2582,
+     "monthLowEighths": 2135
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 4
+     },
+     "closeEighths": 2495,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 11
+     },
+     "closeEighths": 2411,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 18
+     },
+     "closeEighths": 2460,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 25
+     },
+     "closeEighths": 2569,
+     "verification": "unverified",
+     "monthHighEighths": 2618,
+     "monthLowEighths": 2338
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 2
+     },
+     "closeEighths": 2615,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 9
+     },
+     "closeEighths": 2601,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 16
+     },
+     "closeEighths": 2653,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 23
+     },
+     "closeEighths": 2577,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 30
+     },
+     "closeEighths": 2544,
+     "verification": "unverified",
+     "monthHighEighths": 2725,
+     "monthLowEighths": 2510
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 6
+     },
+     "closeEighths": 2579,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 13
+     },
+     "closeEighths": 2699,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 20
+     },
+     "closeEighths": 2707,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 27
+     },
+     "closeEighths": 2822,
+     "verification": "unverified",
+     "monthHighEighths": 2892,
+     "monthLowEighths": 2506
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 4
+     },
+     "closeEighths": 2960,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 11
+     },
+     "closeEighths": 2963,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 18
+     },
+     "closeEighths": 2864,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 25
+     },
+     "closeEighths": 2887,
+     "verification": "unverified",
+     "monthHighEighths": 3025,
+     "monthLowEighths": 2801
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 1
+     },
+     "closeEighths": 3049,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 8
+     },
+     "closeEighths": 3075,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 15
+     },
+     "closeEighths": 3237,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 22
+     },
+     "closeEighths": 3251,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 29
+     },
+     "closeEighths": 3178,
+     "verification": "unverified",
+     "monthHighEighths": 3322,
+     "monthLowEighths": 2974
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 5
+     },
+     "closeEighths": 3136,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 12
+     },
+     "closeEighths": 3030,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 19
+     },
+     "closeEighths": 3196,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 26
+     },
+     "closeEighths": 3193,
+     "verification": "unverified",
+     "monthHighEighths": 3246,
+     "monthLowEighths": 2946
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 5
+     },
+     "closeEighths": 3107,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 12
+     },
+     "closeEighths": 3026,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 19
+     },
+     "closeEighths": 2884,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 26
+     },
+     "closeEighths": 2969,
+     "verification": "unverified",
+     "monthHighEighths": 3160,
+     "monthLowEighths": 2817
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 2
+     },
+     "closeEighths": 2798,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 9
+     },
+     "closeEighths": 2829,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 16
+     },
+     "closeEighths": 2881,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 23
+     },
+     "closeEighths": 2922,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 30
+     },
+     "closeEighths": 2741,
+     "verification": "unverified",
+     "monthHighEighths": 3013,
+     "monthLowEighths": 2689
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 7
+     },
+     "closeEighths": 2740,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 14
+     },
+     "closeEighths": 2712,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 21
+     },
+     "closeEighths": 2724,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 28
+     },
+     "closeEighths": 2673,
+     "verification": "unverified",
+     "monthHighEighths": 2823,
+     "monthLowEighths": 2605
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 4
+     },
+     "closeEighths": 2645,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 11
+     },
+     "closeEighths": 2636,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 18
+     },
+     "closeEighths": 2483,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 25
+     },
+     "closeEighths": 2383,
+     "verification": "unverified",
+     "monthHighEighths": 2728,
+     "monthLowEighths": 2338
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 2
+     },
+     "closeEighths": 2282,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 9
+     },
+     "closeEighths": 2398,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 16
+     },
+     "closeEighths": 2396,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 23
+     },
+     "closeEighths": 2408,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 30
+     },
+     "closeEighths": 2338,
+     "verification": "unverified",
+     "monthHighEighths": 2451,
+     "monthLowEighths": 2213
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 6
+     },
+     "closeEighths": 2347,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 13
+     },
+     "closeEighths": 2337,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 20
+     },
+     "closeEighths": 2375,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 27
+     },
+     "closeEighths": 2229,
+     "verification": "unverified",
+     "monthHighEighths": 2449,
+     "monthLowEighths": 2195
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 3
+     },
+     "closeEighths": 2217,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 10
+     },
+     "closeEighths": 2172,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 17
+     },
+     "closeEighths": 2193,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 24
+     },
+     "closeEighths": 2181,
+     "verification": "unverified",
+     "monthHighEighths": 2266,
+     "monthLowEighths": 2136
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 1
+     },
+     "closeEighths": 2187,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 8
+     },
+     "closeEighths": 2163,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 15
+     },
+     "closeEighths": 2150,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 22
+     },
+     "closeEighths": 2115,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 29
+     },
+     "closeEighths": 2048,
+     "verification": "unverified",
+     "monthHighEighths": 2234,
+     "monthLowEighths": 2003
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 5
+     },
+     "closeEighths": 2019,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 12
+     },
+     "closeEighths": 1977,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 19
+     },
+     "closeEighths": 1826,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 26
+     },
+     "closeEighths": 1823,
+     "verification": "unverified",
+     "monthHighEighths": 2067,
+     "monthLowEighths": 1788
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 3
+     },
+     "closeEighths": 1860,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 10
+     },
+     "closeEighths": 1802,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 17
+     },
+     "closeEighths": 1747,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 24
+     },
+     "closeEighths": 1693,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 31
+     },
+     "closeEighths": 1691,
+     "verification": "unverified",
+     "monthHighEighths": 1902,
+     "monthLowEighths": 1657
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 7
+     },
+     "closeEighths": 1674,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 14
+     },
+     "closeEighths": 1547,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 21
+     },
+     "closeEighths": 1665,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 28
+     },
+     "closeEighths": 1654,
+     "verification": "unverified",
+     "monthHighEighths": 1727,
+     "monthLowEighths": 1499
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 4
+     },
+     "closeEighths": 1599,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 11
+     },
+     "closeEighths": 1701,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 18
+     },
+     "closeEighths": 1666,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 25
+     },
+     "closeEighths": 1771,
+     "verification": "unverified",
+     "monthHighEighths": 1826,
+     "monthLowEighths": 1556
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 4
+     },
+     "closeEighths": 1846,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 11
+     },
+     "closeEighths": 1960,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 18
+     },
+     "closeEighths": 1948,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 25
+     },
+     "closeEighths": 1977,
+     "verification": "unverified",
+     "monthHighEighths": 2010,
+     "monthLowEighths": 1791
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 1
+     },
+     "closeEighths": 1975,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 8
+     },
+     "closeEighths": 1960,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 15
+     },
+     "closeEighths": 1907,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 22
+     },
+     "closeEighths": 1841,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 29
+     },
+     "closeEighths": 1816,
+     "verification": "unverified",
+     "monthHighEighths": 2033,
+     "monthLowEighths": 1775
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 6
+     },
+     "closeEighths": 1772,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 13
+     },
+     "closeEighths": 1822,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 20
+     },
+     "closeEighths": 1879,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 27
+     },
+     "closeEighths": 2055,
+     "verification": "unverified",
+     "monthHighEighths": 2089,
+     "monthLowEighths": 1741
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 3
+     },
+     "closeEighths": 2191,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 10
+     },
+     "closeEighths": 2243,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 17
+     },
+     "closeEighths": 2369,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 24
+     },
+     "closeEighths": 2354,
+     "verification": "unverified",
+     "monthHighEighths": 2420,
+     "monthLowEighths": 2125
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 1
+     },
+     "closeEighths": 2498,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 8
+     },
+     "closeEighths": 2730,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 15
+     },
+     "closeEighths": 2640,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 22
+     },
+     "closeEighths": 2552,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 29
+     },
+     "closeEighths": 2568,
+     "verification": "unverified",
+     "monthHighEighths": 2785,
+     "monthLowEighths": 2421
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 5
+     },
+     "closeEighths": 2685,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 12
+     },
+     "closeEighths": 2659,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 19
+     },
+     "closeEighths": 2833,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 26
+     },
+     "closeEighths": 2841,
+     "verification": "unverified",
+     "monthHighEighths": 2912,
+     "monthLowEighths": 2607
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 2
+     },
+     "closeEighths": 2971,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 9
+     },
+     "closeEighths": 2979,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 16
+     },
+     "closeEighths": 2973,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 23
+     },
+     "closeEighths": 2910,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 30
+     },
+     "closeEighths": 2963,
+     "verification": "unverified",
+     "monthHighEighths": 3028,
+     "monthLowEighths": 2867
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 7
+     },
+     "closeEighths": 3027,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 14
+     },
+     "closeEighths": 3040,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 21
+     },
+     "closeEighths": 3033,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 28
+     },
+     "closeEighths": 2999,
+     "verification": "unverified",
+     "monthHighEighths": 3112,
+     "monthLowEighths": 2927
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 4
+     },
+     "closeEighths": 2979,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 11
+     },
+     "closeEighths": 2946,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 18
+     },
+     "closeEighths": 2873,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 25
+     },
+     "closeEighths": 2807,
+     "verification": "unverified",
+     "monthHighEighths": 3027,
+     "monthLowEighths": 2767
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 2
+     },
+     "closeEighths": 3054,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 9
+     },
+     "closeEighths": 3013,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 16
+     },
+     "closeEighths": 3056,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 23
+     },
+     "closeEighths": 3086,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 30
+     },
+     "closeEighths": 3030,
+     "verification": "unverified",
+     "monthHighEighths": 3164,
+     "monthLowEighths": 2940
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 6
+     },
+     "closeEighths": 3048,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 13
+     },
+     "closeEighths": 3006,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 20
+     },
+     "closeEighths": 2888,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 27
+     },
+     "closeEighths": 2735,
+     "verification": "unverified",
+     "monthHighEighths": 3086,
+     "monthLowEighths": 2651
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 3
+     },
+     "closeEighths": 2740,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 10
+     },
+     "closeEighths": 2766,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 17
+     },
+     "closeEighths": 2699,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 24
+     },
+     "closeEighths": 2902,
+     "verification": "unverified",
+     "monthHighEighths": 2950,
+     "monthLowEighths": 2643
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 2
+     },
+     "closeEighths": 2862,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 9
+     },
+     "closeEighths": 2963,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 16
+     },
+     "closeEighths": 2990,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 23
+     },
+     "closeEighths": 2990,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 30
+     },
+     "closeEighths": 3068,
+     "verification": "unverified",
+     "monthHighEighths": 3139,
+     "monthLowEighths": 2815
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 6
+     },
+     "closeEighths": 2910,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 13
+     },
+     "closeEighths": 2823,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 20
+     },
+     "closeEighths": 3024,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 27
+     },
+     "closeEighths": 3274,
+     "verification": "unverified",
+     "monthHighEighths": 3325,
+     "monthLowEighths": 2768
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 4
+     },
+     "closeEighths": 3338,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 11
+     },
+     "closeEighths": 3312,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 18
+     },
+     "closeEighths": 3398,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 25
+     },
+     "closeEighths": 3401,
+     "verification": "unverified",
+     "monthHighEighths": 3452,
+     "monthLowEighths": 3265
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 1
+     },
+     "closeEighths": 3469,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 8
+     },
+     "closeEighths": 3404,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 15
+     },
+     "closeEighths": 3234,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 22
+     },
+     "closeEighths": 3149,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 29
+     },
+     "closeEighths": 3382,
+     "verification": "unverified",
+     "monthHighEighths": 3555,
+     "monthLowEighths": 3101
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 6
+     },
+     "closeEighths": 3223,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 13
+     },
+     "closeEighths": 3266,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 20
+     },
+     "closeEighths": 3436,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 27
+     },
+     "closeEighths": 3384,
+     "verification": "unverified",
+     "monthHighEighths": 3498,
+     "monthLowEighths": 3162
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 3
+     },
+     "closeEighths": 3342,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 10
+     },
+     "closeEighths": 3420,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 17
+     },
+     "closeEighths": 3652,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 24
+     },
+     "closeEighths": 3551,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 31
+     },
+     "closeEighths": 3720,
+     "verification": "unverified",
+     "monthHighEighths": 3797,
+     "monthLowEighths": 3238
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 7
+     },
+     "closeEighths": 3824,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 14
+     },
+     "closeEighths": 3758,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 21
+     },
+     "closeEighths": 3799,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 28
+     },
+     "closeEighths": 3861,
+     "verification": "unverified",
+     "monthHighEighths": 3980,
+     "monthLowEighths": 3642
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 5
+     },
+     "closeEighths": 3982,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 12
+     },
+     "closeEighths": 3821,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 19
+     },
+     "closeEighths": 3631,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 26
+     },
+     "closeEighths": 3659,
+     "verification": "unverified",
+     "monthHighEighths": 4036,
+     "monthLowEighths": 3551
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 2
+     },
+     "closeEighths": 3631,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 9
+     },
+     "closeEighths": 3598,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 16
+     },
+     "closeEighths": 3733,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 23
+     },
+     "closeEighths": 3715,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 30
+     },
+     "closeEighths": 3711,
+     "verification": "unverified",
+     "monthHighEighths": 3787,
+     "monthLowEighths": 3525
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 7
+     },
+     "closeEighths": 3721,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 14
+     },
+     "closeEighths": 3734,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 21
+     },
+     "closeEighths": 3813,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 28
+     },
+     "closeEighths": 3690,
+     "verification": "unverified",
+     "monthHighEighths": 3910,
+     "monthLowEighths": 3627
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 4
+     },
+     "closeEighths": 3771,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 11
+     },
+     "closeEighths": 3666,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 18
+     },
+     "closeEighths": 3705,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 25
+     },
+     "closeEighths": 3708,
+     "verification": "unverified",
+     "monthHighEighths": 3855,
+     "monthLowEighths": 3587
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 1
+     },
+     "closeEighths": 3988,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 8
+     },
+     "closeEighths": 4010,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 15
+     },
+     "closeEighths": 3905,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 22
+     },
+     "closeEighths": 3755,
+     "verification": "unverified",
+     "monthHighEighths": 4118,
+     "monthLowEighths": 3641
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 1
+     },
+     "closeEighths": 3786,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 8
+     },
+     "closeEighths": 3680,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 15
+     },
+     "closeEighths": 3796,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 22
+     },
+     "closeEighths": 3830,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 29
+     },
+     "closeEighths": 3817,
+     "verification": "unverified",
+     "monthHighEighths": 3924,
+     "monthLowEighths": 3617
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 5
+     },
+     "closeEighths": 3898,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 12
+     },
+     "closeEighths": 3809,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 19
+     },
+     "closeEighths": 3729,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 26
+     },
+     "closeEighths": 3937,
+     "verification": "unverified",
+     "monthHighEighths": 4022,
+     "monthLowEighths": 3656
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 3
+     },
+     "closeEighths": 4053,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 10
+     },
+     "closeEighths": 4023,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 17
+     },
+     "closeEighths": 4139,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 24
+     },
+     "closeEighths": 4215,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 31
+     },
+     "closeEighths": 4389,
+     "verification": "unverified",
+     "monthHighEighths": 4448,
+     "monthLowEighths": 3934
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 7
+     },
+     "closeEighths": 4323,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 14
+     },
+     "closeEighths": 4153,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 21
+     },
+     "closeEighths": 4276,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 28
+     },
+     "closeEighths": 4237,
+     "verification": "unverified",
+     "monthHighEighths": 4425,
+     "monthLowEighths": 4087
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 5
+     },
+     "closeEighths": 4531,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 12
+     },
+     "closeEighths": 4562,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 19
+     },
+     "closeEighths": 4814,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 26
+     },
+     "closeEighths": 4816,
+     "verification": "unverified",
+     "monthHighEighths": 4965,
+     "monthLowEighths": 4414
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 2
+     },
+     "closeEighths": 4978,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 9
+     },
+     "closeEighths": 5121,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 16
+     },
+     "closeEighths": 5399,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 23
+     },
+     "closeEighths": 5422,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 30
+     },
+     "closeEighths": 5408,
+     "verification": "unverified",
+     "monthHighEighths": 5538,
+     "monthLowEighths": 4906
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 6
+     },
+     "closeEighths": 5943,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 13
+     },
+     "closeEighths": 6177,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 20
+     },
+     "closeEighths": 6144,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 27
+     },
+     "closeEighths": 6446,
+     "verification": "unverified",
+     "monthHighEighths": 6559,
+     "monthLowEighths": 5760
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 4
+     },
+     "closeEighths": 6444,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 11
+     },
+     "closeEighths": 6589,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 18
+     },
+     "closeEighths": 6892,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 25
+     },
+     "closeEighths": 7012,
+     "verification": "unverified",
+     "monthHighEighths": 7105,
+     "monthLowEighths": 6250
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 1
+     },
+     "closeEighths": 7142,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 8
+     },
+     "closeEighths": 6811,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 15
+     },
+     "closeEighths": 7179,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 22
+     },
+     "closeEighths": 7359,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 29
+     },
+     "closeEighths": 7519,
+     "verification": "unverified",
+     "monthHighEighths": 7730,
+     "monthLowEighths": 6725
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 6
+     },
+     "closeEighths": 7769,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 13
+     },
+     "closeEighths": 7725,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 20
+     },
+     "closeEighths": 7889,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 27
+     },
+     "closeEighths": 8413,
+     "verification": "unverified",
+     "monthHighEighths": 8563,
+     "monthLowEighths": 7501
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 3
+     },
+     "closeEighths": 8464,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 10
+     },
+     "closeEighths": 8666,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 17
+     },
+     "closeEighths": 9133,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 24
+     },
+     "closeEighths": 9345,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 31
+     },
+     "closeEighths": 9305,
+     "verification": "unverified",
+     "monthHighEighths": 9487,
+     "monthLowEighths": 8194
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 7
+     },
+     "closeEighths": 8934,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 14
+     },
+     "closeEighths": 9274,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 21
+     },
+     "closeEighths": 9342,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 28
+     },
+     "closeEighths": 9324,
+     "verification": "unverified",
+     "monthHighEighths": 9520,
+     "monthLowEighths": 8729
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 7
+     },
+     "closeEighths": 9083,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 14
+     },
+     "closeEighths": 9558,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 21
+     },
+     "closeEighths": 9659,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 28
+     },
+     "closeEighths": 10006,
+     "verification": "unverified",
+     "monthHighEighths": 10173,
+     "monthLowEighths": 8898
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 4
+     },
+     "closeEighths": 10060,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 11
+     },
+     "closeEighths": 9789,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 18
+     },
+     "closeEighths": 9795,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 25
+     },
+     "closeEighths": 9602,
+     "verification": "unverified",
+     "monthHighEighths": 10221,
+     "monthLowEighths": 9458
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 2
+     },
+     "closeEighths": 9559,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 9
+     },
+     "closeEighths": 9816,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 16
+     },
+     "closeEighths": 10436,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 23
+     },
+     "closeEighths": 10598,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 30
+     },
+     "closeEighths": 10774,
+     "verification": "unverified",
+     "monthHighEighths": 11086,
+     "monthLowEighths": 9394
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 6
+     },
+     "closeEighths": 11097,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 13
+     },
+     "closeEighths": 11383,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 20
+     },
+     "closeEighths": 11978,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 27
+     },
+     "closeEighths": 12465,
+     "verification": "unverified",
+     "monthHighEighths": 12659,
+     "monthLowEighths": 10954
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 4
+     },
+     "closeEighths": 12067,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 11
+     },
+     "closeEighths": 12584,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 18
+     },
+     "closeEighths": 13413,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 25
+     },
+     "closeEighths": 13878,
+     "verification": "unverified",
+     "monthHighEighths": 14087,
+     "monthLowEighths": 11823
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 1
+     },
+     "closeEighths": 14614,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 8
+     },
+     "closeEighths": 14266,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 15
+     },
+     "closeEighths": 13684,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 22
+     },
+     "closeEighths": 13235,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 29
+     },
+     "closeEighths": 13926,
+     "verification": "unverified",
+     "monthHighEighths": 14939,
+     "monthLowEighths": 13011
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 5
+     },
+     "closeEighths": 14137,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 12
+     },
+     "closeEighths": 14898,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 19
+     },
+     "closeEighths": 14764,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 26
+     },
+     "closeEighths": 14960,
+     "verification": "unverified",
+     "monthHighEighths": 15193,
+     "monthLowEighths": 13719
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 3
+     },
+     "closeEighths": 15238,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 10
+     },
+     "closeEighths": 14883,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 17
+     },
+     "closeEighths": 14617,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 24
+     },
+     "closeEighths": 14305,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 31
+     },
+     "closeEighths": 14299,
+     "verification": "unverified",
+     "monthHighEighths": 15447,
+     "monthLowEighths": 13848
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 7
+     },
+     "closeEighths": 14447,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 14
+     },
+     "closeEighths": 13880,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 21
+     },
+     "closeEighths": 13817,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 28
+     },
+     "closeEighths": 14235,
+     "verification": "unverified",
+     "monthHighEighths": 14640,
+     "monthLowEighths": 13551
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 5
+     },
+     "closeEighths": 14024,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 12
+     },
+     "closeEighths": 14407,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 19
+     },
+     "closeEighths": 15173,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 26
+     },
+     "closeEighths": 15392,
+     "verification": "unverified",
+     "monthHighEighths": 15587,
+     "monthLowEighths": 13632
+    }
+   ]
+  },
+  {
+   "companyID": "varnum-enterprises",
+   "points": [
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 4
+     },
+     "closeEighths": 8312,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 11
+     },
+     "closeEighths": 7828,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 18
+     },
+     "closeEighths": 7794,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 1,
+      "day": 25
+     },
+     "closeEighths": 7198,
+     "verification": "unverified",
+     "monthHighEighths": 8537,
+     "monthLowEighths": 7046
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 1
+     },
+     "closeEighths": 6851,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 8
+     },
+     "closeEighths": 6573,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 15
+     },
+     "closeEighths": 6448,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 22
+     },
+     "closeEighths": 6828,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 2,
+      "day": 29
+     },
+     "closeEighths": 6189,
+     "verification": "unverified",
+     "monthHighEighths": 6997,
+     "monthLowEighths": 6066
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 7
+     },
+     "closeEighths": 6426,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 14
+     },
+     "closeEighths": 6277,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 21
+     },
+     "closeEighths": 5626,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 28
+     },
+     "closeEighths": 5699,
+     "verification": "unverified",
+     "monthHighEighths": 6540,
+     "monthLowEighths": 5517
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 4
+     },
+     "closeEighths": 5497,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 11
+     },
+     "closeEighths": 5655,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 18
+     },
+     "closeEighths": 5601,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 4,
+      "day": 25
+     },
+     "closeEighths": 5613,
+     "verification": "unverified",
+     "monthHighEighths": 5811,
+     "monthLowEighths": 5342
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 2
+     },
+     "closeEighths": 5912,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 9
+     },
+     "closeEighths": 6125,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 16
+     },
+     "closeEighths": 5981,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 23
+     },
+     "closeEighths": 5930,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 5,
+      "day": 30
+     },
+     "closeEighths": 5946,
+     "verification": "unverified",
+     "monthHighEighths": 6247,
+     "monthLowEighths": 5790
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 6
+     },
+     "closeEighths": 6104,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 13
+     },
+     "closeEighths": 6143,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 20
+     },
+     "closeEighths": 6269,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 27
+     },
+     "closeEighths": 6308,
+     "verification": "unverified",
+     "monthHighEighths": 6478,
+     "monthLowEighths": 5932
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 4
+     },
+     "closeEighths": 6196,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 11
+     },
+     "closeEighths": 6174,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 18
+     },
+     "closeEighths": 6452,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 7,
+      "day": 25
+     },
+     "closeEighths": 6364,
+     "verification": "unverified",
+     "monthHighEighths": 6593,
+     "monthLowEighths": 5995
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 1
+     },
+     "closeEighths": 6217,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 8
+     },
+     "closeEighths": 6372,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 15
+     },
+     "closeEighths": 6763,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 22
+     },
+     "closeEighths": 6988,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 8,
+      "day": 29
+     },
+     "closeEighths": 7061,
+     "verification": "unverified",
+     "monthHighEighths": 7283,
+     "monthLowEighths": 6135
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 5
+     },
+     "closeEighths": 7160,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 12
+     },
+     "closeEighths": 7192,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 19
+     },
+     "closeEighths": 7276,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 26
+     },
+     "closeEighths": 7207,
+     "verification": "unverified",
+     "monthHighEighths": 7378,
+     "monthLowEighths": 7002
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 3
+     },
+     "closeEighths": 7216,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 10
+     },
+     "closeEighths": 7105,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 17
+     },
+     "closeEighths": 6991,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 24
+     },
+     "closeEighths": 7101,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 10,
+      "day": 31
+     },
+     "closeEighths": 7026,
+     "verification": "unverified",
+     "monthHighEighths": 7415,
+     "monthLowEighths": 6805
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 7
+     },
+     "closeEighths": 7040,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 14
+     },
+     "closeEighths": 7449,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 21
+     },
+     "closeEighths": 7494,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 11,
+      "day": 28
+     },
+     "closeEighths": 7615,
+     "verification": "unverified",
+     "monthHighEighths": 7723,
+     "monthLowEighths": 6835
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 5
+     },
+     "closeEighths": 7589,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 12
+     },
+     "closeEighths": 7706,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 19
+     },
+     "closeEighths": 7637,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 26
+     },
+     "closeEighths": 7842,
+     "verification": "unverified",
+     "monthHighEighths": 8047,
+     "monthLowEighths": 7379
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 2
+     },
+     "closeEighths": 7657,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 9
+     },
+     "closeEighths": 7421,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 16
+     },
+     "closeEighths": 7749,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 23
+     },
+     "closeEighths": 7756,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 1,
+      "day": 30
+     },
+     "closeEighths": 8072,
+     "verification": "unverified",
+     "monthHighEighths": 8240,
+     "monthLowEighths": 7242
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 6
+     },
+     "closeEighths": 7904,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 13
+     },
+     "closeEighths": 8128,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 20
+     },
+     "closeEighths": 7895,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 2,
+      "day": 27
+     },
+     "closeEighths": 7412,
+     "verification": "unverified",
+     "monthHighEighths": 8383,
+     "monthLowEighths": 7210
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 6
+     },
+     "closeEighths": 7350,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 13
+     },
+     "closeEighths": 7624,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 20
+     },
+     "closeEighths": 7705,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 27
+     },
+     "closeEighths": 7708,
+     "verification": "unverified",
+     "monthHighEighths": 7850,
+     "monthLowEighths": 7166
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 3
+     },
+     "closeEighths": 7665,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 10
+     },
+     "closeEighths": 7851,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 17
+     },
+     "closeEighths": 8305,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 4,
+      "day": 24
+     },
+     "closeEighths": 8349,
+     "verification": "unverified",
+     "monthHighEighths": 8513,
+     "monthLowEighths": 7488
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 1
+     },
+     "closeEighths": 8706,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 8
+     },
+     "closeEighths": 8784,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 15
+     },
+     "closeEighths": 8858,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 22
+     },
+     "closeEighths": 8933,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 5,
+      "day": 29
+     },
+     "closeEighths": 9237,
+     "verification": "unverified",
+     "monthHighEighths": 9351,
+     "monthLowEighths": 8519
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 5
+     },
+     "closeEighths": 9051,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 12
+     },
+     "closeEighths": 9132,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 19
+     },
+     "closeEighths": 9390,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 26
+     },
+     "closeEighths": 9426,
+     "verification": "unverified",
+     "monthHighEighths": 9698,
+     "monthLowEighths": 8929
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 3
+     },
+     "closeEighths": 9342,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 10
+     },
+     "closeEighths": 9284,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 17
+     },
+     "closeEighths": 9094,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 24
+     },
+     "closeEighths": 9163,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 7,
+      "day": 31
+     },
+     "closeEighths": 9432,
+     "verification": "unverified",
+     "monthHighEighths": 9704,
+     "monthLowEighths": 8927
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 7
+     },
+     "closeEighths": 9115,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 14
+     },
+     "closeEighths": 9372,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 21
+     },
+     "closeEighths": 9102,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 8,
+      "day": 28
+     },
+     "closeEighths": 9501,
+     "verification": "unverified",
+     "monthHighEighths": 9777,
+     "monthLowEighths": 8893
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 4
+     },
+     "closeEighths": 9388,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 11
+     },
+     "closeEighths": 9147,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 18
+     },
+     "closeEighths": 9176,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 25
+     },
+     "closeEighths": 9353,
+     "verification": "unverified",
+     "monthHighEighths": 9601,
+     "monthLowEighths": 8860
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 2
+     },
+     "closeEighths": 9142,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 9
+     },
+     "closeEighths": 9094,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 16
+     },
+     "closeEighths": 9565,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 23
+     },
+     "closeEighths": 9314,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 10,
+      "day": 30
+     },
+     "closeEighths": 9533,
+     "verification": "unverified",
+     "monthHighEighths": 9786,
+     "monthLowEighths": 8903
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 6
+     },
+     "closeEighths": 9722,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 13
+     },
+     "closeEighths": 9881,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 20
+     },
+     "closeEighths": 9841,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 11,
+      "day": 27
+     },
+     "closeEighths": 9613,
+     "verification": "unverified",
+     "monthHighEighths": 10008,
+     "monthLowEighths": 9429
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 4
+     },
+     "closeEighths": 9937,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 11
+     },
+     "closeEighths": 9844,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 18
+     },
+     "closeEighths": 9589,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 25
+     },
+     "closeEighths": 9418,
+     "verification": "unverified",
+     "monthHighEighths": 10096,
+     "monthLowEighths": 9271
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 1
+     },
+     "closeEighths": 9726,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 8
+     },
+     "closeEighths": 9472,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 15
+     },
+     "closeEighths": 9738,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 22
+     },
+     "closeEighths": 10010,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 1,
+      "day": 29
+     },
+     "closeEighths": 10219,
+     "verification": "unverified",
+     "monthHighEighths": 10395,
+     "monthLowEighths": 9248
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 5
+     },
+     "closeEighths": 10414,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 12
+     },
+     "closeEighths": 10255,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 19
+     },
+     "closeEighths": 10282,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 2,
+      "day": 26
+     },
+     "closeEighths": 10329,
+     "verification": "unverified",
+     "monthHighEighths": 10724,
+     "monthLowEighths": 10021
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 5
+     },
+     "closeEighths": 10284,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 12
+     },
+     "closeEighths": 10404,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 19
+     },
+     "closeEighths": 10397,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 26
+     },
+     "closeEighths": 10765,
+     "verification": "unverified",
+     "monthHighEighths": 11013,
+     "monthLowEighths": 10080
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 2
+     },
+     "closeEighths": 10402,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 9
+     },
+     "closeEighths": 10014,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 16
+     },
+     "closeEighths": 10352,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 23
+     },
+     "closeEighths": 10440,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 4,
+      "day": 30
+     },
+     "closeEighths": 9759,
+     "verification": "unverified",
+     "monthHighEighths": 10691,
+     "monthLowEighths": 9615
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 7
+     },
+     "closeEighths": 9749,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 14
+     },
+     "closeEighths": 9689,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 21
+     },
+     "closeEighths": 9407,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 5,
+      "day": 28
+     },
+     "closeEighths": 9278,
+     "verification": "unverified",
+     "monthHighEighths": 9952,
+     "monthLowEighths": 9109
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 4
+     },
+     "closeEighths": 9724,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 11
+     },
+     "closeEighths": 9507,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 18
+     },
+     "closeEighths": 9506,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 25
+     },
+     "closeEighths": 9868,
+     "verification": "unverified",
+     "monthHighEighths": 10035,
+     "monthLowEighths": 9251
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 2
+     },
+     "closeEighths": 9512,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 9
+     },
+     "closeEighths": 9459,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 16
+     },
+     "closeEighths": 9880,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 23
+     },
+     "closeEighths": 9889,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 7,
+      "day": 30
+     },
+     "closeEighths": 9838,
+     "verification": "unverified",
+     "monthHighEighths": 10102,
+     "monthLowEighths": 9324
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 6
+     },
+     "closeEighths": 9994,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 13
+     },
+     "closeEighths": 10067,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 20
+     },
+     "closeEighths": 9868,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 8,
+      "day": 27
+     },
+     "closeEighths": 9964,
+     "verification": "unverified",
+     "monthHighEighths": 10364,
+     "monthLowEighths": 9671
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 3
+     },
+     "closeEighths": 10020,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 10
+     },
+     "closeEighths": 10126,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 17
+     },
+     "closeEighths": 10247,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 24
+     },
+     "closeEighths": 9748,
+     "verification": "unverified",
+     "monthHighEighths": 10528,
+     "monthLowEighths": 9473
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 1
+     },
+     "closeEighths": 9889,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 8
+     },
+     "closeEighths": 9855,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 15
+     },
+     "closeEighths": 10164,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 22
+     },
+     "closeEighths": 9886,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 10,
+      "day": 29
+     },
+     "closeEighths": 9796,
+     "verification": "unverified",
+     "monthHighEighths": 10459,
+     "monthLowEighths": 9527
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 5
+     },
+     "closeEighths": 9561,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 12
+     },
+     "closeEighths": 9263,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 19
+     },
+     "closeEighths": 9009,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 11,
+      "day": 26
+     },
+     "closeEighths": 9139,
+     "verification": "unverified",
+     "monthHighEighths": 9771,
+     "monthLowEighths": 8844
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 3
+     },
+     "closeEighths": 9298,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 10
+     },
+     "closeEighths": 9567,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 17
+     },
+     "closeEighths": 9187,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 24
+     },
+     "closeEighths": 8844,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 31
+     },
+     "closeEighths": 8840,
+     "verification": "unverified",
+     "monthHighEighths": 9861,
+     "monthLowEighths": 8601
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 7
+     },
+     "closeEighths": 8823,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 14
+     },
+     "closeEighths": 8491,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 21
+     },
+     "closeEighths": 8733,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 1,
+      "day": 28
+     },
+     "closeEighths": 8834,
+     "verification": "unverified",
+     "monthHighEighths": 9044,
+     "monthLowEighths": 8382
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 4
+     },
+     "closeEighths": 8869,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 11
+     },
+     "closeEighths": 8879,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 18
+     },
+     "closeEighths": 9103,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 2,
+      "day": 25
+     },
+     "closeEighths": 9163,
+     "verification": "unverified",
+     "monthHighEighths": 9337,
+     "monthLowEighths": 8754
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 4
+     },
+     "closeEighths": 9652,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 11
+     },
+     "closeEighths": 9851,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 18
+     },
+     "closeEighths": 10109,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 25
+     },
+     "closeEighths": 9844,
+     "verification": "unverified",
+     "monthHighEighths": 10401,
+     "monthLowEighths": 9380
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 1
+     },
+     "closeEighths": 9899,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 8
+     },
+     "closeEighths": 9869,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 15
+     },
+     "closeEighths": 10027,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 22
+     },
+     "closeEighths": 9857,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 4,
+      "day": 29
+     },
+     "closeEighths": 9840,
+     "verification": "unverified",
+     "monthHighEighths": 10238,
+     "monthLowEighths": 9644
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 6
+     },
+     "closeEighths": 9913,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 13
+     },
+     "closeEighths": 10014,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 20
+     },
+     "closeEighths": 10072,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 5,
+      "day": 27
+     },
+     "closeEighths": 10204,
+     "verification": "unverified",
+     "monthHighEighths": 10488,
+     "monthLowEighths": 9687
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 3
+     },
+     "closeEighths": 10021,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 10
+     },
+     "closeEighths": 10478,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 17
+     },
+     "closeEighths": 10458,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 24
+     },
+     "closeEighths": 10461,
+     "verification": "unverified",
+     "monthHighEighths": 10769,
+     "monthLowEighths": 9756
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 1
+     },
+     "closeEighths": 10518,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 8
+     },
+     "closeEighths": 10499,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 15
+     },
+     "closeEighths": 10508,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 22
+     },
+     "closeEighths": 10222,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 7,
+      "day": 29
+     },
+     "closeEighths": 9864,
+     "verification": "unverified",
+     "monthHighEighths": 10748,
+     "monthLowEighths": 9691
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 5
+     },
+     "closeEighths": 10143,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 12
+     },
+     "closeEighths": 10218,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 19
+     },
+     "closeEighths": 10630,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 8,
+      "day": 26
+     },
+     "closeEighths": 11065,
+     "verification": "unverified",
+     "monthHighEighths": 11389,
+     "monthLowEighths": 9991
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 2
+     },
+     "closeEighths": 11263,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 9
+     },
+     "closeEighths": 11111,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 16
+     },
+     "closeEighths": 11090,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 23
+     },
+     "closeEighths": 11131,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 30
+     },
+     "closeEighths": 11449,
+     "verification": "unverified",
+     "monthHighEighths": 11655,
+     "monthLowEighths": 10845
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 7
+     },
+     "closeEighths": 11050,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 14
+     },
+     "closeEighths": 11057,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 21
+     },
+     "closeEighths": 11163,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 10,
+      "day": 28
+     },
+     "closeEighths": 10914,
+     "verification": "unverified",
+     "monthHighEighths": 11504,
+     "monthLowEighths": 10651
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 4
+     },
+     "closeEighths": 10868,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 11
+     },
+     "closeEighths": 10554,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 18
+     },
+     "closeEighths": 10449,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 11,
+      "day": 25
+     },
+     "closeEighths": 10446,
+     "verification": "unverified",
+     "monthHighEighths": 11108,
+     "monthLowEighths": 10237
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 2
+     },
+     "closeEighths": 10587,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 9
+     },
+     "closeEighths": 10321,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 16
+     },
+     "closeEighths": 10621,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 23
+     },
+     "closeEighths": 10395,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 30
+     },
+     "closeEighths": 10460,
+     "verification": "unverified",
+     "monthHighEighths": 10799,
+     "monthLowEighths": 10042
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 6
+     },
+     "closeEighths": 11168,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 13
+     },
+     "closeEighths": 11190,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 20
+     },
+     "closeEighths": 11025,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 1,
+      "day": 27
+     },
+     "closeEighths": 10846,
+     "verification": "unverified",
+     "monthHighEighths": 11462,
+     "monthLowEighths": 10516
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 3
+     },
+     "closeEighths": 11442,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 10
+     },
+     "closeEighths": 11129,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 17
+     },
+     "closeEighths": 10865,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 2,
+      "day": 24
+     },
+     "closeEighths": 10771,
+     "verification": "unverified",
+     "monthHighEighths": 11735,
+     "monthLowEighths": 10639
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 2
+     },
+     "closeEighths": 10873,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 9
+     },
+     "closeEighths": 10913,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 16
+     },
+     "closeEighths": 10814,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 23
+     },
+     "closeEighths": 10791,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 30
+     },
+     "closeEighths": 10832,
+     "verification": "unverified",
+     "monthHighEighths": 11049,
+     "monthLowEighths": 10522
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 6
+     },
+     "closeEighths": 10568,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 13
+     },
+     "closeEighths": 10224,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 20
+     },
+     "closeEighths": 9857,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 4,
+      "day": 27
+     },
+     "closeEighths": 10374,
+     "verification": "unverified",
+     "monthHighEighths": 10840,
+     "monthLowEighths": 9664
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 4
+     },
+     "closeEighths": 10168,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 11
+     },
+     "closeEighths": 10316,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 18
+     },
+     "closeEighths": 10269,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 5,
+      "day": 25
+     },
+     "closeEighths": 10212,
+     "verification": "unverified",
+     "monthHighEighths": 10522,
+     "monthLowEighths": 10002
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 1
+     },
+     "closeEighths": 9896,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 8
+     },
+     "closeEighths": 10056,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 15
+     },
+     "closeEighths": 10330,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 22
+     },
+     "closeEighths": 10572,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 29
+     },
+     "closeEighths": 11136,
+     "verification": "unverified",
+     "monthHighEighths": 11356,
+     "monthLowEighths": 9590
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 6
+     },
+     "closeEighths": 10772,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 13
+     },
+     "closeEighths": 11101,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 20
+     },
+     "closeEighths": 11255,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 7,
+      "day": 27
+     },
+     "closeEighths": 11474,
+     "verification": "unverified",
+     "monthHighEighths": 11686,
+     "monthLowEighths": 10454
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 3
+     },
+     "closeEighths": 11356,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 10
+     },
+     "closeEighths": 11668,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 17
+     },
+     "closeEighths": 11877,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 24
+     },
+     "closeEighths": 11767,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 8,
+      "day": 31
+     },
+     "closeEighths": 12121,
+     "verification": "unverified",
+     "monthHighEighths": 12498,
+     "monthLowEighths": 11055
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 7
+     },
+     "closeEighths": 12271,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 14
+     },
+     "closeEighths": 12257,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 21
+     },
+     "closeEighths": 12120,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 28
+     },
+     "closeEighths": 12546,
+     "verification": "unverified",
+     "monthHighEighths": 12879,
+     "monthLowEighths": 11838
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 5
+     },
+     "closeEighths": 12764,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 12
+     },
+     "closeEighths": 12944,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 19
+     },
+     "closeEighths": 13078,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 10,
+      "day": 26
+     },
+     "closeEighths": 12993,
+     "verification": "unverified",
+     "monthHighEighths": 13465,
+     "monthLowEighths": 12367
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 2
+     },
+     "closeEighths": 13379,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 9
+     },
+     "closeEighths": 13133,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 16
+     },
+     "closeEighths": 13510,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 23
+     },
+     "closeEighths": 13224,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 11,
+      "day": 30
+     },
+     "closeEighths": 13335,
+     "verification": "unverified",
+     "monthHighEighths": 13697,
+     "monthLowEighths": 12918
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 7
+     },
+     "closeEighths": 13435,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 14
+     },
+     "closeEighths": 13470,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 21
+     },
+     "closeEighths": 13635,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 28
+     },
+     "closeEighths": 13754,
+     "verification": "unverified",
+     "monthHighEighths": 14076,
+     "monthLowEighths": 13044
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 4
+     },
+     "closeEighths": 13839,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 11
+     },
+     "closeEighths": 13806,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 18
+     },
+     "closeEighths": 13710,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 1,
+      "day": 25
+     },
+     "closeEighths": 13976,
+     "verification": "unverified",
+     "monthHighEighths": 14389,
+     "monthLowEighths": 13348
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 1
+     },
+     "closeEighths": 14386,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 8
+     },
+     "closeEighths": 14244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 15
+     },
+     "closeEighths": 13754,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 2,
+      "day": 22
+     },
+     "closeEighths": 13571,
+     "verification": "unverified",
+     "monthHighEighths": 14633,
+     "monthLowEighths": 13350
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 1
+     },
+     "closeEighths": 13202,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 8
+     },
+     "closeEighths": 13109,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 15
+     },
+     "closeEighths": 13483,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 22
+     },
+     "closeEighths": 13592,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 29
+     },
+     "closeEighths": 13709,
+     "verification": "unverified",
+     "monthHighEighths": 14083,
+     "monthLowEighths": 12781
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 5
+     },
+     "closeEighths": 13814,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 12
+     },
+     "closeEighths": 14262,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 19
+     },
+     "closeEighths": 14254,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 4,
+      "day": 26
+     },
+     "closeEighths": 14290,
+     "verification": "unverified",
+     "monthHighEighths": 14551,
+     "monthLowEighths": 13639
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 3
+     },
+     "closeEighths": 14605,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 10
+     },
+     "closeEighths": 14744,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 17
+     },
+     "closeEighths": 14967,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 24
+     },
+     "closeEighths": 15195,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 5,
+      "day": 31
+     },
+     "closeEighths": 15330,
+     "verification": "unverified",
+     "monthHighEighths": 15606,
+     "monthLowEighths": 14287
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 7
+     },
+     "closeEighths": 14926,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 14
+     },
+     "closeEighths": 14647,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 21
+     },
+     "closeEighths": 14462,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 28
+     },
+     "closeEighths": 14324,
+     "verification": "unverified",
+     "monthHighEighths": 15208,
+     "monthLowEighths": 14043
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 5
+     },
+     "closeEighths": 14559,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 12
+     },
+     "closeEighths": 14514,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 19
+     },
+     "closeEighths": 15158,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 7,
+      "day": 26
+     },
+     "closeEighths": 15262,
+     "verification": "unverified",
+     "monthHighEighths": 15574,
+     "monthLowEighths": 14211
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 2
+     },
+     "closeEighths": 14916,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 9
+     },
+     "closeEighths": 14400,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 16
+     },
+     "closeEighths": 14395,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 23
+     },
+     "closeEighths": 14839,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 8,
+      "day": 30
+     },
+     "closeEighths": 15112,
+     "verification": "unverified",
+     "monthHighEighths": 15551,
+     "monthLowEighths": 14101
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 6
+     },
+     "closeEighths": 15450,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 13
+     },
+     "closeEighths": 15876,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 20
+     },
+     "closeEighths": 16088,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 27
+     },
+     "closeEighths": 16396,
+     "verification": "unverified",
+     "monthHighEighths": 16772,
+     "monthLowEighths": 15155
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 4
+     },
+     "closeEighths": 15637,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 11
+     },
+     "closeEighths": 15486,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 18
+     },
+     "closeEighths": 16143,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 10,
+      "day": 25
+     },
+     "closeEighths": 16282,
+     "verification": "unverified",
+     "monthHighEighths": 16539,
+     "monthLowEighths": 15095
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 1
+     },
+     "closeEighths": 16187,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 8
+     },
+     "closeEighths": 15662,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 15
+     },
+     "closeEighths": 15947,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 22
+     },
+     "closeEighths": 16203,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 11,
+      "day": 29
+     },
+     "closeEighths": 16535,
+     "verification": "unverified",
+     "monthHighEighths": 16966,
+     "monthLowEighths": 15353
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 6
+     },
+     "closeEighths": 16573,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 13
+     },
+     "closeEighths": 16731,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 20
+     },
+     "closeEighths": 16260,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 27
+     },
+     "closeEighths": 16207,
+     "verification": "unverified",
+     "monthHighEighths": 17153,
+     "monthLowEighths": 15862
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 3
+     },
+     "closeEighths": 16503,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 10
+     },
+     "closeEighths": 16366,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 17
+     },
+     "closeEighths": 16551,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 24
+     },
+     "closeEighths": 16424,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 1,
+      "day": 31
+     },
+     "closeEighths": 16282,
+     "verification": "unverified",
+     "monthHighEighths": 16948,
+     "monthLowEighths": 16007
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 7
+     },
+     "closeEighths": 16265,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 14
+     },
+     "closeEighths": 15873,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 21
+     },
+     "closeEighths": 15605,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 2,
+      "day": 28
+     },
+     "closeEighths": 16233,
+     "verification": "unverified",
+     "monthHighEighths": 16651,
+     "monthLowEighths": 15174
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 7
+     },
+     "closeEighths": 16261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 14
+     },
+     "closeEighths": 16624,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 21
+     },
+     "closeEighths": 16421,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 28
+     },
+     "closeEighths": 16752,
+     "verification": "unverified",
+     "monthHighEighths": 17018,
+     "monthLowEighths": 16031
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 4
+     },
+     "closeEighths": 16615,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 11
+     },
+     "closeEighths": 16573,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 18
+     },
+     "closeEighths": 16648,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 4,
+      "day": 25
+     },
+     "closeEighths": 16374,
+     "verification": "unverified",
+     "monthHighEighths": 16899,
+     "monthLowEighths": 15992
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 2
+     },
+     "closeEighths": 16477,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 9
+     },
+     "closeEighths": 16685,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 16
+     },
+     "closeEighths": 17507,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 23
+     },
+     "closeEighths": 17821,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 5,
+      "day": 30
+     },
+     "closeEighths": 18498,
+     "verification": "unverified",
+     "monthHighEighths": 18975,
+     "monthLowEighths": 16061
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 6
+     },
+     "closeEighths": 18451,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 13
+     },
+     "closeEighths": 18658,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 20
+     },
+     "closeEighths": 19466,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 27
+     },
+     "closeEighths": 20533,
+     "verification": "unverified",
+     "monthHighEighths": 21175,
+     "monthLowEighths": 17933
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 4
+     },
+     "closeEighths": 20846,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 11
+     },
+     "closeEighths": 20811,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 18
+     },
+     "closeEighths": 21409,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 7,
+      "day": 25
+     },
+     "closeEighths": 21449,
+     "verification": "unverified",
+     "monthHighEighths": 21811,
+     "monthLowEighths": 20351
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 1
+     },
+     "closeEighths": 21846,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 8
+     },
+     "closeEighths": 22669,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 15
+     },
+     "closeEighths": 22893,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 22
+     },
+     "closeEighths": 22768,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 8,
+      "day": 29
+     },
+     "closeEighths": 22908,
+     "verification": "unverified",
+     "monthHighEighths": 23627,
+     "monthLowEighths": 21434
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 5
+     },
+     "closeEighths": 22865,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 12
+     },
+     "closeEighths": 22931,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 19
+     },
+     "closeEighths": 22677,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 26
+     },
+     "closeEighths": 22672,
+     "verification": "unverified",
+     "monthHighEighths": 23380,
+     "monthLowEighths": 22098
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 3
+     },
+     "closeEighths": 22918,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 10
+     },
+     "closeEighths": 21956,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 17
+     },
+     "closeEighths": 21713,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 24
+     },
+     "closeEighths": 21574,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 10,
+      "day": 31
+     },
+     "closeEighths": 22061,
+     "verification": "unverified",
+     "monthHighEighths": 23195,
+     "monthLowEighths": 20981
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 7
+     },
+     "closeEighths": 21617,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 14
+     },
+     "closeEighths": 21663,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 21
+     },
+     "closeEighths": 21469,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 11,
+      "day": 28
+     },
+     "closeEighths": 21515,
+     "verification": "unverified",
+     "monthHighEighths": 22321,
+     "monthLowEighths": 21015
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 5
+     },
+     "closeEighths": 21843,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 12
+     },
+     "closeEighths": 21530,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 19
+     },
+     "closeEighths": 22704,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 26
+     },
+     "closeEighths": 22352,
+     "verification": "unverified",
+     "monthHighEighths": 23375,
+     "monthLowEighths": 20946
+    }
+   ]
   }
  ],
  "corporateActions": [
@@ -67711,6 +74655,655 @@
      "verification": "unverified",
      "note": "Quarterly cash dividend of 72.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
      "cashPerShareEighthsOfCent": 582
+    }
+   ]
+  },
+  {
+   "companyID": "mck-records",
+   "actions": [
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 18.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 147
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 17.1 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 137
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 19.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 156
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 19.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 154
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 18.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 148
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 9.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 75
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 12
+     },
+     "kind": "split",
+     "verification": "unverified",
+     "note": "Stock split: 2 new shares for each 1 held. TRIAL DATA: invented action of the Invented Century set.",
+     "ratioNumerator": 2,
+     "ratioDenominator": 1
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 9.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 77
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 95
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.1 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 97
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 10.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 84
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 8.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 69
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 7.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 58
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 7.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 63
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 72
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 95
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 96
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 95
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 13.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 109
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 15 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 120
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 119
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 118
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 16.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 133
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 24.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 198
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 30.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 247
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 38.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 306
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 45.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 364
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 59.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 477
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 57.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 461
+    }
+   ]
+  },
+  {
+   "companyID": "varnum-enterprises",
+   "actions": [
+    {
+     "date": {
+      "year": 2020,
+      "month": 3,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 25.1 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 201
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 6,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 24.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 197
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 9,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 28.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 230
+    },
+    {
+     "date": {
+      "year": 2020,
+      "month": 12,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 30.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 247
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 3,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 30.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 244
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 6,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 36.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 292
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 9,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 36.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 293
+    },
+    {
+     "date": {
+      "year": 2021,
+      "month": 12,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 39.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 315
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 3,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 41.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 333
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 6,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 38 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 304
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 9,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 40.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 324
+    },
+    {
+     "date": {
+      "year": 2022,
+      "month": 12,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 38.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 306
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 3,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 39.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 315
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 41.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 335
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 6,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Special cash dividend of $1.00 per share, declared out of the proceeds and profits named in the company's story for this era. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 800
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 9,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 44.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 356
+    },
+    {
+     "date": {
+      "year": 2023,
+      "month": 12,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 41.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 330
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 3,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 43.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 349
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 6,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 40.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 322
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 9,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 49 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 392
+    },
+    {
+     "date": {
+      "year": 2024,
+      "month": 12,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 53.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 431
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 3,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 52.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 419
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 6,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 58.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 469
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 9,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 63.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 508
+    },
+    {
+     "date": {
+      "year": 2025,
+      "month": 12,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 66.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 535
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 3,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 66.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 532
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 6,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 74.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 597
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 9,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 91.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 734
+    },
+    {
+     "date": {
+      "year": 2026,
+      "month": 12,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 86.1 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 689
     }
    ]
   }

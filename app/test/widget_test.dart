@@ -15337,6 +15337,313 @@ void main() {
   });
 
   // ---------------------------------------------------------
+  // The trial data sync build (0.17.x, Dec 24, 2026): the
+  // bundled Invented Century packs stand refreshed from the
+  // canonical trial packs entire, and the two offerings the
+  // Data lane's format extension landed in them — Varnum
+  // Enterprises in the Era 6 pack and MCK Records in the
+  // Era 8 pack, each a roster arrival on the fixed ticket —
+  // load through the app's own pack loader and stand on the
+  // New Issues Desk in their eras: announced ahead by the
+  // lead each record carries, open on the offering morning
+  // alone, taken or passed in the firm name, and seated as
+  // a position at the offering cost on the first-trading
+  // morning. The records are the trial set's own invented
+  // data, carried at the unverified standing the set states
+  // on its face; no verified offering data stands in them.
+  // ---------------------------------------------------------
+
+  test('The bundled trial packs load through the loader, '
+      'the two new offerings standing in their packs', () {
+    MarketDataPack loadTrialPack(int era) =>
+        const PackLoader().loadFromJsonString(
+          File('assets/packs/pack-trial-era$era.json')
+              .readAsStringSync(),
+        );
+    final Map<int, MarketDataPack> packs = <int, MarketDataPack>{
+      for (int era = 1; era <= 9; era++) era: loadTrialPack(era),
+    };
+    // The loader's validation stands behind every load
+    // above: a pack that failed it would have thrown.
+    for (int era = 1; era <= 9; era++) {
+      expect(packs[era]!.packID, 'pack-trial-era$era');
+    }
+    // The offering population of the refreshed set: one
+    // record in Era 6, one in Era 8, and none elsewhere.
+    for (int era = 1; era <= 9; era++) {
+      expect(
+        packs[era]!.offerings.length,
+        (era == 6 || era == 8) ? 1 : 0,
+        reason: 'pack-trial-era$era',
+      );
+    }
+    // The two houses stand in the packs their records name,
+    // and each carries forward through the later packs.
+    for (final int era in <int>[6, 7, 8, 9]) {
+      expect(
+        packs[era]!.company('varnum-enterprises'),
+        isNotNull,
+        reason: 'pack-trial-era$era',
+      );
+    }
+    for (final int era in <int>[8, 9]) {
+      expect(
+        packs[era]!.company('mck-records'),
+        isNotNull,
+        reason: 'pack-trial-era$era',
+      );
+    }
+    expect(packs[5]!.company('varnum-enterprises'), isNull);
+    expect(packs[7]!.company('mck-records'), isNull);
+    // Each record's pair stands as the coverage notes carry
+    // it: the first-trading morning is the company's own
+    // listing morning, as the loader's pairing rule holds.
+    final OfferingRecord varnum = packs[6]!.offering(
+      'offering-varnum-enterprises',
+    )!;
+    expect(varnum.companyID, 'varnum-enterprises');
+    expect(varnum.kind, OfferingKind.rosterArrival);
+    expect(varnum.sizingForm, OfferingSizingForm.fixedTicket);
+    expect(varnum.offeringPriceCents, 1300);
+    expect(varnum.allottedShares, 1000);
+    expect(varnum.ticketCents, 1300000);
+    expect(
+      varnum.offeringDate,
+      const GameDate(year: 1996, month: 6, day: 7),
+    );
+    expect(
+      varnum.firstTradingDate,
+      const GameDate(year: 1996, month: 6, day: 8),
+    );
+    expect(
+      varnum.firstTradingDate,
+      packs[6]!.company('varnum-enterprises')!.listingDate,
+    );
+    final OfferingRecord mck = packs[8]!.offering(
+      'offering-mck-records',
+    )!;
+    expect(mck.companyID, 'mck-records');
+    expect(mck.kind, OfferingKind.rosterArrival);
+    expect(mck.sizingForm, OfferingSizingForm.fixedTicket);
+    expect(mck.offeringPriceCents, 2400);
+    expect(mck.allottedShares, 1000);
+    expect(mck.ticketCents, 2400000);
+    expect(
+      mck.offeringDate,
+      const GameDate(year: 2010, month: 6, day: 18),
+    );
+    expect(
+      mck.firstTradingDate,
+      const GameDate(year: 2010, month: 6, day: 19),
+    );
+    expect(
+      mck.firstTradingDate,
+      packs[8]!.company('mck-records')!.listingDate,
+    );
+  });
+
+  test('The Varnum Enterprises offering stands on the desk '
+      'in Era 6 and seats at first trading', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era6.json').readAsStringSync(),
+    );
+    final OfferingRecord offering = pack.offering(
+      'offering-varnum-enterprises',
+    )!;
+    // The record's lead is twenty days: the morning before
+    // its announcement morning it does not stand; on the
+    // morning itself (May 18, 1996) it stands ahead.
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 1996, month: 5, day: 17),
+      ).map((OfferingRecord o) => o.id),
+      isNot(contains('offering-varnum-enterprises')),
+    );
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 1996, month: 5, day: 18),
+      ).map((OfferingRecord o) => o.id),
+      contains('offering-varnum-enterprises'),
+    );
+    // It opens on its offering morning alone.
+    expect(
+      offeringsOpenToday(
+        pack: pack,
+        today: const GameDate(year: 1996, month: 6, day: 6),
+      ),
+      isEmpty,
+    );
+    expect(
+      offeringsOpenToday(
+        pack: pack,
+        today: const GameDate(year: 1996, month: 6, day: 7),
+      ).map((OfferingRecord o) => o.id),
+      <String>['offering-varnum-enterprises'],
+    );
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 1996, month: 6, day: 7),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 1996, month: 5, day: 18),
+    );
+    // A day early the offering does not stand open.
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 1996, month: 6, day: 6),
+      ),
+      OfferingTakeOutcome.notOpen,
+    );
+    // The purse is stood at a sum that carries the ticket,
+    // the way the suite stands a purse for the road under
+    // proof: 1,000 shares at $13 move at the taking.
+    engine.firmPortfolio.creditCash(2000000);
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 1996, month: 6, day: 7),
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 1300000);
+    expect(
+      engine.firmPortfolio.positionFor('varnum-enterprises'),
+      isNull,
+    );
+    // On the first-trading morning the position seats at
+    // its offering cost.
+    reconcileOfferings(
+      book: book,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 1996, month: 6, day: 8),
+      firmSeed: 42,
+    );
+    final Position? position = engine.firmPortfolio.positionFor(
+      'varnum-enterprises',
+    );
+    expect(position, isNotNull);
+    expect(position!.shares, 1000);
+    expect(position.totalCostCents, 1300000);
+    expect(
+      book.participationFor('offering-varnum-enterprises')!.seated,
+      isTrue,
+    );
+  });
+
+  test('The MCK Records offering stands on the desk in '
+      'Era 8, and a pass stands for good', () {
+    final MarketDataPack pack = const PackLoader().loadFromJsonString(
+      File('assets/packs/pack-trial-era8.json').readAsStringSync(),
+    );
+    final OfferingRecord offering = pack.offering(
+      'offering-mck-records',
+    )!;
+    // The record's lead is twenty days: announced from
+    // May 29, 2010, and not the morning before.
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 2010, month: 5, day: 28),
+      ).map((OfferingRecord o) => o.id),
+      isNot(contains('offering-mck-records')),
+    );
+    expect(
+      offeringsStandingAhead(
+        pack: pack,
+        today: const GameDate(year: 2010, month: 5, day: 29),
+      ).map((OfferingRecord o) => o.id),
+      contains('offering-mck-records'),
+    );
+    // It opens on its offering morning alone.
+    expect(
+      offeringsOpenToday(
+        pack: pack,
+        today: const GameDate(year: 2010, month: 6, day: 17),
+      ),
+      isEmpty,
+    );
+    expect(
+      offeringsOpenToday(
+        pack: pack,
+        today: const GameDate(year: 2010, month: 6, day: 18),
+      ).map((OfferingRecord o) => o.id),
+      <String>['offering-mck-records'],
+    );
+    final GameEngine engine = _engineStandingAt(
+      pack,
+      date: const GameDate(year: 2010, month: 6, day: 18),
+      headBroker: _eraBroker(ageYears: 40),
+      assistant: _eraAssistant(),
+    );
+    final OfferingBookState book = seedOfferingBook(
+      openedOn: const GameDate(year: 2010, month: 5, day: 29),
+    );
+    // The pass road: passed in the firm name, the offering
+    // does not reopen for that purse.
+    passOffering(book: book, offering: offering);
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: book,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 2010, month: 6, day: 18),
+      ),
+      OfferingTakeOutcome.alreadyPassed,
+    );
+    // The take road, in a book that has not passed: 1,000
+    // shares at $24 move at the taking, and the allotment
+    // seats at first trading the morning after.
+    final OfferingBookState takingBook = seedOfferingBook(
+      openedOn: const GameDate(year: 2010, month: 5, day: 29),
+    );
+    engine.firmPortfolio.creditCash(3000000);
+    final int cashBefore = engine.firmPortfolio.cashCents;
+    expect(
+      takeOfferingAllotment(
+        engine: engine,
+        book: takingBook,
+        clientBook: null,
+        offering: offering,
+        today: const GameDate(year: 2010, month: 6, day: 18),
+      ),
+      OfferingTakeOutcome.taken,
+    );
+    expect(engine.firmPortfolio.cashCents, cashBefore - 2400000);
+    expect(engine.firmPortfolio.positionFor('mck-records'), isNull);
+    reconcileOfferings(
+      book: takingBook,
+      engine: engine,
+      clientBook: null,
+      today: const GameDate(year: 2010, month: 6, day: 19),
+      firmSeed: 42,
+    );
+    final Position? position = engine.firmPortfolio.positionFor(
+      'mck-records',
+    );
+    expect(position, isNotNull);
+    expect(position!.shares, 1000);
+    expect(position.totalCostCents, 2400000);
+    expect(
+      takingBook.participationFor('offering-mck-records')!.seated,
+      isTrue,
+    );
+  });
+
+  // ---------------------------------------------------------
   // Decision 51 — Hardcore venture randomization: on
   // Classroom and Standard the outcomes land exactly as the
   // catalog records them; on Hardcore each era band's outcome

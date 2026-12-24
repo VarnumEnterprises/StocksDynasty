@@ -355,6 +355,20 @@
     "day": 6
    },
    "note": "Invented company of the trial set. A frozen foods house of the supermarket age. This company is invented; no such company traded."
+  },
+  {
+   "id": "varnum-enterprises",
+   "name": "Varnum Enterprises",
+   "eraAbbreviation": "Varnum Ent.",
+   "eraAbbreviationVerification": "unverified",
+   "modernSymbolVerification": "unverified",
+   "industry": "Conglomerates",
+   "listingDate": {
+    "year": 1996,
+    "month": 6,
+    "day": 8
+   },
+   "note": "Mock company of the trial set, dressed on a real house: Varnum Enterprises, established in 1995, the house behind Rewind Supplies Company and Mission Assembled. In this set the house comes to market in 1996 in a small offering and compounds across three decades into one of the great conglomerates of the century's close. This company is invented; no such company traded."
   }
  ],
  "series": [
@@ -86759,6 +86773,4457 @@
      "monthLowEighths": 199
     }
    ]
+  },
+  {
+   "companyID": "varnum-enterprises",
+   "points": [
+    {
+     "date": {
+      "year": 2000,
+      "month": 1,
+      "day": 1
+     },
+     "closeEighths": 331,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 1,
+      "day": 8
+     },
+     "closeEighths": 336,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 1,
+      "day": 15
+     },
+     "closeEighths": 336,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 1,
+      "day": 22
+     },
+     "closeEighths": 344,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 1,
+      "day": 29
+     },
+     "closeEighths": 339,
+     "verification": "unverified",
+     "monthHighEighths": 350,
+     "monthLowEighths": 322
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 2,
+      "day": 5
+     },
+     "closeEighths": 352,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 2,
+      "day": 12
+     },
+     "closeEighths": 347,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 2,
+      "day": 19
+     },
+     "closeEighths": 358,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 2,
+      "day": 26
+     },
+     "closeEighths": 357,
+     "verification": "unverified",
+     "monthHighEighths": 367,
+     "monthLowEighths": 343
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 3,
+      "day": 4
+     },
+     "closeEighths": 350,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 3,
+      "day": 11
+     },
+     "closeEighths": 354,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 3,
+      "day": 18
+     },
+     "closeEighths": 344,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 3,
+      "day": 25
+     },
+     "closeEighths": 342,
+     "verification": "unverified",
+     "monthHighEighths": 361,
+     "monthLowEighths": 335
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 4,
+      "day": 1
+     },
+     "closeEighths": 367,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 4,
+      "day": 8
+     },
+     "closeEighths": 367,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 4,
+      "day": 15
+     },
+     "closeEighths": 336,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 4,
+      "day": 22
+     },
+     "closeEighths": 331,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 4,
+      "day": 29
+     },
+     "closeEighths": 337,
+     "verification": "unverified",
+     "monthHighEighths": 375,
+     "monthLowEighths": 325
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 5,
+      "day": 6
+     },
+     "closeEighths": 327,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 5,
+      "day": 13
+     },
+     "closeEighths": 318,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 5,
+      "day": 20
+     },
+     "closeEighths": 307,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 5,
+      "day": 27
+     },
+     "closeEighths": 302,
+     "verification": "unverified",
+     "monthHighEighths": 333,
+     "monthLowEighths": 296
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 6,
+      "day": 3
+     },
+     "closeEighths": 299,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 6,
+      "day": 10
+     },
+     "closeEighths": 290,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 6,
+      "day": 17
+     },
+     "closeEighths": 293,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 6,
+      "day": 24
+     },
+     "closeEighths": 299,
+     "verification": "unverified",
+     "monthHighEighths": 308,
+     "monthLowEighths": 286
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 7,
+      "day": 1
+     },
+     "closeEighths": 299,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 7,
+      "day": 8
+     },
+     "closeEighths": 303,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 7,
+      "day": 15
+     },
+     "closeEighths": 303,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 7,
+      "day": 22
+     },
+     "closeEighths": 298,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 7,
+      "day": 29
+     },
+     "closeEighths": 304,
+     "verification": "unverified",
+     "monthHighEighths": 309,
+     "monthLowEighths": 291
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 8,
+      "day": 5
+     },
+     "closeEighths": 314,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 8,
+      "day": 12
+     },
+     "closeEighths": 290,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 8,
+      "day": 19
+     },
+     "closeEighths": 288,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 8,
+      "day": 26
+     },
+     "closeEighths": 294,
+     "verification": "unverified",
+     "monthHighEighths": 321,
+     "monthLowEighths": 281
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 2
+     },
+     "closeEighths": 300,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 9
+     },
+     "closeEighths": 302,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 16
+     },
+     "closeEighths": 300,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 23
+     },
+     "closeEighths": 307,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 30
+     },
+     "closeEighths": 306,
+     "verification": "unverified",
+     "monthHighEighths": 312,
+     "monthLowEighths": 294
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 10,
+      "day": 7
+     },
+     "closeEighths": 304,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 10,
+      "day": 14
+     },
+     "closeEighths": 296,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 10,
+      "day": 21
+     },
+     "closeEighths": 294,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 10,
+      "day": 28
+     },
+     "closeEighths": 303,
+     "verification": "unverified",
+     "monthHighEighths": 310,
+     "monthLowEighths": 290
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 11,
+      "day": 4
+     },
+     "closeEighths": 290,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 11,
+      "day": 11
+     },
+     "closeEighths": 296,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 11,
+      "day": 18
+     },
+     "closeEighths": 295,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 11,
+      "day": 25
+     },
+     "closeEighths": 279,
+     "verification": "unverified",
+     "monthHighEighths": 302,
+     "monthLowEighths": 274
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 2
+     },
+     "closeEighths": 272,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 9
+     },
+     "closeEighths": 259,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 16
+     },
+     "closeEighths": 258,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 23
+     },
+     "closeEighths": 257,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 30
+     },
+     "closeEighths": 253,
+     "verification": "unverified",
+     "monthHighEighths": 278,
+     "monthLowEighths": 250
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 1,
+      "day": 6
+     },
+     "closeEighths": 245,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 1,
+      "day": 13
+     },
+     "closeEighths": 251,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 1,
+      "day": 20
+     },
+     "closeEighths": 247,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 1,
+      "day": 27
+     },
+     "closeEighths": 263,
+     "verification": "unverified",
+     "monthHighEighths": 270,
+     "monthLowEighths": 240
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 2,
+      "day": 3
+     },
+     "closeEighths": 259,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 2,
+      "day": 10
+     },
+     "closeEighths": 263,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 2,
+      "day": 17
+     },
+     "closeEighths": 273,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 2,
+      "day": 24
+     },
+     "closeEighths": 261,
+     "verification": "unverified",
+     "monthHighEighths": 281,
+     "monthLowEighths": 255
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 3
+     },
+     "closeEighths": 261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 10
+     },
+     "closeEighths": 262,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 17
+     },
+     "closeEighths": 261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 24
+     },
+     "closeEighths": 264,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 31
+     },
+     "closeEighths": 267,
+     "verification": "unverified",
+     "monthHighEighths": 275,
+     "monthLowEighths": 257
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 4,
+      "day": 7
+     },
+     "closeEighths": 263,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 4,
+      "day": 14
+     },
+     "closeEighths": 261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 4,
+      "day": 21
+     },
+     "closeEighths": 257,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 4,
+      "day": 28
+     },
+     "closeEighths": 257,
+     "verification": "unverified",
+     "monthHighEighths": 269,
+     "monthLowEighths": 250
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 5,
+      "day": 5
+     },
+     "closeEighths": 247,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 5,
+      "day": 12
+     },
+     "closeEighths": 252,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 5,
+      "day": 19
+     },
+     "closeEighths": 255,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 5,
+      "day": 26
+     },
+     "closeEighths": 269,
+     "verification": "unverified",
+     "monthHighEighths": 276,
+     "monthLowEighths": 244
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 2
+     },
+     "closeEighths": 265,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 9
+     },
+     "closeEighths": 271,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 16
+     },
+     "closeEighths": 257,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 23
+     },
+     "closeEighths": 261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 30
+     },
+     "closeEighths": 262,
+     "verification": "unverified",
+     "monthHighEighths": 278,
+     "monthLowEighths": 249
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 7,
+      "day": 7
+     },
+     "closeEighths": 261,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 7,
+      "day": 14
+     },
+     "closeEighths": 258,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 7,
+      "day": 21
+     },
+     "closeEighths": 266,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 7,
+      "day": 28
+     },
+     "closeEighths": 253,
+     "verification": "unverified",
+     "monthHighEighths": 271,
+     "monthLowEighths": 249
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 8,
+      "day": 4
+     },
+     "closeEighths": 254,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 8,
+      "day": 11
+     },
+     "closeEighths": 252,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 8,
+      "day": 18
+     },
+     "closeEighths": 249,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 8,
+      "day": 25
+     },
+     "closeEighths": 247,
+     "verification": "unverified",
+     "monthHighEighths": 258,
+     "monthLowEighths": 242
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 1
+     },
+     "closeEighths": 243,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 8
+     },
+     "closeEighths": 244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 15
+     },
+     "closeEighths": 249,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 22
+     },
+     "closeEighths": 226,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 29
+     },
+     "closeEighths": 227,
+     "verification": "unverified",
+     "monthHighEighths": 254,
+     "monthLowEighths": 220
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 10,
+      "day": 6
+     },
+     "closeEighths": 227,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 10,
+      "day": 13
+     },
+     "closeEighths": 227,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 10,
+      "day": 20
+     },
+     "closeEighths": 237,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 10,
+      "day": 27
+     },
+     "closeEighths": 237,
+     "verification": "unverified",
+     "monthHighEighths": 241,
+     "monthLowEighths": 222
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 11,
+      "day": 3
+     },
+     "closeEighths": 227,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 11,
+      "day": 10
+     },
+     "closeEighths": 229,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 11,
+      "day": 17
+     },
+     "closeEighths": 220,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 11,
+      "day": 24
+     },
+     "closeEighths": 219,
+     "verification": "unverified",
+     "monthHighEighths": 233,
+     "monthLowEighths": 214
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 1
+     },
+     "closeEighths": 222,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 8
+     },
+     "closeEighths": 221,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 15
+     },
+     "closeEighths": 223,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 22
+     },
+     "closeEighths": 218,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 29
+     },
+     "closeEighths": 219,
+     "verification": "unverified",
+     "monthHighEighths": 227,
+     "monthLowEighths": 213
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 1,
+      "day": 5
+     },
+     "closeEighths": 227,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 1,
+      "day": 12
+     },
+     "closeEighths": 230,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 1,
+      "day": 19
+     },
+     "closeEighths": 226,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 1,
+      "day": 26
+     },
+     "closeEighths": 226,
+     "verification": "unverified",
+     "monthHighEighths": 237,
+     "monthLowEighths": 219
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 2,
+      "day": 2
+     },
+     "closeEighths": 224,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 2,
+      "day": 9
+     },
+     "closeEighths": 225,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 2,
+      "day": 16
+     },
+     "closeEighths": 219,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 2,
+      "day": 23
+     },
+     "closeEighths": 223,
+     "verification": "unverified",
+     "monthHighEighths": 230,
+     "monthLowEighths": 216
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 2
+     },
+     "closeEighths": 224,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 9
+     },
+     "closeEighths": 226,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 16
+     },
+     "closeEighths": 229,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 23
+     },
+     "closeEighths": 230,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 30
+     },
+     "closeEighths": 234,
+     "verification": "unverified",
+     "monthHighEighths": 237,
+     "monthLowEighths": 219
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 4,
+      "day": 6
+     },
+     "closeEighths": 226,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 4,
+      "day": 13
+     },
+     "closeEighths": 227,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 4,
+      "day": 20
+     },
+     "closeEighths": 232,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 4,
+      "day": 27
+     },
+     "closeEighths": 233,
+     "verification": "unverified",
+     "monthHighEighths": 238,
+     "monthLowEighths": 222
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 5,
+      "day": 4
+     },
+     "closeEighths": 237,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 5,
+      "day": 11
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 5,
+      "day": 18
+     },
+     "closeEighths": 252,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 5,
+      "day": 25
+     },
+     "closeEighths": 254,
+     "verification": "unverified",
+     "monthHighEighths": 262,
+     "monthLowEighths": 234
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 1
+     },
+     "closeEighths": 248,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 8
+     },
+     "closeEighths": 244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 15
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 22
+     },
+     "closeEighths": 245,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 29
+     },
+     "closeEighths": 245,
+     "verification": "unverified",
+     "monthHighEighths": 254,
+     "monthLowEighths": 241
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 7,
+      "day": 6
+     },
+     "closeEighths": 242,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 7,
+      "day": 13
+     },
+     "closeEighths": 241,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 7,
+      "day": 20
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 7,
+      "day": 27
+     },
+     "closeEighths": 228,
+     "verification": "unverified",
+     "monthHighEighths": 249,
+     "monthLowEighths": 221
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 8,
+      "day": 3
+     },
+     "closeEighths": 231,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 8,
+      "day": 10
+     },
+     "closeEighths": 234,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 8,
+      "day": 17
+     },
+     "closeEighths": 225,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 8,
+      "day": 24
+     },
+     "closeEighths": 229,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 8,
+      "day": 31
+     },
+     "closeEighths": 225,
+     "verification": "unverified",
+     "monthHighEighths": 238,
+     "monthLowEighths": 219
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 9,
+      "day": 7
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 9,
+      "day": 14
+     },
+     "closeEighths": 230,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 9,
+      "day": 21
+     },
+     "closeEighths": 234,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 9,
+      "day": 28
+     },
+     "closeEighths": 243,
+     "verification": "unverified",
+     "monthHighEighths": 247,
+     "monthLowEighths": 224
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 10,
+      "day": 5
+     },
+     "closeEighths": 246,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 10,
+      "day": 12
+     },
+     "closeEighths": 244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 10,
+      "day": 19
+     },
+     "closeEighths": 241,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 10,
+      "day": 26
+     },
+     "closeEighths": 240,
+     "verification": "unverified",
+     "monthHighEighths": 251,
+     "monthLowEighths": 234
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 11,
+      "day": 2
+     },
+     "closeEighths": 235,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 11,
+      "day": 9
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 11,
+      "day": 16
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 11,
+      "day": 23
+     },
+     "closeEighths": 235,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 11,
+      "day": 30
+     },
+     "closeEighths": 239,
+     "verification": "unverified",
+     "monthHighEighths": 245,
+     "monthLowEighths": 227
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 12,
+      "day": 7
+     },
+     "closeEighths": 248,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 12,
+      "day": 14
+     },
+     "closeEighths": 239,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 12,
+      "day": 21
+     },
+     "closeEighths": 238,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 12,
+      "day": 28
+     },
+     "closeEighths": 233,
+     "verification": "unverified",
+     "monthHighEighths": 252,
+     "monthLowEighths": 228
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 1,
+      "day": 4
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 1,
+      "day": 11
+     },
+     "closeEighths": 232,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 1,
+      "day": 18
+     },
+     "closeEighths": 233,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 1,
+      "day": 25
+     },
+     "closeEighths": 234,
+     "verification": "unverified",
+     "monthHighEighths": 240,
+     "monthLowEighths": 226
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 2,
+      "day": 1
+     },
+     "closeEighths": 235,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 2,
+      "day": 8
+     },
+     "closeEighths": 242,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 2,
+      "day": 15
+     },
+     "closeEighths": 247,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 2,
+      "day": 22
+     },
+     "closeEighths": 240,
+     "verification": "unverified",
+     "monthHighEighths": 250,
+     "monthLowEighths": 228
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 1
+     },
+     "closeEighths": 241,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 8
+     },
+     "closeEighths": 237,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 15
+     },
+     "closeEighths": 240,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 22
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 29
+     },
+     "closeEighths": 251,
+     "verification": "unverified",
+     "monthHighEighths": 258,
+     "monthLowEighths": 233
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 4,
+      "day": 5
+     },
+     "closeEighths": 241,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 4,
+      "day": 12
+     },
+     "closeEighths": 245,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 4,
+      "day": 19
+     },
+     "closeEighths": 244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 4,
+      "day": 26
+     },
+     "closeEighths": 239,
+     "verification": "unverified",
+     "monthHighEighths": 252,
+     "monthLowEighths": 235
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 5,
+      "day": 3
+     },
+     "closeEighths": 242,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 5,
+      "day": 10
+     },
+     "closeEighths": 245,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 5,
+      "day": 17
+     },
+     "closeEighths": 242,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 5,
+      "day": 24
+     },
+     "closeEighths": 246,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 5,
+      "day": 31
+     },
+     "closeEighths": 251,
+     "verification": "unverified",
+     "monthHighEighths": 257,
+     "monthLowEighths": 234
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 6,
+      "day": 7
+     },
+     "closeEighths": 253,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 6,
+      "day": 14
+     },
+     "closeEighths": 255,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 6,
+      "day": 21
+     },
+     "closeEighths": 259,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 6,
+      "day": 28
+     },
+     "closeEighths": 261,
+     "verification": "unverified",
+     "monthHighEighths": 267,
+     "monthLowEighths": 249
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 7,
+      "day": 5
+     },
+     "closeEighths": 257,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 7,
+      "day": 12
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 7,
+      "day": 19
+     },
+     "closeEighths": 253,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 7,
+      "day": 26
+     },
+     "closeEighths": 258,
+     "verification": "unverified",
+     "monthHighEighths": 262,
+     "monthLowEighths": 243
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 8,
+      "day": 2
+     },
+     "closeEighths": 258,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 8,
+      "day": 9
+     },
+     "closeEighths": 249,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 8,
+      "day": 16
+     },
+     "closeEighths": 246,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 8,
+      "day": 23
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 8,
+      "day": 30
+     },
+     "closeEighths": 249,
+     "verification": "unverified",
+     "monthHighEighths": 265,
+     "monthLowEighths": 242
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 9,
+      "day": 6
+     },
+     "closeEighths": 249,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 9,
+      "day": 13
+     },
+     "closeEighths": 251,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 9,
+      "day": 20
+     },
+     "closeEighths": 250,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 9,
+      "day": 27
+     },
+     "closeEighths": 245,
+     "verification": "unverified",
+     "monthHighEighths": 258,
+     "monthLowEighths": 240
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 10,
+      "day": 4
+     },
+     "closeEighths": 241,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 10,
+      "day": 11
+     },
+     "closeEighths": 243,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 10,
+      "day": 18
+     },
+     "closeEighths": 244,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 10,
+      "day": 25
+     },
+     "closeEighths": 256,
+     "verification": "unverified",
+     "monthHighEighths": 263,
+     "monthLowEighths": 234
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 11,
+      "day": 1
+     },
+     "closeEighths": 254,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 11,
+      "day": 8
+     },
+     "closeEighths": 260,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 11,
+      "day": 15
+     },
+     "closeEighths": 258,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 11,
+      "day": 22
+     },
+     "closeEighths": 265,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 11,
+      "day": 29
+     },
+     "closeEighths": 271,
+     "verification": "unverified",
+     "monthHighEighths": 280,
+     "monthLowEighths": 247
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 12,
+      "day": 6
+     },
+     "closeEighths": 271,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 12,
+      "day": 13
+     },
+     "closeEighths": 270,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 12,
+      "day": 20
+     },
+     "closeEighths": 272,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 12,
+      "day": 27
+     },
+     "closeEighths": 272,
+     "verification": "unverified",
+     "monthHighEighths": 278,
+     "monthLowEighths": 266
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 1,
+      "day": 3
+     },
+     "closeEighths": 276,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 1,
+      "day": 10
+     },
+     "closeEighths": 281,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 1,
+      "day": 17
+     },
+     "closeEighths": 285,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 1,
+      "day": 24
+     },
+     "closeEighths": 288,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 1,
+      "day": 31
+     },
+     "closeEighths": 297,
+     "verification": "unverified",
+     "monthHighEighths": 302,
+     "monthLowEighths": 268
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 2,
+      "day": 7
+     },
+     "closeEighths": 308,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 2,
+      "day": 14
+     },
+     "closeEighths": 294,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 2,
+      "day": 21
+     },
+     "closeEighths": 308,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 2,
+      "day": 28
+     },
+     "closeEighths": 308,
+     "verification": "unverified",
+     "monthHighEighths": 313,
+     "monthLowEighths": 286
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 3,
+      "day": 6
+     },
+     "closeEighths": 300,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 3,
+      "day": 13
+     },
+     "closeEighths": 311,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 3,
+      "day": 20
+     },
+     "closeEighths": 302,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 3,
+      "day": 27
+     },
+     "closeEighths": 304,
+     "verification": "unverified",
+     "monthHighEighths": 317,
+     "monthLowEighths": 292
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 4,
+      "day": 3
+     },
+     "closeEighths": 307,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 4,
+      "day": 10
+     },
+     "closeEighths": 314,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 4,
+      "day": 17
+     },
+     "closeEighths": 314,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 4,
+      "day": 24
+     },
+     "closeEighths": 314,
+     "verification": "unverified",
+     "monthHighEighths": 324,
+     "monthLowEighths": 303
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 5,
+      "day": 1
+     },
+     "closeEighths": 319,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 5,
+      "day": 8
+     },
+     "closeEighths": 320,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 5,
+      "day": 15
+     },
+     "closeEighths": 321,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 5,
+      "day": 22
+     },
+     "closeEighths": 323,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 5,
+      "day": 29
+     },
+     "closeEighths": 326,
+     "verification": "unverified",
+     "monthHighEighths": 333,
+     "monthLowEighths": 309
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 6,
+      "day": 5
+     },
+     "closeEighths": 314,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 6,
+      "day": 12
+     },
+     "closeEighths": 318,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 6,
+      "day": 19
+     },
+     "closeEighths": 325,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 6,
+      "day": 26
+     },
+     "closeEighths": 324,
+     "verification": "unverified",
+     "monthHighEighths": 332,
+     "monthLowEighths": 306
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 7,
+      "day": 3
+     },
+     "closeEighths": 325,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 7,
+      "day": 10
+     },
+     "closeEighths": 327,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 7,
+      "day": 17
+     },
+     "closeEighths": 343,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 7,
+      "day": 24
+     },
+     "closeEighths": 351,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 7,
+      "day": 31
+     },
+     "closeEighths": 363,
+     "verification": "unverified",
+     "monthHighEighths": 369,
+     "monthLowEighths": 315
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 8,
+      "day": 7
+     },
+     "closeEighths": 371,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 8,
+      "day": 14
+     },
+     "closeEighths": 356,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 8,
+      "day": 21
+     },
+     "closeEighths": 358,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 8,
+      "day": 28
+     },
+     "closeEighths": 361,
+     "verification": "unverified",
+     "monthHighEighths": 381,
+     "monthLowEighths": 346
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 9,
+      "day": 4
+     },
+     "closeEighths": 358,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 9,
+      "day": 11
+     },
+     "closeEighths": 360,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 9,
+      "day": 18
+     },
+     "closeEighths": 355,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 9,
+      "day": 25
+     },
+     "closeEighths": 355,
+     "verification": "unverified",
+     "monthHighEighths": 369,
+     "monthLowEighths": 350
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 10,
+      "day": 2
+     },
+     "closeEighths": 352,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 10,
+      "day": 9
+     },
+     "closeEighths": 338,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 10,
+      "day": 16
+     },
+     "closeEighths": 341,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 10,
+      "day": 23
+     },
+     "closeEighths": 338,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 10,
+      "day": 30
+     },
+     "closeEighths": 353,
+     "verification": "unverified",
+     "monthHighEighths": 363,
+     "monthLowEighths": 331
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 11,
+      "day": 6
+     },
+     "closeEighths": 353,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 11,
+      "day": 13
+     },
+     "closeEighths": 357,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 11,
+      "day": 20
+     },
+     "closeEighths": 356,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 11,
+      "day": 27
+     },
+     "closeEighths": 363,
+     "verification": "unverified",
+     "monthHighEighths": 368,
+     "monthLowEighths": 348
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 12,
+      "day": 4
+     },
+     "closeEighths": 368,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 12,
+      "day": 11
+     },
+     "closeEighths": 364,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 12,
+      "day": 18
+     },
+     "closeEighths": 364,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 12,
+      "day": 25
+     },
+     "closeEighths": 362,
+     "verification": "unverified",
+     "monthHighEighths": 379,
+     "monthLowEighths": 354
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 1,
+      "day": 1
+     },
+     "closeEighths": 352,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 1,
+      "day": 8
+     },
+     "closeEighths": 358,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 1,
+      "day": 15
+     },
+     "closeEighths": 370,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 1,
+      "day": 22
+     },
+     "closeEighths": 378,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 1,
+      "day": 29
+     },
+     "closeEighths": 381,
+     "verification": "unverified",
+     "monthHighEighths": 393,
+     "monthLowEighths": 345
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 2,
+      "day": 5
+     },
+     "closeEighths": 382,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 2,
+      "day": 12
+     },
+     "closeEighths": 401,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 2,
+      "day": 19
+     },
+     "closeEighths": 402,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 2,
+      "day": 26
+     },
+     "closeEighths": 410,
+     "verification": "unverified",
+     "monthHighEighths": 422,
+     "monthLowEighths": 374
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 3,
+      "day": 5
+     },
+     "closeEighths": 398,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 3,
+      "day": 12
+     },
+     "closeEighths": 384,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 3,
+      "day": 19
+     },
+     "closeEighths": 394,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 3,
+      "day": 26
+     },
+     "closeEighths": 411,
+     "verification": "unverified",
+     "monthHighEighths": 419,
+     "monthLowEighths": 375
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 4,
+      "day": 2
+     },
+     "closeEighths": 422,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 4,
+      "day": 9
+     },
+     "closeEighths": 429,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 4,
+      "day": 16
+     },
+     "closeEighths": 425,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 4,
+      "day": 23
+     },
+     "closeEighths": 423,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 4,
+      "day": 30
+     },
+     "closeEighths": 433,
+     "verification": "unverified",
+     "monthHighEighths": 441,
+     "monthLowEighths": 415
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 5,
+      "day": 7
+     },
+     "closeEighths": 435,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 5,
+      "day": 14
+     },
+     "closeEighths": 428,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 5,
+      "day": 21
+     },
+     "closeEighths": 428,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 5,
+      "day": 28
+     },
+     "closeEighths": 437,
+     "verification": "unverified",
+     "monthHighEighths": 444,
+     "monthLowEighths": 419
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 6,
+      "day": 4
+     },
+     "closeEighths": 438,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 6,
+      "day": 11
+     },
+     "closeEighths": 432,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 6,
+      "day": 18
+     },
+     "closeEighths": 440,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 6,
+      "day": 25
+     },
+     "closeEighths": 446,
+     "verification": "unverified",
+     "monthHighEighths": 454,
+     "monthLowEighths": 426
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 7,
+      "day": 2
+     },
+     "closeEighths": 443,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 7,
+      "day": 9
+     },
+     "closeEighths": 453,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 7,
+      "day": 16
+     },
+     "closeEighths": 468,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 7,
+      "day": 23
+     },
+     "closeEighths": 451,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 7,
+      "day": 30
+     },
+     "closeEighths": 465,
+     "verification": "unverified",
+     "monthHighEighths": 477,
+     "monthLowEighths": 434
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 8,
+      "day": 6
+     },
+     "closeEighths": 467,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 8,
+      "day": 13
+     },
+     "closeEighths": 446,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 8,
+      "day": 20
+     },
+     "closeEighths": 453,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 8,
+      "day": 27
+     },
+     "closeEighths": 455,
+     "verification": "unverified",
+     "monthHighEighths": 477,
+     "monthLowEighths": 439
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 9,
+      "day": 3
+     },
+     "closeEighths": 455,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 9,
+      "day": 10
+     },
+     "closeEighths": 448,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 9,
+      "day": 17
+     },
+     "closeEighths": 435,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 9,
+      "day": 24
+     },
+     "closeEighths": 444,
+     "verification": "unverified",
+     "monthHighEighths": 465,
+     "monthLowEighths": 427
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 10,
+      "day": 1
+     },
+     "closeEighths": 450,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 10,
+      "day": 8
+     },
+     "closeEighths": 452,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 10,
+      "day": 15
+     },
+     "closeEighths": 460,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 10,
+      "day": 22
+     },
+     "closeEighths": 471,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 10,
+      "day": 29
+     },
+     "closeEighths": 475,
+     "verification": "unverified",
+     "monthHighEighths": 487,
+     "monthLowEighths": 438
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 11,
+      "day": 5
+     },
+     "closeEighths": 489,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 11,
+      "day": 12
+     },
+     "closeEighths": 493,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 11,
+      "day": 19
+     },
+     "closeEighths": 502,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 11,
+      "day": 26
+     },
+     "closeEighths": 501,
+     "verification": "unverified",
+     "monthHighEighths": 515,
+     "monthLowEighths": 480
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 3
+     },
+     "closeEighths": 499,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 10
+     },
+     "closeEighths": 492,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 17
+     },
+     "closeEighths": 486,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 24
+     },
+     "closeEighths": 486,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 31
+     },
+     "closeEighths": 473,
+     "verification": "unverified",
+     "monthHighEighths": 506,
+     "monthLowEighths": 459
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 1,
+      "day": 7
+     },
+     "closeEighths": 468,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 1,
+      "day": 14
+     },
+     "closeEighths": 456,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 1,
+      "day": 21
+     },
+     "closeEighths": 455,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 1,
+      "day": 28
+     },
+     "closeEighths": 453,
+     "verification": "unverified",
+     "monthHighEighths": 482,
+     "monthLowEighths": 444
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 2,
+      "day": 4
+     },
+     "closeEighths": 458,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 2,
+      "day": 11
+     },
+     "closeEighths": 472,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 2,
+      "day": 18
+     },
+     "closeEighths": 474,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 2,
+      "day": 25
+     },
+     "closeEighths": 481,
+     "verification": "unverified",
+     "monthHighEighths": 495,
+     "monthLowEighths": 451
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 3,
+      "day": 4
+     },
+     "closeEighths": 477,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 3,
+      "day": 11
+     },
+     "closeEighths": 488,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 3,
+      "day": 18
+     },
+     "closeEighths": 492,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 3,
+      "day": 25
+     },
+     "closeEighths": 500,
+     "verification": "unverified",
+     "monthHighEighths": 512,
+     "monthLowEighths": 465
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 4,
+      "day": 1
+     },
+     "closeEighths": 516,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 4,
+      "day": 8
+     },
+     "closeEighths": 522,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 4,
+      "day": 15
+     },
+     "closeEighths": 514,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 4,
+      "day": 22
+     },
+     "closeEighths": 521,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 4,
+      "day": 29
+     },
+     "closeEighths": 545,
+     "verification": "unverified",
+     "monthHighEighths": 561,
+     "monthLowEighths": 500
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 5,
+      "day": 6
+     },
+     "closeEighths": 550,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 5,
+      "day": 13
+     },
+     "closeEighths": 548,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 5,
+      "day": 20
+     },
+     "closeEighths": 556,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 5,
+      "day": 27
+     },
+     "closeEighths": 560,
+     "verification": "unverified",
+     "monthHighEighths": 575,
+     "monthLowEighths": 534
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 6,
+      "day": 3
+     },
+     "closeEighths": 567,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 6,
+      "day": 10
+     },
+     "closeEighths": 573,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 6,
+      "day": 17
+     },
+     "closeEighths": 574,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 6,
+      "day": 24
+     },
+     "closeEighths": 553,
+     "verification": "unverified",
+     "monthHighEighths": 584,
+     "monthLowEighths": 543
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 7,
+      "day": 1
+     },
+     "closeEighths": 561,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 7,
+      "day": 8
+     },
+     "closeEighths": 550,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 7,
+      "day": 15
+     },
+     "closeEighths": 547,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 7,
+      "day": 22
+     },
+     "closeEighths": 558,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 7,
+      "day": 29
+     },
+     "closeEighths": 558,
+     "verification": "unverified",
+     "monthHighEighths": 571,
+     "monthLowEighths": 537
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 8,
+      "day": 5
+     },
+     "closeEighths": 576,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 8,
+      "day": 12
+     },
+     "closeEighths": 587,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 8,
+      "day": 19
+     },
+     "closeEighths": 580,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 8,
+      "day": 26
+     },
+     "closeEighths": 590,
+     "verification": "unverified",
+     "monthHighEighths": 604,
+     "monthLowEighths": 566
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 2
+     },
+     "closeEighths": 591,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 9
+     },
+     "closeEighths": 589,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 16
+     },
+     "closeEighths": 597,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 23
+     },
+     "closeEighths": 603,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 30
+     },
+     "closeEighths": 609,
+     "verification": "unverified",
+     "monthHighEighths": 617,
+     "monthLowEighths": 578
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 10,
+      "day": 7
+     },
+     "closeEighths": 601,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 10,
+      "day": 14
+     },
+     "closeEighths": 601,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 10,
+      "day": 21
+     },
+     "closeEighths": 606,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 10,
+      "day": 28
+     },
+     "closeEighths": 600,
+     "verification": "unverified",
+     "monthHighEighths": 621,
+     "monthLowEighths": 590
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 11,
+      "day": 4
+     },
+     "closeEighths": 590,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 11,
+      "day": 11
+     },
+     "closeEighths": 586,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 11,
+      "day": 18
+     },
+     "closeEighths": 590,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 11,
+      "day": 25
+     },
+     "closeEighths": 604,
+     "verification": "unverified",
+     "monthHighEighths": 622,
+     "monthLowEighths": 569
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 2
+     },
+     "closeEighths": 614,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 9
+     },
+     "closeEighths": 622,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 16
+     },
+     "closeEighths": 626,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 23
+     },
+     "closeEighths": 625,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 30
+     },
+     "closeEighths": 639,
+     "verification": "unverified",
+     "monthHighEighths": 649,
+     "monthLowEighths": 603
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 1,
+      "day": 6
+     },
+     "closeEighths": 625,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 1,
+      "day": 13
+     },
+     "closeEighths": 627,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 1,
+      "day": 20
+     },
+     "closeEighths": 615,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 1,
+      "day": 27
+     },
+     "closeEighths": 625,
+     "verification": "unverified",
+     "monthHighEighths": 641,
+     "monthLowEighths": 607
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 2,
+      "day": 3
+     },
+     "closeEighths": 645,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 2,
+      "day": 10
+     },
+     "closeEighths": 649,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 2,
+      "day": 17
+     },
+     "closeEighths": 660,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 2,
+      "day": 24
+     },
+     "closeEighths": 660,
+     "verification": "unverified",
+     "monthHighEighths": 672,
+     "monthLowEighths": 626
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 3
+     },
+     "closeEighths": 667,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 10
+     },
+     "closeEighths": 683,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 17
+     },
+     "closeEighths": 685,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 24
+     },
+     "closeEighths": 665,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 31
+     },
+     "closeEighths": 694,
+     "verification": "unverified",
+     "monthHighEighths": 714,
+     "monthLowEighths": 645
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 4,
+      "day": 7
+     },
+     "closeEighths": 704,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 4,
+      "day": 14
+     },
+     "closeEighths": 728,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 4,
+      "day": 21
+     },
+     "closeEighths": 726,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 4,
+      "day": 28
+     },
+     "closeEighths": 732,
+     "verification": "unverified",
+     "monthHighEighths": 751,
+     "monthLowEighths": 687
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 5,
+      "day": 5
+     },
+     "closeEighths": 766,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 5,
+      "day": 12
+     },
+     "closeEighths": 755,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 5,
+      "day": 19
+     },
+     "closeEighths": 737,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 5,
+      "day": 26
+     },
+     "closeEighths": 725,
+     "verification": "unverified",
+     "monthHighEighths": 781,
+     "monthLowEighths": 705
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 2
+     },
+     "closeEighths": 723,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 9
+     },
+     "closeEighths": 749,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 16
+     },
+     "closeEighths": 753,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 23
+     },
+     "closeEighths": 744,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 30
+     },
+     "closeEighths": 716,
+     "verification": "unverified",
+     "monthHighEighths": 770,
+     "monthLowEighths": 705
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 7,
+      "day": 7
+     },
+     "closeEighths": 713,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 7,
+      "day": 14
+     },
+     "closeEighths": 701,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 7,
+      "day": 21
+     },
+     "closeEighths": 693,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 7,
+      "day": 28
+     },
+     "closeEighths": 692,
+     "verification": "unverified",
+     "monthHighEighths": 724,
+     "monthLowEighths": 682
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 8,
+      "day": 4
+     },
+     "closeEighths": 709,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 8,
+      "day": 11
+     },
+     "closeEighths": 703,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 8,
+      "day": 18
+     },
+     "closeEighths": 697,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 8,
+      "day": 25
+     },
+     "closeEighths": 699,
+     "verification": "unverified",
+     "monthHighEighths": 722,
+     "monthLowEighths": 679
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 1
+     },
+     "closeEighths": 706,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 8
+     },
+     "closeEighths": 696,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 15
+     },
+     "closeEighths": 713,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 22
+     },
+     "closeEighths": 719,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 29
+     },
+     "closeEighths": 730,
+     "verification": "unverified",
+     "monthHighEighths": 750,
+     "monthLowEighths": 680
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 10,
+      "day": 6
+     },
+     "closeEighths": 728,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 10,
+      "day": 13
+     },
+     "closeEighths": 737,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 10,
+      "day": 20
+     },
+     "closeEighths": 746,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 10,
+      "day": 27
+     },
+     "closeEighths": 755,
+     "verification": "unverified",
+     "monthHighEighths": 779,
+     "monthLowEighths": 719
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 11,
+      "day": 3
+     },
+     "closeEighths": 701,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 11,
+      "day": 10
+     },
+     "closeEighths": 684,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 11,
+      "day": 17
+     },
+     "closeEighths": 691,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 11,
+      "day": 24
+     },
+     "closeEighths": 652,
+     "verification": "unverified",
+     "monthHighEighths": 723,
+     "monthLowEighths": 641
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 1
+     },
+     "closeEighths": 659,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 8
+     },
+     "closeEighths": 640,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 15
+     },
+     "closeEighths": 655,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 22
+     },
+     "closeEighths": 659,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 29
+     },
+     "closeEighths": 663,
+     "verification": "unverified",
+     "monthHighEighths": 680,
+     "monthLowEighths": 632
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 1,
+      "day": 5
+     },
+     "closeEighths": 682,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 1,
+      "day": 12
+     },
+     "closeEighths": 709,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 1,
+      "day": 19
+     },
+     "closeEighths": 696,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 1,
+      "day": 26
+     },
+     "closeEighths": 641,
+     "verification": "unverified",
+     "monthHighEighths": 727,
+     "monthLowEighths": 626
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 2,
+      "day": 2
+     },
+     "closeEighths": 623,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 2,
+      "day": 9
+     },
+     "closeEighths": 617,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 2,
+      "day": 16
+     },
+     "closeEighths": 655,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 2,
+      "day": 23
+     },
+     "closeEighths": 703,
+     "verification": "unverified",
+     "monthHighEighths": 719,
+     "monthLowEighths": 598
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 1
+     },
+     "closeEighths": 694,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 8
+     },
+     "closeEighths": 705,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 15
+     },
+     "closeEighths": 683,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 22
+     },
+     "closeEighths": 672,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 29
+     },
+     "closeEighths": 687,
+     "verification": "unverified",
+     "monthHighEighths": 728,
+     "monthLowEighths": 656
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 4,
+      "day": 5
+     },
+     "closeEighths": 641,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 4,
+      "day": 12
+     },
+     "closeEighths": 582,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 4,
+      "day": 19
+     },
+     "closeEighths": 572,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 4,
+      "day": 26
+     },
+     "closeEighths": 523,
+     "verification": "unverified",
+     "monthHighEighths": 650,
+     "monthLowEighths": 515
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 5,
+      "day": 3
+     },
+     "closeEighths": 528,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 5,
+      "day": 10
+     },
+     "closeEighths": 513,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 5,
+      "day": 17
+     },
+     "closeEighths": 520,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 5,
+      "day": 24
+     },
+     "closeEighths": 531,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 5,
+      "day": 31
+     },
+     "closeEighths": 546,
+     "verification": "unverified",
+     "monthHighEighths": 562,
+     "monthLowEighths": 506
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 6,
+      "day": 7
+     },
+     "closeEighths": 545,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 6,
+      "day": 14
+     },
+     "closeEighths": 513,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 6,
+      "day": 21
+     },
+     "closeEighths": 519,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 6,
+      "day": 28
+     },
+     "closeEighths": 547,
+     "verification": "unverified",
+     "monthHighEighths": 554,
+     "monthLowEighths": 502
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 7,
+      "day": 5
+     },
+     "closeEighths": 532,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 7,
+      "day": 12
+     },
+     "closeEighths": 546,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 7,
+      "day": 19
+     },
+     "closeEighths": 525,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 7,
+      "day": 26
+     },
+     "closeEighths": 509,
+     "verification": "unverified",
+     "monthHighEighths": 558,
+     "monthLowEighths": 494
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 8,
+      "day": 2
+     },
+     "closeEighths": 506,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 8,
+      "day": 9
+     },
+     "closeEighths": 539,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 8,
+      "day": 16
+     },
+     "closeEighths": 555,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 8,
+      "day": 23
+     },
+     "closeEighths": 581,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 8,
+      "day": 30
+     },
+     "closeEighths": 558,
+     "verification": "unverified",
+     "monthHighEighths": 599,
+     "monthLowEighths": 496
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 9,
+      "day": 6
+     },
+     "closeEighths": 529,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 9,
+      "day": 13
+     },
+     "closeEighths": 563,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 9,
+      "day": 20
+     },
+     "closeEighths": 533,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 9,
+      "day": 27
+     },
+     "closeEighths": 564,
+     "verification": "unverified",
+     "monthHighEighths": 581,
+     "monthLowEighths": 519
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 10,
+      "day": 4
+     },
+     "closeEighths": 511,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 10,
+      "day": 11
+     },
+     "closeEighths": 447,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 10,
+      "day": 18
+     },
+     "closeEighths": 419,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 10,
+      "day": 25
+     },
+     "closeEighths": 431,
+     "verification": "unverified",
+     "monthHighEighths": 523,
+     "monthLowEighths": 407
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 11,
+      "day": 1
+     },
+     "closeEighths": 426,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 11,
+      "day": 8
+     },
+     "closeEighths": 418,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 11,
+      "day": 15
+     },
+     "closeEighths": 374,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 11,
+      "day": 22
+     },
+     "closeEighths": 363,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 11,
+      "day": 29
+     },
+     "closeEighths": 348,
+     "verification": "unverified",
+     "monthHighEighths": 439,
+     "monthLowEighths": 342
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 12,
+      "day": 6
+     },
+     "closeEighths": 339,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 12,
+      "day": 13
+     },
+     "closeEighths": 324,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 12,
+      "day": 20
+     },
+     "closeEighths": 332,
+     "verification": "unverified"
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 12,
+      "day": 27
+     },
+     "closeEighths": 315,
+     "verification": "unverified",
+     "monthHighEighths": 345,
+     "monthLowEighths": 311
+    }
+   ]
   }
  ],
  "corporateActions": [
@@ -93103,6 +97568,407 @@
      "verification": "unverified",
      "note": "Quarterly cash dividend of 19.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
      "cashPerShareEighthsOfCent": 157
+    }
+   ]
+  },
+  {
+   "companyID": "varnum-enterprises",
+   "actions": [
+    {
+     "date": {
+      "year": 2000,
+      "month": 3,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 94
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 6,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 94
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 9,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 94
+    },
+    {
+     "date": {
+      "year": 2000,
+      "month": 12,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 11.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 94
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 3,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 98
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 6,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 98
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 9,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 98
+    },
+    {
+     "date": {
+      "year": 2001,
+      "month": 12,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 98
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 3,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 103
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 6,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 103
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 9,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 103
+    },
+    {
+     "date": {
+      "year": 2002,
+      "month": 12,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 12.9 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 103
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 3,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 13.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 107
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 6,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 13.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 107
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 9,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 13.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 107
+    },
+    {
+     "date": {
+      "year": 2003,
+      "month": 12,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 13.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 107
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 3,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 112
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 6,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 112
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 9,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 112
+    },
+    {
+     "date": {
+      "year": 2004,
+      "month": 12,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 112
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 3,
+      "day": 12
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 117
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 6,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 117
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 9,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 117
+    },
+    {
+     "date": {
+      "year": 2005,
+      "month": 12,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 14.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 117
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 3,
+      "day": 11
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 15.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 122
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 6,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 15.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 122
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 9,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 15.2 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 122
+    },
+    {
+     "date": {
+      "year": 2006,
+      "month": 12,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 15.5 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 124
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 3,
+      "day": 10
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 17.1 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 137
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 6,
+      "day": 9
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 18.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 150
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 9,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 17.4 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 139
+    },
+    {
+     "date": {
+      "year": 2007,
+      "month": 12,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 16 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 128
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 3,
+      "day": 8
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 17.6 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 141
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 6,
+      "day": 14
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 16.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 134
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 9,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 16.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 134
+    },
+    {
+     "date": {
+      "year": 2008,
+      "month": 12,
+      "day": 13
+     },
+     "kind": "cashDividend",
+     "verification": "unverified",
+     "note": "Quarterly cash dividend of 16.8 cents per share. TRIAL DATA: invented amount of the Invented Century set.",
+     "cashPerShareEighthsOfCent": 134
     }
    ]
   }
