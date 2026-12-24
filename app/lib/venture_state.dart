@@ -67,7 +67,6 @@ class VentureHolding {
     required this.stagesLanded,
     required this.acceptedOn,
     this.settled = false,
-    this.stagesStandingAtSeating = 0,
     Map<int, bool>? electionChoices,
   }) : electionChoices = electionChoices ?? <int, bool>{};
 
@@ -98,22 +97,7 @@ class VentureHolding {
   /// counted.
   int stagesLanded;
 
-  /// How many of the landed stages already stood landed
-  /// when this holding came onto the book — the seeded
-  /// standing's count, for a holding of the opening book
-  /// (the playthrough fix build, Fix 4). Those stages are
-  /// the drawing's history: they never land in play, and
-  /// their fees never move in the firm's cash, so the
-  /// Ledger carries their fees apart, as settled before
-  /// the founding, and never inside Settled in Cash. A
-  /// holding taken in play carries none: every stage it
-  /// counts landed on the firm's own mornings, and its
-  /// fees moved as they landed.
-  final int stagesStandingAtSeating;
-
-  /// The morning the firm took the participation. A standing
-  /// holding of the opening book carries the founding
-  /// morning.
+  /// The morning the firm took the participation.
   final GameDate acceptedOn;
 
   /// Whether the holding's final outcome has landed and
@@ -162,12 +146,12 @@ class VentureHolding {
   /// (Decision 51 never moves a fee), and a settled
   /// holding's standing value is the dealt value where the
   /// deal dealt one — so the Ledger states the run's own
-  /// landings, as the desk does. The stages that stood
-  /// landed at the seating are no part of it (the
-  /// playthrough fix build, Fix 4): their fees settled
-  /// before the founding, in the book the firm inherited,
-  /// and never moved in the firm's cash — the Ledger
-  /// carries them apart, under [settledBeforeFoundingCents].
+  /// landings, as the desk does. Every stage a holding
+  /// counts landed on the firm's own mornings: a holding
+  /// stands on the book only from a taking (the venture
+  /// opening fix, Gregory's ruling of Dec 24, 2026), so no
+  /// part of this figure ever names a settlement the firm
+  /// did not live through.
   int get settledInCashCents {
     int total = 0;
     final VentureRecord? standing = record;
@@ -176,9 +160,6 @@ class VentureHolding {
           ? stagesLanded
           : standing.stages.length;
       for (int i = 0; i < landed; i++) {
-        if (i < stagesStandingAtSeating) {
-          continue;
-        }
         final VentureStage stage = standing.stages[i];
         if (stage.kind == VentureStageKind.feesAtClosing) {
           total += stage.feeCents;
@@ -187,35 +168,6 @@ class VentureHolding {
     }
     if (settled) {
       total += valueCents;
-    }
-    return total;
-  }
-
-  /// The fees of the stages that stood landed when this
-  /// holding came onto the book, in cents (the playthrough
-  /// fix build, Fix 4): settlements of the drawing's
-  /// history, inherited with the opening book, which the
-  /// Ledger states apart from Settled in Cash as settled
-  /// before the founding — the cash they name moved in the
-  /// house's past, never in the firm's play. Nothing for a
-  /// holding taken in play, whose stages all landed on the
-  /// firm's own mornings.
-  int get settledBeforeFoundingCents {
-    int total = 0;
-    final VentureRecord? standing = record;
-    if (standing != null) {
-      final int seated = stagesStandingAtSeating < stagesLanded
-          ? stagesStandingAtSeating
-          : stagesLanded;
-      final int bounded = seated < standing.stages.length
-          ? seated
-          : standing.stages.length;
-      for (int i = 0; i < bounded; i++) {
-        final VentureStage stage = standing.stages[i];
-        if (stage.kind == VentureStageKind.feesAtClosing) {
-          total += stage.feeCents;
-        }
-      }
     }
     return total;
   }
@@ -288,33 +240,19 @@ class VentureHolding {
         }
       }
     }
-    final String recordID = asString(map['recordID'], 'recordID');
-    final int stagesLanded = asInt(map['stagesLanded'], 'stagesLanded');
-    // The seating count (the playthrough fix build, Fix 4):
-    // the written field governs where it stands. A holding
-    // written before the field existed reads it from its
-    // record's seeded standing — the drawing's stages are
-    // the only ones that ever stood landed at a seating —
-    // bounded by the stages the holding itself counts.
-    final Object? writtenSeating = map['stagesStandingAtSeating'];
-    final int stagesStandingAtSeating;
-    if (writtenSeating is num) {
-      stagesStandingAtSeating = writtenSeating.toInt();
-    } else {
-      final int seededStanding =
-          ventureRecordFor(recordID)?.seededStagesLanded ?? 0;
-      stagesStandingAtSeating =
-          stagesLanded < seededStanding ? stagesLanded : seededStanding;
-    }
+    // A book written under the seeded standing (before the
+    // venture opening fix) may carry the retired seating
+    // count on its holdings; the field is no longer read —
+    // a restored book states its holdings by their figures
+    // and their landed stages, as it was left.
     return VentureHolding(
-      recordID: recordID,
+      recordID: asString(map['recordID'], 'recordID'),
       committedCents: asInt(map['committedCents'], 'committedCents'),
       paidCents: asInt(map['paidCents'], 'paidCents'),
       valueCents: asInt(map['valueCents'], 'valueCents'),
-      stagesLanded: stagesLanded,
+      stagesLanded: asInt(map['stagesLanded'], 'stagesLanded'),
       acceptedOn: GameDate.fromJson(map['acceptedOn']),
       settled: map['settled'] == true,
-      stagesStandingAtSeating: stagesStandingAtSeating,
       electionChoices: choices,
     );
   }
@@ -331,8 +269,6 @@ class VentureHolding {
         'recordID': recordID,
         if (settled) 'settled': true,
         'stagesLanded': stagesLanded,
-        if (stagesStandingAtSeating != 0)
-          'stagesStandingAtSeating': stagesStandingAtSeating,
         'valueCents': valueCents,
       };
 
@@ -346,7 +282,6 @@ class VentureHolding {
       other.stagesLanded == stagesLanded &&
       other.acceptedOn == acceptedOn &&
       other.settled == settled &&
-      other.stagesStandingAtSeating == stagesStandingAtSeating &&
       _electionChoicesEqual(other.electionChoices, electionChoices);
 
   @override
@@ -358,7 +293,6 @@ class VentureHolding {
         stagesLanded,
         acceptedOn,
         settled,
-        stagesStandingAtSeating,
         Object.hashAll(
           electionChoices.entries.map(
             (MapEntry<int, bool> entry) =>
@@ -394,16 +328,14 @@ class VentureBookState {
 
   /// The morning the book opened: the founding morning, or
   /// the standing morning of a firm whose save predates the
-  /// desk — seated late, it seats the standing book as the
-  /// drawing carries it and invents no landings behind
-  /// itself: stages dated before the seating stand landed in
-  /// the seeded standing, and stages ahead of it land as
+  /// desk — seated late, it opens empty at that morning and
+  /// invents no landings behind itself: a holding stands on
+  /// the book only from a taking, and its stages land as
   /// their mornings come.
   final GameDate openedOn;
 
-  /// The firm's venture holdings, in the order taken: the
-  /// standing book first, at the seeding, and participations
-  /// after, as the player takes them.
+  /// The firm's venture holdings, in the order taken, as
+  /// the player takes them at the desk.
   final List<VentureHolding> holdings;
 
   /// The offers the player has passed, by record id.
@@ -453,20 +385,6 @@ class VentureBookState {
     int total = 0;
     for (final VentureHolding holding in holdings) {
       total += holding.settledInCashCents;
-    }
-    return total;
-  }
-
-  /// The book's settled-before-the-founding total, in
-  /// cents (the playthrough fix build, Fix 4): the fees of
-  /// the stages that stood landed when the book was seated
-  /// — the opening book's inherited settlements, which the
-  /// Ledger states apart from Settled in Cash, as the cash
-  /// they name never moved in the firm's play.
-  int get totalSettledBeforeFoundingCents {
-    int total = 0;
-    for (final VentureHolding holding in holdings) {
-      total += holding.settledBeforeFoundingCents;
     }
     return total;
   }
@@ -542,36 +460,18 @@ bool _stringListsEqual(List<String> a, List<String> b) {
   return true;
 }
 
-/// Seats one firm's venture book at its opening: the four
-/// standing holdings of the approved drawing stand on it at
-/// their drawn standings — Radio Parts and the Continental
-/// Trust with their fees settled, Midland Aviation at its
-/// interim mark, the Caribbean Sugar Bonds not yet closed,
-/// its commitment still to be called at its January 1927
-/// closing — and no offer stands passed. The drawing's book
-/// totals stand as drawn: $18,500 committed, $19,145 in
-/// standing value.
+/// Seats one firm's venture book at its opening: the firm
+/// holds no ventures (Gregory's ruling, Dec 24, 2026 — the
+/// venture opening fix). A firm opens having accepted
+/// nothing, so the book opens empty and no offer stands
+/// passed: the four ventures of the drawing (catalog
+/// E1-02) that stood here as landed holdings until the
+/// ruling stand in the catalog now as offerings of the
+/// founding year, reaching the desk as circulars on their
+/// own dates, to be taken or passed like any other
+/// offering — and a holding stands on this book only from
+/// a taking, on the catalog's terms, its stages running
+/// from the taking.
 VentureBookState seedVentureBook({required GameDate openedOn}) {
-  final List<VentureHolding> seeded = <VentureHolding>[];
-  for (final VentureRecord record in kEra1VentureCatalog) {
-    if (!record.seeded) {
-      continue;
-    }
-    seeded.add(
-      VentureHolding(
-        recordID: record.id,
-        committedCents: record.allottedCents,
-        paidCents: record.seededPaidCents,
-        valueCents: record.seededValueCents,
-        stagesLanded: record.seededStagesLanded,
-        acceptedOn: openedOn,
-        // The drawing's stages stand landed at the seating
-        // (the playthrough fix build, Fix 4): their fees
-        // are the book's inherited settlements, carried
-        // apart from Settled in Cash.
-        stagesStandingAtSeating: record.seededStagesLanded,
-      ),
-    );
-  }
-  return VentureBookState(openedOn: openedOn, holdings: seeded);
+  return VentureBookState(openedOn: openedOn);
 }

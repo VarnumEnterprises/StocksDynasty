@@ -611,12 +611,12 @@ Future<void> openSavedFirm(
   // under the circle's own discipline: the saved book is read
   // back as it was left — its holdings, their stages landed,
   // the offers passed; a firm whose save predates the desk —
-  // or whose book cannot be read — opens with the standing
-  // book seated at its standing date, at the drawing's
-  // standings, inventing no landings behind itself: the
-  // seeded standing already carries the stages the date has
-  // earned, and the stages ahead of it land as their mornings
-  // come. The firm is never refused for its venture book's
+  // or whose book cannot be read — opens with an empty book
+  // at its standing date, inventing no landings behind
+  // itself: a holding stands on a book only from a taking,
+  // and the stages of any holding taken land as their
+  // mornings come. The firm is never refused for its
+  // venture book's
   // sake. Where the book stands, the turn observer is
   // extended to bring it forward after the circle and ahead
   // of the era record, as at the founding; the reconciliation

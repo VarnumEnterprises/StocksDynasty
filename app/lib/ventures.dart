@@ -173,16 +173,17 @@ void seatOwnOfferingOnBook({
 /// catalog's records whose circular has arrived and whose
 /// closing has not passed, that the firm neither holds nor
 /// has passed — in the catalog's own order, which is the
-/// era's order. The seeded standing book never stands here:
-/// the firm already holds it.
+/// era's order. The four of E1-02 stand here on their own
+/// dates since the venture opening fix: the firm opens
+/// holding nothing, and every venture it ever holds comes
+/// through this door.
 List<VentureRecord> standingVentureOffers({
   required VentureBookState book,
   required GameDate today,
 }) {
   return <VentureRecord>[
     for (final VentureRecord record in kVentureCatalog)
-      if (!record.seeded &&
-          record.allottedCents > 0 &&
+      if (record.allottedCents > 0 &&
           record.offerDate <= today &&
           today <= record.closingDate &&
           !book.holdsRecord(record.id) &&

@@ -1119,8 +1119,8 @@ Future<BeginAgainOutcome> beginAgainFromBankruptcy({
   // The restarted firm's venture book seats fresh beside its
   // street (the venture desk build): the closed firm's
   // ventures closed with it — realized or discharged in its
-  // own settlement — and the new firm opens with the standing
-  // book of the drawing, as a founding does.
+  // own settlement — and the new firm opens with an empty
+  // venture book, as a founding does.
   session.ventures = seedVentureBook(openedOn: openedOn);
   await session.open();
 

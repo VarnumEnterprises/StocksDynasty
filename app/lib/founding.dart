@@ -4375,12 +4375,12 @@ class _FirmNamingPageState extends State<FirmNamingPage> {
     // chain writes already stands at the new morning.
     session.messageTray = seedMessageTray(openedOn: engine.clock.currentDate);
     // The firm's venture book is seated beside the tray (the
-    // venture desk build, Decisions 49 to 77): the standing
-    // book of the approved drawing stands on it at its drawn
-    // standings, and the turn observer brings it forward with
-    // the circle — its closings called and its stages landed
-    // out of firm cash alone — ahead of the era record and
-    // the turn's write.
+    // venture desk build, Decisions 49 to 77): it opens
+    // empty at the founding (Gregory's ruling, Dec 24, 2026
+    // — the venture opening fix), and the turn observer
+    // brings it forward with the circle — its closings
+    // called and its stages landed out of firm cash alone —
+    // ahead of the era record and the turn's write.
     session.ventures = seedVentureBook(openedOn: engine.clock.currentDate);
     // The firm's New Issues book is seated beside the venture
     // book (the 0.15.x line, Decisions 231 to 240): an empty

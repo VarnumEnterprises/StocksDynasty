@@ -50,7 +50,10 @@
 // $19.35 of dividends); on construction paths they follow
 // the documented class the research names. The four standing
 // holdings of E1-02 carry the approved drawing's fixtures
-// (T-2) and construction paths in their classes' shapes.
+// (T-2) and construction paths in their classes' shapes;
+// they stood as the desk's seeded book until the venture
+// opening fix (Gregory's ruling, Dec 24, 2026), and stand
+// in the catalog now as offerings of the founding year.
 
 import 'package:stocks_dynasty_engine/stocks_dynasty_engine.dart';
 
@@ -161,10 +164,11 @@ class VentureElection {
 
 /// One offering of the catalog: the circular the desk shows,
 /// the ticket it offers, and the stages its outcome resolves
-/// on. A record whose [seeded] stands is one of the desk's
-/// four standing holdings (catalog E1-02): it opens on the
-/// firm's book at the founding, at the drawing's standing,
-/// and never stands as an offer.
+/// on. The four records of catalog E1-02 stand among the
+/// offerings as the founding year's own: until the venture
+/// opening fix they stood as the desk's seeded book, and
+/// they stand as offers now, on their own dates, under
+/// Gregory's ruling of Dec 24, 2026.
 class VentureRecord {
   const VentureRecord({
     required this.id,
@@ -180,10 +184,6 @@ class VentureRecord {
     required this.outcomeStanding,
     required this.stages,
     this.roleConferred = 'Participant',
-    this.seeded = false,
-    this.seededStagesLanded = 0,
-    this.seededValueCents = 0,
-    this.seededPaidCents = 0,
   });
 
   /// The record's stable id in the desk's data.
@@ -241,26 +241,6 @@ class VentureRecord {
   /// The outcome's stages, in the record's order (Decision
   /// 76).
   final List<VentureStage> stages;
-
-  /// Whether this record is one of the desk's standing
-  /// holdings, opening on the book at the founding.
-  final bool seeded;
-
-  /// The stages already landed when a seeded holding opens:
-  /// their landings stand behind the founding, in the
-  /// drawing's standing, and never land again.
-  final int seededStagesLanded;
-
-  /// A seeded holding's standing value at the founding: the
-  /// approved drawing's fixture.
-  final int seededValueCents;
-
-  /// A seeded holding's commitment already paid at the
-  /// founding: the whole commitment where its closing stands
-  /// behind the founding, and nothing where its closing
-  /// stands ahead of it (the Caribbean Sugar Bonds, whose
-  /// books close in January 1927).
-  final int seededPaidCents;
 }
 
 /// The record standing against one id, or null: the
@@ -402,13 +382,21 @@ void seatOwnOfferingRecord(VentureRecord? record) {
 }
 
 /// The Era 1 venture catalog, in the order the circulars
-/// reach the desk. The four standing holdings stand first,
-/// as they stand on the book before any circular arrives.
+/// reach the desk. The four ventures of E1-02 stand first,
+/// as they stood in the drawing.
 const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
   // ------------------------------------------------------------
-  // E1-02 — the desk's standing book (the approved drawing's
-  // four holdings; offer and outcome CONSTRUCTION, every
-  // figure the drawing's fixture, Tuning Register T-2).
+  // E1-02 — the founding year's first offerings (the
+  // approved drawing's four ventures; offer and outcome
+  // CONSTRUCTION, every figure the drawing's fixture,
+  // Tuning Register T-2). The four stood as the desk's
+  // seeded book until the venture opening fix (Gregory's
+  // ruling, Dec 24, 2026): the firm opens holding nothing,
+  // and the four reach the desk as circulars on their own
+  // dates, to be taken or passed like any other offering.
+  // Their circulars' copy is written new under the same
+  // ruling, in the era's own feelings, the records having
+  // carried none while they stood as holdings.
   // ------------------------------------------------------------
   VentureRecord(
     id: 'standing-radio-parts',
@@ -418,14 +406,20 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
     offerDate: GameDate(year: 1926, month: 10, day: 1),
     closingDate: GameDate(year: 1926, month: 10, day: 15),
     allottedCents: 400000,
-    offerCopy: '',
+    offerCopy:
+        'Subscriptions are invited to an underwriting '
+        'in the radio parts trade. The company makes the '
+        'parts that go into the sets of a dozen great '
+        'names, and its order book grows with every '
+        'parlour that takes a receiver. Radio is the '
+        'growth story of the decade entire, and a house '
+        'that stands behind the parts makers holds a '
+        'claim on the whole trade at once. The '
+        'subscription books close upon the date named '
+        'below.',
     citation: 'Commercial and Financial Chronicle, Oct 1926',
     offerStanding: 'Construction',
     outcomeStanding: 'Construction',
-    seeded: true,
-    seededStagesLanded: 1,
-    seededValueCents: 415000,
-    seededPaidCents: 400000,
     stages: <VentureStage>[
       VentureStage(
         kind: VentureStageKind.feesAtClosing,
@@ -460,14 +454,21 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
     offerDate: GameDate(year: 1926, month: 6, day: 1),
     closingDate: GameDate(year: 1926, month: 6, day: 15),
     allottedCents: 600000,
-    offerCopy: '',
+    offerCopy:
+        'A syndicate is formed to hold a participation '
+        'in the aviation trade. The aeroplane has come '
+        'out of the war a working machine: the mails fly '
+        'under contract, passengers ride on schedule in '
+        'growing number, and new companies form in every '
+        'season to build and to carry. The syndicate '
+        'places the house beside the trade at its '
+        'beginning, in the company of the houses that '
+        'have followed aviation since its first '
+        'commercial season. The subscription books close '
+        'upon the date named below.',
     citation: 'Commercial and Financial Chronicle, Oct 1926',
     offerStanding: 'Construction',
     outcomeStanding: 'Construction',
-    seeded: true,
-    seededStagesLanded: 2,
-    seededValueCents: 642000,
-    seededPaidCents: 600000,
     stages: <VentureStage>[
       VentureStage(
         kind: VentureStageKind.feesAtClosing,
@@ -499,14 +500,20 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
     offerDate: GameDate(year: 1926, month: 12, day: 1),
     closingDate: GameDate(year: 1927, month: 1, day: 20),
     allottedCents: 350000,
-    offerCopy: '',
+    offerCopy:
+        'Subscriptions are invited to the bonds of a '
+        'Caribbean sugar company, secured upon the '
+        'plantations, the mills, and the railways of the '
+        'island estates. Sugar stands in every kitchen of '
+        'the Union, and the island trade ships in every '
+        'season of the year. The bonds are offered to '
+        'the houses that keep a foreign shelf, in the '
+        'confidence the name has earned in this market. '
+        'The subscription books close upon the date '
+        'named below.',
     citation: 'Commercial and Financial Chronicle, Oct 1926',
     offerStanding: 'Construction',
     outcomeStanding: 'Construction',
-    seeded: true,
-    seededStagesLanded: 0,
-    seededValueCents: 350000,
-    seededPaidCents: 0,
     stages: <VentureStage>[
       VentureStage(
         kind: VentureStageKind.feesAtClosing,
@@ -543,14 +550,20 @@ const List<VentureRecord> kEra1VentureCatalog = <VentureRecord>[
     offerDate: GameDate(year: 1926, month: 9, day: 1),
     closingDate: GameDate(year: 1926, month: 9, day: 15),
     allottedCents: 500000,
-    offerCopy: '',
+    offerCopy:
+        'Shares of an investment trust are offered at '
+        'its formation. The trust holds a portfolio of '
+        'marketable securities, chosen by its managers '
+        'and spread across the great industries, so that '
+        'a single holding carries the fortune of no one '
+        'company. The form has come over from Britain '
+        'with a generation of sound practice behind it, '
+        'and the shares are offered to the houses of '
+        'the trust\u2019s acquaintance. The subscription '
+        'books close upon the date named below.',
     citation: 'Commercial and Financial Chronicle, Oct 1926',
     offerStanding: 'Construction',
     outcomeStanding: 'Construction',
-    seeded: true,
-    seededStagesLanded: 1,
-    seededValueCents: 507500,
-    seededPaidCents: 500000,
     stages: <VentureStage>[
       VentureStage(
         kind: VentureStageKind.feesAtClosing,
@@ -18632,12 +18645,12 @@ const List<VentureRecord> kVentureCatalog = <VentureRecord>[
 // at the era's end (Ruling R-3's three among them) stands open
 // at its dealt mark — no ending is invented for it.
 //
-// The desk's four standing holdings stand outside the counted
-// mix, as the research sets them aside (section 5): on
-// Hardcore each draws its remaining path from the 1926 band's
-// pool by its own seeded draw. Their standings at the founding
-// are the approved drawing's fixtures and stand as drawn in
-// every mode — the deal governs what lands after.
+// The desk's four ventures of E1-02 stood outside the counted
+// mix while they stood as the seeded book, the research
+// setting them aside (section 5): since the venture opening
+// fix they stand in the 1926 band's pool and in its counted
+// mix as the band's own records, dealt like any other
+// offering of the band.
 //
 // On Classroom and Standard nothing here is read at all:
 // outcomes land exactly as the catalog records them.
@@ -18805,14 +18818,14 @@ String ventureEraBandKey(VentureRecord record) {
 }
 
 /// One era band's offer records, in the catalog's order: the
-/// pool the band's outcomes are dealt among. The seeded
-/// standing book never stands in a pool — it is set aside
-/// from the counted mix, and draws from the 1926 pool.
+/// pool the band's outcomes are dealt among. Every offering
+/// of the band stands in its pool: the four of E1-02 have
+/// stood in the 1926 pool since the venture opening fix,
+/// when they stopped standing aside as the seeded book.
 List<VentureRecord> ventureEraBand(String bandKey) {
   return <VentureRecord>[
     for (final VentureRecord record in kVentureCatalog)
-      if (!record.seeded &&
-          record.allottedCents > 0 &&
+      if (record.allottedCents > 0 &&
           ventureEraBandKey(record) == bandKey)
         record,
   ];
@@ -18831,13 +18844,6 @@ VentureRecord hardcoreVentureDonor(
 }) {
   final String bandKey = ventureEraBandKey(record);
   final List<VentureRecord> band = ventureEraBand(bandKey);
-  if (record.seeded) {
-    return variationPick(
-      band,
-      seed: firmSeed,
-      key: 'venture-hardcore-seeded|${record.id}',
-    );
-  }
   final List<VentureRecord> dealt = List<VentureRecord>.of(band)
     ..sort((VentureRecord a, VentureRecord b) {
       final int hashA = variationHash(

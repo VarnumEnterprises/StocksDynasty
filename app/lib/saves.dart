@@ -1211,9 +1211,9 @@ class FirmSaveStore {
   /// it stands. The restore route decides what either means
   /// for the firm (lib/firms.dart): a firm whose book cannot
   /// be read — every firm founded before the venture desk
-  /// build — opens with the standing book seated at its
-  /// standing date, and the firm itself is never refused for
-  /// its venture book's sake.
+  /// build — opens with an empty book at its standing date,
+  /// and the firm itself is never refused for its venture
+  /// book's sake.
   Future<VentureBookState> loadVentureBook(String firmID) async {
     final Directory venturesDir;
     try {

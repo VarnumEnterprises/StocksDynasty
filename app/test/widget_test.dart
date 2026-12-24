@@ -14386,20 +14386,22 @@ void main() {
   // ---------------------------------------------------------
   // The Venture Desk (the 0.5.x opening build, Decisions 49
   // to 77 and Rulings R-1 to R-3): the catalog as ruled, the
-  // book's seeding at the approved drawing and its round
-  // trip, the closings called and the stages landed on their
-  // dates out of firm cash alone, the owing discipline where
-  // the cash cannot cover a call, and the desk page itself —
-  // its ledger at the drawing's standings, its October 1926
-  // circular, the accessibility gate over the desk, and the
-  // book written with the firm and read back whole.
+  // book's empty opening at the founding and its round trip
+  // (the venture opening fix, Dec 24, 2026), the closings
+  // called and the stages landed on their dates out of firm
+  // cash alone, the owing discipline where the cash cannot
+  // cover a call, and the desk page itself — its empty book
+  // at the founding, its October 1926 circular, the
+  // accessibility gate over the desk, and the book written
+  // with the firm and read back whole.
   // Expectations are read from the catalog's own data, never
   // worked out by hand.
   // ---------------------------------------------------------
 
   test('The venture catalog carries the era as ruled', () {
     // Twenty-seven desk records under the research catalog's
-    // twenty-four numbers, four of them the standing book.
+    // twenty-four numbers, four of them the founding year's
+    // first offerings (E1-02).
     expect(kEra1VentureCatalog.length, 27);
     expect(
       kEra1VentureCatalog
@@ -14409,7 +14411,9 @@ void main() {
       24,
     );
     expect(
-      kEra1VentureCatalog.where((VentureRecord record) => record.seeded).length,
+      kEra1VentureCatalog
+          .where((VentureRecord record) => record.catalogRef == 'E1-02')
+          .length,
       4,
     );
     // Ruling R-1: the Young Loan stands at the $5,000
@@ -14452,28 +14456,20 @@ void main() {
     }
   });
 
-  test('The venture book seeds at the drawing and round-trips', () {
+  test('The venture book opens empty at the founding and '
+      'round-trips', () {
     final VentureBookState book = seedVentureBook(
       openedOn: const GameDate(year: 1926, month: 1, day: 2),
     );
-    expect(book.holdings.length, 4);
-    // The drawing's totals stand as drawn.
-    expect(book.totalCommittedCents, 1850000);
-    expect(book.totalValueCents, 1914500);
-    final VentureHolding caribbean = book.holdingFor(
-      'standing-caribbean-sugar',
-    )!;
-    expect(caribbean.stageReachedLabel, 'Not Yet Closed');
-    expect(caribbean.paidCents, 0);
-    expect(
-      book.holdingFor('standing-radio-parts')!.stageReachedLabel,
-      'Fees Settled',
-    );
-    expect(
-      book.holdingFor('standing-midland-aviation')!.stageReachedLabel,
-      'Interim Mark',
-    );
-    expect(ventureNextStageLabel(caribbean), startsWith('Fees at Closing · '));
+    // Gregory's ruling (Dec 24, 2026): the firm opens having
+    // accepted nothing — no holdings, no totals, no passed
+    // offers. The drawing's four ventures stand in the
+    // catalog as offerings, not on this book.
+    expect(book.holdings, isEmpty);
+    expect(book.passedOfferIDs, isEmpty);
+    expect(book.totalCommittedCents, 0);
+    expect(book.totalValueCents, 0);
+    expect(book.totalSettledInCashCents, 0);
     final VentureBookState restored = VentureBookState.fromJson(
       parseJson(book.encodeCanonical()),
     );
@@ -14497,8 +14493,20 @@ void main() {
     expect(engine.firmPortfolio.cashCents, cashAtOpen);
     // The Caribbean closing: the commitment is called out of
     // firm cash and the fees land with it — the figures read
-    // from the record itself.
+    // from the record itself. The venture stands on the book
+    // from a taking at its circular (the venture opening
+    // fix): the pledge itself moves no money.
     final VentureRecord record = ventureRecordFor('standing-caribbean-sugar')!;
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: book,
+        record: record,
+        today: record.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
+    expect(engine.firmPortfolio.cashCents, cashAtOpen);
     final VentureStage fees = record.stages.firstWhere(
       (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
@@ -14539,6 +14547,17 @@ void main() {
     final VentureRecord record = ventureRecordFor('standing-midland-aviation')!;
     final VentureStage finalStage = record.stages.last;
     expect(finalStage.kind, VentureStageKind.finalOutcome);
+    // The venture stands on the book from a taking at its
+    // circular (the venture opening fix).
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: book,
+        record: record,
+        today: record.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
     // The morning before the final: every earlier stage of
     // the book has landed, and the holding still stands open.
     reconcileVentures(
@@ -14700,8 +14719,8 @@ void main() {
     expect(stands(record.offerDate), isFalse);
   });
 
-  testWidgets('The Venture Desk opens from the office with the '
-      'standing book', (WidgetTester tester) async {
+  testWidgets('The Venture Desk opens from the office with '
+      'an empty book', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -14715,15 +14734,24 @@ void main() {
     expect(find.byType(VentureDeskPage), findsOneWidget);
     expect(find.text('Firm Capital'), findsOneWidget);
     expect(find.text('Venture Holdings'), findsOneWidget);
-    expect(find.text('Radio Parts Underwriting'), findsOneWidget);
-    expect(find.text('Midland Aviation Syndicate'), findsOneWidget);
-    expect(find.text('Caribbean Sugar Bonds'), findsOneWidget);
-    expect(find.text('Continental Investment Trust'), findsOneWidget);
-    expect(find.text('Not Yet Closed'), findsOneWidget);
-    expect(find.text('Fees Settled'), findsNWidgets(2));
-    expect(find.text('Interim Mark'), findsOneWidget);
-    expect(find.text('\$18,500'), findsOneWidget);
-    expect(find.text('\$19,145'), findsOneWidget);
+    // The founding book stands empty (Gregory's ruling,
+    // Dec 24, 2026): the firm holds no ventures, and the
+    // four of the drawing stand nowhere on the page — they
+    // reach the desk as circulars on their own dates, and
+    // no circular stands on the founding morning either.
+    expect(
+      find.text(
+        'The firm holds no ventures. A participation taken at '
+        'the desk stands here from the morning it is taken.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Radio Parts Underwriting'), findsNothing);
+    expect(find.text('Midland Aviation Syndicate'), findsNothing);
+    expect(find.text('Caribbean Sugar Bonds'), findsNothing);
+    expect(find.text('Continental Investment Trust'), findsNothing);
+    expect(find.text('\$18,500'), findsNothing);
+    expect(find.text('\$19,145'), findsNothing);
     expect(
       find.text(
         'Ventures are carried on the capital of the firm alone. '
@@ -14731,8 +14759,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    // The four dotted terms of the desk stand on the page.
-    expect(find.text('Stage Reached'), findsOneWidget);
   });
 
   testWidgets('The October circular stands on the desk and a '
@@ -14742,7 +14768,11 @@ void main() {
     addTearDown(tester.view.reset);
     final Directory documents = _tempSaveFolder(tester);
     final GameEngine engine = _foundingEngine(_ventureFixturePack());
-    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 12));
+    // The morning stands after Radio Parts' own closing
+    // (Oct 15): since the venture opening fix its circular
+    // stands in the first half of October beside this one,
+    // and the Great Lakes circular stands alone here.
+    engine.clock.moveTo(const GameDate(year: 1926, month: 10, day: 16));
     final FirmSession session = FirmSession(
       engine: engine,
       firmName: 'Chen & Co.',
@@ -14775,8 +14805,9 @@ void main() {
       find.textContaining('stands behind the Great Lakes Shipping'),
       findsOneWidget,
     );
-    // The holding stands in the ledger, Not Yet Closed.
-    expect(find.text('Not Yet Closed'), findsNWidgets(2));
+    // The holding stands in the ledger, Not Yet Closed — the
+    // book's only holding, the book having opened empty.
+    expect(find.text('Not Yet Closed'), findsOneWidget);
   });
 
   testWidgets('The Venture Desk passes the accessibility '
@@ -16169,8 +16200,7 @@ void main() {
   test('The Hardcore deal is deterministic from the seed', () {
     String dealOf(int seed) => <String>[
       for (final VentureRecord record in kEra1VentureCatalog)
-        if (!record.seeded)
-          '${record.id}>${hardcoreVentureDonor(record, firmSeed: seed).id}',
+        '${record.id}>${hardcoreVentureDonor(record, firmSeed: seed).id}',
     ].join(' ');
     // The same seed deals the same run, read as often as asked.
     expect(dealOf(42), dealOf(42));
@@ -16210,9 +16240,6 @@ void main() {
     bool anyDealt = false;
     for (int seed = 1; seed <= 24; seed++) {
       for (final VentureRecord record in kEra1VentureCatalog) {
-        if (record.seeded) {
-          continue;
-        }
         if (hardcoreVentureDonor(record, firmSeed: seed).id == record.id) {
           anyKept = true;
         } else {
@@ -16231,9 +16258,20 @@ void main() {
     // through the marks. (The section counts nine whole with
     // the serviced refunding class, which stands in the
     // research as a class and not as a desk record; the desk's
-    // own twenty-three records count eight whole, ten failed,
-    // and five mixed.)
+    // own twenty-seven records count eight whole, twelve
+    // failed, and seven mixed — E1-02's four among them since
+    // the venture opening fix, classed under the section's own
+    // definitions from their paths, the research having
+    // counted the book aside while it stood seated: Radio
+    // Parts and Caribbean Sugar carry their stakes to a small
+    // fraction of cost, and Midland Aviation and Continental
+    // Trust win their fees and carry their stakes through the
+    // marks to a partial recovery.)
     const Map<String, String> countedClass = <String, String>{
+      'standing-radio-parts': 'failed',
+      'standing-midland-aviation': 'mixed',
+      'standing-caribbean-sugar': 'failed',
+      'standing-continental-trust': 'mixed',
       'great-lakes-shipping': 'failed',
       'equipment-trust-1926': 'whole',
       'province-of-ontario': 'whole',
@@ -16260,7 +16298,7 @@ void main() {
     };
     const Map<String, Map<String, int>> countedByBand =
         <String, Map<String, int>>{
-          '1926': <String, int>{'whole': 2, 'failed': 1, 'mixed': 0},
+          '1926': <String, int>{'whole': 2, 'failed': 3, 'mixed': 2},
           '1927': <String, int>{'whole': 1, 'failed': 2, 'mixed': 1},
           '1928': <String, int>{'whole': 0, 'failed': 2, 'mixed': 1},
           '1929': <String, int>{'whole': 1, 'failed': 5, 'mixed': 0},
@@ -16576,15 +16614,18 @@ void main() {
       MaterialApp(home: VentureDeskPage(session: session)),
     );
     await tester.pumpAndSettle();
-    // Nothing on the page telegraphs: the October circular
-    // stands in its own words, and the standing book stands
-    // at the drawing's figures, exactly as on Standard — the
-    // deal is in the outcomes, never in the presentation.
+    // Nothing on the page telegraphs: the October circulars
+    // stand in their own words — Great Lakes, and Radio
+    // Parts beside it since the venture opening fix — and
+    // the book behind them stands empty, exactly as on
+    // Standard: the deal is in the outcomes, never in the
+    // presentation.
     expect(find.text('Current Offers'), findsOneWidget);
     expect(find.text('Great Lakes Shipping Company'), findsOneWidget);
-    expect(find.text('Accept Participation'), findsOneWidget);
-    expect(find.text('\$18,500'), findsOneWidget);
-    expect(find.text('\$19,145'), findsOneWidget);
+    expect(find.text('Radio Parts Underwriting'), findsOneWidget);
+    expect(find.text('Accept Participation'), findsNWidgets(2));
+    expect(find.text('\$18,500'), findsNothing);
+    expect(find.text('\$19,145'), findsNothing);
   });
 
   // ---------------------------------------------------------
@@ -16598,69 +16639,28 @@ void main() {
   // what landed in play, in every mode: a fee is the
   // record's own figure under any deal, and a settled
   // holding's last value is the dealt one where the deal
-  // dealt one. The fees of the stages that stood landed
-  // when the opening book was seated state apart, as
-  // settled before the founding (the playthrough fix
-  // build, Fix 4): that cash moved in the house's past,
-  // never in the firm's play.
+  // dealt one. Since the venture opening fix (Gregory's
+  // ruling, Dec 24, 2026) every stage a holding counts
+  // landed on the firm's own mornings — a holding stands
+  // on the book only from a taking — so the figure states
+  // the firm's own landings entire, with nothing carried
+  // apart from it.
   // Expectations are read from the catalog's own data,
   // never worked out by hand.
   // ---------------------------------------------------------
 
   test('The Ledger reads settled in cash from the landed '
       'stages', () {
+    // The book opens empty (the venture opening fix): no
+    // holding, and no figure of any kind.
     final VentureBookState book = seedVentureBook(
       openedOn: const GameDate(year: 1926, month: 1, day: 2),
     );
-    // At the founding standing, each seeded holding's
-    // settled-in-cash counts only the fees of the stages
-    // landed in play — none, at the seating — and its
-    // settled-before-the-founding counts the fees of the
-    // stages standing landed at the seating, read from the
-    // records themselves; the book's totals are their sums.
-    int expectedTotal = 0;
-    int expectedInheritedTotal = 0;
-    for (final VentureHolding holding in book.holdings) {
-      final VentureRecord record = holding.record!;
-      int expected = 0;
-      int expectedInherited = 0;
-      for (int i = 0; i < holding.stagesLanded; i++) {
-        final VentureStage stage = record.stages[i];
-        if (stage.kind == VentureStageKind.feesAtClosing) {
-          if (i < holding.stagesStandingAtSeating) {
-            expectedInherited += stage.feeCents;
-          } else {
-            expected += stage.feeCents;
-          }
-        }
-      }
-      expect(holding.settledInCashCents, expected, reason: record.id);
-      expect(
-        holding.settledBeforeFoundingCents,
-        expectedInherited,
-        reason: record.id,
-      );
-      expectedTotal += expected;
-      expectedInheritedTotal += expectedInherited;
-    }
-    expect(book.totalSettledInCashCents, expectedTotal);
-    expect(book.totalSettledBeforeFoundingCents, expectedInheritedTotal);
-    // The Caribbean Sugar Bonds stand not yet closed at the
-    // founding: nothing of theirs has settled either way.
-    expect(book.holdingFor('standing-caribbean-sugar')!.settledInCashCents, 0);
-    expect(
-      book.holdingFor('standing-caribbean-sugar')!.settledBeforeFoundingCents,
-      0,
-    );
-    // The drawing's standing book: the three fees — forty,
-    // ninety, and fifty dollars — stand settled before the
-    // founding, and no part of them stands in cash: no cash
-    // of the firm's ever moved for them.
+    expect(book.holdings, isEmpty);
     expect(book.totalSettledInCashCents, 0);
-    expect(book.totalSettledBeforeFoundingCents, 18000);
-    // The Caribbean closing lands its fees into the cash,
-    // and the Ledger's figure moves with the landing; the
-    // inherited figure stands as it stood.
+    // A taking seats the venture, and its closing lands its
+    // fees into the cash: the Ledger's figure counts what
+    // landed in play, read from the record itself.
     final GameEngine engine = _foundingEngine(_ventureFixturePack());
     final VentureBookState liveBook = seedVentureBook(
       openedOn: engine.clock.currentDate,
@@ -16668,6 +16668,17 @@ void main() {
     final VentureRecord caribbean = ventureRecordFor(
       'standing-caribbean-sugar',
     )!;
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: liveBook,
+        record: caribbean,
+        today: caribbean.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
+    final VentureHolding holding = liveBook.holdingFor(caribbean.id)!;
+    expect(holding.settledInCashCents, 0);
     final VentureStage fees = caribbean.stages.firstWhere(
       (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
@@ -16677,12 +16688,8 @@ void main() {
       today: caribbean.closingDate,
       firmSeed: 42,
     );
-    expect(
-      liveBook.holdingFor(caribbean.id)!.settledInCashCents,
-      fees.feeCents,
-    );
+    expect(holding.settledInCashCents, fees.feeCents);
     expect(liveBook.totalSettledInCashCents, fees.feeCents);
-    expect(liveBook.totalSettledBeforeFoundingCents, 18000);
   });
 
   test('The Ledger settles a final outcome into cash at '
@@ -16696,6 +16703,17 @@ void main() {
       (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
     );
     final VentureStage finalStage = record.stages.last;
+    // The venture stands on the book from a taking at its
+    // circular (the venture opening fix).
+    expect(
+      acceptVenture(
+        engine: engine,
+        book: book,
+        record: record,
+        today: record.offerDate,
+      ),
+      VentureAcceptOutcome.accepted,
+    );
     reconcileVentures(
       book: book,
       engine: engine,
@@ -16705,14 +16723,15 @@ void main() {
     final VentureHolding holding = book.holdingFor(record.id)!;
     expect(holding.settled, isTrue);
     // The two payments the venture ever made: its fees at
-    // its closing — settled before the founding, in the
-    // book the firm inherited, and carried apart — and its
-    // last value at the end, the one payment that moved
-    // into the firm's cash in play. The marks between paid
-    // nothing, and the Ledger says so by carrying no more
-    // than these two, each in its own figure.
-    expect(holding.settledBeforeFoundingCents, fees.feeCents);
-    expect(holding.settledInCashCents, finalStage.valueAfterCents);
+    // its closing and its last value at the end — both
+    // landed in play, on the firm's own mornings, and the
+    // Ledger carries them together in the one figure. The
+    // marks between paid nothing, and the Ledger says so
+    // by carrying no more than these two.
+    expect(
+      holding.settledInCashCents,
+      fees.feeCents + finalStage.valueAfterCents,
+    );
   });
 
   test('The Ledger states the dealt outcome on Hardcore', () {
@@ -16889,35 +16908,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(VentureLedgerPage), findsOneWidget);
     expect(find.text('Holdings on the Book'), findsOneWidget);
-    // The standing book stands on the page at the drawing's
-    // standings.
-    expect(find.text('Radio Parts Underwriting'), findsOneWidget);
-    expect(find.text('Midland Aviation Syndicate'), findsOneWidget);
-    expect(find.text('Caribbean Sugar Bonds'), findsOneWidget);
-    expect(find.text('Continental Investment Trust'), findsOneWidget);
-    expect(find.text('Not Yet Closed'), findsOneWidget);
-    expect(find.text('Fees Settled'), findsNWidgets(2));
-    expect(find.text('Interim Mark'), findsOneWidget);
-    // The three figures stand in the totals row and again
-    // in the panel that carries them to the firm's totals;
-    // the standing value stands a third time in its plaque.
-    // The drawing's three fees stand once, in the panel's
-    // own line apart from Settled in Cash: settled before
-    // the founding, in the book the firm inherited (the
-    // playthrough fix build, Fix 4).
-    expect(find.text('\$18,500'), findsNWidgets(2));
-    expect(find.text('\$180'), findsOneWidget);
-    expect(find.text('Settled Before the Founding'), findsOneWidget);
-    expect(find.text('\$19,145'), findsNWidgets(3));
-    expect(find.text('Standing Value'), findsNWidgets(2));
+    // The founding book stands empty (Gregory's ruling,
+    // Dec 24, 2026): no holding stands on the page, and
+    // every figure reads $0 — the plaque and the panel's
+    // three rows, four in all.
+    expect(
+      find.text(
+        'The firm holds no ventures. A participation taken '
+        'at the desk stands on this book from the morning '
+        'it is taken.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Radio Parts Underwriting'), findsNothing);
+    expect(find.text('Midland Aviation Syndicate'), findsNothing);
+    expect(find.text('Caribbean Sugar Bonds'), findsNothing);
+    expect(find.text('Continental Investment Trust'), findsNothing);
+    expect(find.text('\$0'), findsNWidgets(4));
+    // The settled-before-the-founding line stands nowhere:
+    // it went away with its cause, the seated book.
+    expect(find.text('Settled Before the Founding'), findsNothing);
+    expect(find.text('\$180'), findsNothing);
+    // The plaque's own label stands alone: the second
+    // standing of the old book was the holdings table's
+    // totals row, and no table renders over an empty book.
+    expect(find.text('Standing Value'), findsOneWidget);
     expect(find.text("Carried to the Firm's Totals"), findsOneWidget);
     expect(find.text('Ventures Committed'), findsOneWidget);
     expect(find.text('Stages Settled in Cash'), findsOneWidget);
     expect(find.text('Ventures at Standing Value'), findsOneWidget);
-    // The two layers of help: the gloss on the page, and the
-    // dotted term at the Stage Reached column head.
+    // The gloss on the page stands; the dotted term at the
+    // Stage Reached column head does not — the column head
+    // belongs to the holdings table, which an empty book
+    // does not render.
     expect(find.text('What the Columns Mean'), findsOneWidget);
-    expect(find.text('Stage Reached'), findsOneWidget);
+    expect(find.text('Stage Reached'), findsNothing);
     // The era-turn carry and the pairing stand in their
     // settled words, and the footer states the law.
     expect(find.textContaining('carried into the next era'), findsOneWidget);
@@ -25618,58 +25643,120 @@ void main() {
   );
 
   test(
-    'playthrough fix: the seeded book\u2019s fees stand settled '
-    'before the founding, never in cash',
+    'venture opening fix: the founding holds no ventures, '
+    'the four stand as offerings, and a taking seats one '
+    'from that morning',
     () {
       final VentureBookState book = seedVentureBook(
         openedOn: const GameDate(year: 1926, month: 1, day: 2),
       );
-      // Every seeded holding carries its seating count from
-      // its record's seeded standing.
-      for (final VentureHolding holding in book.holdings) {
-        expect(
-          holding.stagesStandingAtSeating,
-          holding.record!.seededStagesLanded,
-          reason: holding.recordID,
-        );
-        expect(holding.settledInCashCents, 0, reason: holding.recordID);
-      }
-      // The drawing's three fees — $40, $90, and $50 — stand
-      // in the inherited figure entire, and no part of them
-      // stands in Settled in Cash: no cash of the firm's
-      // ever moved for them. The book's other standings are
-      // untouched: $18,500 committed, $19,145 at value.
+      // Gregory's ruling (Dec 24, 2026): the firm opens
+      // having accepted nothing. No holdings stand, nothing
+      // is committed, nothing has settled, nothing is
+      // passed — the book reads empty entire.
+      expect(book.holdings, isEmpty);
+      expect(book.passedOfferIDs, isEmpty);
+      expect(book.totalCommittedCents, 0);
+      expect(book.totalValueCents, 0);
       expect(book.totalSettledInCashCents, 0);
-      expect(book.totalSettledBeforeFoundingCents, 18000);
-      expect(book.totalCommittedCents, 1850000);
-      expect(book.totalValueCents, 1914500);
-      // The seating count round-trips with the book.
-      final VentureBookState restored = VentureBookState.fromJson(
-        parseJson(book.encodeCanonical()),
+      // The drawing's four ventures stand in the catalog as
+      // offerings of the founding year: each stands open at
+      // the desk on its own dates, and not the morning
+      // before them.
+      const List<String> drawingFour = <String>[
+        'standing-radio-parts',
+        'standing-midland-aviation',
+        'standing-caribbean-sugar',
+        'standing-continental-trust',
+      ];
+      for (final String id in drawingFour) {
+        final VentureRecord record = ventureRecordFor(id)!;
+        expect(record.offerDate.year, 1926, reason: id);
+        expect(
+          standingVentureOffers(
+            book: book,
+            today: record.offerDate,
+          ).any((VentureRecord offer) => offer.id == id),
+          isTrue,
+          reason: id,
+        );
+        expect(
+          standingVentureOffers(
+            book: book,
+            today: record.offerDate.addingDays(-1),
+          ).any((VentureRecord offer) => offer.id == id),
+          isFalse,
+          reason: id,
+        );
+      }
+      // A taking seats the venture on the book from that
+      // morning, on the catalog's terms: the pledge stands
+      // at the allotted sum, nothing paid, no stage landed —
+      // and its closing then calls the commitment and lands
+      // the fees into Settled in Cash, in play.
+      final GameEngine engine = _foundingEngine(_ventureFixturePack());
+      final VentureRecord caribbean = ventureRecordFor(
+        'standing-caribbean-sugar',
+      )!;
+      expect(
+        acceptVenture(
+          engine: engine,
+          book: book,
+          record: caribbean,
+          today: caribbean.offerDate,
+        ),
+        VentureAcceptOutcome.accepted,
       );
-      expect(restored, book);
-      // And a book written before the count existed reads
-      // it from the records' seeded standings: strip the
-      // field from the written form, and the same book
-      // reads back.
-      final Map<String, Object?> written =
+      final VentureHolding holding = book.holdingFor(caribbean.id)!;
+      expect(holding.committedCents, caribbean.allottedCents);
+      expect(holding.paidCents, 0);
+      expect(holding.stagesLanded, 0);
+      expect(holding.acceptedOn, caribbean.offerDate);
+      expect(holding.settledInCashCents, 0);
+      final VentureStage fees = caribbean.stages.firstWhere(
+        (VentureStage stage) => stage.kind == VentureStageKind.feesAtClosing,
+      );
+      reconcileVentures(
+        book: book,
+        engine: engine,
+        today: caribbean.closingDate,
+        firmSeed: 42,
+      );
+      expect(holding.paidCents, caribbean.allottedCents);
+      expect(holding.stagesLanded, 1);
+      expect(holding.settledInCashCents, fees.feeCents);
+      // A pass closes an offering for good, as it closes
+      // any other.
+      final VentureRecord midland = ventureRecordFor(
+        'standing-midland-aviation',
+      )!;
+      passVenture(book: book, record: midland);
+      expect(
+        standingVentureOffers(
+          book: book,
+          today: midland.offerDate,
+        ).any((VentureRecord offer) => offer.id == midland.id),
+        isFalse,
+      );
+      // The empty book round-trips whole; and a book written
+      // under the seated standing — its holdings carrying
+      // the retired seating count in their written form —
+      // reads back whole, the retired field simply no
+      // longer read.
+      final VentureBookState empty = seedVentureBook(
+        openedOn: const GameDate(year: 1926, month: 1, day: 2),
+      );
+      expect(
+        VentureBookState.fromJson(parseJson(empty.encodeCanonical())),
+        empty,
+      );
+      final Map<String, Object?> legacy =
           (parseJson(book.encodeCanonical()) as Map)
               .cast<String, Object?>();
-      for (final Object? entry in written['holdings'] as List) {
-        (entry as Map).remove('stagesStandingAtSeating');
+      for (final Object? entry in legacy['holdings'] as List) {
+        (entry as Map)['stagesStandingAtSeating'] = 1;
       }
-      expect(VentureBookState.fromJson(written), book);
-      // A holding taken in play carries no inheritance.
-      final VentureHolding taken = VentureHolding(
-        recordID: 'standing-caribbean-sugar',
-        committedCents: 350000,
-        paidCents: 0,
-        valueCents: 350000,
-        stagesLanded: 0,
-        acceptedOn: const GameDate(year: 1926, month: 1, day: 2),
-      );
-      expect(taken.stagesStandingAtSeating, 0);
-      expect(taken.settledBeforeFoundingCents, 0);
+      expect(VentureBookState.fromJson(legacy), book);
     },
   );
 }
