@@ -14,7 +14,7 @@ void main() {
       // 10 shares at 800 eighths settle at 100000 cents; the 1924
       // schedule charges $25.00 per 100 shares in the $100 band,
       // so the commission is 250 and the total basis is 100250.
-      expect(engine.firmPortfolio.cashCents, 899750);
+      expect(engine.firmPortfolio.cashCents, 1299750);
       final report = engine.step();
       expect(report.newDate, const GameDate(year: 1926, month: 2, day: 1));
       expect(report.corporateActions.length, 1);
@@ -39,7 +39,7 @@ void main() {
       expect(applied.action.kind, CorporateActionKind.cashDividend);
       // 25 cents per share on 20 shares is 500 cents.
       expect(applied.cashPaidCents, 500);
-      expect(engine.firmPortfolio.cashCents, 900250);
+      expect(engine.firmPortfolio.cashCents, 1300250);
       expect(engine.firmPortfolio.dividendIncomeCents, 500);
       // A dividend is income, not a sale: no realized gain.
       expect(engine.firmPortfolio.realizedGainCents, 0);
@@ -103,7 +103,7 @@ void main() {
       // 5 shares at 800 eighths settle at 50000 cents; the 1924
       // schedule charges $25.00 per 100 shares in the $100 band,
       // so the commission is 125 and the total basis is 50125.
-      expect(engine.firmPortfolio.cashCents, 949875);
+      expect(engine.firmPortfolio.cashCents, 1349875);
       final report = engine.step();
       expect(report.corporateActions.length, 1);
       final applied = report.corporateActions[0];
@@ -118,7 +118,7 @@ void main() {
       expect(engine.firmPortfolio.sharesOf('frac-co'), 7);
       expect(
           engine.firmPortfolio.positionFor('frac-co')?.totalCostCents, 46784);
-      expect(engine.firmPortfolio.cashCents, 954875);
+      expect(engine.firmPortfolio.cashCents, 1354875);
     });
 
     test('testRecordedOnlyActionChangesNothingMechanical', () {

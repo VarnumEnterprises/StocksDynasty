@@ -18,7 +18,7 @@ void main() {
       expect(fill.tradeValueCents, 100000);
       expect(fill.commissionCents, 250);
       expect(fill.cashDeltaCents, -100250);
-      expect(engine.firmPortfolio.cashCents, 1000000 - 100250);
+      expect(engine.firmPortfolio.cashCents, 1400000 - 100250);
       expect(engine.firmPortfolio.sharesOf('steady-rail'), 10);
     });
 
@@ -42,7 +42,7 @@ void main() {
 
     test('testBuyBeyondCashIsRejected', () {
       final engine = Fixtures.engine();
-      // Standard capital is 1000000 cents. Two hundred shares at
+      // Standard capital is 1400000 cents. Two hundred shares at
       // 10000 cents is 2000000 before commission.
       final outcome = engine.execute(const Order(
           side: OrderSide.buy, companyID: 'steady-rail', shares: 200));
@@ -103,7 +103,7 @@ void main() {
       expect(fill.commissionCents, 250);
       expect(client.cashCents, 500000 - 100250);
       expect(client.sharesOf('steady-rail'), 10);
-      expect(engine.firmPortfolio.cashCents, 1000000);
+      expect(engine.firmPortfolio.cashCents, 1400000);
       expect(engine.firmPortfolio.sharesOf('steady-rail'), 0);
     });
 
@@ -134,7 +134,7 @@ void main() {
       final fill = (outcome as OrderFilled).fill;
       expect(fill.tradeValueCents, 100000);
       expect(fill.commissionCents, 250);
-      expect(engine.firmPortfolio.cashCents, 1000000 - 100250);
+      expect(engine.firmPortfolio.cashCents, 1400000 - 100250);
       // The standing execution on the same morning prices at
       // February, unchanged: the asOf road is taken only when a
       // caller names it.

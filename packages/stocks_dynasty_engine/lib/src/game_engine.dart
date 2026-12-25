@@ -26,16 +26,24 @@ enum Difficulty {
   final String rawValue;
   const Difficulty(this.rawValue);
 
-  /// Starting firm capital in cents, in 1926 dollars. Draft tuning
-  /// values from the design brief, open to play-test revision.
+  /// Starting firm capital in cents, in 1926 dollars. TUNING figures,
+  /// retuned by the Capital Retune Build of December 24, 2026 under the
+  /// ruling of that day: Standard and Hardcore each take the smallest
+  /// round figure at which the posture stands survivable across Era 1
+  /// under defined ordinary play in both venture policies — never
+  /// judged, never closed, and never standing at zero at a turn end.
+  /// The ladder stood in CAPITAL-RETUNE-BUILD-2026-12-24-v1.md: at
+  /// $13,000 both postures still touched zero in the take-all policy;
+  /// at $14,000 both stand, thinnest $996.19. Classroom stands at its
+  /// standing $25,000, which already survives both policies.
   int get startingCapitalCents {
     switch (this) {
       case Difficulty.classroom:
         return 2500000;
       case Difficulty.standard:
-        return 1000000;
+        return 1400000;
       case Difficulty.hardcore:
-        return 500000;
+        return 1400000;
     }
   }
 

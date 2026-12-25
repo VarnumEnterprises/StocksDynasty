@@ -383,7 +383,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('January 1926'), findsOneWidget);
-    expect(find.text('\$10,000'), findsOneWidget);
+    expect(find.text('\$14,000'), findsOneWidget);
     // The office proves the real pack is in: the line is read from
     // the loaded starter pack itself — 30 companies carrying the
     // transcribed prices, December 1925 to July 1926.
@@ -4362,7 +4362,7 @@ void main() {
     Finder onBook(Finder matching) =>
         find.descendant(of: book, matching: matching);
     expect(onBook(find.text('Firm Cash')), findsOneWidget);
-    expect(onBook(find.text('\$10,000')), findsOneWidget);
+    expect(onBook(find.text('\$14,000')), findsOneWidget);
     expect(onBook(find.text('Client Funds Held')), findsOneWidget);
     expect(onBook(find.text('\$15,000')), findsOneWidget);
     expect(
@@ -5066,7 +5066,7 @@ void main() {
       // The nameplate stands as information, not a door: the
       // firm, its morning, and its cash, read from the firm.
       expect(find.text('Chen & Co.'), findsOneWidget);
-      expect(find.textContaining('Cash \$10,000'), findsOneWidget);
+      expect(find.textContaining('Cash \$14,000'), findsOneWidget);
 
       // Each door, tapped by the name its hover and its focus
       // carry, opens the surface the mapping names; the way
@@ -5847,7 +5847,7 @@ void main() {
     expect(fjord.cashCents, 500000 - 269750);
     expect(fjord.holdings['united-states-steel']?.shares, 20);
     expect(fjord.holdings['united-states-steel']?.totalCostCents, 269750);
-    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+    expect(engine.firmPortfolio.cashCents, 1400000 + 500);
     expect(fjord.standing, 55);
     expect(tray.preparations, isEmpty);
     expect(
@@ -5997,7 +5997,7 @@ void main() {
     // The account cannot cover the big order: nothing moves.
     expect(work(big).outcome, ClientTicketOutcome.insufficientFunds);
     expect(book.accountFor('mandy')!.cashCents, 200000);
-    expect(engine.firmPortfolio.cashCents, 1000000);
+    expect(engine.firmPortfolio.cashCents, 1400000);
     expect(tray.preparations, contains(big));
 
     // A house ticket is barred where the client has not given
@@ -6020,7 +6020,7 @@ void main() {
     expect(mandy.holdings['united-states-steel']?.shares, 10);
     expect(mandy.holdings['united-states-steel']?.totalCostCents, 134875);
     expect(mandy.holdings['united-states-steel']?.urgedShares, 0);
-    expect(engine.firmPortfolio.cashCents, 1000000 + 250);
+    expect(engine.firmPortfolio.cashCents, 1400000 + 250);
     expect(mandy.standing, 56);
     expect(tray.preparations, isNot(contains(mandyLetter)));
     expect(mandy.history.last.text, contains('in commission'));
@@ -6031,7 +6031,7 @@ void main() {
     final ClientAccountState desmond = book.accountFor('desmond')!;
     expect(desmond.cashCents, 200000 - 134875);
     expect(desmond.standing, 49);
-    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+    expect(engine.firmPortfolio.cashCents, 1400000 + 500);
 
     // The firm-initiated lot draws no urged terms: nothing was
     // urged, so a sale of it settles nothing.
@@ -6178,7 +6178,7 @@ void main() {
     final GameSave firmSave = await services.store.loadFirm(
       'firm-test00000006',
     );
-    expect(firmSave.firmPortfolio.cashCents, 1000000 + 500);
+    expect(firmSave.firmPortfolio.cashCents, 1400000 + 500);
   });
 
   // Tray persistence (Decisions 96 and 80): the tray's file
@@ -6313,7 +6313,7 @@ void main() {
     }
     expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 250);
     expect(house.brokerFor('broker-two')?.periodCommissionCents, 250);
-    expect(engine.firmPortfolio.cashCents, 1000000 + 500);
+    expect(engine.firmPortfolio.cashCents, 1400000 + 500);
 
     // No payday has crossed yet: a settlement evaluated on the
     // founding morning itself settles nothing.
@@ -6339,7 +6339,7 @@ void main() {
       expect(line.sharePaidCents, 83);
       expect(line.owedCents, 0);
     }
-    expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
+    expect(engine.firmPortfolio.cashCents, 1400000 + 500 - 2166);
     expect(house.brokerFor(kHeadBrokerID)?.periodCommissionCents, 0);
     expect(house.brokerFor('broker-two')?.periodCommissionCents, 0);
     expect(house.totalOwedCents, 0);
@@ -6391,7 +6391,7 @@ void main() {
     // The firm's cash is drawn down to $5.00, and one letter
     // trade brings its 250-cent commission in: $7.50 stands
     // against a $10.00 salary and an 83-cent share.
-    engine.firmPortfolio.debitCash(1000000 - 500);
+    engine.firmPortfolio.debitCash(1400000 - 500);
     final PreparedTicket ticket = PreparedTicket(
       id: 'ticket-henry-fjord-short',
       clientID: 'henry-fjord',
@@ -6496,7 +6496,7 @@ void main() {
       buyFixture(engine: engine, house: house, entry: class8, today: today),
       FixturePurchaseOutcome.bought,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 10000);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 10000);
     expect(house.ownsFixture('burroughs-class-8'), isTrue);
     expect(house.fixtureFor('burroughs-class-8')?.pricePaidCents, 10000);
 
@@ -6506,11 +6506,11 @@ void main() {
       buyFixture(engine: engine, house: house, entry: class8, today: today),
       FixturePurchaseOutcome.alreadyOwned,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 10000);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 10000);
 
     // The cash short: the Class 7 machine at $650.00 against
     // $50.00 standing refuses, and nothing is owned.
-    engine.firmPortfolio.debitCash(1000000 - 10000 - 5000);
+    engine.firmPortfolio.debitCash(1400000 - 10000 - 5000);
     expect(engine.firmPortfolio.cashCents, 5000);
     final FixtureCatalogEntry class7 = fixtureCatalogEntry(
       'burroughs-class-7',
@@ -6665,7 +6665,7 @@ void main() {
     );
     expect(
       _readOnlySavedFirm(documents)?.firmPortfolio.cashCents,
-      1000000 - 10000 - 1000,
+      1400000 - 10000 - 1000,
     );
   });
 
@@ -6720,7 +6720,7 @@ void main() {
         openedOn: today,
         headBrokerName: 'Elias Chen',
       );
-      engine.firmPortfolio.debitCash(1000000 - 500);
+      engine.firmPortfolio.debitCash(1400000 - 500);
       final PreparedTicket ticket = PreparedTicket(
         id: 'ticket-henry-fjord-fall',
         clientID: 'henry-fjord',
@@ -7466,7 +7466,7 @@ void main() {
     expect(fresh.firmID, isNot(oldID));
     expect(fresh.firmName, 'Test and Co.');
     expect(fresh.engine.clock.currentDate, opened);
-    expect(fresh.engine.firmPortfolio.cashCents, 1000000);
+    expect(fresh.engine.firmPortfolio.cashCents, 1400000);
     expect(fresh.clientBook, isNotNull);
     expect(fresh.bankruptcy!.hasStain, isFalse);
     expect(fresh.bankruptcy!.pendingJudgment, isNull);
@@ -7892,7 +7892,7 @@ void main() {
         expect(line.sharePaidCents, 83);
         expect(line.owedCents, 0);
       }
-      expect(engine.firmPortfolio.cashCents, 1000000 + 500 - 2166);
+      expect(engine.firmPortfolio.cashCents, 1400000 + 500 - 2166);
       expect(house.brokerFor('margaret-ellison')?.periodCommissionCents, 0);
 
       // The household and the book round-trip through their
@@ -11024,14 +11024,14 @@ void main() {
 
     final String standard = postureOfficeStatement(Difficulty.standard);
     expect(standard, contains('the Standard posture'));
-    expect(standard, contains('founded with \$10,000 of firm capital'));
+    expect(standard, contains('founded with \$14,000 of firm capital'));
     expect(standard, contains('guidance stands at its standard measure'));
     expect(standard, contains('insolvency alone judges it'));
     expect(standard, isNot(contains('reserve')));
 
     final String hardcore = postureOfficeStatement(Difficulty.hardcore);
     expect(hardcore, contains('the Hardcore posture'));
-    expect(hardcore, contains('founded with \$5,000 of firm capital'));
+    expect(hardcore, contains('founded with \$14,000 of firm capital'));
     expect(hardcore, contains('guidance stands at its quietest'));
     expect(hardcore, contains('insolvency alone judges it'));
     expect(hardcore, isNot(contains('reserve')));
@@ -11142,9 +11142,9 @@ void main() {
 
     expect(find.text('Difficulty'), findsOneWidget);
     expect(find.text('Hardcore'), findsOneWidget);
-    expect(find.text('\$5,000'), findsOneWidget);
+    expect(find.text('\$14,000'), findsOneWidget);
     expect(
-      find.textContaining('founded with \$5,000 of firm capital'),
+      find.textContaining('founded with \$14,000 of firm capital'),
       findsOneWidget,
     );
     expect(
@@ -11215,7 +11215,7 @@ void main() {
           .isNotEmpty,
     );
     expect(
-      find.textContaining('founded with \$5,000 of firm capital'),
+      find.textContaining('founded with \$14,000 of firm capital'),
       findsOneWidget,
     );
     expect(
@@ -11968,7 +11968,7 @@ void main() {
     expect(first.months, 1);
     expect(first.chargedCents, 2500);
     expect(first.paidCents, 2500);
-    expect(engine.firmPortfolio.cashCents, 1000000 - 2500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 2500);
     expect(
       house.lastLeaseSettledOn,
       const GameDate(year: 1926, month: 2, day: 2),
@@ -11991,7 +11991,7 @@ void main() {
       buyFixture(engine: engine, house: house, entry: transLux, today: luxDay),
       FixturePurchaseOutcome.bought,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 2500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 2500);
     expect(house.fixtureFor('trans-lux')?.monthlyLeaseCents, 5000);
     expect(house.fixtureFor('trans-lux')?.pricePaidCents, 0);
 
@@ -12005,7 +12005,7 @@ void main() {
     )!;
     expect(year.months, 12);
     expect(year.chargedCents, 12 * 2500);
-    expect(engine.firmPortfolio.cashCents, 1000000 - 2500 - 30000);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 2500 - 30000);
 
     // The next month carries both rents.
     final LeaseSettlement both = settleFixtureLeases(
@@ -12014,7 +12014,7 @@ void main() {
       today: const GameDate(year: 1927, month: 3, day: 2),
     )!;
     expect(both.chargedCents, 2500 + 5000);
-    expect(engine.firmPortfolio.cashCents, 1000000 - 2500 - 30000 - 7500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 2500 - 30000 - 7500);
 
     // The months between settle together at the standing
     // rates — the dome's ticker and the screen's lease.
@@ -12025,7 +12025,7 @@ void main() {
     )!;
     expect(span.months, 34);
     expect(span.chargedCents, 34 * 2500 + 34 * 5000);
-    expect(engine.firmPortfolio.cashCents, 960000 - 255000);
+    expect(engine.firmPortfolio.cashCents, 1360000 - 255000);
 
     // The conversion refuses before its year, and steps the
     // lease by the documented five dollars in it.
@@ -12169,7 +12169,7 @@ void main() {
       ),
       FixturePurchaseOutcome.bought,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 15000);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 15000);
     expect(radioStanding(house), isTrue);
     expect(transLuxStanding(house), isFalse);
     expect(blackBoxStanding(house), isFalse);
@@ -12226,7 +12226,7 @@ void main() {
       ),
       FixturePurchaseOutcome.notYetAvailable,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000);
+    expect(engine.firmPortfolio.cashCents, 1400000);
     expect(televisionStanding(house), isFalse);
     // Era 3's first morning sells it, at the price, once.
     expect(
@@ -12238,7 +12238,7 @@ void main() {
       ),
       FixturePurchaseOutcome.bought,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 37500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 37500);
     expect(house.fixtureFor('television-console')?.pricePaidCents, 37500);
     expect(televisionStanding(house), isTrue);
     expect(
@@ -12250,7 +12250,7 @@ void main() {
       ),
       FixturePurchaseOutcome.alreadyOwned,
     );
-    expect(engine.firmPortfolio.cashCents, 1000000 - 37500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 37500);
     // The radio stands undisplaced beside it: its own
     // price, its own standing, a room carrying both.
     expect(radioStanding(house), isFalse);
@@ -13785,10 +13785,10 @@ void main() {
     );
     // Five dollars left the cash at the taking; the rent
     // itself waits on the settlement.
-    expect(engine.firmPortfolio.cashCents, 1000000 - 500);
+    expect(engine.firmPortfolio.cashCents, 1400000 - 500);
     // A firm holding four dollars cannot take the line.
     final GameEngine poor = _foundingEngine(pack);
-    poor.firmPortfolio.debitCash(1000000 - 4);
+    poor.firmPortfolio.debitCash(1400000 - 4);
     final HouseState poorHouse = seedHouseState(
       openedOn: const GameDate(year: 1938, month: 7, day: 1),
       headBrokerName: 'Elias Chen',
@@ -25336,7 +25336,7 @@ void main() {
     );
     expect(account.cashCents, 303725 + 4838);
     // Client money throughout: the firm's cash never moved.
-    expect(engine.firmPortfolio.cashCents, 1000000);
+    expect(engine.firmPortfolio.cashCents, 1400000);
   });
 
   test(
