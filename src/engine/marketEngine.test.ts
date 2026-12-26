@@ -1151,7 +1151,10 @@ describe("Stocks Dynasty Step 3 — Fixture Economics (register rows R6/R7, Deci
       (h) => h.id === "fixture-leases-1927-03-05"
     );
     expect(entry?.summary).toContain(
-      "The Trans-Lux projection service, one month at $50.00 a month: $50.00."
+      // Step 6: the settlement line carries the node's name as
+      // the register carries it — every lease's line reads its
+      // register name the same way.
+      "The Trans-Lux Projection Service, one month at $50.00 a month: $50.00."
     );
   });
 

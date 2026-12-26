@@ -1,15 +1,27 @@
 import React from "react";
 import {
-  RADIO_AVAILABLE_DATE,
-  RADIO_PRICE_CENTS,
   TICKER_BLACK_BOX_CONVERSION_DATE,
   TICKER_LEASE_BLACK_BOX_CENTS,
   TICKER_LEASE_GLASS_DOME_CENTS,
-  TRANS_LUX_LEASE_CENTS,
-  TRANS_LUX_UNLOCK_DATE,
+  getNetWorthCents,
   tickerLeaseRateCentsOn,
 } from "../../engine/marketEngine";
-import { formatDateMedium, formatMoney } from "../../engine/formatting";
+import {
+  TECH_TREE_FAMILIES,
+  techNodeById,
+  type TechNode,
+} from "../../data/techTree";
+import {
+  bloombergTermEndIso,
+  techHoldingStandingBehind,
+  techNodeRateCentsOn,
+  techNodeStanding,
+} from "../../engine/techTree";
+import {
+  formatDateLong,
+  formatDateMedium,
+  formatMoney,
+} from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
@@ -18,9 +30,8 @@ interface TickerCatalogModalProps {
   data: LoadedEraData;
   state: GameState;
   drawerOpen: boolean;
-  onLeaseTransLux: () => void;
-  onReturnTransLuxLease: () => void;
-  onPurchaseRadio: () => void;
+  onTakeTechNode: (nodeId: string) => void;
+  onReturnTechNode: (nodeId: string) => void;
   onOpenTicker: () => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
@@ -28,22 +39,33 @@ interface TickerCatalogModalProps {
   onClose: () => void;
 }
 
+/**
+ * The Supply Catalog (Step 6 — Technology Tree; Decisions 191
+ * and 230): the Fixture Catalog page become the tree entire.
+ * The register stands as data (src/data/techTree.ts) — 55
+ * nodes in 13 families, drawn whole (Decision 229: silhouettes
+ * retired), families in their standing order, and every node's
+ * standing stated in words on its face (Decision 202): held,
+ * takable, or waiting on its named condition — its date, its
+ * prerequisite, the desk's form, the size measure, the room's
+ * seats, or the cash. The ticker service heads the first
+ * family at its own panel: it is every firm's standing service
+ * from its founding, never a node to take.
+ */
 export const TickerCatalogModal: React.FC<TickerCatalogModalProps> = ({
+  data,
   state,
   drawerOpen,
-  onLeaseTransLux,
-  onReturnTransLuxLease,
-  onPurchaseRadio,
+  onTakeTechNode,
+  onReturnTechNode,
   onOpenTicker,
   onAdvanceCalendar,
   onChangeStepMode,
   onOpenEncyclopedia,
   onClose,
 }) => {
-  const unlocked = state.currentDate >= TRANS_LUX_UNLOCK_DATE;
-  const radioUnlocked = state.currentDate >= RADIO_AVAILABLE_DATE;
-  const converted =
-    state.currentDate >= TICKER_BLACK_BOX_CONVERSION_DATE;
+  const netWorthCents = getNetWorthCents(data, state);
+  const converted = state.currentDate >= TICKER_BLACK_BOX_CONVERSION_DATE;
   const leaseOwed = state.fixtures?.leaseOwedCents ?? 0;
 
   return (
@@ -73,9 +95,10 @@ export const TickerCatalogModal: React.FC<TickerCatalogModalProps> = ({
             Requisition new fixtures directly out of house cash as each machine
             reaches commercial release. The great machines of the office stand
             on monthly leases, settled with the house settlements after the
-            payroll; what was bought outright is bought for good. To read
-            Saturday's live quotation tape, use the brass glass-dome Stock
-            Ticker beside your desk.
+            payroll; what was bought outright is bought for good. A lease may
+            be given back at a settlement, and a stepped chain unwinds from
+            its end. To read Saturday's live quotation tape, use the brass
+            glass-dome Stock Ticker beside your desk.
           </div>
           <button
             type="button"
@@ -88,160 +111,254 @@ export const TickerCatalogModal: React.FC<TickerCatalogModalProps> = ({
         </div>
       </div>
 
-      <h3 style={{ margin: "14px 0 10px", color: "#121758" }}>
-        Building 1 Office Fixtures · Street-Level Brokerage Catalog
-      </h3>
-
-      <div className="catalog-node-grid">
-        <article className="catalog-node-card active-node">
-          <div className="catalog-node-kicker">Era 1 · The Standing Service</div>
-          <h4>The Ticker Service</h4>
-          <p>
-            The glass-dome ticker on the desk, leased from the wire house
-            from the founding morning of the firm. It is a standing service
-            and not a fixture to take: every house holds it, and its rent
-            settles monthly with the house settlements.
-          </p>
-          <div className="slip-row">
-            <span>Lease, Glass-Dome Form</span>
-            <strong>{formatMoney(TICKER_LEASE_GLASS_DOME_CENTS)} A Month</strong>
-          </div>
-          <div className="slip-row">
-            <span>Lease From January 1, 1930 (Western Union Black Box)</span>
-            <strong>{formatMoney(TICKER_LEASE_BLACK_BOX_CENTS)} A Month</strong>
-          </div>
-          <div className="slip-row">
-            <span>Status</span>
-            <strong>
-              {converted
-                ? `Black Box Standing (${formatMoney(tickerLeaseRateCentsOn(state.currentDate))} A Month)`
-                : `Glass Dome Standing (${formatMoney(tickerLeaseRateCentsOn(state.currentDate))} A Month)`}
-            </strong>
-          </div>
-          {leaseOwed > 0 && (
-            <div className="slip-row">
-              <span>Rent Standing Owing On The Leases</span>
-              <strong>{formatMoney(leaseOwed)}</strong>
-            </div>
+      {TECH_TREE_FAMILIES.map((family, familyIndex) => (
+        <section key={family.name}>
+          <h3 style={{ margin: "18px 0 10px", color: "#121758" }}>
+            {family.name}
+          </h3>
+          {family.note && (
+            <p style={{ margin: "0 0 10px" }}>{family.note}</p>
           )}
-          <p>
-            The black box is a conversion of this service and not a second
-            machine to buy: on January 1, 1930 the box takes over, the lease
-            steps up by five dollars, and the lag retires with the box.
-          </p>
-        </article>
+          <div className="catalog-node-grid">
+            {familyIndex === 0 && (
+              <article className="catalog-node-card active-node">
+                <div className="catalog-node-kicker">
+                  The Standing Service
+                </div>
+                <h4>The Ticker Service</h4>
+                <p>
+                  The glass-dome ticker on the desk, leased from the wire house
+                  from the founding morning of the firm. It is a standing service
+                  and not a fixture to take: every house holds it, and its rent
+                  settles monthly with the house settlements.
+                </p>
+                <div className="slip-row">
+                  <span>Lease, Glass-Dome Form</span>
+                  <strong>{formatMoney(TICKER_LEASE_GLASS_DOME_CENTS)} A Month</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Lease From January 1, 1930 (Western Union Black Box)</span>
+                  <strong>{formatMoney(TICKER_LEASE_BLACK_BOX_CENTS)} A Month</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Status</span>
+                  <strong>
+                    {converted
+                      ? `Black Box Standing (${formatMoney(tickerLeaseRateCentsOn(state.currentDate))} A Month)`
+                      : `Glass Dome Standing (${formatMoney(tickerLeaseRateCentsOn(state.currentDate))} A Month)`}
+                  </strong>
+                </div>
+                {leaseOwed > 0 && (
+                  <div className="slip-row">
+                    <span>Rent Standing Owing On The Leases</span>
+                    <strong>{formatMoney(leaseOwed)}</strong>
+                  </div>
+                )}
+                <p>
+                  The black box is a conversion of this service and not a second
+                  machine to buy: on January 1, 1930 the box takes over, the lease
+                  steps up by five dollars, and the lag retires with the box.
+                </p>
+              </article>
+            )}
+            {family.nodeIds.map((nodeId) => {
+              const node = techNodeById(nodeId);
+              if (!node) return null;
+              return (
+                <TechNodeCard
+                  key={node.id}
+                  node={node}
+                  state={state}
+                  netWorthCents={netWorthCents}
+                  onTakeTechNode={onTakeTechNode}
+                  onReturnTechNode={onReturnTechNode}
+                  onOpenEncyclopedia={onOpenEncyclopedia}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </DeskFolioShell>
+  );
+};
 
-        <article className="catalog-node-card active-node">
-          <div className="catalog-node-kicker">Era 1 · 1927 Supply House</div>
-          <h4>
-            <ConceptLink
-              conceptId="trans-lux"
-              onOpenConcept={onOpenEncyclopedia}
-            >
-              Trans-Lux Daylight Ticker Projector
-            </ConceptLink>
-          </h4>
-          <p>
-            Mounts directly onto the plaster wall above your Quotations
-            Chalkboard and projects live Exchange quotations in warm amber light
-            so every clerk in the room can read the wire at a glance. The
-            projector and screen are leased with their maintenance; the
-            service is a lease and never a purchase.
-          </p>
+interface TechNodeCardProps {
+  node: TechNode;
+  state: GameState;
+  netWorthCents: number;
+  onTakeTechNode: (nodeId: string) => void;
+  onReturnTechNode: (nodeId: string) => void;
+  onOpenEncyclopedia: (conceptId?: string) => void;
+}
+
+/** The road of a keyed lease, stated on its face: each rate with the morning it governs from. */
+function leaseRoadText(node: TechNode): string | null {
+  if (!node.leaseRateSeries) return null;
+  const points = [...node.leaseRateSeries];
+  if (!points.some((point) => point.from === node.availableFrom)) {
+    points.unshift({
+      from: node.availableFrom,
+      monthlyLeaseCents: node.monthlyLeaseCents,
+    });
+  }
+  return points
+    .map(
+      (point) =>
+        `${formatMoney(point.monthlyLeaseCents)} A Month From ${formatDateMedium(point.from)}`
+    )
+    .join("; ");
+}
+
+const TechNodeCard: React.FC<TechNodeCardProps> = ({
+  node,
+  state,
+  netWorthCents,
+  onTakeTechNode,
+  onReturnTechNode,
+  onOpenEncyclopedia,
+}) => {
+  const standing = techNodeStanding(state, node, netWorthCents);
+  const holding = standing.holding;
+  const standingNow =
+    standing.kind === "held" ||
+    standing.kind === "takable" ||
+    standing.kind === "seatCapReached";
+  const rateNow = techNodeRateCentsOn(node, state.currentDate);
+  const road = leaseRoadText(node);
+  const behind =
+    holding && node.form === "lease"
+      ? techHoldingStandingBehind(state.techTree, node.id)
+      : null;
+  const termStanding =
+    holding !== null &&
+    node.deskForm === "bloomberg" &&
+    state.currentDate < bloombergTermEndIso(holding);
+
+  return (
+    <article
+      className={`catalog-node-card ${standingNow ? "active-node" : "upcoming-node"}`}
+    >
+      <div className="catalog-node-kicker">
+        {node.registerNode ? "In The Register · " : ""}
+        {node.form === "lease" ? "Monthly Lease" : "Single Purchase"}
+        {node.perSeat ? " · Taken A Seat At A Time" : ""}
+      </div>
+      <h4>
+        {node.id === "trans-lux" ? (
+          <ConceptLink
+            conceptId="trans-lux"
+            onOpenConcept={onOpenEncyclopedia}
+          >
+            {node.name}
+          </ConceptLink>
+        ) : (
+          node.name
+        )}
+      </h4>
+      <p>{node.description}</p>
+      {node.form === "purchase" ? (
+        <div className="slip-row">
+          <span>Catalog Price (Single Payment)</span>
+          <strong>{formatMoney(node.priceCents)}</strong>
+        </div>
+      ) : (
+        <>
           <div className="slip-row">
             <span>Lease</span>
-            <strong>{formatMoney(TRANS_LUX_LEASE_CENTS)} A Month</strong>
+            <strong>{formatMoney(rateNow)} A Month</strong>
           </div>
+          {road && (
+            <div className="slip-row">
+              <span>The Road Of The Charge</span>
+              <strong>{road}</strong>
+            </div>
+          )}
           <div className="slip-row">
             <span>Charged On The Day The Lease Is Taken</span>
-            <strong>Nothing</strong>
-          </div>
-          <div className="slip-row">
-            <span>Status</span>
             <strong>
-              {state.transLuxOwned
-                ? `On Lease (Since ${formatDateMedium(state.transLuxLeasedSince ?? TRANS_LUX_UNLOCK_DATE)})`
-                : unlocked
-                  ? "Standing Ready To Lease"
-                  : "Commercial Release January 8, 1927"}
+              {node.activationCents > 0
+                ? formatMoney(node.activationCents)
+                : "Nothing"}
             </strong>
           </div>
-          <div style={{ marginTop: 12 }}>
-            {state.transLuxOwned ? (
-              <button
-                type="button"
-                className="btn-ink"
-                onClick={onReturnTransLuxLease}
-              >
-                Return The Projector And End The Lease
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn-brass"
-                disabled={!unlocked}
-                onClick={onLeaseTransLux}
-              >
-                {!unlocked
-                  ? "Available Starting January 1927"
-                  : `Take The Trans-Lux Lease (${formatMoney(TRANS_LUX_LEASE_CENTS)} A Month)`}
-              </button>
-            )}
-          </div>
-          {state.transLuxOwned && (
-            <p>
-              A lease may be given back at any time: the rent stops from the
-              next month, the projector leaves the room, and no month paid
-              stands repaid.
-            </p>
-          )}
-        </article>
-
-        <article className="catalog-node-card active-node">
-          <div className="catalog-node-kicker">Era 1 · 1931 Supply House</div>
-          <h4>Radio Console</h4>
-          <p>
-            A floor-standing console set for the room: the market reports
-            and closing prices the wire services broadcast, and the public
-            moments of the era in its own voice. It brings the firm no price
-            the wire did not bring sooner; its gift is the voice.
-          </p>
-          <div className="slip-row">
-            <span>Catalog Price (Single Payment)</span>
-            <strong>{formatMoney(RADIO_PRICE_CENTS)}</strong>
-          </div>
-          <div className="slip-row">
-            <span>Status</span>
-            <strong>
-              {state.radioOwned
-                ? `Bought (${formatDateMedium(state.radioPurchasedDate ?? RADIO_AVAILABLE_DATE)})`
-                : radioUnlocked
-                  ? "In Stock For Immediate Delivery"
-                  : "Commercial Release January 1, 1931"}
-            </strong>
-          </div>
-          <div style={{ marginTop: 12 }}>
-            {state.radioOwned ? (
-              <button type="button" className="btn-ink" disabled>
-                A Purchase Stands Permanent
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn-brass"
-                disabled={!radioUnlocked || state.cashCents < RADIO_PRICE_CENTS}
-                onClick={onPurchaseRadio}
-              >
-                {!radioUnlocked
-                  ? "Available Starting January 1931"
-                  : state.cashCents < RADIO_PRICE_CENTS
-                    ? `Requires ${formatMoney(RADIO_PRICE_CENTS)} House Cash`
-                    : `Buy The Radio Console (${formatMoney(RADIO_PRICE_CENTS)})`}
-              </button>
-            )}
-          </div>
-        </article>
+        </>
+      )}
+      {node.availableUntil !== null && (
+        <div className="slip-row">
+          <span>Open To New Purchase Until</span>
+          <strong>{formatDateLong(node.availableUntil)}</strong>
+        </div>
+      )}
+      {node.netWorthGateCents > 0 && (
+        <div className="slip-row">
+          <span>The Size Measure</span>
+          <strong>
+            Net Worth Past {formatMoney(node.netWorthGateCents)} — The Firm
+            Stands At {formatMoney(netWorthCents)}
+          </strong>
+        </div>
+      )}
+      <div className="slip-row">
+        <span>Status</span>
+        <strong>{standing.words}</strong>
       </div>
-    </DeskFolioShell>
+      <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
+        {standing.kind === "takable" && (
+          <button
+            type="button"
+            className="btn-brass"
+            onClick={() => onTakeTechNode(node.id)}
+          >
+            {holding
+              ? `Take Another Seat (${formatMoney(node.monthlyLeaseCents)} A Month)`
+              : node.form === "lease"
+                ? node.perSeat
+                  ? `Take A Seat (${formatMoney(rateNow)} A Month)`
+                  : `Take On Lease (${formatMoney(rateNow)} A Month)`
+                : `Buy (${formatMoney(node.priceCents)})`}
+          </button>
+        )}
+        {standing.kind !== "takable" && !holding && (
+          <button type="button" className="btn-brass" disabled>
+            {standing.words}
+          </button>
+        )}
+        {holding && node.form === "purchase" && (
+          <button type="button" className="btn-ink" disabled>
+            A Purchase Stands Permanent
+          </button>
+        )}
+        {holding && node.form === "lease" && behind && (
+          <button type="button" className="btn-ink" disabled>
+            The {behind.name} Goes First
+          </button>
+        )}
+        {holding && node.form === "lease" && !behind && termStanding && (
+          <button type="button" className="btn-ink" disabled>
+            Inside Its Two-Year Term Until{" "}
+            {formatDateMedium(bloombergTermEndIso(holding))}
+          </button>
+        )}
+        {holding && node.form === "lease" && !behind && !termStanding && (
+          <button
+            type="button"
+            className="btn-ink"
+            onClick={() => onReturnTechNode(node.id)}
+          >
+            {node.perSeat && holding.seats > 1
+              ? "Let One Seat Go"
+              : "Return And End The Lease"}
+          </button>
+        )}
+      </div>
+      {holding && node.form === "lease" && (
+        <p>
+          A lease may be given back at a settlement: the rent stops from the
+          next month, the fixture leaves the room, and no month paid stands
+          repaid.
+        </p>
+      )}
+    </article>
   );
 };

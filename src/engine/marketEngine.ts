@@ -30,6 +30,18 @@ import {
   reconcileVentureBookStep,
   resolvePackOfferings,
 } from "./offeringsAndVentures";
+import { techNodeById } from "../data/techTree";
+import {
+  createEmptyTechTreeState,
+  legacyFixtureFields,
+  returnTechNode,
+  seatTechTreeFromLegacyFields,
+  takeTechNode,
+  techHoldingFor,
+  techLeaseChargeCents,
+  techLeaseLine,
+  techNodeStanding,
+} from "./techTree";
 import type {
   AssistantId,
   BankruptcyJudgment,
@@ -63,6 +75,8 @@ import type {
   StartingTier,
   StepMode,
   StepResult,
+  TechHolding,
+  TechTreeState,
   TradePreview,
   WeekNotice,
 } from "./types";
@@ -248,6 +262,14 @@ export function bankruptcyFirmStandsEmpty(
   }
   return true;
 }
+/**
+ * The morning the adopted demo's Trans-Lux card unlocked, kept
+ * through Step 3. Since Step 6 the register governs the node's
+ * availability entire: the 'trans-lux' node stands available
+ * from 1927-01-01 in the register (src/data/techTree.ts), and
+ * this constant remains only as the record of the demo's
+ * morning — no road reads it.
+ */
 export const TRANS_LUX_UNLOCK_DATE = "1927-01-08";
 
 /* ==================== FIXTURE ECONOMICS (Step 3; Decisions 95, 107, 192–194) ==================== */
@@ -311,9 +333,11 @@ function monthsPhrase(months: number): string {
  * fixture book's anchor and the step's morning — the ticker
  * service from the founding morning, at the rate of its standing
  * form, its charge splitting at the black-box conversion morning
- * where a period straddles it; and each taken lease (in this
- * build, the Trans-Lux projection service) for the whole months
- * the firm has held it inside the period. No month is charged
+ * where a period straddles it; and each lease the firm has
+ * taken on the Technology Tree (Step 6) for the whole months
+ * it has held it inside the period, at the register's figures
+ * — a keyed road splitting at its keying mornings, a per-seat
+ * service read once for each seat standing. No month is charged
  * twice or skipped: the anchor advances by exactly the months
  * settled. The settlement pays what the cash covers, after the
  * payroll has taken its share, and what it cannot cover stands
@@ -338,11 +362,19 @@ export function settleFixtureLeases(
   cashCents: number;
   transLuxOwned: boolean;
   transLuxLeasedSince: string | null;
+  techTree: TechTreeState;
   entries: LedgerEntry[];
   notices: WeekNotice[];
 } {
   const book =
     state.fixtures ?? createEmptyFixtureState(state.currentDate);
+  // The tree book governs the leases: a state written before
+  // the tree stood (or built by hand without one) seats its
+  // book from its older fixture fields, so no standing lease
+  // is ever read twice — the holding charges, and the older
+  // fields read as its view.
+  const tree: TechTreeState =
+    state.techTree ?? seatTechTreeFromLegacyFields(state);
   const anchor = book.leaseSettledThrough;
   const months = wholeMonthsBetweenIso(anchor, toDate);
   const standing = {
@@ -350,6 +382,7 @@ export function settleFixtureLeases(
     cashCents,
     transLuxOwned: state.transLuxOwned,
     transLuxLeasedSince: state.transLuxLeasedSince,
+    techTree: tree,
     entries: [] as LedgerEntry[],
     notices: [] as WeekNotice[],
   };
@@ -398,9 +431,31 @@ export function settleFixtureLeases(
     `The ticker service, ${tickerLineParts.join(" and ")}: ${formatMoney(tickerChargeCents)}.`
   );
 
-  // The Trans-Lux projection service, for the whole months the
-  // firm has held its lease inside the settled period.
-  if (state.transLuxOwned && state.transLuxLeasedSince) {
+  // Every lease the firm has taken on the Technology Tree, for
+  // the whole months it has held it inside the settled period,
+  // at the register's figures.
+  const transLuxHolding = techHoldingFor(tree, "trans-lux");
+  for (const holding of tree.holdings) {
+    const node = techNodeById(holding.nodeId);
+    if (!node || node.form !== "lease") continue;
+    const heldFrom =
+      holding.takenDate > anchor ? holding.takenDate : anchor;
+    const heldMonths = wholeMonthsBetweenIso(heldFrom, toDate);
+    if (heldMonths <= 0) continue;
+    const { chargeCents, segments } = techLeaseChargeCents(
+      node,
+      holding,
+      heldFrom,
+      toDate,
+      heldMonths
+    );
+    charged += chargeCents;
+    lines.push(techLeaseLine(node, segments, holding.seats, chargeCents));
+  }
+  // A standing Trans-Lux lease with no holding behind it — a
+  // state carried on the older fields alone — charges on its
+  // older road, and never beside its holding.
+  if (state.transLuxOwned && state.transLuxLeasedSince && !transLuxHolding) {
     const heldFrom =
       state.transLuxLeasedSince > anchor ? state.transLuxLeasedSince : anchor;
     const heldMonths = wholeMonthsBetweenIso(heldFrom, toDate);
@@ -417,20 +472,53 @@ export function settleFixtureLeases(
   const nextCashCents = cashCents - paidCents;
   const owedCents = charged - paidCents;
 
+  // The cut-off (Decision 194): at the stated run's close every
+  // taken lease ends and is named in the order it stood;
+  // purchases stand, the ticker service stands outside it
+  // entire, and the owing stands.
   let run = owedCents > 0 ? book.leaseUnpaidRun + 1 : 0;
-  let nextTransLuxOwned = state.transLuxOwned;
-  let nextTransLuxLeasedSince = state.transLuxLeasedSince;
+  let nextTree = tree;
+  let fallbackLeaseCut = false;
   const notices: WeekNotice[] = [];
   if (run >= FIXTURE_LEASE_CUT_OFF_RUN) {
     run = 0;
-    if (nextTransLuxOwned) {
-      nextTransLuxOwned = false;
-      nextTransLuxLeasedSince = null;
-      const cutLine = `The run of unpaid settlements reached its close: the leased services stand cut off — the Trans-Lux projection service — and the owing stands entire in the house book.`;
+    const cutNames: string[] = [];
+    const keptHoldings: TechHolding[] = [];
+    for (const holding of tree.holdings) {
+      const node = techNodeById(holding.nodeId);
+      if (node && node.form === "lease") {
+        cutNames.push(node.name);
+      } else {
+        keptHoldings.push(holding);
+      }
+    }
+    if (state.transLuxOwned && !transLuxHolding) {
+      fallbackLeaseCut = true;
+      cutNames.push("Trans-Lux Projection Service");
+    }
+    if (cutNames.length > 0) {
+      nextTree = { holdings: keptHoldings };
+      const cutParts = cutNames.map((name) => `the ${name}`);
+      const cutList =
+        cutParts.length === 1
+          ? cutParts[0]
+          : cutParts.length === 2
+            ? `${cutParts[0]} and ${cutParts[1]}`
+            : `${cutParts.slice(0, -1).join(", ")}, and ${cutParts[cutParts.length - 1]}`;
+      const cutLine = `The run of unpaid settlements reached its close: the leased services stand cut off — ${cutList} — and the owing stands entire in the house book.`;
       lines.push(cutLine);
       notices.push({ date: toDate, kind: "event", text: cutLine });
     }
   }
+  const syncedFields = legacyFixtureFields(nextTree.holdings);
+  const nextTransLuxOwned =
+    syncedFields.transLuxOwned ||
+    (state.transLuxOwned && !transLuxHolding && !fallbackLeaseCut);
+  const nextTransLuxLeasedSince = syncedFields.transLuxOwned
+    ? syncedFields.transLuxLeasedSince
+    : nextTransLuxOwned
+      ? state.transLuxLeasedSince
+      : null;
 
   const summary =
     `The fixture leases of ${monthsPhrase(months)} were settled. ${lines.join(" ")} ` +
@@ -449,6 +537,7 @@ export function settleFixtureLeases(
     cashCents: nextCashCents,
     transLuxOwned: nextTransLuxOwned,
     transLuxLeasedSince: nextTransLuxLeasedSince,
+    techTree: nextTree,
     entries: [
       {
         id: `fixture-leases-${toDate}`,
@@ -1601,6 +1690,7 @@ export function createNewGame(
     transLuxOwned: false,
     transLuxLeasedSince: null,
     fixtures: createEmptyFixtureState(firstDate),
+    techTree: createEmptyTechTreeState(),
     radioOwned: false,
     radioPurchasedDate: null,
     clientBook: {
@@ -1879,8 +1969,30 @@ export function executeFirmTrade(
   };
 }
 
+/**
+ * The tree book seated where a state carries none (Step 6): the
+ * two Era 1 roads below serve states written before the tree
+ * stood, and they read and write the book like every other road
+ * — a state without one seats its book from its older fixture
+ * fields first, so the book governs from the first touch.
+ */
+function withTreeBookSeated(state: GameState): GameState {
+  return state.techTree
+    ? state
+    : { ...state, techTree: seatTechTreeFromLegacyFields(state) };
+}
+
 export function isTransLuxAvailable(state: GameState): boolean {
-  return state.currentDate >= TRANS_LUX_UNLOCK_DATE && !state.transLuxOwned;
+  const node = techNodeById("trans-lux");
+  if (!node) return false;
+  // Neither node these two roads serve carries the size measure
+  // (their register entries read zero), so the standing never
+  // turns on the net-worth figure passed here; the Supply
+  // Catalog's own road passes the firm's true net worth.
+  return (
+    techNodeStanding(withTreeBookSeated(state), node, state.cashCents)
+      .kind === "takable"
+  );
 }
 
 /**
@@ -1890,57 +2002,36 @@ export function isTransLuxAvailable(state: GameState): boolean {
  * it is taken (Decision 192's form for the catalog's leases): no
  * cash moves here, and the first rent falls due at the first
  * monthly settlement a whole month after the taking. The $1,200
- * purchase the demo carried stands removed entire.
+ * purchase the demo carried stands removed entire. Since Step 6
+ * the taking runs on the Technology Tree's own road — the
+ * service stands in the register as the 'trans-lux' node, at the
+ * register's terms entire — and this road carries its settled
+ * words onto that road.
  */
 export function leaseTransLux(state: GameState): {
   state: GameState;
   ok: boolean;
   message: string;
 } {
-  if (state.transLuxOwned) {
-    return {
-      state,
-      ok: false,
+  const result = takeTechNode(
+    withTreeBookSeated(state),
+    "trans-lux",
+    state.cashCents,
+    {
+      entryId: `tech-translux-lease-${state.currentDate}`,
+      summary: `Took the Trans-Lux projection service on its lease of ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month. Nothing was charged on the day of the taking; the rent falls due with the monthly settlements.`,
+      noticeText:
+        "The Trans-Lux projection service now illuminates the upper wall with live quotations, on its lease of $50.00 a month.",
       message:
-        "The Trans-Lux projection service already stands on the wall under its lease.",
-    };
-  }
-  if (state.currentDate < TRANS_LUX_UNLOCK_DATE) {
-    return {
-      state,
-      ok: false,
-      message:
-        "The Trans-Lux projection service is not available in the supply catalog until 1927.",
-    };
-  }
-
-  const entry: LedgerEntry = {
-    id: `tech-translux-lease-${state.currentDate}`,
-    date: state.currentDate,
-    category: "technology",
-    summary: `Took the Trans-Lux projection service on its lease of ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month. Nothing was charged on the day of the taking; the rent falls due with the monthly settlements.`,
-    cashDeltaCents: 0,
-  };
-
-  return {
-    state: {
-      ...state,
-      transLuxOwned: true,
-      transLuxLeasedSince: state.currentDate,
-      history: [entry, ...state.history],
-      weekNotices: [
-        {
-          date: state.currentDate,
-          kind: "tech",
-          text: "The Trans-Lux projection service now illuminates the upper wall with live quotations, on its lease of $50.00 a month.",
-        },
-        ...state.weekNotices,
-      ],
-    },
-    ok: true,
-    message:
-      "The Trans-Lux projection service stands on the wall under its lease of $50.00 a month.",
-  };
+        "The Trans-Lux projection service stands on the wall under its lease of $50.00 a month.",
+      refusalMessages: {
+        held: "The Trans-Lux projection service already stands on the wall under its lease.",
+        notYetOfDate:
+          "The Trans-Lux projection service is not available in the supply catalog until 1927.",
+      },
+    }
+  );
+  return { state: result.state, ok: result.ok, message: result.message };
 }
 
 /**
@@ -1956,46 +2047,33 @@ export function returnTransLuxLease(state: GameState): {
   ok: boolean;
   message: string;
 } {
-  if (!state.transLuxOwned) {
+  const seated = withTreeBookSeated(state);
+  if (!seated.transLuxOwned) {
     return {
       state,
       ok: false,
       message: "No Trans-Lux lease stands to return.",
     };
   }
-
-  const entry: LedgerEntry = {
-    id: `tech-translux-return-${state.currentDate}`,
-    date: state.currentDate,
-    category: "technology",
+  const result = returnTechNode(seated, "trans-lux", {
+    entryId: `tech-translux-return-${state.currentDate}`,
     summary:
       "Returned the Trans-Lux projection service and ended its lease. The rent stops from the next month, and no month paid stands repaid.",
-    cashDeltaCents: 0,
-  };
-
-  return {
-    state: {
-      ...state,
-      transLuxOwned: false,
-      transLuxLeasedSince: null,
-      history: [entry, ...state.history],
-      weekNotices: [
-        {
-          date: state.currentDate,
-          kind: "tech",
-          text: "The Trans-Lux projector has gone back to the supply house, and its lease is ended.",
-        },
-        ...state.weekNotices,
-      ],
-    },
-    ok: true,
+    noticeText:
+      "The Trans-Lux projector has gone back to the supply house, and its lease is ended.",
     message:
       "The projector has gone back to the supply house, and the lease is ended.",
-  };
+  });
+  return { state: result.state, ok: result.ok, message: result.message };
 }
 
 export function isRadioAvailable(state: GameState): boolean {
-  return state.currentDate >= RADIO_AVAILABLE_DATE && !state.radioOwned;
+  const node = techNodeById("radio-console");
+  if (!node) return false;
+  return (
+    techNodeStanding(withTreeBookSeated(state), node, state.cashCents)
+      .kind === "takable"
+  );
 }
 
 /**
@@ -2010,57 +2088,25 @@ export function purchaseRadio(state: GameState): {
   ok: boolean;
   message: string;
 } {
-  if (state.radioOwned) {
-    return {
-      state,
-      ok: false,
-      message:
-        "The radio console already stands in the room, and a purchase stands permanent.",
-    };
-  }
-  if (state.currentDate < RADIO_AVAILABLE_DATE) {
-    return {
-      state,
-      ok: false,
-      message:
-        "The radio console is not available in the supply catalog until 1931.",
-    };
-  }
-  if (state.cashCents < RADIO_PRICE_CENTS) {
-    return {
-      state,
-      ok: false,
-      message: `The supply house requires ${formatMoney(RADIO_PRICE_CENTS)} cash on delivery.`,
-    };
-  }
-
-  const entry: LedgerEntry = {
-    id: `tech-radio-${state.currentDate}`,
-    date: state.currentDate,
-    category: "technology",
-    summary: `Bought the radio console for ${formatMoney(RADIO_PRICE_CENTS)}, a single payment. The set stands in the room from this morning.`,
-    cashDeltaCents: -RADIO_PRICE_CENTS,
-  };
-
-  return {
-    state: {
-      ...state,
-      cashCents: state.cashCents - RADIO_PRICE_CENTS,
-      radioOwned: true,
-      radioPurchasedDate: state.currentDate,
-      history: [entry, ...state.history],
-      weekNotices: [
-        {
-          date: state.currentDate,
-          kind: "tech",
-          text: "The radio console stands in the room, bought and paid for at $150.00.",
-        },
-        ...state.weekNotices,
-      ],
-    },
-    ok: true,
-    message: "The radio console stands in the room, bought and paid for.",
-  };
+  const result = takeTechNode(
+    withTreeBookSeated(state),
+    "radio-console",
+    state.cashCents,
+    {
+      entryId: `tech-radio-${state.currentDate}`,
+      summary: `Bought the radio console for ${formatMoney(RADIO_PRICE_CENTS)}, a single payment. The set stands in the room from this morning.`,
+      noticeText:
+        "The radio console stands in the room, bought and paid for at $150.00.",
+      message: "The radio console stands in the room, bought and paid for.",
+      refusalMessages: {
+        held: "The radio console already stands in the room, and a purchase stands permanent.",
+        notYetOfDate:
+          "The radio console is not available in the supply catalog until 1931.",
+        shortOfCash: `The supply house requires ${formatMoney(RADIO_PRICE_CENTS)} cash on delivery.`,
+      },
+    }
+  );
+  return { state: result.state, ok: result.ok, message: result.message };
 }
 
 /**
@@ -2404,6 +2450,7 @@ export function advanceOneWeek(
   const fixtureSettlement = settleFixtureLeases(state, toDate, nextCash);
   nextCash = fixtureSettlement.cashCents;
   const nextFixtures = fixtureSettlement.fixtures;
+  const nextTechTree = fixtureSettlement.techTree;
   const nextTransLuxOwned = fixtureSettlement.transLuxOwned;
   const nextTransLuxLeasedSince = fixtureSettlement.transLuxLeasedSince;
   newFirmEntries.push(...fixtureSettlement.entries);
@@ -2498,16 +2545,20 @@ export function advanceOneWeek(
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
 
-  // 7. 1927 Trans-Lux technology beat notice
+  // 7. 1927 Trans-Lux technology beat notice: the node's own
+  // register morning and terms (Step 6 — the node stands in the
+  // Supply Catalog's register, and the beat reads them from it).
+  const transLuxNode = techNodeById("trans-lux");
   if (
+    transLuxNode &&
     !nextTransLuxOwned &&
-    TRANS_LUX_UNLOCK_DATE > fromDate &&
-    TRANS_LUX_UNLOCK_DATE <= toDate
+    transLuxNode.availableFrom > fromDate &&
+    transLuxNode.availableFrom <= toDate
   ) {
     newNotices.push({
-      date: TRANS_LUX_UNLOCK_DATE,
+      date: transLuxNode.availableFrom,
       kind: "tech",
-      text: `The Trans-Lux projection service is now available in the Supply Catalog on its lease of ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month.`,
+      text: `The ${transLuxNode.name} is now available in the Supply Catalog on its lease of ${formatMoney(transLuxNode.monthlyLeaseCents)} a month.`,
     });
   }
 
@@ -2570,6 +2621,7 @@ export function advanceOneWeek(
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
     fixtures: nextFixtures,
+    techTree: nextTechTree,
     transLuxOwned: nextTransLuxOwned,
     transLuxLeasedSince: nextTransLuxLeasedSince,
     seenEvents: nextSeenEvents,
@@ -3034,6 +3086,11 @@ export function applyCarryOn(
       leaseOwedCents: 0,
       leaseUnpaidRun: 0,
     },
+    // The Technology Tree book clears with the fixtures whole
+    // (Step 6): every taking the old rooms held — leases and
+    // purchases alike — goes with the rooms, and the new rooms
+    // open with nothing taken.
+    techTree: createEmptyTechTreeState(),
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
     // The liquidation realizes the book's gains and losses entire:
@@ -3458,6 +3515,19 @@ export function ensureFullGameBooks(
         (rawFixtureShape.radioPurchasedDate as string | null | undefined) ??
         null,
     };
+  }
+  // Step 6 — Technology Tree: a save written before the tree
+  // stood carries the Trans-Lux lease and the radio purchase on
+  // their own fields and no tree book. Those standings seat as
+  // holdings at their own mornings — the lease from the morning
+  // it was taken, the purchase from the morning it was bought —
+  // so the tree governs them from this door forward: no cent
+  // moves, no rent is charged backward (the fixture book's
+  // anchor already stands where the Step 3 door set it), and no
+  // standing is invented for a service the save never took. A
+  // save already carrying the tree book passes untouched.
+  if (!next.techTree) {
+    next = { ...next, techTree: seatTechTreeFromLegacyFields(next) };
   }
   if (!next.clientBook) {
     const seeded = seedClientBook(data.clientRoster, next.tier, openingDate);

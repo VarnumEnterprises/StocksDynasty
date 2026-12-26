@@ -30,15 +30,14 @@ import {
   ensureFullGameBooks,
   executeFirmTrade,
   executeKeyClientPendingOrder,
+  getNetWorthCents,
   indexCenturyData,
   isCrashPeriod,
   loadGameFromStorage,
-  leaseTransLux,
   placeKeyClientTrade,
-  purchaseRadio,
-  returnTransLuxLease,
   saveGameToStorage,
 } from "./engine/marketEngine";
+import { returnTechNode, takeTechNode } from "./engine/techTree";
 import type {
   AssistantId,
   BrokerAppearance,
@@ -424,30 +423,26 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
-  const handleLeaseTransLux = () => {
-    if (!gameState) return;
-    const res = leaseTransLux(gameState);
+  const handleTakeTechNode = (nodeId: string) => {
+    if (!data || !gameState) return;
+    const res = takeTechNode(
+      gameState,
+      nodeId,
+      getNetWorthCents(data, gameState)
+    );
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
-      periodAudio.playTickerClatter(false);
+      if (nodeId === "trans-lux") {
+        periodAudio.playTickerClatter(false);
+      }
     }
     showToast(res.message);
   };
 
-  const handleReturnTransLuxLease = () => {
+  const handleReturnTechNode = (nodeId: string) => {
     if (!gameState) return;
-    const res = returnTransLuxLease(gameState);
-    if (res.ok) {
-      setGameState(res.state);
-      periodAudio.playTradeStamp();
-    }
-    showToast(res.message);
-  };
-
-  const handlePurchaseRadio = () => {
-    if (!gameState) return;
-    const res = purchaseRadio(gameState);
+    const res = returnTechNode(gameState, nodeId);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
@@ -715,9 +710,8 @@ export const App: React.FC = () => {
           data={data}
           state={gameState}
           drawerOpen={drawerOpen}
-          onLeaseTransLux={handleLeaseTransLux}
-          onReturnTransLuxLease={handleReturnTransLuxLease}
-          onPurchaseRadio={handlePurchaseRadio}
+          onTakeTechNode={handleTakeTechNode}
+          onReturnTechNode={handleReturnTechNode}
           onOpenTicker={() => setActiveFolio({ kind: "ticker" })}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}

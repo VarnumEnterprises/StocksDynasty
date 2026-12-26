@@ -545,6 +545,39 @@ export interface FixtureState {
 }
 
 /**
+ * One taken node of the Technology Tree (Step 6 — Technology
+ * Tree; Decisions 188–230): the node's id in the register
+ * (src/data/techTree.ts), the morning it was taken, and the
+ * seats standing on it — one on every single taking, and the
+ * standing count on a per-seat service (Decisions 190, 200,
+ * 222), capped by the desks the room holds. The node's terms
+ * stand in the register entire; the holding carries only what
+ * the taking itself made.
+ */
+export interface TechHolding {
+  nodeId: string;
+  /** The morning the node was taken (ISO YYYY-MM-DD). A per-seat service's later seats keep the first seat's morning; the rent reads on the seats that stand. */
+  takenDate: string;
+  /** The seats standing on the holding: 1 on every single taking. */
+  seats: number;
+}
+
+/**
+ * The firm's standing on the Technology Tree (Step 6): the
+ * nodes it has taken, in the order it took them. The fixture
+ * book above carries the leases' money (anchor, owing, run,
+ * paid); this book carries the takings themselves. The two
+ * Era 1 standings the older fields name — the Trans-Lux lease
+ * and the radio purchase — stand in this book as the
+ * 'trans-lux' and 'radio-console' holdings, and the older
+ * fields read as their synced view, kept for the room and
+ * the ledger that already read them.
+ */
+export interface TechTreeState {
+  holdings: TechHolding[];
+}
+
+/**
  * The founding data-set selection (Decision 257, as amended at the
  * selection surface by Decision 257's own terms): the Invented
  * Century stands selectable; Real World Data stands named and
@@ -591,6 +624,8 @@ export interface GameState {
   transLuxLeasedSince: string | null;
   /** The fixture book: the monthly lease settlement's anchor, owing, unpaid run, and paid totals (Step 3 — Fixture Economics). */
   fixtures: FixtureState;
+  /** The Technology Tree book (Step 6 — Technology Tree; Decisions 188–230): every node the firm has taken, in taking order. The Trans-Lux and radio standings above read as this book's synced view of its 'trans-lux' and 'radio-console' holdings. */
+  techTree: TechTreeState;
   /** Whether the firm holds the radio console: a single purchase of $150.00 from January 1, 1931, permanent once bought (Decision 193). */
   radioOwned: boolean;
   /** The morning the radio console was bought, or null. */
