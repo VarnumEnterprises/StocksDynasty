@@ -4,6 +4,7 @@ import {
   getAssistantBriefing,
   getNetWorthCents,
   isCrashPeriod,
+  judgmentStands,
   isTransLuxAvailable,
 } from "../../engine/marketEngine";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
@@ -50,7 +51,7 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
     (state.venture.status === "offered" ? 1 : 0);
 
   const brokerMood: "calm" | "worried" | "triumph" =
-    crashActive || state.insolvent
+    crashActive || judgmentStands(state)
       ? "worried"
       : state.eraComplete || netWorth > state.startingCashCents * 1.25
         ? "triumph"

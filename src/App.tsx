@@ -22,6 +22,8 @@ import {
   clearSavedGame,
   createNewGame,
   decideNewIssue,
+  applyBeginAgain,
+  applyCarryOn,
   decideVenture,
   decideVentureCircular,
   ensureFullGameBooks,
@@ -274,15 +276,42 @@ export const App: React.FC = () => {
       setPaperOpen(false);
       setActiveFolio({ kind: "ledger" });
       showToast("Era 1 Complete — December 26, 1936.");
-    } else if (result.state.insolvent) {
+    } else if (result.state.bankruptcy.pendingJudgment) {
       setPaperOpen(false);
       setActiveFolio({ kind: "ledger" });
-      showToast("Clearing House Notice — House Capital Exhausted.");
+      showToast(
+        result.state.bankruptcy.closed
+          ? "The Firm Is Closed — the judgment found nothing left to settle with."
+          : "The Firm Cannot Meet Its Obligations — the choice of roads stands in the Ledger."
+      );
     } else if (result.weeksStepped > 1) {
       showToast(
         `Stepped ${result.weeksStepped} Saturdays to ${formatDateMedium(result.state.currentDate)}.`
       );
     }
+  };
+
+  const handleCarryOn = () => {
+    if (!data || !gameState) return;
+    const res = applyCarryOn(data, gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleBeginAgain = () => {
+    if (!data || !gameState) return;
+    const fresh = applyBeginAgain(data, gameState);
+    if (!fresh) return;
+    setGameState(fresh);
+    setActiveFolio(null);
+    setActiveDrawer(null);
+    setPaperOpen(true);
+    showToast(
+      `A new book opens at January 1926 under the name ${fresh.firmName}.`
+    );
   };
 
   const handleExecuteTrade = (
@@ -567,6 +596,8 @@ export const App: React.FC = () => {
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}
+          onCarryOn={handleCarryOn}
+          onBeginAgain={handleBeginAgain}
           onClose={() => setActiveFolio(null)}
         />
       )}

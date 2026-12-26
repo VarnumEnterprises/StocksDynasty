@@ -3,11 +3,16 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatMoney, formatQuotation } from "./formatting";
 import {
+  BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
   DEFAULT_BROKER_APPEARANCE,
   TRANS_LUX_PRICE_CENTS,
   WEEKLY_BROKER_SALARY_CENTS,
   advanceByStepMode,
   advanceOneWeek,
+  applyBeginAgain,
+  applyCarryOn,
+  createEmptyBankruptcyState,
+  getHoldingsSacrificeValueCents,
   computeFixedNyseCommission,
   createNewGame,
   decideNewIssue,
@@ -44,6 +49,7 @@ import {
 import type {
   CompanyDescriptionsFile,
   EraClientRosterFile,
+  GameState,
   LoadedEraData,
   MarketPack,
   NewsDeck,
@@ -623,5 +629,298 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     const totals = getVentureLedgerTotals(state.ventureBook);
     // Settled in Cash = Caribbean ($55 fees + $3,820 outcome) + Peru ($65 fees only; mark pays $0)
     expect(totals.totalSettledInCashCents).toBe(5500 + 382000 + 6500);
+  });
+});
+
+describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", () => {
+  const data = loadRealEra1Data();
+
+  function foundFirm(tier: GameState["tier"]): GameState {
+    return createNewGame(data, {
+      firmName: "Road Test & Co.",
+      tier,
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "mabel",
+    });
+  }
+
+  /** The clients' money, and nothing else: cash and holdings per key client, and the pooled book's funds. Standing is not money and is read separately. */
+  function purseSnapshot(book: GameState["clientBook"]) {
+    return {
+      clients: book.keyClients.map((kc) => ({
+        id: kc.id,
+        cashCents: kc.cashCents,
+        holdings: kc.holdings,
+        closedDate: kc.closedDate,
+      })),
+      pooledFundsCents: book.pooled.combinedFundsCents,
+    };
+  }
+
+  it("runs the grace before the judgment at every tier: the first unpayable settlement opens the watch, the second judges, and an empty firm is closed (Decisions 102, 105, 255)", () => {
+    for (const tier of ["Classroom", "Standard", "Hardcore"] as const) {
+      let s: GameState = { ...foundFirm(tier), cashCents: 500 };
+      const pursesBefore = purseSnapshot(s.clientBook);
+
+      // First unpayable settlement: $5.00 of the $10.00 salary is paid,
+      // $5.00 stands owing beyond everything the firm can raise — the
+      // watch opens, and no judgment falls.
+      s = advanceOneWeek(data, s).state;
+      expect(s.bankruptcy.payrollOwedCents).toBe(500);
+      expect(s.bankruptcy.owingWatchSince).not.toBeNull();
+      expect(s.bankruptcy.pendingJudgment).toBeNull();
+      expect(s.bankruptcy.closed).toBe(false);
+
+      // Second unpayable settlement: the judgment lands, at every tier
+      // alike — Hardcore no longer closes on the first failure.
+      s = advanceOneWeek(data, s).state;
+      const judgment = s.bankruptcy.pendingJudgment;
+      expect(judgment).not.toBeNull();
+      expect(judgment?.salaryOwedCents).toBe(1500);
+      expect(judgment?.cashCents).toBe(0);
+      expect(judgment?.holdingsValueCents).toBe(0);
+      // The terminus (Decision 255): nothing left to settle with.
+      expect(judgment?.closesFirm).toBe(true);
+      expect(s.bankruptcy.closed).toBe(true);
+      expect(s.bankruptcy.judgmentsTaken).toBe(1);
+
+      // The wall (Decision 98): no client's money moved at any step.
+      expect(purseSnapshot(s.clientBook)).toEqual(pursesBefore);
+
+      // No step is taken while the judgment stands.
+      const frozen = advanceOneWeek(data, s);
+      expect(frozen.weeksStepped).toBe(0);
+      expect(frozen.state.currentDate).toBe(s.currentDate);
+
+      // Carry On is refused on a closing judgment (Decision 255).
+      const refused = applyCarryOn(data, s);
+      expect(refused.ok).toBe(false);
+      expect(refused.state).toBe(s);
+
+      // Begin Again (Decision 8, road (b)): a new book opens at the
+      // era's checkpoint, under the name that carries over.
+      const fresh = applyBeginAgain(data, s);
+      expect(fresh).not.toBeNull();
+      expect(fresh?.currentDate).toBe("1926-01-02");
+      expect(fresh?.cashCents).toBe(fresh?.startingCashCents);
+      expect(fresh?.firmName).toBe("Road Test & Co.");
+      expect(fresh?.tier).toBe(tier);
+      expect(fresh?.bankruptcy.judgmentsTaken).toBe(0);
+      expect(fresh?.bankruptcy.pendingJudgment).toBeNull();
+    }
+  });
+
+  it("clears the watch when the firm can raise the owing again, and the next settlement pays the owing down entire", () => {
+    const bought = executeFirmTrade(
+      data,
+      foundFirm("Standard"),
+      "apex-lakes-railway",
+      "buy",
+      100
+    );
+    expect(bought.ok).toBe(true);
+    // A firm under the watch, its owing standing beyond a drained cash
+    // drawer, holding a book the sale of which can raise the owing.
+    let s: GameState = {
+      ...bought.state,
+      cashCents: 0,
+      bankruptcy: {
+        ...createEmptyBankruptcyState(),
+        payrollOwedCents: WEEKLY_BROKER_SALARY_CENTS,
+        owingWatchSince: "1926-01-02",
+        owingWatchSettledThrough: "1926-01-02",
+      },
+    };
+    s = advanceOneWeek(data, s).state;
+    // The holdings at sacrifice prices cover the owing: pressed, not fallen.
+    expect(s.bankruptcy.owingWatchSince).toBeNull();
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    expect(s.bankruptcy.payrollOwedCents).toBe(
+      2 * WEEKLY_BROKER_SALARY_CENTS
+    );
+
+    // The sale lands, and the next settlement pays the owing in full
+    // before the new week's dues are read as owing.
+    const sold = executeFirmTrade(
+      data,
+      s,
+      "apex-lakes-railway",
+      "sell",
+      100
+    );
+    expect(sold.ok).toBe(true);
+    const settled = advanceOneWeek(data, sold.state).state;
+    expect(settled.bankruptcy.payrollOwedCents).toBe(0);
+    expect(settled.bankruptcy.pendingJudgment).toBeNull();
+  });
+
+  it("judges a firm holding a small book, and Carry On sells at sacrifice prices, pays the wage priority first, cuts standing to the ceiling, and never touches client money (Decisions 98, 101, 104, 105)", () => {
+    // One share of Harborlight Brewing, standing under twenty dollars:
+    // the owing outruns what its sacrifice sale can raise inside three
+    // weekly settlements.
+    const bought = executeFirmTrade(
+      data,
+      foundFirm("Standard"),
+      "harborlight-brewing",
+      "buy",
+      1
+    );
+    expect(bought.ok).toBe(true);
+    let s: GameState = { ...bought.state, cashCents: 0 };
+
+    // Week one: the owing stands at one week's salary, and the share's
+    // sacrifice value still covers it — no watch.
+    s = advanceOneWeek(data, s).state;
+    expect(s.bankruptcy.payrollOwedCents).toBe(WEEKLY_BROKER_SALARY_CENTS);
+    expect(s.bankruptcy.owingWatchSince).toBeNull();
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    // Week two: the owing stands beyond raising — the watch opens.
+    s = advanceOneWeek(data, s).state;
+    expect(s.bankruptcy.owingWatchSince).not.toBeNull();
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    // Week three: a further settlement has run, and the judgment lands.
+    s = advanceOneWeek(data, s).state;
+    const judgment = s.bankruptcy.pendingJudgment;
+    expect(judgment).not.toBeNull();
+    expect(judgment?.closesFirm).toBe(false);
+    expect(judgment?.salaryOwedCents).toBe(3 * WEEKLY_BROKER_SALARY_CENTS);
+
+    // The judgment reads the holdings at the sale's own figure: the two
+    // agree to the cent (Decision 104).
+    const expectedProceeds = getHoldingsSacrificeValueCents(
+      data,
+      s.holdings,
+      judgment?.judgedOn ?? s.currentDate
+    );
+    expect(expectedProceeds).toBeGreaterThan(0);
+    expect(judgment?.holdingsValueCents).toBe(expectedProceeds);
+
+    const pursesBefore = purseSnapshot(s.clientBook);
+    const standingsBefore = new Map(
+      s.clientBook.keyClients.map((kc) => [kc.id, kc.standing] as const)
+    );
+    const pooledStandingBefore = s.clientBook.pooled.standing;
+
+    const res = applyCarryOn(data, s);
+    expect(res.ok).toBe(true);
+    const after = res.state;
+
+    // The whole book was sold at sacrifice prices, and the wage
+    // priority was paid first from what the sale raised: the claim is
+    // the whole owing (inside the three-month window and the cap), and
+    // the sale raised less than the claim, so every cent raised went
+    // to the brokers and the reduced firm opens holding nothing.
+    const priorityPaid = Math.min(
+      judgment?.salaryOwedCents ?? 0,
+      expectedProceeds
+    );
+    expect(after.holdings).toEqual({});
+    expect(after.cashCents).toBe(expectedProceeds - priorityPaid);
+    expect(after.cumulativeSalariesPaidCents).toBe(
+      s.cumulativeSalariesPaidCents + priorityPaid
+    );
+    expect(after.bankruptcy.payrollOwedCents).toBe(0);
+    expect(after.bankruptcy.pendingJudgment).toBeNull();
+    expect(after.bankruptcy.events.length).toBe(1);
+    expect(after.bankruptcy.events[0]?.road).toBe("carryOn");
+    expect(after.transLuxOwned).toBe(false);
+
+    // Standing falls to the ceiling of 20 where it stood higher, for
+    // every open client and for the pooled book (Decisions 101, 105).
+    for (const kc of after.clientBook.keyClients) {
+      if (kc.closedDate === null) {
+        expect(kc.standing).toBe(
+          Math.min(standingsBefore.get(kc.id) ?? 0, 20)
+        );
+      }
+    }
+    expect(after.clientBook.pooled.standing).toBe(
+      Math.min(pooledStandingBefore, 20)
+    );
+
+    // The wall (Decision 98): the settlement moved no client money.
+    expect(purseSnapshot(after.clientBook)).toEqual(pursesBefore);
+  });
+
+  it("caps the wage priority at the era statute figure where the owing runs past it (Decision 105)", () => {
+    const bought = executeFirmTrade(
+      data,
+      foundFirm("Standard"),
+      "apex-lakes-railway",
+      "buy",
+      100
+    );
+    expect(bought.ok).toBe(true);
+    const proceeds = getHoldingsSacrificeValueCents(
+      data,
+      bought.state.holdings,
+      bought.state.currentDate
+    );
+    expect(proceeds).toBeGreaterThan(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS);
+    // A judgment whose payroll owing stands far past both the window
+    // and the cap: salary past the three-month window, and a share part
+    // past the cap itself. The settlement computation reads both parts
+    // through the one choice point, as the reference build reads them.
+    const s: GameState = {
+      ...bought.state,
+      cashCents: 0,
+      bankruptcy: {
+        ...createEmptyBankruptcyState(),
+        pendingJudgment: {
+          judgedOn: bought.state.currentDate,
+          cashCents: 0,
+          holdingsValueCents: proceeds,
+          salaryOwedCents: 500000,
+          shareOwedCents: 100000,
+          capitalTest: false,
+          closesFirm: false,
+        },
+        judgmentsTaken: 1,
+      },
+    };
+    const res = applyCarryOn(data, s);
+    expect(res.ok).toBe(true);
+    // Paid first, and no more than the cap: $600.00 exactly.
+    expect(res.state.cumulativeSalariesPaidCents).toBe(
+      BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS
+    );
+    expect(res.state.cashCents).toBe(
+      proceeds - BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS
+    );
+    expect(res.state.bankruptcy.payrollOwedCents).toBe(0);
+  });
+
+  it("refuses orders while a judgment stands, and monthly stepping halts at the judgment", () => {
+    let s: GameState = { ...foundFirm("Hardcore"), cashCents: 500 };
+    const res = advanceByStepMode(data, s, "monthly");
+    expect(res.weeksStepped).toBe(2);
+    s = res.state;
+    expect(s.bankruptcy.pendingJudgment).not.toBeNull();
+
+    const bought = executeFirmTrade(
+      data,
+      s,
+      "apex-lakes-railway",
+      "buy",
+      1
+    );
+    expect(bought.ok).toBe(false);
+    expect(bought.message).toContain("judgment stands");
+  });
+
+  it("never meets the road on a passive full-era traversal: the salary is covered every week and no owing ever stands", () => {
+    let s = foundFirm("Standard");
+    let guard = 0;
+    while (!s.eraComplete && guard < 200) {
+      s = advanceByStepMode(data, s, "monthly").state;
+      guard += 1;
+    }
+    expect(s.eraComplete).toBe(true);
+    expect(s.bankruptcy.payrollOwedCents).toBe(0);
+    expect(s.bankruptcy.judgmentsTaken).toBe(0);
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    expect(s.cumulativeSalariesPaidCents).toBe(
+      573 * WEEKLY_BROKER_SALARY_CENTS
+    );
   });
 });

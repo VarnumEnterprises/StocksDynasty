@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import {
+  BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
   getHoldingsMarketValueCents,
   getNetWorthCents,
   getPackPriceUnit,
   getPriceOnDate,
+  judgmentStands,
   settleWholeTransactionCents,
 } from "../../engine/marketEngine";
 import {
@@ -25,6 +27,8 @@ interface LedgerModalProps {
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
   onOpenEncyclopedia: (conceptId?: string) => void;
+  onCarryOn: () => void;
+  onBeginAgain: () => void;
   onClose: () => void;
 }
 
@@ -36,11 +40,14 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onAdvanceCalendar,
   onChangeStepMode,
   onOpenEncyclopedia,
+  onCarryOn,
+  onBeginAgain,
   onClose,
 }) => {
   const [tab, setTab] = useState<"holdings" | "history" | "summary">(
-    state.eraComplete || state.insolvent ? "summary" : "holdings"
+    state.eraComplete || judgmentStands(state) ? "summary" : "holdings"
   );
+  const judgment = state.bankruptcy.pendingJudgment;
 
   const unit = getPackPriceUnit(data);
   const holdingsValue = getHoldingsMarketValueCents(
@@ -237,15 +244,66 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               Panic, the 1932 trough, and the 1933 Bank Holiday.
             </div>
           )}
-          {state.insolvent && (
+          {judgment && (
             <div className="event-callout">
-              <div className="event-callout-tag">Clearing House Notice</div>
-              <h4>Firm Closed Under Insolvency</h4>
-              <p style={{ margin: 0 }}>
-                House capital fell to zero under {state.tier} rules. Open the
-                Office Door to return to the Title Screen and found a new
-                brokerage house.
+              <div className="event-callout-tag">Judgment of Bankruptcy</div>
+              <h4>The Firm Cannot Meet Its Obligations</h4>
+              <p style={{ margin: "0 0 8px" }}>
+                Judgment fell on {formatDateMedium(judgment.judgedOn)}. The
+                payroll stands owing at {formatMoney(judgment.salaryOwedCents)},
+                the cash stands at {formatMoney(judgment.cashCents)}, and
+                everything the firm can raise, its own holdings at sacrifice
+                prices, comes to{" "}
+                {formatMoney(judgment.cashCents + judgment.holdingsValueCents)}.
+                Client money stands behind the wall of this house and is no
+                part of the settlement.
               </p>
+              {judgment.closesFirm ? (
+                <>
+                  <p style={{ margin: "0 0 8px" }}>
+                    There is nothing left to settle with, and the firm is
+                    closed. Its account stands read here, and a new book is
+                    the road there is.
+                  </p>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={onBeginAgain}
+                  >
+                    Begin Again
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p style={{ margin: "0 0 8px" }}>
+                    The roads stand open. Carry On, and the firm sells its
+                    own holdings at sacrifice prices — nine tenths of the
+                    standing prices — pays the payroll owing first under the
+                    wage priority of Section 64(b), no broker more than{" "}
+                    {formatMoney(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS)} and only
+                    the owing of the last three months counted, and keeps
+                    what remains, its standing with clients fallen and its
+                    rooms plainer. Begin Again, and the old book closes and
+                    a new one opens at January 1926 under the same name.
+                  </p>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      onClick={onCarryOn}
+                    >
+                      Carry On
+                    </button>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      onClick={onBeginAgain}
+                    >
+                      Begin Again
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 

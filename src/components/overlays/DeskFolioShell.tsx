@@ -1,5 +1,6 @@
 import React from "react";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
+import { judgmentStands } from "../../engine/marketEngine";
 import type { GameState, StepMode } from "../../engine/types";
 
 interface DeskFolioShellProps {
@@ -27,7 +28,7 @@ export const DeskFolioShell: React.FC<DeskFolioShellProps> = ({
   onClose,
   children,
 }) => {
-  const clockLocked = state.insolvent || state.eraComplete;
+  const clockLocked = judgmentStands(state) || state.eraComplete;
 
   return (
     <div
@@ -85,11 +86,13 @@ export const DeskFolioShell: React.FC<DeskFolioShellProps> = ({
               >
                 {state.eraComplete
                   ? "Era End"
-                  : state.insolvent
-                    ? "Closed"
-                    : state.stepMode === "weekly"
-                      ? "Advance Week →"
-                      : "Advance Month →"}
+                  : state.bankruptcy.closed
+                    ? "Firm Closed"
+                    : state.bankruptcy.pendingJudgment
+                      ? "Judgment Stands"
+                      : state.stepMode === "weekly"
+                        ? "Advance Week →"
+                        : "Advance Month →"}
               </button>
             </div>
 

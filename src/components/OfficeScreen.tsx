@@ -11,6 +11,7 @@ import {
   getPublishedNews,
   isCrashPeriod,
   isTransLuxAvailable,
+  judgmentStands,
 } from "../engine/marketEngine";
 import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
 import {
@@ -137,7 +138,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const openSyndicateItems = openIpoCount + openVentureCount;
 
   const transLuxReady = isTransLuxAvailable(state);
-  const clockLocked = state.insolvent || state.eraComplete;
+  const clockLocked = judgmentStands(state) || state.eraComplete;
 
   const boardRows = useMemo(() => {
     return listedCompanies.map((company) => {
@@ -254,7 +255,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   });
 
   const brokerMood: "calm" | "worried" | "triumph" =
-    crashActive || state.insolvent
+    crashActive || judgmentStands(state)
       ? "worried"
       : state.eraComplete || netWorthCents > state.startingCashCents * 1.25
         ? "triumph"
@@ -450,11 +451,13 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
             >
               {state.eraComplete
                 ? "Era Complete"
-                : state.insolvent
-                  ? "Doors Closed"
-                  : state.stepMode === "weekly"
-                    ? "Advance Week →"
-                    : "Advance Month →"}
+                : state.bankruptcy.closed
+                  ? "Firm Closed"
+                  : state.bankruptcy.pendingJudgment
+                    ? "Judgment Stands"
+                    : state.stepMode === "weekly"
+                      ? "Advance Week →"
+                      : "Advance Month →"}
             </button>
           </div>
         </div>
@@ -573,9 +576,11 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
               aria-label={
                 state.eraComplete
                   ? "Era 1 Complete on December 26, 1936"
-                  : state.insolvent
-                    ? "Firm Insolvent"
-                    : state.stepMode === "weekly"
+                  : state.bankruptcy.closed
+                    ? "Firm Closed by Judgment of Bankruptcy"
+                    : state.bankruptcy.pendingJudgment
+                      ? "Judgment of Bankruptcy Stands Against the Firm"
+                      : state.stepMode === "weekly"
                       ? `Wall Calendar: ${cal.weekday}, ${cal.monthName} ${cal.day}, ${cal.year}. Activate to advance one week.`
                       : `Wall Calendar: ${cal.weekday}, ${cal.monthName} ${cal.day}, ${cal.year}. Activate to advance to month end.`
               }

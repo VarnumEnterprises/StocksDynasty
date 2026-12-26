@@ -425,6 +425,66 @@ export interface WeekNotice {
   text: string;
 }
 
+/* ==================== BANKRUPTCY ROAD (Decisions 8, 98–106, 253–255) ==================== */
+
+/**
+ * One standing judgment of bankruptcy: the facts of the house as the
+ * settlement left them on the morning of the judgment — the cash, the
+ * firm's own holdings read at their sacrifice realization (Decision 104),
+ * and the payroll owing in its two parts. The record keeps them so the
+ * statement of the judgment survives the save.
+ */
+export interface BankruptcyJudgment {
+  /** The morning the judgment landed: a step settlement's own morning. */
+  judgedOn: string;
+  /** The firm's cash on that morning, in cents. */
+  cashCents: number;
+  /** The firm's own holdings at that morning's prices, read at their sacrifice realization (Decision 104), in cents. */
+  holdingsValueCents: number;
+  /** The payroll salary standing owing, in cents. */
+  salaryOwedCents: number;
+  /** The payroll commission share standing owing, in cents (no share machinery stands in this build; the part reads zero). */
+  shareOwedCents: number;
+  /** Whether this judgment stands on the capital test (Decision 109, from 1943) rather than the payment test. Era 1 knows the payment test alone, so the reading stands false. */
+  capitalTest: boolean;
+  /** Whether this judgment CLOSES the firm (Decision 255): it found the firm with nothing left to settle with. */
+  closesFirm: boolean;
+}
+
+/** One resolved failure in the firm's own record: the judgment and the road taken from it. */
+export interface BankruptcyEvent {
+  judgment: BankruptcyJudgment;
+  resolvedOn: string;
+  road: "carryOn" | "beginAgain";
+}
+
+/**
+ * One firm's record of its failures (Decisions 8, 98–106, 253–255):
+ * the payroll owing that stands unpaid, the grace watch the judgment
+ * keeps on it (Decision 105's sitting: the one-further-settlement grace
+ * watch stands as built — judgment falls at the SECOND unpayable
+ * settlement; Decision 103 stands reversed and is no part of this
+ * record), the judgment standing awaiting the player's choice, the
+ * closing standing of a firm a judgment found empty, and the resolved
+ * failures the firm carries.
+ */
+export interface BankruptcyState {
+  /** The payroll salary standing owing, in cents: what the settlements could not pay. */
+  payrollOwedCents: number;
+  /** The morning the grace watch began, or null where no watch stands. */
+  owingWatchSince: string | null;
+  /** The settlement the watch had run through when it began: a further settlement must run past this morning before judgment can fall. */
+  owingWatchSettledThrough: string | null;
+  /** The judgment standing awaiting the player's choice of roads, or null. */
+  pendingJudgment: BankruptcyJudgment | null;
+  /** Whether a judgment has closed the firm (Decision 255): the new book is the only road from it. */
+  closed: boolean;
+  /** The resolved failures this firm carries, in the order they fell. */
+  events: BankruptcyEvent[];
+  /** The count of judgments this firm has taken (the Dynasty dimension's figure). */
+  judgmentsTaken: number;
+}
+
 export interface GameState {
   schemaVersion: 1;
   firmName: string;
@@ -457,7 +517,8 @@ export interface GameState {
   ventureBook: VentureBookState;
   lastPaperReadDate: string | null;
   seenEvents: string[];
-  insolvent: boolean;
+  /** The firm's bankruptcy record (Decisions 8, 98–106, 253–255): owing, grace watch, standing judgment, closing, and resolved failures. */
+  bankruptcy: BankruptcyState;
   eraComplete: boolean;
 }
 

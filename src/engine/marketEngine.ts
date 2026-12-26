@@ -25,6 +25,8 @@ import {
 } from "./offeringsAndVentures";
 import type {
   AssistantId,
+  BankruptcyJudgment,
+  BankruptcyState,
   BrokerAppearance,
   ClientAccount,
   ClientOrder,
@@ -54,6 +56,121 @@ import type {
 } from "./types";
 
 export const WEEKLY_BROKER_SALARY_CENTS = 1000; // $10.00 per week
+
+/* ==================== BANKRUPTCY ROAD (Decisions 8, 98–106, 253–255) ==================== */
+
+/**
+ * The share of a holding's standing price that its sale at a bankruptcy
+ * realizes (Decision 104): nine tenths — the era's sacrifice prices, the
+ * forced sale's own discount. The judgment reads the firm's holdings at
+ * this realization and the Carry On sale takes it, through the one
+ * computation below, so the two agree to the cent.
+ */
+export const BANKRUPTCY_SACRIFICE_NUMERATOR = 9;
+export const BANKRUPTCY_SACRIFICE_DENOMINATOR = 10;
+
+/** What one figure raises at a bankruptcy sale, in cents: nine tenths of its standing value, settled round-half-up to the cent (Decision 104). */
+export function bankruptcySacrificeCents(standingCents: number): number {
+  return Math.floor(
+    (standingCents * BANKRUPTCY_SACRIFICE_NUMERATOR +
+      BANKRUPTCY_SACRIFICE_DENOMINATOR / 2) /
+      BANKRUPTCY_SACRIFICE_DENOMINATOR
+  );
+}
+
+/**
+ * The wage priority's cap for one broker, in cents, keyed by the
+ * judgment's date at this one choice point (Decision 105): Era 1's
+ * figure is the era statute's own — six hundred dollars for wages
+ * earned within three months, under Section 64(b) of the Bankruptcy
+ * Act. Later eras key their own figures at this same point as their
+ * statutes are researched (1938, 1979, and after, per the brief).
+ */
+export const BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS = 60000; // $600.00 per broker, Era 1
+
+/**
+ * The wage priority's standing window, in weekly paydays (Decision 105):
+ * the era's statute counts the wages of the three months before the
+ * failure, and the game's payroll runs on weekly paydays — thirteen of
+ * them make the window.
+ */
+export const BANKRUPTCY_PRIORITY_WINDOW_WEEKS = 13;
+
+/**
+ * The standing no client stands above after a firm carries on
+ * (Decisions 101 and 105's sitting): the Shaky band's ceiling, read
+ * from Mockup 18's "standing with clients and with the street is lost."
+ * Every open key client's standing is cut to this figure where it stood
+ * higher, and the pooled book's with it.
+ */
+export const BANKRUPTCY_STANDING_CEILING = 20;
+
+/** A fresh bankruptcy record for a newly founded firm: nothing owing, no watch, no judgment, no failures carried. */
+export function createEmptyBankruptcyState(): BankruptcyState {
+  return {
+    payrollOwedCents: 0,
+    owingWatchSince: null,
+    owingWatchSettledThrough: null,
+    pendingJudgment: null,
+    closed: false,
+    events: [],
+    judgmentsTaken: 0,
+  };
+}
+
+/**
+ * Whether the choice of roads stands in front of the firm: a judgment
+ * awaits the player's choice, or a judgment has closed the firm
+ * (Decision 255). While either stands, no step is taken and no order
+ * is placed — the choice is the only way forward.
+ */
+export function judgmentStands(state: GameState): boolean {
+  return state.bankruptcy.pendingJudgment !== null || state.bankruptcy.closed;
+}
+
+/** Everything the firm's own holdings raise at a bankruptcy sale, in cents: every position at its sacrifice realization (Decision 104). A holding with no price on the morning raises nothing. */
+export function getHoldingsSacrificeValueCents(
+  data: LoadedEraData,
+  holdings: Record<string, HoldingPosition>,
+  date: string
+): number {
+  const unit = getPackPriceUnit(data);
+  let total = 0;
+  for (const [companyID, pos] of Object.entries(holdings)) {
+    if (pos.shares <= 0) continue;
+    const price = getPriceOnDate(data, companyID, date);
+    if (price === null) continue;
+    total += bankruptcySacrificeCents(
+      settleWholeTransactionCents(price, pos.shares, unit)
+    );
+  }
+  return total;
+}
+
+/**
+ * Whether the firm stands with nothing left to settle with
+ * (Decision 255): no cash, and nothing the Carry On settlement could
+ * raise — its own holdings at their sacrifice realization come to
+ * nothing, and no venture of its book stands unsettled at a mark.
+ * While the firm holds anything to settle with or to earn on, this
+ * reads false and the roads stand untouched.
+ */
+export function bankruptcyFirmStandsEmpty(
+  data: LoadedEraData,
+  state: GameState,
+  date: string
+): boolean {
+  if (state.cashCents > 0) return false;
+  if (getHoldingsSacrificeValueCents(data, state.holdings, date) > 0) {
+    return false;
+  }
+  for (const holding of state.ventureBook?.holdings ?? []) {
+    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
+      return false;
+    }
+  }
+  return true;
+}
 export const TRANS_LUX_UNLOCK_DATE = "1927-01-08";
 export const TRANS_LUX_PRICE_CENTS = 120000; // $1,200.00
 export const MINIMUM_COMMISSION_CENTS = 100; // $1.00 minimum
@@ -79,7 +196,7 @@ export const TIER_CONFIG: Record<
   Hardcore: {
     startingCashCents: 1400000,
     label: "Hardcore",
-    subtitle: "Strict capital discipline. Insolvency closes the doors immediately.",
+    subtitle: "Strict capital discipline, and the bankruptcy road stands the same for every house.",
   },
 };
 
@@ -655,7 +772,7 @@ export function createNewGame(
     ventureBook: createEmptyVentureBook(firstDate),
     lastPaperReadDate: null,
     seenEvents: [],
-    insolvent: false,
+    bankruptcy: createEmptyBankruptcyState(),
     eraComplete: false,
   };
 }
@@ -725,7 +842,7 @@ export function previewFirmTrade(
 
   if (side === "buy") {
     const totalCost = principalCents + commissionCents;
-    const valid = state.cashCents >= totalCost && !state.insolvent;
+    const valid = state.cashCents >= totalCost && !judgmentStands(state);
     return {
       companyID,
       side,
@@ -738,15 +855,15 @@ export function previewFirmTrade(
       valid,
       reason: valid
         ? null
-        : state.insolvent
-          ? "The firm is insolvent and cannot place new purchase orders."
+        : judgmentStands(state)
+          ? "A judgment stands against the firm, and the choice of roads comes before any order."
           : "The cashier cannot clear an order above cash on hand.",
     };
   }
 
   const held = state.holdings[companyID]?.shares ?? 0;
   const netProceeds = principalCents - commissionCents;
-  const valid = held >= shares && !state.insolvent;
+  const valid = held >= shares && !judgmentStands(state);
   return {
     companyID,
     side,
@@ -759,8 +876,8 @@ export function previewFirmTrade(
     valid,
     reason: valid
       ? null
-      : state.insolvent
-        ? "The firm is closed under insolvency."
+      : judgmentStands(state)
+        ? "A judgment stands against the firm, and the choice of roads comes before any order."
         : "The ledger holds fewer shares than that order requests.",
   };
 }
@@ -1331,12 +1448,19 @@ export function advanceOneWeek(
   data: LoadedEraData,
   state: GameState
 ): StepResult {
-  if (state.insolvent || state.dateIndex >= data.dates.length - 1) {
+  if (judgmentStands(state)) {
+    // A standing judgment is presented before any step can be taken:
+    // the choice of roads is the only way forward from it.
     return {
-      state:
-        state.dateIndex >= data.dates.length - 1
-          ? { ...state, eraComplete: true }
-          : state,
+      state,
+      weeksStepped: 0,
+      pausedByEvent: null,
+      newNewsPublished: false,
+    };
+  }
+  if (state.dateIndex >= data.dates.length - 1) {
+    return {
+      state: { ...state, eraComplete: true },
       weeksStepped: 0,
       pausedByEvent: null,
       newNewsPublished: false,
@@ -1350,16 +1474,35 @@ export function advanceOneWeek(
   const newNotices: WeekNotice[] = [];
   const newFirmEntries: LedgerEntry[] = [];
 
-  // 1. Weekly $10.00 broker salary
-  let nextCash = state.cashCents - WEEKLY_BROKER_SALARY_CENTS;
+  // 1. The weekly payroll settlement (Decisions 93, 98–106): the standing
+  // owing is paid down before the new week's dues, from the cash as it
+  // stands; what the cash cannot cover stands owing — the payroll owing
+  // the bankruptcy road reads at step 9. The settlement never takes the
+  // cash below nothing for the payroll's sake: an unpaid settlement
+  // accrues as owing instead of driving the cash negative.
+  const openingBankruptcy =
+    state.bankruptcy ?? createEmptyBankruptcyState();
+  const payrollDueCents =
+    openingBankruptcy.payrollOwedCents + WEEKLY_BROKER_SALARY_CENTS;
+  const payrollPaidCents = Math.min(
+    Math.max(state.cashCents, 0),
+    payrollDueCents
+  );
+  let nextCash = state.cashCents - payrollPaidCents;
+  const nextPayrollOwedCents = payrollDueCents - payrollPaidCents;
   const nextSalaries =
-    state.cumulativeSalariesPaidCents + WEEKLY_BROKER_SALARY_CENTS;
+    state.cumulativeSalariesPaidCents + payrollPaidCents;
   newFirmEntries.push({
     id: `salary-${toDate}`,
     date: toDate,
     category: "salary",
-    summary: `Weekly office salary settled: ${formatMoney(WEEKLY_BROKER_SALARY_CENTS)}.`,
-    cashDeltaCents: -WEEKLY_BROKER_SALARY_CENTS,
+    summary:
+      nextPayrollOwedCents > 0
+        ? `Weekly office salary settled in part: ${formatMoney(payrollPaidCents)} paid, and ${formatMoney(nextPayrollOwedCents)} stands owing on the payroll.`
+        : payrollPaidCents > WEEKLY_BROKER_SALARY_CENTS
+          ? `Weekly office salary settled: ${formatMoney(payrollPaidCents)}, clearing the payroll owing in full.`
+          : `Weekly office salary settled: ${formatMoney(WEEKLY_BROKER_SALARY_CENTS)}.`,
+    cashDeltaCents: -payrollPaidCents,
   });
 
   // 2. New company listings crossed this week
@@ -1603,25 +1746,13 @@ export function advanceOneWeek(
     }
   }
 
-  // 9. Insolvency & Era Complete evaluation
-  const holdingsValueAfter = getHoldingsMarketValueCents(
-    data,
-    nextHoldingsAfterIpo,
-    toDate
-  );
-  const netWorthAfter =
-    nextCash +
-    holdingsValueAfter +
-    (nextVenture.status === "taken" ? nextVenture.ticketCents : 0);
-
-  const insolvent =
-    state.tier === "Hardcore"
-      ? netWorthAfter <= 0
-      : nextCash < 0 && holdingsValueAfter === 0 && nextVenture.status !== "taken";
-
+  // 9. The bankruptcy reading (Decisions 8, 98–106, 253–255), read on the
+  // settled week, and the era's close. The tier-flag insolvency test that
+  // stood here is replaced entire: the road runs on the payroll owing,
+  // at every tier alike.
   const eraComplete = nextIndex >= data.dates.length - 1;
 
-  const nextState: GameState = {
+  const assembledState: GameState = {
     ...state,
     dateIndex: nextIndex,
     previousDate: fromDate,
@@ -1638,9 +1769,46 @@ export function advanceOneWeek(
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
     seenEvents: nextSeenEvents,
-    insolvent,
+    bankruptcy: {
+      ...openingBankruptcy,
+      payrollOwedCents: nextPayrollOwedCents,
+    },
     eraComplete,
   };
+
+  const evaluation = evaluateBankruptcy(data, assembledState);
+  let nextState: GameState = {
+    ...assembledState,
+    bankruptcy: evaluation.bankruptcy,
+  };
+
+  if (evaluation.judgmentLanded) {
+    const judgment = evaluation.bankruptcy.pendingJudgment;
+    if (judgment) {
+      const raisableCents =
+        judgment.cashCents + judgment.holdingsValueCents;
+      const judgmentText = judgment.closesFirm
+        ? `The firm cannot meet its obligations: the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+        : `The firm cannot meet its obligations: the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+      nextState = {
+        ...nextState,
+        history: [
+          {
+            id: `bankruptcy-judgment-${toDate}`,
+            date: toDate,
+            category: "event",
+            summary: judgmentText,
+            cashDeltaCents: 0,
+          },
+          ...nextState.history,
+        ],
+        weekNotices: [
+          ...nextState.weekNotices,
+          { date: toDate, kind: "event", text: judgmentText },
+        ],
+      };
+    }
+  }
 
   return {
     state: nextState,
@@ -1668,7 +1836,7 @@ export function advanceByStepMode(
     return advanceOneWeek(data, state);
   }
 
-  if (state.insolvent || state.dateIndex >= data.dates.length - 1) {
+  if (judgmentStands(state) || state.dateIndex >= data.dates.length - 1) {
     return advanceOneWeek(data, state);
   }
 
@@ -1707,7 +1875,7 @@ export function advanceByStepMode(
 
   while (
     working.dateIndex < targetIndex &&
-    !working.insolvent &&
+    !judgmentStands(working) &&
     !working.eraComplete
   ) {
     const step = advanceOneWeek(data, working);
@@ -1731,6 +1899,311 @@ export function advanceByStepMode(
     pausedByEvent,
     newNewsPublished: anyNewNews,
   };
+}
+
+/**
+ * Reads one settlement for a bankruptcy, and records the judgment where
+ * the settlement has earned it (Decisions 8, 98–106, 253–255). Called at
+ * the close of each weekly step, after that step's payroll settlement
+ * has run, so a judgment it records stands in the state the step writes.
+ *
+ * The reading, in order: a judgment already standing is left alone — the
+ * choice is the only way forward from it. No owing, no watch and no
+ * judgment. An owing the firm can raise — its cash and its holdings at
+ * their sacrifice realization (Decision 104) together covering what
+ * stands owing — clears the watch: the house is pressed, not fallen. An
+ * owing beyond everything the firm can raise starts the watch; only
+ * where a FURTHER settlement has run since the watch began and the
+ * owing still stands beyond raising does the judgment land — the
+ * one-further-settlement grace watch, examined in the sitting of
+ * December 11, 2026 and standing as built (Decision 103 stands reversed;
+ * it is never a ruling and no part of this reading rests on it). No
+ * reserve stands anywhere in the reading (Decision 102): the insolvency
+ * test alone judges. And a judgment that lands on a firm with nothing
+ * left to settle with is recorded as a closing judgment (Decision 255).
+ * Client money stands outside the reading entire (Decision 98): the
+ * raisable counts the firm's cash and the firm's own holdings, and no
+ * client's purse is ever read as the firm's to settle with.
+ */
+export function evaluateBankruptcy(
+  data: LoadedEraData,
+  state: GameState
+): { bankruptcy: BankruptcyState; judgmentLanded: boolean } {
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+  if (record.pendingJudgment !== null || record.closed) {
+    return { bankruptcy: record, judgmentLanded: false };
+  }
+  const owing = record.payrollOwedCents;
+  if (owing <= 0) {
+    return {
+      bankruptcy: {
+        ...record,
+        owingWatchSince: null,
+        owingWatchSettledThrough: null,
+      },
+      judgmentLanded: false,
+    };
+  }
+  const holdingsValue = getHoldingsSacrificeValueCents(
+    data,
+    state.holdings,
+    state.currentDate
+  );
+  const raisable = state.cashCents + holdingsValue;
+  if (raisable >= owing) {
+    return {
+      bankruptcy: {
+        ...record,
+        owingWatchSince: null,
+        owingWatchSettledThrough: null,
+      },
+      judgmentLanded: false,
+    };
+  }
+  if (record.owingWatchSince === null) {
+    return {
+      bankruptcy: {
+        ...record,
+        owingWatchSince: state.currentDate,
+        owingWatchSettledThrough: state.currentDate,
+      },
+      judgmentLanded: false,
+    };
+  }
+  const settledThrough =
+    record.owingWatchSettledThrough ?? record.owingWatchSince;
+  if (state.currentDate <= settledThrough) {
+    return { bankruptcy: record, judgmentLanded: false };
+  }
+  const closesFirm = bankruptcyFirmStandsEmpty(data, state, state.currentDate);
+  const judgment: BankruptcyJudgment = {
+    judgedOn: state.currentDate,
+    cashCents: state.cashCents,
+    holdingsValueCents: holdingsValue,
+    salaryOwedCents: owing,
+    shareOwedCents: 0,
+    capitalTest: false,
+    closesFirm,
+  };
+  return {
+    bankruptcy: {
+      ...record,
+      owingWatchSince: null,
+      owingWatchSettledThrough: null,
+      pendingJudgment: judgment,
+      closed: closesFirm,
+      judgmentsTaken: record.judgmentsTaken + 1,
+    },
+    judgmentLanded: true,
+  };
+}
+
+/**
+ * The Carry On road (Decision 8, road (a); Decisions 102, 104, 105):
+ * the dynasty survives under its name, reduced. Everything the firm can
+ * raise is raised — its own holdings sold at sacrifice prices (nine
+ * tenths of the judgment morning's standing prices, no commission: a
+ * settlement, not a trade), its unsettled ventures realized at their
+ * standing marks — and the wage priority is paid first from what the
+ * sale raised (Decision 105): the payroll owing of the last three
+ * months, capped per broker at the era statute's figure, under
+ * Section 64(b) of the Bankruptcy Act. No reserve is held back
+ * (Decision 102): what remains after the priority is the reduced firm's
+ * capital. The rest of the owing is discharged; the fixtures go with
+ * the old rooms and the office steps down; and every open client's
+ * standing falls to the ceiling of 20, the pooled book's with it.
+ * Client money is never touched (Decision 98): no client purse is
+ * debited, credited, or read at any point of the settlement.
+ */
+export function applyCarryOn(
+  data: LoadedEraData,
+  state: GameState
+): { state: GameState; ok: boolean; message: string } {
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+  const judgment = record.pendingJudgment;
+  if (!judgment) {
+    return {
+      state,
+      ok: false,
+      message: "No judgment stands to carry on from.",
+    };
+  }
+  if (judgment.closesFirm) {
+    // The terminus (Decision 255): a judgment that closes the firm
+    // leaves no firm to carry on — the settlement would raise nothing,
+    // pay nothing, and open the same empty firm to the same judgment.
+    return {
+      state,
+      ok: false,
+      message:
+        "A judgment that closes the firm leaves no firm to carry on.",
+    };
+  }
+
+  const unit = getPackPriceUnit(data);
+  const judgedOn = judgment.judgedOn;
+  let nextCash = state.cashCents;
+
+  // Everything the firm can raise, raised: each holding sold at its
+  // sacrifice realization, taken through the one computation the
+  // judgment reads, so what the judgment stated the firm could raise
+  // and what the sale credits agree to the cent. A holding with no
+  // price on the morning contributes nothing and goes with the rest —
+  // the creditors take the book as it stands, and the reduced firm
+  // opens with no positions.
+  let saleProceedsCents = 0;
+  for (const [companyID, pos] of Object.entries(state.holdings)) {
+    if (pos.shares <= 0) continue;
+    const price = getPriceOnDate(data, companyID, judgedOn);
+    if (price === null) continue;
+    saleProceedsCents += bankruptcySacrificeCents(
+      settleWholeTransactionCents(price, pos.shares, unit)
+    );
+  }
+  nextCash += saleProceedsCents;
+
+  // The ventures are realized with the firm's own book: an unsettled
+  // holding is worth what it stands marked at on the judgment morning,
+  // and that value is raised into the firm's cash before the wage
+  // priority is computed. A settled holding is history and raises
+  // nothing. A holding's unpaid pledge is discharged with the rest of
+  // the old book's debts, and the reduced firm opens with no venture
+  // standing.
+  let ventureRealizedCents = 0;
+  for (const holding of state.ventureBook?.holdings ?? []) {
+    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
+      ventureRealizedCents += holding.standingValueCents;
+    }
+  }
+  nextCash += ventureRealizedCents;
+  const nextVentureBook: GameState["ventureBook"] = {
+    ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
+    holdings: [],
+  };
+
+  // The wage priority is paid first (Decision 105): the claim is the
+  // owing of the last three months — thirteen weekly paydays at the
+  // payroll's standing rule — capped per broker at the era statute's
+  // figure, and it is paid from the cash the sale raised before the
+  // firm keeps anything. This build carries one payroll line, the head
+  // broker's salary, so the one claim stands in the one broker's name;
+  // the cap and the window key at their choice points in the constants
+  // above, exactly where a fuller roster will read them per broker.
+  const salaryWindowCents =
+    BANKRUPTCY_PRIORITY_WINDOW_WEEKS * WEEKLY_BROKER_SALARY_CENTS;
+  const claimCents = Math.min(
+    BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
+    Math.min(judgment.salaryOwedCents, salaryWindowCents) +
+      judgment.shareOwedCents
+  );
+  const priorityPaidCents = Math.min(claimCents, Math.max(nextCash, 0));
+  nextCash -= priorityPaidCents;
+  const totalOwedCents =
+    judgment.salaryOwedCents + judgment.shareOwedCents;
+  const dischargedCents = totalOwedCents - priorityPaidCents;
+
+  // The standing is lost: every open key client's standing falls to the
+  // ceiling, and the pooled book's with it. A closed account's record is
+  // history and is not rewritten. No client's cash or holdings move —
+  // the wall of Decision 98 stands entire.
+  const nextClientBook: GameState["clientBook"] = {
+    ...state.clientBook,
+    keyClients: state.clientBook.keyClients.map((account) =>
+      account.closedDate === null &&
+      account.standing > BANKRUPTCY_STANDING_CEILING
+        ? { ...account, standing: BANKRUPTCY_STANDING_CEILING }
+        : account
+    ),
+    pooled: {
+      ...state.clientBook.pooled,
+      standing: Math.min(
+        state.clientBook.pooled.standing,
+        BANKRUPTCY_STANDING_CEILING
+      ),
+    },
+  };
+
+  const prioritySentence =
+    priorityPaidCents > 0 && dischargedCents > 0
+      ? `Of the payroll owing, ${formatMoney(priorityPaidCents)} was paid first under the wage priority of Section 64(b) — no broker more than ${formatMoney(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS)}, and only the owing of the last three months counted — and the remaining ${formatMoney(dischargedCents)} was discharged.`
+      : priorityPaidCents > 0
+        ? `The whole payroll owing of ${formatMoney(priorityPaidCents)} was paid first under the wage priority of Section 64(b) — no broker more than ${formatMoney(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS)}, and only the owing of the last three months counted.`
+        : `The wage priority could not be paid — the sale raised nothing the priority could reach — and the whole payroll owing of ${formatMoney(totalOwedCents)} was discharged.`;
+  const ventureSentence =
+    ventureRealizedCents > 0
+      ? ` Its ventures were realized at their standing marks for ${formatMoney(ventureRealizedCents)}, and the pledges unpaid were discharged with the rest.`
+      : "";
+  const summary =
+    `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
+    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence} ` +
+    `${prioritySentence} ` +
+    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.`;
+
+  const nextState: GameState = {
+    ...state,
+    cashCents: nextCash,
+    holdings: {},
+    clientBook: nextClientBook,
+    ventureBook: nextVentureBook,
+    // The fixtures go with the old rooms: the office steps down to
+    // plainer rooms (Decision 8, road (a)).
+    transLuxOwned: false,
+    transLuxPurchasedDate: null,
+    cumulativeSalariesPaidCents:
+      state.cumulativeSalariesPaidCents + priorityPaidCents,
+    bankruptcy: {
+      ...record,
+      payrollOwedCents: 0,
+      owingWatchSince: null,
+      owingWatchSettledThrough: null,
+      pendingJudgment: null,
+      events: [
+        ...record.events,
+        { judgment, resolvedOn: state.currentDate, road: "carryOn" },
+      ],
+    },
+    history: [
+      {
+        id: `bankruptcy-carry-on-${judgedOn}`,
+        date: state.currentDate,
+        category: "event",
+        summary,
+        cashDeltaCents:
+          saleProceedsCents + ventureRealizedCents - priorityPaidCents,
+      },
+      ...state.history,
+    ],
+  };
+
+  return {
+    state: nextState,
+    ok: true,
+    message: `The name over the door stays: ${state.firmName} carries on, reduced, with ${formatMoney(nextCash)} in hand.`,
+  };
+}
+
+/**
+ * The Begin Again road (Decision 8, road (b)): the old book closes and
+ * a new one opens at the era's checkpoint — the start of the current
+ * era — under the name that carries over, with the founding tier, the
+ * head broker, and the assistant the firm was founded with. A judgment
+ * that closes the firm (Decision 255) leaves this as the only road.
+ * Returns null where no judgment stands to begin again from.
+ */
+export function applyBeginAgain(
+  data: LoadedEraData,
+  state: GameState
+): GameState | null {
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+  if (record.pendingJudgment === null && !record.closed) {
+    return null;
+  }
+  return createNewGame(data, {
+    firmName: state.firmName,
+    tier: state.tier,
+    broker: state.broker,
+    assistantId: state.assistantId,
+  });
 }
 
 /**
@@ -1761,8 +2234,12 @@ export function getAssistantBriefing(
     : 0;
   const transLuxReady = isTransLuxAvailable(state);
 
-  if (state.insolvent) {
-    return "The cash drawer is empty and the clearing house has closed our ledger. You may review the final book or found a new firm.";
+  if (state.bankruptcy?.closed) {
+    return "The judgment found the firm with nothing left to settle with, and the firm is closed. Its account stands read in the ledger, and a new book is the road there is.";
+  }
+
+  if (state.bankruptcy?.pendingJudgment) {
+    return "A judgment of bankruptcy stands against the firm. The choice of roads — Carry On under the judgment, or Begin Again — stands in the ledger, and nothing else moves until the choice is taken.";
   }
 
   if (state.eraComplete) {
@@ -1974,6 +2451,9 @@ export function ensureFullGameBooks(
   }
   if (!next.ventureBook) {
     next = { ...next, ventureBook: createEmptyVentureBook(next.currentDate) };
+  }
+  if (!next.bankruptcy) {
+    next = { ...next, bankruptcy: createEmptyBankruptcyState() };
   }
   return next;
 }
