@@ -58,6 +58,44 @@ export function parseIsoDate(iso: string): DateObject {
   };
 }
 
+/** The number of days in the given month (month is 1-based). */
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * The ISO date `months` calendar months after `iso`, with the day
+ * clamped to the target month where the target month is shorter.
+ * The fixture lease settlements read their anchors through this
+ * one computation (Step 3 — Fixture Economics).
+ */
+export function addMonthsToIso(iso: string, months: number): string {
+  const { year, month, day } = parseIsoDate(iso);
+  const total = year * 12 + (month - 1) + months;
+  const nextYear = Math.floor(total / 12);
+  const nextMonth = (total % 12) + 1;
+  const nextDay = Math.min(day, daysInMonth(nextYear, nextMonth));
+  return dateObjectToIso({ year: nextYear, month: nextMonth, day: nextDay });
+}
+
+/**
+ * The whole calendar months standing between two ISO dates: the
+ * count of monthly anniversaries of `fromIso` that fall on or
+ * before `toIso`. Zero where `toIso` stands before the first
+ * anniversary, and never negative.
+ */
+export function wholeMonthsBetweenIso(fromIso: string, toIso: string): number {
+  if (toIso <= fromIso) return 0;
+  const from = parseIsoDate(fromIso);
+  const to = parseIsoDate(toIso);
+  let months = (to.year - from.year) * 12 + (to.month - from.month);
+  if (months <= 0) return 0;
+  if (addMonthsToIso(fromIso, months) > toIso) {
+    months -= 1;
+  }
+  return Math.max(0, months);
+}
+
 export function getWeekdayName(iso: string): string {
   const { year, month, day } = parseIsoDate(iso);
   const utc = new Date(Date.UTC(year, month - 1, day));

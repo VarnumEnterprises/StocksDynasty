@@ -416,6 +416,8 @@ export interface BankruptcyJudgment {
   holdingsValueCents: number;
   /** The payroll salary standing owing, in cents. */
   salaryOwedCents: number;
+  /** The fixture rent standing owing, in cents (Step 3 — Fixture Economics): the lease charges the settlements could not pay, read by the judgment beside the payroll owing. */
+  leaseOwedCents: number;
   /** The payroll commission share standing owing, in cents (no share machinery stands in this build; the part reads zero). */
   shareOwedCents: number;
   /** Whether this judgment stands on the capital test (Decision 109, from 1943) rather than the payment test. Era 1 knows the payment test alone, so the reading stands false. */
@@ -458,6 +460,34 @@ export interface BankruptcyState {
   judgmentsTaken: number;
 }
 
+/**
+ * The fixture book (Step 3 — Fixture Economics; Decision 107's
+ * technology pass settlements, Decisions 193 and 194): the monthly
+ * lease settlement's own record. The ticker service stands leased
+ * from the founding morning at $25.00 a month, stepping to $30.00
+ * at the Western Union black-box conversion of January 1, 1930;
+ * a taken fixture lease (the Trans-Lux projection service at
+ * $50.00 a month) charges beside it. Charges fall due for whole
+ * months after the anchor, settle after the payroll in the era
+ * order (wages before rent), and what the cash cannot cover
+ * stands owing — stated in the house book, never hidden, never
+ * forgiven, and read by the bankruptcy road beside the payroll
+ * owing. A run of settlements closing with rent still owing ends
+ * the taken leases (Decision 194); the ticker service, a standing
+ * service and not a lease the firm took, stands outside the
+ * cut-off entire.
+ */
+export interface FixtureState {
+  /** The morning the fixture leases stand settled through (the anchor): charges fall due for the whole months after it, and it advances by exactly the months each settlement covers. */
+  leaseSettledThrough: string;
+  /** Fixture rent standing owing, in cents: what the settlements charged and the cash could not cover. */
+  leaseOwedCents: number;
+  /** Consecutive monthly settlements that closed with rent still owing (Decision 194's run toward the cut-off). */
+  leaseUnpaidRun: number;
+  /** Total fixture rent ever paid, in cents. */
+  cumulativeLeasePaidCents: number;
+}
+
 export interface GameState {
   schemaVersion: 1;
   firmName: string;
@@ -479,7 +509,14 @@ export interface GameState {
   cumulativeClientCommissionsCents: number;
   tradesSettled: number;
   transLuxOwned: boolean;
-  transLuxPurchasedDate: string | null;
+  /** The morning the Trans-Lux lease was taken, or null where the service stands unleased. The service is a lease at $50.00 a month (Step 3 — Fixture Economics), never a purchase. */
+  transLuxLeasedSince: string | null;
+  /** The fixture book: the monthly lease settlement's anchor, owing, unpaid run, and paid totals (Step 3 — Fixture Economics). */
+  fixtures: FixtureState;
+  /** Whether the firm holds the radio console: a single purchase of $150.00 from January 1, 1931, permanent once bought (Decision 193). */
+  radioOwned: boolean;
+  /** The morning the radio console was bought, or null. */
+  radioPurchasedDate: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** Full-game New Issues Desk book (Mockup 50, Decisions 231–240) */

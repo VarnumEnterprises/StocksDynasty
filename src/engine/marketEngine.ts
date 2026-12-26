@@ -1,8 +1,10 @@
 import {
+  addMonthsToIso,
   dateObjectToIso,
   formatDateMedium,
   formatMoney,
   formatQuotation,
+  wholeMonthsBetweenIso,
 } from "./formatting";
 import {
   DEFAULT_ERA1_CLIENT_ROSTER,
@@ -34,6 +36,7 @@ import type {
   CompanyRecord,
   CorporateActionEntry,
   EraClientRosterFile,
+  FixtureState,
   GameState,
   HoldingPosition,
   LedgerEntry,
@@ -169,7 +172,219 @@ export function bankruptcyFirmStandsEmpty(
   return true;
 }
 export const TRANS_LUX_UNLOCK_DATE = "1927-01-08";
-export const TRANS_LUX_PRICE_CENTS = 120000; // $1,200.00
+
+/* ==================== FIXTURE ECONOMICS (Step 3; Decisions 95, 107, 192–194) ==================== */
+
+/** The ticker service lease in its glass-dome form: $25.00 a month (Decision 107 — bracket-documented across the record; the 1926 New York rate card itself was not found, and the figure is never dressed as found). */
+export const TICKER_LEASE_GLASS_DOME_CENTS = 2500; // $25.00 a month
+
+/** The ticker service lease after the Western Union black-box conversion: $30.00 a month (Decision 107 — the step documented twice, independently). */
+export const TICKER_LEASE_BLACK_BOX_CENTS = 3000; // $30.00 a month
+
+/** The morning of the black-box conversion (Decision 107, State 4): a conversion of the standing ticker service, not a purchase — the lease steps up on this date whether or not any other technology event fires, and the lag retires with the box. */
+export const TICKER_BLACK_BOX_CONVERSION_DATE = "1930-01-01";
+
+/** The Trans-Lux projection service lease: $50.00 a month (Decision 107 — documented at January 1935 and carried with its date). A lease, never a purchase: the $1,200 purchase price the demo carried stands removed entire. */
+export const TRANS_LUX_LEASE_CENTS = 5000; // $50.00 a month
+
+/**
+ * The stated run of unpaid settlements after which an unpaid
+ * recurring charge's taken services are cut off (Decision 194):
+ * three consecutive lease settlements closing with rent still
+ * owing. No run of months stands in any source read; the figure
+ * stands here, at this one choice point, under its TUNING label
+ * in the design record — the build's set point, carried as such
+ * and never dressed as record.
+ */
+export const FIXTURE_LEASE_CUT_OFF_RUN = 3;
+
+/** The radio console's availability morning (Decision 107, State 5): January 1, 1931. */
+export const RADIO_AVAILABLE_DATE = "1931-01-01";
+
+/** The radio console's single price: $150.00 once — a purchase, not a lease (Decision 107: the Philco Model 15X documented list price, standing for its class). Purchases are permanent (Decision 193). */
+export const RADIO_PRICE_CENTS = 15000; // $150.00 once
+
+/** A fresh fixture book for a newly founded firm: the lease anchor seats at the founding morning, nothing owing, no unpaid run, nothing paid. */
+export function createEmptyFixtureState(openingDate: string): FixtureState {
+  return {
+    leaseSettledThrough: openingDate,
+    leaseOwedCents: 0,
+    leaseUnpaidRun: 0,
+    cumulativeLeasePaidCents: 0,
+  };
+}
+
+/** The ticker service lease rate standing on a morning, in cents: the black-box rate from the conversion morning, the glass-dome rate before it. */
+export function tickerLeaseRateCentsOn(date: string): number {
+  return date >= TICKER_BLACK_BOX_CONVERSION_DATE
+    ? TICKER_LEASE_BLACK_BOX_CENTS
+    : TICKER_LEASE_GLASS_DOME_CENTS;
+}
+
+function monthsPhrase(months: number): string {
+  return months === 1 ? "one month" : `${months} months`;
+}
+
+/**
+ * One monthly settlement of the fixture leases (Step 3 — Fixture
+ * Economics; Decisions 95, 107, 194), run inside the weekly step
+ * after the payroll in the era order: wages before rent.
+ *
+ * Charges fall due for the whole months standing between the
+ * fixture book's anchor and the step's morning — the ticker
+ * service from the founding morning, at the rate of its standing
+ * form, its charge splitting at the black-box conversion morning
+ * where a period straddles it; and each taken lease (in this
+ * build, the Trans-Lux projection service) for the whole months
+ * the firm has held it inside the period. No month is charged
+ * twice or skipped: the anchor advances by exactly the months
+ * settled. The settlement pays what the cash covers, after the
+ * payroll has taken its share, and what it cannot cover stands
+ * owing in the fixture book — stated in the settlement's ledger
+ * entry, never hidden, never forgiven, paid first at the next
+ * settlement after the payroll — where the bankruptcy reading
+ * reads it beside the payroll owing. A run of settlements
+ * closing with rent still owing ends the taken leases at the
+ * stated run's close (Decision 194): the services are cut off,
+ * the owing stands entire, and the run reads back to nothing.
+ * The ticker service stands outside the cut-off: it is every
+ * firm's standing service from its founding, never a lease the
+ * firm took at a control, and its rent is the charge the owing
+ * rides on.
+ */
+export function settleFixtureLeases(
+  state: GameState,
+  toDate: string,
+  cashCents: number
+): {
+  fixtures: FixtureState;
+  cashCents: number;
+  transLuxOwned: boolean;
+  transLuxLeasedSince: string | null;
+  entries: LedgerEntry[];
+  notices: WeekNotice[];
+} {
+  const book =
+    state.fixtures ?? createEmptyFixtureState(state.currentDate);
+  const anchor = book.leaseSettledThrough;
+  const months = wholeMonthsBetweenIso(anchor, toDate);
+  const standing = {
+    fixtures: book,
+    cashCents,
+    transLuxOwned: state.transLuxOwned,
+    transLuxLeasedSince: state.transLuxLeasedSince,
+    entries: [] as LedgerEntry[],
+    notices: [] as WeekNotice[],
+  };
+  if (months <= 0) {
+    return standing;
+  }
+
+  const lines: string[] = [];
+  let charged = book.leaseOwedCents;
+  if (book.leaseOwedCents > 0) {
+    lines.push(
+      `Rent of ${formatMoney(book.leaseOwedCents)} stood owing from the last settlement.`
+    );
+  }
+
+  // The ticker service: the whole months before the conversion
+  // morning at the glass-dome rate, the months from it at the
+  // black-box rate.
+  const monthsBeforeConversion = Math.min(
+    months,
+    wholeMonthsBetweenIso(anchor, TICKER_BLACK_BOX_CONVERSION_DATE)
+  );
+  const tickerSegments: Array<{ months: number; rateCents: number }> = [];
+  if (monthsBeforeConversion > 0) {
+    tickerSegments.push({
+      months: monthsBeforeConversion,
+      rateCents: TICKER_LEASE_GLASS_DOME_CENTS,
+    });
+  }
+  if (months - monthsBeforeConversion > 0) {
+    tickerSegments.push({
+      months: months - monthsBeforeConversion,
+      rateCents: TICKER_LEASE_BLACK_BOX_CENTS,
+    });
+  }
+  let tickerChargeCents = 0;
+  for (const segment of tickerSegments) {
+    tickerChargeCents += segment.months * segment.rateCents;
+  }
+  charged += tickerChargeCents;
+  const tickerLineParts = tickerSegments.map(
+    (segment) =>
+      `${monthsPhrase(segment.months)} at ${formatMoney(segment.rateCents)} a month`
+  );
+  lines.push(
+    `The ticker service, ${tickerLineParts.join(" and ")}: ${formatMoney(tickerChargeCents)}.`
+  );
+
+  // The Trans-Lux projection service, for the whole months the
+  // firm has held its lease inside the settled period.
+  if (state.transLuxOwned && state.transLuxLeasedSince) {
+    const heldFrom =
+      state.transLuxLeasedSince > anchor ? state.transLuxLeasedSince : anchor;
+    const heldMonths = wholeMonthsBetweenIso(heldFrom, toDate);
+    if (heldMonths > 0) {
+      const transLuxChargeCents = heldMonths * TRANS_LUX_LEASE_CENTS;
+      charged += transLuxChargeCents;
+      lines.push(
+        `The Trans-Lux projection service, ${monthsPhrase(heldMonths)} at ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month: ${formatMoney(transLuxChargeCents)}.`
+      );
+    }
+  }
+
+  const paidCents = Math.min(Math.max(cashCents, 0), charged);
+  const nextCashCents = cashCents - paidCents;
+  const owedCents = charged - paidCents;
+
+  let run = owedCents > 0 ? book.leaseUnpaidRun + 1 : 0;
+  let nextTransLuxOwned = state.transLuxOwned;
+  let nextTransLuxLeasedSince = state.transLuxLeasedSince;
+  const notices: WeekNotice[] = [];
+  if (run >= FIXTURE_LEASE_CUT_OFF_RUN) {
+    run = 0;
+    if (nextTransLuxOwned) {
+      nextTransLuxOwned = false;
+      nextTransLuxLeasedSince = null;
+      const cutLine = `The run of unpaid settlements reached its close: the leased services stand cut off — the Trans-Lux projection service — and the owing stands entire in the house book.`;
+      lines.push(cutLine);
+      notices.push({ date: toDate, kind: "event", text: cutLine });
+    }
+  }
+
+  const summary =
+    `The fixture leases of ${monthsPhrase(months)} were settled. ${lines.join(" ")} ` +
+    `The firm paid ${formatMoney(paidCents)} of the rent.` +
+    (owedCents > 0
+      ? ` The cash could not cover the whole of it: ${formatMoney(owedCents)} stands owing on the leases, and it stands in the house book until the cash covers it.`
+      : "");
+
+  return {
+    fixtures: {
+      leaseSettledThrough: addMonthsToIso(anchor, months),
+      leaseOwedCents: owedCents,
+      leaseUnpaidRun: run,
+      cumulativeLeasePaidCents: book.cumulativeLeasePaidCents + paidCents,
+    },
+    cashCents: nextCashCents,
+    transLuxOwned: nextTransLuxOwned,
+    transLuxLeasedSince: nextTransLuxLeasedSince,
+    entries: [
+      {
+        id: `fixture-leases-${toDate}`,
+        date: toDate,
+        category: "technology",
+        summary,
+        cashDeltaCents: -paidCents,
+      },
+    ],
+    notices,
+  };
+}
+
 export const MINIMUM_COMMISSION_CENTS = 100; // $1.00 minimum
 
 export const TIER_CONFIG: Record<
@@ -656,7 +871,10 @@ export function createNewGame(
     cumulativeClientCommissionsCents: 0,
     tradesSettled: 0,
     transLuxOwned: false,
-    transLuxPurchasedDate: null,
+    transLuxLeasedSince: null,
+    fixtures: createEmptyFixtureState(firstDate),
+    radioOwned: false,
+    radioPurchasedDate: null,
     clientBook: seedClientBook(data.clientRoster, options.tier, firstDate),
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
@@ -889,7 +1107,16 @@ export function isTransLuxAvailable(state: GameState): boolean {
   return state.currentDate >= TRANS_LUX_UNLOCK_DATE && !state.transLuxOwned;
 }
 
-export function purchaseTransLux(state: GameState): {
+/**
+ * Takes the Trans-Lux projection service on its lease (Step 3 —
+ * Fixture Economics; Decision 107): $50.00 a month, settled with
+ * the monthly fixture leases. A lease charges nothing on the day
+ * it is taken (Decision 192's form for the catalog's leases): no
+ * cash moves here, and the first rent falls due at the first
+ * monthly settlement a whole month after the taking. The $1,200
+ * purchase the demo carried stands removed entire.
+ */
+export function leaseTransLux(state: GameState): {
   state: GameState;
   ok: boolean;
   message: string;
@@ -898,7 +1125,8 @@ export function purchaseTransLux(state: GameState): {
     return {
       state,
       ok: false,
-      message: "The Trans-Lux Daylight Ticker Projector is already installed.",
+      message:
+        "The Trans-Lux projection service already stands on the wall under its lease.",
     };
   }
   if (state.currentDate < TRANS_LUX_UNLOCK_DATE) {
@@ -906,44 +1134,156 @@ export function purchaseTransLux(state: GameState): {
       state,
       ok: false,
       message:
-        "The Trans-Lux Daylight Ticker Projector is not available in the supply catalog until 1927.",
-    };
-  }
-  if (state.cashCents < TRANS_LUX_PRICE_CENTS) {
-    return {
-      state,
-      ok: false,
-      message: `The supply house requires ${formatMoney(TRANS_LUX_PRICE_CENTS)} cash on delivery.`,
+        "The Trans-Lux projection service is not available in the supply catalog until 1927.",
     };
   }
 
   const entry: LedgerEntry = {
-    id: `tech-translux-${state.currentDate}`,
+    id: `tech-translux-lease-${state.currentDate}`,
     date: state.currentDate,
     category: "technology",
-    summary: `Installed Trans-Lux Daylight Ticker Projector (${formatMoney(TRANS_LUX_PRICE_CENTS)}).`,
-    cashDeltaCents: -TRANS_LUX_PRICE_CENTS,
+    summary: `Took the Trans-Lux projection service on its lease of ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month. Nothing was charged on the day of the taking; the rent falls due with the monthly settlements.`,
+    cashDeltaCents: 0,
   };
 
   return {
     state: {
       ...state,
-      cashCents: state.cashCents - TRANS_LUX_PRICE_CENTS,
       transLuxOwned: true,
-      transLuxPurchasedDate: state.currentDate,
+      transLuxLeasedSince: state.currentDate,
       history: [entry, ...state.history],
       weekNotices: [
         {
           date: state.currentDate,
           kind: "tech",
-          text: "The Trans-Lux Daylight Ticker Projector now illuminates the upper wall with live quotations.",
+          text: "The Trans-Lux projection service now illuminates the upper wall with live quotations, on its lease of $50.00 a month.",
         },
         ...state.weekNotices,
       ],
     },
     ok: true,
     message:
-      "The Trans-Lux Daylight Ticker Projector is installed and glowing across the room.",
+      "The Trans-Lux projection service stands on the wall under its lease of $50.00 a month.",
+  };
+}
+
+/**
+ * Ends the Trans-Lux lease (Decision 193 — leases are returnable,
+ * purchases are permanent): the fixture leaves the room, the rent
+ * stops from the next month, and no month paid stands repaid.
+ * Whole months already settled while the lease stood stay
+ * settled; the month standing open at the return is never
+ * charged.
+ */
+export function returnTransLuxLease(state: GameState): {
+  state: GameState;
+  ok: boolean;
+  message: string;
+} {
+  if (!state.transLuxOwned) {
+    return {
+      state,
+      ok: false,
+      message: "No Trans-Lux lease stands to return.",
+    };
+  }
+
+  const entry: LedgerEntry = {
+    id: `tech-translux-return-${state.currentDate}`,
+    date: state.currentDate,
+    category: "technology",
+    summary:
+      "Returned the Trans-Lux projection service and ended its lease. The rent stops from the next month, and no month paid stands repaid.",
+    cashDeltaCents: 0,
+  };
+
+  return {
+    state: {
+      ...state,
+      transLuxOwned: false,
+      transLuxLeasedSince: null,
+      history: [entry, ...state.history],
+      weekNotices: [
+        {
+          date: state.currentDate,
+          kind: "tech",
+          text: "The Trans-Lux projector has gone back to the supply house, and its lease is ended.",
+        },
+        ...state.weekNotices,
+      ],
+    },
+    ok: true,
+    message:
+      "The projector has gone back to the supply house, and the lease is ended.",
+  };
+}
+
+export function isRadioAvailable(state: GameState): boolean {
+  return state.currentDate >= RADIO_AVAILABLE_DATE && !state.radioOwned;
+}
+
+/**
+ * Buys the radio console (Decision 107, State 5): $150.00 once —
+ * a purchase, not a lease. The Philco Model 15X list price stands
+ * for the class of console set. A purchase is permanent
+ * (Decision 193): no rent ever falls due on it, and it is never
+ * returned.
+ */
+export function purchaseRadio(state: GameState): {
+  state: GameState;
+  ok: boolean;
+  message: string;
+} {
+  if (state.radioOwned) {
+    return {
+      state,
+      ok: false,
+      message:
+        "The radio console already stands in the room, and a purchase stands permanent.",
+    };
+  }
+  if (state.currentDate < RADIO_AVAILABLE_DATE) {
+    return {
+      state,
+      ok: false,
+      message:
+        "The radio console is not available in the supply catalog until 1931.",
+    };
+  }
+  if (state.cashCents < RADIO_PRICE_CENTS) {
+    return {
+      state,
+      ok: false,
+      message: `The supply house requires ${formatMoney(RADIO_PRICE_CENTS)} cash on delivery.`,
+    };
+  }
+
+  const entry: LedgerEntry = {
+    id: `tech-radio-${state.currentDate}`,
+    date: state.currentDate,
+    category: "technology",
+    summary: `Bought the radio console for ${formatMoney(RADIO_PRICE_CENTS)}, a single payment. The set stands in the room from this morning.`,
+    cashDeltaCents: -RADIO_PRICE_CENTS,
+  };
+
+  return {
+    state: {
+      ...state,
+      cashCents: state.cashCents - RADIO_PRICE_CENTS,
+      radioOwned: true,
+      radioPurchasedDate: state.currentDate,
+      history: [entry, ...state.history],
+      weekNotices: [
+        {
+          date: state.currentDate,
+          kind: "tech",
+          text: "The radio console stands in the room, bought and paid for at $150.00.",
+        },
+        ...state.weekNotices,
+      ],
+    },
+    ok: true,
+    message: "The radio console stands in the room, bought and paid for.",
   };
 }
 
@@ -1202,6 +1542,36 @@ export function advanceOneWeek(
     cashDeltaCents: -payrollPaidCents,
   });
 
+  // 1b. The fixture lease settlement (Step 3 — Fixture Economics;
+  // Decisions 95, 107, 194): the rents settle monthly with the
+  // house settlements, after the payroll in the era order — wages
+  // before rent. Whole months fall due after the fixture book's
+  // anchor; what the cash cannot cover stands owing in the
+  // fixture book, where the bankruptcy reading at step 10 reads
+  // it beside the payroll owing. A taken lease whose unpaid run
+  // reaches its close is cut off inside the settlement.
+  const fixtureSettlement = settleFixtureLeases(state, toDate, nextCash);
+  nextCash = fixtureSettlement.cashCents;
+  const nextFixtures = fixtureSettlement.fixtures;
+  const nextTransLuxOwned = fixtureSettlement.transLuxOwned;
+  const nextTransLuxLeasedSince = fixtureSettlement.transLuxLeasedSince;
+  newFirmEntries.push(...fixtureSettlement.entries);
+  newNotices.push(...fixtureSettlement.notices);
+
+  // The black-box conversion (Decision 107, State 4): the ticker
+  // service converts on its date, whether or not any other
+  // technology event fires, and the lease steps up with it.
+  if (
+    fromDate < TICKER_BLACK_BOX_CONVERSION_DATE &&
+    toDate >= TICKER_BLACK_BOX_CONVERSION_DATE
+  ) {
+    newNotices.push({
+      date: TICKER_BLACK_BOX_CONVERSION_DATE,
+      kind: "tech",
+      text: `The Western Union black box takes over the ticker service this morning: the lease steps up to ${formatMoney(TICKER_LEASE_BLACK_BOX_CENTS)} a month, and the lag retires with the box.`,
+    });
+  }
+
   // 2. New company listings crossed this week
   for (const c of data.pack.companies) {
     const listIso = dateObjectToIso(c.listingDate);
@@ -1279,14 +1649,14 @@ export function advanceOneWeek(
 
   // 7. 1927 Trans-Lux technology beat notice
   if (
-    !state.transLuxOwned &&
+    !nextTransLuxOwned &&
     TRANS_LUX_UNLOCK_DATE > fromDate &&
     TRANS_LUX_UNLOCK_DATE <= toDate
   ) {
     newNotices.push({
       date: TRANS_LUX_UNLOCK_DATE,
       kind: "tech",
-      text: "The Trans-Lux Daylight Ticker Projector is now available in the Office Supply Catalog ($1,200.00).",
+      text: `The Trans-Lux projection service is now available in the Supply Catalog on its lease of ${formatMoney(TRANS_LUX_LEASE_CENTS)} a month.`,
     });
   }
 
@@ -1342,6 +1712,9 @@ export function advanceOneWeek(
     clientBook: nextClientBook,
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
+    fixtures: nextFixtures,
+    transLuxOwned: nextTransLuxOwned,
+    transLuxLeasedSince: nextTransLuxLeasedSince,
     seenEvents: nextSeenEvents,
     bankruptcy: {
       ...openingBankruptcy,
@@ -1361,9 +1734,13 @@ export function advanceOneWeek(
     if (judgment) {
       const raisableCents =
         judgment.cashCents + judgment.holdingsValueCents;
+      const owingText =
+        judgment.leaseOwedCents > 0
+          ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)} and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
+          : `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}`;
       const judgmentText = judgment.closesFirm
-        ? `The firm cannot meet its obligations: the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
-        : `The firm cannot meet its obligations: the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+        ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+        : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
       nextState = {
         ...nextState,
         history: [
@@ -1507,7 +1884,12 @@ export function evaluateBankruptcy(
   if (record.pendingJudgment !== null || record.closed) {
     return { bankruptcy: record, judgmentLanded: false };
   }
-  const owing = record.payrollOwedCents;
+  // The settlement trigger reads the whole owing standing in the
+  // house book: the payroll owing and the fixture rent owing
+  // beside it (Step 3 — Fixture Economics). An unpaid month of
+  // rent opens the watch exactly as an unpaid payroll does.
+  const owing =
+    record.payrollOwedCents + (state.fixtures?.leaseOwedCents ?? 0);
   if (owing <= 0) {
     return {
       bankruptcy: {
@@ -1554,7 +1936,8 @@ export function evaluateBankruptcy(
     judgedOn: state.currentDate,
     cashCents: state.cashCents,
     holdingsValueCents: holdingsValue,
-    salaryOwedCents: owing,
+    salaryOwedCents: record.payrollOwedCents,
+    leaseOwedCents: state.fixtures?.leaseOwedCents ?? 0,
     shareOwedCents: 0,
     capitalTest: false,
     closesFirm,
@@ -1707,10 +2090,14 @@ export function applyCarryOn(
     ventureRealizedCents > 0
       ? ` Its ventures were realized at their standing marks for ${formatMoney(ventureRealizedCents)}, and the pledges unpaid were discharged with the rest.`
       : "";
+  const leaseSentence =
+    judgment.leaseOwedCents > 0
+      ? ` The rent owing of ${formatMoney(judgment.leaseOwedCents)} on the fixture leases was discharged with the rest of the old book, and the leases ended with the rooms.`
+      : "";
   const summary =
     `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
     `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence} ` +
-    `${prioritySentence} ` +
+    `${prioritySentence}${leaseSentence} ` +
     `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.`;
 
   const nextState: GameState = {
@@ -1720,9 +2107,25 @@ export function applyCarryOn(
     clientBook: nextClientBook,
     ventureBook: nextVentureBook,
     // The fixtures go with the old rooms: the office steps down to
-    // plainer rooms (Decision 8, road (a)).
+    // plainer rooms (Decision 8, road (a)). The taken leases end
+    // with the rooms and their charges are discharged with the
+    // rest of the old book (Step 3 — Fixture Economics, carrying
+    // Step 1 judgment call 9 onto the fixture book entire): the
+    // Trans-Lux lease ends, the radio purchase goes with the
+    // rooms as the reference settlement clears the fixtures
+    // whole, and the fixture book opens owing nothing — while its
+    // anchor stands where it stood, the ticker service being a
+    // standing service that no judgment ends, its months falling
+    // due in the new rooms as in the old.
     transLuxOwned: false,
-    transLuxPurchasedDate: null,
+    transLuxLeasedSince: null,
+    radioOwned: false,
+    radioPurchasedDate: null,
+    fixtures: {
+      ...(state.fixtures ?? createEmptyFixtureState(state.currentDate)),
+      leaseOwedCents: 0,
+      leaseUnpaidRun: 0,
+    },
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
     bankruptcy: {
@@ -1853,7 +2256,7 @@ export function getAssistantBriefing(
     return "Word from the supply house: the new Trans-Lux Daylight Ticker Projector is ready for 1927. Open the brass ticker to inspect the catalog.";
   }
 
-  if (state.transLuxOwned && state.transLuxPurchasedDate === state.currentDate) {
+  if (state.transLuxOwned && state.transLuxLeasedSince === state.currentDate) {
     return "Look at that amber ribbon moving across the upper wall. Every clerk in the corridor can read the tape without leaving the desk.";
   }
 
@@ -2038,6 +2441,48 @@ export function ensureFullGameBooks(
         ],
       };
     }
+  }
+  // Step 3 — Fixture Economics: a save written while the
+  // Trans-Lux stood as a $1,200 purchase carries the old
+  // purchased-date field and no fixture book. The conversion
+  // treatment: the service stands leased from the morning it
+  // was installed; the fixture book opens with its anchor at
+  // the save's own morning, so no rent is charged backward for
+  // the months the purchase form covered; and no part of the
+  // purchase price is refunded — the record directs neither a
+  // back-charge nor a refund, and the months the firm held the
+  // machine under the old form stand as the consideration for
+  // what was paid (compare Decision 193: no month paid stands
+  // repaid). The rent runs from the next monthly settlement
+  // forward. A save already carrying the fixture book in the
+  // new shape passes this door untouched.
+  const rawFixtureShape = next as unknown as Record<string, unknown>;
+  if (
+    !("fixtures" in rawFixtureShape) ||
+    "transLuxPurchasedDate" in rawFixtureShape
+  ) {
+    const legacyTransLux = rawFixtureShape as {
+      transLuxOwned?: boolean;
+      transLuxPurchasedDate?: string | null;
+      fixtures?: FixtureState;
+    };
+    const cleanedFixtureShape: Record<string, unknown> = {
+      ...rawFixtureShape,
+    };
+    delete cleanedFixtureShape.transLuxPurchasedDate;
+    next = {
+      ...(cleanedFixtureShape as unknown as GameState),
+      fixtures:
+        legacyTransLux.fixtures ?? createEmptyFixtureState(next.currentDate),
+      transLuxLeasedSince: legacyTransLux.transLuxOwned
+        ? (legacyTransLux.transLuxPurchasedDate ?? next.currentDate)
+        : null,
+      radioOwned:
+        (rawFixtureShape.radioOwned as boolean | undefined) ?? false,
+      radioPurchasedDate:
+        (rawFixtureShape.radioPurchasedDate as string | null | undefined) ??
+        null,
+    };
   }
   if (!next.clientBook) {
     const seeded = seedClientBook(data.clientRoster, next.tier, openingDate);

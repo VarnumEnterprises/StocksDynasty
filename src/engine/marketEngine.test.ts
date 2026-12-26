@@ -5,13 +5,19 @@ import { formatMoney, formatQuotation } from "./formatting";
 import {
   BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
   DEFAULT_BROKER_APPEARANCE,
-  TRANS_LUX_PRICE_CENTS,
+  FIXTURE_LEASE_CUT_OFF_RUN,
+  RADIO_PRICE_CENTS,
+  TICKER_BLACK_BOX_CONVERSION_DATE,
+  TICKER_LEASE_BLACK_BOX_CENTS,
+  TICKER_LEASE_GLASS_DOME_CENTS,
+  TRANS_LUX_LEASE_CENTS,
   WEEKLY_BROKER_SALARY_CENTS,
   advanceByStepMode,
   advanceOneWeek,
   applyBeginAgain,
   applyCarryOn,
   createEmptyBankruptcyState,
+  createEmptyFixtureState,
   getHoldingsSacrificeValueCents,
   computeFixedNyseCommission,
   createNewGame,
@@ -27,10 +33,14 @@ import {
   getPublishedNews,
   getVisiblePriceHistory,
   indexEraData,
+  leaseTransLux,
   placeKeyClientTrade,
-  purchaseTransLux,
+  purchaseRadio,
+  returnTransLuxLease,
   settleCashDividendCents,
+  settleFixtureLeases,
   settleWholeTransactionCents,
+  tickerLeaseRateCentsOn,
 } from "./marketEngine";
 import {
   applyConduct,
@@ -200,7 +210,7 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     expect(buyDunmore.ok).toBe(true);
     state = buyDunmore.state;
 
-    let sawTransLuxBought = false;
+    let sawTransLuxLeased = false;
     let sawCrashEvent = false;
     let sawEmpireDelisted = false;
     let sawDunmoreStockDiv = false;
@@ -210,15 +220,18 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       expect(result.weeksStepped).toBe(1);
       state = result.state;
 
-      // Buy 1927 Trans-Lux as soon as unlocked
-      if (state.currentDate === "1927-01-08" && !sawTransLuxBought) {
+      // Take the 1927 Trans-Lux lease as soon as unlocked: a lease
+      // charges nothing on the day it is taken (Step 3 — Fixture
+      // Economics), so the cash stands exactly where it stood.
+      if (state.currentDate === "1927-01-08" && !sawTransLuxLeased) {
         const cashBefore = state.cashCents;
-        const tRes = purchaseTransLux(state);
+        const tRes = leaseTransLux(state);
         expect(tRes.ok).toBe(true);
         state = tRes.state;
-        expect(state.cashCents).toBe(cashBefore - TRANS_LUX_PRICE_CENTS);
+        expect(state.cashCents).toBe(cashBefore);
         expect(state.transLuxOwned).toBe(true);
-        sawTransLuxBought = true;
+        expect(state.transLuxLeasedSince).toBe("1927-01-08");
+        sawTransLuxLeased = true;
       }
 
       // Verify October 26, 1929 Panic event & mood
@@ -259,7 +272,7 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       573 * WEEKLY_BROKER_SALARY_CENTS
     );
     expect(state.cumulativeDividendsCents).toBeGreaterThan(0);
-    expect(sawTransLuxBought).toBe(true);
+    expect(sawTransLuxLeased).toBe(true);
     expect(sawCrashEvent).toBe(true);
     expect(sawEmpireDelisted).toBe(true);
     expect(sawDunmoreStockDiv).toBe(true);
@@ -843,6 +856,7 @@ describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", ()
           cashCents: 0,
           holdingsValueCents: proceeds,
           salaryOwedCents: 500000,
+          leaseOwedCents: 0,
           shareOwedCents: 100000,
           capitalTest: false,
           closesFirm: false,
@@ -1032,5 +1046,386 @@ describe("Stocks Dynasty Step 2 — Legacy Deduplication (register row R18)", ()
     const state = foundFirm();
     const migrated = ensureFullGameBooks(data, state);
     expect(migrated).toBe(state);
+  });
+});
+
+describe("Stocks Dynasty Step 3 — Fixture Economics (register rows R6/R7, Decisions 95, 107, 192–194)", () => {
+  const data = loadRealEra1Data();
+
+  function foundFirm(tier: GameState["tier"] = "Standard"): GameState {
+    return createNewGame(data, {
+      firmName: "Fixture House",
+      tier,
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "mabel",
+    });
+  }
+
+  function stepTo(state: GameState, target: string): GameState {
+    let s = state;
+    let guard = 0;
+    while (s.currentDate < target && guard < 600) {
+      s = advanceOneWeek(data, s).state;
+      guard += 1;
+    }
+    return s;
+  }
+
+  it("settles the ticker lease monthly at the settled figures across a year: $25.00 a month, whole months only, the anchor advancing by the months settled", () => {
+    let s = foundFirm("Classroom");
+    const foundingCash = s.cashCents;
+
+    // No whole month has turned inside January: no rent falls due.
+    s = stepTo(s, "1926-01-30");
+    expect(s.fixtures.cumulativeLeasePaidCents).toBe(0);
+    expect(s.fixtures.leaseSettledThrough).toBe("1926-01-02");
+    expect(s.cashCents).toBe(
+      foundingCash - 4 * WEEKLY_BROKER_SALARY_CENTS
+    );
+
+    // The first Saturday of February carries the first month.
+    s = stepTo(s, "1926-02-06");
+    expect(s.fixtures.cumulativeLeasePaidCents).toBe(
+      TICKER_LEASE_GLASS_DOME_CENTS
+    );
+    expect(s.fixtures.leaseSettledThrough).toBe("1926-02-02");
+    const februaryEntry = s.history.find(
+      (h) => h.id === "fixture-leases-1926-02-06"
+    );
+    expect(februaryEntry?.cashDeltaCents).toBe(
+      -TICKER_LEASE_GLASS_DOME_CENTS
+    );
+    expect(februaryEntry?.summary).toContain(
+      "The ticker service, one month at $25.00 a month: $25.00."
+    );
+
+    // A full year of the lease: twelve months at $25.00, no month
+    // charged twice or skipped.
+    s = stepTo(s, "1927-01-02");
+    expect(s.fixtures.cumulativeLeasePaidCents).toBe(
+      12 * TICKER_LEASE_GLASS_DOME_CENTS
+    );
+    expect(s.fixtures.leaseSettledThrough).toBe("1927-01-02");
+    expect(s.fixtures.leaseOwedCents).toBe(0);
+    expect(s.cashCents).toBe(
+      foundingCash -
+        53 * WEEKLY_BROKER_SALARY_CENTS -
+        12 * TICKER_LEASE_GLASS_DOME_CENTS
+    );
+  });
+
+  it("converts the Trans-Lux from a purchase to a lease: nothing charged on the taking, $50.00 a month from the first whole month, and the $1,200 purchase gone entire", () => {
+    let s = foundFirm("Classroom");
+    // The lease cannot be taken before its 1927 availability.
+    expect(leaseTransLux(s).ok).toBe(false);
+
+    s = stepTo(s, "1927-01-08");
+    const cashBefore = s.cashCents;
+    const taken = leaseTransLux(s);
+    expect(taken.ok).toBe(true);
+    s = taken.state;
+    // Nothing charged on the day the lease is taken, and no
+    // purchase price stands anywhere in the taking.
+    expect(s.cashCents).toBe(cashBefore);
+    expect(s.transLuxOwned).toBe(true);
+    expect(s.transLuxLeasedSince).toBe("1927-01-08");
+    expect(
+      s.history.find((h) => h.id === "tech-translux-lease-1927-01-08")
+        ?.cashDeltaCents
+    ).toBe(0);
+    // A second taking is refused: the service already stands leased.
+    expect(leaseTransLux(s).ok).toBe(false);
+
+    // The February settlement charges the ticker alone: the
+    // lease was taken on January 8, and its first whole month
+    // completes only in the March settlement, which charges it
+    // at $50.00 beside the ticker month at $25.00.
+    const paidBefore = s.fixtures.cumulativeLeasePaidCents;
+    s = stepTo(s, "1927-03-12");
+    expect(s.fixtures.leaseSettledThrough).toBe("1927-03-02");
+    expect(s.fixtures.cumulativeLeasePaidCents - paidBefore).toBe(
+      TICKER_LEASE_GLASS_DOME_CENTS +
+        (TICKER_LEASE_GLASS_DOME_CENTS + TRANS_LUX_LEASE_CENTS)
+    );
+    const entry = s.history.find(
+      (h) => h.id === "fixture-leases-1927-03-05"
+    );
+    expect(entry?.summary).toContain(
+      "The Trans-Lux projection service, one month at $50.00 a month: $50.00."
+    );
+  });
+
+  it("reprices the ticker lease to $30.00 at the black-box conversion on its date, the straddling month split at the conversion morning", () => {
+    expect(tickerLeaseRateCentsOn("1929-12-28")).toBe(
+      TICKER_LEASE_GLASS_DOME_CENTS
+    );
+    expect(tickerLeaseRateCentsOn(TICKER_BLACK_BOX_CONVERSION_DATE)).toBe(
+      TICKER_LEASE_BLACK_BOX_CENTS
+    );
+
+    // A settlement period straddling January 1, 1930 splits at the
+    // conversion: the whole month before it at $25.00, the month
+    // from it at $30.00 (the reference settlement's segment form).
+    const standing = foundFirm("Classroom");
+    const straddling: GameState = {
+      ...standing,
+      currentDate: "1929-11-30",
+      fixtures: {
+        ...createEmptyFixtureState("1929-11-30"),
+        leaseSettledThrough: "1929-11-30",
+      },
+    };
+    const settled = settleFixtureLeases(straddling, "1930-02-08", 1000000);
+    expect(settled.fixtures.leaseSettledThrough).toBe("1930-01-30");
+    expect(settled.cashCents).toBe(
+      1000000 -
+        TICKER_LEASE_GLASS_DOME_CENTS -
+        TICKER_LEASE_BLACK_BOX_CENTS
+    );
+    expect(settled.entries[0]?.summary).toContain(
+      "one month at $25.00 a month and one month at $30.00 a month: $55.00."
+    );
+
+    // In play: the month closing at the January 1930 settlement
+    // began on December 2, 1929, and no whole month of it stands
+    // before the conversion morning, so it settles entire at the
+    // black-box rate — and every month after it at $30.00.
+    let s = stepTo(foundFirm("Classroom"), "1929-12-28");
+    const paidBefore = s.fixtures.cumulativeLeasePaidCents;
+    s = stepTo(s, "1930-02-08");
+    expect(s.fixtures.leaseSettledThrough).toBe("1930-02-02");
+    expect(s.fixtures.cumulativeLeasePaidCents - paidBefore).toBe(
+      2 * TICKER_LEASE_BLACK_BOX_CENTS
+    );
+    // The conversion notice stands in the crossing week's notices.
+    const crossed = stepTo(foundFirm("Classroom"), "1930-01-04");
+    expect(
+      crossed.weekNotices.some((n) =>
+        n.text.includes("the lease steps up to $30.00 a month")
+      )
+    ).toBe(true);
+  });
+
+  it("accrues an unpaid month as owing the Bankruptcy Road reads: the watch opens on the rent owing beside the payroll owing, and the judgment record carries both parts (Decisions 194, 253)", () => {
+    // A firm with cash for the January payrolls and part of the
+    // first rent: the rent shortfall stands owing, and the road
+    // reads it.
+    let s = foundFirm("Standard");
+    s = stepTo(s, "1927-01-08");
+    s = leaseTransLux(s).state;
+    s = { ...s, cashCents: 6000 };
+    s = stepTo(s, "1927-02-12");
+    // The February 5 settlement, after the payroll of that week
+    // took $10.00 of the $20.00 standing in hand: the ticker rent
+    // of $25.00 (the Trans-Lux lease, taken January 8, completes
+    // no whole month in February) took the remaining $20.00 and
+    // stands owing at $5.00. The February 12 payroll then went
+    // unpaid entire.
+    expect(s.fixtures.leaseOwedCents).toBe(500);
+    expect(s.fixtures.leaseUnpaidRun).toBe(1);
+    expect(s.bankruptcy.payrollOwedCents).toBe(1000);
+    // The road read the rent owing on its own: at the February 5
+    // settlement the payroll owing stood at nothing, the rent
+    // owing at $5.00, and the grace watch opened on the rent
+    // alone. The February 12 settlement — the second unpayable
+    // settlement, its payroll now unpaid entire — landed the
+    // judgment, and the judgment record carries the rent part by
+    // name beside the payroll part.
+    const judgment = s.bankruptcy.pendingJudgment;
+    expect(judgment).not.toBeNull();
+    expect(judgment?.judgedOn).toBe("1927-02-12");
+    expect(judgment?.leaseOwedCents).toBe(500);
+    expect(judgment?.salaryOwedCents).toBe(1000);
+  });
+
+  it("runs the cut-off on its own track: three consecutive settlements closing with rent owing end the Trans-Lux lease, the ticker service stands, and the owing is never forgiven (Decision 194)", () => {
+    let s = foundFirm("Classroom");
+    s = stepTo(s, "1927-01-08");
+    s = leaseTransLux(s).state;
+    // Cash enough for every payroll and never for the whole rent:
+    // each monthly settlement pays the payroll, pays part of the
+    // rent, and closes with rent owing — while holdings keep the
+    // firm far from the bankruptcy road, so the run is the lease
+    // book's own story.
+    const bought = executeFirmTrade(data, s, "dunmore-telephone", "buy", 100);
+    expect(bought.ok).toBe(true);
+    s = bought.state;
+    let cutOffSeen = false;
+    let guard = 0;
+    while (guard < 30) {
+      s = { ...s, cashCents: 4000 };
+      s = advanceOneWeek(data, s).state;
+      guard += 1;
+      if (!s.transLuxOwned) {
+        cutOffSeen = true;
+        break;
+      }
+    }
+    expect(cutOffSeen).toBe(true);
+    expect(s.transLuxLeasedSince).toBeNull();
+    // The owing stands entire after the cut, the run read back to
+    // nothing, and the ticker service — a standing service, never
+    // a lease the firm took — keeps charging in the months after.
+    expect(s.fixtures.leaseOwedCents).toBeGreaterThan(0);
+    expect(s.fixtures.leaseUnpaidRun).toBe(0);
+    const owedAtCut = s.fixtures.leaseOwedCents;
+    const paidAtCut = s.fixtures.cumulativeLeasePaidCents;
+    s = { ...s, cashCents: 1000000 };
+    s = stepTo(s, "1927-08-06");
+    // The standing owing was paid first at the next settlements,
+    // and the ticker months after the cut stand in the paid total.
+    expect(s.fixtures.leaseOwedCents).toBe(0);
+    expect(s.fixtures.cumulativeLeasePaidCents).toBeGreaterThan(
+      paidAtCut + owedAtCut
+    );
+    expect(FIXTURE_LEASE_CUT_OFF_RUN).toBe(3);
+  });
+
+  it("returns the Trans-Lux lease under Decision 193: the rent stops from the next month and no month paid stands repaid; the radio purchase stands permanent beside it", () => {
+    let s = foundFirm("Classroom");
+    s = stepTo(s, "1927-01-08");
+    s = leaseTransLux(s).state;
+    s = stepTo(s, "1927-03-05");
+    const paidThroughReturn = s.fixtures.cumulativeLeasePaidCents;
+    expect(paidThroughReturn).toBeGreaterThan(0);
+
+    const returned = returnTransLuxLease(s);
+    expect(returned.ok).toBe(true);
+    s = returned.state;
+    expect(s.transLuxOwned).toBe(false);
+    expect(returnTransLuxLease(s).ok).toBe(false);
+
+    // Two more months settle the ticker alone: the Trans-Lux rent
+    // never falls due again, and nothing paid stands repaid.
+    s = stepTo(s, "1927-05-07");
+    expect(s.fixtures.cumulativeLeasePaidCents).toBe(
+      paidThroughReturn + 2 * TICKER_LEASE_GLASS_DOME_CENTS
+    );
+
+    // The radio: unavailable before 1931, a single $150.00 payment
+    // in its year, and permanent — no rent, no return.
+    expect(purchaseRadio(s).ok).toBe(false);
+    s = stepTo(s, "1931-01-03");
+    const cashBeforeRadio = s.cashCents;
+    const radio = purchaseRadio(s);
+    expect(radio.ok).toBe(true);
+    s = radio.state;
+    expect(s.cashCents).toBe(cashBeforeRadio - RADIO_PRICE_CENTS);
+    expect(s.radioOwned).toBe(true);
+    expect(purchaseRadio(s).ok).toBe(false);
+    const paidBeforeRadioMonths = s.fixtures.cumulativeLeasePaidCents;
+    s = stepTo(s, "1931-03-07");
+    expect(s.fixtures.cumulativeLeasePaidCents).toBe(
+      paidBeforeRadioMonths + 2 * TICKER_LEASE_BLACK_BOX_CENTS
+    );
+  });
+
+  it("carries the lease through Carry On: the lease ends, its owing is discharged with the old book, and the ticker anchor stands where it stood (Step 1 judgment call 9, completed)", () => {
+    let s = foundFirm("Standard");
+    s = stepTo(s, "1927-01-08");
+    s = leaseTransLux(s).state;
+    const bought = executeFirmTrade(data, s, "harborlight-brewing", "buy", 3);
+    expect(bought.ok).toBe(true);
+    s = bought.state;
+    // Drive the firm onto the road with the rent owing standing:
+    // no cash, so the payroll and the rent both accrue. The three
+    // shares raise enough at sacrifice prices to keep the firm
+    // off the terminus, and little enough that the combined
+    // owing outruns them inside two months.
+    s = { ...s, cashCents: 0 };
+    let guard = 0;
+    while (!s.bankruptcy.pendingJudgment && guard < 12) {
+      s = advanceOneWeek(data, s).state;
+      guard += 1;
+    }
+    const judgment = s.bankruptcy.pendingJudgment;
+    expect(judgment).not.toBeNull();
+    expect(judgment?.closesFirm).toBe(false);
+    expect(judgment?.leaseOwedCents).toBeGreaterThan(0);
+    const anchorBefore = s.fixtures.leaseSettledThrough;
+    const pursesBefore = JSON.stringify(
+      s.clientBook.keyClients.map((kc) => [kc.id, kc.cashCents, kc.holdings])
+    );
+
+    const res = applyCarryOn(data, s);
+    expect(res.ok).toBe(true);
+    const after = res.state;
+    expect(after.transLuxOwned).toBe(false);
+    expect(after.transLuxLeasedSince).toBeNull();
+    expect(after.fixtures.leaseOwedCents).toBe(0);
+    expect(after.fixtures.leaseUnpaidRun).toBe(0);
+    expect(after.fixtures.leaseSettledThrough).toBe(anchorBefore);
+    expect(after.bankruptcy.payrollOwedCents).toBe(0);
+    expect(
+      after.history[0]?.summary.includes("The rent owing of")
+    ).toBe(true);
+    // The wall stands: no client purse moved in the settlement.
+    expect(
+      JSON.stringify(
+        after.clientBook.keyClients.map((kc) => [
+          kc.id,
+          kc.cashCents,
+          kc.holdings,
+        ])
+      )
+    ).toBe(pursesBefore);
+    // The reduced firm steps forward and the ticker rent falls due
+    // in the new rooms on the standing anchor.
+    const stepped = advanceOneWeek(data, after);
+    expect(stepped.weeksStepped).toBe(1);
+  });
+
+  it("migrates a save holding the Trans-Lux under the old $1,200 purchase: the service stands leased from its installation, no cent moves, no rent is charged backward, and no refund is made", () => {
+    let s = foundFirm("Classroom");
+    s = stepTo(s, "1927-03-05");
+    // The pre-Step-3 shape: the purchase fields standing, the
+    // fixture book absent entire.
+    const raw = JSON.parse(JSON.stringify(s)) as Record<string, unknown>;
+    delete raw.fixtures;
+    delete raw.transLuxLeasedSince;
+    delete raw.radioOwned;
+    delete raw.radioPurchasedDate;
+    raw.transLuxOwned = true;
+    raw.transLuxPurchasedDate = "1927-01-08";
+    const legacySave = raw as unknown as GameState;
+
+    const migrated = ensureFullGameBooks(data, legacySave);
+    expect(migrated.transLuxOwned).toBe(true);
+    expect(migrated.transLuxLeasedSince).toBe("1927-01-08");
+    expect("transLuxPurchasedDate" in migrated).toBe(false);
+    // No cent moves at the conversion: the cash stands exactly
+    // where the save carried it — no back-charge, no refund.
+    expect(migrated.cashCents).toBe(legacySave.cashCents);
+    // The fixture book opens anchored at the save's own morning:
+    // the rent runs forward from the next monthly settlement, and
+    // the first settlement charges the ticker and the Trans-Lux
+    // for one month each — never for the months the purchase
+    // form covered.
+    expect(migrated.fixtures.leaseSettledThrough).toBe(s.currentDate);
+    expect(migrated.fixtures.leaseOwedCents).toBe(0);
+    const paidBefore = migrated.fixtures.cumulativeLeasePaidCents;
+    const stepped = stepTo(migrated, "1927-04-09");
+    expect(stepped.fixtures.cumulativeLeasePaidCents - paidBefore).toBe(
+      TICKER_LEASE_GLASS_DOME_CENTS + TRANS_LUX_LEASE_CENTS
+    );
+    expect(stepped.transLuxOwned).toBe(true);
+
+    // A save that never took the Trans-Lux migrates with the
+    // service unleased and the same no-movement standing.
+    const rawPlain = JSON.parse(JSON.stringify(s)) as Record<
+      string,
+      unknown
+    >;
+    delete rawPlain.fixtures;
+    delete rawPlain.transLuxLeasedSince;
+    delete rawPlain.radioOwned;
+    delete rawPlain.radioPurchasedDate;
+    rawPlain.transLuxOwned = false;
+    rawPlain.transLuxPurchasedDate = null;
+    const plainSave = rawPlain as unknown as GameState;
+    const migratedPlain = ensureFullGameBooks(data, plainSave);
+    expect(migratedPlain.transLuxOwned).toBe(false);
+    expect(migratedPlain.transLuxLeasedSince).toBeNull();
+    expect(migratedPlain.cashCents).toBe(plainSave.cashCents);
   });
 });

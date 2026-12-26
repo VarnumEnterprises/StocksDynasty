@@ -31,8 +31,10 @@ import {
   indexEraData,
   isCrashPeriod,
   loadGameFromStorage,
+  leaseTransLux,
   placeKeyClientTrade,
-  purchaseTransLux,
+  purchaseRadio,
+  returnTransLuxLease,
   saveGameToStorage,
 } from "./engine/marketEngine";
 import type {
@@ -390,13 +392,33 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
-  const handlePurchaseTransLux = () => {
+  const handleLeaseTransLux = () => {
     if (!gameState) return;
-    const res = purchaseTransLux(gameState);
+    const res = leaseTransLux(gameState);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
       periodAudio.playTickerClatter(false);
+    }
+    showToast(res.message);
+  };
+
+  const handleReturnTransLuxLease = () => {
+    if (!gameState) return;
+    const res = returnTransLuxLease(gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handlePurchaseRadio = () => {
+    if (!gameState) return;
+    const res = purchaseRadio(gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
     }
     showToast(res.message);
   };
@@ -647,7 +669,9 @@ export const App: React.FC = () => {
           data={data}
           state={gameState}
           drawerOpen={drawerOpen}
-          onPurchaseTransLux={handlePurchaseTransLux}
+          onLeaseTransLux={handleLeaseTransLux}
+          onReturnTransLuxLease={handleReturnTransLuxLease}
+          onPurchaseRadio={handlePurchaseRadio}
           onOpenTicker={() => setActiveFolio({ kind: "ticker" })}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}

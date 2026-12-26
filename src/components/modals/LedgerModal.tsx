@@ -250,8 +250,11 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               <h4>The Firm Cannot Meet Its Obligations</h4>
               <p style={{ margin: "0 0 8px" }}>
                 Judgment fell on {formatDateMedium(judgment.judgedOn)}. The
-                payroll stands owing at {formatMoney(judgment.salaryOwedCents)},
-                the cash stands at {formatMoney(judgment.cashCents)}, and
+                payroll stands owing at {formatMoney(judgment.salaryOwedCents)}
+                {judgment.leaseOwedCents > 0
+                  ? ` and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
+                  : ""}
+                , the cash stands at {formatMoney(judgment.cashCents)}, and
                 everything the firm can raise, its own holdings at sacrifice
                 prices, comes to{" "}
                 {formatMoney(judgment.cashCents + judgment.holdingsValueCents)}.
@@ -365,14 +368,36 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                     conceptId="trans-lux"
                     onOpenConcept={onOpenEncyclopedia}
                   />{" "}
-                  Installed
+                  Standing
                 </td>
                 <td className="num">
                   {state.transLuxOwned
-                    ? `Yes (${formatDateMedium(state.transLuxPurchasedDate ?? "1927-01-08")})`
-                    : "Not Installed"}
+                    ? `On Lease Since ${formatDateMedium(state.transLuxLeasedSince ?? "1927-01-08")} At $50.00 A Month`
+                    : "Not Leased"}
                 </td>
               </tr>
+              <tr>
+                <td>Radio Console Standing</td>
+                <td className="num">
+                  {state.radioOwned
+                    ? `Bought ${formatDateMedium(state.radioPurchasedDate ?? "1931-01-01")} For $150.00`
+                    : "Not Bought"}
+                </td>
+              </tr>
+              <tr>
+                <td>Fixture Rent Settled</td>
+                <td className="num val-down">
+                  -{formatMoney(state.fixtures?.cumulativeLeasePaidCents ?? 0)}
+                </td>
+              </tr>
+              {(state.fixtures?.leaseOwedCents ?? 0) > 0 && (
+                <tr>
+                  <td>Rent Standing Owing On The Leases</td>
+                  <td className="num val-down">
+                    {formatMoney(state.fixtures?.leaseOwedCents ?? 0)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
