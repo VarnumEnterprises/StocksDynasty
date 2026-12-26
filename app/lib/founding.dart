@@ -5801,6 +5801,28 @@ class _OfficePageState extends State<OfficePage> {
     final String firmName = widget.firmName;
     final GameDate date = engine.clock.currentDate;
     final int unread = widget.session.messageTray?.unreadCount ?? 0;
+    // The painted frame (Decision 260): where the founding
+    // room stands in its painted form, the frame carries a
+    // foot rail with the firm's four standing facts, and the
+    // record column below the room leaves those facts to the
+    // rail — each fact stands once on the page. The rail
+    // stands only where the house stands, as every founded
+    // session carries one from its founding.
+    final bool paintedFrame =
+        _session.house != null &&
+        paintedFoundingRoomStanding(date: date, house: _session.house);
+    final _RailFacts? railFacts = paintedFrame
+        ? (
+            headBroker: engine.headBroker.customization.displayName,
+            assistant:
+                '${engine.assistant.customization.displayName}, '
+                '${assistantRoleTitle(forYear: date.year)}',
+            difficulty: postureWord(engine.config.difficulty),
+            brokerPay:
+                '${formatCents(brokerPayRuleOn(date).weeklySalaryCents)} '
+                'a Week',
+          )
+        : null;
     return Scaffold(
       backgroundColor: kPaperCream,
       body: SafeArea(
@@ -5821,6 +5843,8 @@ class _OfficePageState extends State<OfficePage> {
                     child: _OfficeRoom(
                       firmName: firmName,
                       date: date,
+                      paintedStanding: paintedFrame,
+                      railFacts: railFacts,
                       cashCents: engine.firmPortfolio.cashCents,
                       assistantLook: engine.assistant.customization,
                       assistantAgeYears: brokerAgeInYear(
@@ -5917,26 +5941,33 @@ class _OfficePageState extends State<OfficePage> {
                           color: kBrassGold.withValues(alpha: 0.8),
                         ),
                         const SizedBox(height: 24),
-                        _OfficeLine(
-                          label: 'Head Broker',
-                          value: engine.headBroker.customization.displayName,
-                        ),
-                        _OfficeLine(
-                          label: 'Assistant',
-                          value:
-                              '${engine.assistant.customization.displayName}, '
-                              '${assistantRoleTitle(forYear: date.year)}',
-                        ),
-                        // The posture the firm was founded under
-                        // (Decisions 11 and 18) stands with the
-                        // firm's standing facts, and its terms are
-                        // stated under the lines below, where a
-                        // player looking for them — or for a way to
-                        // change them — would look.
-                        _OfficeLine(
-                          label: 'Difficulty',
-                          value: postureWord(engine.config.difficulty),
-                        ),
+                        // Where the painted frame stands, the
+                        // head broker, the assistant, and the
+                        // difficulty stand in the frame's foot
+                        // rail (Decision 260), and the column
+                        // leaves them to it — each fact once.
+                        if (!paintedFrame) ...<Widget>[
+                          _OfficeLine(
+                            label: 'Head Broker',
+                            value: engine.headBroker.customization.displayName,
+                          ),
+                          _OfficeLine(
+                            label: 'Assistant',
+                            value:
+                                '${engine.assistant.customization.displayName}, '
+                                '${assistantRoleTitle(forYear: date.year)}',
+                          ),
+                          // The posture the firm was founded under
+                          // (Decisions 11 and 18) stands with the
+                          // firm's standing facts, and its terms are
+                          // stated under the lines below, where a
+                          // player looking for them — or for a way to
+                          // change them — would look.
+                          _OfficeLine(
+                            label: 'Difficulty',
+                            value: postureWord(engine.config.difficulty),
+                          ),
+                        ],
                         _OfficeLine(
                           label: 'Firm Cash',
                           value: formatCents(engine.firmPortfolio.cashCents),
@@ -5947,10 +5978,28 @@ class _OfficePageState extends State<OfficePage> {
                         // holds — the two facts a client calling at
                         // the office sees standing behind the firm.
                         if (_session.house != null) ...<Widget>[
-                          _OfficeLine(
-                            label: 'Broker Pay',
-                            value: brokerPayOfficeLine(_session.house!, date),
-                          ),
+                          // The broker pay's short form stands in
+                          // the painted frame's rail; its full
+                          // statement stands here in the column as
+                          // a statement of the house's terms, its
+                          // label left to the rail (Decision 260).
+                          if (paintedFrame)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Text(
+                                brokerPayOfficeLine(_session.house!, date),
+                                style: brandSerif(
+                                  fontSize: 15,
+                                  color: kInkBrown.withValues(alpha: 0.85),
+                                  height: 1.5,
+                                ),
+                              ),
+                            )
+                          else
+                            _OfficeLine(
+                              label: 'Broker Pay',
+                              value: brokerPayOfficeLine(_session.house!, date),
+                            ),
                           _OfficeLine(
                             label: 'Ticker Service',
                             value: tickerServiceOfficeLine(_session.house!),
@@ -6122,6 +6171,57 @@ class _OfficeLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The four facts the painted frame's foot rail carries
+/// (Decision 260; Mockup 53's composition): the head broker,
+/// the assistant with her standing title, the difficulty the
+/// firm was founded under, and the broker pay rule's weekly
+/// wage in its short form. The office page reads them off the
+/// session once, and the room's rail and the record column
+/// below the room are never both carrying them.
+typedef _RailFacts = ({
+  String headBroker,
+  String assistant,
+  String difficulty,
+  String brokerPay,
+});
+
+/// Whether the founding room stands in its painted form
+/// (Decision 260, Dec 26, 2026): the game stays on Flutter,
+/// and its scenes are painted art assets with the living
+/// elements composited by code. The painting carries the
+/// room's fixed fabric; the code carries everything that
+/// changes — the quotations board's names and prices, the
+/// calendar's date leaf, the clock's hands, the brass firm
+/// plate's line, the foot rail's facts, the Morning Paper,
+/// and the figures, who are drawn by the standing portrait
+/// painter because the character creator's combinations
+/// cannot be painted.
+///
+/// The painted standing is the Era 1 founding office at its
+/// founding technology standing (State 0): the old building,
+/// an Era 1 morning, and none of the era's standing fixtures
+/// held — no Trans-Lux screen, no black box conversion, no
+/// radio, no television. The standing keys on the room's
+/// furniture, not on the calendar's state number: a late-tape
+/// morning (State 3) changes no furniture, so the founding
+/// painting stands through it, and the morning the first
+/// fixture is taken the room returns to its drawn form,
+/// where the fixtures stand as coded dressing. Later states
+/// of the era take their own paintings in their own builds,
+/// each produced as a single edit of the era's one base
+/// painting — this build ships the base painting alone.
+bool paintedFoundingRoomStanding({
+  required GameDate date,
+  required HouseState? house,
+}) {
+  return !newBuildingStanding(date) &&
+      date.year <= 1936 &&
+      !transLuxStanding(house) &&
+      !blackBoxStanding(house) &&
+      !radioStanding(house) &&
+      !televisionStanding(house);
 }
 
 // ---------------------------------------------------------------------------
@@ -6897,6 +6997,8 @@ class _OfficeRoom extends StatelessWidget {
   const _OfficeRoom({
     required this.firmName,
     required this.date,
+    required this.paintedStanding,
+    required this.railFacts,
     required this.cashCents,
     required this.assistantLook,
     required this.assistantAgeYears,
@@ -6924,6 +7026,17 @@ class _OfficeRoom extends StatelessWidget {
 
   final String firmName;
   final GameDate date;
+
+  /// Whether the room stands in its painted form (Decision
+  /// 260; paintedFoundingRoomStanding): the production
+  /// painting carries the room, the code's living elements
+  /// stand over it, and the frame carries the foot rail.
+  final bool paintedStanding;
+
+  /// The foot rail's four facts, read by the office page off
+  /// the session. Stands only where the painted frame stands.
+  final _RailFacts? railFacts;
+
   final int cashCents;
   final CharacterCustomization assistantLook;
 
@@ -7116,6 +7229,112 @@ class _OfficeRoom extends StatelessWidget {
     'The Bottom Drawer',
     'The Shallow Drawer',
   ];
+
+  // The painted founding room's measures (Decision 260),
+  // taken from the production painting itself
+  // (assets/images/office-1926-founding.webp, 1920 by 1280,
+  // the scene's own 3:2 measure): where the painted standing
+  // holds, the doors' faces and the code's living elements
+  // stand at the painting's seats, so a press on the painted
+  // fixture is the door's press, as a press on the drawn
+  // fixture is in the coded room. The painting was composed
+  // to Mockup 29 v13's composition, and its furniture stands
+  // within a few hundredths of the coded room's measures
+  // throughout; the faces below are the painting's own.
+  //
+  // The slate's writing surface, where the board's chalk is
+  // laid; the board door's face is the slate with its frame.
+  static const Rect _paintedSlateRect = Rect.fromLTWH(
+    0.412,
+    0.279,
+    0.404,
+    0.290,
+  );
+  static const Rect _paintedBoardRect = Rect.fromLTWH(
+    0.398,
+    0.262,
+    0.432,
+    0.323,
+  );
+  // The glass dome and its brass base on the desk: the
+  // Trading Floor door's ticker face in the painted room,
+  // and the seat the coded tape spills from.
+  static const Rect _paintedTickerRect = Rect.fromLTWH(
+    0.255,
+    0.615,
+    0.120,
+    0.170,
+  );
+  // The glazed door at the painting's full width, knob
+  // included, and the staff board at its painted place —
+  // taller and a step right of its coded seat, hard against
+  // the door frame.
+  static const Rect _paintedExitRect = Rect.fromLTWH(
+    0.002,
+    0.008,
+    0.240,
+    0.925,
+  );
+  static const Rect _paintedStaffRect = Rect.fromLTWH(
+    0.248,
+    0.002,
+    0.108,
+    0.583,
+  );
+  // The open ledger and the upright green book on the
+  // painting's desk: the Portfolio and Client Book doors'
+  // faces, at the painted objects' seats.
+  static const Rect _paintedLedgerRect = Rect.fromLTWH(
+    0.495,
+    0.655,
+    0.150,
+    0.125,
+  );
+  static const Rect _paintedBookRect = Rect.fromLTWH(
+    0.640,
+    0.630,
+    0.055,
+    0.140,
+  );
+  // The letter tray's painted seat: the desk's bare right
+  // reach, right of the painted book, its base on the
+  // surface's back edge — the coded tray and its badge stand
+  // here in the painted room, carrying the unread count as
+  // they do in the coded room.
+  static const Rect _paintedTrayRect = Rect.fromLTWH(
+    0.700,
+    0.545,
+    0.125,
+    0.175,
+  );
+  // The painting's drawer banks: two drawers in the left
+  // bank, two in the right, carrying the four eggs in the
+  // standing order — top, middle, bottom, shallow.
+  static const List<Rect> _paintedDrawerRects = <Rect>[
+    Rect.fromLTWH(0.242, 0.852, 0.155, 0.058),
+    Rect.fromLTWH(0.242, 0.920, 0.155, 0.062),
+    Rect.fromLTWH(0.748, 0.852, 0.155, 0.058),
+    Rect.fromLTWH(0.748, 0.920, 0.155, 0.062),
+  ];
+  // The brass plate's blank field, where the code lays the
+  // firm's name and its standing line; the clock face's
+  // center and measure, where the code lays the hands; and
+  // the calendar page and its red band, where the code lays
+  // the date leaf.
+  static const Rect _paintedPlateFieldRect = Rect.fromLTWH(
+    0.524,
+    0.026,
+    0.176,
+    0.046,
+  );
+  static const Offset _paintedClockCenter = Offset(0.930, 0.112);
+  static const double _paintedClockSide = 0.128;
+  static const Rect _paintedCalendarPageRect = Rect.fromLTWH(
+    0.888,
+    0.210,
+    0.095,
+    0.203,
+  );
 
   // The door geometry of the new building's layout
   // (Decisions 120 and 121; Mockup 37 v4, approved as
@@ -7497,6 +7716,29 @@ class _OfficeRoom extends StatelessWidget {
     final Rect nameplateRect = newBuilding
         ? const Rect.fromLTWH(0.365, 0.015, 0.27, 0.08)
         : const Rect.fromLTWH(0.36, 0.02, 0.28, 0.09);
+    // The doors' faces at the standing surface's own
+    // measures: in the coded room, the drawn fixtures'
+    // rects above; in the painted room, the painting's
+    // seats (the _painted measures beside the rect tables).
+    // One resolution, read by every door and by the
+    // nameplates' press rule, so the two never mix in one
+    // room.
+    final Rect doorBoardRect = paintedStanding ? _paintedBoardRect : boardRect;
+    final Rect doorTickerRect = paintedStanding
+        ? _paintedTickerRect
+        : tickerRect;
+    final Rect doorTrayRect = paintedStanding ? _paintedTrayRect : trayRect;
+    final Rect doorLedgerRect = paintedStanding
+        ? _paintedLedgerRect
+        : ledgerRect;
+    final Rect doorBookRect = paintedStanding ? _paintedBookRect : bookRect;
+    final Rect doorStaffRect = paintedStanding
+        ? _paintedStaffRect
+        : (radioStanding ? staffRisenRect : staffRect);
+    final Rect doorExitRect = paintedStanding ? _paintedExitRect : exitRect;
+    final List<Rect> doorDrawerRects = paintedStanding
+        ? _paintedDrawerRects
+        : drawerRects;
     return Container(
       // The standing window frame of the mockups: dark wood
       // around the scene, with the brass rule inside it.
@@ -7508,9 +7750,13 @@ class _OfficeRoom extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(4),
-        child: AspectRatio(
-          aspectRatio: 3 / 2,
-          child: LayoutBuilder(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            AspectRatio(
+              aspectRatio: 3 / 2,
+              child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               final Size size = constraints.biggest;
               Positioned at(Rect f, Widget child) {
@@ -7531,11 +7777,11 @@ class _OfficeRoom extends StatelessWidget {
               // region stands beneath the plate.
               final List<Rect> doorRects = <Rect>[
                 if (transLuxStanding) screenRect,
-                boardRect,
-                tickerRect,
-                trayRect,
-                ledgerRect,
-                bookRect,
+                doorBoardRect,
+                doorTickerRect,
+                doorTrayRect,
+                doorLedgerRect,
+                doorBookRect,
                 assistantRect,
                 paperRect,
                 // The radio's and the television's
@@ -7546,11 +7792,11 @@ class _OfficeRoom extends StatelessWidget {
                 // nameplates' press rule reads them here.
                 if (radioStanding) radioRect,
                 if (televisionStanding) televisionRect,
-                radioStanding ? staffRisenRect : staffRect,
+                doorStaffRect,
                 clockRect,
                 settingsRect,
-                exitRect,
-                ...drawerRects,
+                doorExitRect,
+                ...doorDrawerRects,
               ];
 
               return Stack(
@@ -7560,7 +7806,56 @@ class _OfficeRoom extends StatelessWidget {
                   // tree — the doors below carry every name.
                   ExcludeSemantics(
                     child: Stack(
-                      children: <Widget>[
+                      children: paintedStanding
+                          ? <Widget>[
+                              // The painted founding room
+                              // (Decision 260): the production
+                              // painting carries the room's
+                              // fixed fabric entire, and two
+                              // pieces of coded life stand over
+                              // it here — the banker's lamp's
+                              // glow on the desk, and the
+                              // ticker's tape spilling from the
+                              // painted dome. Both stand still:
+                              // this build adds no motion of its
+                              // own, and the standing Reduce
+                              // Motion rules govern the room's
+                              // life as they always have. The
+                              // room's changing fixtures — the
+                              // board's chalk, the clock's
+                              // hands, the calendar's leaf, the
+                              // plate's line, the figures, the
+                              // paper, and the tray — stand
+                              // after this stack, over the
+                              // painting, in the room's order.
+                              Positioned.fill(
+                                child: Image.asset(
+                                  'assets/images/office-1926-founding.webp',
+                                  fit: BoxFit.fill,
+                                ),
+                              ),
+                              Positioned(
+                                left: size.width * 0.36,
+                                top: size.height * 0.575,
+                                width: size.width * 0.20,
+                                height: size.height * 0.21,
+                                child: CustomPaint(
+                                  painter: _LampGlowPainter(),
+                                ),
+                              ),
+                              Positioned(
+                                left: size.width * 0.248,
+                                top: size.height * 0.728,
+                                width: size.width * 0.082,
+                                height: size.height * 0.135,
+                                child: CustomPaint(
+                                  painter: _TapeSpillPainter(
+                                    paper: dress.paper,
+                                  ),
+                                ),
+                              ),
+                            ]
+                          : <Widget>[
                         // The wall: cream plaster over the deep
                         // green wainscot, a wood chair rail
                         // between them, and the picture rail's
@@ -8043,19 +8338,74 @@ class _OfficeRoom extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // The painted room's living fixtures
+                  // (Decision 260), standing over the painting
+                  // in the room's order: the board's chalk on
+                  // the painted slate, the clock's hands and
+                  // the calendar's leaf on the painted clock
+                  // and page, the firm's line on the painted
+                  // brass plate, the assistant at her standing
+                  // seat, the Morning Paper on the desk, and
+                  // the letter tray at its painted seat. The
+                  // figures are the standing portrait painter's
+                  // work, as in the coded room — the character
+                  // creator's combinations cannot be painted,
+                  // and no figure stands in the painting.
+                  if (paintedStanding) ...<Widget>[
+                    at(
+                      _paintedSlateRect,
+                      _PaintedBoardChalk(
+                        entries: boardEntries,
+                        dress: dress,
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: _PaintedClockCalendar(
+                        key: const ValueKey<String>('room-calendar'),
+                        date: date,
+                        dress: dress,
+                        size: size,
+                      ),
+                    ),
+                    at(
+                      _paintedPlateFieldRect,
+                      _PaintedPlateText(
+                        firmName: firmName,
+                        line:
+                            '${formatPaperDate(date)} · '
+                            'Cash ${formatCents(cashCents)}',
+                      ),
+                    ),
+                    at(
+                      assistantRect,
+                      _AssistantFigure(
+                        look: assistantLook,
+                        ageYears: assistantAgeYears,
+                      ),
+                    ),
+                    at(paperRect, _MorningPaper(date: date, dress: dress)),
+                    at(
+                      doorTrayRect,
+                      _LetterTray(unreadCount: unreadCount, dress: dress),
+                    ),
+                  ],
                   // The firm nameplate stands on the back wall:
                   // information, not a door — the standing
                   // firm's own name, the date in full, and its
-                  // cash, in the drawing's own form.
-                  at(
-                    nameplateRect,
-                    _RoomNameplate(
-                      firmName: firmName,
-                      line:
-                          '${formatPaperDate(date)} · '
-                          'Cash ${formatCents(cashCents)}',
+                  // cash, in the drawing's own form. In the
+                  // painted room the plate is the painting's
+                  // own, and the code's line stands on it
+                  // above, in the plate's blank field.
+                  if (!paintedStanding)
+                    at(
+                      nameplateRect,
+                      _RoomNameplate(
+                        firmName: firmName,
+                        line:
+                            '${formatPaperDate(date)} · '
+                            'Cash ${formatCents(cashCents)}',
+                      ),
                     ),
-                  ),
                   // The doors: one traversal group over the
                   // scene, in the room's reading order — the
                   // house's business first, the way out last.
@@ -8080,8 +8430,8 @@ class _OfficeRoom extends StatelessWidget {
                             // the mapping has always carried it.
                             rects: <Rect>[
                               if (transLuxStanding) screenRect,
-                              boardRect,
-                              tickerRect,
+                              doorBoardRect,
+                              doorTickerRect,
                             ],
                             order: 1,
                             anchorKey: const ValueKey<String>(
@@ -8097,7 +8447,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: <Rect>[trayRect],
+                            rects: <Rect>[doorTrayRect],
                             order: 3,
                             anchorKey: const ValueKey<String>(
                               'room-door-messages',
@@ -8110,7 +8460,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: <Rect>[ledgerRect],
+                            rects: <Rect>[doorLedgerRect],
                             order: 4,
                             anchorKey: const ValueKey<String>(
                               'room-door-portfolio',
@@ -8123,7 +8473,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: <Rect>[bookRect],
+                            rects: <Rect>[doorBookRect],
                             order: 5,
                             anchorKey: const ValueKey<String>(
                               'room-door-client-book',
@@ -8193,10 +8543,10 @@ class _OfficeRoom extends StatelessWidget {
                             // The door follows its board: at
                             // the standing place, and at the
                             // risen place while the radio
-                            // stands (the placement rule).
-                            rects: <Rect>[
-                              radioStanding ? staffRisenRect : staffRect,
-                            ],
+                            // stands (the placement rule) — and
+                            // at the painting's place while the
+                            // painted room stands.
+                            rects: <Rect>[doorStaffRect],
                             order: 7,
                             anchorKey: const ValueKey<String>(
                               'room-door-staffing',
@@ -8235,7 +8585,7 @@ class _OfficeRoom extends StatelessWidget {
                             size: size,
                             dress: dress,
                             sceneRects: doorRects,
-                            rects: <Rect>[exitRect],
+                            rects: <Rect>[doorExitRect],
                             order: 10,
                             labelAlign: _RoomLabelAlign.start,
                             anchorKey: const ValueKey<String>('room-door-exit'),
@@ -8246,7 +8596,7 @@ class _OfficeRoom extends StatelessWidget {
                           // surprise. They stand last in the
                           // room's order — play, after the
                           // house's business and the way out.
-                          for (int i = 0; i < drawerRects.length; i++)
+                          for (int i = 0; i < doorDrawerRects.length; i++)
                             _RoomDoor(
                               label: _drawerLabels[i],
                               semanticsLabel:
@@ -8257,7 +8607,7 @@ class _OfficeRoom extends StatelessWidget {
                               size: size,
                               dress: dress,
                               sceneRects: doorRects,
-                              rects: <Rect>[drawerRects[i]],
+                              rects: <Rect>[doorDrawerRects[i]],
                               order: 11.0 + i,
                               anchorKey: ValueKey<String>('room-drawer-$i'),
                             ),
@@ -8268,11 +8618,619 @@ class _OfficeRoom extends StatelessWidget {
                 ],
               );
             },
+              ),
+            ),
+            // The painted frame's foot rail (Decision 260;
+            // Mockup 53's composition): inside the frame,
+            // below the room, a slim navy rail carrying the
+            // firm's four standing facts — head broker,
+            // assistant, difficulty, broker pay — so the
+            // desktop surface is one screen, room and record
+            // together, with nothing below the frame. It
+            // stands only where the painted room stands.
+            if (paintedStanding && railFacts != null)
+              _PaintedFootRail(facts: railFacts!),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The quotations board's chalk in the painted room
+/// (Decision 260): the painting carries the slate and its
+/// frame, and the code lays the chalk on the slate's writing
+/// surface — the header, the rule, and the firm's own names
+/// and prices under the board law, in the coded board's own
+/// arrangement, with the chalk stick standing at the slate's
+/// lower right, as the painting sets it. On the founding
+/// morning the board stands empty under the board law, and
+/// the chalk is the ruled lines alone.
+class _PaintedBoardChalk extends StatelessWidget {
+  const _PaintedBoardChalk({required this.entries, required this.dress});
+
+  /// The board's chalk, under the board law.
+  final List<BoardEntry> entries;
+
+  /// The room's dress: the chalk takes the room's paper tone.
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    const double nameSize = 13;
+    final int split = (entries.length + 1) ~/ 2;
+    List<Widget> column(int from, int to) {
+      return <Widget>[
+        for (int i = from; i < to; i++) ...<Widget>[
+          if (i > from) const SizedBox(height: 3),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  entries[i].chalkName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: brandSerif(
+                    fontSize: nameSize,
+                    color: dress.paper,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                entries[i].priceText,
+                style: brandSerif(
+                  fontSize: nameSize,
+                  color: dress.paper,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          Container(height: 1, color: dress.paper.withValues(alpha: 0.28)),
+        ],
+      ];
+    }
+
+    return Container(
+      key: const ValueKey<String>('room-quotations-board'),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: 428,
+          height: 205,
+          child: Stack(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      'QUOTATIONS',
+                      style: brandSerif(
+                        fontSize: 14,
+                        color: dress.paper,
+                        letterSpacing: 5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Container(
+                      width: 118,
+                      height: 2,
+                      color: dress.paper.withValues(alpha: 0.45),
+                    ),
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: entries.isEmpty
+                          ? Row(
+                              children: <Widget>[
+                                for (int col = 0; col < 2; col++) ...<Widget>[
+                                  if (col > 0) const SizedBox(width: 18),
+                                  Expanded(
+                                    child: Column(
+                                      children: <Widget>[
+                                        for (
+                                          int row = 0;
+                                          row < 6;
+                                          row++
+                                        ) ...<Widget>[
+                                          if (row > 0) const Spacer(),
+                                          Container(
+                                            height: 2,
+                                            color: dress.paper.withValues(
+                                              alpha: 0.5,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            )
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: column(0, split),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: column(split, entries.length),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              // The chalk stick on the slate's lower ledge, at
+              // its right hand, as the painting sets it.
+              Positioned(
+                right: 14,
+                bottom: 1,
+                child: Transform.rotate(
+                  angle: -0.03,
+                  child: Container(
+                    width: 26,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: dress.paper,
+                      borderRadius: BorderRadius.circular(2),
+                      boxShadow: const <BoxShadow>[
+                        BoxShadow(
+                          color: Color(0x400F0803),
+                          blurRadius: 1,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The clock's hands and the calendar's leaf in the painted
+/// room (Decision 260): the painting carries the clock's case
+/// and face and the calendar page with its red band, and the
+/// code lays what changes — the hands at five past nine, the
+/// room's standing hour, in the coded face's own form, and
+/// the date leaf on the page. The leaf follows the coded
+/// form (the month on the band, the day large in the deep
+/// rust, the weekday plain beneath it) at the painting's
+/// measure: the year rides the band under the month, and the
+/// form completes above the assistant's panel, as the coded
+/// form completes above it. The pad's printed month grid
+/// stands in neither room's reading — in the coded room it
+/// is dressing below the form, largely behind her panel; on
+/// the painted page it would stand wholly behind it, and it
+/// is left unlaid.
+class _PaintedClockCalendar extends StatelessWidget {
+  const _PaintedClockCalendar({
+    super.key,
+    required this.date,
+    required this.dress,
+    required this.size,
+  });
+
+  final GameDate date;
+
+  /// The room's dress: the leaf takes the room's paper, ink,
+  /// and word red, as the coded leaf does.
+  final _RoomDress dress;
+
+  /// The scene's size, against which the painted clock and
+  /// page are laid at their measured fractions.
+  final Size size;
+
+  @override
+  Widget build(BuildContext context) {
+    final String weekday =
+        kWeekdayNames[DateTime(date.year, date.month, date.day).weekday - 1];
+    final double side = _OfficeRoom._paintedClockSide * size.height;
+    final Offset center = Offset(
+      _OfficeRoom._paintedClockCenter.dx * size.width,
+      _OfficeRoom._paintedClockCenter.dy * size.height,
+    );
+    return Stack(
+      children: <Widget>[
+        Positioned(
+          left: center.dx - side / 2,
+          top: center.dy - side / 2,
+          width: side,
+          height: side,
+          child: _PaintedClockHands(dress: dress),
+        ),
+        Positioned(
+          // The leaf stands on the painting's calendar page
+          // (its measure stands with the rect tables): the
+          // form is laid from the page's red band, at the
+          // band's own top.
+          left: size.width * _OfficeRoom._paintedCalendarPageRect.left,
+          top: size.height * 0.216,
+          width: size.width * _OfficeRoom._paintedCalendarPageRect.width,
+          height: size.height * 0.197,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 101,
+              height: 140,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // The month on the painting's red band, the
+                  // year beneath it in the band's own field.
+                  SizedBox(
+                    height: 33,
+                    child: Stack(
+                      children: <Widget>[
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 3,
+                          child: Text(
+                            kMonthNames[date.month - 1].toUpperCase(),
+                            textAlign: TextAlign.center,
+                            style: brandSerif(
+                              fontSize: 11,
+                              color: dress.paper,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.5,
+                              height: 1.15,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 2,
+                          child: Text(
+                            '${date.year}',
+                            textAlign: TextAlign.center,
+                            style: brandSerif(
+                              fontSize: 8,
+                              color: dress.paper.withValues(alpha: 0.92),
+                              height: 1.15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${date.day}',
+                    style: brandSerif(
+                      fontSize: 17,
+                      color: dress.wordRed,
+                      fontWeight: FontWeight.w700,
+                      height: 1.05,
+                    ),
+                  ),
+                  Container(
+                    width: 54,
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(vertical: 1),
+                    color: dress.ink.withValues(alpha: 0.35),
+                  ),
+                  Text(
+                    weekday,
+                    style: brandSerif(
+                      fontSize: 9.5,
+                      color: dress.ink,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The clock's hands alone, in the coded face's form (five
+/// past nine, the room's standing hour; _ClockFace): the
+/// painting carries the face and its numerals, and the hands
+/// and the brass center are laid over it.
+class _PaintedClockHands extends StatelessWidget {
+  const _PaintedClockHands({required this.dress});
+
+  /// The room's dress: the hands take the room's ink.
+  final _RoomDress dress;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double side = constraints.biggest.shortestSide;
+        final Offset center = Offset(side / 2, side / 2);
+        Widget hand(double degrees, double length, double width) {
+          return Positioned(
+            left: center.dx - width / 2,
+            top: center.dy - length,
+            width: width,
+            height: length,
+            child: Transform.rotate(
+              angle: degrees * math.pi / 180,
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: dress.ink,
+                  borderRadius: BorderRadius.circular(width / 2),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Stack(
+          children: <Widget>[
+            hand(272.5, side * 0.24, side * 0.045),
+            hand(30, side * 0.40, side * 0.033),
+            Center(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: kBrassDeep,
+                  shape: BoxShape.circle,
+                ),
+                child: SizedBox(width: side * 0.09, height: side * 0.09),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The firm's line on the painted brass plate (Decision
+/// 260): the painting carries the plaque with its field left
+/// blank, and the code lays the firm's name and its standing
+/// line in the field, in the plate's own dark lettering at
+/// the painting's measure.
+class _PaintedPlateText extends StatelessWidget {
+  const _PaintedPlateText({required this.firmName, required this.line});
+
+  final String firmName;
+
+  /// The standing line: the date in full and the firm's cash,
+  /// in the nameplate's own form.
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: 187,
+        height: 33,
+        child: Stack(
+          children: <Widget>[
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 2,
+              child: Text(
+                firmName,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: brandSerif(
+                  fontSize: 13.5,
+                  color: const Color(0xFF3A2410),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                  height: 1.15,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 2,
+              child: Text(
+                line,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: brandSerif(
+                  fontSize: 8.5,
+                  color: const Color(0xFF4A2E14),
+                  height: 1.15,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The painted frame's foot rail (Decision 260; Mockup 53's
+/// composition): a slim navy rail inside the frame, below
+/// the room, carrying the firm's four standing facts — the
+/// head broker, the assistant with her standing title, the
+/// difficulty, and the broker pay in its short form — labels
+/// in brass over values in cream, in the frame harness's
+/// measures. The facts stand here and nowhere else on the
+/// page: the record column below the frame leaves them to
+/// the rail.
+class _PaintedFootRail extends StatelessWidget {
+  const _PaintedFootRail({required this.facts});
+
+  final _RailFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(int flex, String label, String value) {
+      return Expanded(
+        flex: flex,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: brandSerif(
+                fontSize: 10.5,
+                color: kBrassGold,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.8,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: brandSerif(
+                  fontSize: 15.5,
+                  color: kPaperCream,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget divider() {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Container(
+          width: 1,
+          height: 34,
+          color: kBrassDeep.withValues(alpha: 0.65),
+        ),
+      );
+    }
+
+    return Container(
+      height: 54,
+      decoration: const BoxDecoration(
+        color: kBrandNavy,
+        border: Border(top: BorderSide(color: kBrassGold, width: 2.5)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Row(
+        children: <Widget>[
+          cell(1, 'Head Broker', facts.headBroker),
+          divider(),
+          cell(2, 'Assistant', facts.assistant),
+          divider(),
+          cell(1, 'Difficulty', facts.difficulty),
+          divider(),
+          cell(1, 'Broker Pay', facts.brokerPay),
+        ],
+      ),
+    );
+  }
+}
+
+/// The banker's lamp's glow in the painted room: a warm
+/// light standing over the painting where the painted shade
+/// hangs, and its lit pool on the desk beneath. Still life,
+/// laid once — the painting's own light, warmed by the code.
+class _LampGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect glow = Rect.fromCenter(
+      center: Offset(size.width * 0.5, size.height * 0.40),
+      width: size.width * 0.92,
+      height: size.height * 0.62,
+    );
+    canvas.drawOval(
+      glow,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: <Color>[Color(0x59FFDF9E), Color(0x00FFDF9E)],
+        ).createShader(glow),
+    );
+    final Rect pool = Rect.fromCenter(
+      center: Offset(size.width * 0.5, size.height * 0.80),
+      width: size.width * 0.70,
+      height: size.height * 0.30,
+    );
+    canvas.drawOval(
+      pool,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: <Color>[Color(0x33FFD98A), Color(0x00FFD98A)],
+        ).createShader(pool),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// The ticker's tape in the painted room: a strip of the
+/// room's paper spilling from the painted dome's slot, over
+/// the desk, and curling at the desk's edge — the coded life
+/// the layer rule names, standing still over the painting.
+class _TapeSpillPainter extends CustomPainter {
+  const _TapeSpillPainter({required this.paper});
+
+  /// The tape's paper tone, from the room's dress.
+  final Color paper;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+    final Path strip = Path()
+      ..moveTo(w * 0.80, h * 0.10)
+      ..cubicTo(w * 0.62, h * 0.30, w * 0.38, h * 0.52, w * 0.24, h * 0.74)
+      ..quadraticBezierTo(w * 0.18, h * 0.86, w * 0.27, h * 0.93);
+    canvas.drawPath(
+      strip,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.125
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0x590F0803),
+    );
+    canvas.drawPath(
+      strip,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.105
+        ..strokeCap = StrokeCap.round
+        ..color = paper.withValues(alpha: 0.92),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Where a door's nameplate hangs against its fixture: centered

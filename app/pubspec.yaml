@@ -282,6 +282,12 @@ flutter:
     # The approved Mockup 1 office scene (v2), the title screen's
     # living backdrop under its navy treatment.
     - assets/images/office-1926.webp
+    # The painted founding room (Decision 260): the Era 1
+    # office at its founding standing, painted as one asset
+    # with its blanks left for the code's own hand — the
+    # slate, the calendar leaf, the clock's hands, and the
+    # brass plate's line are drawn by the room at run time.
+    - assets/images/office-1926-founding.webp
     # The license text the footer's license link opens (Decision
     # 79): the repository's own LICENSE, verbatim.
     - assets/legal/polyform-noncommercial-1.0.0.txt

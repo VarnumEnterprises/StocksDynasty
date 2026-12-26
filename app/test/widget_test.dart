@@ -13106,12 +13106,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Saturday the 2nd'), findsNothing);
-    final double staffTopStanding = tester
-        .getTopLeft(find.byKey(const ValueKey<String>('room-door-staffing')))
-        .dy;
-
-    // The fixtures stand: the screen's lease taken, the
-    // service converted, the set bought.
+    // The screen's lease taken and the service converted:
+    // the room in its drawn form, its staff board at the
+    // standing place. (The founding morning itself stands
+    // in the room's painted form, Decision 260, where the
+    // board's door follows the painting; the board's rise
+    // is a standing of the drawn room, and it is measured
+    // here, between the drawn standings where it happens.)
     session.house!.fixtures.add(
       const OwnedFixture(
         fixtureID: 'trans-lux',
@@ -13121,6 +13122,13 @@ void main() {
       ),
     );
     session.house!.tickerForm = TickerForm.blackBox;
+    await tester.pumpWidget(MaterialApp(home: OfficePage(session: session)));
+    await tester.pumpAndSettle();
+    final double staffTopStanding = tester
+        .getTopLeft(find.byKey(const ValueKey<String>('room-door-staffing')))
+        .dy;
+
+    // The set bought: the board rises over it.
     session.house!.fixtures.add(
       const OwnedFixture(
         fixtureID: 'radio-console',
