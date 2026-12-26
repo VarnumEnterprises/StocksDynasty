@@ -1,0 +1,731 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { periodAudio } from "./audio/periodAudio";
+import { FoundingScreen } from "./components/FoundingScreen";
+import { OfficeScreen } from "./components/OfficeScreen";
+import { TitleScreen } from "./components/TitleScreen";
+import { DeskTrayModal } from "./components/modals/DeskTrayModal";
+import { ClientBookModal } from "./components/modals/ClientBookModal";
+import { LedgerModal } from "./components/modals/LedgerModal";
+import { MorningPaperModal } from "./components/modals/MorningPaperModal";
+import {
+  NewIssuesVentureModal,
+  type SyndicateDeskTab,
+} from "./components/modals/NewIssuesVentureModal";
+import { StockTickerModal } from "./components/modals/StockTickerModal";
+import { TickerCatalogModal } from "./components/modals/TickerCatalogModal";
+import { TradeModal } from "./components/modals/TradeModal";
+import { AssistantDrawer } from "./components/overlays/AssistantDrawer";
+import { EncyclopediaDrawer } from "./components/overlays/EncyclopediaDrawer";
+import { formatDateMedium } from "./engine/formatting";
+import {
+  advanceByStepMode,
+  clearSavedGame,
+  createNewGame,
+  decideNewIssue,
+  decideVenture,
+  decideVentureCircular,
+  ensureFullGameBooks,
+  executeClientOrder,
+  executeFirmTrade,
+  executeKeyClientPendingOrder,
+  indexEraData,
+  isCrashPeriod,
+  loadGameFromStorage,
+  placeKeyClientTrade,
+  purchaseTransLux,
+  saveGameToStorage,
+} from "./engine/marketEngine";
+import type {
+  AssistantId,
+  BrokerAppearance,
+  CompanyDescriptionsFile,
+  EraClientRosterFile,
+  GameState,
+  LoadedEraData,
+  MarketPack,
+  NewsDeck,
+  StartingTier,
+  StepMode,
+} from "./engine/types";
+
+type ScreenName = "title" | "founding" | "office";
+
+type ActiveFolio =
+  | null
+  | { kind: "ledger" }
+  | { kind: "trade"; companyID: string | null }
+  | { kind: "clients" }
+  | { kind: "newIssues"; tab: SyndicateDeskTab }
+  | { kind: "ticker" }
+  | { kind: "catalog" };
+
+type ActiveDrawer =
+  | null
+  | { kind: "tray" }
+  | { kind: "assistant" }
+  | { kind: "encyclopedia"; conceptId: string | null };
+
+declare global {
+  interface Window {
+    __manusSetGamePreviewStatus?: (
+      status: "loading" | "ready" | "failed"
+    ) => void;
+  }
+}
+
+export const App: React.FC = () => {
+  const [data, setData] = useState<LoadedEraData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [screen, setScreen] = useState<ScreenName>("title");
+  const [savedGame, setSavedGame] = useState<GameState | null>(() =>
+    loadGameFromStorage()
+  );
+  const [gameState, setGameState] = useState<GameState | null>(null);
+  const [activeFolio, setActiveFolio] = useState<ActiveFolio>(null);
+  const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>(null);
+  const [paperOpen, setPaperOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [pulseTick, setPulseTick] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  // Tracks the pre-session persisted snapshot so "Quit to Menu Without Saving" is authentic
+  const sessionBaselineRef = useRef<GameState | null>(savedGame);
+  const suppressAutoSaveRef = useRef(false);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4200);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  // Load unmodified real Era 1 JSON data packs
+  useEffect(() => {
+    let active = true;
+    const loadPacks = async () => {
+      try {
+        const [packRes, newsRes, descRes, clientsRes] = await Promise.all([
+          fetch("./data/pack-trial-era1.json"),
+          fetch("./data/news-deck-trial-era1.json"),
+          fetch("./data/company-descriptions-trial.json"),
+          fetch("./data/era1-clients.json"),
+        ]);
+        if (!packRes.ok || !newsRes.ok || !descRes.ok || !clientsRes.ok) {
+          throw new Error("One or more Era 1 data files could not be loaded.");
+        }
+        const [pack, news, descriptions, clientRoster] = (await Promise.all([
+          packRes.json(),
+          newsRes.json(),
+          descRes.json(),
+          clientsRes.json(),
+        ])) as [
+          MarketPack,
+          NewsDeck,
+          CompanyDescriptionsFile,
+          EraClientRosterFile,
+        ];
+
+        if (!active) return;
+        setData(indexEraData(pack, news, descriptions, clientRoster));
+        window.__manusSetGamePreviewStatus?.("ready");
+      } catch (err) {
+        if (!active) return;
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load Era 1 market data."
+        );
+        window.__manusSetGamePreviewStatus?.("failed");
+      }
+    };
+    void loadPacks();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist save automatically during active office play unless discarding session
+  useEffect(() => {
+    if (suppressAutoSaveRef.current) {
+      suppressAutoSaveRef.current = false;
+      return;
+    }
+    if (screen === "office" && gameState) {
+      saveGameToStorage(gameState);
+      setSavedGame(gameState);
+    }
+  }, [gameState, screen]);
+
+  // Manage October–November 1929 storm ambience cleanly
+  useEffect(() => {
+    const active =
+      screen === "office" &&
+      gameState !== null &&
+      isCrashPeriod(gameState.currentDate);
+    periodAudio.setCrashStormAmbience(active);
+    return () => {
+      periodAudio.setCrashStormAmbience(false);
+    };
+  }, [screen, gameState]);
+
+  // Layered Escape closing: Tier 1 Drawer first -> Focused Paper -> Tier 2 Folio
+  useEffect(() => {
+    if (screen !== "office") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (activeDrawer !== null) {
+        e.preventDefault();
+        setActiveDrawer(null);
+      } else if (paperOpen) {
+        e.preventDefault();
+        setPaperOpen(false);
+      } else if (activeFolio !== null) {
+        e.preventDefault();
+        setActiveFolio(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [screen, activeDrawer, paperOpen, activeFolio]);
+
+  const closeAllOverlays = () => {
+    setActiveDrawer(null);
+    setActiveFolio(null);
+    setPaperOpen(false);
+  };
+
+  const handleFoundFirm = (config: {
+    firmName: string;
+    tier: StartingTier;
+    broker: BrokerAppearance;
+    assistantId: AssistantId;
+  }) => {
+    if (!data) return;
+    sessionBaselineRef.current = savedGame;
+    const fresh = createNewGame(data, config);
+    setGameState(fresh);
+    closeAllOverlays();
+    setScreen("office");
+    periodAudio.playTickerClatter(false);
+    showToast(
+      `${fresh.firmName} opened for business on Saturday, January 2, 1926.`
+    );
+  };
+
+  const handleContinueSaved = () => {
+    if (!savedGame || !data) return;
+    const hydrated = ensureFullGameBooks(data, savedGame);
+    sessionBaselineRef.current = hydrated;
+    setGameState(hydrated);
+    closeAllOverlays();
+    setScreen("office");
+    periodAudio.playPaperFold();
+    showToast(
+      `Reopened ${hydrated.firmName} on ${formatDateMedium(hydrated.currentDate)}.`
+    );
+  };
+
+  const handleClearSaved = () => {
+    clearSavedGame();
+    setSavedGame(null);
+    sessionBaselineRef.current = null;
+  };
+
+  const handleSaveAndQuit = () => {
+    if (gameState) {
+      saveGameToStorage(gameState);
+      setSavedGame(gameState);
+      sessionBaselineRef.current = gameState;
+    }
+    closeAllOverlays();
+    setScreen("title");
+  };
+
+  const handleQuitWithoutSaving = () => {
+    suppressAutoSaveRef.current = true;
+    const baseline = sessionBaselineRef.current;
+    if (baseline) {
+      saveGameToStorage(baseline);
+      setSavedGame(baseline);
+    } else {
+      clearSavedGame();
+      setSavedGame(null);
+    }
+    closeAllOverlays();
+    setGameState(null);
+    setScreen("title");
+  };
+
+  const handleAdvanceCalendar = () => {
+    if (!data || !gameState) return;
+    const result = advanceByStepMode(data, gameState);
+    setGameState(result.state);
+    setPulseTick((n) => n + 1);
+
+    const crashNow = isCrashPeriod(result.state.currentDate);
+    periodAudio.playCalendarTurn();
+    periodAudio.playTickerClatter(crashNow || result.pausedByEvent !== null);
+
+    if (result.pausedByEvent) {
+      periodAudio.playPanicBell();
+      setActiveDrawer(null);
+      setPaperOpen(true);
+      showToast(
+        `Special Edition — ${result.pausedByEvent.title} (${formatDateMedium(result.state.currentDate)}).`
+      );
+    } else if (result.state.eraComplete) {
+      setPaperOpen(false);
+      setActiveFolio({ kind: "ledger" });
+      showToast("Era 1 Complete — December 26, 1936.");
+    } else if (result.state.insolvent) {
+      setPaperOpen(false);
+      setActiveFolio({ kind: "ledger" });
+      showToast("Clearing House Notice — House Capital Exhausted.");
+    } else if (result.weeksStepped > 1) {
+      showToast(
+        `Stepped ${result.weeksStepped} Saturdays to ${formatDateMedium(result.state.currentDate)}.`
+      );
+    }
+  };
+
+  const handleExecuteTrade = (
+    companyID: string,
+    side: "buy" | "sell",
+    shares: number
+  ) => {
+    if (!data || !gameState) return;
+    const res = executeFirmTrade(data, gameState, companyID, side, shares);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleExecuteClientOrder = () => {
+    if (!data || !gameState) return;
+    const res = executeClientOrder(data, gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleDecideVenture = (take: boolean) => {
+    if (!gameState) return;
+    const res = decideVenture(gameState, take);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleExecuteKeyClientPendingOrder = (clientId: string) => {
+    if (!data || !gameState) return;
+    const res = executeKeyClientPendingOrder(data, gameState, clientId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handlePlaceKeyClientTrade = (
+    clientId: string,
+    companyID: string,
+    side: "buy" | "sell",
+    shares: number
+  ) => {
+    if (!data || !gameState) return;
+    const res = placeKeyClientTrade(
+      data,
+      gameState,
+      clientId,
+      companyID,
+      side,
+      shares
+    );
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleDecideOffering = (
+    offeringID: string,
+    bookKey: string,
+    take: boolean,
+    requestedShares?: number
+  ) => {
+    if (!data || !gameState) return;
+    const res = decideNewIssue(
+      data,
+      gameState,
+      offeringID,
+      bookKey,
+      take,
+      requestedShares
+    );
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleDecideVentureCircular = (ventureID: string, accept: boolean) => {
+    if (!data || !gameState) return;
+    const res = decideVentureCircular(data, gameState, ventureID, accept);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handlePurchaseTransLux = () => {
+    if (!gameState) return;
+    const res = purchaseTransLux(gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+      periodAudio.playTickerClatter(false);
+    }
+    showToast(res.message);
+  };
+
+  const handleOpenPaper = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(true);
+    if (gameState) {
+      setGameState({ ...gameState, lastPaperReadDate: gameState.currentDate });
+    }
+  };
+
+  const handleOpenLedger = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "ledger" });
+  };
+
+  const handleOpenTrade = (companyID?: string) => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "trade", companyID: companyID ?? null });
+  };
+
+  const handleOpenClients = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "clients" });
+  };
+
+  const handleOpenNewIssues = (tab: SyndicateDeskTab = "newIssues") => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "newIssues", tab });
+  };
+
+  const handleOpenTicker = () => {
+    periodAudio.playTickerClatter(false);
+    setPaperOpen(false);
+    setActiveFolio({ kind: "ticker" });
+  };
+
+  const handleOpenCatalog = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "catalog" });
+  };
+
+  const handleOpenTray = () => {
+    periodAudio.playPaperFold();
+    setActiveDrawer({ kind: "tray" });
+  };
+
+  const handleOpenAssistant = () => {
+    periodAudio.playPaperFold();
+    setActiveDrawer({ kind: "assistant" });
+  };
+
+  const handleOpenEncyclopedia = (conceptId?: string) => {
+    periodAudio.playPaperFold();
+    setActiveDrawer({ kind: "encyclopedia", conceptId: conceptId ?? null });
+  };
+
+  const handleChangeStepMode = (mode: StepMode) => {
+    if (!gameState) return;
+    setGameState({ ...gameState, stepMode: mode });
+    showToast(
+      mode === "weekly"
+        ? "Calendar set to Weekly pace (one Saturday per step)."
+        : "Calendar set to Monthly pace (steps every intermediate Saturday and pauses on market events)."
+    );
+  };
+
+  const handleToggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    periodAudio.setMuted(next);
+  };
+
+  if (loadError) {
+    return (
+      <main className="title-screen">
+        <section className="title-card">
+          <h1 className="title-heading">Stocks Dynasty</h1>
+          <p className="title-subcopy" role="alert">
+            {loadError}
+          </p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!data) {
+    return (
+      <main className="title-screen">
+        <section className="title-card">
+          <img
+            src="./art/logo-crown.png"
+            alt="Stocks Dynasty Crown"
+            className="title-logo"
+          />
+          <h1 className="title-heading">Stocks Dynasty</h1>
+          <p className="title-tagline">Opening The Era 1 Ledger...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (screen === "title") {
+    return (
+      <TitleScreen
+        savedGame={savedGame}
+        onStartNew={() => setScreen("founding")}
+        onContinueSaved={handleContinueSaved}
+        onClearSaved={handleClearSaved}
+      />
+    );
+  }
+
+  if (screen === "founding") {
+    return (
+      <FoundingScreen
+        onBack={() => setScreen("title")}
+        onFoundFirm={handleFoundFirm}
+      />
+    );
+  }
+
+  if (!gameState) {
+    return null;
+  }
+
+  const hasActiveOverlay =
+    activeFolio !== null || activeDrawer !== null || paperOpen;
+  const hasOpenFolioOrPaper = activeFolio !== null || paperOpen;
+  const drawerOpen = activeDrawer !== null;
+
+  return (
+    <>
+      <OfficeScreen
+        data={data}
+        state={gameState}
+        muted={muted}
+        reducedMotion={reducedMotion}
+        toastMessage={toast}
+        pulseTick={pulseTick}
+        hasActiveOverlay={hasActiveOverlay}
+        onAdvanceCalendar={handleAdvanceCalendar}
+        onChangeStepMode={handleChangeStepMode}
+        onToggleMute={handleToggleMute}
+        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
+        onOpenPaper={handleOpenPaper}
+        onOpenLedger={handleOpenLedger}
+        onOpenTrade={handleOpenTrade}
+        onOpenClients={handleOpenClients}
+        onOpenNewIssues={handleOpenNewIssues}
+        onOpenTray={handleOpenTray}
+        onOpenTicker={handleOpenTicker}
+        onOpenCatalog={handleOpenCatalog}
+        onOpenAssistant={handleOpenAssistant}
+        onOpenEncyclopedia={handleOpenEncyclopedia}
+        onSaveAndQuit={handleSaveAndQuit}
+        onQuitWithoutSaving={handleQuitWithoutSaving}
+      />
+
+      {/* Tier 2 Framed Desk Folios */}
+      {activeFolio?.kind === "ledger" && (
+        <LedgerModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onTradeCompany={(companyID) =>
+            setActiveFolio({ kind: "trade", companyID })
+          }
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "clients" && (
+        <ClientBookModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onExecutePendingOrder={handleExecuteKeyClientPendingOrder}
+          onPlaceClientTrade={handlePlaceKeyClientTrade}
+          onTradeCompany={(companyID) =>
+            setActiveFolio({ kind: "trade", companyID })
+          }
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "newIssues" && (
+        <NewIssuesVentureModal
+          data={data}
+          state={gameState}
+          initialTab={activeFolio.tab}
+          drawerOpen={drawerOpen}
+          onDecideOffering={handleDecideOffering}
+          onDecideVentureCircular={handleDecideVentureCircular}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "trade" && (
+        <TradeModal
+          data={data}
+          state={gameState}
+          initialCompanyId={activeFolio.companyID}
+          drawerOpen={drawerOpen}
+          onExecuteTrade={handleExecuteTrade}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "ticker" && (
+        <StockTickerModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onTradeCompany={(companyID) =>
+            setActiveFolio({ kind: "trade", companyID })
+          }
+          onOpenCatalog={() => setActiveFolio({ kind: "catalog" })}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "catalog" && (
+        <TickerCatalogModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onPurchaseTransLux={handlePurchaseTransLux}
+          onOpenTicker={() => setActiveFolio({ kind: "ticker" })}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {/* Focused Reader Modal: The Morning Paper */}
+      {paperOpen && (
+        <MorningPaperModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setPaperOpen(false)}
+        />
+      )}
+
+      {/* Tier 1 Contextual Side Drawers (can sit side-by-side beside any Tier 2 Folio) */}
+      {activeDrawer?.kind === "tray" && (
+        <DeskTrayModal
+          data={data}
+          state={gameState}
+          hasOpenFolio={hasOpenFolioOrPaper}
+          onExecuteClientOrder={handleExecuteClientOrder}
+          onDecideVenture={handleDecideVenture}
+          onOpenClientBook={() => {
+            setActiveDrawer(null);
+            handleOpenClients();
+          }}
+          onOpenNewIssuesDesk={() => {
+            setActiveDrawer(null);
+            handleOpenNewIssues("newIssues");
+          }}
+          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      )}
+
+      {activeDrawer?.kind === "assistant" && (
+        <AssistantDrawer
+          data={data}
+          state={gameState}
+          hasOpenFolio={hasOpenFolioOrPaper}
+          onOpenTrade={() => {
+            setActiveDrawer(null);
+            handleOpenTrade();
+          }}
+          onOpenLedger={() => {
+            setActiveDrawer(null);
+            handleOpenLedger();
+          }}
+          onOpenTray={handleOpenTray}
+          onOpenCatalog={() => {
+            setActiveDrawer(null);
+            handleOpenCatalog();
+          }}
+          onOpenPaper={() => {
+            setActiveDrawer(null);
+            handleOpenPaper();
+          }}
+          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onClose={() => setActiveDrawer(null)}
+        />
+      )}
+
+      {activeDrawer?.kind === "encyclopedia" && (
+        <EncyclopediaDrawer
+          selectedConceptId={activeDrawer.conceptId}
+          hasOpenFolio={hasOpenFolioOrPaper}
+          onSelectConcept={(conceptId) =>
+            setActiveDrawer({ kind: "encyclopedia", conceptId })
+          }
+          onClose={() => setActiveDrawer(null)}
+        />
+      )}
+    </>
+  );
+};

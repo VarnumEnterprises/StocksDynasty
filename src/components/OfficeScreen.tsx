@@ -1,0 +1,810 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ASSISTANTS,
+  getAssistantBriefing,
+  getListedCompanies,
+  getMarketMood,
+  getNetWorthCents,
+  getPackPriceUnit,
+  getPreviousPriceBeforeDate,
+  getPriceOnDate,
+  getPublishedNews,
+  isCrashPeriod,
+  isTransLuxAvailable,
+} from "../engine/marketEngine";
+import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import {
+  getOfferingStandingOnDate,
+  getOpenVentureCirculars,
+} from "../engine/offeringsAndVentures";
+import {
+  formatDateMedium,
+  formatMoney,
+  formatQuotation,
+  formatSignedQuotationChange,
+  getCalendarParts,
+} from "../engine/formatting";
+import {
+  getHotspotById,
+  getRoomLayoutForEra,
+  type HotspotRect,
+  type OfficeHotspotId,
+} from "../config/roomLayouts";
+import type { GameState, LoadedEraData, StepMode } from "../engine/types";
+import { BrokerPortrait } from "./BrokerPortrait";
+import { PixiOfficeScene } from "./PixiOfficeScene";
+
+interface OfficeScreenProps {
+  data: LoadedEraData;
+  state: GameState;
+  muted: boolean;
+  reducedMotion: boolean;
+  toastMessage: string | null;
+  pulseTick: number;
+  hasActiveOverlay: boolean;
+  onAdvanceCalendar: () => void;
+  onChangeStepMode: (mode: StepMode) => void;
+  onToggleMute: () => void;
+  onToggleReducedMotion: () => void;
+  onOpenPaper: () => void;
+  onOpenLedger: () => void;
+  onOpenTrade: (companyID?: string) => void;
+  onOpenClients: () => void;
+  onOpenNewIssues: (tab?: "newIssues" | "ventureDesk" | "ventureLedger") => void;
+  onOpenTray: () => void;
+  onOpenTicker: () => void;
+  onOpenCatalog: () => void;
+  onOpenAssistant: () => void;
+  onOpenEncyclopedia: (conceptId?: string) => void;
+  onSaveAndQuit: () => void;
+  onQuitWithoutSaving: () => void;
+}
+
+export const OfficeScreen: React.FC<OfficeScreenProps> = ({
+  data,
+  state,
+  muted,
+  reducedMotion,
+  toastMessage,
+  pulseTick,
+  hasActiveOverlay,
+  onAdvanceCalendar,
+  onChangeStepMode,
+  onToggleMute,
+  onToggleReducedMotion,
+  onOpenPaper,
+  onOpenLedger,
+  onOpenTrade,
+  onOpenClients,
+  onOpenNewIssues,
+  onOpenTray,
+  onOpenTicker,
+  onOpenCatalog,
+  onOpenAssistant,
+  onOpenEncyclopedia,
+  onSaveAndQuit,
+  onQuitWithoutSaving,
+}) => {
+  const layout = useMemo(() => getRoomLayoutForEra(1), []);
+  const [hovered, setHovered] = useState<OfficeHotspotId>(null);
+  const [calendarTurning, setCalendarTurning] = useState(false);
+  const [exitPopoverOpen, setExitPopoverOpen] = useState(false);
+
+  const unit = getPackPriceUnit(data);
+  const listedCompanies = useMemo(
+    () => getListedCompanies(data, state.currentDate),
+    [data, state.currentDate]
+  );
+
+  const netWorthCents = useMemo(
+    () => getNetWorthCents(data, state),
+    [data, state]
+  );
+
+  const crashActive = isCrashPeriod(state.currentDate);
+  const mood = getMarketMood(state.currentDate);
+  const cal = getCalendarParts(state.currentDate);
+  const assistant = ASSISTANTS[state.assistantId];
+  const briefing = useMemo(
+    () => getAssistantBriefing(data, state),
+    [data, state]
+  );
+
+  const latestNewsDate = useMemo(() => {
+    const items = getPublishedNews(data, state.currentDate);
+    return items[0]?.isoDate ?? null;
+  }, [data, state.currentDate]);
+
+  const unreadPaper =
+    latestNewsDate !== null &&
+    (state.lastPaperReadDate === null ||
+      latestNewsDate > state.lastPaperReadDate);
+
+  const pendingTrayItems =
+    (state.client.activeOrder?.status === "pending" ? 1 : 0) +
+    (state.venture.status === "offered" ? 1 : 0);
+  const pendingClientOrders = getPendingKeyClientOrdersCount(state.clientBook);
+  const openIpoCount = data.offerings.filter(
+    (o) =>
+      getOfferingStandingOnDate(o, state.newIssuesBook, state.currentDate) ===
+      "open"
+  ).length;
+  const openVentureCount = getOpenVentureCirculars(
+    data.ventureCatalog,
+    state.ventureBook,
+    state.currentDate
+  ).length;
+  const openSyndicateItems = openIpoCount + openVentureCount;
+
+  const transLuxReady = isTransLuxAvailable(state);
+  const clockLocked = state.insolvent || state.eraComplete;
+
+  const boardRows = useMemo(() => {
+    return listedCompanies.map((company) => {
+      const price = getPriceOnDate(data, company.id, state.currentDate) ?? 0;
+      const prev = getPreviousPriceBeforeDate(
+        data,
+        company.id,
+        state.currentDate
+      );
+      const delta = prev === null ? 0 : price - prev;
+      const change = formatSignedQuotationChange(delta, unit);
+      return {
+        id: company.id,
+        abbr:
+          company.eraAbbreviation ??
+          company.modernSymbol ??
+          company.name.slice(0, 4).toUpperCase(),
+        name: company.name,
+        priceStr: formatQuotation(price, unit, false),
+        change,
+      };
+    });
+  }, [data, listedCompanies, state.currentDate, unit]);
+
+  const tickerRibbonText = useMemo(() => {
+    return boardRows
+      .map((r) => `${r.abbr} ${r.priceStr} ${r.change.symbol}`)
+      .join("   ·   ");
+  }, [boardRows]);
+
+  const triggerCalendarTurn = () => {
+    if (clockLocked) return;
+    setCalendarTurning(true);
+    onAdvanceCalendar();
+    window.setTimeout(() => setCalendarTurning(false), 260);
+  };
+
+  // Close Exit Door popover if another overlay opens
+  useEffect(() => {
+    if (hasActiveOverlay && exitPopoverOpen) {
+      setExitPopoverOpen(false);
+    }
+  }, [hasActiveOverlay, exitPopoverOpen]);
+
+  // Single-key shortcuts when no overlay or input is active
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+
+      if (e.key === "Escape" && exitPopoverOpen && !hasActiveOverlay) {
+        e.preventDefault();
+        setExitPopoverOpen(false);
+        return;
+      }
+
+      if (hasActiveOverlay) return;
+
+      const key = e.key.toLowerCase();
+      if (e.code === "Space" || key === "w") {
+        e.preventDefault();
+        if (key === "w" && state.stepMode !== "weekly") {
+          onChangeStepMode("weekly");
+        }
+        triggerCalendarTurn();
+      } else if (key === "m") {
+        e.preventDefault();
+        if (state.stepMode !== "monthly") {
+          onChangeStepMode("monthly");
+        }
+        triggerCalendarTurn();
+      } else if (key === "1" || key === "t") {
+        e.preventDefault();
+        onOpenTrade();
+      } else if (key === "2" || key === "l") {
+        e.preventDefault();
+        onOpenLedger();
+      } else if (key === "3" || key === "c") {
+        e.preventDefault();
+        onOpenClients();
+      } else if (key === "4" || key === "v") {
+        e.preventDefault();
+        onOpenNewIssues("newIssues");
+      } else if (key === "8") {
+        e.preventDefault();
+        onOpenTray();
+      } else if (key === "5") {
+        e.preventDefault();
+        onOpenCatalog();
+      } else if (key === "6") {
+        e.preventDefault();
+        onOpenTicker();
+      } else if (key === "9") {
+        e.preventDefault();
+        onOpenEncyclopedia();
+      } else if (key === "n" || key === "p") {
+        e.preventDefault();
+        onOpenPaper();
+      } else if (key === "a") {
+        e.preventDefault();
+        onOpenAssistant();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setExitPopoverOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const brokerMood: "calm" | "worried" | "triumph" =
+    crashActive || state.insolvent
+      ? "worried"
+      : state.eraComplete || netWorthCents > state.startingCashCents * 1.25
+        ? "triumph"
+        : "calm";
+
+  const activeHotspot: HotspotRect | null = useMemo(
+    () => getHotspotById(layout, hovered),
+    [layout, hovered]
+  );
+
+  const mirrorHotspots = useMemo(
+    () =>
+      layout.hotspots.filter(
+        (h) => h.id !== "chalkboard" && h.id !== "calendar"
+      ),
+    [layout]
+  );
+
+  const activateHotspot = (hotspot: HotspotRect) => {
+    switch (hotspot.surface) {
+      case "trade":
+        onOpenTrade();
+        break;
+      case "ledger":
+        onOpenLedger();
+        break;
+      case "clients":
+        onOpenClients();
+        break;
+      case "newIssues":
+        onOpenNewIssues("newIssues");
+        break;
+      case "ticker":
+        onOpenTicker();
+        break;
+      case "catalog":
+        onOpenCatalog();
+        break;
+      case "tray":
+        onOpenTray();
+        break;
+      case "paper":
+        onOpenPaper();
+        break;
+      case "assistant":
+        onOpenAssistant();
+        break;
+      case "encyclopedia":
+        onOpenEncyclopedia();
+        break;
+      case "exit":
+        setExitPopoverOpen((open) => !open);
+        break;
+      case "calendar":
+        triggerCalendarTurn();
+        break;
+    }
+  };
+
+  const getHotspotTagText = (hotspot: HotspotRect): string => {
+    if (hotspot.id === "phone") {
+      return pendingClientOrders > 0
+        ? `Client Book (${pendingClientOrders})`
+        : "Client Book";
+    }
+    if (hotspot.id === "syndicate") {
+      return openSyndicateItems > 0
+        ? `New Issues (${openSyndicateItems})`
+        : "New Issues";
+    }
+    if (hotspot.id === "ticker") {
+      return state.transLuxOwned ? "Stock Ticker · Live" : "Stock Ticker";
+    }
+    if (hotspot.id === "catalog") {
+      return transLuxReady ? "Supply Catalog · New" : "Supply Catalog";
+    }
+    if (hotspot.id === "tray") {
+      return pendingTrayItems > 0
+        ? `Message Tray (${pendingTrayItems})`
+        : "Message Tray";
+    }
+    if (hotspot.id === "assistant") {
+      return assistant.shortName;
+    }
+    return hotspot.label;
+  };
+
+  const hasHotspotAlertDot = (
+    hotspot: HotspotRect
+  ): "red" | "gold" | null => {
+    if (hotspot.id === "paper" && unreadPaper) return "red";
+    if (hotspot.id === "phone" && pendingClientOrders > 0) return "red";
+    if (hotspot.id === "syndicate" && openSyndicateItems > 0) return "gold";
+    if (hotspot.id === "tray" && pendingTrayItems > 0) return "red";
+    if (hotspot.id === "catalog" && transLuxReady) return "gold";
+    return null;
+  };
+
+  const boardStyle: React.CSSProperties = {
+    left: `${layout.boardBounds.x * 100}%`,
+    top: `${layout.boardBounds.y * 100}%`,
+    width: `${layout.boardBounds.w * 100}%`,
+    height: `${layout.boardBounds.h * 100}%`,
+  };
+
+  const calendarStyle: React.CSSProperties = {
+    left: `${layout.calendarBounds.x * 100}%`,
+    top: `${layout.calendarBounds.y * 100}%`,
+    width: `${layout.calendarBounds.w * 100}%`,
+    height: `${layout.calendarBounds.h * 100}%`,
+  };
+
+  const doorGlassStyle: React.CSSProperties = {
+    left: `${layout.doorGlassBounds.x * 100}%`,
+    top: `${layout.doorGlassBounds.y * 100}%`,
+    width: `${layout.doorGlassBounds.w * 100}%`,
+    height: `${layout.doorGlassBounds.h * 100}%`,
+  };
+
+  const directoryStyle: React.CSSProperties = {
+    left: `${layout.directoryBounds.x * 100}%`,
+    top: `${layout.directoryBounds.y * 100}%`,
+    width: `${layout.directoryBounds.w * 100}%`,
+    height: `${layout.directoryBounds.h * 100}%`,
+  };
+
+  return (
+    <div className={`office-shell ${reducedMotion ? "reduced-motion" : ""}`}>
+      {/* Band 1: Top Frame Bar — No redundant Office Door button (the door itself is clickable) */}
+      <header
+        className={`top-frame-bar ${crashActive ? "crash-mode" : ""}`}
+        aria-label="Firm Nameplate and Office Controls"
+      >
+        <div className="top-frame-left">
+          <span className="era-chip">Era 1 · 1926–1936</span>
+        </div>
+
+        <div className="brass-nameplate" aria-label="Firm Nameplate">
+          <div className="brass-nameplate-title">
+            <img
+              src="./art/logo-crown.png"
+              alt=""
+              aria-hidden="true"
+              className="bar-crown"
+            />
+            <span>{state.firmName.toUpperCase()}</span>
+          </div>
+          <div className="brass-nameplate-sub">
+            <span>{formatDateMedium(state.currentDate)}</span>
+            <span aria-hidden="true">·</span>
+            <span>House Cash {formatMoney(state.cashCents)}</span>
+          </div>
+        </div>
+
+        <div className="top-frame-right">
+          <button
+            type="button"
+            className="bar-icon-btn"
+            onClick={() => onOpenEncyclopedia()}
+            title="Open Era 1 Financial Encyclopedia (Shortcut 9)"
+          >
+            Encyclopedia (9)
+          </button>
+
+          <div
+            className="advance-clock-pill"
+            role="group"
+            aria-label="Persistent Advance Clock"
+          >
+            <button
+              type="button"
+              className={`clock-mode-btn ${state.stepMode === "weekly" ? "active" : ""}`}
+              aria-pressed={state.stepMode === "weekly"}
+              onClick={() => onChangeStepMode("weekly")}
+              title="Advance one Saturday at a time (Shortcut W)"
+            >
+              Week
+            </button>
+            <button
+              type="button"
+              className={`clock-mode-btn ${state.stepMode === "monthly" ? "active" : ""}`}
+              aria-pressed={state.stepMode === "monthly"}
+              onClick={() => onChangeStepMode("monthly")}
+              title="Step every Saturday to month end, pausing on major market events (Shortcut M)"
+            >
+              Month
+            </button>
+            <button
+              type="button"
+              className="clock-step-btn"
+              disabled={clockLocked}
+              onClick={triggerCalendarTurn}
+            >
+              {state.eraComplete
+                ? "Era Complete"
+                : state.insolvent
+                  ? "Doors Closed"
+                  : state.stepMode === "weekly"
+                    ? "Advance Week →"
+                    : "Advance Month →"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Band 2: Interactive PixiJS 8 Straight-On Stage inside Dark Walnut Matting */}
+      <main className="stage-viewport">
+        {toastMessage && (
+          <div className="office-toast" role="status" aria-live="polite">
+            {toastMessage}
+          </div>
+        )}
+
+        <div className="office-stage">
+          <PixiOfficeScene
+            layout={layout}
+            assistantId={state.assistantId}
+            dateIndex={state.dateIndex}
+            crashActive={crashActive}
+            transLuxOwned={state.transLuxOwned}
+            tickerRibbonText={tickerRibbonText}
+            reducedMotion={reducedMotion}
+            hoveredHotspot={hovered}
+            pulseTick={pulseTick}
+          />
+
+          {/* Layer 6: Accessible DOM Mirror + Flat 0-Degree Live Diegetic Instruments */}
+          <div className="diegetic-layer">
+            {crashActive && !state.transLuxOwned && (
+              <div className="tape-late-banner" role="alert">
+                EXCHANGE BULLETIN · TAPE RUNNING 48 MINUTES LATE
+              </div>
+            )}
+
+            {/* Etched Firm Name on the Frosted Glass of the Office Entrance Door */}
+            <div
+              className="door-glass-etch"
+              style={doorGlassStyle}
+              aria-hidden="true"
+            >
+              <span className="door-glass-firm">
+                {state.firmName.toUpperCase()}
+              </span>
+              <span className="door-glass-rule" />
+              <span className="door-glass-sub">BROKERAGE OFFICE</span>
+            </div>
+
+            {/* Live Founding Roster on the Pin-Card Staff Directory beside the Door */}
+            <div
+              className="staff-directory-overlay"
+              style={directoryStyle}
+              aria-hidden="true"
+            >
+              <div className="dir-slot">
+                <strong>Partner</strong>
+                <span>Head Broker</span>
+              </div>
+              <div className="dir-slot">
+                <strong>{assistant.shortName}</strong>
+                <span>{assistant.roleTitle.split(" ")[0]}</span>
+              </div>
+            </div>
+
+            {/* Dead-Flat 0-Degree Wall Chalkboard — QUOTATIONS */}
+            <section
+              className="chalkboard-overlay straight-on"
+              aria-label="Quotation Board"
+              onMouseEnter={() => setHovered("chalkboard")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("chalkboard")}
+              onBlur={() => setHovered(null)}
+              style={boardStyle}
+            >
+              <div className="chalkboard-title">QUOTATIONS</div>
+              <div className="chalkboard-grid">
+                {boardRows.map((row) => (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className="chalk-row"
+                    onClick={() => onOpenTrade(row.id)}
+                    aria-label={`Trade ${row.name}, quoted at ${row.priceStr}, ${row.change.text}`}
+                  >
+                    <span className="chalk-abbr">{row.abbr}</span>
+                    <span className="chalk-price">
+                      <span>{row.priceStr}</span>
+                      <span
+                        className={
+                          row.change.direction === "up"
+                            ? "chalk-up"
+                            : row.change.direction === "down"
+                              ? "chalk-down"
+                              : "chalk-flat"
+                        }
+                        aria-hidden="true"
+                      >
+                        {row.change.symbol}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Dead-Flat 0-Degree Tear-Off Wall Calendar */}
+            <button
+              type="button"
+              className={`wall-calendar-btn straight-on ${calendarTurning ? "turning" : ""}`}
+              style={calendarStyle}
+              disabled={clockLocked}
+              onClick={triggerCalendarTurn}
+              onMouseEnter={() => setHovered("calendar")}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered("calendar")}
+              onBlur={() => setHovered(null)}
+              aria-label={
+                state.eraComplete
+                  ? "Era 1 Complete on December 26, 1936"
+                  : state.insolvent
+                    ? "Firm Insolvent"
+                    : state.stepMode === "weekly"
+                      ? `Wall Calendar: ${cal.weekday}, ${cal.monthName} ${cal.day}, ${cal.year}. Activate to advance one week.`
+                      : `Wall Calendar: ${cal.weekday}, ${cal.monthName} ${cal.day}, ${cal.year}. Activate to advance to month end.`
+              }
+            >
+              <span className="cal-month-band">{cal.monthUpper}</span>
+              <span className="cal-day-sheet">
+                <span className="cal-day-num">{cal.day}</span>
+                <span className="cal-weekday">{cal.year}</span>
+              </span>
+            </button>
+
+            {/* Declarative Layer-6 Accessible Hotspot Mirror Buttons */}
+            {mirrorHotspots.map((hotspot) => {
+              const dot = hasHotspotAlertDot(hotspot);
+              const tagText = getHotspotTagText(hotspot);
+              const isTrayWithCount =
+                hotspot.id === "tray" && pendingTrayItems > 0;
+              return (
+                <button
+                  key={hotspot.id}
+                  type="button"
+                  className={`hotspot-btn hotspot-${hotspot.id} ${hovered === hotspot.id ? "is-hovered" : ""}`}
+                  style={{
+                    left: `${hotspot.x * 100}%`,
+                    top: `${hotspot.y * 100}%`,
+                    width: `${hotspot.w * 100}%`,
+                    height: `${hotspot.h * 100}%`,
+                  }}
+                  onClick={() => activateHotspot(hotspot)}
+                  onMouseEnter={() => setHovered(hotspot.id)}
+                  onMouseLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(hotspot.id)}
+                  onBlur={() => setHovered(null)}
+                  aria-label={`${tagText}${hotspot.shortcut ? ` (Shortcut ${hotspot.shortcut})` : ""}: ${hotspot.helpLine}`}
+                >
+                  {isTrayWithCount && (
+                    <span
+                      className="tray-count-badge"
+                      aria-hidden="true"
+                    >
+                      {pendingTrayItems}
+                    </span>
+                  )}
+                  <span
+                    className={`hotspot-tag ${
+                      hotspot.id === "ticker" ||
+                      hotspot.id === "catalog" ||
+                      dot !== null
+                        ? "always-subtle"
+                        : ""
+                    }`}
+                  >
+                    {dot && (
+                      <span
+                        className={`hotspot-dot ${dot === "gold" ? "gold" : ""}`}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{tagText}</span>
+                    {hotspot.shortcut && (
+                      <kbd className="hotspot-kbd" aria-hidden="true">
+                        {hotspot.shortcut}
+                      </kbd>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Anchored Exit Door Popover beside the actual frosted-glass oak Office Door */}
+            {exitPopoverOpen && (
+              <div
+                className="exit-door-popover door-anchored"
+                role="dialog"
+                aria-modal="false"
+                aria-labelledby="exit-door-title"
+              >
+                <div className="exit-door-header">
+                  <strong id="exit-door-title">Office Exit Door</strong>
+                  <button
+                    type="button"
+                    className="exit-door-dismiss"
+                    onClick={() => setExitPopoverOpen(false)}
+                    aria-label="Close Exit Door menu"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="exit-door-copy">
+                  Leave {state.firmName} on {formatDateMedium(state.currentDate)}
+                  ? Choose whether to record this session before returning to
+                  the Title Screen.
+                </p>
+                <div className="exit-door-actions">
+                  <button
+                    type="button"
+                    className="btn-brass"
+                    onClick={() => {
+                      setExitPopoverOpen(false);
+                      onSaveAndQuit();
+                    }}
+                  >
+                    Save And Quit To Menu
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={() => {
+                      setExitPopoverOpen(false);
+                      onQuitWithoutSaving();
+                    }}
+                  >
+                    Quit To Menu Without Saving
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ink"
+                    onClick={() => setExitPopoverOpen(false)}
+                  >
+                    Stay At Desk
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Mahogany Desk Apron Strip (Zero Prop Overlap): Layer-1 Help on Hover/Focus OR Quiet Assistant Briefing */}
+            <div className="desk-apron-strip">
+              {activeHotspot && !exitPopoverOpen ? (
+                <div
+                  className="apron-help-placard"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="layer1-help-label">
+                    {activeHotspot.shortcut && (
+                      <kbd className="layer1-help-kbd">
+                        {activeHotspot.shortcut}
+                      </kbd>
+                    )}
+                    <strong>{activeHotspot.label}</strong>
+                  </span>
+                  <span className="apron-help-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="layer1-help-text">
+                    {activeHotspot.helpLine}
+                  </span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={`apron-whisper-btn ${crashActive ? "panic" : ""}`}
+                  onClick={onOpenAssistant}
+                  aria-label={`Open conversation with ${assistant.fullName}, ${assistant.roleTitle}`}
+                >
+                  <span className="apron-portrait-wrap">
+                    <BrokerPortrait
+                      appearance={state.broker}
+                      mood={brokerMood}
+                      size={30}
+                      label={`Managing Partner of ${state.firmName}`}
+                    />
+                  </span>
+                  <strong className="apron-assistant-name">
+                    {assistant.fullName}:
+                  </strong>
+                  <span className="apron-briefing-text">{briefing}</span>
+                  <span className="apron-week-pill">
+                    Wk {state.dateIndex + 1}/{data.dates.length}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Band 3: Slim 48px Bottom Foot Rail */}
+      <footer
+        className={`bottom-foot-rail ${crashActive ? "crash-mode" : ""}`}
+        aria-label="Office Status Rail"
+      >
+        <div className="foot-rail-group">
+          <div className="foot-stat">
+            <span>Managing Partner</span>
+            <strong>Head Broker</strong>
+          </div>
+          <div className="foot-stat">
+            <span>Assistant</span>
+            <strong>
+              {assistant.fullName} ({assistant.roleTitle})
+            </strong>
+          </div>
+          <div className="foot-stat">
+            <span>Standing</span>
+            <strong>{state.tier} Tier</strong>
+          </div>
+          <div className="foot-stat">
+            <span>Payroll</span>
+            <strong>$10.00 / wk</strong>
+          </div>
+          <div className="foot-stat">
+            <span>Firm Net Worth</span>
+            <strong>{formatMoney(netWorthCents)}</strong>
+          </div>
+        </div>
+
+        <div className="foot-rail-controls">
+          <span className={`mood-badge ${crashActive ? "panic" : ""}`}>
+            {crashActive ? "Exchange Panic · Tape Late" : mood}
+          </span>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            aria-pressed={!muted}
+            onClick={onToggleMute}
+          >
+            {muted ? "Sound Off" : "Sound On"}
+          </button>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            aria-pressed={reducedMotion}
+            onClick={onToggleReducedMotion}
+          >
+            {reducedMotion ? "Reduced Motion" : "Full Motion"}
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+};

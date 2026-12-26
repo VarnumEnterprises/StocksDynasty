@@ -1,0 +1,759 @@
+import React, { useMemo, useState } from "react";
+import {
+  getClientInitials,
+  getControlStyleExplainer,
+  getControlStyleLabel,
+  getRosterRecordById,
+  getStandingWord,
+  getTemperamentLabel,
+  getTotalClientFundsCents,
+  getVisibleClientBio,
+} from "../../engine/clientBook";
+import {
+  computeFixedNyseCommission,
+  getHoldingsMarketValueCents,
+  getListedCompanies,
+  getPackPriceUnit,
+  getPriceOnDate,
+  settleWholeTransactionCents,
+} from "../../engine/marketEngine";
+import {
+  formatDateMedium,
+  formatMoney,
+  formatQuotation,
+  formatSignedMoney,
+} from "../../engine/formatting";
+import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
+import { ConceptLink } from "../overlays/ConceptLink";
+import { DeskFolioShell } from "../overlays/DeskFolioShell";
+
+interface ClientBookModalProps {
+  data: LoadedEraData;
+  state: GameState;
+  drawerOpen: boolean;
+  onExecutePendingOrder: (clientId: string) => void;
+  onPlaceClientTrade: (
+    clientId: string,
+    companyID: string,
+    side: "buy" | "sell",
+    shares: number
+  ) => void;
+  onTradeCompany: (companyID: string) => void;
+  onAdvanceCalendar: () => void;
+  onChangeStepMode: (mode: StepMode) => void;
+  onOpenEncyclopedia: (conceptId?: string) => void;
+  onClose: () => void;
+}
+
+const TrustSegments: React.FC<{ standing: number }> = ({ standing }) => {
+  const filled = Math.round(standing / 10);
+  const word = getStandingWord(standing);
+  const toneClass =
+    word === "High"
+      ? "trust-high"
+      : word === "Steady"
+        ? "trust-steady"
+        : "trust-shaky";
+  return (
+    <div
+      className="trust-meter-row"
+      aria-label={`Relationship standing ${standing} out of 100, ${word}`}
+    >
+      <div className={`trust-segments ${toneClass}`} aria-hidden="true">
+        {Array.from({ length: 10 }, (_, idx) => (
+          <span
+            key={idx}
+            className={`trust-seg ${idx < filled ? "filled" : ""}`}
+          />
+        ))}
+      </div>
+      <span className={`trust-word ${toneClass}`}>
+        {word} ({standing})
+      </span>
+    </div>
+  );
+};
+
+export const ClientBookModal: React.FC<ClientBookModalProps> = ({
+  data,
+  state,
+  drawerOpen,
+  onExecutePendingOrder,
+  onPlaceClientTrade,
+  onTradeCompany,
+  onAdvanceCalendar,
+  onChangeStepMode,
+  onOpenEncyclopedia,
+  onClose,
+}) => {
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [tradeCompanyId, setTradeCompanyId] = useState<string>("");
+  const [tradeSide, setTradeSide] = useState<"buy" | "sell">("buy");
+  const [tradeShares, setTradeShares] = useState<string>("15");
+
+  const unit = getPackPriceUnit(data);
+  const listedCompanies = useMemo(
+    () => getListedCompanies(data, state.currentDate),
+    [data, state.currentDate]
+  );
+
+  const clientBook = state.clientBook;
+  const totalClientFundsCents = useMemo(
+    () => getTotalClientFundsCents(clientBook),
+    [clientBook]
+  );
+
+  const activeClients = clientBook.keyClients.filter(
+    (c) => c.closedDate === null
+  );
+  const closedClients = clientBook.keyClients.filter(
+    (c) => c.closedDate !== null
+  );
+  const totalClientCommissions = clientBook.keyClients.reduce(
+    (sum, c) => sum + c.commissionEarnedForFirmCents,
+    0
+  );
+
+  const selectedAccount = selectedClientId
+    ? (clientBook.keyClients.find((c) => c.id === selectedClientId) ?? null)
+    : null;
+  const selectedRecord = selectedClientId
+    ? getRosterRecordById(data.clientRoster, selectedClientId)
+    : null;
+
+  const effectiveTradeCompanyId =
+    tradeCompanyId && listedCompanies.some((c) => c.id === tradeCompanyId)
+      ? tradeCompanyId
+      : (listedCompanies[0]?.id ?? "");
+
+  const parsedShares = Math.max(0, Math.floor(Number(tradeShares) || 0));
+  const tradePriceCount = effectiveTradeCompanyId
+    ? getPriceOnDate(data, effectiveTradeCompanyId, state.currentDate)
+    : null;
+  const tradePrincipalCents =
+    tradePriceCount !== null && parsedShares > 0
+      ? settleWholeTransactionCents(tradePriceCount, parsedShares, unit)
+      : 0;
+  const tradeCommission =
+    tradePriceCount !== null && parsedShares > 0
+      ? computeFixedNyseCommission(tradePriceCount, parsedShares, unit)
+      : { cents: 0, rateLabel: "" };
+
+  const handleDirectClientTradeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAccount || !effectiveTradeCompanyId || parsedShares <= 0) {
+      return;
+    }
+    onPlaceClientTrade(
+      selectedAccount.id,
+      effectiveTradeCompanyId,
+      tradeSide,
+      parsedShares
+    );
+  };
+
+  return (
+    <DeskFolioShell
+      title={
+        selectedRecord
+          ? `Client Detail · ${selectedRecord.name}`
+          : "The Client Book · Your Clients"
+      }
+      subtitle={
+        selectedRecord
+          ? `${selectedRecord.investsIn} · ${getControlStyleLabel(selectedRecord.controlStyle)} Account`
+          : "Segregated Key Accounts And The Pooled Book · Era 1 Street Roster"
+      }
+      titleId="client-book-folio-title"
+      state={state}
+      drawerOpen={drawerOpen}
+      onAdvanceCalendar={onAdvanceCalendar}
+      onChangeStepMode={onChangeStepMode}
+      onOpenEncyclopedia={onOpenEncyclopedia}
+      onClose={onClose}
+    >
+      {/* Two Purses Side-by-Side (Mockup 9 v2, Decision 98) */}
+      <div className="two-purses-header">
+        <div className="purse-card firm-purse">
+          <span>Firm Cash (House Capital)</span>
+          <strong>{formatMoney(state.cashCents)}</strong>
+        </div>
+        <div className="purse-card client-purse">
+          <span>
+            Client Funds Held (
+            <ConceptLink
+              conceptId="segregated-client-account"
+              onOpenConcept={onOpenEncyclopedia}
+            >
+              Segregated Wall
+            </ConceptLink>
+            )
+          </span>
+          <strong>{formatMoney(totalClientFundsCents)}</strong>
+        </div>
+      </div>
+      <p className="purse-law-line">
+        Client funds belong to the clients and are never the money of the firm.
+        Executing client orders earns the house only the{" "}
+        <ConceptLink
+          conceptId="fixed-commission"
+          onOpenConcept={onOpenEncyclopedia}
+        />
+        .
+      </p>
+
+      {selectedAccount && selectedRecord ? (
+        /* ==================== CLIENT DETAIL VIEW (Mockup 11) ==================== */
+        <div className="client-detail-view">
+          <div className="client-detail-topbar">
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => setSelectedClientId(null)}
+            >
+              ← Back To Your Clients
+            </button>
+            <div className="client-detail-badges">
+              <span className="desk-pill navy">
+                {getControlStyleLabel(selectedRecord.controlStyle)}
+              </span>
+              <span className="desk-pill brass">
+                {getTemperamentLabel(selectedRecord.patience)}
+              </span>
+              {selectedAccount.closedDate && (
+                <span className="desk-pill rust">
+                  Account Closed · {formatDateMedium(selectedAccount.closedDate)}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="client-detail-hero">
+            <div className="client-medallion large" aria-hidden="true">
+              {getClientInitials(selectedRecord.name)}
+            </div>
+            <div className="client-hero-meta">
+              <h3>{selectedRecord.name}</h3>
+              <div className="client-hero-sub">
+                Invests In: <strong>{selectedRecord.investsIn}</strong> · Joined{" "}
+                {formatDateMedium(selectedAccount.joinedDate)}
+              </div>
+              <TrustSegments standing={selectedAccount.standing} />
+              <p className="client-control-explainer">
+                <strong>
+                  {getControlStyleLabel(selectedRecord.controlStyle)}:
+                </strong>{" "}
+                {getControlStyleExplainer(selectedRecord.controlStyle)}
+              </p>
+            </div>
+          </div>
+
+          {selectedAccount.closedDate && selectedRecord.exitLine && (
+            <div className="notice-box" style={{ marginBottom: 14 }}>
+              <strong>Account Record Preserved:</strong>{" "}
+              {selectedRecord.exitLine}
+            </div>
+          )}
+
+          {/* Pending Signed Order Slip (if any) */}
+          {selectedAccount.closedDate === null &&
+            selectedAccount.activeOrder?.status === "pending" && (() => {
+              const ord = selectedAccount.activeOrder;
+              const ordCo = data.companiesById[ord.companyID];
+              const ordPrice = ordCo
+                ? getPriceOnDate(data, ord.companyID, state.currentDate)
+                : null;
+              if (!ordCo || ordPrice === null) return null;
+              const ordPrincipal = settleWholeTransactionCents(
+                ordPrice,
+                ord.shares,
+                unit
+              );
+              const ordComm = computeFixedNyseCommission(
+                ordPrice,
+                ord.shares,
+                unit
+              );
+              return (
+                <div className="slip-box" style={{ marginBottom: 14 }}>
+                  <div className="slip-heading">
+                    Signed Client Order Slip · {formatDateMedium(ord.date)} (Open{" "}
+                    {ord.weeksOpen} {ord.weeksOpen === 1 ? "week" : "weeks"})
+                  </div>
+                  <p className="slip-quote">“{ord.note}”</p>
+                  <div className="slip-row">
+                    <span>Instruction</span>
+                    <strong>
+                      {ord.side === "buy" ? "Buy" : "Sell"} {ord.shares}{" "}
+                      {ordCo.eraAbbreviation ?? ordCo.name}
+                    </strong>
+                  </div>
+                  <div className="slip-row">
+                    <span>Verified Quotation</span>
+                    <span>{formatQuotation(ordPrice, unit, true)}</span>
+                  </div>
+                  <div className="slip-row">
+                    <span>Client Principal</span>
+                    <span>{formatMoney(ordPrincipal)}</span>
+                  </div>
+                  <div className="slip-row total">
+                    <span>Brokerage Commission Earned By Firm</span>
+                    <span className="val-up">+{formatMoney(ordComm.cents)}</span>
+                  </div>
+                  <div style={{ marginTop: 10 }}>
+                    <button
+                      type="button"
+                      className="btn-brass"
+                      style={{ width: "100%" }}
+                      onClick={() => onExecutePendingOrder(selectedAccount.id)}
+                    >
+                      Execute Signed Client Order (+{formatMoney(ordComm.cents)})
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
+
+          <div className="client-detail-grid">
+            {/* Left Column: Biography, Style, Instructions, Relationship History */}
+            <div className="client-detail-col">
+              <section className="folio-panel">
+                <h4>
+                  {selectedRecord.pronoun === "she" ? "Her Story" : "His Story"}
+                </h4>
+                {getVisibleClientBio(selectedRecord, state.currentDate).map(
+                  (seg, idx) => (
+                    <p key={idx} className="client-bio-para">
+                      {seg}
+                    </p>
+                  )
+                )}
+              </section>
+
+              <section className="folio-panel">
+                <h4>Style And Standing Instructions</h4>
+                <p className="client-bio-para">
+                  <strong>Temperament:</strong>{" "}
+                  {getTemperamentLabel(selectedRecord.patience)} —{" "}
+                  {selectedRecord.style}
+                </p>
+                <p className="client-bio-para" style={{ marginBottom: 0 }}>
+                  <strong>Standing Instructions:</strong>{" "}
+                  {selectedRecord.instruction}
+                </p>
+              </section>
+
+              <section className="folio-panel">
+                <h4>Standing With The Firm</h4>
+                <table className="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Record</th>
+                      <th className="num">Client Cash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedAccount.history.slice(0, 12).map((h) => (
+                      <tr key={h.id}>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          {formatDateMedium(h.date)}
+                        </td>
+                        <td>{h.summary}</td>
+                        <td className="num">
+                          {h.cashDeltaCents === 0
+                            ? "—"
+                            : formatSignedMoney(h.cashDeltaCents)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            </div>
+
+            {/* Right Column: Segregated Account Holdings + Direct Client Order Ticket */}
+            <div className="client-detail-col">
+              <section className="folio-panel">
+                <h4>
+                  {selectedRecord.name}&apos;s Segregated Account
+                </h4>
+                <p className="purse-law-line" style={{ marginTop: 0 }}>
+                  These funds and securities belong strictly to{" "}
+                  {selectedRecord.name}. They are carried apart from{" "}
+                  {state.firmName}&apos;s capital.
+                </p>
+
+                {(() => {
+                  const holdingsEntries = Object.entries(
+                    selectedAccount.holdings
+                  ).filter(([, pos]) => pos.shares > 0);
+                  const secVal = getHoldingsMarketValueCents(
+                    data,
+                    selectedAccount.holdings,
+                    state.currentDate
+                  );
+                  const pronounPos =
+                    selectedRecord.pronoun === "she" ? "her" : "his";
+
+                  if (
+                    selectedAccount.cashCents === 0 &&
+                    holdingsEntries.length === 0
+                  ) {
+                    return (
+                      <div className="notice-box">
+                        No funds placed yet. Shares bought for {pronounPos}{" "}
+                        account will stand here.
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <>
+                      <div className="summary-grid" style={{ marginBottom: 12 }}>
+                        <div className="summary-card">
+                          <span>Client Cash</span>
+                          <strong>
+                            {formatMoney(selectedAccount.cashCents)}
+                          </strong>
+                        </div>
+                        <div className="summary-card">
+                          <span>Client Securities</span>
+                          <strong>{formatMoney(secVal)}</strong>
+                        </div>
+                        <div className="summary-card">
+                          <span>Commissions Earned</span>
+                          <strong className="val-up">
+                            {formatMoney(
+                              selectedAccount.commissionEarnedForFirmCents
+                            )}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {holdingsEntries.length === 0 ? (
+                        <div className="notice-box">
+                          No shares currently held. Cash stands ready in{" "}
+                          {pronounPos} segregated account.
+                        </div>
+                      ) : (
+                        <table className="ledger-table">
+                          <thead>
+                            <tr>
+                              <th>Company</th>
+                              <th className="num">Shares</th>
+                              <th className="num">Quote</th>
+                              <th className="num">Market Value</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {holdingsEntries.map(([cid, pos]) => {
+                              const co = data.companiesById[cid];
+                              const p =
+                                getPriceOnDate(data, cid, state.currentDate) ??
+                                0;
+                              const val = settleWholeTransactionCents(
+                                p,
+                                pos.shares,
+                                unit
+                              );
+                              return (
+                                <tr key={cid}>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className="inline-company-door"
+                                      onClick={() => onTradeCompany(cid)}
+                                      title="Open this company on the Trading Floor"
+                                    >
+                                      {co?.name ?? cid}
+                                    </button>
+                                  </td>
+                                  <td className="num">{pos.shares}</td>
+                                  <td className="num">
+                                    {formatQuotation(p, unit, false)}
+                                  </td>
+                                  <td className="num">
+                                    <strong>{formatMoney(val)}</strong>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      )}
+                    </>
+                  );
+                })()}
+              </section>
+
+              {/* Direct Client Order Ticket (for active Discretionary / Advisory accounts) */}
+              {selectedAccount.closedDate === null && (
+                <section className="folio-panel">
+                  <h4>Place Trade In Client Name</h4>
+                  {selectedRecord.controlStyle === "mandate" ? (
+                    <div className="notice-box">
+                      {selectedRecord.name} holds a <strong>Mandate</strong>{" "}
+                      account. Execute signed order slips above when they arrive
+                      and never trade without written instruction.
+                    </div>
+                  ) : selectedAccount.cashCents === 0 &&
+                    Object.keys(selectedAccount.holdings).length === 0 ? (
+                    <div className="notice-box">
+                      Awaiting client wire deposit before trades may be placed
+                      in {selectedRecord.name}&apos;s name.
+                    </div>
+                  ) : (
+                    <form onSubmit={handleDirectClientTradeSubmit}>
+                      <div className="side-toggle">
+                        <button
+                          type="button"
+                          className={`side-btn ${tradeSide === "buy" ? "active-buy" : ""}`}
+                          onClick={() => setTradeSide("buy")}
+                        >
+                          Buy For Client
+                        </button>
+                        <button
+                          type="button"
+                          className={`side-btn ${tradeSide === "sell" ? "active-sell" : ""}`}
+                          onClick={() => setTradeSide("sell")}
+                        >
+                          Sell Client Shares (
+                          {selectedAccount.holdings[effectiveTradeCompanyId]
+                            ?.shares ?? 0}{" "}
+                          Held)
+                        </button>
+                      </div>
+
+                      <div style={{ marginBottom: 8 }}>
+                        <label
+                          htmlFor="client-trade-company"
+                          className="field-label"
+                        >
+                          Listed Issue
+                        </label>
+                        <select
+                          id="client-trade-company"
+                          className="text-input"
+                          value={effectiveTradeCompanyId}
+                          onChange={(e) => setTradeCompanyId(e.target.value)}
+                        >
+                          {listedCompanies.map((c) => {
+                            const p =
+                              getPriceOnDate(data, c.id, state.currentDate) ??
+                              0;
+                            return (
+                              <option key={c.id} value={c.id}>
+                                {c.eraAbbreviation ?? c.name} —{" "}
+                                {formatQuotation(p, unit, false)} ({c.industry})
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+
+                      <div style={{ marginBottom: 10 }}>
+                        <label
+                          htmlFor="client-trade-shares"
+                          className="field-label"
+                        >
+                          Whole Shares
+                        </label>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <input
+                            id="client-trade-shares"
+                            type="number"
+                            min={1}
+                            step={1}
+                            className="text-input"
+                            value={tradeShares}
+                            onChange={(e) => setTradeShares(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => setTradeShares("10")}
+                          >
+                            10
+                          </button>
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => setTradeShares("25")}
+                          >
+                            25
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="slip-box">
+                        <div className="slip-row">
+                          <span>Client Principal</span>
+                          <span>{formatMoney(tradePrincipalCents)}</span>
+                        </div>
+                        <div className="slip-row">
+                          <span>Firm Commission ({tradeCommission.rateLabel})</span>
+                          <span className="val-up">
+                            +{formatMoney(tradeCommission.cents)}
+                          </span>
+                        </div>
+                        <div className="slip-row total">
+                          <span>
+                            {tradeSide === "buy"
+                              ? "Client Cash Debit"
+                              : "Client Cash Credit"}
+                          </span>
+                          <span>
+                            {tradeSide === "buy"
+                              ? formatMoney(
+                                  tradePrincipalCents + tradeCommission.cents
+                                )
+                              : formatMoney(
+                                  Math.max(
+                                    0,
+                                    tradePrincipalCents - tradeCommission.cents
+                                  )
+                                )}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="btn-brass"
+                        style={{ width: "100%" }}
+                        disabled={
+                          parsedShares <= 0 ||
+                          (tradeSide === "buy" &&
+                            selectedAccount.cashCents <
+                              tradePrincipalCents + tradeCommission.cents) ||
+                          (tradeSide === "sell" &&
+                            (selectedAccount.holdings[effectiveTradeCompanyId]
+                              ?.shares ?? 0) < parsedShares)
+                        }
+                      >
+                        {tradeSide === "buy"
+                          ? `Execute Purchase For ${selectedRecord.name}`
+                          : `Execute Sale For ${selectedRecord.name}`}
+                      </button>
+                    </form>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* ==================== CLIENT BOOK DESK OVERVIEW (Mockup 9 v2) ==================== */
+        <>
+          <div className="summary-grid" style={{ marginBottom: 16 }}>
+            <div className="summary-card">
+              <span>Key Clients On Book</span>
+              <strong>
+                {activeClients.length} Active
+                {closedClients.length > 0
+                  ? ` · ${closedClients.length} Closed`
+                  : ""}
+              </strong>
+            </div>
+            <div className="summary-card">
+              <span>Pooled Book</span>
+              <strong>{clientBook.pooled.clientCount} Clients</strong>
+            </div>
+            <div className="summary-card">
+              <span>Key Client Commissions</span>
+              <strong className="val-up">
+                {formatMoney(totalClientCommissions)}
+              </strong>
+            </div>
+            <div className="summary-card">
+              <span>Active Channel</span>
+              <strong>Street &amp; Telephone Book</strong>
+            </div>
+          </div>
+
+          <h3 className="folio-subhead">Key Client Accounts</h3>
+          <div className="client-cards-grid">
+            {clientBook.keyClients.map((acct) => {
+              const rec = getRosterRecordById(data.clientRoster, acct.id);
+              if (!rec) return null;
+              const hasPending =
+                acct.closedDate === null &&
+                acct.activeOrder?.status === "pending";
+              const holdingsVal = getHoldingsMarketValueCents(
+                data,
+                acct.holdings,
+                state.currentDate
+              );
+              const totalClientVal = acct.cashCents + holdingsVal;
+
+              return (
+                <button
+                  key={acct.id}
+                  type="button"
+                  className={`client-book-card ${acct.closedDate ? "is-closed" : ""} ${hasPending ? "has-pending" : ""}`}
+                  onClick={() => setSelectedClientId(acct.id)}
+                >
+                  <div className="client-card-top">
+                    <span className="client-medallion" aria-hidden="true">
+                      {getClientInitials(rec.name)}
+                    </span>
+                    <div className="client-card-head">
+                      <strong>{rec.name}</strong>
+                      <span className="client-card-focus">{rec.investsIn}</span>
+                    </div>
+                    <span className="desk-pill navy">
+                      {getControlStyleLabel(rec.controlStyle)}
+                    </span>
+                  </div>
+
+                  <TrustSegments standing={acct.standing} />
+
+                  <div className="client-card-foot">
+                    <span>
+                      {totalClientVal > 0
+                        ? `Account: ${formatMoney(totalClientVal)}`
+                        : "No funds placed yet"}
+                    </span>
+                    {hasPending ? (
+                      <span className="desk-pill red">Order Slip Waiting</span>
+                    ) : acct.closedDate ? (
+                      <span className="desk-pill rust">Closed Record</span>
+                    ) : (
+                      <span className="client-open-link">Open Account →</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ONE Pooled Book Summary Card (Decision 44 — not a clickable door) */}
+          <h3 className="folio-subhead" style={{ marginTop: 18 }}>
+            The Pooled Book
+          </h3>
+          <div
+            className="pooled-book-card"
+            aria-label="The Pooled Book summary card"
+          >
+            <div className="pooled-card-left">
+              <strong>
+                {clientBook.pooled.clientCount} Small-Lot Clients Investing
+                Together
+              </strong>
+              <p>{clientBook.pooled.flavor}</p>
+              <TrustSegments standing={clientBook.pooled.standing} />
+            </div>
+            <div className="pooled-card-right">
+              <span>Combined Pooled Funds</span>
+              <strong>{formatMoney(clientBook.pooled.combinedFundsCents)}</strong>
+              <small>
+                Carried as one book of record — not an individual account.
+              </small>
+            </div>
+          </div>
+        </>
+      )}
+    </DeskFolioShell>
+  );
+};

@@ -1,0 +1,240 @@
+import React, { useMemo } from "react";
+import {
+  getListedCompanies,
+  getMarketMood,
+  getPackPriceUnit,
+  getPreviousPriceBeforeDate,
+  getPriceOnDate,
+  isCrashPeriod,
+} from "../../engine/marketEngine";
+import {
+  formatDateMedium,
+  formatQuotation,
+  formatSignedQuotationChange,
+} from "../../engine/formatting";
+import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
+import { ConceptLink } from "../overlays/ConceptLink";
+import { DeskFolioShell } from "../overlays/DeskFolioShell";
+
+interface StockTickerModalProps {
+  data: LoadedEraData;
+  state: GameState;
+  drawerOpen: boolean;
+  onTradeCompany: (companyID: string) => void;
+  onOpenCatalog: () => void;
+  onAdvanceCalendar: () => void;
+  onChangeStepMode: (mode: StepMode) => void;
+  onOpenEncyclopedia: (conceptId?: string) => void;
+  onClose: () => void;
+}
+
+export const StockTickerModal: React.FC<StockTickerModalProps> = ({
+  data,
+  state,
+  drawerOpen,
+  onTradeCompany,
+  onOpenCatalog,
+  onAdvanceCalendar,
+  onChangeStepMode,
+  onOpenEncyclopedia,
+  onClose,
+}) => {
+  const unit = getPackPriceUnit(data);
+  const crashActive = isCrashPeriod(state.currentDate);
+  const mood = getMarketMood(state.currentDate);
+
+  const rows = useMemo(() => {
+    const listed = getListedCompanies(data, state.currentDate);
+    return listed.map((company) => {
+      const price = getPriceOnDate(data, company.id, state.currentDate) ?? 0;
+      const prev = getPreviousPriceBeforeDate(
+        data,
+        company.id,
+        state.currentDate
+      );
+      const delta = prev === null ? 0 : price - prev;
+      const pct =
+        prev !== null && prev > 0 ? ((price - prev) / prev) * 100 : 0;
+      const change = formatSignedQuotationChange(delta, unit);
+      return {
+        company,
+        abbr:
+          company.eraAbbreviation ??
+          company.modernSymbol ??
+          company.name.slice(0, 4).toUpperCase(),
+        price,
+        priceStr: formatQuotation(price, unit, false),
+        prevStr: prev === null ? "—" : formatQuotation(prev, unit, false),
+        delta,
+        pct,
+        change,
+      };
+    });
+  }, [data, state.currentDate, unit]);
+
+  const tapeString = useMemo(() => {
+    return rows
+      .map((r) => `${r.abbr}  ${r.priceStr} ${r.change.symbol}`)
+      .join("   ·   ");
+  }, [rows]);
+
+  const advancingCount = rows.filter((r) => r.delta > 0).length;
+  const decliningCount = rows.filter((r) => r.delta < 0).length;
+  const unchangedCount = rows.length - advancingCount - decliningCount;
+
+  const topMover = useMemo(() => {
+    if (rows.length === 0) return null;
+    return [...rows].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0];
+  }, [rows]);
+
+  return (
+    <DeskFolioShell
+      title="Edison Stock Ticker · Live Exchange Wire"
+      subtitle={`Saturday Closing Paper Tape · ${formatDateMedium(state.currentDate)}`}
+      titleId="ticker-folio-title"
+      state={state}
+      drawerOpen={drawerOpen}
+      onAdvanceCalendar={onAdvanceCalendar}
+      onChangeStepMode={onChangeStepMode}
+      onOpenEncyclopedia={onOpenEncyclopedia}
+      onClose={onClose}
+    >
+      <div className={`notice-box ${crashActive ? "panic-notice" : ""}`}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 12,
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <strong>
+              {state.transLuxOwned
+                ? "Trans-Lux Daylight Wire Active"
+                : "Western Union Glass-Dome Brass Ticker"}
+            </strong>{" "}
+            —{" "}
+            {crashActive
+              ? "Heavy Exchange floor volume: paper tape running forty-eight minutes behind live executions."
+              : `Market Mood: ${mood}. Quotations printed in `}
+            {!crashActive && (
+              <>
+                <ConceptLink
+                  conceptId="fractional-eighths"
+                  onOpenConcept={onOpenEncyclopedia}
+                >
+                  Fractional Eighths
+                </ConceptLink>
+                .
+              </>
+            )}
+          </div>
+          {!state.transLuxOwned && (
+            <button
+              type="button"
+              className="btn-ink"
+              style={{ padding: "5px 11px", fontSize: "0.78rem" }}
+              onClick={onOpenCatalog}
+            >
+              Inspect Supply Catalog
+            </button>
+          )}
+        </div>
+
+        <div className="catalog-tape-strip" aria-label="Printed ticker paper tape">
+          {tapeString}
+        </div>
+      </div>
+
+      <div className="summary-cards" style={{ marginBottom: 14 }}>
+        <div className="summary-card">
+          <span>Issues On Wire</span>
+          <strong>{rows.length} Listed</strong>
+        </div>
+        <div className="summary-card">
+          <span>Advancing / Declining</span>
+          <strong>
+            {advancingCount} ▲ · {decliningCount} ▼ · {unchangedCount} —
+          </strong>
+        </div>
+        <div className="summary-card">
+          <span>Most Active Move</span>
+          <strong>
+            {topMover
+              ? `${topMover.abbr} (${topMover.change.text})`
+              : "Opening Tape"}
+          </strong>
+        </div>
+        <div className="summary-card">
+          <span>Wall Projector</span>
+          <strong>
+            {state.transLuxOwned ? (
+              <ConceptLink
+                conceptId="trans-lux"
+                onOpenConcept={onOpenEncyclopedia}
+              >
+                Trans-Lux Installed
+              </ConceptLink>
+            ) : (
+              "Paper Tape Only"
+            )}
+          </strong>
+        </div>
+      </div>
+
+      <table className="ledger-table" aria-label="Live Stock Ticker Quotations">
+        <thead>
+          <tr>
+            <th>Tape Symbol</th>
+            <th>Listed Company</th>
+            <th>Industry</th>
+            <th className="num">Prior Close</th>
+            <th className="num">Last Print</th>
+            <th className="num">Weekly Change</th>
+            <th className="num">Floor Ticket</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.company.id}>
+              <td>
+                <strong>{r.abbr}</strong>
+              </td>
+              <td>{r.company.name}</td>
+              <td>{r.company.industry}</td>
+              <td className="num">{r.prevStr}</td>
+              <td className="num">
+                <strong>{r.priceStr}</strong>
+              </td>
+              <td className="num">
+                <span
+                  className={
+                    r.change.direction === "up"
+                      ? "val-up"
+                      : r.change.direction === "down"
+                        ? "val-down"
+                        : ""
+                  }
+                >
+                  {r.change.symbol} {r.change.text}
+                </span>
+              </td>
+              <td className="num">
+                <button
+                  type="button"
+                  className="btn-brass"
+                  style={{ padding: "4px 10px", fontSize: "0.8rem" }}
+                  onClick={() => onTradeCompany(r.company.id)}
+                >
+                  Trade
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </DeskFolioShell>
+  );
+};
