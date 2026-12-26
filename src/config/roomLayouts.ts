@@ -344,7 +344,7 @@ export const ERA1_ROOM_LAYOUT: RoomLayoutConfig = {
       surface: "tray",
       label: "Message Tray",
       helpLine:
-        "Execute signed key-client orders for Arthur Pendelton and decide on private underwriting circulars.",
+        "Glance at signed key-client orders and open underwriting circulars, then settle each at its own desk.",
       shortcut: "8",
       x: 0.838,
       y: 0.688,

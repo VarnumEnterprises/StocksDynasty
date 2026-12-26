@@ -1,16 +1,13 @@
 import React from "react";
 import {
-  computeFixedNyseCommission,
-  getHoldingsMarketValueCents,
-  getPackPriceUnit,
-  getPriceOnDate,
-  settleWholeTransactionCents,
-} from "../../engine/marketEngine";
+  getPendingKeyClientOrdersCount,
+  getRosterRecordById,
+} from "../../engine/clientBook";
 import {
-  formatDateMedium,
-  formatMoney,
-  formatQuotation,
-} from "../../engine/formatting";
+  getOfferingStandingOnDate,
+  getOpenVentureCirculars,
+} from "../../engine/offeringsAndVentures";
+import { formatDateMedium } from "../../engine/formatting";
 import type { GameState, LoadedEraData } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { SideDrawerShell } from "../overlays/SideDrawerShell";
@@ -19,50 +16,43 @@ interface DeskTrayModalProps {
   data: LoadedEraData;
   state: GameState;
   hasOpenFolio: boolean;
-  onExecuteClientOrder: () => void;
-  onDecideVenture: (take: boolean) => void;
   onOpenClientBook: () => void;
   onOpenNewIssuesDesk: () => void;
   onOpenConcept: (conceptId: string) => void;
   onClose: () => void;
 }
 
+/**
+ * The Message Tray is an inbox, not a second desk: it reads the real
+ * books only — the Client Book for signed key-client orders, the New
+ * Issues Desk and the Venture Desk for open circulars — and sends the
+ * reader to the folio where each matter is settled. (Step 2 — Legacy
+ * Deduplication: the demo's own client account and syndicate ticket,
+ * which were executed here in parallel with the books, are retired.)
+ */
 export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
   data,
   state,
   hasOpenFolio,
-  onExecuteClientOrder,
-  onDecideVenture,
   onOpenClientBook,
   onOpenNewIssuesDesk,
   onOpenConcept,
   onClose,
 }) => {
-  const unit = getPackPriceUnit(data);
-  const client = state.client;
-  const order = client.activeOrder;
-  const orderCompany = order ? data.companiesById[order.companyID] : null;
-  const orderPrice =
-    order && orderCompany
-      ? getPriceOnDate(data, order.companyID, state.currentDate)
-      : null;
-
-  const orderPrincipal =
-    order && orderPrice !== null
-      ? settleWholeTransactionCents(orderPrice, order.shares, unit)
-      : 0;
-  const orderCommission =
-    order && orderPrice !== null
-      ? computeFixedNyseCommission(orderPrice, order.shares, unit)
-      : { cents: 0, rateLabel: "" };
-
-  const clientSecurities = getHoldingsMarketValueCents(
-    data,
-    client.holdings,
+  const pendingOrders = state.clientBook.keyClients.filter(
+    (c) => c.closedDate === null && c.activeOrder?.status === "pending"
+  );
+  const pendingOrderCount = getPendingKeyClientOrdersCount(state.clientBook);
+  const openOfferings = data.offerings.filter(
+    (o) =>
+      getOfferingStandingOnDate(o, state.newIssuesBook, state.currentDate) ===
+      "open"
+  );
+  const openCirculars = getOpenVentureCirculars(
+    data.ventureCatalog,
+    state.ventureBook,
     state.currentDate
   );
-
-  const venture = state.venture;
 
   return (
     <SideDrawerShell
@@ -90,19 +80,19 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
         </button>
       </div>
 
-      {/* Section 1: Key Client Arthur Pendelton */}
+      {/* Section 1: Signed key-client orders standing in the Client Book */}
       <section aria-labelledby="client-section-heading" className="drawer-section">
         <h3 id="client-section-heading" className="drawer-section-heading">
-          Key Client · {client.name} ({client.title})
+          Key Client Orders · Client Book
         </h3>
 
         <p className="drawer-section-note">
-          Held in a{" "}
+          Signed slips stand in the{" "}
           <ConceptLink
             conceptId="segregated-client-account"
             onOpenConcept={onOpenConcept}
-          />
-          . Executed slips earn the house the{" "}
+          />{" "}
+          of the Client Book. Executed slips earn the house the{" "}
           <ConceptLink
             conceptId="fixed-commission"
             onOpenConcept={onOpenConcept}
@@ -110,172 +100,117 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
           .
         </p>
 
-        <div className="drawer-stat-grid">
-          <div className="summary-card">
-            <span>Client Cash</span>
-            <strong>{formatMoney(client.cashCents)}</strong>
-          </div>
-          <div className="summary-card">
-            <span>Client Securities</span>
-            <strong>{formatMoney(clientSecurities)}</strong>
-          </div>
-          <div className="summary-card">
-            <span>Commissions Earned</span>
-            <strong className="val-up">
-              {formatMoney(client.commissionEarnedForFirmCents)}
-            </strong>
-          </div>
-          <div className="summary-card">
-            <span>Patience ({client.patience}%)</span>
-            <div className="patience-bar-track">
-              <div
-                className="patience-bar-fill"
-                style={{ width: `${client.patience}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {order && order.status === "pending" && orderCompany && orderPrice !== null ? (
-          <div className="slip-box">
-            <div className="slip-heading">
-              Signed Client Order Slip · {formatDateMedium(order.date)}
-            </div>
-            <p className="slip-quote">“{order.note}”</p>
-            <div className="slip-row">
-              <span>Instruction</span>
-              <strong>
-                {order.side === "buy" ? "Buy" : "Sell"} {order.shares}{" "}
-                {orderCompany.eraAbbreviation ?? orderCompany.modernSymbol}
-              </strong>
-            </div>
-            <div className="slip-row">
-              <span>Verified Quotation</span>
-              <span>{formatQuotation(orderPrice, unit, true)}</span>
-            </div>
-            <div className="slip-row">
-              <span>Client Principal</span>
-              <span>{formatMoney(orderPrincipal)}</span>
-            </div>
-            <div className="slip-row total">
-              <span>Firm Commission</span>
-              <span className="val-up">
-                +{formatMoney(orderCommission.cents)}
-              </span>
-            </div>
+        {pendingOrders.length > 0 ? (
+          <>
+            {pendingOrders.map((account) => {
+              const order = account.activeOrder!;
+              const record = getRosterRecordById(
+                data.clientRoster,
+                account.id
+              );
+              const company = data.companiesById[order.companyID];
+              return (
+                <div className="slip-box" key={account.id}>
+                  <div className="slip-heading">
+                    Signed Client Order Slip ·{" "}
+                    {formatDateMedium(order.date)} ·{" "}
+                    {record?.name ?? account.id}
+                  </div>
+                  <p className="slip-quote">“{order.note}”</p>
+                  <div className="slip-row">
+                    <span>Instruction</span>
+                    <strong>
+                      {order.side === "buy" ? "Buy" : "Sell"} {order.shares}{" "}
+                      {company?.eraAbbreviation ??
+                        company?.modernSymbol ??
+                        order.companyID}
+                    </strong>
+                  </div>
+                </div>
+              );
+            })}
             <div style={{ marginTop: 10 }}>
               <button
                 type="button"
                 className="btn-brass"
                 style={{ width: "100%" }}
-                onClick={onExecuteClientOrder}
+                onClick={onOpenClientBook}
               >
-                Execute Client Order (+{formatMoney(orderCommission.cents)})
+                Settle In The Client Book ({pendingOrderCount}{" "}
+                {pendingOrderCount === 1 ? "Order" : "Orders"})
               </button>
             </div>
-          </div>
+          </>
         ) : (
           <div className="notice-box">
-            No signed order slip from {client.name} awaits execution today.
+            No signed order slip awaits execution in the Client Book today.
             Future signed orders arrive in this tray as the calendar advances.
           </div>
         )}
       </section>
 
-      {/* Section 2: Private Underwriting Circular */}
+      {/* Section 2: Open new issues and venture circulars standing on their desks */}
       <section aria-labelledby="venture-section-heading" className="drawer-section">
         <h3 id="venture-section-heading" className="drawer-section-heading">
-          Underwriting Circular · {venture.title}
+          New Issues And Venture Circulars
         </h3>
 
         <p className="drawer-section-note">
           Private{" "}
           <ConceptLink conceptId="syndicate" onOpenConcept={onOpenConcept} />{" "}
-          offering with a fixed{" "}
-          <ConceptLink
-            conceptId="allotted-participation"
-            onOpenConcept={onOpenConcept}
-          />{" "}
-          for each{" "}
-          <ConceptLink conceptId="participant" onOpenConcept={onOpenConcept} />
-          . Current{" "}
-          <ConceptLink
-            conceptId="stage-reached"
-            onOpenConcept={onOpenConcept}
-          />
-          :{" "}
-          <strong style={{ textTransform: "capitalize" }}>
-            {venture.status}
-          </strong>
-          .
+          circulars and new issues are decided on their own desks, never in
+          the tray. What stands open this morning:
         </p>
 
-        {venture.status === "upcoming" && (
+        {openOfferings.length === 0 && openCirculars.length === 0 ? (
           <div className="notice-box">
-            No private syndicate circular sits in the tray today. Watch the tray
-            in Spring 1926 for incoming underwriting opportunities.
+            No new issue stands open and no private syndicate circular sits
+            undecided today. Watch the tray as the calendar advances.
           </div>
-        )}
-
-        {venture.status === "offered" && (
-          <div className="slip-box">
-            <div className="slip-heading">{venture.tradeLine}</div>
-            <p style={{ margin: "0 0 10px", lineHeight: 1.48 }}>
-              {venture.summary}
-            </p>
-            <div className="slip-row">
-              <span>Allotted Ticket</span>
-              <strong>{formatMoney(venture.ticketCents)}</strong>
-            </div>
-            <div className="slip-row">
-              <span>Scheduled Maturity</span>
-              <strong>
-                {formatDateMedium(venture.resolutionDate)} (
-                {formatMoney(venture.payoutCents)})
-              </strong>
-            </div>
-            <div className="drawer-btn-row">
+        ) : (
+          <>
+            {openOfferings.map((offering) => (
+              <div className="slip-box" key={offering.id}>
+                <div className="slip-heading">
+                  New Issue · {formatDateMedium(offering.offeringDate)}
+                </div>
+                <div className="slip-row">
+                  <span>Offering</span>
+                  <strong>{offering.name}</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Trade Line</span>
+                  <span>{offering.tradeLine}</span>
+                </div>
+              </div>
+            ))}
+            {openCirculars.map((circular) => (
+              <div className="slip-box" key={circular.id}>
+                <div className="slip-heading">
+                  Venture Circular · {formatDateMedium(circular.offerDate)}
+                </div>
+                <div className="slip-row">
+                  <span>Circular</span>
+                  <strong>{circular.title}</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Trade Line</span>
+                  <span>{circular.instrumentLine}</span>
+                </div>
+              </div>
+            ))}
+            <div style={{ marginTop: 10 }}>
               <button
                 type="button"
                 className="btn-brass"
-                disabled={state.cashCents < venture.ticketCents}
-                onClick={() => onDecideVenture(true)}
+                style={{ width: "100%" }}
+                onClick={onOpenNewIssuesDesk}
               >
-                Subscribe ({formatMoney(venture.ticketCents)})
-              </button>
-              <button
-                type="button"
-                className="btn-ink"
-                onClick={() => onDecideVenture(false)}
-              >
-                Pass
+                Decide On The Desks ({openOfferings.length + openCirculars.length}{" "}
+                Open)
               </button>
             </div>
-          </div>
-        )}
-
-        {venture.status === "taken" && (
-          <div className="notice-box">
-            <strong>Active Participation:</strong> {state.firmName} subscribed{" "}
-            {formatMoney(venture.ticketCents)} to {venture.title}. Principal and
-            syndicate coupon settle on {formatDateMedium(venture.resolutionDate)}
-            .
-          </div>
-        )}
-
-        {venture.status === "passed" && (
-          <div className="notice-box">
-            You declined the {venture.title} circular and kept house funds
-            liquid.
-          </div>
-        )}
-
-        {venture.status === "resolved" && (
-          <div className="notice-box">
-            <strong>Matured And Settled:</strong> {venture.title} paid{" "}
-            {formatMoney(venture.payoutCents)} into the house cash ledger on{" "}
-            {formatDateMedium(venture.resolutionDate)}.
-          </div>
+          </>
         )}
       </section>
     </SideDrawerShell>

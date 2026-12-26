@@ -331,9 +331,12 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
             </div>
 
             <div className="notice-box" style={{ marginTop: "auto", marginBottom: 0 }}>
-              <strong>Key Client Opening Account:</strong> Arthur Pendelton
-              places $8,000.00 in a strictly segregated client account on day
-              one. Watch the wooden desk tray for his signed buy and sell slips.
+              <strong>The Client Book Opens With The Firm:</strong> key
+              clients and a pooled book stand on the roster from day one,
+              the funds of every client held in a strictly segregated
+              account. Pick up the desk telephone to read the book, and
+              watch the wooden desk tray for their signed buy and sell
+              slips.
             </div>
           </section>
         </div>

@@ -16,9 +16,8 @@ import {
   computeFixedNyseCommission,
   createNewGame,
   decideNewIssue,
-  decideVenture,
   decideVentureCircular,
-  executeClientOrder,
+  ensureFullGameBooks,
   executeFirmTrade,
   executeKeyClientPendingOrder,
   getCompanyDescriptionOnDate,
@@ -171,7 +170,7 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     expect(futureBuy.ok).toBe(false);
   });
 
-  it("traverses ALL 574 Saturdays (1926–1936), verifying dividends, client wall, 1926 venture, 1927 Trans-Lux, 1929 Panic, 1932 Empire Grain bankruptcy delisting, and 1936 Dunmore 21:20 stock dividend", () => {
+  it("traverses ALL 574 Saturdays (1926–1936), verifying dividends, 1927 Trans-Lux, 1929 Panic, 1932 Empire Grain bankruptcy delisting, and 1936 Dunmore 21:20 stock dividend", () => {
     let state = createNewGame(data, {
       firmName: "Varnum & Company",
       tier: "Classroom", // $25,000 starting capital
@@ -201,8 +200,6 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     expect(buyDunmore.ok).toBe(true);
     state = buyDunmore.state;
 
-    let sawClientOrder = false;
-    let sawVentureTaken = false;
     let sawTransLuxBought = false;
     let sawCrashEvent = false;
     let sawEmpireDelisted = false;
@@ -212,28 +209,6 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       const result = advanceOneWeek(data, state);
       expect(result.weeksStepped).toBe(1);
       state = result.state;
-
-      // Verify client order execution keeps client cash strictly separate from firm cash
-      if (state.client.activeOrder?.status === "pending" && !sawClientOrder) {
-        const firmCashBefore = state.cashCents;
-        const clientCashBefore = state.client.cashCents;
-        const exec = executeClientOrder(data, state);
-        expect(exec.ok).toBe(true);
-        state = exec.state;
-        // Firm gained ONLY commission; client spent principal + commission
-        expect(state.cashCents).toBeGreaterThan(firmCashBefore);
-        expect(state.cashCents - firmCashBefore).toBeLessThan(1000);
-        expect(state.client.cashCents).toBeLessThan(clientCashBefore);
-        sawClientOrder = true;
-      }
-
-      // Take the 1926 venture circular when offered
-      if (state.venture.status === "offered" && !sawVentureTaken) {
-        const vRes = decideVenture(state, true);
-        expect(vRes.ok).toBe(true);
-        state = vRes.state;
-        sawVentureTaken = true;
-      }
 
       // Buy 1927 Trans-Lux as soon as unlocked
       if (state.currentDate === "1927-01-08" && !sawTransLuxBought) {
@@ -284,9 +259,6 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       573 * WEEKLY_BROKER_SALARY_CENTS
     );
     expect(state.cumulativeDividendsCents).toBeGreaterThan(0);
-    expect(state.venture.status).toBe("resolved");
-    expect(sawClientOrder).toBe(true);
-    expect(sawVentureTaken).toBe(true);
     expect(sawTransLuxBought).toBe(true);
     expect(sawCrashEvent).toBe(true);
     expect(sawEmpireDelisted).toBe(true);
@@ -922,5 +894,143 @@ describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", ()
     expect(s.cumulativeSalariesPaidCents).toBe(
       573 * WEEKLY_BROKER_SALARY_CENTS
     );
+  });
+});
+
+describe("Stocks Dynasty Step 2 — Legacy Deduplication (register row R18)", () => {
+  const data = loadRealEra1Data();
+
+  function foundFirm(): GameState {
+    return createNewGame(data, {
+      firmName: "Dedup House",
+      tier: "Standard",
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "clara",
+    });
+  }
+
+  /**
+   * A save as the retired build wrote it: the full-game state of today,
+   * plus the demo's legacy client account and syndicate ticket standing
+   * beside the real books. The historical names inside this fixture are
+   * the save format's own record — a legacy save carries them, and the
+   * migration proof must meet them as they stand.
+   */
+  function legacySave(variant: {
+    ventureStatus: "offered" | "taken" | "resolved";
+    date?: string;
+  }): GameState {
+    const base = foundFirm();
+    const legacy = {
+      ...base,
+      currentDate: variant.date ?? base.currentDate,
+      client: {
+        name: "Arthur Pendelton",
+        title: "Retired Textile Merchant",
+        cashCents: 800000,
+        holdings: {
+          "dunmore-telephone": { shares: 25, totalCostBasisCents: 90000 },
+        },
+        patience: 82,
+        ordersExecuted: 1,
+        commissionEarnedForFirmCents: 1500,
+        activeOrder: {
+          id: "order-1926-01-16",
+          date: "1926-01-16",
+          companyID: "dunmore-telephone",
+          side: "buy" as const,
+          shares: 25,
+          note: "Please purchase twenty-five shares for my personal account.",
+          status: "pending" as const,
+          weeksOpen: 1,
+        },
+        lastOrderIssuedDate: "1926-01-16",
+        history: [],
+      },
+      venture: {
+        id: "hudson-bridge-1926",
+        title: "Hudson River Bridge Syndicate",
+        tradeLine: "6% First-Mortgage Toll Bridge Participation",
+        circularDate: "1926-04-03",
+        resolutionDate: "1927-10-01",
+        ticketCents: 250000,
+        payoutCents: 292500,
+        summary: "A private syndicate circular from the retired demo build.",
+        status: variant.ventureStatus,
+      },
+    };
+    return legacy as unknown as GameState;
+  }
+
+  it("founds a firm with no legacy client and no legacy syndicate: the Client Book and the Venture Desk are the only systems standing", () => {
+    const state = foundFirm();
+    expect("client" in state).toBe(false);
+    expect("venture" in state).toBe(false);
+    const serialized = JSON.stringify(state).toLowerCase();
+    expect(serialized).not.toContain("pendelton");
+    expect(serialized).not.toContain("hudson");
+
+    // The staged catalog carries no second copy of the retired syndicate,
+    // and its remaining Era 1 circulars stand untouched.
+    expect(
+      ERA1_VENTURE_CATALOG.find((v) => v.id === "hudson-bridge-1926")
+    ).toBeUndefined();
+    expect(ERA1_VENTURE_CATALOG.length).toBeGreaterThan(0);
+    expect(
+      ERA1_VENTURE_CATALOG.find((v) => v.id === "caribbean-sugar-1926")
+    ).toBeDefined();
+
+    // The real books stand seeded in their place.
+    expect(state.clientBook.keyClients.length).toBe(3);
+    expect(state.ventureBook.holdings.length).toBe(0);
+  });
+
+  it("retires a legacy save whose syndicate ticket stands taken: the ticket returns to house cash entire, and the client's segregated money leaves with his account, touching no purse (Decisions 98, 238)", () => {
+    const save = legacySave({ ventureStatus: "taken" });
+    const pursesBefore = JSON.stringify(save.clientBook);
+    const migrated = ensureFullGameBooks(data, save);
+
+    expect("client" in migrated).toBe(false);
+    expect("venture" in migrated).toBe(false);
+
+    // The ticket was firm money out the door: returned entire, on the record.
+    expect(migrated.cashCents).toBe(save.cashCents + 250000);
+    const entry = migrated.history.find((h) => h.id.startsWith("venture-retired-"));
+    expect(entry).toBeDefined();
+    expect(entry?.cashDeltaCents).toBe(250000);
+    expect(entry?.category).toBe("venture");
+
+    // The wall: the client's $8,000.00 and his Dunmore shares entered no
+    // purse — not firm cash (the delta above is the ticket alone), not
+    // any key client's account, not the pooled book.
+    expect(JSON.stringify(migrated.clientBook)).toBe(pursesBefore);
+
+    // The migrated save steps forward cleanly on the real books alone.
+    const stepped = advanceOneWeek(data, migrated);
+    expect(stepped.weeksStepped).toBe(1);
+    expect("client" in stepped.state).toBe(false);
+    expect("venture" in stepped.state).toBe(false);
+  });
+
+  it("retires a legacy save whose ticket was never taken, and one already resolved, without moving a cent", () => {
+    for (const ventureStatus of ["offered", "resolved"] as const) {
+      const save = legacySave({ ventureStatus });
+      const migrated = ensureFullGameBooks(data, save);
+      expect("client" in migrated).toBe(false);
+      expect("venture" in migrated).toBe(false);
+      expect(migrated.cashCents).toBe(save.cashCents);
+      expect(
+        migrated.history.find((h) => h.id.startsWith("venture-retired-"))
+      ).toBeUndefined();
+      expect(JSON.stringify(migrated.clientBook)).toBe(
+        JSON.stringify(save.clientBook)
+      );
+    }
+  });
+
+  it("leaves a current save untouched: the migration is a no-op on a state carrying no legacy fields", () => {
+    const state = foundFirm();
+    const migrated = ensureFullGameBooks(data, state);
+    expect(migrated).toBe(state);
   });
 });

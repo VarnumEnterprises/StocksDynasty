@@ -28,8 +28,6 @@ import type {
   BankruptcyJudgment,
   BankruptcyState,
   BrokerAppearance,
-  ClientAccount,
-  ClientOrder,
   CompanyCorporateActions,
   CompanyDescriptionEntry,
   CompanyDescriptionsFile,
@@ -51,7 +49,6 @@ import type {
   StepMode,
   StepResult,
   TradePreview,
-  VentureOffering,
   WeekNotice,
 } from "./types";
 
@@ -240,108 +237,6 @@ export const DEFAULT_BROKER_APPEARANCE: BrokerAppearance = {
   eyewear: "round",
   accent: "mustache",
 };
-
-interface ScheduledClientOrderSpec {
-  date: string;
-  companyID: string;
-  side: "buy" | "sell";
-  shares: number;
-  note: string;
-}
-
-/**
- * Dated orders from key client Arthur Pendelton.
- * Every order uses only companies already listed on that Saturday in pack-trial-era1.json.
- */
-const CLIENT_ORDER_SCHEDULE: ScheduledClientOrderSpec[] = [
-  {
-    date: "1926-01-16",
-    companyID: "dunmore-telephone",
-    side: "buy",
-    shares: 25,
-    note: "Good morning. Please purchase twenty-five shares of Dunmore Telephone for my personal account at the market close.",
-  },
-  {
-    date: "1926-05-01",
-    companyID: "atlantic-railroad",
-    side: "buy",
-    shares: 20,
-    note: "Freight loadings along the seaboard look sound. Kindly buy twenty shares of Atlantic Seaboard Railroad for my account.",
-  },
-  {
-    date: "1927-02-05",
-    companyID: "american-foundry",
-    side: "buy",
-    shares: 15,
-    note: "With the new year underway, please add fifteen shares of American Foundry and Machine to my personal holdings.",
-  },
-  {
-    date: "1928-07-07",
-    companyID: "liberty-radio",
-    side: "buy",
-    shares: 20,
-    note: "Every parlor on my street owns a receiver now. Please buy twenty shares of Liberty Radio for my account.",
-  },
-  {
-    date: "1929-10-26",
-    companyID: "atlantic-railroad",
-    side: "sell",
-    shares: 15,
-    note: "The exchange is in uproar. Please sell fifteen shares of my Atlantic Seaboard Railroad at once and hold the proceeds in cash.",
-  },
-  {
-    date: "1931-03-07",
-    companyID: "pioneer-baking",
-    side: "buy",
-    shares: 30,
-    note: "People still purchase bread in hard times. Please buy thirty shares of Pioneer Baking for my account.",
-  },
-  {
-    date: "1934-06-02",
-    companyID: "skylark-airways",
-    side: "buy",
-    shares: 15,
-    note: "Air mail is no longer a curiosity. Kindly purchase fifteen shares of Skylark Airways for my personal ledger.",
-  },
-];
-
-export function createInitialVenture(): VentureOffering {
-  return {
-    id: "hudson-bridge-1926",
-    title: "Hudson River Bridge Syndicate",
-    tradeLine: "6% First-Mortgage Toll Bridge Participation",
-    circularDate: "1926-04-03",
-    resolutionDate: "1927-10-01",
-    ticketCents: 250000, // $2,500.00 fixed participation
-    payoutCents: 292500, // $2,925.00 settled principal + underwriting coupon
-    summary:
-      "A private syndicate circular offering a fixed $2,500.00 participation in first-mortgage construction notes for the Hudson River crossing. Principal and syndicate coupon settle on October 1, 1927.",
-    status: "upcoming",
-  };
-}
-
-export function createInitialClient(): ClientAccount {
-  return {
-    name: "Arthur Pendelton",
-    title: "Retired Textile Merchant",
-    cashCents: 800000, // $8,000.00 strictly segregated client funds
-    holdings: {},
-    patience: 82,
-    ordersExecuted: 0,
-    commissionEarnedForFirmCents: 0,
-    activeOrder: null,
-    lastOrderIssuedDate: null,
-    history: [
-      {
-        id: "client-open",
-        date: "1926-01-02",
-        category: "client",
-        summary: "Segregated client account opened with $8,000.00 deposited.",
-        cashDeltaCents: 800000,
-      },
-    ],
-  };
-}
 
 export function indexEraData(
   pack: MarketPack,
@@ -691,8 +586,6 @@ export function getNetWorthCents(data: LoadedEraData, state: GameState): number 
     state.holdings,
     state.currentDate
   );
-  const activeVenture =
-    state.venture.status === "taken" ? state.venture.ticketCents : 0;
   const openFirmOfferingsValue = (state.newIssuesBook?.decisions ?? []).reduce(
     (sum, dec) =>
       dec.bookKey === "firm" && dec.action === "taken" && !dec.settled
@@ -710,7 +603,6 @@ export function getNetWorthCents(data: LoadedEraData, state: GameState): number 
   return (
     state.cashCents +
     holdingsValue +
-    activeVenture +
     openFirmOfferingsValue +
     openVentureHoldingsValue
   );
@@ -765,8 +657,6 @@ export function createNewGame(
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxPurchasedDate: null,
-    client: createInitialClient(),
-    venture: createInitialVenture(),
     clientBook: seedClientBook(data.clientRoster, options.tier, firstDate),
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
@@ -992,199 +882,6 @@ export function executeFirmTrade(
     state: nextState,
     ok: true,
     message: `Order settled in the firm ledger: ${entrySummary}`,
-  };
-}
-
-/**
- * Executes Arthur Pendelton's active order strictly inside his segregated client account.
- * Client funds never touch firm cash; the firm earns only the fixed NYSE commission.
- */
-export function executeClientOrder(
-  data: LoadedEraData,
-  state: GameState
-): { state: GameState; ok: boolean; message: string } {
-  const order = state.client.activeOrder;
-  if (!order || order.status !== "pending") {
-    return {
-      state,
-      ok: false,
-      message: "There is no pending client order on the desk.",
-    };
-  }
-
-  const company = data.companiesById[order.companyID];
-  const priceCount = getPriceOnDate(data, order.companyID, state.currentDate);
-  if (!company || priceCount === null) {
-    return {
-      state,
-      ok: false,
-      message: "That company is not currently quoted on the board.",
-    };
-  }
-
-  const unit = getPackPriceUnit(data);
-  const principalCents = settleWholeTransactionCents(
-    priceCount,
-    order.shares,
-    unit
-  );
-  const { cents: commissionCents } = computeFixedNyseCommission(
-    priceCount,
-    order.shares,
-    unit
-  );
-
-  const clientHoldings: Record<string, HoldingPosition> = {};
-  for (const [k, v] of Object.entries(state.client.holdings)) {
-    clientHoldings[k] = { ...v };
-  }
-  const existing = clientHoldings[order.companyID] ?? {
-    shares: 0,
-    totalCostBasisCents: 0,
-  };
-
-  let nextClientCash = state.client.cashCents;
-  const label = company.eraAbbreviation ?? company.name;
-  const priceStr = formatQuotation(priceCount, unit, false);
-
-  if (order.side === "buy") {
-    const totalNeeded = principalCents + commissionCents;
-    if (nextClientCash < totalNeeded) {
-      return {
-        state,
-        ok: false,
-        message:
-          "Arthur Pendelton's segregated account holds insufficient cash for this order.",
-      };
-    }
-    nextClientCash -= totalNeeded;
-    existing.shares += order.shares;
-    existing.totalCostBasisCents += totalNeeded;
-    clientHoldings[order.companyID] = existing;
-  } else {
-    if (existing.shares < order.shares) {
-      return {
-        state,
-        ok: false,
-        message:
-          "Arthur Pendelton's account holds fewer shares than this sell ticket requests.",
-      };
-    }
-    const basisRemoved = Math.floor(
-      (existing.totalCostBasisCents * order.shares * 2 + existing.shares) /
-        (existing.shares * 2)
-    );
-    nextClientCash += principalCents - commissionCents;
-    existing.shares -= order.shares;
-    existing.totalCostBasisCents -= basisRemoved;
-    if (existing.shares <= 0) {
-      delete clientHoldings[order.companyID];
-    } else {
-      clientHoldings[order.companyID] = existing;
-    }
-  }
-
-  const clientEntry: LedgerEntry = {
-    id: `client-exec-${order.id}`,
-    date: state.currentDate,
-    category: "client",
-    summary: `${order.side === "buy" ? "Bought" : "Sold"} ${order.shares} ${label} at ${priceStr} for Arthur Pendelton (commission ${formatMoney(commissionCents)} paid to firm).`,
-    cashDeltaCents:
-      order.side === "buy"
-        ? -(principalCents + commissionCents)
-        : principalCents - commissionCents,
-  };
-
-  const firmEntry: LedgerEntry = {
-    id: `firm-comm-${order.id}`,
-    date: state.currentDate,
-    category: "client",
-    summary: `Brokerage commission earned on Arthur Pendelton's order (${order.shares} ${label}): ${formatMoney(commissionCents)}.`,
-    cashDeltaCents: commissionCents,
-  };
-
-  const nextState: GameState = {
-    ...state,
-    cashCents: state.cashCents + commissionCents,
-    cumulativeClientCommissionsCents:
-      state.cumulativeClientCommissionsCents + commissionCents,
-    history: [firmEntry, ...state.history],
-    client: {
-      ...state.client,
-      cashCents: nextClientCash,
-      holdings: clientHoldings,
-      patience: Math.min(100, state.client.patience + 8),
-      ordersExecuted: state.client.ordersExecuted + 1,
-      commissionEarnedForFirmCents:
-        state.client.commissionEarnedForFirmCents + commissionCents,
-      activeOrder: { ...order, status: "executed" },
-      history: [clientEntry, ...state.client.history],
-    },
-  };
-
-  return {
-    state: nextState,
-    ok: true,
-    message: `Client order settled cleanly. Your firm earned ${formatMoney(commissionCents)} in commission.`,
-  };
-}
-
-export function decideVenture(
-  state: GameState,
-  take: boolean
-): { state: GameState; ok: boolean; message: string } {
-  if (state.venture.status !== "offered") {
-    return {
-      state,
-      ok: false,
-      message: "No syndicate circular is currently open on the desk.",
-    };
-  }
-
-  if (!take) {
-    const entry: LedgerEntry = {
-      id: `venture-pass-${state.currentDate}`,
-      date: state.currentDate,
-      category: "venture",
-      summary: `Passed on the ${state.venture.title} circular.`,
-      cashDeltaCents: 0,
-    };
-    return {
-      state: {
-        ...state,
-        venture: { ...state.venture, status: "passed" },
-        history: [entry, ...state.history],
-      },
-      ok: true,
-      message: `Circular declined: ${state.venture.title}.`,
-    };
-  }
-
-  if (state.cashCents < state.venture.ticketCents) {
-    return {
-      state,
-      ok: false,
-      message: `Firm cash is below the ${formatMoney(state.venture.ticketCents)} syndicate participation ticket.`,
-    };
-  }
-
-  const entry: LedgerEntry = {
-    id: `venture-take-${state.currentDate}`,
-    date: state.currentDate,
-    category: "venture",
-    summary: `Subscribed ${formatMoney(state.venture.ticketCents)} to ${state.venture.title} (matures ${formatDateMedium(state.venture.resolutionDate)}).`,
-    cashDeltaCents: -state.venture.ticketCents,
-  };
-
-  return {
-    state: {
-      ...state,
-      cashCents: state.cashCents - state.venture.ticketCents,
-      venture: { ...state.venture, status: "taken" },
-      history: [entry, ...state.history],
-    },
-    ok: true,
-    message: `Syndicate participation subscribed for ${formatMoney(state.venture.ticketCents)}.`,
   };
 }
 
@@ -1533,128 +1230,7 @@ export function advanceOneWeek(
   newFirmEntries.push(...firmBook.entries);
   newNotices.push(...firmBook.notices);
 
-  // 4. Apply corporate actions & delistings to ARTHUR PENDELTON'S SEGREGATED CLIENT book
-  const clientBook = applyActionsToBook(
-    data,
-    "client",
-    state.client.holdings,
-    state.client.cashCents,
-    fromDate,
-    toDate
-  );
-
-  let nextClient: ClientAccount = {
-    ...state.client,
-    cashCents: clientBook.cashCents,
-    holdings: clientBook.holdings,
-    history: [...clientBook.entries, ...state.client.history],
-  };
-
-  // Age existing pending client order (if left unattended for 4 weeks, expires & costs patience)
-  if (nextClient.activeOrder && nextClient.activeOrder.status === "pending") {
-    const aged = nextClient.activeOrder.weeksOpen + 1;
-    if (aged >= 4) {
-      nextClient = {
-        ...nextClient,
-        patience: Math.max(10, nextClient.patience - 14),
-        activeOrder: {
-          ...nextClient.activeOrder,
-          status: "expired",
-          weeksOpen: aged,
-        },
-        history: [
-          {
-            id: `client-exp-${nextClient.activeOrder.id}`,
-            date: toDate,
-            category: "client",
-            summary:
-              "Arthur Pendelton withdrew his unanswered order after four weeks.",
-            cashDeltaCents: 0,
-          },
-          ...nextClient.history,
-        ],
-      };
-      newNotices.push({
-        date: toDate,
-        kind: "client",
-        text: "Arthur Pendelton withdrew his unattended order. Client patience declined.",
-      });
-    } else {
-      nextClient = {
-        ...nextClient,
-        activeOrder: { ...nextClient.activeOrder, weeksOpen: aged },
-      };
-    }
-  }
-
-  // Issue newly scheduled client order if date crossed
-  for (const spec of CLIENT_ORDER_SCHEDULE) {
-    if (spec.date > fromDate && spec.date <= toDate) {
-      // Confirm company is tradable and client can fulfill sell orders
-      const company = data.companiesById[spec.companyID];
-      const canIssue =
-        company &&
-        isCompanyTradableOn(company, toDate) &&
-        (spec.side === "buy" ||
-          (nextClient.holdings[spec.companyID]?.shares ?? 0) >= spec.shares);
-      if (canIssue) {
-        const issued: ClientOrder = {
-          id: `order-${spec.date}`,
-          date: spec.date,
-          companyID: spec.companyID,
-          side: spec.side,
-          shares: spec.shares,
-          note: spec.note,
-          status: "pending",
-          weeksOpen: 0,
-        };
-        nextClient = {
-          ...nextClient,
-          activeOrder: issued,
-          lastOrderIssuedDate: spec.date,
-        };
-        newNotices.push({
-          date: spec.date,
-          kind: "client",
-          text: `New client order on the desk tray from ${nextClient.name} (${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${company.eraAbbreviation ?? company.name}).`,
-        });
-      }
-    }
-  }
-
-  // 5. Venture circular lifecycle (offer on circularDate; settle if taken on resolutionDate)
-  let nextVenture = { ...state.venture };
-  if (
-    nextVenture.status === "upcoming" &&
-    nextVenture.circularDate > fromDate &&
-    nextVenture.circularDate <= toDate
-  ) {
-    nextVenture.status = "offered";
-    newNotices.push({
-      date: nextVenture.circularDate,
-      kind: "venture",
-      text: `Private syndicate circular arrived on the desk tray: ${nextVenture.title}.`,
-    });
-  } else if (
-    nextVenture.status === "taken" &&
-    nextVenture.resolutionDate > fromDate &&
-    nextVenture.resolutionDate <= toDate
-  ) {
-    nextVenture.status = "resolved";
-    nextCash += nextVenture.payoutCents;
-    const profit = nextVenture.payoutCents - nextVenture.ticketCents;
-    const text = `${nextVenture.title} matured and paid ${formatMoney(nextVenture.payoutCents)} (net gain ${formatMoney(profit)}).`;
-    newFirmEntries.push({
-      id: `venture-res-${toDate}`,
-      date: toDate,
-      category: "venture",
-      summary: text,
-      cashDeltaCents: nextVenture.payoutCents,
-    });
-    newNotices.push({ date: toDate, kind: "venture", text });
-  }
-
-  // 5b. Full-game Client Book reconciliation (Muse era-clients roster, arrivals, exits, corporate actions, signed orders)
+  // 4. Full-game Client Book reconciliation (Muse era-clients roster, arrivals, exits, corporate actions, signed orders)
   const openingDate = data.dates[0] ?? "1926-01-02";
   const clientBookStep = reconcileClientBookStep(
     data,
@@ -1668,7 +1244,7 @@ export function advanceOneWeek(
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
 
-  // 5c. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
+  // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
     data,
     state.newIssuesBook ?? createEmptyNewIssuesBook(openingDate),
@@ -1688,7 +1264,7 @@ export function advanceOneWeek(
   newFirmEntries.push(...newIssuesStep.firmEntries);
   newNotices.push(...newIssuesStep.notices);
 
-  // 5d. Full-game Staged Venture Desk & Ledger reconciliation (closing calls, owing repayments, dated stages)
+  // 6. Full-game Staged Venture Desk & Ledger reconciliation (closing calls, owing repayments, dated stages)
   const ventureBookStep = reconcileVentureBookStep(
     data,
     state.ventureBook ?? createEmptyVentureBook(openingDate),
@@ -1701,7 +1277,7 @@ export function advanceOneWeek(
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
 
-  // 6. 1927 Trans-Lux technology beat notice
+  // 7. 1927 Trans-Lux technology beat notice
   if (
     !state.transLuxOwned &&
     TRANS_LUX_UNLOCK_DATE > fromDate &&
@@ -1714,7 +1290,7 @@ export function advanceOneWeek(
     });
   }
 
-  // 7. Pack market events (pause clock per 02-DATA-FORMAT.md)
+  // 8. Pack market events (pause clock per 02-DATA-FORMAT.md)
   let pausedByEvent: MarketEventRecord | null = null;
   const nextSeenEvents = [...state.seenEvents];
   for (const ev of data.pack.events) {
@@ -1736,7 +1312,7 @@ export function advanceOneWeek(
     }
   }
 
-  // 8. Check if a new Morning Paper issue arrived this week
+  // 9. Check if a new Morning Paper issue arrived this week
   let newNewsPublished = pausedByEvent !== null;
   for (const item of data.news.items) {
     const d = dateObjectToIso(item.date);
@@ -1746,7 +1322,7 @@ export function advanceOneWeek(
     }
   }
 
-  // 9. The bankruptcy reading (Decisions 8, 98–106, 253–255), read on the
+  // 10. The bankruptcy reading (Decisions 8, 98–106, 253–255), read on the
   // settled week, and the era's close. The tier-flag insolvency test that
   // stood here is replaced entire: the road runs on the payroll owing,
   // at every tier alike.
@@ -1763,8 +1339,6 @@ export function advanceOneWeek(
     weekNotices: newNotices,
     cumulativeDividendsCents: nextDividends,
     cumulativeSalariesPaidCents: nextSalaries,
-    client: nextClient,
-    venture: nextVenture,
     clientBook: nextClientBook,
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
@@ -2215,11 +1789,9 @@ export function getAssistantBriefing(
   state: GameState
 ): string {
   const mood = getMarketMood(state.currentDate);
-  const hasPendingClient = state.client.activeOrder?.status === "pending";
   const pendingBookOrders = state.clientBook
     ? getPendingKeyClientOrdersCount(state.clientBook)
     : 0;
-  const hasOpenVenture = state.venture.status === "offered";
   const openIpoCount = data.offerings.filter(
     (o) =>
       getOfferingStandingOnDate(o, state.newIssuesBook, state.currentDate) ===
@@ -2251,7 +1823,7 @@ export function getAssistantBriefing(
       case "mabel":
         return "The ticker is running forty-eight minutes behind the floor, and telephones will not stop ringing. Keep cash close and read the Extra Edition at once.";
       case "elias":
-        return "Panic has seized the quotation board. Check every position in the ledger before acting, and do not neglect Arthur Pendelton's account.";
+        return "Panic has seized the quotation board. Check every position in the ledger before acting, and do not neglect the Client Book.";
       case "clara":
         return "The tape is a blur of red eighths from wall to wall. Steady hands survive weeks like this — verify our cash reserve before touching the board.";
     }
@@ -2265,22 +1837,12 @@ export function getAssistantBriefing(
     return "Quotations stand at the lowest ebb of the decade. Companies with thin reserves are failing; watch the ledger and every delisting notice.";
   }
 
-  if (hasPendingClient && state.client.activeOrder) {
-    const c = data.companiesById[state.client.activeOrder.companyID];
-    const name = c?.eraAbbreviation ?? c?.name ?? "a listed issue";
-    return `Arthur Pendelton sent a signed slip to the desk tray for ${state.client.activeOrder.shares} shares of ${name}. Client funds stay separate, and executing the order earns brokerage commission for the firm.`;
-  }
-
   if (pendingBookOrders > 0) {
     return `${pendingBookOrders === 1 ? "One signed key-client order awaits" : `${pendingBookOrders} signed key-client orders await`} execution in the Client Book. Pick up the desk telephone to settle inside segregated client funds.`;
   }
 
   if (openIpoCount > 0 && state.dateIndex > 0) {
     return `${openIpoCount === 1 ? "A new issue stands open" : `${openIpoCount} new issues stand open`} this morning on the New Issues Desk. Open the syndicate folder before advancing the calendar.`;
-  }
-
-  if (hasOpenVenture) {
-    return `A private circular for the ${state.venture.title} sits in the desk tray. Review the terms and decide whether the house will subscribe or pass.`;
   }
 
   if (openVentureCirculars > 0 && state.dateIndex > 0) {
@@ -2423,6 +1985,10 @@ export function decideVentureCircular(
 /**
  * Ensures saves created prior to the Client Book / New Issues / Venture Desk build
  * hydrate cleanly without refusing the firm or inventing past history.
+ * Also retires the demo's legacy client account and syndicate ticket
+ * (Step 2 — Legacy Deduplication, register row R18): a save written
+ * before the retirement still carries both beside the real books, and
+ * this function is the one door every loaded save passes through.
  */
 export function ensureFullGameBooks(
   data: LoadedEraData,
@@ -2430,6 +1996,49 @@ export function ensureFullGameBooks(
 ): GameState {
   const openingDate = data.dates[0] ?? "1926-01-02";
   let next = state;
+
+  // Step 2 retirement of the legacy demo systems. The legacy client's
+  // cash and holdings were segregated client property at every moment
+  // (Decision 98): they are returned to the client and leave with the
+  // account — no cent of them enters firm cash, and no cent enters any
+  // roster client's purse or the pooled book, where it would commingle.
+  // A pending legacy order lapses with the account. The legacy
+  // syndicate ticket is firm money, and its treatment follows the law
+  // for an offering that never came (Decision 238): a subscription
+  // standing taken is returned to house cash entire, on the record;
+  // a ticket never taken moved no cash, and a ticket already resolved
+  // settled into house cash in its own day, so neither is touched.
+  const raw = state as unknown as Record<string, unknown>;
+  if ("client" in raw || "venture" in raw) {
+    const legacyVenture = raw.venture as
+      | { status?: string; ticketCents?: number }
+      | undefined;
+    const cleaned: Record<string, unknown> = { ...raw };
+    delete cleaned.client;
+    delete cleaned.venture;
+    next = cleaned as unknown as GameState;
+    if (
+      legacyVenture?.status === "taken" &&
+      typeof legacyVenture.ticketCents === "number" &&
+      legacyVenture.ticketCents > 0
+    ) {
+      const returnedCents = legacyVenture.ticketCents;
+      next = {
+        ...next,
+        cashCents: next.cashCents + returnedCents,
+        history: [
+          {
+            id: `venture-retired-${next.currentDate}`,
+            date: next.currentDate,
+            category: "venture",
+            summary: `The retired syndicate subscription of ${formatMoney(returnedCents)} was returned to house cash in full, and the instrument was struck from the books.`,
+            cashDeltaCents: returnedCents,
+          },
+          ...next.history,
+        ],
+      };
+    }
+  }
   if (!next.clientBook) {
     const seeded = seedClientBook(data.clientRoster, next.tier, openingDate);
     const reconciled =

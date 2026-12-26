@@ -373,22 +373,6 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                     : "Not Installed"}
                 </td>
               </tr>
-              <tr>
-                <td>
-                  Private{" "}
-                  <ConceptLink
-                    conceptId="syndicate"
-                    onOpenConcept={onOpenEncyclopedia}
-                  />{" "}
-                  <ConceptLink
-                    conceptId="stage-reached"
-                    onOpenConcept={onOpenEncyclopedia}
-                  />
-                </td>
-                <td className="num" style={{ textTransform: "capitalize" }}>
-                  {state.venture.status}
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>

@@ -121,9 +121,6 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     (state.lastPaperReadDate === null ||
       latestNewsDate > state.lastPaperReadDate);
 
-  const pendingTrayItems =
-    (state.client.activeOrder?.status === "pending" ? 1 : 0) +
-    (state.venture.status === "offered" ? 1 : 0);
   const pendingClientOrders = getPendingKeyClientOrdersCount(state.clientBook);
   const openIpoCount = data.offerings.filter(
     (o) =>
@@ -136,6 +133,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     state.currentDate
   ).length;
   const openSyndicateItems = openIpoCount + openVentureCount;
+  // The tray reads the real books alone (Step 2): signed key-client
+  // orders standing in the Client Book, plus the open syndicate items.
+  const pendingTrayItems = pendingClientOrders + openSyndicateItems;
 
   const transLuxReady = isTransLuxAvailable(state);
   const clockLocked = judgmentStands(state) || state.eraComplete;

@@ -298,42 +298,6 @@ export const ERA1_VENTURE_CATALOG: VentureCatalogRecord[] = [
     ],
   },
   {
-    id: "hudson-bridge-1926",
-    title: "Hudson River Bridge Syndicate",
-    instrumentLine: "6% First-Mortgage Toll Bridge Participation",
-    era: 1,
-    offerDate: "1926-04-03",
-    closingDate: "1926-05-01",
-    allottedCents: 250000,
-    roleLabel: "Participant",
-    summary:
-      "Fixed participation in first-mortgage construction notes for the Hudson River crossing. Principal and syndicate coupon settle upon bridge bond refinancing.",
-    sourceNote: "Era 1 Venture Catalog · Invented Century infrastructure issue.",
-    stages: [
-      {
-        id: "hb-fees",
-        date: "1926-05-01",
-        kind: "fees",
-        label: "Fees at Closing · May 1926",
-        amountCents: 4500,
-      },
-      {
-        id: "hb-mark",
-        date: "1927-01-08",
-        kind: "mark",
-        label: "Pier Completion Mark · Jan 1927",
-        amountCents: 268000,
-      },
-      {
-        id: "hb-outcome",
-        date: "1927-10-01",
-        kind: "outcome",
-        label: "Final Refinancing Settlement · Oct 1927",
-        amountCents: 292500,
-      },
-    ],
-  },
-  {
     id: "continental-trust-1926",
     title: "Continental Investment Trust",
     instrumentLine: "Preferred and Common Participation Units",

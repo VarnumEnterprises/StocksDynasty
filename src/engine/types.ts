@@ -180,21 +180,6 @@ export interface ClientOrder {
   weeksOpen: number;
 }
 
-export interface ClientAccount {
-  name: string;
-  title: string;
-  /** Strictly segregated from firm cashCents */
-  cashCents: number;
-  holdings: Record<string, HoldingPosition>;
-  /** 0..100 patience standing */
-  patience: number;
-  ordersExecuted: number;
-  commissionEarnedForFirmCents: number;
-  activeOrder: ClientOrder | null;
-  lastOrderIssuedDate: string | null;
-  history: LedgerEntry[];
-}
-
 /* ==================== FULL-GAME CLIENT BOOK (Decisions 18–20, 43–44, 90, 94, 98) ==================== */
 
 export type ClientControlStyle = "mandate" | "discretionary" | "advisory";
@@ -389,18 +374,6 @@ export interface VentureBookState {
   lastReconciledDate: string;
 }
 
-export interface VentureOffering {
-  id: string;
-  title: string;
-  tradeLine: string;
-  circularDate: string;
-  resolutionDate: string;
-  ticketCents: number;
-  payoutCents: number;
-  summary: string;
-  status: "upcoming" | "offered" | "taken" | "passed" | "resolved";
-}
-
 export type MarketMood =
   | "Opening Week"
   | "Steady Tape"
@@ -507,8 +480,6 @@ export interface GameState {
   tradesSettled: number;
   transLuxOwned: boolean;
   transLuxPurchasedDate: string | null;
-  client: ClientAccount;
-  venture: VentureOffering;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** Full-game New Issues Desk book (Mockup 50, Decisions 231–240) */

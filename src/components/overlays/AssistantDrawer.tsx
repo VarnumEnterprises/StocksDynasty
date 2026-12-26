@@ -7,6 +7,8 @@ import {
   judgmentStands,
   isTransLuxAvailable,
 } from "../../engine/marketEngine";
+import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
+import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
 import type { GameState, LoadedEraData } from "../../engine/types";
 import { BrokerPortrait } from "../BrokerPortrait";
@@ -46,9 +48,15 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   const crashActive = isCrashPeriod(state.currentDate);
   const netWorth = getNetWorthCents(data, state);
   const transLuxReady = isTransLuxAvailable(state);
+  // The tray reads the real books alone (Step 2): signed key-client
+  // orders standing in the Client Book, plus open venture circulars.
   const pendingTrayItems =
-    (state.client.activeOrder?.status === "pending" ? 1 : 0) +
-    (state.venture.status === "offered" ? 1 : 0);
+    getPendingKeyClientOrdersCount(state.clientBook) +
+    getOpenVentureCirculars(
+      data.ventureCatalog,
+      state.ventureBook,
+      state.currentDate
+    ).length;
 
   const brokerMood: "calm" | "worried" | "triumph" =
     crashActive || judgmentStands(state)
@@ -197,24 +205,26 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
       {topic === "clients" && (
         <div className="assistant-topic-stack">
           <p className="assistant-guidance-copy">
-            {state.client.name} maintains a{" "}
+            Every key client in the Client Book keeps a{" "}
             <ConceptLink
               conceptId="segregated-client-account"
               onOpenConcept={onOpenConcept}
             />{" "}
-            strictly separate from house capital. Executing signed orders from
-            the Message Tray earns house brokerage commissions without risking
-            firm cash.
+            strictly separate from house capital. Executing their signed
+            orders earns house brokerage commissions without risking firm
+            cash. Pick up the desk telephone to read the book.
           </p>
           <p className="assistant-guidance-copy">
             Private{" "}
             <ConceptLink conceptId="syndicate" onOpenConcept={onOpenConcept} />{" "}
-            circulars also arrive in the Message Tray with a fixed{" "}
+            circulars stand on the Venture Desk inside the syndicate folder,
+            each with its{" "}
             <ConceptLink
               conceptId="allotted-participation"
               onOpenConcept={onOpenConcept}
             />{" "}
-            ticket and scheduled maturity date.
+            and dated stages. The Message Tray only reports what stands
+            open; the pledge or pass is given at the desk.
           </p>
           <button type="button" className="btn-brass" onClick={onOpenTray}>
             Inspect Message Tray

@@ -24,10 +24,8 @@ import {
   decideNewIssue,
   applyBeginAgain,
   applyCarryOn,
-  decideVenture,
   decideVentureCircular,
   ensureFullGameBooks,
-  executeClientOrder,
   executeFirmTrade,
   executeKeyClientPendingOrder,
   indexEraData,
@@ -321,26 +319,6 @@ export const App: React.FC = () => {
   ) => {
     if (!data || !gameState) return;
     const res = executeFirmTrade(data, gameState, companyID, side, shares);
-    if (res.ok) {
-      setGameState(res.state);
-      periodAudio.playTradeStamp();
-    }
-    showToast(res.message);
-  };
-
-  const handleExecuteClientOrder = () => {
-    if (!data || !gameState) return;
-    const res = executeClientOrder(data, gameState);
-    if (res.ok) {
-      setGameState(res.state);
-      periodAudio.playTradeStamp();
-    }
-    showToast(res.message);
-  };
-
-  const handleDecideVenture = (take: boolean) => {
-    if (!gameState) return;
-    const res = decideVenture(gameState, take);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
@@ -695,8 +673,6 @@ export const App: React.FC = () => {
           data={data}
           state={gameState}
           hasOpenFolio={hasOpenFolioOrPaper}
-          onExecuteClientOrder={handleExecuteClientOrder}
-          onDecideVenture={handleDecideVenture}
           onOpenClientBook={() => {
             setActiveDrawer(null);
             handleOpenClients();
