@@ -38,6 +38,14 @@ export interface PricePoint {
   monthHighEighths: number | null;
   monthLowEighths: number | null;
   verification: string;
+  /**
+   * The quotation unit this point's counts are denominated in — the
+   * priceUnit of the pack segment the point stands in. Present on
+   * century-merged data (Step 4 — Era Progression), where one merged
+   * series crosses pack segments of different units; absent on a
+   * single-era pack, whose points all read in the pack's own unit.
+   */
+  unit?: PriceUnit;
 }
 
 export interface CompanySeries {
@@ -116,12 +124,29 @@ export interface CompanyDescriptionsFile {
   descriptions: CompanyDescriptionEntry[];
 }
 
+/**
+ * One era's standing inside a loaded data set (Step 4 — Era
+ * Progression): the pack segment the era owns, its first and last
+ * trading Saturdays, and the quotation unit its price counts are
+ * denominated in. A single-era load carries one segment; the
+ * century load carries nine, and the changeovers read them.
+ */
+export interface EraSegment {
+  era: number;
+  packID: string;
+  firstDate: string;
+  lastDate: string;
+  priceUnit: PriceUnit;
+}
+
 export interface LoadedEraData {
   pack: MarketPack;
   news: NewsDeck;
   descriptions: CompanyDescriptionsFile;
   /** Sorted union of every trading Saturday date (ISO YYYY-MM-DD) in the pack */
   dates: string[];
+  /** The era segments this data set spans, in era order (Step 4 — Era Progression). */
+  eraSegments: EraSegment[];
   companiesById: Record<string, CompanyRecord>;
   seriesById: Record<string, PricePoint[]>;
   actionsById: Record<string, CorporateActionEntry[]>;
@@ -328,7 +353,7 @@ export interface NewIssuesBookState {
 
 /* ==================== VENTURE DESK & LEDGER (Decisions 49–77a, Mockups 23 & 32) ==================== */
 
-export type VentureStageKind = "fees" | "mark" | "outcome";
+export type VentureStageKind = "fees" | "mark" | "outcome" | "closing";
 
 export interface VentureCatalogStage {
   id: string;
@@ -336,6 +361,8 @@ export interface VentureCatalogStage {
   kind: VentureStageKind;
   label: string;
   amountCents: number;
+  /** The stage's own statement in the era's voice, where the settled catalog record carries one (the ported loan records of Step 4 — Era Progression). */
+  note?: string;
 }
 
 export interface VentureCatalogRecord {
@@ -488,8 +515,30 @@ export interface FixtureState {
   cumulativeLeasePaidCents: number;
 }
 
+/**
+ * The founding data-set selection (Decision 257, as amended at the
+ * selection surface by Decision 257's own terms): the Invented
+ * Century stands selectable; Real World Data stands named and
+ * visible, not selectable, until line 0.20.x lands its verified
+ * packs on the same chains. The state carries the selection so the
+ * machinery underneath stays ready for that landing.
+ */
+export type DataSetId = "invented-century" | "real-world";
+
 export interface GameState {
   schemaVersion: 1;
+  /** The data set the firm was founded on (Decision 257). Saves written before the selection stood read as the Invented Century, the only set that has ever run. */
+  dataSetId: DataSetId;
+  /**
+   * The firm's negotiated commission standing, as a percent of the
+   * old fixed schedule's last form (Decision 133): 100 stands for
+   * the schedule itself. Read only from May 1, 1975, when fixed
+   * minimums end and rates are negotiated; before that morning the
+   * schedule is the rate and this standing is not read. The
+   * documented range runs from 40 (the discount floor) to 120 (the
+   * full-service ceiling), both TUNING ends under Decision 133.
+   */
+  commissionRatePercent: number;
   firmName: string;
   tier: StartingTier;
   startingCashCents: number;
@@ -548,4 +597,6 @@ export interface StepResult {
   weeksStepped: number;
   pausedByEvent: MarketEventRecord | null;
   newNewsPublished: boolean;
+  /** The era this step entered, where the step crossed an era changeover (Step 4 — Era Progression); null where it did not. */
+  enteredEra: number | null;
 }

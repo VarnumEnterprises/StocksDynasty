@@ -50,7 +50,7 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
                 : "The Morning Financial Chronicle"}
             </h2>
             <div className="modal-subtitle">
-              {formatDateLong(state.currentDate)} · Verified Era 1 Dispatches
+              {formatDateLong(state.currentDate)} · Verified Dispatches Of The Day
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

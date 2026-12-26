@@ -20,7 +20,7 @@ import {
 import {
   formatDateMedium,
   formatMoney,
-  formatQuotation,
+  formatQuotationOnDate,
   formatSignedMoney,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
@@ -91,7 +91,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
   const [tradeSide, setTradeSide] = useState<"buy" | "sell">("buy");
   const [tradeShares, setTradeShares] = useState<string>("15");
 
-  const unit = getPackPriceUnit(data);
+  const unit = getPackPriceUnit(data, state.currentDate);
   const listedCompanies = useMemo(
     () => getListedCompanies(data, state.currentDate),
     [data, state.currentDate]
@@ -162,7 +162,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
       subtitle={
         selectedRecord
           ? `${selectedRecord.investsIn} · ${getControlStyleLabel(selectedRecord.controlStyle)} Account`
-          : "Segregated Key Accounts And The Pooled Book · Era 1 Street Roster"
+          : "Segregated Key Accounts And The Pooled Book · The Standing Street Roster"
       }
       titleId="client-book-folio-title"
       state={state}
@@ -290,7 +290,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                   </div>
                   <div className="slip-row">
                     <span>Verified Quotation</span>
-                    <span>{formatQuotation(ordPrice, unit, true)}</span>
+                    <span>{formatQuotationOnDate(ordPrice, unit, state.currentDate, true)}</span>
                   </div>
                   <div className="slip-row">
                     <span>Client Principal</span>
@@ -471,7 +471,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                                   </td>
                                   <td className="num">{pos.shares}</td>
                                   <td className="num">
-                                    {formatQuotation(p, unit, false)}
+                                    {formatQuotationOnDate(p, unit, state.currentDate, false)}
                                   </td>
                                   <td className="num">
                                     <strong>{formatMoney(val)}</strong>
@@ -545,7 +545,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                             return (
                               <option key={c.id} value={c.id}>
                                 {c.eraAbbreviation ?? c.name} —{" "}
-                                {formatQuotation(p, unit, false)} ({c.industry})
+                                {formatQuotationOnDate(p, unit, state.currentDate, false)} ({c.industry})
                               </option>
                             );
                           })}

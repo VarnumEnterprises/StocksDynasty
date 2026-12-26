@@ -1,0 +1,135 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 4 (1963–1974)",
+  "span": {
+    "first_game_date": {
+      "year": 1963,
+      "month": 1,
+      "day": 5
+    },
+    "last_game_date": {
+      "year": 1974,
+      "month": 12,
+      "day": 28
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1963-04-06",
+      "kind": "company",
+      "headline": "Everline Stores Come to Market",
+      "body": "Everline Stores has come to market with hundreds of variety stores anchoring the new shopping centers of the suburbs. The formula is simple and, at present, unbeatable: cheap land at the edge of town, a little of everything under one roof, and prices the downtown stores cannot meet. The issue was taken as such certainties are always taken, completely and at once.",
+      "companies": [
+        "everline-stores"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1967-08-19",
+      "kind": "company",
+      "headline": "Victory Aircraft Joins the Ironclad House",
+      "body": "Victory Aircraft Corporation has been merged into Ironclad Industries, the steel house that took a wider name for a wider business. Victory holders receive shares of the successor. The airframe builder that was born in the war emergency becomes a division of a general industrial house, and the name that filled the wartime skies retires to the history of the trade.",
+      "companies": [
+        "victory-aircraft",
+        "ironclad-steel"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1968-11-02",
+      "kind": "company",
+      "headline": "Northfield Semiconductor Comes to Market",
+      "body": "Northfield Semiconductor has come to market in the first age of the integrated circuit, making the tiny switches from which every modern machine is built. The trade reinvents itself every five years and charges admission each time. The issue is priced for a future that the founders describe as certain and the auditors describe as unaudited. Both descriptions are correct.",
+      "companies": [
+        "northfield-semiconductor"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1969-06-14",
+      "kind": "company",
+      "headline": "Skylark Adds Jets on the Coast Routes",
+      "body": "Skylark Airways has taken delivery of its first pure jets for the coast routes and reports the strongest traffic in its history. The air line that began with mail sacks and open cockpits now sells speed by the minute across a continent. The jets cost like battleships and earn like ferries in a flood season, and the house has ordered more of them.",
+      "companies": [
+        "skylark-airways"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1970-05-30",
+      "kind": "market",
+      "headline": "A Spring of Discontent on the Exchange",
+      "body": "The market has fallen through the spring to the lowest levels in seven years, carrying the conglomerates and the glamour shares down together. A war widening in Asia, money tight at home, and a recession in the figures have made a season of it. The list is full of sound companies selling as if the future had been cancelled, which it has not.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1971-12-11",
+      "kind": "company",
+      "headline": "Lakeshore Chemical Has a Harvest Year",
+      "body": "Lakeshore Chemical Works closes the best year in its history, carried by prices for alkalis and solvents that the whole trade is calling permanent. The directors have shared the harvest with the holders in the manner recorded in the actions of the house. Chemical men who have seen three cycles suggest, in print, that permanent is a long word for a price.",
+      "companies": [
+        "lakeshore-chemical"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1972-08-19",
+      "kind": "company",
+      "headline": "Cardinal Freight Fills the Interstates",
+      "body": "Cardinal Freight Lines reports record tonnage on the completed interstate system, with its trucks running loaded in both directions on lanes that did not exist fifteen years ago. The house that bought the routes of small carriers now runs them as one system, and the system earns the way a railroad earns, without owning a mile of road.",
+      "companies": [
+        "cardinal-freight-lines"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1973-10-20",
+      "kind": "market",
+      "headline": "The Oil Embargo Darkens the Board",
+      "body": "The oil embargo has turned a dull autumn into a siege, and the market is pricing a world in which energy is dear. Fuel is the cost under every other cost: under the truck, the furnace, the airliner, and the family car. The list fell this week on the arithmetic of that single fact, and the arithmetic has not finished.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1974-06-22",
+      "kind": "company",
+      "headline": "Broadmoor Mills Joins Carolina Consolidated",
+      "body": "Broadmoor Textile Mills has been merged into Carolina Consolidated Textiles, ending an independent life that began before the century did. The southern mills have been gathering into fewer and larger houses for a generation, and Broadmoor, which minded its pennies in public for fifty years, takes the published terms and joins the gathering.",
+      "companies": [
+        "broadmoor-textile-mills"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1974-10-05",
+      "kind": "market",
+      "headline": "The Bear Market Nears Its Low",
+      "body": "Two years of falling prices have carried sound houses to the valuations of a generation ago, and the market this week has the exhausted quiet of a thing that has finished falling. Interest rates stand at record heights and dividends at record yields. The buyer with cash is being offered the earnings of good companies at depression prices, and is mostly declining, which is how lows are made.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

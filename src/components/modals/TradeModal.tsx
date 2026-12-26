@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   getCompanyDescriptionOnDate,
+  getCompanyNameOnDate,
   getListedCompanies,
   getMaxAffordableShares,
   getPackPriceUnit,
@@ -11,11 +12,12 @@ import {
 } from "../../engine/marketEngine";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
+  convertCountToUnit,
   formatDateMedium,
   formatMoney,
-  formatQuotation,
+  formatQuotationOnDate,
   formatSignedMoney,
-  formatSignedQuotationChange,
+  formatSignedQuotationChangeOnDate,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
@@ -48,7 +50,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   onOpenEncyclopedia,
   onClose,
 }) => {
-  const unit = getPackPriceUnit(data);
+  const unit = getPackPriceUnit(data, state.currentDate);
+  const prevUnit = getPackPriceUnit(data, state.previousDate);
   const listed = useMemo(
     () => getListedCompanies(data, state.currentDate),
     [data, state.currentDate]
@@ -140,8 +143,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
     return {
       pointsAttr: coords.join(" "),
-      minLabel: formatQuotation(min, unit, false),
-      maxLabel: formatQuotation(max, unit, false),
+      minLabel: formatQuotationOnDate(min, unit, state.currentDate, false),
+      maxLabel: formatQuotationOnDate(max, unit, state.currentDate, false),
       firstDate: sample[0]?.date ?? state.currentDate,
       lastDate: sample[sample.length - 1]?.date ?? state.currentDate,
       count: sample.length,
@@ -198,9 +201,15 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   company.id,
                   state.currentDate
                 );
-                const chg = formatSignedQuotationChange(
-                  prev === null ? 0 : price - prev,
-                  unit
+                const chg = formatSignedQuotationChangeOnDate(
+                  prev === null
+                    ? 0
+                    : price -
+                        Math.round(
+                          convertCountToUnit(prev, prevUnit, unit)
+                        ),
+                  unit,
+                  state.currentDate
                 );
                 const held = state.holdings[company.id]?.shares ?? 0;
                 const isSelected = company.id === selectedId;
@@ -215,11 +224,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                         {company.eraAbbreviation ?? company.modernSymbol}
                       </strong>
                       <div style={{ fontSize: "0.75rem", color: "#4b4a56" }}>
-                        {company.name}
+                        {getCompanyNameOnDate(data, company.id, state.currentDate)}
                       </div>
                     </td>
                     <td className="num">
-                      <strong>{formatQuotation(price, unit, false)}</strong>
+                      <strong>{formatQuotationOnDate(price, unit, state.currentDate, false)}</strong>
                     </td>
                     <td
                       className={`num ${
@@ -438,7 +447,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     )
                   </span>
                   <strong>
-                    {formatQuotation(preview.priceCount, unit, true)}
+                    {formatQuotationOnDate(preview.priceCount, unit, state.currentDate, true)}
                   </strong>
                 </div>
                 <div className="slip-row">

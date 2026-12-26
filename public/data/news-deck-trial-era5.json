@@ -1,0 +1,134 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 5 (1975–1987)",
+  "span": {
+    "first_game_date": {
+      "year": 1975,
+      "month": 1,
+      "day": 4
+    },
+    "last_game_date": {
+      "year": 1987,
+      "month": 12,
+      "day": 26
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1975-01-04",
+      "kind": "company",
+      "headline": "Ironclad Takes a New Name for a Wider House",
+      "body": "Ironclad Steel Corporation has taken the name Ironclad Industries, in recognition of a house that now makes a great deal more than steel. The furnaces remain the heart of it, but the divisions make everything from airframe parts to industrial fasteners. The shares are the same shares, the identifier is the same identifier, and only the sign over the gate has changed.",
+      "companies": [
+        "ironclad-steel"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1977-12-10",
+      "kind": "company",
+      "headline": "Western Lantern Finishes the Big Dam",
+      "body": "Western Lantern Electric has finished the great dam that closes its river program, and the first power from the new turbines reached the lines this month. The utility that came to market to light the suburbs now lights a small commonwealth. The directors marked the year in the manner recorded among the actions of the house, and the ratepayers marked it by turning on more lights.",
+      "companies": [
+        "western-lantern-electric"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1979-09-01",
+      "kind": "company",
+      "headline": "Zephyr Computing Comes to Market",
+      "body": "Zephyr Computing Systems has come to market with a line of minicomputers that bring computing out of the glass room and onto the factory floor. The house sells the cabinet, the service, and the software in one contract. The computer trade buries a famous name every five years, and the issue is priced by men who have read the cemetery and bought the ticket anyway.",
+      "companies": [
+        "zephyr-computing"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1980-03-29",
+      "kind": "market",
+      "headline": "Silver Thursday and a Shaken Market",
+      "body": "The great silver corner broke on Thursday, and the fall shook every market the metal touches. A price built on borrowed money stands on a trapdoor, and this week the door opened under one of the largest positions ever assembled. The list fell in sympathy and in fear of the brokers who had financed the climb. The metal will recover on its own schedule.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1980-10-11",
+      "kind": "company",
+      "headline": "Silverton Gives Up the Mountain",
+      "body": "The Silverton Mining and Smelting Company has failed, and its shares are cancelled for a nominal sum. The ore ran thin, the costs ran high, and the price of silver, which rose like a rocket in the last year of the house, rose too late and fell too fast to save it. The mountain keeps what is left. It generally does.",
+      "companies": [
+        "silverton-mining"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1982-08-14",
+      "kind": "market",
+      "headline": "A Summer Rally Begins",
+      "body": "Interest rates have turned down, and the market has answered with the strongest rally in a decade. After ten years in which shares went nowhere while prices doubled, the country is buying earnings again at the prices of a liquidation. Rallies born of cheap money reward the prepared, and this one has a great deal of preparation to reward.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1983-09-17",
+      "kind": "company",
+      "headline": "Meridian Tire Joins the Transworld House",
+      "body": "Meridian Rubber and Tire has been merged into Transworld Tire and Rubber at the published terms, in cash. The rubber capital loses another independent name to the age of the radial tire and the global maker. Meridian minded the two numbers of its trade, the price of crude rubber and the price wars of its rivals, for fifty-seven years, and minded them well.",
+      "companies": [
+        "meridian-rubber-tire"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1985-04-06",
+      "kind": "company",
+      "headline": "Frostline Foods Comes to Market",
+      "body": "Frostline Foods has come to market out of the farm country, freezing the harvest at the field edge and selling it from the bright cabinets of every supermarket in its territory. The business is the dinner table, which is the steadiest market in the world. The issue was priced without glamour and taken without argument, a combination the Street finds restful.",
+      "companies": [
+        "frostline-foods"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1985-12-14",
+      "kind": "company",
+      "headline": "Dunmore Counts a Century of Calls",
+      "body": "The Dunmore Telephone and Telegraph Company closes a year that its historians are calling the harvest year of the telephone: the waiting lists are gone, the exchanges are electronic, and the instrument sits in every room of the American house. A house that earns a nickel at a time from millions of subscribers has had, on the whole, a good century, and the holders have had it with the house.",
+      "companies": [
+        "dunmore-telephone"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1987-10-24",
+      "kind": "market",
+      "headline": "The October Break",
+      "body": "In one week the market fell by more than a fifth, the worst break since the war, and Monday was the worst single day in the history of the Exchange. Machines sold into machines and the specialists stood in the flood to their waists. The firms with cash and without debts will buy the wreckage at their leisure. The rest, as in every October, will be the wreckage.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

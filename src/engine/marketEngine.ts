@@ -3,9 +3,13 @@ import {
   dateObjectToIso,
   formatDateMedium,
   formatMoney,
-  formatQuotation,
+  formatQuotationOnDate,
   wholeMonthsBetweenIso,
 } from "./formatting";
+import {
+  houseCommissionOn,
+  scheduledCommissionCents,
+} from "./commissions";
 import {
   DEFAULT_ERA1_CLIENT_ROSTER,
   executeKeyClientTrade,
@@ -15,6 +19,7 @@ import {
 } from "./clientBook";
 import {
   ERA1_VENTURE_CATALOG,
+  convertPackOffering,
   createEmptyNewIssuesBook,
   createEmptyVentureBook,
   decideOfferingAllotment,
@@ -35,7 +40,10 @@ import type {
   CompanyDescriptionsFile,
   CompanyRecord,
   CorporateActionEntry,
+  DataSetId,
   EraClientRosterFile,
+  EraClientRosterRecord,
+  EraSegment,
   FixtureState,
   GameState,
   HoldingPosition,
@@ -46,6 +54,7 @@ import type {
   MarketPack,
   NewsDeck,
   NewsItem,
+  OfferingRecord,
   PricePoint,
   PriceUnit,
   StartingTier,
@@ -97,6 +106,72 @@ export const BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS = 60000; // $600.00 per broker, 
 export const BANKRUPTCY_PRIORITY_WINDOW_WEEKS = 13;
 
 /**
+ * The wage priority's cap for one broker, in cents, keyed by the
+ * judgment's date at this one choice point (Decision 105, with the
+ * era rulings that key its later figures: Decisions 129, 142, 152,
+ * 163, and 178, read from the reference build's bankruptcy record,
+ * which transcribed each figure from its statute or its Judicial
+ * Conference notice). Six hundred dollars stands through September
+ * 30, 1979 — the Chandler Act of 1938 renumbered the section and
+ * widened the covered class without moving the figure — then the
+ * Code's figures key on their mornings: $2,000 from October 1,
+ * 1979; $4,000 from October 22, 1994; and the triennial Section
+ * 104(b) adjustments from April 1, 1998 onward, each read from
+ * its notice and not computed. BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS
+ * above stands as the Era 1 figure of this same table.
+ */
+export function wagePriorityCapCentsOn(isoDate: string): number {
+  if (isoDate >= "2025-04-01") return 1715000; // $17,150
+  if (isoDate >= "2022-04-01") return 1515000; // $15,150
+  if (isoDate >= "2019-04-01") return 1365000; // $13,650
+  if (isoDate >= "2016-04-01") return 1285000; // $12,850
+  if (isoDate >= "2013-04-01") return 1247500; // $12,475
+  if (isoDate >= "2010-04-01") return 1172500; // $11,725
+  if (isoDate >= "2007-04-01") return 1095000; // $10,950
+  if (isoDate >= "2005-04-20") return 1000000; // $10,000
+  if (isoDate >= "2004-04-01") return 492500; // $4,925
+  if (isoDate >= "2001-04-01") return 465000; // $4,650
+  if (isoDate >= "1998-04-01") return 430000; // $4,300
+  if (isoDate >= "1994-10-22") return 400000; // $4,000
+  if (isoDate >= "1979-10-01") return 200000; // $2,000
+  return BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS; // $600.00
+}
+
+/**
+ * The wage priority's window in weekly paydays, keyed by the
+ * judgment's date at the same choice point: thirteen paydays
+ * under the Act's three months and the Code's ninety days alike,
+ * twenty-six under the one hundred eighty days from April 20,
+ * 2005 (Decision 152).
+ */
+export function wagePriorityWindowWeeksOn(isoDate: string): number {
+  return isoDate >= "2005-04-20" ? 26 : BANKRUPTCY_PRIORITY_WINDOW_WEEKS;
+}
+
+/** The wage priority's window in the statute's own words, keyed by the judgment's date (Decisions 105, 129, 152). */
+export function wagePriorityWindowWordsOn(isoDate: string): string {
+  if (isoDate >= "2005-04-20") return "the last one hundred eighty days";
+  if (isoDate >= "1979-10-01") return "the last ninety days";
+  return "the last three months";
+}
+
+/**
+ * The wage priority's citation as a judgment's morning reads it
+ * (Decisions 110, 129, and 152): Section 64(b) before the
+ * Chandler Act, Section 64(a)(2) from September 22, 1938,
+ * Section 507(a)(3) from October 1, 1979, and Section 507(a)(4)
+ * from October 17, 2005 — the 2005 cap and period keyed six
+ * months earlier, on April 20, on the split keying the record
+ * states.
+ */
+export function wagePriorityCitationOn(isoDate: string): string {
+  if (isoDate >= "2005-10-17") return "Section 507(a)(4)";
+  if (isoDate >= "1979-10-01") return "Section 507(a)(3)";
+  if (isoDate >= "1938-09-22") return "Section 64(a)(2)";
+  return "Section 64(b)";
+}
+
+/**
  * The standing no client stands above after a firm carries on
  * (Decisions 101 and 105's sitting): the Shaky band's ceiling, read
  * from Mockup 18's "standing with clients and with the street is lost."
@@ -134,14 +209,13 @@ export function getHoldingsSacrificeValueCents(
   holdings: Record<string, HoldingPosition>,
   date: string
 ): number {
-  const unit = getPackPriceUnit(data);
   let total = 0;
   for (const [companyID, pos] of Object.entries(holdings)) {
     if (pos.shares <= 0) continue;
-    const price = getPriceOnDate(data, companyID, date);
-    if (price === null) continue;
+    const quote = getPriceQuoteOnDate(data, companyID, date);
+    if (quote === null) continue;
     total += bankruptcySacrificeCents(
-      settleWholeTransactionCents(price, pos.shares, unit)
+      settleWholeTransactionCents(quote.count, pos.shares, quote.unit)
     );
   }
   return total;
@@ -385,8 +459,6 @@ export function settleFixtureLeases(
   };
 }
 
-export const MINIMUM_COMMISSION_CENTS = 100; // $1.00 minimum
-
 export const TIER_CONFIG: Record<
   StartingTier,
   {
@@ -501,6 +573,15 @@ export function indexEraData(
     news,
     descriptions,
     dates,
+    eraSegments: [
+      {
+        era: eraNumberOfPack(pack),
+        packID: pack.packID,
+        firstDate: dates[0] ?? "1926-01-02",
+        lastDate: dates[dates.length - 1] ?? "1926-01-02",
+        priceUnit: pack.priceUnit ?? "eighths",
+      },
+    ],
     companiesById,
     seriesById,
     actionsById,
@@ -511,8 +592,349 @@ export function indexEraData(
   };
 }
 
-export function getPackPriceUnit(data: LoadedEraData): PriceUnit {
+/** The era number a pack belongs to, read from its own identifier ("pack-trial-era4" reads 4); a pack that does not name its era reads as the first. */
+export function eraNumberOfPack(pack: MarketPack): number {
+  const match = /era(\d+)/.exec(pack.packID);
+  return match ? Number(match[1]) : 1;
+}
+
+/** The era segment a date stands in, or null where the date stands outside every segment. */
+export function eraSegmentOnDate(
+  data: LoadedEraData,
+  isoDate: string
+): EraSegment | null {
+  for (const segment of data.eraSegments) {
+    if (isoDate >= segment.firstDate && isoDate <= segment.lastDate) {
+      return segment;
+    }
+  }
+  return null;
+}
+
+/** The era a date stands in (1 where the date precedes the first segment, the last era where it runs past the last). */
+export function eraNumberOnDate(data: LoadedEraData, isoDate: string): number {
+  const segment = eraSegmentOnDate(data, isoDate);
+  if (segment) return segment.era;
+  const first = data.eraSegments[0];
+  if (first && isoDate < first.firstDate) return first.era;
+  const last = data.eraSegments[data.eraSegments.length - 1];
+  return last ? last.era : 1;
+}
+
+/**
+ * One era's raw files as the century loader receives them: the
+ * pack, its news deck, and its client roster file, each as parsed
+ * JSON. The packs stand in the build's own shapes already; the
+ * news decks and roster files arrive in the compiled files' own
+ * shapes and are normalized at this one door.
+ */
+export interface EraChainInput {
+  pack: MarketPack;
+  news: unknown;
+  clientRoster: unknown;
+}
+
+function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
+  const file = (raw ?? {}) as { items?: unknown[] };
+  const items: NewsItem[] = [];
+  for (const entry of file.items ?? []) {
+    const item = entry as {
+      date?: unknown;
+      kind?: string;
+      headline?: string;
+      body?: string;
+    };
+    let date: NewsItem["date"] | null = null;
+    if (typeof item.date === "string") {
+      const [y, m, d] = item.date.split("-").map(Number);
+      if (y && m && d) date = { year: y, month: m, day: d };
+    } else if (item.date && typeof item.date === "object") {
+      date = item.date as NewsItem["date"];
+    }
+    if (!date) continue;
+    items.push({
+      date,
+      kind: item.kind === "company" ? "company" : "market",
+      headline: typeof item.headline === "string" ? item.headline : "",
+      body: typeof item.body === "string" ? item.body : "",
+    });
+  }
+  return { packID, items };
+}
+
+/**
+ * The century's merged client roster (Step 4 — Era Progression).
+ * Each era's roster file stands as the full standing roster of
+ * its era — the carried clients under their standing ids with
+ * their records grown (bios lengthened, exits set), the era's
+ * own new faces beside them — and the files' own rule is that a
+ * carried record in a later file wins over the earlier file at
+ * load. The merged roster follows that rule entire: for each
+ * client id the latest era's record stands, in first-appearance
+ * order across the files. Era truth is preserved by the record's
+ * own gates, which the book already reads: biography segments
+ * stand dated by their `from` month and never show early, spans
+ * gate arrivals, and exits close on their own dates. The opening
+ * counts, the pooled flavor, and the pooled seeds stand only in
+ * Era 1's file — the one founding record — and the merged roster
+ * carries them from there; the later eras' pooled flavor is a
+ * collecting gap for the Data lane, not a figure this loader
+ * invents.
+ */
+export function mergeClientRosters(
+  rosterFiles: unknown[]
+): EraClientRosterFile {
+  const base = (rosterFiles[0] ?? {}) as Partial<EraClientRosterFile>;
+  const order: string[] = [];
+  const byId = new Map<string, EraClientRosterRecord>();
+  rosterFiles.forEach((raw, idx) => {
+    const file = (raw ?? {}) as { clients?: EraClientRosterRecord[] };
+    for (const record of file.clients ?? []) {
+      if (!byId.has(record.id)) order.push(record.id);
+      byId.set(record.id, record);
+    }
+    void idx;
+  });
+  return {
+    schema: base.schema ?? "stocks-dynasty.era-clients",
+    version: base.version ?? 1,
+    era: 1,
+    openingCounts: base.openingCounts ?? {
+      classroom: 5,
+      standard: 3,
+      hardcore: 2,
+    },
+    pooledFlavor: base.pooledFlavor ?? "",
+    pooledSeeds: base.pooledSeeds ?? {
+      classroom: { clientCount: 30, combinedFundsCents: 900000, standing: 60 },
+      standard: { clientCount: 20, combinedFundsCents: 600000, standing: 60 },
+      hardcore: { clientCount: 12, combinedFundsCents: 360000, standing: 60 },
+    },
+    clients: order
+      .map((id) => byId.get(id))
+      .filter((c): c is EraClientRosterRecord => c !== undefined),
+  };
+}
+
+/**
+ * THE LOADER (Step 4 — Era Progression; Decision 253: packs
+ * chain at changeovers). Builds the one data set the whole
+ * century runs on from the nine Invented Century era packs, in
+ * era order:
+ *
+ * - Companies stand by their earliest pack's record — the
+ *   listing, the delisting, and the standing name the century
+ *   opens with. The three records the packs carry under changed
+ *   names (Harborlight, Ironclad, Zephyr) differ across packs
+ *   only in the name a dated nameChange action itself carries,
+ *   and getCompanyNameOnDate reads the name through those
+ *   actions, so no era ever shows a name before its date.
+ * - Series concatenate segment by segment, each point tagged
+ *   with its own segment's unit, so a price's value is always
+ *   read in the unit its count was denominated in — exact
+ *   through eighths of a cent at every seam, including the two
+ *   seams where the unit itself changes (eras 6 to 7, 7 to 8).
+ * - Corporate actions merge by company across the packs, so an
+ *   action dated in the seam week between two packs (the
+ *   Ironclad name change of January 2, 1975, which stands in
+ *   Era 5's book ahead of its first Saturday) lands on the
+ *   step that crosses it, never lost between the books.
+ * - News decks merge whole; every read of the paper is gated
+ *   by date, so no headline stands readable before its morning.
+ * - The client roster merges under its own win rule (above).
+ * - Offerings stand as the packs and the desk's own record
+ *   carry them: Era 1's synthesized desk (the build's standing
+ *   form), and the two compiled pack records — Varnum
+ *   Enterprises (Era 6) and MCK Records (Era 8) — converted from
+ *   the pack schema. No offering is synthesized for a later era:
+ *   the verified population fills era by era (Step 9 owns that
+ *   provenance), and an invented population is exactly what
+ *   Decision 240's machinery waits on data for.
+ * - The venture catalog stands as the desk's own catalog,
+ *   Era 1's book with the two ported loan records whose stages
+ *   run the century (Step 9 owns the full per-era catalogs).
+ *
+ * The merged data carries the nine era segments, and the weekly
+ * step reads them at the changeovers: the incoming pack takes
+ * over on its own opening morning because its dates, prices,
+ * actions, headlines, and faces simply stand next in the one
+ * chain — the M-1 lesson, that an incoming pack's opening
+ * mornings are never skipped, holds by construction, and the
+ * seam tests prove it.
+ */
+export function indexCenturyData(
+  eras: EraChainInput[],
+  descriptions: CompanyDescriptionsFile
+): LoadedEraData {
+  const sorted = [...eras].sort(
+    (a, b) => eraNumberOfPack(a.pack) - eraNumberOfPack(b.pack)
+  );
+
+  const companiesById: Record<string, CompanyRecord> = {};
+  const seriesById: Record<string, PricePoint[]> = {};
+  const actionsById: Record<string, CorporateActionEntry[]> = {};
+  const eraSegments: EraSegment[] = [];
+  const dateSet = new Set<string>();
+  const newsItems: NewsItem[] = [];
+  const mergedCompanies: CompanyRecord[] = [];
+  const mergedEvents: MarketPack["events"] = [];
+  const offerings: OfferingRecord[] = [];
+
+  for (const input of sorted) {
+    const pack = input.pack;
+    const unit = pack.priceUnit ?? "eighths";
+    const packDates = new Set<string>();
+
+    for (const company of pack.companies) {
+      if (!companiesById[company.id]) {
+        companiesById[company.id] = company;
+        mergedCompanies.push(company);
+      }
+    }
+    for (const series of pack.series) {
+      const tagged = [...series.points]
+        .sort((a, b) =>
+          dateObjectToIso(a.date).localeCompare(dateObjectToIso(b.date))
+        )
+        .map((pt) => ({ ...pt, unit }));
+      const existing = seriesById[series.companyID] ?? [];
+      seriesById[series.companyID] = [...existing, ...tagged].sort((a, b) =>
+        dateObjectToIso(a.date).localeCompare(dateObjectToIso(b.date))
+      );
+      for (const pt of tagged) {
+        const iso = dateObjectToIso(pt.date);
+        packDates.add(iso);
+        dateSet.add(iso);
+      }
+    }
+    for (const rec of pack.corporateActions as CompanyCorporateActions[]) {
+      const existing = actionsById[rec.companyID] ?? [];
+      actionsById[rec.companyID] = [...existing, ...rec.actions].sort(
+        (a, b) => dateObjectToIso(a.date).localeCompare(dateObjectToIso(b.date))
+      );
+    }
+    mergedEvents.push(...pack.events);
+    newsItems.push(...normalizeNewsDeck(input.news, pack.packID).items);
+
+    const packDateList = Array.from(packDates).sort();
+    eraSegments.push({
+      era: eraNumberOfPack(pack),
+      packID: pack.packID,
+      firstDate: packDateList[0] ?? "",
+      lastDate: packDateList[packDateList.length - 1] ?? "",
+      priceUnit: unit,
+    });
+  }
+
+  // The desk's offerings: Era 1's standing synthesized desk, and
+  // the compiled pack records wherever a pack carries them,
+  // converted from the pack schema with figures untouched.
+  for (const input of sorted) {
+    if (eraNumberOfPack(input.pack) === 1) {
+      offerings.push(...resolvePackOfferings(input.pack));
+    } else if (input.pack.offerings && input.pack.offerings.length > 0) {
+      for (const raw of input.pack.offerings as unknown[]) {
+        const converted = convertPackOffering(raw);
+        if (converted) offerings.push(converted);
+      }
+    }
+  }
+  offerings.sort((a, b) => a.offeringDate.localeCompare(b.offeringDate));
+
+  const descriptionsById: Record<string, CompanyDescriptionEntry[]> = {};
+  for (const entry of descriptions.descriptions) {
+    if (!companiesById[entry.companyID]) continue;
+    const list = descriptionsById[entry.companyID] ?? [];
+    list.push(entry);
+    descriptionsById[entry.companyID] = list;
+  }
+  for (const key of Object.keys(descriptionsById)) {
+    descriptionsById[key]?.sort((a, b) => a.asOf.localeCompare(b.asOf));
+  }
+
+  const firstPack = sorted[0]?.pack;
+  const mergedPack: MarketPack = {
+    packID: "pack-trial-century",
+    packVersion: 1,
+    priceUnit: firstPack?.priceUnit ?? "eighths",
+    dataStatus: firstPack?.dataStatus ?? "",
+    companies: mergedCompanies,
+    series: Object.entries(seriesById).map(([companyID, points]) => ({
+      companyID,
+      points,
+    })),
+    corporateActions: Object.entries(actionsById).map(
+      ([companyID, actions]) => ({ companyID, actions })
+    ),
+    events: [...mergedEvents].sort((a, b) =>
+      dateObjectToIso(a.date).localeCompare(dateObjectToIso(b.date))
+    ),
+  };
+
+  return {
+    pack: mergedPack,
+    news: { packID: "news-deck-trial-century", items: newsItems },
+    descriptions,
+    dates: Array.from(dateSet).sort(),
+    eraSegments,
+    companiesById,
+    seriesById,
+    actionsById,
+    descriptionsById,
+    clientRoster: mergeClientRosters(sorted.map((e) => e.clientRoster)),
+    offerings,
+    ventureCatalog: ERA1_VENTURE_CATALOG,
+  };
+}
+
+/**
+ * The quotation unit a morning's prices stand denominated in:
+ * the unit of the era segment the morning stands in. On
+ * single-era data the segment is the pack, and the reading is
+ * the pack's own unit, as it always was. Where a date is given
+ * and the data carries segments, the segment governs — a price
+ * is settled in the unit of the segment its point stands in,
+ * and the surfaces quote it through the date law (formatting's
+ * unitInForceOn) at display.
+ */
+export function getPackPriceUnit(
+  data: LoadedEraData,
+  isoDate?: string
+): PriceUnit {
+  if (isoDate) {
+    const segment = eraSegmentOnDate(data, isoDate);
+    if (segment) return segment.priceUnit;
+  }
   return data.pack.priceUnit ?? "eighths";
+}
+
+/**
+ * A company's standing name on a date: the record's own name,
+ * read through the dated nameChange actions the packs carry —
+ * Ironclad Steel Corporation stands as Ironclad Industries,
+ * Inc. from January 2, 1975, Zephyr Computing Systems as Zephyr
+ * Systems from its 2015 change, Harborlight Brewing as
+ * Harborlight Beverage from its change — and never before the
+ * change's own morning (era truth for names, Step 4).
+ */
+export function getCompanyNameOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  isoDate: string
+): string {
+  const company = data.companiesById[companyID];
+  if (!company) return companyID;
+  let name = company.name;
+  for (const action of data.actionsById[companyID] ?? []) {
+    if (action.kind === "nameChange" && action.newName) {
+      if (dateObjectToIso(action.date) <= isoDate) {
+        name = action.newName;
+      } else {
+        break;
+      }
+    }
+  }
+  return name;
 }
 
 export function unitEighthsOfCent(priceUnit: PriceUnit): number {
@@ -552,50 +974,27 @@ export function settleCashDividendCents(
 }
 
 /**
- * Historically grounded 1924–1937 NYSE Fixed Minimum Commission Schedule
- * (Constitution amendment of October 30, 1924), computed in exact eighths of a cent
- * with single round-half-up per transaction and a $1.00 minimum.
+ * The fixed NYSE schedule in its Era 1 form — the revision of
+ * October 30, 1924, in force at the founding — kept under its
+ * standing name for the surfaces and proofs that read the Era 1
+ * schedule directly. The dated schedule entire, and the
+ * negotiated standing that succeeds it on May 1, 1975, stand in
+ * commissions.ts (Step 4 — Era Progression): this wrapper reads
+ * the researched schedule at the founding morning, so the Era 1
+ * figures and the century's figures come from the one schedule.
+ * The demo's $1.00 per-order minimum stands removed: the 1924
+ * revision carries no such minimum (band minima stand only from
+ * 1959), and the record governs.
  */
 export function computeFixedNyseCommission(
   priceCount: number,
   shares: number,
   priceUnit: PriceUnit = "eighths"
 ): { cents: number; rateLabel: string } {
-  const unitsPerDollar =
-    priceUnit === "eighths" ? 8 : priceUnit === "sixteenths" ? 16 : 100;
-  const priceDollars = priceCount / unitsPerDollar;
-
-  let rateEoc: number;
-  let rateLabel: string;
-
-  if (priceDollars < 10) {
-    rateEoc = 60; // 7 1/2 cents
-    rateLabel = "$0.075/share (under $10)";
-  } else if (priceDollars < 25) {
-    rateEoc = 100; // 12 1/2 cents
-    rateLabel = "$0.125/share ($10 to $24⅞)";
-  } else if (priceDollars < 50) {
-    rateEoc = 120; // 15 cents
-    rateLabel = "$0.15/share ($25 to $49⅞)";
-  } else if (priceDollars < 75) {
-    rateEoc = 140; // 17 1/2 cents
-    rateLabel = "$0.175/share ($50 to $74⅞)";
-  } else if (priceDollars < 100) {
-    rateEoc = 160; // 20 cents
-    rateLabel = "$0.20/share ($75 to $99⅞)";
-  } else if (priceDollars < 200) {
-    rateEoc = 200; // 25 cents
-    rateLabel = "$0.25/share ($100 to $199⅞)";
-  } else {
-    const extraBrackets = Math.floor((priceDollars - 200) / 50);
-    rateEoc = 240 + extraBrackets * 40;
-    const dollarsRate = (rateEoc / 800).toFixed(2);
-    rateLabel = `$${dollarsRate}/share ($200 and above)`;
-  }
-
-  const calculated = Math.floor((rateEoc * shares + 4) / 8);
-  const cents = Math.max(MINIMUM_COMMISSION_CENTS, calculated);
-  return { cents, rateLabel };
+  return {
+    cents: scheduledCommissionCents(priceCount, shares, priceUnit, "1926-01-02"),
+    rateLabel: "NYSE fixed schedule — the form of 1924-10-30",
+  };
 }
 
 export function isCompanyDelistedOn(
@@ -655,6 +1054,52 @@ export function getPriceOnDate(
   if (best < 0) return null;
   const chosen = points[best];
   return chosen ? chosen.closeEighths : null;
+}
+
+/**
+ * A price quote on a date: the count and the unit the count
+ * stands denominated in — the unit of the pack segment the
+ * found point stands in, tagged on the point at the century
+ * load, or the pack's own unit on single-era data. Settlement
+ * reads the quote, never a bare count beside a global unit, so
+ * a holding carried across a unit seam settles in its own
+ * segment's unit at every date (Step 4 — Era Progression).
+ */
+export function getPriceQuoteOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string,
+  allowDelistedLookup = false
+): { count: number; unit: PriceUnit } | null {
+  const company = data.companiesById[companyID];
+  if (!company) return null;
+  if (dateObjectToIso(company.listingDate) > date) return null;
+  if (!allowDelistedLookup && isCompanyDelistedOn(company, date)) return null;
+
+  const points = data.seriesById[companyID];
+  if (!points || points.length === 0) return null;
+
+  let lo = 0;
+  let hi = points.length - 1;
+  let best = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const pt = points[mid];
+    if (!pt) break;
+    if (dateObjectToIso(pt.date) <= date) {
+      best = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  if (best < 0) return null;
+  const chosen = points[best];
+  if (!chosen) return null;
+  return {
+    count: chosen.closeEighths,
+    unit: chosen.unit ?? getPackPriceUnit(data),
+  };
 }
 
 export function getPreviousPriceBeforeDate(
@@ -775,7 +1220,18 @@ export function getMarketMood(date: string): MarketMood {
   if (date >= "1933-03-04" && date <= "1933-03-25") return "Bank Holiday";
   if (date >= "1932-06-18" && date <= "1932-08-27") return "Depression Low";
   if (date >= "1928-01-01" && date < "1929-10-26") return "Bull Market";
-  if (date >= "1934-01-01") return "Measured Recovery";
+  // The later eras' panic mornings stand on their own packs'
+  // event records (Step 4 — Era Progression): the October break
+  // of 1987, the deepening financial crisis of October 2008, and
+  // the pandemic crash of March 2020 each read as the panic they
+  // were, in a window around the pack's own event date. The mood
+  // is atmosphere only — the events themselves pause the clock
+  // from the packs — and the windows are named here as this
+  // build's judgment, not as record.
+  if (date >= "1987-10-17" && date <= "1987-10-31") return "Exchange Panic";
+  if (date >= "2008-10-04" && date <= "2008-10-25") return "Exchange Panic";
+  if (date >= "2020-03-07" && date <= "2020-03-28") return "Exchange Panic";
+  if (date >= "1934-01-01" && date < "1937-01-01") return "Measured Recovery";
   return "Steady Tape";
 }
 
@@ -784,13 +1240,12 @@ export function getHoldingsMarketValueCents(
   holdings: Record<string, HoldingPosition>,
   date: string
 ): number {
-  const unit = getPackPriceUnit(data);
   let total = 0;
   for (const [companyID, pos] of Object.entries(holdings)) {
     if (pos.shares <= 0) continue;
-    const price = getPriceOnDate(data, companyID, date);
-    if (price === null) continue;
-    total += settleWholeTransactionCents(price, pos.shares, unit);
+    const quote = getPriceQuoteOnDate(data, companyID, date);
+    if (quote === null) continue;
+    total += settleWholeTransactionCents(quote.count, pos.shares, quote.unit);
   }
   return total;
 }
@@ -830,20 +1285,40 @@ export function createNewGame(
     tier: StartingTier;
     broker: BrokerAppearance;
     assistantId: AssistantId;
+    /** The founding data-set selection (Decision 257); the Invented Century stands where the founding screen does not say otherwise. */
+    dataSetId?: DataSetId;
+    /**
+     * The morning the new book opens on. The founding morning of
+     * the data set stands where none is given; the Begin Again
+     * road gives the current era's checkpoint — the first morning
+     * of the era the judgment fell in (Step 4 — Era Progression).
+     */
+    openingDate?: string;
   }
 ): GameState {
-  const firstDate = data.dates[0] ?? "1926-01-02";
+  const firstDate = options.openingDate ?? data.dates[0] ?? "1926-01-02";
+  const openingIndex = Math.max(0, data.dates.indexOf(firstDate));
   const cleanName = options.firmName.trim() || "Varnum & Company";
   const startingCash = TIER_CONFIG[options.tier].startingCashCents;
+  const atFounding = firstDate === (data.dates[0] ?? "1926-01-02");
+  const seededBook = seedClientBook(
+    data.clientRoster,
+    options.tier,
+    firstDate,
+    !atFounding
+  );
+  const listedCount = getListedCompanies(data, firstDate).length;
 
   return {
     schemaVersion: 1,
+    dataSetId: options.dataSetId ?? "invented-century",
+    commissionRatePercent: 100,
     firmName: cleanName,
     tier: options.tier,
     startingCashCents: startingCash,
     broker: { ...options.broker },
     assistantId: options.assistantId,
-    dateIndex: 0,
+    dateIndex: openingIndex,
     currentDate: firstDate,
     previousDate: firstDate,
     stepMode: "weekly",
@@ -862,7 +1337,7 @@ export function createNewGame(
       {
         date: firstDate,
         kind: "event",
-        text: `Eight listed companies open on the quotation board for ${formatDateMedium(firstDate)}.`,
+        text: `${listedCount} listed companies open on the quotation board for ${formatDateMedium(firstDate)}.`,
       },
     ],
     cumulativeDividendsCents: 0,
@@ -875,7 +1350,10 @@ export function createNewGame(
     fixtures: createEmptyFixtureState(firstDate),
     radioOwned: false,
     radioPurchasedDate: null,
-    clientBook: seedClientBook(data.clientRoster, options.tier, firstDate),
+    clientBook: {
+      ...seededBook,
+      era: eraNumberOnDate(data, firstDate),
+    },
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
     lastPaperReadDate: null,
@@ -893,7 +1371,6 @@ export function previewFirmTrade(
   shares: number
 ): TradePreview {
   const company = data.companiesById[companyID];
-  const unit = getPackPriceUnit(data);
 
   if (!company || !isCompanyTradableOn(company, state.currentDate)) {
     return {
@@ -910,8 +1387,8 @@ export function previewFirmTrade(
     };
   }
 
-  const priceCount = getPriceOnDate(data, companyID, state.currentDate);
-  if (priceCount === null) {
+  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  if (priceQuote === null) {
     return {
       companyID,
       side,
@@ -925,6 +1402,8 @@ export function previewFirmTrade(
       reason: "No verified quotation stands for this company today.",
     };
   }
+  const priceCount = priceQuote.count;
+  const unit = priceQuote.unit;
 
   if (!Number.isInteger(shares) || shares <= 0) {
     return {
@@ -942,10 +1421,12 @@ export function previewFirmTrade(
   }
 
   const principalCents = settleWholeTransactionCents(priceCount, shares, unit);
-  const { cents: commissionCents, rateLabel } = computeFixedNyseCommission(
+  const { cents: commissionCents, rateLabel } = houseCommissionOn(
     priceCount,
     shares,
-    unit
+    unit,
+    state.currentDate,
+    state.commissionRatePercent ?? 100
   );
 
   if (side === "buy") {
@@ -995,9 +1476,11 @@ export function getMaxAffordableShares(
   state: GameState,
   companyID: string
 ): number {
-  const priceCount = getPriceOnDate(data, companyID, state.currentDate);
-  if (priceCount === null || priceCount <= 0 || state.cashCents <= 0) return 0;
-  const unit = getPackPriceUnit(data);
+  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  if (priceQuote === null || priceQuote.count <= 0 || state.cashCents <= 0)
+    return 0;
+  const priceCount = priceQuote.count;
+  const unit = priceQuote.unit;
 
   // Upper bound without commission
   const roughPerShareCents = Math.max(
@@ -1036,8 +1519,17 @@ export function executeFirmTrade(
 
   const company = data.companiesById[companyID];
   const label = company?.eraAbbreviation ?? company?.name ?? companyID;
-  const unit = getPackPriceUnit(data);
-  const priceDisplay = formatQuotation(preview.priceCount, unit, false);
+  const executedQuote = getPriceQuoteOnDate(
+    data,
+    companyID,
+    state.currentDate
+  );
+  const priceDisplay = formatQuotationOnDate(
+    preview.priceCount,
+    executedQuote?.unit ?? getPackPriceUnit(data),
+    state.currentDate,
+    false
+  );
 
   const nextHoldings: Record<string, HoldingPosition> = {};
   for (const [k, v] of Object.entries(state.holdings)) {
@@ -1305,7 +1797,6 @@ function applyActionsToBook(
   entries: LedgerEntry[];
   notices: WeekNotice[];
 } {
-  const unit = getPackPriceUnit(data);
   const holdings: Record<string, HoldingPosition> = {};
   for (const [k, v] of Object.entries(holdingsIn)) {
     holdings[k] = { ...v };
@@ -1366,9 +1857,16 @@ function applyActionsToBook(
         let realizedGain = 0;
 
         if (remNum > 0) {
-          const priceOnDate =
-            getPriceOnDate(data, company.id, actionDate, true) ?? 0;
-          const unitEoc = unitEighthsOfCent(unit);
+          const quoteOnDate = getPriceQuoteOnDate(
+            data,
+            company.id,
+            actionDate,
+            true
+          );
+          const priceOnDate = quoteOnDate?.count ?? 0;
+          const unitEoc = unitEighthsOfCent(
+            quoteOnDate?.unit ?? getPackPriceUnit(data)
+          );
           cashInLieuCents = Math.floor(
             (remNum * priceOnDate * unitEoc * 2 +
               action.ratioDenominator * 8) /
@@ -1493,6 +1991,7 @@ export function advanceOneWeek(
       weeksStepped: 0,
       pausedByEvent: null,
       newNewsPublished: false,
+      enteredEra: null,
     };
   }
   if (state.dateIndex >= data.dates.length - 1) {
@@ -1501,6 +2000,7 @@ export function advanceOneWeek(
       weeksStepped: 0,
       pausedByEvent: null,
       newNewsPublished: false,
+      enteredEra: null,
     };
   }
 
@@ -1510,6 +2010,36 @@ export function advanceOneWeek(
 
   const newNotices: WeekNotice[] = [];
   const newFirmEntries: LedgerEntry[] = [];
+
+  // 0. The era changeover (Step 4 — Era Progression; Decision 253:
+  // packs chain at changeovers). Where this step crosses into the
+  // next era's segment, the incoming pack takes over on its own
+  // opening morning — this very morning: its prices, listings,
+  // actions, headlines, descriptions, and roster stand readable
+  // from here and not one morning earlier, by the chain's own
+  // construction. What carries across is the house book entire,
+  // exactly as the closing settlements leave it: the cash, the
+  // holdings at their cost, the Client Book's accounts and
+  // standings (departed faces already stand closed on the book
+  // under Decision 90, and stay), and the Venture Desk's open
+  // standings at their marks, the carried foreign obligations
+  // among them (Ruling R-3; Decisions 181 and 182). The crossing
+  // itself moves no cent and settles nothing: the week's ordinary
+  // settlements below are the week's, in the new era as in the old.
+  const eraFrom = eraNumberOnDate(data, fromDate);
+  const eraTo = eraNumberOnDate(data, toDate);
+  const enteredEra = eraTo !== eraFrom ? eraTo : null;
+  if (enteredEra !== null) {
+    const changeoverText = `Era ${eraTo} opens this morning, ${formatDateMedium(toDate)}. The house book carries across entire: the cash, the holdings, the Client Book's standings, and the Venture Desk's open standings stand exactly as the closing ledger of Era ${eraFrom} left them.`;
+    newNotices.push({ date: toDate, kind: "event", text: changeoverText });
+    newFirmEntries.push({
+      id: `era-changeover-${eraTo}-${toDate}`,
+      date: toDate,
+      category: "event",
+      summary: changeoverText,
+      cashDeltaCents: 0,
+    });
+  }
 
   // 1. The weekly payroll settlement (Decisions 93, 98–106): the standing
   // owing is paid down before the new week's dues, from the cash as it
@@ -1709,7 +2239,10 @@ export function advanceOneWeek(
     weekNotices: newNotices,
     cumulativeDividendsCents: nextDividends,
     cumulativeSalariesPaidCents: nextSalaries,
-    clientBook: nextClientBook,
+    clientBook:
+      enteredEra !== null
+        ? { ...nextClientBook, era: enteredEra }
+        : nextClientBook,
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
     fixtures: nextFixtures,
@@ -1766,6 +2299,7 @@ export function advanceOneWeek(
     weeksStepped: 1,
     pausedByEvent,
     newNewsPublished,
+    enteredEra,
   };
 }
 
@@ -1822,6 +2356,7 @@ export function advanceByStepMode(
   let totalWeeks = 0;
   let pausedByEvent: MarketEventRecord | null = null;
   let anyNewNews = false;
+  let enteredEra: number | null = null;
   const aggregatedNotices: WeekNotice[] = [];
 
   while (
@@ -1835,6 +2370,7 @@ export function advanceByStepMode(
     totalWeeks += step.weeksStepped;
     aggregatedNotices.push(...working.weekNotices);
     if (step.newNewsPublished) anyNewNews = true;
+    if (step.enteredEra !== null) enteredEra = step.enteredEra;
     if (step.pausedByEvent) {
       pausedByEvent = step.pausedByEvent;
       break; // Market events pause the clock per 02-DATA-FORMAT.md
@@ -1849,6 +2385,7 @@ export function advanceByStepMode(
     weeksStepped: totalWeeks,
     pausedByEvent,
     newNewsPublished: anyNewNews,
+    enteredEra,
   };
 }
 
@@ -1997,7 +2534,6 @@ export function applyCarryOn(
     };
   }
 
-  const unit = getPackPriceUnit(data);
   const judgedOn = judgment.judgedOn;
   let nextCash = state.cashCents;
 
@@ -2011,10 +2547,10 @@ export function applyCarryOn(
   let saleProceedsCents = 0;
   for (const [companyID, pos] of Object.entries(state.holdings)) {
     if (pos.shares <= 0) continue;
-    const price = getPriceOnDate(data, companyID, judgedOn);
-    if (price === null) continue;
+    const quote = getPriceQuoteOnDate(data, companyID, judgedOn);
+    if (quote === null) continue;
     saleProceedsCents += bankruptcySacrificeCents(
-      settleWholeTransactionCents(price, pos.shares, unit)
+      settleWholeTransactionCents(quote.count, pos.shares, quote.unit)
     );
   }
   nextCash += saleProceedsCents;
@@ -2047,9 +2583,9 @@ export function applyCarryOn(
   // the cap and the window key at their choice points in the constants
   // above, exactly where a fuller roster will read them per broker.
   const salaryWindowCents =
-    BANKRUPTCY_PRIORITY_WINDOW_WEEKS * WEEKLY_BROKER_SALARY_CENTS;
+    wagePriorityWindowWeeksOn(judgedOn) * WEEKLY_BROKER_SALARY_CENTS;
   const claimCents = Math.min(
-    BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
+    wagePriorityCapCentsOn(judgedOn),
     Math.min(judgment.salaryOwedCents, salaryWindowCents) +
       judgment.shareOwedCents
   );
@@ -2080,11 +2616,12 @@ export function applyCarryOn(
     },
   };
 
+  const priorityClause = `under the wage priority of ${wagePriorityCitationOn(judgedOn)} — no broker more than ${formatMoney(wagePriorityCapCentsOn(judgedOn))}, and only the owing of ${wagePriorityWindowWordsOn(judgedOn)} counted`;
   const prioritySentence =
     priorityPaidCents > 0 && dischargedCents > 0
-      ? `Of the payroll owing, ${formatMoney(priorityPaidCents)} was paid first under the wage priority of Section 64(b) — no broker more than ${formatMoney(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS)}, and only the owing of the last three months counted — and the remaining ${formatMoney(dischargedCents)} was discharged.`
+      ? `Of the payroll owing, ${formatMoney(priorityPaidCents)} was paid first ${priorityClause} — and the remaining ${formatMoney(dischargedCents)} was discharged.`
       : priorityPaidCents > 0
-        ? `The whole payroll owing of ${formatMoney(priorityPaidCents)} was paid first under the wage priority of Section 64(b) — no broker more than ${formatMoney(BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS)}, and only the owing of the last three months counted.`
+        ? `The whole payroll owing of ${formatMoney(priorityPaidCents)} was paid first ${priorityClause}.`
         : `The wage priority could not be paid — the sale raised nothing the priority could reach — and the whole payroll owing of ${formatMoney(totalOwedCents)} was discharged.`;
   const ventureSentence =
     ventureRealizedCents > 0
@@ -2175,11 +2712,19 @@ export function applyBeginAgain(
   if (record.pendingJudgment === null && !record.closed) {
     return null;
   }
+  // The checkpoint is the first morning of the era the judgment
+  // fell in (Step 4 — Era Progression): on the chained century a
+  // failure in Era 5 opens the new book on Era 5's opening
+  // morning, not back at 1926. The new book carries the founding
+  // selection with it.
+  const segment = eraSegmentOnDate(data, state.currentDate);
   return createNewGame(data, {
     firmName: state.firmName,
     tier: state.tier,
     broker: state.broker,
     assistantId: state.assistantId,
+    dataSetId: state.dataSetId ?? "invented-century",
+    openingDate: segment?.firstDate ?? data.dates[0] ?? "1926-01-02",
   });
 }
 
@@ -2218,7 +2763,9 @@ export function getAssistantBriefing(
   }
 
   if (state.eraComplete) {
-    return "December 1936 has closed, and this firm has weathered the full opening decade. Open the ledger to review the house record.";
+    return data.eraSegments.length > 1
+      ? "December 2026 has closed, and this firm has weathered the full century. Open the ledger to review the house record."
+      : "December 1936 has closed, and this firm has weathered the full opening decade. Open the ledger to review the house record.";
   }
 
   if (mood === "Exchange Panic") {
@@ -2305,20 +2852,23 @@ export function placeKeyClientTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceCount = getPriceOnDate(data, companyID, state.currentDate);
-  if (priceCount === null) {
+  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  if (priceQuote === null) {
     return {
       state,
       ok: false,
       message: "No verified quotation stands for this company today.",
     };
   }
-  const unit = getPackPriceUnit(data);
+  const priceCount = priceQuote.count;
+  const unit = priceQuote.unit;
   const principalCents = settleWholeTransactionCents(priceCount, shares, unit);
-  const { cents: commissionCents } = computeFixedNyseCommission(
+  const { cents: commissionCents } = houseCommissionOn(
     priceCount,
     shares,
-    unit
+    unit,
+    state.currentDate,
+    state.commissionRatePercent ?? 100
   );
   return executeKeyClientTrade(
     data,
@@ -2399,6 +2949,30 @@ export function ensureFullGameBooks(
 ): GameState {
   const openingDate = data.dates[0] ?? "1926-01-02";
   let next = state;
+
+  // Step 4 — Era Progression: a save written before the founding
+  // selection and the negotiated standing stood carries neither
+  // field. It reads as what it was written under — the Invented
+  // Century, the only set that has ever run — and its negotiated
+  // standing reads 100, the rate card itself, no discount
+  // invented behind it. And a save written against a shorter
+  // chain (an Era 1 save before the century loaded) carries a
+  // dateIndex into the old chain: the index is repaired to the
+  // save's own morning in the standing chain, so the calendar
+  // resumes on the morning the save names.
+  if (next.dataSetId === undefined || next.commissionRatePercent === undefined) {
+    next = {
+      ...next,
+      dataSetId: next.dataSetId ?? "invented-century",
+      commissionRatePercent: next.commissionRatePercent ?? 100,
+    };
+  }
+  if (data.dates[next.dateIndex] !== next.currentDate) {
+    const repairedIndex = data.dates.indexOf(next.currentDate);
+    if (repairedIndex >= 0) {
+      next = { ...next, dateIndex: repairedIndex };
+    }
+  }
 
   // Step 2 retirement of the legacy demo systems. The legacy client's
   // cash and holdings were segregated client property at every moment

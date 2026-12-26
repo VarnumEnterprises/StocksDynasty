@@ -1,0 +1,542 @@
+{
+ "built": "2026-12-14",
+ "clients": [
+  {
+   "bio": [
+    {
+     "from": "1927-12",
+     "text": "Duke Ellingworth leads an orchestra the way a careful firm runs a book: every player chosen, every arrangement written for the men who will play it. His band opened at the Cotton Club in Harlem in December of 1927, and radio carried the music into homes across the country. Royalties and steady engagements give him an income he prefers to place in sound municipal bonds."
+    },
+    {
+     "from": "1937-01",
+     "text": "The orchestra worked through the war years on the road, in the studios, and on the radio, and his trust in the house stood exactly as it had stood."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": "1974-05",
+   "exitLine": "Duke Ellingworth died in May 1974, in New York. The orchestra book closed with the band still playing in the memory of everyone who ever heard it, and the account ended as it ran, in good order.",
+   "id": "duke-ellingworth",
+   "instruction": "Place royalties and engagement income in sound municipal bonds.",
+   "investsIn": "Municipal Bonds",
+   "name": "Duke Ellingworth",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1974-05",
+   "spanStart": "1927-12",
+   "startingStanding": 74,
+   "style": "Careful and exact. Every arrangement written for the men who will play it."
+  },
+  {
+   "bio": [
+    {
+     "from": "1926-01",
+     "text": "Louie Strongarm came up from New Orleans with a cornet and a grin, and by 1926 his Hot Five records were teaching the whole country a new way to play. He earns well and spends cheerfully, and his eye keeps wandering to the grain pits of Chicago, where a bold man can make a fortune or lose one before lunch. His trust in any firm is warm, wide, and quick to wobble."
+    },
+    {
+     "from": "1937-01",
+     "text": "His trumpet carried the band through the war years, on records, on the radio, and before the troops, and his standing with the house never wavered."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": "1971-07-06",
+   "exitLine": "Louie Strongarm died on Jul 6, 1971, in New York. The voice and the horn that the book opened with are stilled, and the account closed in respect.",
+   "id": "louie-strongarm",
+   "instruction": "The firm trades on its own judgment. His eye is on the grain pits of Chicago.",
+   "investsIn": "Grain Commodities",
+   "name": "Louie Strongarm",
+   "patience": "quick",
+   "pronoun": "he",
+   "spanEnd": "1971-07",
+   "spanStart": "1926-01",
+   "startingStanding": 30,
+   "style": "Cheerful and bold. Warm trust, quickly given and quick to wobble."
+  },
+  {
+   "bio": [
+    {
+     "from": "1926-01",
+     "text": "Born in St. Louis with music in her feet, Josie danced her way across the ocean and became the toast of Paris. Now the theaters pay her in francs, and she sends every spare one home to buy brick and stone. Stages are wonderful, she says, but rent checks arrive whether the show is a hit or not."
+    },
+    {
+     "from": "1937-01",
+     "text": "In 1937 she became a citizen of France, the country she had made her home and her stage."
+    },
+    {
+     "from": "1946-01",
+     "text": "For her work with the Resistance she received the Medal of the Resistance with Rosette and was made a Chevalier of the Legion of Honour."
+    },
+    {
+     "from": "1947-06",
+     "text": "On June 3, 1947, she married Jo Bouillon and bought the chateau of Les Milandes in the Dordogne, where her adopted children would grow."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "josie-bacon",
+   "instruction": "Place her earnings in real estate and other solid ground, and write to her plainly and often.",
+   "investsIn": "Real Estate",
+   "name": "Josie Bacon",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1926-01",
+   "startingStanding": 80,
+   "style": "Patient. Buys solid buildings in growing neighborhoods and holds them for years."
+  },
+  {
+   "bio": [
+    {
+     "from": "1926-01",
+     "text": "Charlie Chaplain is the Little Tramp to the whole world and a studio owner in private. In 1919 he helped found United Artists so that artists, and not financiers, would hold the keys to their own pictures. He counts every cost and keeps a strong hold on cash. He asks hard questions and remembers every answer."
+    },
+    {
+     "from": "1940-01",
+     "text": "He kept his habit of cash through the war years, buying when the country was afraid and holding when it was not, and his account grew the way he meant it to."
+    },
+    {
+     "from": "1952-09",
+     "text": "Sailing for London for the premiere of Limelight in September 1952, he learned that the Attorney General had revoked his re-entry permit on Sep 19, 1952, and that return would require an inquiry into his political views and private life; he chose not to submit to it, and settled with his family at Corsier-sur-Vevey, Switzerland, in January 1953."
+    },
+    {
+     "from": "1972-04",
+     "text": "In April 1972 he returned to the United States for the first time in twenty years to accept an honorary Academy Award in Los Angeles, and was received with a standing ovation. The house that kept faith across an ocean for twenty years is the house the client telephones first when the airplane lands."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "charlie-chaplain",
+   "instruction": "Bring him the figures, with every cost counted. He decides.",
+   "investsIn": "Motion Pictures",
+   "name": "Charlie Chaplain",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1926-01",
+   "startingStanding": 48,
+   "style": "Exacting. Every cost counted, every answer remembered."
+  },
+  {
+   "bio": [
+    {
+     "from": "1928-04",
+     "text": "Mae Westbrook writes her own plays, chooses her own leading men, and answers to no studio. Diamond Lil has made her a Broadway power in 1928. She keeps her own counsel, buys property with both eyes open, and expects a broker to be as quick with a reply as she is."
+    },
+    {
+     "from": "1933-04",
+     "text": "She Done Him Wrong has carried her to the top of Hollywood."
+    },
+    {
+     "from": "1937-01",
+     "text": "Her pictures and her properties carried her through the era in her own way, and her account with the house stood the whole of it."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "mae-westbrook",
+   "instruction": "Property bought with both eyes open. Replies are to be quick.",
+   "investsIn": "Real Estate",
+   "name": "Mae Westbrook",
+   "patience": "quick",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1928-04",
+   "startingStanding": 55,
+   "style": "Quick and self-assured. She writes her own material and keeps her own counsel."
+  },
+  {
+   "bio": [
+    {
+     "from": "1926-01",
+     "text": "Alfred Sloane runs General Motors the way a good firm runs a ledger: every division counted, every manager trusted with his own column and answerable for it. President of the company since 1923, he built it into the largest industrial concern in the world. His instructions to this firm arrive written down, numbered, and complete."
+    },
+    {
+     "from": "1936-01",
+     "text": "Through the worst years of the Depression, General Motors kept paying its dividends."
+    },
+    {
+     "from": "1937-01",
+     "text": "In 1937 he became chairman of General Motors, keeping the chief executive wheel until 1946 while the presidency passed to other hands."
+    },
+    {
+     "from": "1946-01",
+     "text": "In 1946 he handed the chief executive wheel on, remaining chairman: the manager who built the modern corporation, still numbered and complete."
+    },
+    {
+     "from": "1956-01",
+     "text": "His chairmanship of General Motors ended in 1956."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": "Alfred Sloane died in 1966, in New York. The mandate client whose numbered instructions taught the book its discipline closed his account in good order, mourned by an institution that runs on without a stumble.",
+   "id": "alfred-sloane",
+   "instruction": "His instructions arrive written down, numbered, and complete. Follow them to the letter.",
+   "investsIn": "Automobiles",
+   "name": "Alfred Sloane",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1966-12",
+   "spanStart": "1926-01",
+   "startingStanding": 60,
+   "style": "Systematic. Every division counted, every manager answerable for his column."
+  },
+  {
+   "bio": [
+    {
+     "from": "1937-12",
+     "text": "Walt Dizney runs the studio that bears his name, and in December 1937 his first feature-length cartoon, Snow White and the Seven Dwarfs, opened to lines around the block. He is a mandate client of one mandate: every dollar this house holds for him answers to the next picture."
+    },
+    {
+     "from": "1955-07",
+     "text": "Disneyland opened at Anaheim, California, on Jul 17, 1955, dedicated by Disney before invited guests and a national television audience, and opened to the general public the next day."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": "1966-12-15",
+   "exitLine": "Walt Dizney died on Dec 15, 1966, at Burbank, California. His brother opened the second park in Florida in October 1971 and named it for him.",
+   "id": "walt-dizney",
+   "instruction": "The studio account answers to the next picture and to nothing else. Keep the reserve whole and the powder dry.",
+   "investsIn": "Motion Pictures",
+   "name": "Walt Dizney",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1966-12",
+   "spanStart": "1937-12",
+   "startingStanding": 58,
+   "style": "Every dollar answers to the next picture."
+  },
+  {
+   "bio": [
+    {
+     "from": "1937-01",
+     "text": "Bing Crosbie sings on the radio and in the pictures, and invests the way he sings: easily, and with an ear for what will last. His money goes into inventions and enterprises that amuse him as well as enrich him, and his patience with a house that brings him both is long."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "bing-crosbie",
+   "instruction": "He takes advice readily and judges it by results. Bring him the odd chance as well as the sound one.",
+   "investsIn": "Radio and Pictures",
+   "name": "Bing Crosbie",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1937-01",
+   "startingStanding": 55,
+   "style": "An easy manner over a shrewd ledger: inventions, horses, and whatever else amuses him."
+  },
+  {
+   "bio": [
+    {
+     "from": "1938-01",
+     "text": "Katharine Hepburne acts on the stage and in the pictures entirely on her own terms, and keeps her money the same way. Her mandate to this house is independence: no one spends her money for her, and no one apologizes for her choices."
+    },
+    {
+     "from": "1968-04",
+     "text": "She won the Academy Award for Best Actress at the ceremony of April 1968, and won again the following year for The Lion in Winter, in a tie with Barbara Striesand, the new client of the book. The independence mandate of the early years, at sixty, sharing an award with the new era at twenty six."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "katharine-hepburne",
+   "instruction": "Her mandate is independence itself. Present the facts plainly and let her decide.",
+   "investsIn": "Steady Dividends",
+   "name": "Katharine Hepburne",
+   "patience": "slow",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1938-01",
+   "startingStanding": 66,
+   "style": "Independent in all things: the account is hers and the decisions are hers."
+  },
+  {
+   "bio": [
+    {
+     "from": "1939-01",
+     "text": "Howard Hughs builds aeroplanes, makes pictures, and holds more of the country air lines in his hands than any man living. His account is the largest the house carries and his patience the shortest: a house that keeps him waiting loses him."
+    },
+    {
+     "from": "1966-11",
+     "text": "In November 1966 he moved to Las Vegas, Nevada, taking the top floors of the Desert Inn, and when the hotel asked him to leave he bought it, the first of a run of Las Vegas purchases that made him the largest private employer of the town in this era. The client who would not be moved became the landlord."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "howard-hughs",
+   "instruction": "He decides at once and expects the house to move at once. Bring him the whole picture in one page.",
+   "investsIn": "Aircraft and Engines",
+   "name": "Howard Hughs",
+   "patience": "quick",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1939-01",
+   "startingStanding": 45,
+   "style": "The largest scale at the house and the shortest patience in it."
+  },
+  {
+   "bio": [
+    {
+     "from": "1940-01",
+     "text": "Frank Senatra sings with the big bands and, from 1943, on his own, and the young crowds made him the voice of the war years. By 1949 the heat had cooled: the account of a singer rides the taste of the country, up and down."
+    },
+    {
+     "from": "1953-03",
+     "text": "He signed with Capitol Records in March 1953 and recorded with Nelson Riddle from April of that year; From Here to Eternity opened in August 1953, and on Mar 25, 1954 he received the Academy Award for Best Supporting Actor for it."
+    },
+    {
+     "from": "1971-06",
+     "text": "He announced his retirement in 1971 and gave a farewell concert on Jun 13, 1971, in Los Angeles. The firm that stood by him in 1949 must now advise a client on stopping at the top."
+    },
+    {
+     "from": "1973-12",
+     "text": "In 1973 he returned, with an album and a television special under the title Ol Blue Eyes Is Back. A retirement announced is not always a retirement meant, and the singer remembers who advised him honestly at the end."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "frank-senatra",
+   "instruction": "He rides the taste of the country; keep his account ready to move when the taste moves.",
+   "investsIn": "Radio and Pictures",
+   "name": "Frank Senatra",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1940-01",
+   "startingStanding": 52,
+   "style": "A singer whose standing rose like a rocket and cooled as fast."
+  },
+  {
+   "bio": [
+    {
+     "from": "1951-10",
+     "text": "Ball and Desi Arnaz founded Desilu Productions in 1950 and took a vaudeville act on the road to prove a network wrong about them; I Love Lucy premiered on CBS on Oct 15, 1951, filmed in Hollywood with three cameras before a live audience, with Desilu keeping ownership of the filmed episodes — the decision that founded the rerun business."
+    },
+    {
+     "from": "1957-01",
+     "text": "In 1957 Desilu bought the former RKO studios, where Ball had once been a contract player, for about $6 million; in 1962 she bought out Arnaz's share and became president of Desilu, the first woman to head a major Hollywood studio."
+    },
+    {
+     "from": "1967-02",
+     "text": "She agreed in February 1967 to sell Desilu to Gulf and Western Industries, and the sale was formalized on Jul 27, 1967, at 17 million dollars; she formed Lucille Ball Productions in 1968 to go on working. The client who would never give away a right sold the whole studio, once, whole, at her price."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "lucille-baul",
+   "instruction": "She sets the program herself and expects it followed to the letter; lay every move before her first.",
+   "investsIn": "Television and Pictures",
+   "name": "Lucille Baul",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1951-10",
+   "startingStanding": 58,
+   "style": "A comedian who built a studio out of a television program and kept the film."
+  },
+  {
+   "bio": [
+    {
+     "from": "1956-01",
+     "text": "RCA Victor bought Presley's Sun Records contract on Nov 21, 1955; he recorded \"Heartbreak Hotel\" at his first RCA session on Jan 10, 1956, the single was released on Jan 27, 1956 and became his first million-seller, on Sep 9, 1956 some sixty million viewers watched his first appearance on The Ed Sullivan Show, and his film debut, Love Me Tender, followed on Nov 15, 1956."
+    },
+    {
+     "from": "1968-12",
+     "text": "His career, quiet in the middle years of this era, turned on the television special of Dec 3, 1968, performed largely in black leather before a small audience, which restored him as a live performer."
+    },
+    {
+     "from": "1973-01",
+     "text": "On Jan 14, 1973 his satellite concert Aloha from Hawaii was broadcast to an audience counted in the hundreds of millions, the largest audience any client of the book has ever stood before."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "elvis-presly",
+   "instruction": "His people watch the account closely; keep it in the music he is making, and be ready to move.",
+   "investsIn": "Records and Pictures",
+   "name": "Elvis Presly",
+   "patience": "quick",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1956-01",
+   "startingStanding": 55,
+   "style": "A singer whose first million-seller arrived the month he did."
+  },
+  {
+   "bio": [
+    {
+     "from": "1961-05",
+     "text": "Shepard, a Navy test pilot, piloted the Mercury capsule Freedom 7 on May 5, 1961, on a fifteen-minute suborbital flight from Cape Canaveral — the first American in space."
+    },
+    {
+     "from": "1962-02",
+     "text": "On Feb 20, 1962, John Glenn orbited the Earth three times in Friendship 7, the flight that eclipsed Shepard's in the public mind on the record's own telling."
+    },
+    {
+     "from": "1971-02",
+     "text": "Grounded for years by an inner ear condition and restored to flight status after surgery, he commanded Apollo 14 and walked on the Moon on Feb 5, 1971, the fifth man to do so and, at forty seven, the oldest."
+    },
+    {
+     "from": "1974-12",
+     "text": "He retired from the Navy and the space program in 1974. The standing of the firm with him never moved with the headlines in either direction, and that was the whole of the service."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "alan-sheperd",
+   "instruction": "He brings a test pilot’s questions; answer with figures, not weather.",
+   "investsIn": "Aircraft and Electronics",
+   "name": "Alan Sheperd",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1961-05",
+   "startingStanding": 60,
+   "style": "A Navy test pilot, the first American in space."
+  },
+  {
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "Carson took over The Tonight Show in October 1962 and built the program into the most profitable hour of the network and himself into its best paid performer. He waited years in daytime and early evening posts for the one chair he wanted, and a man who can wait like that can wait out a bear market without telephoning."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "johnny-carsen",
+   "instruction": "Make a fortune earned one evening at a time behave like a fortune earned in the ordinary way; no fuss, no display.",
+   "investsIn": "Television",
+   "name": "Johnny Carsen",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1963-01",
+   "startingStanding": 55,
+   "style": "Perfect professional calm on the surface and a Midwesterner caution underneath; the income is enormous and nightly, and the spending is quiet."
+  },
+  {
+   "bio": [
+    {
+     "from": "1964-03",
+     "text": "She signed with Columbia Records on Oct 1, 1962, having negotiated creative control over her material and her album covers at the age of twenty; her first album won two Grammy Awards in 1963. She opened on Broadway as Fanny Brice in Funny Girl on Mar 26, 1964, at the Winter Garden Theatre."
+    },
+    {
+     "from": "1969-04",
+     "text": "She won the Academy Award for Best Actress for the film of Funny Girl at the ceremony of April 1969, in a tie with Katharine Hepburne, the carried client of the book."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "barbara-striesand",
+   "instruction": "She reads the contract before she reads the reviews; lay every term before her in full, and ask her to be no one else.",
+   "investsIn": "Stage, Records and Pictures",
+   "name": "Barbara Striesand",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1964-03",
+   "startingStanding": 58,
+   "style": "Control, given in writing at twenty and never afterward relaxed: of the material, of the recording, of the terms."
+  },
+  {
+   "bio": [
+    {
+     "from": "1964-02",
+     "text": "Fighting as Cassius Clay, he won the heavyweight championship from Sonny Liston on Feb 25, 1964, at twenty two, a decided underdog, and on Mar 6, 1964 he took the name Muhammad Alee."
+    },
+    {
+     "from": "1967-04",
+     "text": "On Apr 28, 1967, citing his religious beliefs, he refused induction into the Army, and was stripped of his championship and barred from boxing for three and a half years. He was convicted of draft evasion that June and remained free on appeal. The firm kept his affairs in good order through the whole exile."
+    },
+    {
+     "from": "1971-03",
+     "text": "He returned to the ring in October 1970 and lost the Fight of the Century to Joe Frazier on Mar 8, 1971; on Jun 28, 1971 the Supreme Court overturned his conviction unanimously. The vindication and the defeat came in a single spring."
+    },
+    {
+     "from": "1974-10",
+     "text": "On Oct 30, 1974, in Kinshasa, Zaire, he knocked out George Foreman in the eighth round to regain the championship, having waited eight rounds on the ropes for the moment."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "muhammad-alee",
+   "instruction": "Hold what there is, spend nothing that cannot be replaced, and never advise him that the principle was too expensive.",
+   "investsIn": "Government Bonds",
+   "name": "Muhammad Alee",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1964-02",
+   "startingStanding": 50,
+   "style": "Total tolerance for hardship borne for a reason, and none for being managed; he has already done the arithmetic on his principles and chosen."
+  },
+  {
+   "bio": [
+    {
+     "from": "1969-07",
+     "text": "A naval aviator and test pilot turned astronaut, he commanded Apollo 11 and on Jul 20, 1969 became the first person to walk on the Moon, before an audience estimated at six hundred million."
+    },
+    {
+     "from": "1971-12",
+     "text": "In 1971 he left the space program for a university teaching post in engineering, declining nearly every commercial use of his fame that was offered to him. The goals of a client govern even when the whole world disagrees with them."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "neil-armstrang",
+   "instruction": "The fame is not an asset to be developed; it is weather. The business of the firm is the house, the family, and the quiet accounts underneath it.",
+   "investsIn": "Aircraft and Electronics",
+   "name": "Neil Armstrang",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1969-07",
+   "startingStanding": 60,
+   "style": "A test pilot exactness joined to a privacy so complete it is itself the mandate; figures first, in flight report order."
+  },
+  {
+   "bio": [
+    {
+     "from": "1973-06",
+     "text": "She was one of the nine players who in 1970 broke with the tennis establishment and signed symbolic one dollar contracts to found a women professional circuit. In June 1973 she founded the Women’s Tennis Association at a meeting of some sixty players in London, and pressed the United States Open to offer equal prize money that year, the first of the four major championships to do so."
+    },
+    {
+     "from": "1973-09",
+     "text": "On Sep 20, 1973, at the Houston Astrodome, before more than thirty thousand spectators and a worldwide television audience estimated at ninety million, she defeated Bobby Riggs in the Battle of the Sexes in three straight sets."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "billie-jean-kinge",
+   "instruction": "She will lose a negotiation this year to win the structure for every year after; the firm serves the player and the founder both.",
+   "investsIn": "Tennis and Sport",
+   "name": "Billie Jean Kinge",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1974-12",
+   "spanStart": "1973-06",
+   "startingStanding": 55,
+   "style": "An organizing client: prize money is to be made worth investing by building the institution that pays it."
+  }
+ ],
+ "rules": "The fourteen carried clients stand here under their standing ids and win over the Era 3 file at load: their spans run on into Era 4 per ERA4-PEOPLE-RESEARCH-2026-12-14-v1, Section 5.1, with the four closings of the era on their record dates (Sloane 1966, Dizney Dec 15, 1966, Strongarm Jul 6, 1971, Ellingworth May 1974). The five new clients are the era own (Section 5.2), under the record twist-name discipline. Values the research does not carry stand as GAP placeholders and are registered in the build report; nothing is invented. No contractions appear in any player-facing line copied from the research. As placed by the Era 4 transition build (Dec 14, 2026): the fields the research left to construction for the five new clients (starting standing, patience, investsIn, style, instruction) and the authored closing datings the research gives at year or month grain only (Sloane span closing month, the year-grain segment months of Senatra 1973 and Sheperd 1974) stand authored at the build in the Era 1, Era 2 and Era 3 manner, in the research own construction register (People Research Section 9).",
+ "span": {
+  "first_month": "1963-01",
+  "last_month": "1974-12"
+ },
+ "title": "Stocks Dynasty — Era 4 Client Roster, 1963 to 1974"
+}

@@ -1,4 +1,8 @@
-import { dateObjectToIso, formatMoney, formatQuotation } from "./formatting";
+import {
+  dateObjectToIso,
+  formatMoney,
+  formatQuotationOnDate,
+} from "./formatting";
 import type {
   ClientBookState,
   ClientControlStyle,
@@ -439,20 +443,39 @@ function createKeyClientAccount(
 
 /**
  * Seats the Client Book at firm founding per Decision 18 & Decision 44.
+ *
+ * At the founding morning (1926) the seating is the record's own:
+ * the tier's opening count of the faces whose spans have opened.
+ * At a later era checkpoint — the Begin Again road re-founding at
+ * the current era's opening (Step 4 — Era Progression) — the book
+ * seats every face whose span covers the checkpoint morning and
+ * whose account has not already closed: the era's standing book,
+ * as a firm re-founded at that morning would hold it. No record
+ * carries opening counts for the later eras, so the checkpoint
+ * seating stands as a named judgment call in the Step 4 report;
+ * the pooled book seeds from the one pooled record the roster
+ * carries, at either morning.
  */
 export function seedClientBook(
   roster: EraClientRosterFile,
   tier: StartingTier,
-  openingDate: string
+  openingDate: string,
+  seatAllStanding = false
 ): ClientBookState {
   const tierKey = getTierKey(tier);
   const openingCount = roster.openingCounts[tierKey];
   const openingMonth = openingDate.slice(0, 7);
 
-  const eligibleAtStart = roster.clients.filter(
-    (c) => c.spanStart <= openingMonth
-  );
-  const initialRecords = eligibleAtStart.slice(0, openingCount);
+  const eligibleAtStart = roster.clients.filter((c) => {
+    if (c.spanStart > openingMonth) return false;
+    if (!seatAllStanding) return true;
+    if (c.spanEnd < openingMonth) return false;
+    const closing = getClientClosingIsoDate(c.exitDate);
+    return closing === null || closing > openingDate;
+  });
+  const initialRecords = seatAllStanding
+    ? eligibleAtStart
+    : eligibleAtStart.slice(0, openingCount);
 
   const keyClients = initialRecords.map((record) =>
     createKeyClientAccount(record, openingDate)
@@ -549,10 +572,15 @@ export function reconcileClientBookStep(
     history: [...c.history],
   }));
 
-  // 1. Era-open faces arrive one per month after founding until all era-open faces have joined
-  const eraOpenRecords = roster.clients.filter(
-    (c) => c.spanStart <= openingMonth
-  );
+  // 1. Era-open faces arrive one per month after founding until all era-open faces have joined.
+  // A face whose account already closed before the founding morning
+  // (a later era checkpoint's book, Step 4 — Era Progression) never
+  // arrives: its record stands in the eras behind the checkpoint.
+  const eraOpenRecords = roster.clients.filter((c) => {
+    if (c.spanStart > openingMonth) return false;
+    const closing = getClientClosingIsoDate(c.exitDate);
+    return closing === null || closing > openingDate;
+  });
   const monthsElapsed = monthsBetween(openingDate, toDate);
   const targetEraOpenCount = Math.min(
     eraOpenRecords.length,
@@ -836,9 +864,17 @@ export function executeKeyClientTrade(
     };
   }
 
-  const unit = data.pack.priceUnit ?? "eighths";
+  const segment = data.eraSegments.find(
+    (s) => state.currentDate >= s.firstDate && state.currentDate <= s.lastDate
+  );
+  const unit = segment?.priceUnit ?? data.pack.priceUnit ?? "eighths";
   const label = company.eraAbbreviation ?? company.name;
-  const priceStr = formatQuotation(priceCount, unit, false);
+  const priceStr = formatQuotationOnDate(
+    priceCount,
+    unit,
+    state.currentDate,
+    false
+  );
 
   const nextHoldings: Record<string, HoldingPosition> = {};
   for (const [k, v] of Object.entries(acct.holdings)) {

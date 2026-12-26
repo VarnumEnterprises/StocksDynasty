@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ASSISTANTS,
   getAssistantBriefing,
+  getCompanyNameOnDate,
   getListedCompanies,
   getMarketMood,
   getNetWorthCents,
@@ -19,10 +20,11 @@ import {
   getOpenVentureCirculars,
 } from "../engine/offeringsAndVentures";
 import {
+  convertCountToUnit,
   formatDateMedium,
   formatMoney,
-  formatQuotation,
-  formatSignedQuotationChange,
+  formatQuotationOnDate,
+  formatSignedQuotationChangeOnDate,
   getCalendarParts,
 } from "../engine/formatting";
 import {
@@ -91,7 +93,13 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const [calendarTurning, setCalendarTurning] = useState(false);
   const [exitPopoverOpen, setExitPopoverOpen] = useState(false);
 
-  const unit = getPackPriceUnit(data);
+  const unit = getPackPriceUnit(data, state.currentDate);
+  const prevUnit = getPackPriceUnit(data, state.previousDate);
+  const currentSegment =
+    data.eraSegments.find(
+      (s) => state.currentDate >= s.firstDate && state.currentDate <= s.lastDate
+    ) ?? data.eraSegments[data.eraSegments.length - 1];
+  const centuryStanding = data.eraSegments.length > 1;
   const listedCompanies = useMemo(
     () => getListedCompanies(data, state.currentDate),
     [data, state.currentDate]
@@ -148,20 +156,31 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
         company.id,
         state.currentDate
       );
-      const delta = prev === null ? 0 : price - prev;
-      const change = formatSignedQuotationChange(delta, unit);
+      // The previous count stands in its own segment's unit; at a
+      // unit seam the change reads across the conversion (exact
+      // but for the one sixteenth-to-cent reading, which rounds to
+      // the nearest cent — the era's own display grain).
+      const delta =
+        prev === null
+          ? 0
+          : price - Math.round(convertCountToUnit(prev, prevUnit, unit));
+      const change = formatSignedQuotationChangeOnDate(
+        delta,
+        unit,
+        state.currentDate
+      );
       return {
         id: company.id,
         abbr:
           company.eraAbbreviation ??
           company.modernSymbol ??
           company.name.slice(0, 4).toUpperCase(),
-        name: company.name,
-        priceStr: formatQuotation(price, unit, false),
+        name: getCompanyNameOnDate(data, company.id, state.currentDate),
+        priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
         change,
       };
     });
-  }, [data, listedCompanies, state.currentDate, unit]);
+  }, [data, listedCompanies, state.currentDate, unit, prevUnit]);
 
   const tickerRibbonText = useMemo(() => {
     return boardRows
@@ -390,7 +409,11 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
         aria-label="Firm Nameplate and Office Controls"
       >
         <div className="top-frame-left">
-          <span className="era-chip">Era 1 · 1926–1936</span>
+          <span className="era-chip">
+            Era {currentSegment?.era ?? 1} ·{" "}
+            {currentSegment?.firstDate.slice(0, 4) ?? "1926"}–
+            {currentSegment?.lastDate.slice(0, 4) ?? "1936"}
+          </span>
         </div>
 
         <div className="brass-nameplate" aria-label="Firm Nameplate">
@@ -415,7 +438,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
             type="button"
             className="bar-icon-btn"
             onClick={() => onOpenEncyclopedia()}
-            title="Open Era 1 Financial Encyclopedia (Shortcut 9)"
+            title="Open The Financial Encyclopedia (Shortcut 9)"
           >
             Encyclopedia (9)
           </button>
@@ -450,7 +473,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
               onClick={triggerCalendarTurn}
             >
               {state.eraComplete
-                ? "Era Complete"
+                ? centuryStanding
+                  ? "Century Complete"
+                  : "Era Complete"
                 : state.bankruptcy.closed
                   ? "Firm Closed"
                   : state.bankruptcy.pendingJudgment
@@ -575,7 +600,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
               onBlur={() => setHovered(null)}
               aria-label={
                 state.eraComplete
-                  ? "Era 1 Complete on December 26, 1936"
+                  ? centuryStanding
+                    ? "The Century Is Complete on December 26, 2026"
+                    : "Era 1 Complete on December 26, 1936"
                   : state.bankruptcy.closed
                     ? "Firm Closed by Judgment of Bankruptcy"
                     : state.bankruptcy.pendingJudgment

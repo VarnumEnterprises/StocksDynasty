@@ -1,0 +1,147 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 3 (1950–1962)",
+  "span": {
+    "first_game_date": {
+      "year": 1950,
+      "month": 1,
+      "day": 7
+    },
+    "last_game_date": {
+      "year": 1962,
+      "month": 12,
+      "day": 29
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1950-07-01",
+      "kind": "market",
+      "headline": "War in Korea Shakes the List",
+      "body": "War in Korea broke the summer calm and carried prices down before the list steadied on the arithmetic of a limited war: heavy government buying, no rationing of the consumer, and a boom in the heavy industries. The market has learned to price a war that is not total, and it is pricing this one within the week.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1952-05-03",
+      "kind": "company",
+      "headline": "Xylon Plastics Comes to Market",
+      "body": "Xylon Plastics has come to market out of the new materials country, compounding resins and casting film for a world that has decided to make everything out of plastic at least once. The issue carries the glamour of the new and the arithmetic of the useful: the resins go into goods that people buy in bad years too. A young house in a young trade, priced accordingly.",
+      "companies": [
+        "xylon-plastics"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1955-07-02",
+      "kind": "company",
+      "headline": "Cardinal Freight Takes to the Highways",
+      "body": "Cardinal Freight Lines has come to market as the great highway program redraws the map of American freight. The house hauls between the river cities and the lake ports and grows by buying the routes of smaller carriers. The railroads are discovering that the truck takes the freight that matters most: the freight in a hurry. Cardinal means to be the hurry, organized.",
+      "companies": [
+        "cardinal-freight-lines"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1955-11-12",
+      "kind": "company",
+      "headline": "Liberty Radio Joins Continental Electronics",
+      "body": "Liberty Radio Corporation has been merged into Continental Electronics, ending the independent life of a house that rode the two great booms of the home: radio and television. Holders receive the terms published in the merger notice. The Liberty name will continue on sets for a time, the way a flag continues on a fort that has changed hands, and then it will not.",
+      "companies": [
+        "liberty-radio"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1956-12-08",
+      "kind": "company",
+      "headline": "Cascade Copper Strikes a Rich New Vein",
+      "body": "Cascade Copper reports the richest ore body in its history opened at depth, in a year when the price of the red metal stands at levels that make every ton a small fortune. The mountain that carried the house through the cheap years has paid for its patience. The directors speak of new mills. The miners speak of bonuses. Both conversations are being held in the same week.",
+      "companies": [
+        "cascade-copper-mining"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1957-06-08",
+      "kind": "company",
+      "headline": "Apex and Lakes Offers Rights to Its Holders",
+      "body": "The Apex and Lakes Railway has offered its holders rights to subscribe for new shares, one for each five held, to finance the dieselization of the road and the rebuilding of its ore docks. The steam locomotive is going, and going expensively. Holders who exercise will own a modern road; holders who sell their rights will be paid for the privilege of standing still.",
+      "companies": [
+        "apex-lakes-railway"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1958-04-12",
+      "kind": "company",
+      "headline": "Hartwell Joins Great Lakes Motors",
+      "body": "The Hartwell Motor Car Company has been merged into Great Lakes Motors, and the middle-priced straight eight that carried the house through the Depression passes into history. The independent motor makers have been joining the great combines one by one, and Hartwell, which survived the worst decade in the trade, has chosen its terms in a fair market rather than waiting for a foul one.",
+      "companies": [
+        "hartwell-motor-car"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1961-06-10",
+      "kind": "company",
+      "headline": "Consolidated Carbon in the Plastics Age",
+      "body": "Consolidated Carbon and Chemical, the quiet house of the gas fields, reports its best year, carried by the appetite of the tire trade and a widening book of industrial chemicals. The company has never made a headline it did not need, and it makes its dividend the way it makes its carbon: steadily, out of other people's booms.",
+      "companies": [
+        "consolidated-carbon-chemical"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1962-06-02",
+      "kind": "market",
+      "headline": "The Spring Break",
+      "body": "The list broke last week in the worst fall since the war, and the glamour shares of the new-issues boom fell twice as far as the list. The tape ran late, the specialists ran short of breath, and a generation of new investors learned the oldest lesson in the market: a price is a crowd, and a crowd can turn around in a doorway.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1962-06-16",
+      "kind": "company",
+      "headline": "Lakeshore Polymers Steps Out on Its Own",
+      "body": "Lakeshore Chemical Works has distributed the shares of its polymer division to its own holders, one share of Lakeshore Polymers for each two shares held, and the new company begins trade on its own account this week. The child starts life with plants, patents, and customers in hand. The parent keeps the alkalis and the acids, and gains a rival across the lake.",
+      "companies": [
+        "lakeshore-chemical",
+        "lakeshore-polymers"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1962-12-29",
+      "kind": "market",
+      "headline": "The Year Ends with the List Recovering",
+      "body": "The year that broke in the spring ends in recovery, with the list well off its lows and the glamour shares forgiven in proportion to their earnings. The market has been reminded, at some cost to the remindable, that a share is a claim on earnings and only secondarily a ticket in a parade.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}

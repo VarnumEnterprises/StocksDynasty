@@ -28,7 +28,7 @@ import {
   ensureFullGameBooks,
   executeFirmTrade,
   executeKeyClientPendingOrder,
-  indexEraData,
+  indexCenturyData,
   isCrashPeriod,
   loadGameFromStorage,
   leaseTransLux,
@@ -41,11 +41,9 @@ import type {
   AssistantId,
   BrokerAppearance,
   CompanyDescriptionsFile,
-  EraClientRosterFile,
+  DataSetId,
   GameState,
   LoadedEraData,
-  MarketPack,
-  NewsDeck,
   StartingTier,
   StepMode,
 } from "./engine/types";
@@ -100,40 +98,49 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // Load unmodified real Era 1 JSON data packs
+  // Load the nine Invented Century era packs and chain them
+  // (Step 4 — Era Progression; Decision 253). The loader takes
+  // the packs, their news decks, and their client rosters in era
+  // order, with the one company-descriptions file the set carries.
   useEffect(() => {
     let active = true;
     const loadPacks = async () => {
       try {
-        const [packRes, newsRes, descRes, clientsRes] = await Promise.all([
-          fetch("./data/pack-trial-era1.json"),
-          fetch("./data/news-deck-trial-era1.json"),
+        const eraNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const [descRes, ...eraResults] = await Promise.all([
           fetch("./data/company-descriptions-trial.json"),
-          fetch("./data/era1-clients.json"),
+          ...eraNumbers.map(async (era) => {
+            const [packRes, newsRes, clientsRes] = await Promise.all([
+              fetch(`./data/pack-trial-era${era}.json`),
+              fetch(`./data/news-deck-trial-era${era}.json`),
+              fetch(`./data/era${era}-clients.json`),
+            ]);
+            if (!packRes.ok || !newsRes.ok || !clientsRes.ok) {
+              throw new Error(
+                `One or more Era ${era} data files could not be loaded.`
+              );
+            }
+            const [pack, news, clientRoster] = await Promise.all([
+              packRes.json(),
+              newsRes.json(),
+              clientsRes.json(),
+            ]);
+            return { pack, news, clientRoster };
+          }),
         ]);
-        if (!packRes.ok || !newsRes.ok || !descRes.ok || !clientsRes.ok) {
-          throw new Error("One or more Era 1 data files could not be loaded.");
+        if (!descRes.ok) {
+          throw new Error("The company descriptions file could not be loaded.");
         }
-        const [pack, news, descriptions, clientRoster] = (await Promise.all([
-          packRes.json(),
-          newsRes.json(),
-          descRes.json(),
-          clientsRes.json(),
-        ])) as [
-          MarketPack,
-          NewsDeck,
-          CompanyDescriptionsFile,
-          EraClientRosterFile,
-        ];
+        const descriptions = (await descRes.json()) as CompanyDescriptionsFile;
 
         if (!active) return;
-        setData(indexEraData(pack, news, descriptions, clientRoster));
+        setData(indexCenturyData(eraResults, descriptions));
       } catch (err) {
         if (!active) return;
         setLoadError(
           err instanceof Error
             ? err.message
-            : "Unable to load Era 1 market data."
+            : "Unable to load the century market data."
         );
       }
     };
@@ -198,6 +205,7 @@ export const App: React.FC = () => {
     tier: StartingTier;
     broker: BrokerAppearance;
     assistantId: AssistantId;
+    dataSetId: DataSetId;
   }) => {
     if (!data) return;
     sessionBaselineRef.current = savedGame;
@@ -275,7 +283,11 @@ export const App: React.FC = () => {
     } else if (result.state.eraComplete) {
       setPaperOpen(false);
       setActiveFolio({ kind: "ledger" });
-      showToast("Era 1 Complete — December 26, 1936.");
+      showToast("The Century Is Complete — December 26, 2026.");
+    } else if (result.enteredEra !== null) {
+      showToast(
+        `Era ${result.enteredEra} Opens — ${formatDateMedium(result.state.currentDate)}. The house book carries across entire.`
+      );
     } else if (result.state.bankruptcy.pendingJudgment) {
       setPaperOpen(false);
       setActiveFolio({ kind: "ledger" });
@@ -310,7 +322,7 @@ export const App: React.FC = () => {
     setActiveDrawer(null);
     setPaperOpen(true);
     showToast(
-      `A new book opens at January 1926 under the name ${fresh.firmName}.`
+      `A new book opens under the name ${fresh.firmName} — ${formatDateMedium(fresh.currentDate)}.`
     );
   };
 
@@ -521,7 +533,7 @@ export const App: React.FC = () => {
             className="title-logo"
           />
           <h1 className="title-heading">Stocks Dynasty</h1>
-          <p className="title-tagline">Opening The Era 1 Ledger...</p>
+          <p className="title-tagline">Opening The Century Ledger...</p>
         </section>
       </main>
     );

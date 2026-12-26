@@ -28,16 +28,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           alt="Stocks Dynasty Crown Emblem"
           className="title-logo"
         />
-        <div className="title-era-tag">Era 1 · 1926 to 1936</div>
+        <div className="title-era-tag">The Century · 1926 to 2026</div>
         <h1 id="title-heading" className="title-heading">
           Stocks Dynasty
         </h1>
         <p className="title-tagline">Run the firm. Ride the century.</p>
         <p className="title-subcopy">
-          Open a brokerage house on Saturday, January 2, 1926. Trade verified
-          period quotations in exact eighths, balance the firm ledger through
-          the 1929 Panic and the Bank Holiday, and build standing one Saturday
-          at a time.
+          Open a brokerage house on Saturday, January 2, 1926. Trade period
+          quotations in exact eighths, balance the firm ledger through the
+          1929 Panic and the Bank Holiday, and carry the house across nine
+          eras to 2026, one Saturday at a time.
         </p>
 
         <div className="title-actions">
@@ -78,8 +78,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
 
         <p className="title-footer-note">
-          Real Era 1 Pack Data (574 Saturdays, 15 Companies) · Strict Era Truth
-          · Zero Future Prices or Headlines Shown
+          Nine Era Packs Chained (5,215 Saturdays, 1926–2026) · Strict Era
+          Truth · Zero Future Prices or Headlines Shown
         </p>
       </section>
     </main>

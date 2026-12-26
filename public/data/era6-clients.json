@@ -1,0 +1,578 @@
+{
+ "built": "2026-12-16",
+ "clients": [
+  {
+   "bio": [
+    {
+     "from": "1938-01",
+     "text": "Katharine Hepburne acts on the stage and in the pictures entirely on her own terms, and keeps her money the same way. Her mandate to this house is independence: no one spends her money for her, and no one apologizes for her choices."
+    },
+    {
+     "from": "1968-04",
+     "text": "She won the Academy Award for Best Actress at the ceremony of April 1968, and won again the following year for The Lion in Winter, in a tie with Barbara Striesand, the new client of the book. The independence mandate of the early years, at sixty, sharing an award with the new era at twenty six."
+    },
+    {
+     "from": "1982-04",
+     "text": "Hepburn starred in On Golden Pond, released in December 1981, and won the Academy Award for Best Actress for it at the ceremony of April 1982 — her fourth, a record no actress had matched. The independence mandate of Era 2, at seventy-four, collects the era’s honors on a film about age itself, and the book’s lesson completes its third telling, that a career owned outright compounds longer than any other asset in the book."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on her card in this era, and none is needed: the independence mandate of Era 2 and the fourth Academy Award of April 1982 stand as Era 5 wrote them, and the account runs on in the era of the video store and the cable retrospective, her pictures newly present in every living room the wire reached — the book’s longest-running lesson in a career owned outright, compounding still."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "katharine-hepburne",
+   "instruction": "Her mandate is independence itself. Present the facts plainly and let her decide.",
+   "investsIn": "Steady Dividends",
+   "name": "Katharine Hepburne",
+   "patience": "slow",
+   "pronoun": "she",
+   "spanEnd": "1999-12",
+   "spanStart": "1938-01",
+   "startingStanding": 66,
+   "style": "Independent in all things: the account is hers and the decisions are hers."
+  },
+  {
+   "bio": [
+    {
+     "from": "1940-01",
+     "text": "Frank Senatra sings with the big bands and, from 1943, on his own, and the young crowds made him the voice of the war years. By 1949 the heat had cooled: the account of a singer rides the taste of the country, up and down."
+    },
+    {
+     "from": "1953-03",
+     "text": "He signed with Capitol Records in March 1953 and recorded with Nelson Riddle from April of that year; From Here to Eternity opened in August 1953, and on Mar 25, 1954 he received the Academy Award for Best Supporting Actor for it."
+    },
+    {
+     "from": "1971-06",
+     "text": "He announced his retirement in 1971 and gave a farewell concert on Jun 13, 1971, in Los Angeles. The firm that stood by him in 1949 must now advise a client on stopping at the top."
+    },
+    {
+     "from": "1973-12",
+     "text": "In 1973 he returned, with an album and a television special under the title Ol Blue Eyes Is Back. A retirement announced is not always a retirement meant, and the singer remembers who advised him honestly at the end."
+    },
+    {
+     "from": "1985-05",
+     "text": "Sinatra received the Presidential Medal of Freedom in May 1985. The client the firm stood by in 1949 and advised honestly in 1971 receives the republic’s highest civilian honor, and the card’s lesson stands as Era 4 left it, that the singer’s memory for who stood by him early proved to be the longest memory in the book."
+    },
+    {
+     "from": "1988-01",
+     "text": "The account runs on into this era in the good order its whole history built: the singer the firm stood by in 1949, advised honestly in 1971, and watched receive the republic’s highest civilian honor in 1985 stands at the era’s opening with nothing left to prove and the longest memory in the book still keeping its accounts."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": "1998-05-14",
+   "exitLine": "Frank Senatra died on May 14, 1998, in Los Angeles. The client the firm stood by in 1949, advised honestly in 1971, and watched receive the republic’s highest civilian honor in 1985 closes the longest account of its kind in the book: the singer’s memory for who stood by him early proved, to the final day, to be the longest memory in the book, and the card’s lesson stands unamended because the firm kept it to the end.",
+   "id": "frank-senatra",
+   "instruction": "He rides the taste of the country; keep his account ready to move when the taste moves.",
+   "investsIn": "Radio and Pictures",
+   "name": "Frank Senatra",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1998-05",
+   "spanStart": "1940-01",
+   "startingStanding": 52,
+   "style": "A singer whose standing rose like a rocket and cooled as fast."
+  },
+  {
+   "bio": [
+    {
+     "from": "1951-10",
+     "text": "Ball and Desi Arnaz founded Desilu Productions in 1950 and took a vaudeville act on the road to prove a network wrong about them; I Love Lucy premiered on CBS on Oct 15, 1951, filmed in Hollywood with three cameras before a live audience, with Desilu keeping ownership of the filmed episodes — the decision that founded the rerun business."
+    },
+    {
+     "from": "1957-01",
+     "text": "In 1957 Desilu bought the former RKO studios, where Ball had once been a contract player, for about $6 million; in 1962 she bought out Arnaz's share and became president of Desilu, the first woman to head a major Hollywood studio."
+    },
+    {
+     "from": "1967-02",
+     "text": "She agreed in February 1967 to sell Desilu to Gulf and Western Industries, and the sale was formalized on Jul 27, 1967, at 17 million dollars; she formed Lucille Ball Productions in 1968 to go on working. The client who would never give away a right sold the whole studio, once, whole, at her price."
+    },
+    {
+     "from": "1988-01",
+     "text": "Her programs played without ceasing on the cable channels of this era, in living rooms that had not been built when the programs were made: the ownership lesson of her card, kept since Era 2, outlived its teacher on every screen in the country while the account itself stood in the good order the mandate built."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": "1989-04-26",
+   "exitLine": "Lucille Baul died on Apr 26, 1989, in Los Angeles. The client who owned her own studio closes her account in the era of the cable channel that played her programs without ceasing: the ownership lesson of her card outlived its teacher on every screen in the country, and the account closes in the good order the mandate built.",
+   "id": "lucille-baul",
+   "instruction": "She sets the program herself and expects it followed to the letter; lay every move before her first.",
+   "investsIn": "Television and Pictures",
+   "name": "Lucille Baul",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1989-04",
+   "spanStart": "1951-10",
+   "startingStanding": 58,
+   "style": "A comedian who built a studio out of a television program and kept the film."
+  },
+  {
+   "bio": [
+    {
+     "from": "1961-05",
+     "text": "Shepard, a Navy test pilot, piloted the Mercury capsule Freedom 7 on May 5, 1961, on a fifteen-minute suborbital flight from Cape Canaveral — the first American in space."
+    },
+    {
+     "from": "1962-02",
+     "text": "On Feb 20, 1962, John Glenn orbited the Earth three times in Friendship 7, the flight that eclipsed Shepard's in the public mind on the record's own telling."
+    },
+    {
+     "from": "1971-02",
+     "text": "Grounded for years by an inner ear condition and restored to flight status after surgery, he commanded Apollo 14 and walked on the Moon on Feb 5, 1971, the fifth man to do so and, at forty seven, the oldest."
+    },
+    {
+     "from": "1974-12",
+     "text": "He retired from the Navy and the space program in 1974. The standing of the firm with him never moved with the headlines in either direction, and that was the whole of the service."
+    },
+    {
+     "from": "1988-01",
+     "text": "The quiet account of Era 4’s card runs on in the same quiet: the teaching years, the privacy mandate, the affairs kept in good order and out of every headline, while the era’s own space story belonged to younger crews."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": "1998-07-21",
+   "exitLine": "Alan Sheperd died on Jul 21, 1998. The quiet account of Era 4’s card closes in the same quiet: the teaching years, the privacy mandate, the affairs kept in good order and out of every headline — and the firm’s discretion, maintained to the final day, is the card’s whole closing word.",
+   "id": "alan-sheperd",
+   "instruction": "He brings a test pilot’s questions; answer with figures, not weather.",
+   "investsIn": "Aircraft and Electronics",
+   "name": "Alan Sheperd",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1998-07",
+   "spanStart": "1961-05",
+   "startingStanding": 60,
+   "style": "A Navy test pilot, the first American in space."
+  },
+  {
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "Carson took over The Tonight Show in October 1962 and built the program into the most profitable hour of the network and himself into its best paid performer. He waited years in daytime and early evening posts for the one chair he wanted, and a man who can wait like that can wait out a bear market without telephoning."
+    },
+    {
+     "from": "1992-05",
+     "text": "On May 22, 1992 he stepped down as host of his nightly program, after thirty years in the chair, in a farewell the whole country watched. The nightly income of Era 4’s card ends, on schedule and at the top, and the firm’s service turns to the longer and quieter work his card’s furniture already named: a salary, faithfully banked, becomes the fortune that no longer needs the salary."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "johnny-carsen",
+   "instruction": "Make a fortune earned one evening at a time behave like a fortune earned in the ordinary way; no fuss, no display.",
+   "investsIn": "Television",
+   "name": "Johnny Carsen",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1963-01",
+   "startingStanding": 55,
+   "style": "Perfect professional calm on the surface and a Midwesterner caution underneath; the income is enormous and nightly, and the spending is quiet."
+  },
+  {
+   "bio": [
+    {
+     "from": "1964-03",
+     "text": "She signed with Columbia Records on Oct 1, 1962, having negotiated creative control over her material and her album covers at the age of twenty; her first album won two Grammy Awards in 1963. She opened on Broadway as Fanny Brice in Funny Girl on Mar 26, 1964, at the Winter Garden Theatre."
+    },
+    {
+     "from": "1969-04",
+     "text": "She won the Academy Award for Best Actress for the film of Funny Girl at the ceremony of April 1969, in a tie with Katharine Hepburne, the carried client of the book."
+    },
+    {
+     "from": "1983-11",
+     "text": "Streisand directed, produced, co-wrote, and starred in Yentl, released in November 1983 — the control mandate of her Era 4 card extended, at forty-one, to the whole production. The client who negotiated control of her material at twenty now controls the material entire, and the firm’s service is what it was in 1964: to keep the fortune the control earns in the order the control deserves."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on her card in this era: the control mandate of her Era 4 card and the whole-production control of Yentl in November 1983 stand as Era 5 wrote them, and the account runs on through the era entire, the control given in writing at twenty never afterward relaxed."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "barbara-striesand",
+   "instruction": "She reads the contract before she reads the reviews; lay every term before her in full, and ask her to be no one else.",
+   "investsIn": "Stage, Records and Pictures",
+   "name": "Barbara Striesand",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1999-12",
+   "spanStart": "1964-03",
+   "startingStanding": 58,
+   "style": "Control, given in writing at twenty and never afterward relaxed: of the material, of the recording, of the terms."
+  },
+  {
+   "bio": [
+    {
+     "from": "1964-02",
+     "text": "Fighting as Cassius Clay, he won the heavyweight championship from Sonny Liston on Feb 25, 1964, at twenty two, a decided underdog, and on Mar 6, 1964 he took the name Muhammad Alee."
+    },
+    {
+     "from": "1967-04",
+     "text": "On Apr 28, 1967, citing his religious beliefs, he refused induction into the Army, and was stripped of his championship and barred from boxing for three and a half years. He was convicted of draft evasion that June and remained free on appeal. The firm kept his affairs in good order through the whole exile."
+    },
+    {
+     "from": "1971-03",
+     "text": "He returned to the ring in October 1970 and lost the Fight of the Century to Joe Frazier on Mar 8, 1971; on Jun 28, 1971 the Supreme Court overturned his conviction unanimously. The vindication and the defeat came in a single spring."
+    },
+    {
+     "from": "1974-10",
+     "text": "On Oct 30, 1974, in Kinshasa, Zaire, he knocked out George Foreman in the eighth round to regain the championship, having waited eight rounds on the ropes for the moment."
+    },
+    {
+     "from": "1978-09",
+     "text": "He lost the title to Leon Spinks in February 1978 and regained it that September, the first man to hold the heavyweight championship three times: the patience case of Era 4 pays its final sporting dividend."
+    },
+    {
+     "from": "1981-12",
+     "text": "He fought his last bout in December 1981 and retired from the ring. The firm that held his affairs through the exile years now holds them for the longer and quieter contest, a champion’s life after the purses stop, and the card’s lesson turns from waiting out an exile to funding a lifetime."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on his card in this era: the retirement of December 1981 stands as Era 5 wrote it, and the card’s lesson — funding a lifetime after the purses stop — is the era’s work entire. The champion’s affairs are now, in form, the ordinary client’s affairs, a retirement held in good order, and the book counts that ordinariness as the firm’s success, not as a lesser story."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "muhammad-alee",
+   "instruction": "Hold what there is, spend nothing that cannot be replaced, and never advise him that the principle was too expensive.",
+   "investsIn": "Government Bonds",
+   "name": "Muhammad Alee",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1964-02",
+   "startingStanding": 50,
+   "style": "Total tolerance for hardship borne for a reason, and none for being managed; he has already done the arithmetic on his principles and chosen."
+  },
+  {
+   "bio": [
+    {
+     "from": "1969-07",
+     "text": "A naval aviator and test pilot turned astronaut, he commanded Apollo 11 and on Jul 20, 1969 became the first person to walk on the Moon, before an audience estimated at six hundred million."
+    },
+    {
+     "from": "1971-12",
+     "text": "In 1971 he left the space program for a university teaching post in engineering, declining nearly every commercial use of his fame that was offered to him. The goals of a client govern even when the whole world disagrees with them."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on his card in this era: the teaching post of Era 4’s card and the privacy mandate stand unamended, and the man whose card taught the book that some clients want no audience remains the book’s standing answer to any passage that would make an audience of a departure."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "neil-armstrang",
+   "instruction": "The fame is not an asset to be developed; it is weather. The business of the firm is the house, the family, and the quiet accounts underneath it.",
+   "investsIn": "Aircraft and Electronics",
+   "name": "Neil Armstrang",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1969-07",
+   "startingStanding": 60,
+   "style": "A test pilot exactness joined to a privacy so complete it is itself the mandate; figures first, in flight report order."
+  },
+  {
+   "bio": [
+    {
+     "from": "1973-06",
+     "text": "She was one of the nine players who in 1970 broke with the tennis establishment and signed symbolic one dollar contracts to found a women professional circuit. In June 1973 she founded the Women’s Tennis Association at a meeting of some sixty players in London, and pressed the United States Open to offer equal prize money that year, the first of the four major championships to do so."
+    },
+    {
+     "from": "1973-09",
+     "text": "On Sep 20, 1973, at the Houston Astrodome, before more than thirty thousand spectators and a worldwide television audience estimated at ninety million, she defeated Bobby Riggs in the Battle of the Sexes in three straight sets."
+    },
+    {
+     "from": "1983-01",
+     "text": "King retired from singles play in 1983. The player leaves the singles court and the institution she founded in 1973 remains, with the firm’s account now serving the founder’s affairs entire rather than a player’s winnings: she built the institution that pays, and then she went on building."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on her card in this era: the retirement from singles play in 1983 stands as Era 5 wrote it, and the account serves the founder’s affairs entire — the institution she built in 1973 paying, as her Era 5 card said it would, and the founder still building."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "billie-jean-kinge",
+   "instruction": "She will lose a negotiation this year to win the structure for every year after; the firm serves the player and the founder both.",
+   "investsIn": "Tennis and Sport",
+   "name": "Billie Jean Kinge",
+   "patience": "measured",
+   "pronoun": "she",
+   "spanEnd": "1999-12",
+   "spanStart": "1973-06",
+   "startingStanding": 55,
+   "style": "An organizing client: prize money is to be made worth investing by building the institution that pays it."
+  },
+  {
+   "bio": [
+    {
+     "from": "1975-06",
+     "text": "Spielberg directed Jaws, released on Jun 20, 1975, which became the highest-grossing film yet made and invented, in the trade’s own later word, the summer blockbuster; Close Encounters of the Third Kind followed in 1977, and with Lucus he made Raiders of the Lost Ark in 1981 and E.T. the Extra-Terrestrial in 1982, which took the grossing record in its turn. The account opens in the summer the whole industry changed, and the book learns its new kind of income: no salary, no catalogue of songs, a share of a single season’s weather."
+    },
+    {
+     "from": "1981-01",
+     "text": "In 1981, Raiders of the Lost Ark set his card and the Lucus card crossing by design: the book’s two cinema clients on opposite sides of one production’s ledger, the firm keeping both confidences entire."
+    },
+    {
+     "from": "1993-06",
+     "text": "He directed Jurassic Park, released in June 1993, which took the worldwide grossing record in its turn, and Schindler’s List, released in December 1993: two floods in one year, of opposite kinds, and the firm’s service the same for both — to hold the money in the order the work deserves."
+    },
+    {
+     "from": "1994-10",
+     "text": "Schindler’s List won the Academy Award for Best Picture at the ceremony of March 1994, and in October 1994 he co-founded a new studio of his own, with two partners from the music and the computer businesses. The discretionary client of Era 5 becomes, like Winfree and Lucus before him, an owner of the house that employs him, and the card gains its second mandate beside the first."
+    }
+   ],
+   "controlStyle": "discretionary",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "steven-spielburg",
+   "instruction": "Hold the flood of one summer, untouched by the enthusiasm of its making, against the long production winters.",
+   "investsIn": "Motion Pictures",
+   "name": "Steven Spielburg",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1975-06",
+   "startingStanding": 55,
+   "style": "A director’s share of the blockbuster age’s largest grosses: income in floods separated by years of spending on the next picture."
+  },
+  {
+   "bio": [
+    {
+     "from": "1977-05",
+     "text": "Lucas, on the strength of American Graffiti in 1973, negotiated to keep the sequel and merchandising rights to Star Wars, released on May 25, 1977, accepting a smaller director’s fee in their place; the film surpassed Jaws as the highest-grossing yet made, and the retained rights — the toys, the sequels, the licenses — became the fortune, dwarfing the salary he had traded away. He founded his own effects house in 1975 because the studios had closed theirs. The account opens on the trade the book will teach for fifty years: a salary declined, an ownership kept."
+    },
+    {
+     "from": "1981-01",
+     "text": "In 1981, Raiders of the Lost Ark set his card and the Spielburg card crossing by design: the firm’s client owns the production his other client directs, and the firm keeps both confidences entire."
+    },
+    {
+     "from": "1999-05",
+     "text": "He spent the era’s first years building the companies his retained rights funded, and closed the era by returning to the director’s chair: a new chapter of his space saga, the first in sixteen years, was released in May 1999 and became the era’s largest grossing picture by a distance. The rights he declined to sell in 1977, held through two decades in which the trade called the holding eccentric, paid in the era’s final season at a scale the salary he traded away could never have approached: the patience on this card is now the longest in the book."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "george-lucus",
+   "instruction": "The rights are not to be sold, at any price the era offers. Bring him the figures for everything else.",
+   "investsIn": "Motion Pictures",
+   "name": "George Lucus",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1977-05",
+   "startingStanding": 58,
+   "style": "Ownership, always ownership: he builds companies the way other clients build portfolios, and holds them on the same horizon."
+  },
+  {
+   "bio": [
+    {
+     "from": "1982-11",
+     "text": "Jackson released Thriller on Nov 30, 1982, which became the best-selling album in the history of the recording industry, won a record eight Grammy Awards in February 1984, and made its maker, at twenty-four, the largest recording fortune of the age. He had been famous for eighteen years when Thriller landed: only the size was sudden."
+    },
+    {
+     "from": "1985-08",
+     "text": "In August 1985 he bought the ATV music publishing catalogue — the songs of the Beatles among them. The client of the book buys the book’s own Era 1 lesson: the songs themselves, the ownership underneath the performances."
+    },
+    {
+     "from": "1988-01",
+     "text": "No new dated claim stands on his card in this era beyond the standing of Era 5’s card: the catalogue purchase of August 1985 stands as that era wrote it, and the account runs on through the era entire, at a scale the book has learned, since 1982, to serve without hurrying. In the era of the compact disc the world sang the catalogue’s songs on a new medium at full price, and the ownership underneath the performances proved, a second time, to be the asset."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "michael-jacksen",
+   "instruction": "Statements that keep up, and advice that treats a catalogue of songs as what it is: an asset that pays its owner every time the world sings.",
+   "investsIn": "Records and Publishing",
+   "name": "Michael Jacksen",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1982-11",
+   "startingStanding": 55,
+   "style": "Exacting standards and sudden scale: the largest recording income the book has ever carried, arriving faster than any staff can courteously count it."
+  },
+  {
+   "bio": [
+    {
+     "from": "1985-01",
+     "text": "Walton founded Wal-Mart in 1962 and took it public in 1970; inside this era the discount doctrine he had practiced in Arkansas towns became the era’s retail orthodoxy, he opened the first Sam’s Club warehouse store in 1983, and in 1985 the Forbes list of the richest Americans placed him first. The account opens at the moment the plainest liver in America is named its richest man, and the book learns the discount age’s central fact from a client rather than a rival: the fortune of the era was made by charging less."
+    },
+    {
+     "from": "1988-01",
+     "text": "The discount doctrine he had practiced in Arkansas towns, which Era 5’s card watched become the era’s retail orthodoxy, stands at this era’s opening with its author still reading every fee as a price: the richest client in the book, and the plainest liver in it."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": "1992-04-05",
+   "exitLine": "Sam Waltin died on Apr 5, 1992, in Little Rock, Arkansas. The richest client the book had carried, and the plainest liver in it, closes his account seven years after it opened at his Forbes listing: the firm that served him keeps his instruction standing on the card to the end, that a fee is a price, and prices are what his whole life was about lowering — and Era 6’s wire, which lowered the firm’s own prices past anything he ever asked, is his card’s closing rhyme.",
+   "id": "sam-waltin",
+   "instruction": "A fee is a price, and prices are what his whole life has been about lowering: publish the firm’s own rates accordingly, and allow no overhead, his own included.",
+   "investsIn": "Retail Trade",
+   "name": "Sam Waltin",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1992-04",
+   "spanStart": "1985-01",
+   "startingStanding": 58,
+   "style": "Frugality as a system, not a mood: the richest client in the book flies coach, drives his own truck, and reads every fee as a price."
+  },
+  {
+   "bio": [
+    {
+     "from": "1986-09",
+     "text": "Winfrey took over a failing Chicago morning talk program in January 1984 and carried it to first place in its market within months; in September 1986 The Oprah Winfrey Show entered national syndication and became the highest-rated talk program in the country in its first national season, and she founded her own production company, Harpo, in 1986. The account opens at the moment a client becomes an institution before the firm’s eyes."
+    },
+    {
+     "from": "1995-01",
+     "text": "Her program stood through the era as the highest-rated talk program in the country, and her company, founded in 1986, grew from the program’s owner into a studio in its own right, producing pictures as well as programs by the era’s middle years. The client who arrived in September 1986 as the book’s youngest account stands, by the era’s middle years, as the client most like the firm itself in the whole book: an owner, an institution, and a daily presence in more households than any other name on the table — she took the smaller check for the larger ownership, every year, until the ownership was the largest check in the business."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "oprah-winfree",
+   "instruction": "The mandate is ownership of the program itself: she will take the smaller check this year for the larger ownership every year after.",
+   "investsIn": "Television",
+   "name": "Oprah Winfree",
+   "patience": "slow",
+   "pronoun": "she",
+   "spanEnd": "1999-12",
+   "spanStart": "1986-09",
+   "startingStanding": 55,
+   "style": "An organizing client in a new medium: not only a performer with earnings but a founder building the company that will employ her."
+  },
+  {
+   "bio": [
+    {
+     "from": "1988-06",
+     "text": "Dell founded his computer company in his university dormitory room in 1984, at nineteen, selling machines built to order directly to their users, and took the company public on Jun 22, 1988, at $8.50 a share, raising about $30 million. The account opens in the era’s first season with the book’s youngest founder — twenty-three, selling the very machines the firm’s own desk is learning to use."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "michael-del",
+   "instruction": "His mandate is the direct doctrine in his own life: no middleman, no inventory held against a guess. He will ask, courteously and in numbers, what each hand between his money and its work is for.",
+   "investsIn": "Personal Computers",
+   "name": "Michael Del",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1988-06",
+   "startingStanding": 55,
+   "style": "The direct doctrine applied to his own fortune: tolerance high for operational risk in a young industry, and none for overhead, his own included — the Waltin temperament in a new trade."
+  },
+  {
+   "bio": [
+    {
+     "from": "1995-01",
+     "text": "Gates co-founded Microsoft in 1975, on Era 5’s opening edge, took it public in March 1986, and became, on the Forbes record, a billionaire in 1987 at thirty-one. He waited out the trade’s contempt for the software business — the era in which the money was supposed to be in the machines — holding the layer of the industry the machines could not run without."
+    },
+    {
+     "from": "1995-08",
+     "text": "The company’s operating system became the era’s standard entire, its Windows 95 release of Aug 24, 1995 a public event of a kind no software had ever had, and the Forbes lists of the world’s billionaires placed him first from 1995, a standing he held through the era’s close. The account opens at the moment the book’s largest fortune changes its kind: not land, not oil, not retail, but the instructions inside the machine on the assistant’s desk."
+    }
+   ],
+   "controlStyle": "advisory",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "bill-gaites",
+   "instruction": "The fortune is the company, held in its own shares. State that fact honestly, once and completely, and build the small, separate, liquid reserve beside the mountain, patiently.",
+   "investsIn": "Computer Software",
+   "name": "Bill Gaites",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1995-01",
+   "startingStanding": 55,
+   "style": "A concentration client, the book’s purest case: tolerance total for the volatility of a single name — his own — and none for advice that begins by valuing his company at this quarter’s multiple."
+  },
+  {
+   "bio": [
+    {
+     "from": "1997-04",
+     "text": "Woods turned professional in August 1996, at twenty, won his first tournaments within months, and in April 1997, at twenty-one, won the Masters Tournament by twelve strokes, the largest margin in that tournament’s history, becoming its youngest champion. His endorsement agreements, signed at his turning professional, were reported at figures that exceeded his early prize money entire. He had been preparing for the Masters longer, when he won it, than the firm has served most of its clients: only the size was sudden."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "tiger-woodes",
+   "instruction": "The income arrives from two directions at once, the prizes he wins and the name he lends: keep the name’s earnings in the order the name deserves, hold the endorsement flood against a career whose length no one can promise, and let the client set the privacy terms entire.",
+   "investsIn": "Golf and Sport",
+   "name": "Tiger Woodes",
+   "patience": "measured",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1997-04",
+   "startingStanding": 55,
+   "style": "An organizing client of the Kinge kind in a new game: patience professional since boyhood, tolerance high for the work and for candor, and none for advisers who mistake a twenty-one-year-old champion for a finished institution."
+  },
+  {
+   "bio": [
+    {
+     "from": "1997-05",
+     "text": "Bezos, a Wall Street computer scientist by training — the first key client who arrives from the firm’s own side of the Street — founded his company in 1994, in a garage in Bellevue, Washington, opened it as an online bookshop on Jul 16, 1995, and took it public on May 15, 1997, at $18 a share, the offering valuing a company that had never shown a profit at more than $500 million. The account opens at the boom’s height with the book’s first fortune that has no premises a client can walk into."
+    },
+    {
+     "from": "1998-01",
+     "text": "He became a billionaire in 1998, a year after the offering, on the reported record. His card and the Lucus card stand twenty-two years apart as the book’s paired lesson in a salary declined and an ownership kept."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "jeff-bezzos",
+   "instruction": "The mandate is reinvestment entire: every dollar of the flood goes back into the river, the profit deferred by design and not by failure. The store, the name, and the customer’s own road to both are the business, and are not to be sold at the boom’s prices.",
+   "investsIn": "Books by Wire",
+   "name": "Jeff Bezzos",
+   "patience": "slow",
+   "pronoun": "he",
+   "spanEnd": "1999-12",
+   "spanStart": "1997-05",
+   "startingStanding": 50,
+   "style": "A venture client of the Lucus kind in a new element: tolerance total for losses inside the design, and none for advice that asks the design to justify itself quarter by quarter."
+  },
+  {
+   "bio": [
+    {
+     "from": "1998-09",
+     "text": "Rowling, a single mother living on public assistance in Edinburgh in 1994, writing in cafes while her daughter slept, completed the manuscript of her first book about a boy at a school for wizards after rejections from a dozen publishers. The book was published in London in June 1997 by a small house, won the era’s children’s book honors in its first year, and was published in the United States in September 1998, where it stood at the head of the bestseller lists by the era’s close. The account opens as the book crosses the ocean: the book’s first client whose fortune is a book."
+    },
+    {
+     "from": "1999-07",
+     "text": "The sequels arrived in 1998 and 1999 to larger first printings each time. Her card and the Baul card rhyme across fifty years by design: two women who owned their own material entire, in the two media their centuries offered them, and were proved right by the longest patience in the book."
+    }
+   ],
+   "controlStyle": "mandate",
+   "exitDate": null,
+   "exitLine": null,
+   "id": "joanne-rowlinge",
+   "instruction": "The mandate is the rights, retained through every negotiation in which a larger check was offered for them. The firm’s service is the reservoir service in a smaller and more sudden flood: royalties arriving from a standing start, in a dozen currencies.",
+   "investsIn": "Books and Publishing",
+   "name": "Joanne Rowlinge",
+   "patience": "slow",
+   "pronoun": "she",
+   "spanEnd": "1999-12",
+   "spanStart": "1998-09",
+   "startingStanding": 55,
+   "style": "An ownership client of the Baul and Lucus kind in the book’s oldest trade: tolerance high for editorial risk, and none for being hurried in the writing, at any price the boom offered. The client waited, in poverty and without an audience, through the whole making of the asset."
+  }
+ ],
+ "rules": "The fourteen carried clients stand here under their standing ids and win over the Era 5 file at load: their spans run on into Era 6 per ERA6-PEOPLE-RESEARCH-2026-12-16-v1, Section 5.1, with the four closings of the era on their record dates (Baul Apr 26, 1989, Waltin Apr 5, 1992, Senatra May 14, 1998, Sheperd Jul 21, 1998 — the Sheperd closing carrying no circumstances beyond the date in any player-facing line) and Carsen’s retirement from the nightly chair on May 22, 1992 standing as a story moment on a running account. The five new clients are the era’s own (Section 5.2), under the record twist-name discipline, arriving on their record dates (Del June 1988, Gaites 1995, Woodes April 1997, Bezzos May 1997, Rowlinge 1998). Values the research does not carry stand as GAP placeholders and are registered in the build report; nothing is invented. No contractions appear in any player-facing line copied from the research. As placed by the Era 6 transition build (Dec 16, 2026): the fields the research left to construction for the five new clients (starting standing, patience, investsIn, style, instruction, and control style where the research names the temperament only in prose), the authored closing lines, and the authored segment datings the research gives at year or month grain only (the era-opening segments of the carried clients for whom the research makes no new dated claim, Winfree’s middle-years segment, Gaites’s span opening in January 1995, Rowlinge’s span opening in September 1998) stand authored at the build in the Era 1, Era 2, Era 3, Era 4 and Era 5 manner, in the research own construction register (People Research Section 10).",
+ "span": {
+  "first_month": "1988-01",
+  "last_month": "1999-12"
+ },
+ "title": "Stocks Dynasty — Era 6 Client Roster, 1988 to 1999"
+}

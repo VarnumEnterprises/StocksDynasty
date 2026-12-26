@@ -217,6 +217,60 @@ export function resolvePackOfferings(pack: MarketPack): OfferingRecord[] {
   return offerings.sort((a, b) => a.offeringDate.localeCompare(b.offeringDate));
 }
 
+/**
+ * Converts one offering record as the compiled packs carry it
+ * (the pack schema: DateObject dates, a population kind, and a
+ * sizing form) into this build's OfferingRecord shape. The trial
+ * packs carry exactly two such records — Varnum Enterprises in
+ * Era 6 and MCK Records in Era 8, both roster arrivals on a fixed
+ * ticket — and the century loader (Step 4 — Era Progression)
+ * seats them on the desk through this one conversion, figures
+ * and dates untouched.
+ */
+export function convertPackOffering(raw: unknown): OfferingRecord | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const dateIso = (v: unknown): string | null => {
+    if (typeof v === "string") return v;
+    if (v && typeof v === "object") {
+      const d = v as { year?: number; month?: number; day?: number };
+      if (
+        typeof d.year === "number" &&
+        typeof d.month === "number" &&
+        typeof d.day === "number"
+      ) {
+        return dateObjectToIso({ year: d.year, month: d.month, day: d.day });
+      }
+    }
+    return null;
+  };
+  const offeringDate = dateIso(r.offeringDate);
+  if (!offeringDate || typeof r.id !== "string") return null;
+  const allotted =
+    typeof r.allottedShares === "number" ? r.allottedShares : 50;
+  return {
+    id: r.id,
+    name: typeof r.name === "string" ? r.name : r.id,
+    tradeLine: typeof r.tradeLine === "string" ? r.tradeLine : "",
+    companyID: typeof r.companyID === "string" ? r.companyID : null,
+    populationKind: "roster",
+    completes: r.completes !== false,
+    offeringPriceCents:
+      typeof r.offeringPriceCents === "number" ? r.offeringPriceCents : 0,
+    allotment: { kind: "fixed", shares: allotted },
+    roleLabel: typeof r.role === "string" ? r.role : "Participant",
+    announcementLeadDays:
+      typeof r.announcementLeadDays === "number" ? r.announcementLeadDays : 0,
+    offeringDate,
+    firstTradingDate: dateIso(r.firstTradingDate),
+    withdrawalDate: null,
+    withdrawalNote: null,
+    dateStanding: r.dateStanding === "bounded" ? "bounded" : "exact",
+    dateStandingNote: null,
+    sourceNote: typeof r.sourceNote === "string" ? r.sourceNote : "",
+  };
+}
+
 /* ==================== ERA 1 VENTURE CATALOG (Strictly Separate per Decision 232) ==================== */
 
 /**
@@ -405,6 +459,90 @@ export const ERA1_VENTURE_CATALOG: VentureCatalogRecord[] = [
       },
     ],
   },
+  // E1-06 — a German municipal dollar loan (the specific city a
+  // construction; the class outcome documented; open at era end
+  // under Ruling R-3, and carried through the eras at its marks,
+  // standing open at $3,750.00 from March 31, 1963, not closed
+  // (Decision 182). Ported entire for Step 4 — Era Progression.
+  {
+    id: "german-municipal-loan",
+    title: "A German Municipal Dollar Loan",
+    instrumentLine: "Dollar Bonds of a German City",
+    era: 1,
+    offerDate: "1927-08-08",
+    closingDate: "1927-09-12",
+    allottedCents: 500000,
+    roleLabel: "Participant",
+    summary: "A German city offers its dollar bonds in this market, one of the loans of the reconstruction. The currency stands stabilized, the Dawes machinery stands behind the Reich, and German municipal credit has paid its coupons in full since the stabilization. The coupons are high for paper of this standing, and the books close upon the date named below.",
+    sourceNote: "Era 1 Venture Catalog · E1-06 — Commercial and Financial Chronicle, Aug 1927 (offer standing Construction; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression: the claim carries through the eras at its marks and stands open at $3,750.00 from March 31, 1963, not closed (Decision 182).",
+    carriesIntoNextEra: true,
+    stages: [
+      {
+        id: "gml-fees",
+        date: "1927-09-12",
+        kind: "fees",
+        label: "Fees at Closing · Sep 1927",
+        amountCents: 7500,
+        note: "The German books closed, and the fees landed.",
+      },
+      {
+        id: "gml-mark-1933",
+        date: "1933-06-15",
+        kind: "mark",
+        label: "Transfer Moratorium Mark · Jun 1933",
+        amountCents: 375000,
+        note: "The Transfer Moratorium Decree: half the service in foreign exchange, half in Conversion Office scrip.",
+      },
+      {
+        id: "gml-mark-1934",
+        date: "1934-06-15",
+        kind: "mark",
+        label: "Transfer Suspended Mark · Jun 1934",
+        amountCents: 200000,
+        note: "The Reichsbank has suspended cash transfer altogether; interest is paid into the Conversion Office in marks.",
+      },
+      {
+        id: "gml-mark-1936",
+        date: "1936-12-15",
+        kind: "mark",
+        label: "December 1936 Close Mark · Carried into Era 2",
+        amountCents: 200000,
+        note: "The claim stands alive in transfer default at the era's end, and the book carries it forward at this mark.",
+      },
+      {
+        id: "gml-mark-1953",
+        date: "1953-02-27",
+        kind: "mark",
+        label: "London Agreement Signed · Feb 1953",
+        amountCents: 200000,
+        note: "The Agreement on German External Debts is signed at London this day. The municipal claims stand inside it: service to resume on the Agreement’s terms, the maturities extended, the arrears dealt with under its schedules.",
+      },
+      {
+        id: "gml-mark-1953-03",
+        date: "1953-03-31",
+        kind: "mark",
+        label: "Service Resumes Mark · Mar 1953",
+        amountCents: 375000,
+        note: "Service on the municipal dollar bonds resumes this day at seventy-five percent of the original contractual rate of interest, the maturities extended and the bonds subject to the validation procedures of the companion treaty. The claim stands from this day as a performing adjusted holding, marked at the desk’s figure for the resumption.",
+      },
+      {
+        id: "gml-mark-1953-09",
+        date: "1953-09-16",
+        kind: "mark",
+        label: "Agreement in Force Mark · Sep 1953",
+        amountCents: 375000,
+        note: "The Agreement has entered into force, on ratification by the Federal Republic, the United States, the United Kingdom, and France. The default that stood since 1934 stands closed in this book; the holding runs on under the Agreement’s terms into the eras ahead.",
+      },
+      {
+        id: "gml-mark-1963",
+        date: "1963-03-31",
+        kind: "mark",
+        label: "Sinking Fund Rises · Mar 1963 — Carried On, Not Closed",
+        amountCents: 375000,
+        note: "Under Annex I, Article 7(1)(c) of the Agreement on German External Debts, the sinking fund on the loans of the Länder and the municipalities rises this day from one percent to two percent per annum, for loans maturing in 1968 or after, added to the interest payments as a cumulative annuity. The holding carries on, performing, at its mark — carried into the eras ahead, not closed.",
+      },
+    ],
+  },
   {
     id: "peru-external-1928",
     title: "Republic of Peru External Notes",
@@ -485,40 +623,192 @@ export const ERA1_VENTURE_CATALOG: VentureCatalogRecord[] = [
       },
     ],
   },
+  // E1-18 — the German Government International Loan, the Young
+  // Loan (documented in offer and outcome; the standard $5,000
+  // ticket). Ported entire for Step 4 — Era Progression,
+  // replacing the young-loan-1930 sketch: its stages run the
+  // century, and the record closes at Era 9 opening standing at
+  // its carried mark of $4,250.00 (Decision 181).
   {
-    id: "young-loan-1930",
-    title: "German External Young Loan Tranche",
-    instrumentLine: "5½% International Gold Bonds (American Tranche)",
+    id: "young-loan",
+    title: "German Government International Loan",
+    instrumentLine: "International 5½ Percent Loan 1930 — the American Tranche at 90",
     era: 1,
-    offerDate: "1930-06-07",
-    closingDate: "1930-07-05",
+    offerDate: "1930-06-12",
+    closingDate: "1930-06-27",
     allottedCents: 500000,
     roleLabel: "Participant",
-    summary:
-      "American selling-group tranche of the international reparations settlement loan at the standard $5,000.00 ticket. Stands open at its December 1936 mark into Era 2.",
-    sourceNote: "Era 1 Venture Catalog · Rulings R-1 ($5,000 ticket) & R-3 carry.",
+    summary: "The American tranche of the German Government International 5½ percent Loan 1930: ninety-eight and a quarter million dollars of a three hundred million world issue in nine countries, thirty-five-year bonds offered at 90 to yield 6.2 percent, the new Bank for International Settlements as trustee. This is the reparations settlement itself, offered to the public as diplomacy in bond form, and oversubscribed everywhere it has been sold.",
+    sourceNote: "Era 1 Venture Catalog · E1-18 — Foreign Relations of the United States, 1930 (offer standing Documented; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression, replacing the young-loan-1930 sketch: the record carries through the eras at its marks and closes at Era 9 opening standing at its carried mark of $4,250.00, no fee and no instalment cash booked (Decision 181).",
     carriesIntoNextEra: true,
     stages: [
       {
         id: "yl-fees",
-        date: "1930-07-05",
+        date: "1930-06-27",
         kind: "fees",
-        label: "Fees at Closing · Jul 1930",
-        amountCents: 10000,
+        label: "Fees at Closing · Jun 1930",
+        amountCents: 6000,
+        note: "The loan's books closed, and the selling group's concession landed.",
       },
       {
-        id: "yl-mark-1932",
-        date: "1932-06-04",
+        id: "yl-mark-1934",
+        date: "1934-06-14",
         kind: "mark",
-        label: "Transfer Moratorium Mark · Jun 1932",
-        amountCents: 210000,
+        label: "Transfer Suspended Mark · Jun 1934",
+        amountCents: 275000,
+        note: "The Reichsbank suspends cash transfer on the Dawes and Young service alike.",
       },
       {
         id: "yl-mark-1936",
-        date: "1936-12-26",
+        date: "1936-12-15",
         kind: "mark",
         label: "December 1936 Close Mark · Carried into Era 2",
-        amountCents: 185000,
+        amountCents: 275000,
+        note: "The claim stands carried in transfer default at the era's end, and the book carries it forward at this mark.",
+      },
+      {
+        id: "yl-mark-1953",
+        date: "1953-01-01",
+        kind: "mark",
+        label: "Conversion Mark · Jan 1953",
+        amountCents: 400000,
+        note: "The conversion stands from this day: interest on the dollar tranche at five percent from January 1, 1953, ahead of the signature that confirms it. The claim is marked up on the conversion, at the desk’s figure for a performing loan.",
+      },
+      {
+        id: "yl-mark-1953-02",
+        date: "1953-02-27",
+        kind: "mark",
+        label: "London Agreement Mark · Feb 1953",
+        amountCents: 425000,
+        note: "The Agreement on German External Debts is signed at London: the maturity extended from 1965 to 1980, the arrears of interest recalculated at four and a half percent simple, funding bonds issued for the arrears of 1945 to 1952, and the Bank for International Settlements continuing as trustee for the conversion bonds.",
+      },
+      {
+        id: "yl-mark-1953-09",
+        date: "1953-09-16",
+        kind: "mark",
+        label: "Agreement in Force Mark · Sep 1953",
+        amountCents: 425000,
+        note: "The Agreement has entered into force. The transfer default that stood since 1934 stands closed; the loan stands as a performing five percent holding to 1980 — and the record itself does not close here: a portion of the interest of 1945 to 1952 stands deferred until a reunification the Agreement does not date, and the tail of it belongs to a later book.",
+      },
+      {
+        id: "yl-mark-1980",
+        date: "1980-05-16",
+        kind: "mark",
+        label: "Exchange-Guarantee Decision · May 1980",
+        amountCents: 425000,
+        note: "The Arbitral Tribunal of the Agreement on German External Debts delivers its decision this day in the case of the exchange-guarantee clause — Belgium, France, Switzerland, the United Kingdom, and the United States against the Federal Republic — resolving the three treaty texts’ divergence on the least depreciated currency by the interpretation that most closely approaches the Agreement’s object and purpose. The guarantee under which the maturity payment, weeks later, will be calculated stands construed by the treaty’s own tribunal.",
+      },
+      {
+        id: "yl-mark-1980-06",
+        date: "1980-06-15",
+        kind: "mark",
+        label: "Maturity Paid · Jun 1980 — Carried, Not Closed",
+        amountCents: 425000,
+        note: "The Young Loan conversion bonds reach their maturity this month, the maturity the London Agreement set at 1980 in place of the original 1965, and the principal is repaid, calculated by relation to the Belgian franc as the least depreciated currency of issue. The Bank for International Settlements, trustee for the conversion bonds, states itself unable to agree with the basis and method of the recalculation, the amounts that might become payable on a corrected basis reserved. The holding stands at its mark, principal paid — and the record does not close: the deferred interest of 1945 to 1952 runs on, unpaid in its reunification-deferred part, toward its last payment on October 3, 2010, in a later book. Carried, not closed.",
+      },
+      {
+        id: "yl-mark-1990",
+        date: "1990-10-03",
+        kind: "mark",
+        label: "Reunification · Oct 1990 — Carried, Not Closed",
+        amountCents: 425000,
+        note: "German reunification is accomplished this day, and the condition on which the Agreement deferred the interest of 1945 to 1952 stands met: the deferred interest — some two hundred and thirty-nine million four hundred thousand marks across the Dawes and Young loans together — becomes payable, and the reunified Federal Republic funds it by issuing twenty-year funding bonds, on which the deferred interest is paid in annual instalments across the twenty years. This stage is an interim event of the tail, and expressly not a settlement: the deferral that defined the holding’s posture since 1953 has ended, the tail runs on its final course on the funding bonds, and the last payment stands on October 3, 2010, in a later book. Carried, not closed.",
+      },
+      {
+        id: "yl-mark-2000",
+        date: "2000-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2000",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their tenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2001",
+        date: "2001-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2001",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their eleventh annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2002",
+        date: "2002-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2002",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their twelfth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2003",
+        date: "2003-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2003",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their thirteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2004",
+        date: "2004-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2004",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their fourteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2005",
+        date: "2005-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2005",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their fifteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2006",
+        date: "2006-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2006",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their sixteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2007",
+        date: "2007-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2007",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their seventeenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2008",
+        date: "2008-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2008",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their eighteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2009",
+        date: "2009-10-03",
+        kind: "mark",
+        label: "Funding Bond Instalment · Oct 2009",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their nineteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-mark-2010",
+        date: "2010-10-03",
+        kind: "mark",
+        label: "Last Instalment Paid · Oct 2010 — Carried, Not Closed",
+        amountCents: 425000,
+        note: "The twenty-year funding bonds pay their twentieth and last instalment this day: the deferred interest of 1945 to 1952, funded on the reunification of Germany in 1990, stands paid in full, the last payment of about 69.9 million euro closing the whole deferred account on the Federal Republic’s published record. The payments stand complete in fact, and the record is not closed — not even at its last payment: its closing stands reserved to a later book, in that book’s own era, and the record stands carried, not closed.",
+      },
+      {
+        id: "yl-closing-2020",
+        date: "2020-01-01",
+        kind: "closing",
+        label: "The Record Closed at Its Carried Mark · Jan 2020",
+        amountCents: 425000,
+        note: "The record closes in this book, at its opening standing, as the rulings of two eras reserved it: the payments stand complete in fact since October 3, 2010, the deferred interest of 1945 to 1952 paid in full on the twenty-year funding bonds, the tail’s course run, and no act of the record remains outstanding in any source read. Entered in Era 1’s catalog in 1930’s standing and carried through nine books, the century’s longest-carried record closes in the century’s last book, at the standing it has carried since its maturity: $4,250 on its $5,000 line, its instalments’ cash on the firm’s line unverified and unbooked to the end. The record stands closed.",
       },
     ],
   },
@@ -1365,11 +1655,35 @@ export function reconcileVentureBookStep(
             cashDeltaCents: stage.amountCents,
           });
           notices.push({ date: stage.date, kind: "venture", text });
+        } else if (stage.kind === "closing") {
+          // A closing at the carried mark (Decision 181): the
+          // record closes at the standing it carries, and NO cash
+          // moves — no fee, and the instalment cash stands
+          // unverified and unbooked to the end. The holding
+          // settles as a record, not as a payment: its settled
+          // outcome reads zero, and its standing value keeps the
+          // carried mark it closed at.
+          h.standingValueCents = stage.amountCents;
+          h.settled = true;
+          const text = `Venture Record Closed — ${record.title}: the record closed at its carried mark of ${formatMoney(stage.amountCents)}. No fee was taken and no cash was booked at the closing.`;
+          firmEntries.push({
+            id: `vdesk-stage-${record.id}-${stage.id}`,
+            date: stage.date,
+            category: "venture",
+            summary: text,
+            cashDeltaCents: 0,
+          });
+          notices.push({ date: stage.date, kind: "venture", text });
         }
       }
     }
 
-    // 4. Ruling R-3: open holding whose stages have all landed carries into Era 2
+    // 4. Ruling R-3: an open holding whose stages have all landed
+    // carries forward at its standing mark. On the chained century
+    // (Step 4 — Era Progression) the stages of a carried record
+    // keep landing in the eras ahead inside the one book; the flag
+    // stands for a record whose stages have run out while the
+    // holding stands open, exactly as it stood at Era 1's close.
     if (
       record.carriesIntoNextEra &&
       !h.settled &&
@@ -1405,7 +1719,7 @@ export function getVentureStageReachedLabel(
 ): string {
   if (!h.closed) return "Not Yet Closed";
   if (h.settled) return "Settled";
-  if (h.carriedForward) return "Carried into Era 2";
+  if (h.carriedForward) return `Carried into Era ${record.era + 1}`;
   const landed = record.stages.filter((s) => h.landedStageIds.includes(s.id));
   if (landed.length === 0) return "Closed · Awaiting Fees";
   return landed[landed.length - 1]!.label;
@@ -1416,9 +1730,12 @@ export function getVentureNextStageLabel(
   h: VentureHoldingRecord
 ): string {
   if (h.settled) return "Complete";
-  if (h.carriedForward) return "Resolution in Era 2";
+  if (h.carriedForward) return `Resolution in Era ${record.era + 1}`;
   const next = record.stages.find((s) => !h.landedStageIds.includes(s.id));
-  if (!next) return record.carriesIntoNextEra ? "Carried into Era 2" : "Complete";
+  if (!next)
+    return record.carriesIntoNextEra
+      ? `Carried into Era ${record.era + 1}`
+      : "Complete";
   return next.label;
 }
 

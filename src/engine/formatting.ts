@@ -193,6 +193,130 @@ export function formatQuotation(
   return `${sign}${prefix}${whole}${glyph}`;
 }
 
+/** The morning sixteenths take over the board: June 24, 1997 (the quotation-unit law of the design record, Century Ruling 5). */
+export const SIXTEENTHS_START_DATE = "1997-06-24";
+
+/** The morning cents take over the board: January 29, 2001, the decimalization morning. */
+export const CENTS_START_DATE = "2001-01-29";
+
+/**
+ * The quotation unit in force on a date, by the date law alone:
+ * eighths before June 24, 1997, sixteenths from that morning,
+ * cents from January 29, 2001. A price's VALUE never reads this
+ * law — value is carried exactly in eighths of a cent from the
+ * count and the unit of the pack segment the count stands in —
+ * but every DISPLAY of a price reads it: the board, the trade
+ * ticket, the ticker, and the ledger all quote in the unit the
+ * morning's market quoted in (Step 4 — Era Progression).
+ */
+export function unitInForceOn(isoDate: string): PriceUnit {
+  if (isoDate < SIXTEENTHS_START_DATE) return "eighths";
+  if (isoDate < CENTS_START_DATE) return "sixteenths";
+  return "cents";
+}
+
+/** One unit of each quotation form, in eighths of a cent: the exact common measure every conversion runs through. */
+function unitEighthsOfCentValue(priceUnit: PriceUnit): number {
+  switch (priceUnit) {
+    case "eighths":
+      return 100;
+    case "sixteenths":
+      return 50;
+    case "cents":
+      return 8;
+  }
+}
+
+/**
+ * Formats a price count for display on a given morning: the count
+ * is converted from the unit it stands denominated in to the unit
+ * in force on the date, exactly, through eighths of a cent. Every
+ * conversion the century's packs require is whole in the display
+ * unit but one: an odd sixteenth read after decimalization, whose
+ * exact value carries a quarter cent (238 5/16 reads $238.3125).
+ * That value renders in exact decimal form rather than rounding a
+ * figure the record carries whole — the trial packs denominate
+ * their Era 7 counts in sixteenths across the 2001 line, where the
+ * verified packs of line 0.20.x split at the switch and never
+ * produce the case (Step 4 — Era Progression, judgment call).
+ */
+export function formatQuotationOnDate(
+  priceCount: number,
+  countUnit: PriceUnit,
+  isoDate: string,
+  includeDollarSign = false
+): string {
+  const displayUnit = unitInForceOn(isoDate);
+  if (displayUnit === countUnit) {
+    return formatQuotation(priceCount, countUnit, includeDollarSign);
+  }
+  const valueEoc = priceCount * unitEighthsOfCentValue(countUnit);
+  const displayDivisor = unitEighthsOfCentValue(displayUnit);
+  if (valueEoc % displayDivisor === 0) {
+    return formatQuotation(
+      valueEoc / displayDivisor,
+      displayUnit,
+      includeDollarSign
+    );
+  }
+  // The one inexact case: an odd sixteenth after decimalization.
+  // The value in cents is exact at two decimal places (a sixteenth
+  // is 6.25 cents), so the full decimal rendering loses nothing:
+  // 3813 sixteenths reads $238.3125, never a rounded $238.31.
+  const centsValue = valueEoc / 8;
+  const negative = centsValue < 0;
+  const abs = Math.abs(centsValue);
+  const dollars = Math.floor(abs / 100);
+  const fracDollars = (abs - dollars * 100) / 100;
+  const fracStr = fracDollars
+    .toFixed(4)
+    .slice(2)
+    .replace(/0+$/, "");
+  return `${negative ? "-" : ""}${includeDollarSign ? "$" : ""}${dollars}.${fracStr}`;
+}
+
+/**
+ * Converts a price count from one quotation unit to another
+ * through eighths of a cent. The result is whole for every
+ * conversion the packs require except reading a sixteenth in
+ * cents (6.25 cents); callers that need a whole count round at
+ * their own door and say so.
+ */
+export function convertCountToUnit(
+  priceCount: number,
+  fromUnit: PriceUnit,
+  toUnit: PriceUnit
+): number {
+  if (fromUnit === toUnit) return priceCount;
+  return (
+    (priceCount * unitEighthsOfCentValue(fromUnit)) /
+    unitEighthsOfCentValue(toUnit)
+  );
+}
+
+/** The signed change of a count, rendered under the unit in force on the given morning. */
+export function formatSignedQuotationChangeOnDate(
+  deltaCount: number,
+  countUnit: PriceUnit,
+  isoDate: string
+): { symbol: string; text: string; direction: "up" | "down" | "flat" } {
+  if (deltaCount === 0) {
+    return { symbol: "—", text: "Unchanged", direction: "flat" };
+  }
+  if (deltaCount > 0) {
+    return {
+      symbol: "▲",
+      text: `+${formatQuotationOnDate(deltaCount, countUnit, isoDate, false)}`,
+      direction: "up",
+    };
+  }
+  return {
+    symbol: "▼",
+    text: formatQuotationOnDate(deltaCount, countUnit, isoDate, false),
+    direction: "down",
+  };
+}
+
 export function formatSignedQuotationChange(
   deltaCount: number,
   priceUnit: PriceUnit = "eighths"

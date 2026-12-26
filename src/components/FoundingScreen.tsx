@@ -8,6 +8,7 @@ import { formatMoney } from "../engine/formatting";
 import type {
   AssistantId,
   BrokerAppearance,
+  DataSetId,
   StartingTier,
 } from "../engine/types";
 import { BrokerPortrait } from "./BrokerPortrait";
@@ -19,6 +20,7 @@ interface FoundingScreenProps {
     tier: StartingTier;
     broker: BrokerAppearance;
     assistantId: AssistantId;
+    dataSetId: DataSetId;
   }) => void;
 }
 
@@ -78,6 +80,11 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
     DEFAULT_BROKER_APPEARANCE
   );
   const [assistantId, setAssistantId] = useState<AssistantId>("mabel");
+  // Decision 257 (Dec 24, 2026): two data sets stand at founding —
+  // the Invented Century is selectable; Real World Data is named
+  // and visible, not selectable, and carries "Coming soon." until
+  // line 0.20.x lands the verified packs on the same chains.
+  const [dataSetId] = useState<DataSetId>("invented-century");
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -86,6 +93,7 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
       tier,
       broker,
       assistantId,
+      dataSetId,
     });
   };
 
@@ -158,11 +166,51 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
               </div>
             </div>
 
+            <div>
+              <span className="field-label">Choose Your Century</span>
+              <div className="choice-stack" role="radiogroup" aria-label="Century Data Set">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={dataSetId === "invented-century"}
+                  className={`choice-card ${dataSetId === "invented-century" ? "selected" : ""}`}
+                >
+                  <div className="choice-card-top">
+                    <span>Invented Century</span>
+                    <span>1926–2026</span>
+                  </div>
+                  <div className="choice-card-sub">
+                    A century of invented companies, quotations, and headlines,
+                    built in the shape of the real record.
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={false}
+                  aria-disabled="true"
+                  disabled
+                  className="choice-card"
+                >
+                  <div className="choice-card-top">
+                    <span>Real World Data</span>
+                    <span>Coming soon.</span>
+                  </div>
+                  <div className="choice-card-sub">
+                    The verified historical record, company by company. It
+                    opens when the verified packs stand complete.
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <div className="notice-box" style={{ marginBottom: 0 }}>
               <strong>Period Accounting Rules:</strong> Quotations trade in
-              exact eighths (such as 42⅜), office salary settles at $10.00 each
-              Saturday, and fixed 1924–1937 Exchange commissions apply to every
-              executed order.
+              exact eighths (such as 42⅜) until the market moves to
+              sixteenths on June 24, 1997 and to cents on January 29, 2001,
+              office salary settles at $10.00 each Saturday, and Exchange
+              commissions follow the schedule in force on the trade date —
+              fixed until May 1, 1975, negotiated from that morning.
             </div>
           </section>
 
@@ -299,7 +347,7 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
             <h2 id="panel-assistant">First Office Assistant</h2>
             <p style={{ margin: 0, fontSize: "0.86rem", color: "#4b4a56" }}>
               Choose the clerk who will keep the quotation board, announce desk
-              correspondence, and brief you through Era 1.
+              correspondence, and brief you through the founding era.
             </p>
             <div
               className="choice-stack"

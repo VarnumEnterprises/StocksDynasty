@@ -12,7 +12,7 @@ import {
   formatDateMedium,
   formatMoney,
   formatPercent,
-  formatQuotation,
+  formatQuotationOnDate,
   formatSignedMoney,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
@@ -49,7 +49,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   );
   const judgment = state.bankruptcy.pendingJudgment;
 
-  const unit = getPackPriceUnit(data);
+  const unit = getPackPriceUnit(data, state.currentDate);
   const holdingsValue = getHoldingsMarketValueCents(
     data,
     state.holdings,
@@ -70,7 +70,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
         name: company?.name ?? companyID,
         abbr: company?.eraAbbreviation ?? company?.modernSymbol ?? companyID,
         shares: pos.shares,
-        priceStr: formatQuotation(price, unit, false),
+        priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
         costBasis: pos.totalCostBasisCents,
         marketValue,
         gain,
@@ -239,9 +239,21 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
         <div>
           {state.eraComplete && (
             <div className="notice-box">
-              <strong>Era 1 Complete (1926–1936):</strong> {state.firmName}{" "}
-              navigated all 574 trading Saturdays through the boom, the 1929
-              Panic, the 1932 trough, and the 1933 Bank Holiday.
+              {data.eraSegments.length > 1 ? (
+                <>
+                  <strong>The Century Is Complete (1926–2026):</strong>{" "}
+                  {state.firmName} navigated all {data.dates.length} trading
+                  Saturdays across nine eras, through the boom, the 1929
+                  Panic, the long postwar rise, the October Break, the
+                  Financial Crisis, and the Pandemic Crash.
+                </>
+              ) : (
+                <>
+                  <strong>Era 1 Complete (1926–1936):</strong> {state.firmName}{" "}
+                  navigated all 574 trading Saturdays through the boom, the 1929
+                  Panic, the 1932 trough, and the 1933 Bank Holiday.
+                </>
+              )}
             </div>
           )}
           {judgment && (

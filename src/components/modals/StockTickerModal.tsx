@@ -8,9 +8,10 @@ import {
   isCrashPeriod,
 } from "../../engine/marketEngine";
 import {
+  convertCountToUnit,
   formatDateMedium,
-  formatQuotation,
-  formatSignedQuotationChange,
+  formatQuotationOnDate,
+  formatSignedQuotationChangeOnDate,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
@@ -39,7 +40,8 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
   onOpenEncyclopedia,
   onClose,
 }) => {
-  const unit = getPackPriceUnit(data);
+  const unit = getPackPriceUnit(data, state.currentDate);
+  const prevUnit = getPackPriceUnit(data, state.previousDate);
   const crashActive = isCrashPeriod(state.currentDate);
   const mood = getMarketMood(state.currentDate);
 
@@ -52,10 +54,23 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
         company.id,
         state.currentDate
       );
-      const delta = prev === null ? 0 : price - prev;
+      // The previous count stands in its own segment's unit; the
+      // percentage reads across the conversion exactly, and the
+      // change count rounds only where a sixteenth-to-cent reading
+      // forces it (the era's own display grain).
+      const prevInUnit =
+        prev === null ? null : convertCountToUnit(prev, prevUnit, unit);
+      const delta =
+        prevInUnit === null ? 0 : price - Math.round(prevInUnit);
       const pct =
-        prev !== null && prev > 0 ? ((price - prev) / prev) * 100 : 0;
-      const change = formatSignedQuotationChange(delta, unit);
+        prevInUnit !== null && prevInUnit > 0
+          ? ((price - prevInUnit) / prevInUnit) * 100
+          : 0;
+      const change = formatSignedQuotationChangeOnDate(
+        delta,
+        unit,
+        state.currentDate
+      );
       return {
         company,
         abbr:
@@ -63,14 +78,17 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
           company.modernSymbol ??
           company.name.slice(0, 4).toUpperCase(),
         price,
-        priceStr: formatQuotation(price, unit, false),
-        prevStr: prev === null ? "—" : formatQuotation(prev, unit, false),
+        priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
+        prevStr:
+          prev === null
+            ? "—"
+            : formatQuotationOnDate(prev, prevUnit, state.currentDate, false),
         delta,
         pct,
         change,
       };
     });
-  }, [data, state.currentDate, unit]);
+  }, [data, state.currentDate, unit, prevUnit]);
 
   const tapeString = useMemo(() => {
     return rows

@@ -1,0 +1,144 @@
+{
+  "title": "Stocks Dynasty — Invented Century News Deck, Era 2 (1937–1949)",
+  "span": {
+    "first_game_date": {
+      "year": 1937,
+      "month": 1,
+      "day": 2
+    },
+    "last_game_date": {
+      "year": 1949,
+      "month": 12,
+      "day": 31
+    },
+    "issue_dates": "Saturday issues of the invented record, one per item"
+  },
+  "built": "2026-12-16",
+  "rules": "Each item is dated by the Saturday of its week and is written only from the invented record of the Invented Century set. Bodies run 40 to 90 words. No contractions appear in any headline or body. Dividend declarations and splits are corporate actions and are not duplicated here. Every item is invented: this deck belongs to the Invented Century set and tells no real history.",
+  "items": [
+    {
+      "date": "1937-04-03",
+      "kind": "company",
+      "headline": "Consolidated Carbon Comes to Market",
+      "body": "Consolidated Carbon and Chemical has come to market from the gas fields, where it burns natural gas and gathers the soot that blacks the tires of the nation. It is an unglamorous business with glamorous arithmetic: every automobile built is a customer acquired. The issue was priced for a market that has begun, this spring, to look over its shoulder.",
+      "companies": [
+        "consolidated-carbon-chemical"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1937-10-23",
+      "kind": "market",
+      "headline": "A Sharp Break in the Autumn Market",
+      "body": "The market broke sharply this week, carrying the list back toward the levels of two years ago in the worst fall since the recovery began. Business has slowed, inventories have swelled, and the Street is asking whether the recession that the professors promised to abolish has merely been postponed. Sound shares fell with the rest, as sound shares do.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1940-06-01",
+      "kind": "company",
+      "headline": "Victory Aircraft Wins Its First Great Order",
+      "body": "A new name joins the board: Victory Aircraft, organized this year to build training and transport machines in numbers, and already holding an order that fills its first plant. Europe is at war and America is arming, and the airframe builders are the arsenal of both facts. What the house will be worth in peace is a question the prospectus wisely leaves alone.",
+      "companies": [
+        "victory-aircraft"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1941-12-13",
+      "kind": "market",
+      "headline": "War Comes and the Market Holds Its Breath",
+      "body": "The attack on Pearl Harbor has brought the country into the war, and the market has taken the news the way it takes all great news: down first, then steady, then to work. The order books of the industrial houses are already filling with the business of the government. Prices from this week forward are war prices, and they will be read in that light.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1943-07-10",
+      "kind": "company",
+      "headline": "Victory Aircraft Works Three Shifts",
+      "body": "Victory Aircraft is working three shifts and hiring a fourth town to man them, as transport aircraft roll from its lines at a rate the founders describe with some astonishment. The company has become, in three years, one of the great employers of its state. The directors have begun, quietly, to plan for the day the government stops ordering airplanes by the trainload.",
+      "companies": [
+        "victory-aircraft"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1945-08-18",
+      "kind": "market",
+      "headline": "Peace and a Rising Market",
+      "body": "The war is over, and the market has risen on the peace with the relief of a held breath let go. The country has saved through six years of shortage and means to spend: houses, cars, appliances, and everything that war work postponed. The houses that turn quickest from war work to peace work will take the first of that spending, and the list is already sorting them.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1946-03-02",
+      "kind": "company",
+      "headline": "Western Lantern Lights the New Suburbs",
+      "body": "Western Lantern Electric has come to market to finance the dams and steam plants of a service country that is building suburbs faster than the poles can be planted. Every returning family wants a house, and every house wants current. A utility share is a sober security, and sobriety, after six years of war finance, has a market of its own.",
+      "companies": [
+        "western-lantern-electric"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1948-06-12",
+      "kind": "company",
+      "headline": "Liberty Radio Looks to Television",
+      "body": "Liberty Radio, which rode the broadcasting boom of the twenties, has shown its first television receivers to the trade and begun the conversion of its lines. The picture tube is the new parlor wonder, and the house means to be in the parlor. The conversion will cost money the radio trade no longer earns so easily, and the race is on.",
+      "companies": [
+        "liberty-radio"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1949-05-07",
+      "kind": "company",
+      "headline": "Pioneer Baking Winds Up in Good Order",
+      "body": "The Pioneer Baking Company has voted to wind itself up and divide its value among its holders, and the board has published the terms with unusual plainness: the trade has consolidated around larger houses, and the directors judge the company worth more in an orderly sale than in a losing fight. Holders will receive twenty-three dollars and a half a share. A tidy ending is a rare security.",
+      "companies": [
+        "pioneer-baking"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1949-06-11",
+      "kind": "company",
+      "headline": "Dunmore Offers Rights in Its Finance House",
+      "body": "The Dunmore Telephone and Telegraph Company has distributed subscription rights for the shares of Dunmore Finance Corporation, a separate company formed by its directors to finance the great construction program of the telephone country. Holders may subscribe for one share of the finance house for each four Dunmore shares held. The rights are a thing apart from the telephone shares themselves, and the board has priced them to be used.",
+      "companies": [
+        "dunmore-telephone"
+      ],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    },
+    {
+      "date": "1949-12-31",
+      "kind": "market",
+      "headline": "The Decade Closes in a Prosperous Mood",
+      "body": "The decade of war and recovery closes with the list at its best levels of the postwar years and dividends rising across the board. The investor who bought sound shares in the frightened markets of the war years has been paid for his nerve. The fifties open with full order books, full employment, and a country that has forgotten how to be poor.",
+      "companies": [],
+      "citations": [
+        "Invented for the Invented Century set; see TRIAL-DATA-COVERAGE-2026-12-16-v1"
+      ]
+    }
+  ]
+}
