@@ -177,6 +177,14 @@ export interface LoadedEraData {
    * packs, and of the Era Report Card built on them.
    */
   benchmarkSeries?: PackBenchmarkSeries | null;
+  /**
+   * The Inner Circle registers by era (Step 8 — Social Books), loaded from
+   * the bundled eraN-circle.json files beside the client rosters. An era
+   * the loaded set carries no register for reads as an empty roster.
+   */
+  circleRosters: Record<number, CircleRosterFile>;
+  /** The rival houses' registers by era (Step 8), loaded from the bundled eraN-rivals.json files. */
+  rivalRosters: Record<number, RivalRosterFile>;
 }
 
 export type StartingTier = "Classroom" | "Standard" | "Hardcore";
@@ -324,6 +332,158 @@ export interface ClientBookState {
   keyClients: KeyClientBookAccount[];
   pooled: PooledBookState;
   lastReconciledDate: string;
+}
+
+/* ==================== SOCIAL BOOKS (Step 8; Decisions 23, 84–88, 90, 99, 101) ==================== */
+
+/** One investor of an era's Inner Circle register, as the bundled eraN-circle.json files carry him. */
+export interface CircleInvestorRecord {
+  id: string;
+  name: string;
+  pronoun: string;
+  knownFor: string;
+  connection: string;
+  terms: string;
+  counselCharacter: string;
+  counselTopics: string[];
+  affinityCompanies: string[];
+  bridgesClients: string[];
+  bridgesCircle: string[];
+  marketRouteCompanies: string[];
+  marketRouteLabel: string | null;
+  spanStart: string; // YYYY-MM
+  spanEnd: string; // YYYY-MM
+  exitDate: string | null; // YYYY-MM-DD or YYYY-MM
+  exitKind: string | null;
+  exitLine: string;
+  bio: Array<{ from: string; text: string }>;
+  accountScaleBand: "era_defining" | "firm_shaping";
+  temperament: "slow" | "measured" | "quick";
+  contraryNote: string | null;
+}
+
+export interface CircleRosterFile {
+  era: number;
+  investors: CircleInvestorRecord[];
+}
+
+/** A member's holding, carrying the circle's urged-lot record beside the plain position (Decision 87): the shares bought on his counsel and their cost, settled pro-rata when any part of the position sells. */
+export interface CircleHoldingPosition extends HoldingPosition {
+  urgedShares: number;
+  urgedCostCents: number;
+}
+
+/**
+ * A circle member's segregated account (Decision 98's wall: the member's
+ * cash is his own; only commissions cross to the firm). The `standing`
+ * field carries the member's regard, under the client book's discipline.
+ */
+export interface CircleMemberAccount {
+  id: string;
+  joinedDate: string;
+  closedDate: string | null;
+  /** The serving broker, under the same discipline as a key account's seating (Step 7): absent or null reads as the head broker's book. */
+  brokerId?: string | null;
+  /** The member's regard, 0..100 (Decision 86). */
+  standing: number;
+  cashCents: number;
+  holdings: Record<string, CircleHoldingPosition>;
+  ordersExecuted: number;
+  commissionEarnedForFirmCents: number;
+  history: LedgerEntry[];
+}
+
+export type CounselAsk = "market" | "company" | "book";
+
+/** One dealt counsel standing on a member's page (Decision 87): it stands fourteen days; working it or letting it lapse both land on his regard. */
+export interface CounselOfferRecord {
+  id: string;
+  ask: CounselAsk;
+  companyID: string;
+  companyName: string;
+  shares: number;
+  priceCount: number;
+  /** The price-unit multiplier of the pack the counsel was dealt under (Step 4's display law rides the record, as the key book's orders do). */
+  priceUnitMultiplier: number;
+  text: string;
+  dealtOn: string;
+  expiresOn: string;
+  followedOn: string | null;
+  ignoredOn: string | null;
+  /** True where the investor's counsel runs contrary (the record's one ruled inversion): following it is heeding the warning — no ticket, no money moves. */
+  inverted: boolean;
+}
+
+export interface CircleMemberState {
+  investorId: string;
+  /** The era register the member was met from. */
+  era: number;
+  metOn: string;
+  account: CircleMemberAccount;
+  counsels: CounselOfferRecord[];
+}
+
+export interface CircleBookState {
+  /** The standing era whose register the book is dealing from. */
+  era: number;
+  /** The morning the firm's circle book opened — the founding morning of the book that stands; seasons survived read from it. */
+  openedOn: string;
+  members: CircleMemberState[];
+  /** The morning each unmet investor's introduction first stood ready, keyed by investor id (Decision 88's delay watch). */
+  meetableSince: Record<string, string>;
+  /** The morning each withdrawn investor may be met again, keyed by investor id. */
+  withdrawnUntil: Record<string, string>;
+  /** The house each withdrawn introduction went to, keyed by investor id, where a rival was seated to name (Decision 88). */
+  withdrawnTo: Record<string, string>;
+  /** The month (YYYY-MM) last judged by the circle's monthly reconciliation; null until the first sight seats it silently. */
+  lastMonthlyKey: string | null;
+  /** The warmth this era's circle opened on, handed on by the era before (Decision 90); null where none came in. */
+  warmthCarriedIn: number | null;
+}
+
+/** One member frozen into an Era Report Card record at the close (Step 8). */
+export interface CircleMemberCloseSnapshot {
+  name: string;
+  regard: number;
+  departed: boolean;
+}
+
+/** One rival house, as the bundled eraN-rivals.json registers carry it. The standing is the roster's authored repute and does not move in play (moving standings are Roadmap 1.3.x). */
+export interface RivalHouseRecord {
+  id: string;
+  name: string;
+  knownFor: string;
+  standing: number;
+}
+
+export interface RivalRosterFile {
+  era: number;
+  houses: RivalHouseRecord[];
+}
+
+export type RivalInheritanceKind =
+  | "circleDeclined"
+  | "circleMissed"
+  | "circleEmptied"
+  | "pooledDrift";
+
+/** One inheritance the run has named (Decision 88): the moment an account or introduction went to another house, recorded in the street's own ledger. */
+export interface RivalInheritanceRecord {
+  date: string;
+  kind: RivalInheritanceKind;
+  subjectName: string;
+  rivalId: string;
+  count: number;
+}
+
+export interface RivalsState {
+  seatedOn: string;
+  /** The count chosen at the founding (Decision 23): none, or one through ten. */
+  chosenCount: number;
+  /** True where the street stands as it does because the save predates the founding choice — no street was called for, and none stands. */
+  seatedFromStandingConfig: boolean;
+  houses: RivalHouseRecord[];
+  inheritances: RivalInheritanceRecord[];
 }
 
 /* ==================== NEW ISSUES DESK (Decisions 231–240, Mockup 50) ==================== */
@@ -710,6 +870,10 @@ export interface GameState {
   staffing: StaffingState;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
+  /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */
+  circle: CircleBookState;
+  /** The rival houses' book (Step 8; Decisions 23, 88): the street as dealt at the founding, standing for the run, with every inheritance the run has named. */
+  rivals: RivalsState;
   /** Full-game New Issues Desk book (Mockup 50, Decisions 231–240) */
   newIssuesBook: NewIssuesBookState;
   /** Full-game Staged Venture Desk & Venture Ledger book (opens empty at founding per Dec 24 ruling) */
@@ -799,6 +963,18 @@ export interface EraCloseRecord {
   carryOnsInEra: number;
   /** The brokers on staff at the era's close (Step 7): the House band reads the roster from this figure, frozen with the record. A record frozen before the roster stood carries none and reads one — the head broker alone, the standing it was frozen under. */
   brokerCountAtClose?: number;
+  /**
+   * The warmth the era hands on at its close (Step 8 — Social Books;
+   * Decisions 90/101 as the circle build settled the reading): the best
+   * regard any member of the closing circle holds at the turn, exited or
+   * standing, never less than the warmth the era opened on; null only where
+   * no member was ever met and no warmth came in. A record frozen before
+   * Step 8 carries neither circle field and keeps the Step 5 plain
+   * statement on the card.
+   */
+  circleWarmthAtClose?: number | null;
+  /** The closing era's met members frozen at the close: each name, final regard, and whether he had already departed by the closing morning. */
+  circleMembersAtClose?: CircleMemberCloseSnapshot[];
   /** Null when the loaded packs carry no benchmark series. */
   benchmark: BenchmarkStanding | null;
 }

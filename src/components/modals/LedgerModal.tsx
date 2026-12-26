@@ -15,6 +15,13 @@ import {
   formatQuotationOnDate,
   formatSignedMoney,
 } from "../../engine/formatting";
+import { liveEraBands } from "../../engine/eraClose";
+import {
+  circleInvestorById,
+  circleRegardWord,
+  circleWarmthHandedOn,
+  rivalStandingWord,
+} from "../../engine/socialBooks";
 import {
   brokerIdOfAccount,
   brokerIdOfPooled,
@@ -40,6 +47,8 @@ interface LedgerModalProps {
   onHireBroker: (candidateId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
+  onOpenCircle: () => void;
+  onOpenRivals: () => void;
   onClose: () => void;
 }
 
@@ -57,11 +66,13 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onHireBroker,
   onSeatKeyClient,
   onSeatPooled,
+  onOpenCircle,
+  onOpenRivals,
   onClose,
 }) => {
-  const [tab, setTab] = useState<"holdings" | "history" | "summary" | "staffing">(
-    state.eraComplete || judgmentStands(state) ? "summary" : "holdings"
-  );
+  const [tab, setTab] = useState<
+    "holdings" | "history" | "summary" | "staffing" | "social"
+  >(state.eraComplete || judgmentStands(state) ? "summary" : "holdings");
   const judgment = state.bankruptcy.pendingJudgment;
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
@@ -194,6 +205,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           onClick={() => setTab("staffing")}
         >
           Staffing ({staffing.brokers.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "social"}
+          className={`tab-btn ${tab === "social" ? "active" : ""}`}
+          onClick={() => setTab("social")}
+        >
+          Social Standing
         </button>
       </div>
 
@@ -414,6 +434,180 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             and where his book would go — and no such control stands
             here until those terms are settled.
           </p>
+        </div>
+      )}
+
+      {tab === "social" && (
+        <div>
+          {/* The Social Standing (Step 8 — Social Books; Decisions
+              99/101): the firm's band in the era's own voice over its
+              live figures, the circle's warmth with its members, and
+              the street's standings — figures primary, the band a
+              word beside them. */}
+          {(() => {
+            const bands = liveEraBands(data, state);
+            const circle = state.circle;
+            const warmth = circle ? circleWarmthHandedOn(circle) : null;
+            const rivals = state.rivals;
+            return (
+              <>
+                <div className="summary-grid" style={{ marginBottom: 16 }}>
+                  <div className="summary-card">
+                    <span>The Firm In This Era</span>
+                    <strong>{bands.firm}</strong>
+                    <small>
+                      Net worth {formatMoney(netWorth)} against the era's
+                      opening {formatMoney(state.eraBaseline.netWorthCents)}
+                    </small>
+                  </div>
+                  <div className="summary-card">
+                    <span>The Inner Circle</span>
+                    <strong>
+                      {warmth === null
+                        ? bands.innerCircle
+                        : `${bands.innerCircle} · Warmth ${warmth}`}
+                    </strong>
+                    <small>
+                      {circle
+                        ? `${circle.members.filter((m) => m.account.closedDate === null).length} standing members`
+                        : "No circle book stands"}
+                    </small>
+                  </div>
+                  <div className="summary-card">
+                    <span>The Client Book</span>
+                    <strong>
+                      {bands.clientBook} · Standing{" "}
+                      {state.clientBook.pooled.standing}
+                    </strong>
+                    <small>The pooled book's standing, as the book keeps it</small>
+                  </div>
+                  <div className="summary-card">
+                    <span>The House</span>
+                    <strong>
+                      {bands.house} · {staffing.brokers.length}{" "}
+                      {staffing.brokers.length === 1 ? "Broker" : "Brokers"}
+                    </strong>
+                    <small>The roster as it stands this morning</small>
+                  </div>
+                </div>
+
+                <h3 className="folio-subhead">The Inner Circle</h3>
+                {circle && circle.members.length > 0 ? (
+                  <table className="ledger-table">
+                    <thead>
+                      <tr>
+                        <th>Member</th>
+                        <th className="num">Regard</th>
+                        <th>Standing</th>
+                        <th>Account</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {circle.members.map((member) => {
+                        const investor = circleInvestorById(
+                          data,
+                          member.investorId
+                        );
+                        return (
+                          <tr key={member.investorId}>
+                            <td>
+                              <strong>
+                                {investor?.name ?? member.investorId}
+                              </strong>
+                            </td>
+                            <td className="num">{member.account.standing}</td>
+                            <td>
+                              {member.account.closedDate !== null
+                                ? `Departed ${formatDateMedium(member.account.closedDate)}`
+                                : circleRegardWord(member.account.standing)}
+                            </td>
+                            <td>
+                              {member.account.closedDate !== null
+                                ? "Closed"
+                                : formatMoney(
+                                    member.account.cashCents +
+                                      getHoldingsMarketValueCents(
+                                        data,
+                                        member.account.holdings,
+                                        state.currentDate
+                                      )
+                                  )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="notice-box">
+                    No member has been met yet. The circle's folio states
+                    the roads to each meeting — a client's word, a member's
+                    acquaintance, the firm's own standing, or a share of
+                    the market a man is known for.
+                  </div>
+                )}
+                <div style={{ marginTop: 10 }}>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={onOpenCircle}
+                  >
+                    Open The Inner Circle →
+                  </button>
+                </div>
+
+                <h3 className="folio-subhead" style={{ marginTop: 18 }}>
+                  The Other Houses
+                </h3>
+                {rivals && rivals.houses.length > 0 ? (
+                  <>
+                    <table className="ledger-table">
+                      <thead>
+                        <tr>
+                          <th>House</th>
+                          <th className="num">Repute</th>
+                          <th>Standing</th>
+                          <th className="num">Taken From The Firm</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rivals.houses.map((house) => (
+                          <tr key={house.id}>
+                            <td>
+                              <strong>{house.name}</strong>
+                            </td>
+                            <td className="num">{house.standing}</td>
+                            <td>{rivalStandingWord(house.standing)}</td>
+                            <td className="num">
+                              {rivals.inheritances
+                                .filter((e) => e.rivalId === house.id)
+                                .reduce((sum, e) => sum + e.count, 0)}{" "}
+                              accounts
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div style={{ marginTop: 10 }}>
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={onOpenRivals}
+                      >
+                        Open The Other Houses →
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="notice-box">
+                    {rivals?.seatedFromStandingConfig
+                      ? "This save was written before the founding choice of a street stood in the game, and no street was ever called for in it."
+                      : "None were called for at the founding, and the street stands empty. Business the firm turns away goes to another house, unnamed."}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 

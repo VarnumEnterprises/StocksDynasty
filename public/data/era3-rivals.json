@@ -1,0 +1,67 @@
+{
+ "built": "2026-12-14",
+ "houses": [
+  {
+   "id": "dean-witter-company",
+   "knownFor": "A wire house out of San Francisco with offices across the country.",
+   "name": "Dean Witter and Company",
+   "standing": 65
+  },
+  {
+   "id": "ef-hutton-company",
+   "knownFor": "A national wire house of New York, in business since 1904.",
+   "name": "E. F. Hutton and Company",
+   "standing": 60
+  },
+  {
+   "id": "bache-company",
+   "knownFor": "A New York house whose name goes back to the last century.",
+   "name": "Bache and Company",
+   "standing": 55
+  },
+  {
+   "id": "t-rowe-price-associates",
+   "knownFor": "The Baltimore house of the growth doctrine; its Growth Stock Fund opened April 11, 1950.",
+   "name": "T. Rowe Price and Associates",
+   "standing": 45
+  },
+  {
+   "id": "graham-newman-corporation",
+   "knownFor": "The partnership of the dean of security analysis; its shareholders voted its liquidation on August 20, 1956.",
+   "name": "Graham-Newman Corporation",
+   "standing": 55
+  },
+  {
+   "id": "merrill-lynch-pierce-fenner-beane",
+   "knownFor": "The largest house in the country; from December 1958 the name reads Merrill Lynch, Pierce, Fenner and Smith.",
+   "name": "Merrill Lynch, Pierce, Fenner and Beane",
+   "standing": 90
+  },
+  {
+   "id": "templeton-dobbrow-vance",
+   "knownFor": "A young house buying the whole world cheap; its Templeton Growth Fund opened November 29, 1954.",
+   "name": "Templeton, Dobbrow and Vance",
+   "standing": 40
+  },
+  {
+   "id": "dreyfus-corporation",
+   "knownFor": "Jack Dreyfus's house, carried on the strength of its fund.",
+   "name": "The Dreyfus Corporation",
+   "standing": 50
+  },
+  {
+   "id": "walter-j-schloss-associates",
+   "knownFor": "Founded in 1955 by Walter Schloss on leaving Graham-Newman, buying the cheap and the forgotten.",
+   "name": "Walter J. Schloss Associates",
+   "standing": 35
+  },
+  {
+   "id": "aw-jones-company",
+   "knownFor": "Formed in 1949 by Alfred Winslow Jones and four friends; the original hedged fund, and quiet about it.",
+   "name": "A. W. Jones and Company",
+   "standing": 45
+  }
+ ],
+ "rules": "The ten registers of Era 3 per ERA3-PEOPLE-RESEARCH-2026-12-14-v1, Section 6: six carried houses persist, Graham-Newman exits by liquidation, and three houses join on their record dates. Standing figures are not carried in the research and stand as GAP (null) for every house; see GAPS.md. As placed by the Era 3 transition build (Dec 14, 2026): every standing is a TUNING figure in the roster manner (the carried houses keep their Era 2 figures), and each knownFor stands compressed to the roster one line on the research facts; the three lines the research left undrafted (Dean Witter, E. F. Hutton, Bache) are build authoring in the research own construction register.",
+ "title": "Stocks Dynasty \u2014 Era 3 Rival Houses"
+}

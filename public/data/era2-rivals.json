@@ -1,0 +1,31 @@
+{
+ "title": "Stocks Dynasty — Era 2 Rival Houses",
+ "built": "2026-12-13",
+ "rules": "The new houses of Era 2 per ERA2-PEOPLE-RESEARCH-2026-12-13-v1, in the form of the built roster. The dated falls and mergers of the carried houses (Richard Whitney and Company, March 1938; the Pierce and Fenner and Beane mergers) stand in the news deck and the research; rival standings and exits deepen at Roadmap 1.3.x.",
+ "houses": [
+  {
+   "id": "t-rowe-price-associates",
+   "knownFor": "The Baltimore house of the growth doctrine, founded 1937.",
+   "name": "T. Rowe Price and Associates",
+   "standing": 45
+  },
+  {
+   "id": "graham-newman-corporation",
+   "knownFor": "The partnership of the dean of security analysis, dealing in undervalued shares.",
+   "name": "Graham-Newman Corporation",
+   "standing": 55
+  },
+  {
+   "id": "merrill-lynch-pierce-fenner-beane",
+   "knownFor": "The largest house in the country since the merger of April 1, 1940: Wall Street brought to Main Street.",
+   "name": "Merrill Lynch, Pierce, Fenner and Beane",
+   "standing": 90
+  },
+  {
+   "id": "templeton-dobbrow-vance",
+   "knownFor": "A young house buying the whole world cheap, founded 1940.",
+   "name": "Templeton, Dobbrow and Vance",
+   "standing": 40
+  }
+ ]
+}

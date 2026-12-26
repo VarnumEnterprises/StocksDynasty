@@ -1,0 +1,231 @@
+{
+ "era": "Era 2, 1937 to 1949",
+ "title": "Stocks Dynasty — Era 2 Inner Circle, 1937 to 1949",
+ "built": "2026-12-13",
+ "source": "ERA2-PEOPLE-RESEARCH-2026-12-13-v1: two members stand over from Era 1 under era-suffixed ids (their Era 1 member state stands closed with the book of Era 1; the warmth of Decision 90 carries through the era state), and four enter new. House and principal overlaps in the research stand as one fact, not two. No contractions appear in any player-facing line.",
+ "investors": [
+  {
+   "contraryNote": null,
+   "exitDate": "1940-11-28",
+   "exitKind": "death",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [],
+   "bridgesCircle": [
+    "ben-grahame"
+   ],
+   "id": "jesse-livermoor-2",
+   "name": "Jesse Livermoor",
+   "pronoun": "he",
+   "knownFor": "The Boy Plunger of the bucket-shop years; the greatest bear the Street has known.",
+   "connection": "He stands over Era 2 as the ruined elder of Era 1: the market has already judged him once, and his counsel in this era is the counsel of that judgment.",
+   "terms": "His acquaintance is earned the Era 1 way: a house that traded through the ruin and kept its word.",
+   "counselCharacter": "Terse, absolute, and final: the rules of a man who made and lost four fortunes and wrote them down.",
+   "temperament": "measured",
+   "accountScaleBand": "era_defining",
+   "spanStart": "1937-01",
+   "spanEnd": "1940-11",
+   "exitLine": "Jesse Livermoor died in New York on November 28, 1940. The house remembers the greatest bear of them all with respect: the market took back, in the end, a great part of what it had given him, and no man who traded against him ever called him anything but formidable.",
+   "bio": [
+    {
+     "from": "1937-01",
+     "text": "He enters Era 2 on the ruin Era 1 recorded: the fortune gone, the name undimmed. Young traders still seek him out the way young sailors seek the lighthouse keeper."
+    },
+    {
+     "from": "1940-03",
+     "text": "In March 1940 his book appeared, How to Trade in Stocks: the rules of his whole life set down by the man himself. It is the story moment of his era at this house: the counsel he gives in person, printed for anyone with the price of the book."
+    }
+   ],
+   "counselTopics": [
+    "The Tape",
+    "Sitting Tight",
+    "The Pivotal Point"
+   ]
+  },
+  {
+   "contraryNote": null,
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [],
+   "bridgesCircle": [
+    "ben-grahame"
+   ],
+   "id": "bernard-barook-2",
+   "name": "Bernard Barook",
+   "pronoun": "he",
+   "knownFor": "The elder of the Street: adviser to Presidents, and the first acquaintance of Era 1.",
+   "connection": "He stands over from Era 1: introductions made there do not need remaking here, and his threshold stands the highest of the circle.",
+   "terms": "His acquaintance is not remade in Era 2; a house that holds it from Era 1 holds it still.",
+   "counselCharacter": "Aphorism over arithmetic: nine words of his are worth a prospectus.",
+   "temperament": "slow",
+   "accountScaleBand": "era_defining",
+   "spanStart": "1937-01",
+   "spanEnd": "1949-12",
+   "exitLine": "He ends the era as he began it, the elder of the Street, and his counsel stands ready for the next era in its own roster.",
+   "bio": [
+    {
+     "from": "1937-01",
+     "text": "He returns as the circle's elder, his standing carried whole from Era 1. Presidents still send for him; the house still listens first and argues after."
+    }
+   ],
+   "counselTopics": [
+    "Patience",
+    "The Long View",
+    "Cash in a Panic"
+   ]
+  },
+  {
+   "contraryNote": null,
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [],
+   "bridgesCircle": [
+    "john-templetown",
+    "jesse-livermoor-2"
+   ],
+   "id": "ben-grahame",
+   "name": "Ben Grahame",
+   "pronoun": "he",
+   "knownFor": "The dean of security analysis; author of the textbook of the profession.",
+   "connection": "A new acquaintance of the era, earned in part by study: a house that has read his book meets him halfway.",
+   "terms": "His acquaintance is earned by demonstrated study and a margin of safety observed in the book of the house itself.",
+   "counselCharacter": "The manner of a professor: definitions first, then figures, then — and only then — a conclusion.",
+   "temperament": "slow",
+   "accountScaleBand": "firm_shaping",
+   "spanStart": "1937-01",
+   "spanEnd": "1949-12",
+   "exitLine": "He stands with the house at the end of the era, his method become the profession's own.",
+   "bio": [
+    {
+     "from": "1937-01",
+     "text": "Ben Grahame teaches at Columbia and runs the Graham-Newman partnership: the man who turned security analysis from the art of a salesman into a profession with a textbook."
+    },
+    {
+     "from": "1949-01",
+     "text": "In 1949 his second book appeared, The Intelligent Investor: the counsel of his whole method written for the layman. It is the story moment of his era at this house."
+    }
+   ],
+   "counselTopics": [
+    "Margin of Safety",
+    "Mr. Market",
+    "Net Nets"
+   ]
+  },
+  {
+   "contraryNote": null,
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [
+    "alfred-sloane"
+   ],
+   "bridgesCircle": [],
+   "id": "t-rowe-pryce",
+   "name": "T. Rowe Pryce",
+   "pronoun": "he",
+   "knownFor": "The growth-stock man of Baltimore; founder of his own house in 1937.",
+   "connection": "His bridge into the circle runs through Alfred Sloane: the manager of managers, met on the founding of his firm.",
+   "terms": "His acquaintance follows the Sloane bridge, or is earned by a book that visibly holds growing companies through weather.",
+   "counselCharacter": "The manner of a grower: find the fertile field, plant carefully, and do not dig up the seed to see if it is growing.",
+   "temperament": "measured",
+   "accountScaleBand": "firm_shaping",
+   "spanStart": "1937-01",
+   "spanEnd": "1949-12",
+   "exitLine": "He stands with the house at the end of the era, his young firm grown on the doctrine he founded it on.",
+   "bio": [
+    {
+     "from": "1937-01",
+     "text": "T. Rowe Pryce founded his own house in Baltimore in 1937 on a single doctrine: buy the growing company in the fertile field and hold it while it grows. The doctrine made his name in this era."
+    }
+   ],
+   "counselTopics": [
+    "Growth Shares",
+    "The Fertile Field",
+    "Holding On"
+   ]
+  },
+  {
+   "contraryNote": null,
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [],
+   "bridgesCircle": [
+    "ben-grahame"
+   ],
+   "id": "john-templetown",
+   "name": "John Templetown",
+   "pronoun": "he",
+   "knownFor": "The globe-trotter of the funds; buyer of a hundred and four companies in 1939.",
+   "connection": "He enters on the purchase of a hundred and four companies in 1939, and his counsel house stands from 1940.",
+   "terms": "His acquaintance is earned by a book that looks past the borders of the country without flinching at them.",
+   "counselCharacter": "The manner of a traveler: the world is the market, and a border is a line on a map, not on a ledger.",
+   "temperament": "measured",
+   "accountScaleBand": "firm_shaping",
+   "spanStart": "1939-01",
+   "spanEnd": "1949-12",
+   "exitLine": "He stands with the house at the end of the era, the book of his fund running to four continents.",
+   "bio": [
+    {
+     "from": "1939-01",
+     "text": "John Templetown came out of the Bahamas in 1939 and bought into a hundred and four companies at the bottom of the fear of the world: the purchase that made his name. From 1940 his counsel is a standing house of this circle."
+    }
+   ],
+   "counselTopics": [
+    "Foreign Shares",
+    "Buying Fear",
+    "The Whole World"
+   ]
+  },
+  {
+   "contraryNote": null,
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "affinityCompanies": [],
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "bridgesClients": [
+    "henry-fjord"
+   ],
+   "bridgesCircle": [],
+   "id": "charles-merryll",
+   "name": "Charles Merryll",
+   "pronoun": "he",
+   "knownFor": "The man who brought Wall Street to Main Street; builder of the largest brokerage in the country.",
+   "connection": "His bridge runs through Henry Fjord: the broker of the people, met on the merger of April 1, 1940.",
+   "terms": "His acquaintance follows the Fjord bridge, or is earned by a book visibly kept for small customers honestly.",
+   "counselCharacter": "The doctrine of the house he built: bring Wall Street to Main Street, and tell the customer the whole truth.",
+   "temperament": "measured",
+   "accountScaleBand": "era_defining",
+   "spanStart": "1940-04",
+   "spanEnd": "1949-12",
+   "exitLine": "He stands with the house at the end of the era in doctrine: the partners carry the counsel he wrote.",
+   "bio": [
+    {
+     "from": "1940-04",
+     "text": "On April 1, 1940, his firm merged with E. A. Pierce and Cassatt, and Charles Merryll set out to bring Wall Street to Main Street: the largest brokerage the country has had, built on the trust of the small customer."
+    },
+    {
+     "from": "1944-01",
+     "text": "After a heart attack in 1944 he withdrew from active management; the counsel that bears his name after that year is his doctrine, held by his partners."
+    }
+   ],
+   "counselTopics": [
+    "Main Street",
+    "The Customer First",
+    "Full Disclosure"
+   ]
+  }
+ ]
+}

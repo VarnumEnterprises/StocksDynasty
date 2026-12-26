@@ -1,0 +1,61 @@
+{
+  "built": "2026-12-18",
+  "houses": [
+    {
+      "id": "dean-witter-company",
+      "knownFor": "The Dean Witter combination\u2019s successor standing, in its bank holding company form of September 2008, which stood through the era entire. On Oct 2, 2020 the house completed its acquisition of E*TRADE, agreed on Feb 20, 2020 at about $13 billion in stock on the merger record \u2014 the online door of the discount age standing, from that date, inside the full-service house. Active at the century\u2019s close, in the register\u2019s first rank entire: the recovering house ends the century as the house that bought the wire\u2019s defining name.",
+      "name": "Morgan Stanley",
+      "standing": 70
+    },
+    {
+      "id": "franklin-templeton",
+      "knownFor": "The Templeton combination\u2019s successor standing. On Jul 31, 2020 the house completed its acquisition of Legg Mason, agreed in February 2020 at about $4.5 billion on the merger record, standing thereafter among the largest fund houses in the record. Active at the century\u2019s close, under the one-fact flag\u2019s completed form.",
+      "name": "Franklin Templeton",
+      "standing": 70
+    },
+    {
+      "id": "etrade-securities",
+      "knownFor": "Era 6\u2019s defining online house. Agreed on Feb 20, 2020 to be acquired by Morgan Stanley at about $13 billion in stock, the transaction completing on Oct 2, 2020, its name standing thereafter inside the buyer. Exits the register by acquisition, Oct 2, 2020: the house ends the century inside the full-service form it was founded to undercut, four days before the register\u2019s other great exit, in the combination season the zero price made inevitable.",
+      "name": "E*TRADE Securities",
+      "standing": 60
+    },
+    {
+      "id": "ameritrade",
+      "knownFor": "The Ameritrade and TD Waterhouse combination\u2019s successor standing. The agreement of Nov 25, 2019, an all-stock transaction reported at about $26 billion, completed on Oct 6, 2020, the house\u2019s names standing thereafter inside Charles Schwab and Company. Exits the register by combination, Oct 6, 2020 \u2014 agreed inside Era 8 and completed inside Era 9, stated in both eras\u2019 terms: an exit by combination at a full price in daylight, by the acquirer of two eras turned acquired.",
+      "name": "TD Ameritrade",
+      "standing": 55
+    },
+    {
+      "id": "charles-schwab-company",
+      "knownFor": "The register carries the house once, here, under the one-fact flag for Schwabb. The agreement of Nov 25, 2019 completed on Oct 6, 2020, the combined house standing from that date as the consolidated register\u2019s leader in its own right, at the zero price the last era\u2019s close established \u2014 with TD Ameritrade inside it from that date. Active at the century\u2019s close, the register\u2019s first line.",
+      "name": "Charles Schwab and Company",
+      "standing": 80
+    },
+    {
+      "id": "robinhood",
+      "knownFor": "The era\u2019s defining rival entire. The house founded on Apr 18, 2013 and launched in March 2015 at the zero price stands in this era at the size the last era promised and the crowd season delivered: the crowd\u2019s arrival at its door in January 2021; the restrictions of Jan 28, 2021, purchases in the crowd\u2019s names limited to closings, on the clearing record the deck carries; the emergency capital raised in the days behind it; its founder\u2019s testimony of Feb 18, 2021; and its own offering on Jul 29, 2021, at $38 a share. Active at the century\u2019s close as a great house of the era in its own right.",
+      "name": "Robinhood",
+      "standing": 65
+    },
+    {
+      "id": "vanguard-group",
+      "knownFor": "The doctrine \u2014 the whole market, cheaply, held \u2014 standing as the default destination of the retirement book\u2019s flows through a pandemic fall, a crowd season that priced the doctrine as dullness, and a rate reversal, and standing at the century\u2019s close in the first rank entire, under the one-fact flag for Bogell. Active at the close: the rival the firm\u2019s clients hold, whether the firm sells it to them or not.",
+      "name": "The Vanguard Group",
+      "standing": 90
+    },
+    {
+      "id": "fidelity-investments",
+      "knownFor": "The great fund complex stands through the era with all its faces at full size: a discount and online brokerage of the first rank at the zero price, the incumbent whose fractional standing of Jan 29, 2020 the wire\u2019s own keying follows, the retirement-plan recordkeeper of the era\u2019s weather, and the elders\u2019 answer in automated and advised services, grown ordinary. Active at the century\u2019s close.",
+      "name": "Fidelity Investments",
+      "standing": 85
+    },
+    {
+      "id": "coinbase",
+      "knownFor": "The era\u2019s new public house, of the crypto kind. The house, founded in 2012 in the last era\u2019s span as a crypto-asset exchange, began trading on the Nasdaq on Apr 14, 2021 by direct listing, the first major house of its kind to stand in the public register, at a reference price of $250 a share on the listing record. It stands here as a rival standing and not as a desk form: crypto dealing stands at neither of the firm\u2019s desks, on the instruments study\u2019s weighing. Active at the century\u2019s close, in the register\u2019s own right.",
+      "name": "Coinbase",
+      "standing": 45
+    }
+  ],
+  "rules": "The registers of Era 9 per ERA9-PEOPLE-RESEARCH-2026-12-18-v1, Section 7: the carried houses stand here under their standing ids and win over the Era 8 file at load, in their Era 9 standings \u2014 Morgan Stanley with E*TRADE inside it from Oct 2, 2020; Franklin Templeton with Legg Mason inside it from Jul 31, 2020; Charles Schwab and Company with TD Ameritrade inside it from Oct 6, 2020. Closed inside the era: E*TRADE Securities, by acquisition, Oct 2, 2020; TD Ameritrade, by combination, Oct 6, 2020, agreed inside Era 8 and completed inside Era 9 and stated in both eras\u2019 terms. Arrived inside the era: Coinbase, Apr 14, 2021. The incumbent houses\u2019 automated services stand as a department of every great house, and not as a house. Standing figures are TUNING under label, on the standing pattern.",
+  "title": "Stocks Dynasty \u2014 Era 9 Rival Houses"
+}

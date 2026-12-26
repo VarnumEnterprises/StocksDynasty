@@ -1,5 +1,7 @@
-import { ASSISTANTS } from "./marketEngine";
+import { ASSISTANTS, getNetWorthCents } from "./marketEngine";
 import { formatMoney } from "./formatting";
+import { rosterOf } from "./staffing";
+import { circleWarmthHandedOn } from "./socialBooks";
 import type {
   EraCloseRecord,
   EraPooledSnapshot,
@@ -15,14 +17,16 @@ import type {
  * themselves are computed and kept by the engine; everything here
  * reads them and never recomputes a closed era.
  *
- * Two of Decision 13's report-card dimensions stand thinner in
- * this build than the brief's settled form, and the surfaces say
+ * One of Decision 13's report-card dimensions stands thinner in
+ * this build than the brief's settled form, and the surface says
  * so in plain words rather than dressing the gap: client outcomes
  * against an index benchmark (the trial packs carry no index
  * series — the card's benchmark section states what the data
- * supports), and the Inner Circle (no circle stands in this build
- * yet — its book is a later step, and the section carries the
- * weakest word with the plain statement that no circle stood).
+ * supports). The Inner Circle stood in the same place until
+ * Step 8 — Social Books built its book; the section now reads
+ * the warmth each record froze, and a record frozen before the
+ * circle stood keeps the weakest word with the plain statement
+ * that no circle stood in its day.
  */
 
 export interface EraBandSet {
@@ -222,17 +226,50 @@ export function eraCardBands(era: number, inputs: EraBandInputs): EraBands {
  * the middle, the head broker alone at the bottom (Decision
  * 101). A record frozen before the roster stood carries no
  * count and reads one — the standing it was frozen under. The
- * Inner Circle reads its weakest word, no circle standing in
- * this build yet.
+ * Inner Circle reads the warmth the record froze at its close
+ * (Step 8 — Social Books): the best regard the closing circle
+ * handed on, cut at the settled 70/35 into the era's words; a
+ * record frozen before the circle stood carries no warmth and
+ * reads its weakest word, the Step 5 standing, and a record
+ * whose circle stood but never warmed reads the same by its
+ * null.
  */
 export function recordBands(record: EraCloseRecord): EraBands {
   return eraCardBands(record.era, {
     openingNetWorthCents: record.openingNetWorthCents,
     closingNetWorthCents: record.closingNetWorthCents,
     pooledStanding: record.pooledAtClose.standing,
-    circleWarmth: null,
+    circleWarmth: record.circleWarmthAtClose ?? null,
     brokerCount: record.brokerCountAtClose ?? 1,
     judgments: record.judgmentsInEra,
+  });
+}
+
+/**
+ * The standing era's bands read live, from the living state, on
+ * the same inputs the frozen record will carry at the close
+ * (Step 8 — Social Books): the era baseline against the morning's
+ * net worth, the pooled book's standing, the circle's warmth as
+ * it stands, the roster's count, and the era's judgments so far.
+ * The Ledger's social standing and the circle's own folio read
+ * the firm's band from here, so the live word and the frozen
+ * word are one computation.
+ */
+export function liveEraBands(data: LoadedEraData, state: GameState): EraBands {
+  const baseline = state.eraBaseline;
+  let judgments = 0;
+  for (const event of state.bankruptcy?.events ?? []) {
+    if (event.judgment.judgedOn >= baseline.openingDate) judgments += 1;
+  }
+  const pending = state.bankruptcy?.pendingJudgment ?? null;
+  if (pending && pending.judgedOn >= baseline.openingDate) judgments += 1;
+  return eraCardBands(baseline.era, {
+    openingNetWorthCents: baseline.netWorthCents,
+    closingNetWorthCents: getNetWorthCents(data, state),
+    pooledStanding: state.clientBook.pooled.standing,
+    circleWarmth: state.circle ? circleWarmthHandedOn(state.circle) : null,
+    brokerCount: rosterOf(state).brokers.length,
+    judgments,
   });
 }
 
@@ -359,7 +396,11 @@ export function computeLegacyReport(
       openingNetWorthCents: firstRecord.openingNetWorthCents,
       closingNetWorthCents: finalRecord.closingNetWorthCents,
       pooledStanding: finalRecord.pooledAtClose.standing,
-      circleWarmth: null,
+      // The century's circle reads the final era's handed-on
+      // warmth, frozen in its record (Step 8 — Social Books); a
+      // final record frozen before the circle stood carries none
+      // and reads the weakest word, as its own card does.
+      circleWarmth: finalRecord.circleWarmthAtClose ?? null,
       // The dynasty's House reads the roster as the final
       // record froze it (Step 7), under the same discipline as
       // the era cards read their own.

@@ -1,0 +1,273 @@
+{
+ "built": "2026-12-14",
+ "era": "Era 4, 1963 to 1974",
+ "investors": [
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "He remained the elder statesman of the market, consulted and quoted, his influence in Washington long past its height and his standing on the Street undiminished by that fact."
+    }
+   ],
+   "bridgesCircle": [],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 1: introductions made there do not need remaking here, and his threshold stands the highest of the circle until his exit.",
+   "contraryNote": null,
+   "counselCharacter": "Preservation, as three eras wrote him, now at its final reach: the counsel of a man who had seen the whole market of the century to that date and trusted none of its enthusiasms, running to sound names, cash in hand, and a deep suspicion of any decade that believes it has outgrown caution. Followed whole through a rising decade, it costs a firm the decade.",
+   "counselTopics": [
+    "Patience",
+    "The Long View",
+    "Cash in a Panic"
+   ],
+   "exitDate": "1965-06-20",
+   "exitKind": "death",
+   "exitLine": "Bernard Barook died in New York City on Jun 20, 1965, aged ninety four. The elder of four eras is gone, and the bench in the park where the market used to stop and ask stands empty.",
+   "id": "bernard-barook-4",
+   "knownFor": "The elder of the Street: adviser to Presidents, and the first acquaintance of Era 1.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Bernard Barook",
+   "pronoun": "he",
+   "spanEnd": "1965-06",
+   "spanStart": "1963-01",
+   "temperament": "slow",
+   "terms": "His acquaintance is not remade in Era 4; a house that holds it from the earlier eras holds it still."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "In 1963 he resigned the presidency of his firm and began selling his shares, remaining an active presence for years after."
+    },
+    {
+     "from": "1969-01",
+     "text": "In 1969 he urged the opening of the New Era Fund as his answer to the inflation he expected the next decade to bring."
+    },
+    {
+     "from": "1971-01",
+     "text": "In 1971 he retired completely, the year his firm opened a fixed income division."
+    }
+   ],
+   "bridgesCircle": [
+    "philip-fissher-2"
+   ],
+   "bridgesClients": [
+    "alfred-sloane"
+   ],
+   "connection": "He stands over from Era 2, his house and his fund grown with the era.",
+   "contraryNote": null,
+   "counselCharacter": "The long view, at its most tested: the growth counsel has survived its first full winter in this era, the break of 1969 and 1970 and the bear of 1973 and 1974 both landing on a growth book, and his last counsel gift to the era is the New Era turn of 1969, warning on inflation and natural resources at seventy one.",
+   "counselTopics": [
+    "Growth Shares",
+    "The Fertile Field",
+    "Holding On"
+   ],
+   "exitDate": null,
+   "exitKind": "retirement",
+   "exitLine": "T. Rowe Pryce resigned his chair in stages, as a careful man does everything: the presidency in 1963, the retirement completed in 1971. The firm he founded keeps his name on the door and his method in the files.",
+   "id": "t-rowe-pryce-4",
+   "knownFor": "The growth-stock man of Baltimore; founder of his own house in 1937.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "T. Rowe Pryce",
+   "pronoun": "he",
+   "spanEnd": "1971-12",
+   "spanStart": "1963-01",
+   "temperament": "measured",
+   "terms": "His acquaintance follows the Sloane bridge, or is earned by a book that visibly holds growing companies through a full cycle."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "The Templeton Growth Fund of Nov 29, 1954 hunted bargains in the securities of companies anywhere in the world, and the falls of this era, the break of 1969 and 1970 and the bear of 1973 and 1974, were on his doctrine not interruptions of the work but the work itself."
+    }
+   ],
+   "bridgesCircle": [
+    "warren-buffitt-2"
+   ],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 2, his map now the whole world.",
+   "contraryNote": null,
+   "counselCharacter": "Courage with arithmetic, at its widest reach and its sternest test: buy where the pessimism is greatest, in more currencies than one, hold without flinching, and let the arithmetic of cheapness do what arithmetic does. His counsel still arrives early in a falling market, and in 1973 and 1974 early is a long and lonely place to be right.",
+   "counselTopics": [
+    "Foreign Shares",
+    "Buying Fear",
+    "The Whole World"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close.",
+   "id": "john-templetown-4",
+   "knownFor": "The globe-trotter of the funds; buyer of a hundred and four companies in 1939.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "John Templetown",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1963-01",
+   "temperament": "measured",
+   "terms": "His acquaintance is earned by a book that looks past the borders of the country without flinching at them."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1965-01",
+     "text": "In 1965 the partnership took effective control of Berkshire Hathaway, a New England textile maker, its shares first bought in December 1962 at prices below the working capital of the company."
+    },
+    {
+     "from": "1969-05",
+     "text": "In May 1969 he told his partners the partnership would close at the end of that year: the bargains his method knew how to find had virtually disappeared, and the market had turned speculative in a way he declined to chase. The partnership closed on its stated date, and he recommended the fund of his friend Bill Ruane to partners who wished to stay invested."
+    },
+    {
+     "from": "1970-01",
+     "text": "Through the remaining years of the era he ran Berkshire as his own house: permanent capital, no redemptions, the discipline of the partnership in the form of a corporation."
+    }
+   ],
+   "bridgesCircle": [
+    "ben-grahame-3"
+   ],
+   "bridgesClients": [],
+   "connection": "A firm standing high with Grahame before his retirement is introduced to Buffitt as a matter of the teacher’s own regard; a firm that never won Grahame meets Buffitt by standing alone, at the pupil’s own threshold.",
+   "contraryNote": null,
+   "counselCharacter": "The great counter-argument of the era, delivered by the record itself: while the gunslingers compounded quarterly fame, the Omaha counsel compounded quietly, and at the height of the mania he stopped, handed the money back, and said the bargains were gone. Counsel of 1963 to 1969 carries the partnership at its height; counsel of 1970 to 1974 carries a man buying operating businesses whole through a bear market, with capital nobody can withdraw.",
+   "counselTopics": [
+    "Net Nets",
+    "Margin of Safety",
+    "Special Situations"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close, in the Berkshire form.",
+   "id": "warren-buffitt-2",
+   "knownFor": "Ben Grahame’s student, running first a partnership and then Berkshire Hathaway out of Omaha.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Warren Buffitt",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1963-01",
+   "temperament": "measured",
+   "terms": "His acquaintance follows the Grahame bridge: a house that stood high with the teacher meets the student on the teacher’s word."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1963-01",
+     "text": "The practice continued as it had stood since Fisher and Company was founded on Mar 1, 1931: a small circle of clients, a handful of great companies found by legwork, bought at sensible prices and held for years, almost never sold."
+    }
+   ],
+   "bridgesCircle": [
+    "t-rowe-pryce-4"
+   ],
+   "bridgesClients": [],
+   "connection": "He stands over from Era 3, his book of 1958 still passing hand to hand among the reading houses of the Street.",
+   "contraryNote": null,
+   "counselCharacter": "The qualitative pole, completed by adversity: find the rare great company by legwork, pay a sensible price for it, and hold it for years, almost never selling, through a winter that does not distinguish between the great and the fashionable on the tape. The method stands or falls on judgments of people that no statement can check, and the legwork is either still true or it is not.",
+   "counselTopics": [
+    "Scuttlebutt",
+    "Great Companies",
+    "The Long Hold"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close.",
+   "id": "philip-fissher-2",
+   "knownFor": "The apostle of the great growth company; author of the scuttlebutt method.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Philip Fissher",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1963-01",
+   "temperament": "slow",
+   "terms": "His acquaintance is earned by a book that holds a few great companies and knows them thoroughly."
+  },
+  {
+   "accountScaleBand": "era_defining",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1966-02",
+     "text": "Tsai joined Fidelity in 1952 and in 1958 became manager of the Fidelity Capital Fund, which grew under him from 12.3 million dollars in 1959 to 340 million dollars in 1965, on concentrated holdings in glamour names and a pace of turnover then unheard of among institutions. In 1965 he left Fidelity to launch his own Manhattan Fund: an offering planned at a fraction of the sum raised about 247 million dollars, then the largest offering ever made for an investment company, and the fund began trading in February 1966."
+    },
+    {
+     "from": "1968-07",
+     "text": "By July 1968 the fund stood among the worst performing funds in the country. He sold the management company to CNA Financial, and in the break that followed the funds he had founded lost about ninety percent of their value after his sale."
+    }
+   ],
+   "bridgesCircle": [
+    "warren-buffitt-2"
+   ],
+   "bridgesClients": [],
+   "connection": "A firm that stood high with Buffitt in 1966 and 1967 heard from the man himself that the new performance funds were outrunning the partnership, and meets the gunslinger by that road; standing alone is the other road.",
+   "contraryNote": null,
+   "counselCharacter": "Momentum, in its first celebrity form: buy what is rising, in size, in names the whole market is learning to want, and turn the whole book over without sentiment when the rise moves elsewhere. A method with no valuation floor has no floor, and counsel dated after the middle of 1968 cools on the record own schedule.",
+   "counselTopics": [
+    "Momentum",
+    "Performance",
+    "The Rising Name"
+   ],
+   "exitDate": null,
+   "exitKind": "departure",
+   "exitLine": "Gerald Tsay sold his fund at the top of his fame and left the firing line, on the sale of the management company of the Manhattan Fund to CNA Financial in 1968 and 1969. The market did to the fund after he left what it had been waiting to do all along.",
+   "id": "gerald-tsay",
+   "knownFor": "The first gunslinger: manager of the Manhattan Fund, the emblem of the performance years.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Gerald Tsay",
+   "pronoun": "he",
+   "spanEnd": "1969-12",
+   "spanStart": "1966-02",
+   "temperament": "quick",
+   "terms": "His acquaintance is earned by a book that can keep pace with a rising market and turn without sentiment when the rise moves elsewhere."
+  },
+  {
+   "accountScaleBand": "firm_shaping",
+   "affinityCompanies": [],
+   "bio": [
+    {
+     "from": "1972-10",
+     "text": "Singleton, an electrical engineer with a doctorate from the Massachusetts Institute of Technology, founded Teledyne in 1960 and acquired on the order of one hundred and thirty companies through the 1960s, paying for most of them with richly valued shares of the company. In 1969 he stopped the acquisition program entirely, judging the shares of the company too cheap to spend. In October 1972 Teledyne tendered for one million of its own shares at 20 dollars, was offered 8.9 million, and took them all."
+    }
+   ],
+   "bridgesCircle": [
+    "john-templetown-4"
+   ],
+   "bridgesClients": [],
+   "connection": "Two men who bought what the market had marked down, one in the securities of whole countries and one in the shares of his own company: a firm standing high with Templetown is introduced on that road, no earlier than 1972.",
+   "contraryNote": null,
+   "counselCharacter": "Capital allocation as a complete doctrine, and the answer of the era to its own conglomerate question: issue the paper of the house when the market overpays for it, buy operating businesses while the exchange is favorable, stop the day it stops being favorable, and when the market underpays for the house itself, buy the house. The method demands a nerve and a detachment few houses have, and offers a client nothing to watch in the meantime.",
+   "counselTopics": [
+    "Capital Allocation",
+    "The Tender Offer",
+    "Buying the House"
+   ],
+   "exitDate": null,
+   "exitKind": "era_transition",
+   "exitLine": "No exit within the era; active at the close.",
+   "id": "henry-singletown",
+   "knownFor": "The allocator of Teledyne: the builder who reversed the conglomerate machine and bought his own house.",
+   "marketRouteCompanies": [],
+   "marketRouteLabel": null,
+   "name": "Henry Singletown",
+   "pronoun": "he",
+   "spanEnd": "1974-12",
+   "spanStart": "1972-10",
+   "temperament": "slow",
+   "terms": "His acquaintance is the hardest in the circle to earn after his entry: a man who gave no interviews and ran his house from a small headquarters does not receive callers easily."
+  }
+ ],
+ "source": "ERA4-PEOPLE-RESEARCH-2026-12-14-v1: five members stand over from Era 3 (Barook closing by death Jun 20, 1965, Pryce by a retirement completed in 1971), one seat stands open at the era opening and is taken Feb 1966 by Tsay on the Manhattan Fund opening, Tsay departs on the sale of his fund management company (1968–1969), and the seat that fall opens stands vacant from 1969 to Oct 1972, when Singletown takes it on the first Teledyne tender offer. Carried members take era-suffixed ids on the Era 2 and Era 3 pattern. House and principal overlaps in the research stand as one fact, not two. Values the research does not carry stand as GAP placeholders and are registered in the build report. No contractions appear in any player-facing line copied from the research. As placed by the Era 4 transition build (Dec 14, 2026): the fields the research left to construction (knownFor, terms, temperament, counsel topics for all seven; the connection lines; the exit lines; Pryce span closing month; Tsay span closing month and departure dating) stand authored at the build in the Era 1, Era 2 and Era 3 manner, in the research own construction register (People Research Section 9).",
+ "title": "Stocks Dynasty — Era 4 Inner Circle, 1963 to 1974"
+}

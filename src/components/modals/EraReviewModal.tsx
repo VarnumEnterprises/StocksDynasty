@@ -11,6 +11,7 @@ import {
   type LegacyReportData,
 } from "../../engine/eraClose";
 import { getStandingWord } from "../../engine/clientBook";
+import { circleRegardWord } from "../../engine/socialBooks";
 import {
   formatDateMedium,
   formatMoney,
@@ -209,11 +210,42 @@ const EraCardView: React.FC<{
 
       <section className="era-card-section">
         <SectionHead title="The Inner Circle" band={bands.innerCircle} />
-        <p className="era-note">
-          No circle of the firm's friends stood on the books in this era,
-          and the section carries the era's weakest word until the
-          circle's own book stands in the house.
-        </p>
+        {record.circleWarmthAtClose === undefined ? (
+          <p className="era-note">
+            No circle of the firm's friends stood on the books in this era,
+            and the section carries the era's weakest word until the
+            circle's own book stands in the house.
+          </p>
+        ) : (
+          <>
+            <table className="ledger-table">
+              <tbody>
+                <FigureRow
+                  label="Warmth The Era Hands On"
+                  value={
+                    record.circleWarmthAtClose === null
+                      ? "No member was ever met, and no warmth came in"
+                      : `${record.circleWarmthAtClose} of 100 · ${circleRegardWord(record.circleWarmthAtClose)}`
+                  }
+                />
+                {(record.circleMembersAtClose ?? []).map((member) => (
+                  <FigureRow
+                    key={member.name}
+                    label={member.name}
+                    value={`${member.regard} of 100 · ${circleRegardWord(member.regard)}${member.departed ? " · Departed in the era" : " · Standing at the close"}`}
+                  />
+                ))}
+              </tbody>
+            </table>
+            {(record.circleMembersAtClose ?? []).length === 0 && (
+              <p className="era-note">
+                The circle's book stood in this era, and no member was met
+                in it. The introductions of the era stand in the circle's
+                own folio.
+              </p>
+            )}
+          </>
+        )}
       </section>
 
       <section className="era-card-section">
@@ -399,11 +431,51 @@ const LegacyView: React.FC<{
 
       <section className="era-card-section">
         <SectionHead title="The Inner Circle" band={legacy.bands.innerCircle} />
-        <p className="era-note">
-          No circle of the firm's friends stood on the books in the
-          century this account reckons, and the section carries the
-          weakest word until the circle's own book stands in the house.
-        </p>
+        {(() => {
+          const finalRecord = legacy.eraRecords[legacy.eraRecords.length - 1];
+          if (!finalRecord || finalRecord.circleWarmthAtClose === undefined) {
+            return (
+              <p className="era-note">
+                No circle of the firm's friends stood on the books in the
+                century this account reckons, and the section carries the
+                weakest word until the circle's own book stands in the house.
+              </p>
+            );
+          }
+          const warmth = finalRecord.circleWarmthAtClose;
+          const members = finalRecord.circleMembersAtClose ?? [];
+          return (
+            <>
+              <table className="ledger-table">
+                <tbody>
+                  <FigureRow
+                    label="Warmth The Century Closes On"
+                    value={
+                      warmth === null
+                        ? "No member was ever met in the final era, and no warmth came in"
+                        : `${warmth} of 100 · ${circleRegardWord(warmth)}`
+                    }
+                  />
+                  {members.map((member) => (
+                    <FigureRow
+                      key={member.name}
+                      label={member.name}
+                      value={`${member.regard} of 100 · ${circleRegardWord(member.regard)}${member.departed ? " · Departed in the era" : " · Standing at the close"}`}
+                    />
+                  ))}
+                </tbody>
+              </table>
+              {members.length === 0 && (
+                <p className="era-note">
+                  The circle's book stood through the century, and the
+                  final era met no member of its own register. The warmth
+                  the dynasty closes on is the warmth its earlier circles
+                  handed down.
+                </p>
+              )}
+            </>
+          );
+        })()}
       </section>
 
       <section className="era-card-section">

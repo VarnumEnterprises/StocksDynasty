@@ -6,6 +6,8 @@ import { TitleScreen } from "./components/TitleScreen";
 import { DeskTrayModal } from "./components/modals/DeskTrayModal";
 import { EraReviewModal } from "./components/modals/EraReviewModal";
 import { ClientBookModal } from "./components/modals/ClientBookModal";
+import { InnerCircleModal } from "./components/modals/InnerCircleModal";
+import { RivalsModal } from "./components/modals/RivalsModal";
 import { LedgerModal } from "./components/modals/LedgerModal";
 import { MorningPaperModal } from "./components/modals/MorningPaperModal";
 import {
@@ -27,6 +29,8 @@ import {
   applyBeginAgain,
   applyCarryOn,
   decideVentureCircular,
+  askCircleCounsel,
+  declineCircleInvestor,
   ensureFullGameBooks,
   executeFirmTrade,
   executeKeyClientPendingOrder,
@@ -34,8 +38,12 @@ import {
   indexCenturyData,
   isCrashPeriod,
   loadGameFromStorage,
+  meetCircleInvestor,
+  placeCircleMemberTrade,
   placeKeyClientTrade,
   saveGameToStorage,
+  seatCircleMemberBroker,
+  workCircleCounsel,
 } from "./engine/marketEngine";
 import {
   hireBroker,
@@ -47,6 +55,7 @@ import type {
   AssistantId,
   BrokerAppearance,
   CompanyDescriptionsFile,
+  CounselAsk,
   DataSetId,
   GameState,
   LoadedEraData,
@@ -61,6 +70,8 @@ type ActiveFolio =
   | { kind: "ledger" }
   | { kind: "trade"; companyID: string | null }
   | { kind: "clients" }
+  | { kind: "circle" }
+  | { kind: "rivals" }
   | { kind: "newIssues"; tab: SyndicateDeskTab }
   | { kind: "ticker" }
   | { kind: "catalog" }
@@ -117,22 +128,34 @@ export const App: React.FC = () => {
         const [descRes, ...eraResults] = await Promise.all([
           fetch("./data/company-descriptions-trial.json"),
           ...eraNumbers.map(async (era) => {
-            const [packRes, newsRes, clientsRes] = await Promise.all([
-              fetch(`./data/pack-trial-era${era}.json`),
-              fetch(`./data/news-deck-trial-era${era}.json`),
-              fetch(`./data/era${era}-clients.json`),
-            ]);
-            if (!packRes.ok || !newsRes.ok || !clientsRes.ok) {
+            const [packRes, newsRes, clientsRes, circleRes, rivalsRes] =
+              await Promise.all([
+                fetch(`./data/pack-trial-era${era}.json`),
+                fetch(`./data/news-deck-trial-era${era}.json`),
+                fetch(`./data/era${era}-clients.json`),
+                fetch(`./data/era${era}-circle.json`),
+                fetch(`./data/era${era}-rivals.json`),
+              ]);
+            if (
+              !packRes.ok ||
+              !newsRes.ok ||
+              !clientsRes.ok ||
+              !circleRes.ok ||
+              !rivalsRes.ok
+            ) {
               throw new Error(
                 `One or more Era ${era} data files could not be loaded.`
               );
             }
-            const [pack, news, clientRoster] = await Promise.all([
-              packRes.json(),
-              newsRes.json(),
-              clientsRes.json(),
-            ]);
-            return { pack, news, clientRoster };
+            const [pack, news, clientRoster, circleRoster, rivalsRoster] =
+              await Promise.all([
+                packRes.json(),
+                newsRes.json(),
+                clientsRes.json(),
+                circleRes.json(),
+                rivalsRes.json(),
+              ]);
+            return { pack, news, clientRoster, circleRoster, rivalsRoster };
           }),
         ]);
         if (!descRes.ok) {
@@ -213,6 +236,7 @@ export const App: React.FC = () => {
     broker: BrokerAppearance;
     assistantId: AssistantId;
     dataSetId: DataSetId;
+    rivalCount: number;
   }) => {
     if (!data) return;
     sessionBaselineRef.current = savedGame;
@@ -483,6 +507,94 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleMeetCircleInvestor = (investorId: string) => {
+    if (!data || !gameState) return;
+    const res = meetCircleInvestor(data, gameState, investorId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleDeclineCircleInvestor = (investorId: string) => {
+    if (!data || !gameState) return;
+    const res = declineCircleInvestor(data, gameState, investorId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handlePlaceCircleMemberTrade = (
+    investorId: string,
+    companyID: string,
+    side: "buy" | "sell",
+    shares: number
+  ) => {
+    if (!data || !gameState) return;
+    const res = placeCircleMemberTrade(
+      data,
+      gameState,
+      investorId,
+      companyID,
+      side,
+      shares
+    );
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleAskCircleCounsel = (
+    investorId: string,
+    ask: CounselAsk,
+    companyID?: string
+  ) => {
+    if (!data || !gameState) return;
+    const res = askCircleCounsel(data, gameState, investorId, ask, companyID);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleWorkCircleCounsel = (investorId: string) => {
+    if (!data || !gameState) return;
+    const res = workCircleCounsel(data, gameState, investorId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleSeatCircleMember = (
+    investorId: string,
+    brokerId: string | null
+  ) => {
+    if (!gameState) return;
+    const res = seatCircleMemberBroker(gameState, investorId, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleOpenCircle = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "circle" });
+  };
+
+  const handleOpenRivals = () => {
+    periodAudio.playPaperFold();
+    setPaperOpen(false);
+    setActiveFolio({ kind: "rivals" });
+  };
+
   const handleOpenPaper = () => {
     periodAudio.playPaperFold();
     setPaperOpen(true);
@@ -635,6 +747,8 @@ export const App: React.FC = () => {
         onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
         onOpenTrade={handleOpenTrade}
         onOpenClients={handleOpenClients}
+        onOpenCircle={handleOpenCircle}
+        onOpenRivals={handleOpenRivals}
         onOpenNewIssues={handleOpenNewIssues}
         onOpenTray={handleOpenTray}
         onOpenTicker={handleOpenTicker}
@@ -663,6 +777,8 @@ export const App: React.FC = () => {
           onHireBroker={handleHireBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
+          onOpenCircle={handleOpenCircle}
+          onOpenRivals={handleOpenRivals}
           onClose={() => setActiveFolio(null)}
         />
       )}
@@ -686,9 +802,40 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onExecutePendingOrder={handleExecuteKeyClientPendingOrder}
           onPlaceClientTrade={handlePlaceKeyClientTrade}
+          onOpenCircle={handleOpenCircle}
           onTradeCompany={(companyID) =>
             setActiveFolio({ kind: "trade", companyID })
           }
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "circle" && (
+        <InnerCircleModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onMeetInvestor={handleMeetCircleInvestor}
+          onDeclineInvestor={handleDeclineCircleInvestor}
+          onPlaceMemberTrade={handlePlaceCircleMemberTrade}
+          onAskCounsel={handleAskCircleCounsel}
+          onWorkCounsel={handleWorkCircleCounsel}
+          onSeatMember={handleSeatCircleMember}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "rivals" && (
+        <RivalsModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}
@@ -776,6 +923,10 @@ export const App: React.FC = () => {
           onOpenClientBook={() => {
             setActiveDrawer(null);
             handleOpenClients();
+          }}
+          onOpenCircle={() => {
+            setActiveDrawer(null);
+            handleOpenCircle();
           }}
           onOpenNewIssuesDesk={() => {
             setActiveDrawer(null);

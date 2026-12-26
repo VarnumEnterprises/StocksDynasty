@@ -1,0 +1,145 @@
+{
+ "built": "2026-12-16",
+ "houses": [
+  {
+   "id": "dean-witter-company",
+   "knownFor": "A wire house out of San Francisco with offices across the country; merged with Reynolds Securities in 1978 to form Dean Witter Reynolds, set free as a public company in 1993, and on May 31, 1997 merged with Morgan Stanley to form Morgan Stanley Dean Witter — the era’s defining combination, an investment bank’s name joined to a retail network’s reach of more than ten thousand brokers between the two houses. Active at the era close, in the combined name.",
+   "name": "Dean Witter Reynolds",
+   "standing": 65
+  },
+  {
+   "id": "ef-hutton-company",
+   "knownFor": "A national wire house of New York, in business since 1904; on May 2, 1985 it pleaded guilty to 2,000 counts of mail and wire fraud in its check-handling practices, and on Dec 3, 1987, after heavy crash losses, it agreed to merge into Shearson Lehman Brothers, the combination taking effect in 1988 as Shearson Lehman Hutton. The name leaves the board in this era’s first season, by absorption, not by failure.",
+   "name": "E. F. Hutton and Company",
+   "standing": 60
+  },
+  {
+   "id": "shearson-lehman-hutton",
+   "knownFor": "The Hutton combination’s successor standing: the combination that took effect in 1988 lasted five years, and in 1993 the retail brokerage and asset management of the Shearson house were combined with Smith Barney under its owner’s hand, and the investment banking house was set on the road to its own separate standing the following year. The era’s houses did not fall; they were rearranged, by owners, at prices, in daylight.",
+   "name": "Shearson Lehman Hutton",
+   "standing": 70
+  },
+  {
+   "id": "bache-company",
+   "knownFor": "A New York house whose name goes back to the last century; acquired by the Prudential Insurance Company of America in 1981 for $385 million and renamed Prudential-Bache Securities, and standing through this era in shortened name as Prudential Securities: the insurance age of the brokerage business at full size. Active at the era close.",
+   "name": "Prudential-Bache Securities",
+   "standing": 55
+  },
+  {
+   "id": "t-rowe-price-associates",
+   "knownFor": "The growth house of T. Rowe Pryce; its principal’s retirement stands as Era 4 wrote it, and the house offered its own shares to the public in 1986. The research-first house stands in Era 6 as the era’s proof that counsel as the product could hold its standing through the discount age and the online age alike. Active at the era close.",
+   "name": "T. Rowe Price and Associates",
+   "standing": 45
+  },
+  {
+   "id": "merrill-lynch-pierce-fenner-beane",
+   "knownFor": "The largest house in the country; it kept the advised account’s full form, built the era’s largest research and retirement-plan services around it, and met the wire late and at its own price rather than early and at the wire’s — weathering the era’s three weathers, 1990, 1994, and 1998, without a register event: no merger, no exit, no plea stands against its name in this era. Active at the era close, as it began it, as the register’s largest full-service name.",
+   "name": "Merrill Lynch, Pierce, Fenner and Smith",
+   "standing": 90
+  },
+  {
+   "id": "templeton-dobbrow-vance",
+   "knownFor": "A house buying the whole world cheap; its Templeton Growth Fund, opened November 29, 1954, met the falls of the eras on its own doctrine. Its principal sold the fund companies to Franklin Resources in October 1992, and the house leaves this register at that dated act, under the one-fact flag, drawn as one fact, not two.",
+   "name": "Templeton, Dobbrow and Vance",
+   "standing": 40
+  },
+  {
+   "id": "franklin-templeton",
+   "knownFor": "The Templeton combination’s successor standing: from the sale of October 1992 the combined house stands as a fund house of the first rank, the Templeton funds keeping their name and their principles in another owner’s register. Active at the era close.",
+   "name": "Franklin Templeton",
+   "standing": 65
+  },
+  {
+   "id": "dreyfus-corporation",
+   "knownFor": "The fund house of the go-go years; acquired by the Mellon banking house in 1994, in a transaction reported at about $1.8 billion. A fund name does not fall here either; it is bought, by a bank, at the bull market’s middle.",
+   "name": "The Dreyfus Corporation",
+   "standing": 50
+  },
+  {
+   "id": "walter-j-schloss-associates",
+   "knownFor": "Small on purpose: a Graham-school net-net house that weathered the falls of the eras without a dated incident, holding dull names through every weather. In the era of the combination and the wire, the register still contains a house that did neither, unmerged and unhurried. Active at the era close.",
+   "name": "Walter J. Schloss Associates",
+   "standing": 35
+  },
+  {
+   "id": "aw-jones-company",
+   "knownFor": "Formed in 1949 by Alfred Winslow Jones; the form it pioneered — long and short together, a share of profits as the fee — stands in this era as ordinary furniture of the institutional market. In the era of the combination and the wire, the register still contains a house that did neither, unmerged and unhurried. Active at the era close.",
+   "name": "A. W. Jones and Company",
+   "standing": 55
+  },
+  {
+   "id": "du-pont-glore-forgan-and-company",
+   "knownFor": "A house founded on a great chemical fortune; brought to the edge of insolvency in 1970 and saved by capital advanced by H. Ross Perot, and visibly smaller for the rest of the era.",
+   "name": "Du Pont, Glore Forgan and Company",
+   "standing": 45
+  },
+  {
+   "id": "donaldson-lufkin-and-jenrette",
+   "knownFor": "Founded in December 1959 on a research-first model and the first member firm of the Exchange to offer its own equity to the public, in 1970; acquired by the Equitable Life Assurance Society in 1985.",
+   "name": "Donaldson, Lufkin and Jenrette",
+   "standing": 50
+  },
+  {
+   "id": "vanguard-group",
+   "knownFor": "Not a broker, and entered deliberately: a fund complex owned by its own funds, selling directly to the public without a sales load, and from Aug 31, 1976 offering the First Index Investment Trust. Era 6 promotes the standing in place, without moving the line: by the era’s close the house stood among the largest fund houses in the country, its index funds the pooled book’s default destination — the rival the firm’s clients hold, whether the firm sells it to them or not. Its founder stands in the circle from 1996, drawn as one fact.",
+   "name": "The Vanguard Group",
+   "standing": 85
+  },
+  {
+   "id": "charles-schwab-company",
+   "knownFor": "The discount form’s defining house, carried once here with its online standing stated by cross-reference: on May Day, 1975 it cut its rates by more than half and built the model entire — salaried brokers, no advice bundled, execution sold on price and reliability — and in the era’s middle years it moved onto the wire, standing by the era’s close as the discount register’s leader and a first-rank online house at once, one house, one line, two media. Its mutual fund marketplace of 1992 stands as the self-directed account’s landmark. Its founder stands in the circle, drawn as one fact.",
+   "name": "Charles Schwab and Company",
+   "standing": 75
+  },
+  {
+   "id": "muriel-siebert-company",
+   "knownFor": "The register’s first discount line, on May Day itself: Siebert, an Exchange member since Dec 28, 1967 and the first woman to hold a seat, cut her rates for individual investors in half on May 1, 1975, placed the firm in a blind trust in 1977 to serve as New York’s Superintendent of Banks, and returned in 1982. She kept her house independent through the combination age — still here, still hers, and still discount, when houses ten times its size have been rearranged twice.",
+   "name": "Muriel Siebert and Company",
+   "standing": 55
+  },
+  {
+   "id": "quick-and-reilly",
+   "knownFor": "A New York house that launched its discount service on May Day itself, in 1975: the discount field’s second New York name. It was acquired by a New England banking house, Fleet Financial, in a transaction agreed in 1997 and completed at the era’s late edge, its discount operation continuing under the buyer’s name.",
+   "name": "Quick and Reilly",
+   "standing": 50
+  },
+  {
+   "id": "fidelity-investments",
+   "knownFor": "The great fund complex, at the first rank with both its faces at full size: the fund house of Peter Lynche until May 31, 1990, drawn as one fact, and a discount brokerage that moved onto the wire in the era’s middle years with the rest of its kind, joining the fund and the cheap trade under one roof.",
+   "name": "Fidelity Investments",
+   "standing": 80
+  },
+  {
+   "id": "scottsdale-securities",
+   "knownFor": "The discount form’s second generation: Rodger Riney founded the house in Scottsdale, Arizona in 1980, opening on May 1, five years to the day after May Day, competing on price and local service together. Inside Era 6 the house launched its online service in 1996 under the name Scottrade, by which the era’s close knew it better than by its own: the register carries the house under its record name with the online name stated.",
+   "name": "Scottsdale Securities",
+   "standing": 40
+  },
+  {
+   "id": "etrade-securities",
+   "knownFor": "The online register’s first line, in two dated steps: founded as a retail online brokerage in 1992, offering investing services through America Online and CompuServe, and in 1996 it launched its own site on the World Wide Web and offered its shares to the public in August of that year, closing 1996 with about 112,800 customer accounts. The online form’s defining house: founded for the wire, named for it, and priced by it.",
+   "name": "E*TRADE Securities",
+   "standing": 60
+  },
+  {
+   "id": "ameritrade",
+   "knownFor": "A discount house of Era 5’s own vintage — founded in Omaha in 1975 as a May Day discounter — which offered Internet-based trading in 1994, among the first of its kind to do so, and offered its shares to the public in March 1997. The online age’s second form: not a house founded for the wire, but a discount house that reached the wire early and priced for it hardest, its advertised commission the figure every other house in this register was read against.",
+   "name": "Ameritrade",
+   "standing": 55
+  },
+  {
+   "id": "td-waterhouse",
+   "knownFor": "The online age’s bank-owned form: the descendant, in the United States, of a Canadian discount house whose online service dated to the era’s early years, and of an American discount house of Era 5’s register — combined under a Canadian bank’s ownership in the era’s middle years and offered to the public in 1999. The wire, with a great bank behind it. No exact entry date is claimed.",
+   "name": "TD Waterhouse",
+   "standing": 50
+  },
+  {
+   "id": "datek-online",
+   "knownFor": "The online form’s purest case: a house founded in the era’s middle years out of a Staten Island trading operation, which built its name on a fast execution, timed and guaranteed in its advertising, and a price below the register’s floor — no funds, no branches, no counsel, a door and a stopwatch. No exact founding or launch date is claimed.",
+   "name": "Datek Online",
+   "standing": 40
+  }
+ ],
+ "rules": "The registers of Era 6 per ERA6-PEOPLE-RESEARCH-2026-12-16-v1, Section 7: the carried full-service houses persist, age, merge, and exit by absorption, division, and acquisition inside the era (Hutton’s combination completed in 1988 as Shearson Lehman Hutton, which exits by division in 1993; Dean Witter Reynolds combining on May 31, 1997 into Morgan Stanley Dean Witter; Templeton, Dobbrow and Vance leaving the register at its principal’s sale in October 1992, with Franklin Templeton standing from 1992 as the successor house; Dreyfus acquired in 1994; Quick and Reilly acquired in 1997); the discount register of Era 5 persists entire and changes its medium, from the telephone to the wire; and a third register joins beside both — the online brokers, the era’s new kind of rival entire: an online house does not poach a client and does not publish a price in a newspaper; it opens a door that never closes, and the client walks through it at midnight, alone, in his own kitchen. The full-service houses’ own online doors stand in the research as a standing, not a house, and carry no register line. The era’s weather — the Drexel bankruptcy of Feb 13, 1990, the Salomon matter of 1991, and the great hedge fund’s rescue of September 1998, from which no client-facing house fell — stands over all three registers and is carried in words, never as a per-house figure. As placed by the Era 6 transition build (Dec 16, 2026): the standings of the joining houses (Shearson Lehman Hutton, Franklin Templeton, and the four online houses) and Vanguard’s promoted standing are TUNING figures in the roster manner, the other carried houses keep their Era 5 figures, and each knownFor stands compressed to the roster one line on the research facts, in the research own construction register.",
+ "title": "Stocks Dynasty — Era 6 Rival Houses"
+}

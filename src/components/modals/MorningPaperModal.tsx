@@ -5,6 +5,7 @@ import {
   isCrashPeriod,
 } from "../../engine/marketEngine";
 import { formatDateLong, formatDateMedium } from "../../engine/formatting";
+import { rivalStandingWord } from "../../engine/socialBooks";
 import type { GameState, LoadedEraData } from "../../engine/types";
 
 interface MorningPaperModalProps {
@@ -107,6 +108,22 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
                   </p>
                 </article>
               ))}
+            </section>
+          )}
+
+          {state.rivals && state.rivals.houses.length > 0 && (
+            <section aria-label="Standings On The Street">
+              <div className="notice-box">
+                <strong>Standings On The Street:</strong>
+                <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>
+                  {state.rivals.houses.map((house) => (
+                    <li key={house.id} style={{ marginBottom: 4 }}>
+                      <strong>{house.name}</strong> — repute {house.standing},{" "}
+                      {rivalStandingWord(house.standing)}. {house.knownFor}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </section>
           )}
 

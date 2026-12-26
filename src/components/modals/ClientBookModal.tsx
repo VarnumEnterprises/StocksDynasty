@@ -24,6 +24,10 @@ import {
   formatSignedMoney,
 } from "../../engine/formatting";
 import {
+  circleRegardWord,
+  circleWarmthHandedOn,
+} from "../../engine/socialBooks";
+import {
   HEAD_BROKER_ID,
   brokerIdOfAccount,
   rosterOf,
@@ -37,6 +41,7 @@ interface ClientBookModalProps {
   data: LoadedEraData;
   state: GameState;
   drawerOpen: boolean;
+  onOpenCircle: () => void;
   onExecutePendingOrder: (clientId: string) => void;
   onPlaceClientTrade: (
     clientId: string,
@@ -84,6 +89,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
   data,
   state,
   drawerOpen,
+  onOpenCircle,
   onExecutePendingOrder,
   onPlaceClientTrade,
   onTradeCompany,
@@ -695,7 +701,53 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
             </div>
           </div>
 
-          <h3 className="folio-subhead">Key Client Accounts</h3>
+          {/* The Inner Circle's door (Decision 98; Step 8 — Social
+              Books): the circle stands in its own row above the key
+              clients, never among them — no client page, tray letter,
+              or capacity count meets a member by accident. */}
+          <h3 className="folio-subhead">The Inner Circle</h3>
+          <div
+            className="pooled-book-card"
+            aria-label="The Inner Circle summary card"
+          >
+            <div className="pooled-card-left">
+              <strong>
+                {state.circle
+                  ? `${state.circle.members.filter((m) => m.account.closedDate === null).length} Standing Members In The Firm's Circle`
+                  : "No Circle Book Stands"}
+              </strong>
+              <p>
+                The men and women whose regard the firm keeps closest —
+                met on their own terms, served in segregated accounts of
+                their own, and read in the circle's own folio.
+              </p>
+            </div>
+            <div className="pooled-card-right">
+              <span>Circle Warmth</span>
+              <strong>
+                {state.circle
+                  ? (() => {
+                      const warmth = circleWarmthHandedOn(state.circle);
+                      return warmth === null
+                        ? "Not Yet Standing"
+                        : `${warmth} — ${circleRegardWord(warmth)}`;
+                    })()
+                  : "—"}
+              </strong>
+              <button
+                type="button"
+                className="pill-btn"
+                style={{ marginTop: 8 }}
+                onClick={onOpenCircle}
+              >
+                Open The Inner Circle →
+              </button>
+            </div>
+          </div>
+
+          <h3 className="folio-subhead" style={{ marginTop: 18 }}>
+            Key Client Accounts
+          </h3>
           <div className="client-cards-grid">
             {clientBook.keyClients.map((acct) => {
               const rec = getRosterRecordById(data.clientRoster, acct.id);

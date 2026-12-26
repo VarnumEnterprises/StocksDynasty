@@ -3,10 +3,17 @@ import {
   getPendingKeyClientOrdersCount,
   getRosterRecordById,
 } from "../../engine/clientBook";
+import { getNetWorthCents } from "../../engine/marketEngine";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
 } from "../../engine/offeringsAndVentures";
+import {
+  circleInvestorById,
+  circleRosterForEra,
+  introductionStanding,
+  standingCounselOf,
+} from "../../engine/socialBooks";
 import { formatDateMedium } from "../../engine/formatting";
 import type { GameState, LoadedEraData } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
@@ -18,6 +25,7 @@ interface DeskTrayModalProps {
   hasOpenFolio: boolean;
   onOpenClientBook: () => void;
   onOpenNewIssuesDesk: () => void;
+  onOpenCircle: () => void;
   onOpenConcept: (conceptId: string) => void;
   onClose: () => void;
 }
@@ -36,6 +44,7 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
   hasOpenFolio,
   onOpenClientBook,
   onOpenNewIssuesDesk,
+  onOpenCircle,
   onOpenConcept,
   onClose,
 }) => {
@@ -149,7 +158,92 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
         )}
       </section>
 
-      {/* Section 2: Open new issues and venture circulars standing on their desks */}
+      {/* Section 2: The Inner Circle's standing calls (Step 8 —
+          Social Books): counsel standing unfollowed and
+          introductions standing ready, read off the circle book
+          and settled on its own folio. */}
+      <section aria-labelledby="circle-section-heading" className="drawer-section">
+        <h3 id="circle-section-heading" className="drawer-section-heading">
+          The Inner Circle · Circle Book
+        </h3>
+
+        <p className="drawer-section-note">
+          Counsel and introductions are settled in the circle's own
+          folio, never in the tray. What stands open this morning:
+        </p>
+
+        {(() => {
+          const circle = state.circle;
+          if (!circle) {
+            return (
+              <div className="notice-box">No circle book stands.</div>
+            );
+          }
+          const counselStanding = circle.members.filter(
+            (m) =>
+              m.account.closedDate === null && standingCounselOf(m) !== null
+          );
+          const netWorthCents = getNetWorthCents(data, state);
+          const meetable = circleRosterForEra(data, circle.era).investors.filter(
+            (investor) => {
+              const member = circle.members.find(
+                (m) => m.investorId === investor.id
+              );
+              if (member && member.account.closedDate === null) return false;
+              return introductionStanding(data, state, investor, netWorthCents)
+                .meetable;
+            }
+          );
+          if (counselStanding.length === 0 && meetable.length === 0) {
+            return (
+              <div className="notice-box">
+                No counsel stands unfollowed and no introduction stands
+                ready in the Inner Circle today.
+              </div>
+            );
+          }
+          return (
+            <>
+              {counselStanding.map((member) => {
+                const offer = standingCounselOf(member)!;
+                const investor = circleInvestorById(data, member.investorId);
+                return (
+                  <div className="slip-box" key={member.investorId}>
+                    <div className="slip-heading">
+                      Counsel Standing · {investor?.name ?? member.investorId}{" "}
+                      · Stands Until {formatDateMedium(offer.expiresOn)}
+                    </div>
+                    <p className="slip-quote">“{offer.text}”</p>
+                  </div>
+                );
+              })}
+              {meetable.map((investor) => (
+                <div className="slip-box" key={investor.id}>
+                  <div className="slip-heading">
+                    An Introduction Stands Ready · {investor.name}
+                  </div>
+                  <p className="slip-quote">
+                    An introduction left ninety days untaken withdraws to
+                    another house for ninety days.
+                  </p>
+                </div>
+              ))}
+              <div style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className="btn-brass"
+                  style={{ width: "100%" }}
+                  onClick={onOpenCircle}
+                >
+                  Settle In The Inner Circle
+                </button>
+              </div>
+            </>
+          );
+        })()}
+      </section>
+
+      {/* Section 3: Open new issues and venture circulars standing on their desks */}
       <section aria-labelledby="venture-section-heading" className="drawer-section">
         <h3 id="venture-section-heading" className="drawer-section-heading">
           New Issues And Venture Circulars

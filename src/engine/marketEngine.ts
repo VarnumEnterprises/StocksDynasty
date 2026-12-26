@@ -35,11 +35,32 @@ import {
   HEAD_BROKER_NAME,
   brokerPayRuleOn,
   createStaffingState,
+  firmSeedFor,
   rosterOf,
+  variationHash,
   settleWeeklyPayroll,
   wageClaimsFromRoster,
   wagePriorityClaimCents,
 } from "./staffing";
+import {
+  acceptCircleMeeting,
+  circleInvestorById,
+  circleWarmthHandedOn,
+  createEmptyCircleBook,
+  dealCircleCounsel,
+  declineCircleMeeting,
+  executeCircleMemberTrade,
+  followCircleCounsel,
+  introductionStanding,
+  normalizeCircleRoster,
+  normalizeRivalRoster,
+  reconcileCircleStep,
+  rivalRosterForEra,
+  seatCircleMember,
+  seatRivals,
+  standingCounselOf,
+  turnCircleBookToEra,
+} from "./socialBooks";
 import { techNodeById } from "../data/techTree";
 import {
   createEmptyTechTreeState,
@@ -63,6 +84,7 @@ import type {
   CompanyDescriptionsFile,
   CompanyRecord,
   CorporateActionEntry,
+  CounselAsk,
   DataSetId,
   EraBaseline,
   EraClientRosterFile,
@@ -633,7 +655,9 @@ export function indexEraData(
   pack: MarketPack,
   news: NewsDeck,
   descriptions: CompanyDescriptionsFile,
-  clientRoster: EraClientRosterFile = DEFAULT_ERA1_CLIENT_ROSTER
+  clientRoster: EraClientRosterFile = DEFAULT_ERA1_CLIENT_ROSTER,
+  circleRosterRaw?: unknown,
+  rivalsRosterRaw?: unknown
 ): LoadedEraData {
   const companiesById: Record<string, CompanyRecord> = {};
   for (const c of pack.companies) {
@@ -694,6 +718,27 @@ export function indexEraData(
     offerings: resolvePackOfferings(pack),
     ventureCatalog: ERA1_VENTURE_CATALOG,
     benchmarkSeries: pack.benchmarkSeries ?? null,
+    // The social registers (Step 8 — Social Books): the pack's own
+    // era's circle and rivals registers, where the caller carries
+    // them; a single-era load without them reads empty registers.
+    circleRosters:
+      circleRosterRaw !== undefined
+        ? {
+            [eraNumberOfPack(pack)]: normalizeCircleRoster(
+              circleRosterRaw,
+              eraNumberOfPack(pack)
+            ),
+          }
+        : {},
+    rivalRosters:
+      rivalsRosterRaw !== undefined
+        ? {
+            [eraNumberOfPack(pack)]: normalizeRivalRoster(
+              rivalsRosterRaw,
+              eraNumberOfPack(pack)
+            ),
+          }
+        : {},
   };
 }
 
@@ -737,6 +782,10 @@ export interface EraChainInput {
   pack: MarketPack;
   news: unknown;
   clientRoster: unknown;
+  /** The era's Inner Circle register file (eraN-circle.json), as parsed JSON (Step 8 — Social Books); absent reads as an empty register. */
+  circleRoster?: unknown;
+  /** The era's rivals register file (eraN-rivals.json), as parsed JSON (Step 8); absent reads as an empty register. */
+  rivalsRoster?: unknown;
 }
 
 function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
@@ -989,6 +1038,22 @@ export function indexCenturyData(
     clientRoster: mergeClientRosters(sorted.map((e) => e.clientRoster)),
     offerings,
     ventureCatalog: ERA1_VENTURE_CATALOG,
+    // The social registers (Step 8 — Social Books), kept per era:
+    // the circle deals from the standing era's register and the
+    // street is dealt from the founding era's, so the registers
+    // are never merged into a century pool.
+    circleRosters: Object.fromEntries(
+      sorted.map((e) => [
+        eraNumberOfPack(e.pack),
+        normalizeCircleRoster(e.circleRoster, eraNumberOfPack(e.pack)),
+      ])
+    ),
+    rivalRosters: Object.fromEntries(
+      sorted.map((e) => [
+        eraNumberOfPack(e.pack),
+        normalizeRivalRoster(e.rivalsRoster, eraNumberOfPack(e.pack)),
+      ])
+    ),
     // The century's benchmark series stands where a pack in the
     // chain carries one (Step 5 — Era Close); the trial chain
     // carries none, and the reading stands null entire.
@@ -1596,6 +1661,25 @@ export function computeEraClose(
     // The House standing's count, frozen with the record
     // (Step 7): the roster as the era's close leaves it.
     brokerCountAtClose: rosterOf(state).brokers.length,
+    // The circle's close, frozen with the record (Step 8 —
+    // Social Books): the warmth the era hands on, read from the
+    // living circle at the freeze, and the closing era's met
+    // members with their final regards — so the card's Circle
+    // line reads the built machinery entire, and a record frozen
+    // before this step, carrying neither field, keeps the Step 5
+    // plain statement.
+    circleWarmthAtClose: state.circle
+      ? circleWarmthHandedOn(state.circle)
+      : null,
+    circleMembersAtClose: state.circle
+      ? state.circle.members
+          .filter((m) => m.era === options.era)
+          .map((m) => ({
+            name: circleInvestorById(data, m.investorId)?.name ?? m.investorId,
+            regard: m.account.standing,
+            departed: m.account.closedDate !== null,
+          }))
+      : [],
     benchmark: readBenchmarkStanding(
       data,
       baseline.openingDate,
@@ -1651,6 +1735,13 @@ export function createNewGame(
      * of the era the judgment fell in (Step 4 — Era Progression).
      */
     openingDate?: string;
+    /**
+     * The founding's rival houses (Step 8 — Social Books;
+     * Decision 23): none, or one through ten, dealt from the
+     * founding era's own register. None stands where the founding
+     * does not say otherwise.
+     */
+    rivalCount?: number;
   }
 ): GameState {
   const firstDate = options.openingDate ?? data.dates[0] ?? "1926-01-02";
@@ -1715,6 +1806,25 @@ export function createNewGame(
       ...seededBook,
       era: eraNumberOnDate(data, firstDate),
     },
+    // The social books (Step 8 — Social Books): the circle opens
+    // fresh on the founding morning of the standing era, no warmth
+    // carried in; the street is dealt at the founding from that
+    // era's own register, at the count the founding chose, under
+    // the firm's seed — the variation hash of its name, the same
+    // seed the staffing board derives (firmSeedFor reads the name
+    // alone, and the name stands settled above).
+    circle: createEmptyCircleBook(
+      eraNumberOnDate(data, firstDate),
+      firstDate,
+      null
+    ),
+    rivals: seatRivals(
+      rivalRosterForEra(data, eraNumberOnDate(data, firstDate)),
+      variationHash(cleanName).toString(),
+      options.rivalCount ?? 0,
+      firstDate,
+      false
+    ),
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
     lastPaperReadDate: null,
@@ -2553,6 +2663,38 @@ export function advanceOneWeek(
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
 
+  // 6b. The Social Books reconciliation (Step 8 — Social Books):
+  // member accounts settle their crossed actions, the record's
+  // exits close, standing counsel lapses, the monthly judgment
+  // lands, and the introduction watch stamps and withdraws — read
+  // on the week's settled books, with the firm's net worth taken
+  // from the state as it stands at this point in the step.
+  const circleFactsState: GameState = {
+    ...state,
+    cashCents: nextCash,
+    holdings: nextHoldingsAfterIpo,
+    clientBook: nextClientBook,
+    currentDate: toDate,
+  };
+  const circleStep = reconcileCircleStep(
+    data,
+    circleFactsState,
+    fromDate,
+    toDate,
+    getNetWorthCents(data, circleFactsState),
+    applyActionsToBook,
+    (companyID) => getPriceQuoteOnDate(data, companyID, toDate),
+    (companyID, shares) => {
+      const quote = getPriceQuoteOnDate(data, companyID, toDate);
+      return quote
+        ? settleWholeTransactionCents(quote.count, shares, quote.unit)
+        : null;
+    }
+  );
+  const nextCircle = circleStep.circle;
+  const nextRivals = circleStep.rivals;
+  newNotices.push(...circleStep.notices);
+
   // 7. 1927 Trans-Lux technology beat notice: the node's own
   // register morning and terms (Step 6 — the node stands in the
   // Supply Catalog's register, and the beat reads them from it).
@@ -2627,6 +2769,8 @@ export function advanceOneWeek(
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
         : nextClientBook,
+    circle: nextCircle,
+    rivals: nextRivals,
     newIssuesBook: nextNewIssuesBook,
     ventureBook: nextVentureBook,
     fixtures: nextFixtures,
@@ -2707,6 +2851,15 @@ export function advanceOneWeek(
       nextState = {
         ...frozen.state,
         eraBaseline: seatEraBaseline(data, frozen.state),
+        // The circle turns with the era (Step 8 — Social Books):
+        // the new era's register stands, and the warmth the closed
+        // era handed on — frozen into its record at this same
+        // morning — comes in as the new circle's opening warmth.
+        circle: turnCircleBookToEra(
+          frozen.state.circle ?? nextCircle,
+          enteredEra,
+          frozen.record.circleWarmthAtClose ?? null
+        ),
       };
     }
   } else if (eraComplete) {
@@ -3082,6 +3235,48 @@ export function applyCarryOn(
     },
   };
 
+  // The circle feels the fall with the rest (Step 8 — Social
+  // Books; Decision 86): every standing member's regard is capped
+  // at the same ceiling, once, at the taking of this road — the
+  // reference build reads the cap off the bankruptcy record in its
+  // reconcile; this build's road is taken once per judgment, and
+  // the cap lands here, at the same moment and on the same terms.
+  // Member money does not move: the wall of Decision 98 stands
+  // entire for the circle as for the client book.
+  let circleCappedCount = 0;
+  const nextCircle: GameState["circle"] = state.circle
+    ? {
+        ...state.circle,
+        members: state.circle.members.map((member) => {
+          if (
+            member.account.closedDate !== null ||
+            member.account.standing <= BANKRUPTCY_STANDING_CEILING
+          ) {
+            return member;
+          }
+          circleCappedCount += 1;
+          return {
+            ...member,
+            account: {
+              ...member.account,
+              standing: BANKRUPTCY_STANDING_CEILING,
+              history: [
+                {
+                  id: `circle-judgment-cap-${member.investorId}-${judgedOn}`,
+                  date: state.currentDate,
+                  category: "client" as const,
+                  summary:
+                    "The firm's judgment capped his standing in the circle at the ceiling the road sets, to be earned back.",
+                  cashDeltaCents: 0,
+                },
+                ...member.account.history,
+              ],
+            },
+          };
+        }),
+      }
+    : state.circle;
+
   const priorityClause = `under the wage priority of ${wagePriorityCitationOn(judgedOn)} — no broker more than ${formatMoney(wagePriorityCapCentsOn(judgedOn))}, and only the owing of ${wagePriorityWindowWordsOn(judgedOn)} counted`;
   const prioritySentence =
     priorityPaidCents > 0 && dischargedCents > 0
@@ -3097,17 +3292,22 @@ export function applyCarryOn(
     judgment.leaseOwedCents > 0
       ? ` The rent owing of ${formatMoney(judgment.leaseOwedCents)} on the fixture leases was discharged with the rest of the old book, and the leases ended with the rooms.`
       : "";
+  const circleSentence =
+    circleCappedCount > 0
+      ? ` The circle felt the fall: the regard of ${circleCappedCount === 1 ? "its one standing member" : `each of its ${circleCappedCount} standing members`} stands capped at the ceiling.`
+      : "";
   const summary =
     `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
     `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence} ` +
     `${prioritySentence}${leaseSentence} ` +
-    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.`;
+    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}`;
 
   const nextState: GameState = {
     ...state,
     cashCents: nextCash,
     holdings: {},
     clientBook: nextClientBook,
+    circle: nextCircle,
     ventureBook: nextVentureBook,
     // The fixtures go with the old rooms: the office steps down to
     // plainer rooms (Decision 8, road (a)). The taken leases end
@@ -3239,8 +3439,23 @@ export function applyBeginAgain(
     assistantId: state.assistantId,
     dataSetId: state.dataSetId ?? "invented-century",
     openingDate: segment?.firstDate ?? data.dates[0] ?? "1926-01-02",
+    // The street is dealt again at the closed firm's chosen count
+    // (Step 8 — Social Books): the new book opens on a fresh street
+    // of the checkpoint era's own register, its inheritance ledger
+    // empty — the namings of the old book stand in its own records.
+    rivalCount: state.rivals?.chosenCount ?? 0,
   });
-  return { ...fresh, eraCloseRecords: carriedRecords };
+  return {
+    ...fresh,
+    eraCloseRecords: carriedRecords,
+    // The dynasty's warmed name outlives the book (Decision 90):
+    // the fresh circle opens on the warmth the closed era handed
+    // on, frozen into its record at the judgment above.
+    circle: {
+      ...fresh.circle,
+      warmthCarriedIn: frozen?.record.circleWarmthAtClose ?? null,
+    },
+  };
 }
 
 /**
@@ -3304,6 +3519,43 @@ export function getAssistantBriefing(
 
   if (pendingBookOrders > 0) {
     return `${pendingBookOrders === 1 ? "One signed key-client order awaits" : `${pendingBookOrders} signed key-client orders await`} execution in the Client Book. Pick up the desk telephone to settle inside segregated client funds.`;
+  }
+
+  // The circle's standing calls (Step 8 — Social Books): counsel
+  // standing unfollowed first, then an introduction standing
+  // ready, then a member whose regard stands low.
+  if (state.circle) {
+    for (const member of state.circle.members) {
+      if (member.account.closedDate !== null) continue;
+      if (standingCounselOf(member)) {
+        const name =
+          circleInvestorById(data, member.investorId)?.name ??
+          member.investorId;
+        return `${name} has sent counsel that stands unfollowed in the Inner Circle. It stands a fortnight from the morning it was dealt, and the neglect lands when the fortnight runs.`;
+      }
+    }
+    const netWorthCents = getNetWorthCents(data, state);
+    for (const investor of data.circleRosters?.[state.circle.era]
+      ?.investors ?? []) {
+      const member = state.circle.members.find(
+        (m) => m.investorId === investor.id
+      );
+      if (member && member.account.closedDate === null) continue;
+      if (
+        introductionStanding(data, state, investor, netWorthCents).meetable
+      ) {
+        return `An introduction stands ready in the Inner Circle: ${investor.name} may be met on the circle page, and an introduction left ninety days untaken withdraws.`;
+      }
+    }
+    for (const member of state.circle.members) {
+      if (member.account.closedDate !== null) continue;
+      if (member.account.standing < 35) {
+        const name =
+          circleInvestorById(data, member.investorId)?.name ??
+          member.investorId;
+        return `${name} stands low in the Inner Circle, his regard at ${member.account.standing}. The circle page states what his regard is wanting.`;
+      }
+    }
   }
 
   if (openIpoCount > 0 && state.dateIndex > 0) {
@@ -3420,6 +3672,185 @@ export function executeKeyClientPendingOrder(
     acct.activeOrder.side,
     acct.activeOrder.shares,
     true
+  );
+}
+
+/* ==================== THE SOCIAL BOOKS' DOORS (Step 8) ==================== */
+
+/** Accepts an investor's terms and seats him in the Inner Circle, the firm's net worth read at this door for the standing-alone road. */
+export function meetCircleInvestor(
+  data: LoadedEraData,
+  state: GameState,
+  investorId: string
+): { state: GameState; ok: boolean; message: string } {
+  return acceptCircleMeeting(
+    data,
+    state,
+    investorId,
+    getNetWorthCents(data, state)
+  );
+}
+
+/** Declines a circle meeting: the ninety-day withdrawal and its naming, where a rival stands seated. */
+export function declineCircleInvestor(
+  data: LoadedEraData,
+  state: GameState,
+  investorId: string
+): { state: GameState; ok: boolean; message: string } {
+  return declineCircleMeeting(data, state, investorId);
+}
+
+/** Seats a circle member's account in a broker's book (null reads as the head broker). */
+export function seatCircleMemberBroker(
+  state: GameState,
+  investorId: string,
+  brokerId: string | null
+): { state: GameState; ok: boolean; message: string } {
+  return seatCircleMember(state, investorId, brokerId);
+}
+
+/**
+ * Full-game Inner Circle trade execution wrapper (Decision 98
+ * segregated wall), priced at this one door exactly as the client
+ * book's trades are priced at theirs.
+ */
+export function placeCircleMemberTrade(
+  data: LoadedEraData,
+  state: GameState,
+  investorId: string,
+  companyID: string,
+  side: "buy" | "sell",
+  shares: number
+): { state: GameState; ok: boolean; message: string } {
+  const company = data.companiesById[companyID];
+  if (!company || !isCompanyTradableOn(company, state.currentDate)) {
+    return {
+      state,
+      ok: false,
+      message: "That company is not currently quoted on the board.",
+    };
+  }
+  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  if (priceQuote === null) {
+    return {
+      state,
+      ok: false,
+      message: "No verified quotation stands for this company today.",
+    };
+  }
+  const principalCents = settleWholeTransactionCents(
+    priceQuote.count,
+    shares,
+    priceQuote.unit
+  );
+  const { cents: commissionCents } = houseCommissionOn(
+    priceQuote.count,
+    shares,
+    priceQuote.unit,
+    state.currentDate,
+    state.commissionRatePercent ?? 100
+  );
+  return executeCircleMemberTrade(
+    data,
+    state,
+    investorId,
+    companyID,
+    side,
+    shares,
+    priceQuote.count,
+    principalCents,
+    commissionCents
+  );
+}
+
+/** Asks a confidant for counsel on one of the three asks (Decision 87), dealt at this door with the morning's quotations. */
+export function askCircleCounsel(
+  data: LoadedEraData,
+  state: GameState,
+  investorId: string,
+  ask: CounselAsk,
+  companyID?: string
+): {
+  state: GameState;
+  ok: boolean;
+  message: string;
+} {
+  const result = dealCircleCounsel(
+    data,
+    state,
+    investorId,
+    ask,
+    companyID,
+    (id) => getPriceQuoteOnDate(data, id, state.currentDate),
+    (id, shares) => {
+      const quote = getPriceQuoteOnDate(data, id, state.currentDate);
+      return quote
+        ? settleWholeTransactionCents(quote.count, shares, quote.unit)
+        : null;
+    }
+  );
+  return { state: result.state, ok: result.ok, message: result.message };
+}
+
+/** Works the counsel standing on a member's page at this morning's price for the named company (an inverted counsel is heeded, and no money moves). */
+export function workCircleCounsel(
+  data: LoadedEraData,
+  state: GameState,
+  investorId: string
+): { state: GameState; ok: boolean; message: string } {
+  const member = state.circle?.members.find(
+    (m) => m.investorId === investorId
+  );
+  const offer = member ? standingCounselOf(member) : null;
+  if (!member || !offer) {
+    return {
+      state,
+      ok: false,
+      message: "No counsel stands on that member's page.",
+    };
+  }
+  if (offer.inverted) {
+    return followCircleCounsel(data, state, investorId, 0, 0, 0);
+  }
+  const company = data.companiesById[offer.companyID];
+  if (!company || !isCompanyTradableOn(company, state.currentDate)) {
+    return {
+      state,
+      ok: false,
+      message: "The company his counsel named is not quoted on the board today.",
+    };
+  }
+  const priceQuote = getPriceQuoteOnDate(
+    data,
+    offer.companyID,
+    state.currentDate
+  );
+  if (priceQuote === null) {
+    return {
+      state,
+      ok: false,
+      message: "No verified quotation stands for the company his counsel named today.",
+    };
+  }
+  const principalCents = settleWholeTransactionCents(
+    priceQuote.count,
+    offer.shares,
+    priceQuote.unit
+  );
+  const { cents: commissionCents } = houseCommissionOn(
+    priceQuote.count,
+    offer.shares,
+    priceQuote.unit,
+    state.currentDate,
+    state.commissionRatePercent ?? 100
+  );
+  return followCircleCounsel(
+    data,
+    state,
+    investorId,
+    priceQuote.count,
+    principalCents,
+    commissionCents
   );
 }
 
@@ -3692,6 +4123,36 @@ export function ensureFullGameBooks(
       eraCloseRecords: next.eraCloseRecords ?? [],
     };
     next = { ...next, eraBaseline: seatEraBaseline(data, next) };
+  }
+  // Step 8 — Social Books: a save written before the social books
+  // stood carries neither. The books seat onto the save at this
+  // door, from the state it carries: the circle opens fresh at the
+  // save's own standing morning, in the era the save stands in, no
+  // warmth carried in — no circle stood in that save's past to
+  // warm one. The street seats as it stands in such a save: no
+  // founding choice was ever put to it, so no street was called
+  // for and none stands, and the book says so on its face
+  // (seatedFromStandingConfig), where a street dealt later can be
+  // told from a street never chosen. No cent moves at the seating:
+  // the social books hold no firm money, and no member account
+  // exists to seat money into.
+  if (!next.circle || !next.rivals) {
+    const standingEra = eraNumberOnDate(data, next.currentDate);
+    next = {
+      ...next,
+      circle:
+        next.circle ??
+        createEmptyCircleBook(standingEra, next.currentDate, null),
+      rivals:
+        next.rivals ??
+        seatRivals(
+          rivalRosterForEra(data, standingEra),
+          firmSeedFor(next),
+          0,
+          next.currentDate,
+          true
+        ),
+    };
   }
   return next;
 }

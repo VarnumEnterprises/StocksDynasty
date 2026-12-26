@@ -21,6 +21,7 @@ interface FoundingScreenProps {
     broker: BrokerAppearance;
     assistantId: AssistantId;
     dataSetId: DataSetId;
+    rivalCount: number;
   }) => void;
 }
 
@@ -85,6 +86,11 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
   // and visible, not selectable, and carries "Coming soon." until
   // line 0.20.x lands the verified packs on the same chains.
   const [dataSetId] = useState<DataSetId>("invented-century");
+  // Decision 23 (Step 8 — Social Books): the founding chooses the
+  // street — none, or one through ten rival houses dealt from the
+  // era's own register. None stands until the founder says
+  // otherwise, the reference build's own default.
+  const [rivalCount, setRivalCount] = useState(0);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -94,6 +100,7 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
       broker,
       assistantId,
       dataSetId,
+      rivalCount,
     });
   };
 
@@ -201,6 +208,58 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
                     opens when the verified packs stand complete.
                   </div>
                 </button>
+              </div>
+            </div>
+
+            <div>
+              <span className="field-label">The Other Houses</span>
+              <div
+                className="choice-stack"
+                role="radiogroup"
+                aria-label="Rival Houses On The Street"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={rivalCount === 0}
+                  className={`choice-card ${rivalCount === 0 ? "selected" : ""}`}
+                  onClick={() => setRivalCount(0)}
+                >
+                  <div className="choice-card-top">
+                    <span>None</span>
+                    <span>An Empty Street</span>
+                  </div>
+                  <div className="choice-card-sub">
+                    No rival houses stand on the street. Business the firm
+                    turns away goes to another house, unnamed.
+                  </div>
+                </button>
+                <div
+                  style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+                  role="presentation"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      role="radio"
+                      aria-checked={rivalCount === count}
+                      className={`pill-btn ${rivalCount === count ? "active" : ""}`}
+                      onClick={() => setRivalCount(count)}
+                    >
+                      {count}
+                    </button>
+                  ))}
+                </div>
+                {rivalCount > 0 && (
+                  <div className="choice-card-sub">
+                    {rivalCount === 1
+                      ? "One rival house is dealt from the era register and stands on the street for the run."
+                      : `${rivalCount} rival houses are dealt from the era register and stand on the street for the run.`}{" "}
+                    Business the firm turns away is named to them, and the
+                    street keeps the ledger of it.
+                  </div>
+                )}
               </div>
             </div>
 

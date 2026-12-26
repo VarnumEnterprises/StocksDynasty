@@ -55,6 +55,8 @@ interface OfficeScreenProps {
   onOpenEraReview: () => void;
   onOpenTrade: (companyID?: string) => void;
   onOpenClients: () => void;
+  onOpenCircle: () => void;
+  onOpenRivals: () => void;
   onOpenNewIssues: (tab?: "newIssues" | "ventureDesk" | "ventureLedger") => void;
   onOpenTray: () => void;
   onOpenTicker: () => void;
@@ -82,6 +84,8 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onOpenEraReview,
   onOpenTrade,
   onOpenClients,
+  onOpenCircle,
+  onOpenRivals,
   onOpenNewIssues,
   onOpenTray,
   onOpenTicker,
@@ -841,6 +845,20 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
             onClick={onOpenEraReview}
           >
             Report Cards
+          </button>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            onClick={onOpenCircle}
+          >
+            Inner Circle
+          </button>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            onClick={onOpenRivals}
+          >
+            The Other Houses
           </button>
           <button
             type="button"
