@@ -16,7 +16,7 @@ src-tauri/target/
 
 # Local logs and environment files
 *.log
-.manus-logs/
+logs/
 .env
 .env.*
 !.env.example

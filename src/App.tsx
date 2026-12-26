@@ -65,14 +65,6 @@ type ActiveDrawer =
   | { kind: "assistant" }
   | { kind: "encyclopedia"; conceptId: string | null };
 
-declare global {
-  interface Window {
-    __manusSetGamePreviewStatus?: (
-      status: "loading" | "ready" | "failed"
-    ) => void;
-  }
-}
-
 export const App: React.FC = () => {
   const [data, setData] = useState<LoadedEraData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -134,7 +126,6 @@ export const App: React.FC = () => {
 
         if (!active) return;
         setData(indexEraData(pack, news, descriptions, clientRoster));
-        window.__manusSetGamePreviewStatus?.("ready");
       } catch (err) {
         if (!active) return;
         setLoadError(
@@ -142,7 +133,6 @@ export const App: React.FC = () => {
             ? err.message
             : "Unable to load Era 1 market data."
         );
-        window.__manusSetGamePreviewStatus?.("failed");
       }
     };
     void loadPacks();
