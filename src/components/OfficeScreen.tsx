@@ -15,6 +15,7 @@ import {
   judgmentStands,
 } from "../engine/marketEngine";
 import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import { rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
@@ -532,9 +533,14 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
               <span className="door-glass-sub">BROKERAGE OFFICE</span>
             </div>
 
-            {/* Live Founding Roster on the Pin-Card Staff Directory beside the Door */}
+            {/* Live Roster on the Pin-Card Staff Directory beside the Door:
+                the head broker first, then every broker the firm has
+                hired in roster order (Step 7 — Staffing and Broker
+                Pay), then the assistant at the desk beside. */}
             <div
-              className="staff-directory-overlay"
+              className={`staff-directory-overlay${
+                rosterOf(state).brokers.length > 1 ? " many" : ""
+              }`}
               style={directoryStyle}
               aria-hidden="true"
             >
@@ -542,6 +548,14 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
                 <strong>Partner</strong>
                 <span>Head Broker</span>
               </div>
+              {rosterOf(state)
+                .brokers.filter((broker) => !broker.isHeadBroker)
+                .map((broker) => (
+                  <div className="dir-slot" key={broker.id}>
+                    <strong>{broker.name}</strong>
+                    <span>Broker</span>
+                  </div>
+                ))}
               <div className="dir-slot">
                 <strong>{assistant.shortName}</strong>
                 <span>{assistant.roleTitle.split(" ")[0]}</span>

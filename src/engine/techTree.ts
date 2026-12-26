@@ -10,6 +10,7 @@ import {
   formatMoney,
   wholeMonthsBetweenIso,
 } from "./formatting";
+import { brokerCountOf } from "./staffing";
 import type { GameState, LedgerEntry, TechHolding, TechTreeState, WeekNotice } from "./types";
 
 /**
@@ -49,13 +50,12 @@ export function techHoldingFor(
  * household: the desks the room holds — the head desk first,
  * then a seat for each broker's desk standing in the room
  * (Decisions 190 and 222: the chain capped by the desks the
- * room holds). This build's room holds the head broker's desk
- * alone — the roster that seats further desks is Step 7's
- * machinery — so the cap reads one, at this one choice point,
- * and widens where the room gains desks.
+ * room holds). The cap reads the roster at this one choice
+ * point (Step 7 — Staffing and Broker Pay): the head broker's
+ * desk alone reads one, and every hire seats another desk.
  */
-export function techSeatCap(_state: GameState): number {
-  return 1;
+export function techSeatCap(state: GameState): number {
+  return Math.max(1, brokerCountOf(state));
 }
 
 /**

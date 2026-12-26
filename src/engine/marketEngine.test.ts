@@ -706,9 +706,20 @@ describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", ()
     expect(bought.ok).toBe(true);
     // A firm under the watch, its owing standing beyond a drained cash
     // drawer, holding a book the sale of which can raise the owing.
+    // (Step 7 — Staffing and Broker Pay: the standing owing stands on
+    // the head broker's own payroll line, where the roster carries
+    // it; the record's aggregate reads the same figure, as the
+    // settlement maintains it. The fixture seats it there, where
+    // the single-line fixture of Step 1 wrote the record alone.)
     let s: GameState = {
       ...bought.state,
       cashCents: 0,
+      staffing: {
+        brokers: bought.state.staffing.brokers.map((broker) => ({
+          ...broker,
+          salaryOwedCents: WEEKLY_BROKER_SALARY_CENTS,
+        })),
+      },
       bankruptcy: {
         ...createEmptyBankruptcyState(),
         payrollOwedCents: WEEKLY_BROKER_SALARY_CENTS,

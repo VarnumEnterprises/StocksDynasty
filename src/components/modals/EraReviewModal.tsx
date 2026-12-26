@@ -219,10 +219,20 @@ const EraCardView: React.FC<{
       <section className="era-card-section">
         <SectionHead title="The House" band={bands.house} />
         <p className="era-note">
-          The head broker kept the desk through the era, with{" "}
-          {assistant.fullName}, {assistant.roleTitle}, at the desk beside.
-          The house stood single handed, as every house in this building
-          of the game stands until the brokers' desks are built.
+          {(record.brokerCountAtClose ?? 1) > 1 ? (
+            <>
+              The house stood {record.brokerCountAtClose} brokers strong
+              at the era's close: the head broker and the brokers the
+              firm had hired at their desks, with {assistant.fullName},{" "}
+              {assistant.roleTitle}, at the desk beside.
+            </>
+          ) : (
+            <>
+              The head broker kept the desk through the era, with{" "}
+              {assistant.fullName}, {assistant.roleTitle}, at the desk
+              beside. The house stood single handed at the close.
+            </>
+          )}
         </p>
       </section>
 

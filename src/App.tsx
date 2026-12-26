@@ -37,6 +37,11 @@ import {
   placeKeyClientTrade,
   saveGameToStorage,
 } from "./engine/marketEngine";
+import {
+  hireBroker,
+  seatKeyClient,
+  seatPooledBook,
+} from "./engine/staffing";
 import { returnTechNode, takeTechNode } from "./engine/techTree";
 import type {
   AssistantId,
@@ -450,6 +455,34 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleHireBroker = (candidateId: string) => {
+    if (!gameState) return;
+    const res = hireBroker(gameState, candidateId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleSeatKeyClient = (clientId: string, brokerId: string) => {
+    if (!gameState) return;
+    const res = seatKeyClient(gameState, clientId, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleSeatPooled = (brokerId: string) => {
+    if (!gameState) return;
+    const res = seatPooledBook(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
   const handleOpenPaper = () => {
     periodAudio.playPaperFold();
     setPaperOpen(true);
@@ -627,6 +660,9 @@ export const App: React.FC = () => {
           onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
           onCarryOn={handleCarryOn}
           onBeginAgain={handleBeginAgain}
+          onHireBroker={handleHireBroker}
+          onSeatKeyClient={handleSeatKeyClient}
+          onSeatPooled={handleSeatPooled}
           onClose={() => setActiveFolio(null)}
         />
       )}

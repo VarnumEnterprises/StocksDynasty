@@ -287,6 +287,17 @@ export interface KeyClientBookAccount {
   id: string;
   joinedDate: string;
   closedDate: string | null;
+  /**
+   * The broker whose book this account stands in (Step 7 —
+   * Staffing and Broker Pay; Decisions 34, 93): the roster id
+   * of the serving broker, written only when the player seats
+   * the account away from the head broker. Absent or null
+   * reads as the head broker's book, so a book written before
+   * the roster stood keeps its shape entire — every account
+   * stood in the head broker's book then, and stands there
+   * still until the player moves it.
+   */
+  brokerId?: string | null;
   /** 0..100 relationship standing governed by Decision 94 Conduct Law */
   standing: number;
   /** Strictly segregated client cash — never commingled with firm cashCents */
@@ -304,6 +315,8 @@ export interface PooledBookState {
   combinedFundsCents: number;
   standing: number;
   flavor: string;
+  /** The broker whose book the pooled book stands in, under the same discipline as a key account's seating (Step 7): written only when set; absent or null reads as the head broker's book. */
+  brokerId?: string | null;
 }
 
 export interface ClientBookState {
@@ -463,6 +476,28 @@ export interface WeekNotice {
  * and the payroll owing in its two parts. The record keeps them so the
  * statement of the judgment survives the save.
  */
+/**
+ * One broker's payroll claim as a judgment's morning froze it
+ * (Step 7 — Staffing and Broker Pay; Decision 105): the salary
+ * owing and the commission-share owing standing on that
+ * broker's own payroll line when the judgment landed. The
+ * Carry On settlement reads the wage priority from these
+ * claims, broker by broker — the window cut and the era cap
+ * applied to each broker's own owing, never to the firm's
+ * aggregate. A judgment written before the roster stood
+ * carries no claims; its settlement reads the judgment's own
+ * two owing figures as one claim in the head broker's name,
+ * the single-line reading the road was built under.
+ */
+export interface WageClaim {
+  brokerId: string;
+  brokerName: string;
+  /** Salary standing owing on this broker's line, in cents. */
+  salaryOwedCents: number;
+  /** Commission share standing owing on this broker's line, in cents. */
+  shareOwedCents: number;
+}
+
 export interface BankruptcyJudgment {
   /** The morning the judgment landed: a step settlement's own morning. */
   judgedOn: string;
@@ -474,8 +509,10 @@ export interface BankruptcyJudgment {
   salaryOwedCents: number;
   /** The fixture rent standing owing, in cents (Step 3 — Fixture Economics): the lease charges the settlements could not pay, read by the judgment beside the payroll owing. */
   leaseOwedCents: number;
-  /** The payroll commission share standing owing, in cents (no share machinery stands in this build; the part reads zero). */
+  /** The payroll commission share standing owing, in cents: the sum of the roster's share owing parts (Step 7 — the share machinery stands on the roster now, and this part reads what it reads). */
   shareOwedCents: number;
+  /** The per-broker claims the judgment froze, in roster order (Step 7; Decision 105): the Carry On wage priority reads them broker by broker. Absent on a judgment written before the roster stood. */
+  wageClaims?: WageClaim[];
   /** Whether this judgment stands on the capital test (Decision 109, from 1943) rather than the payment test. Era 1 knows the payment test alone, so the reading stands false. */
   capitalTest: boolean;
   /** Whether this judgment CLOSES the firm (Decision 255): it found the firm with nothing left to settle with. */
@@ -500,8 +537,10 @@ export interface BankruptcyEvent {
  * failures the firm carries.
  */
 export interface BankruptcyState {
-  /** The payroll salary standing owing, in cents: what the settlements could not pay. */
+  /** The payroll salary standing owing, in cents: what the settlements could not pay. Since the roster stood (Step 7) this is the maintained sum of the roster's salary owing parts, kept so the road's reading stands where it always stood; the roster's own lines govern. */
   payrollOwedCents: number;
+  /** The payroll commission share standing owing, in cents (Step 7): the maintained sum of the roster's share owing parts, read by the judgment beside the salary owing exactly as the lease owing is read. A record written before the roster stood carries none and reads zero. */
+  shareOwedCents?: number;
   /** The morning the grace watch began, or null where no watch stands. */
   owingWatchSince: string | null;
   /** The settlement the watch had run through when it began: a further settlement must run past this morning before judgment can fall. */
@@ -578,6 +617,43 @@ export interface TechTreeState {
 }
 
 /**
+ * One broker on the firm's roster (Step 7 — Staffing and
+ * Broker Pay; Decisions 34, 93, 105): the head broker first,
+ * then each broker the firm has hired, in the order they
+ * joined. Each broker is a payroll line of their own — the
+ * weekly settlement pays every line at the standing wage and
+ * the share of its own book, and what the cash cannot cover
+ * stands owing on the line, in its salary and share parts.
+ */
+export interface StaffBroker {
+  /** The broker's stable id: "head-broker" for the head broker; a hired broker's candidate id. */
+  id: string;
+  /** The broker's name, as the office prints it. The head broker stands under his office style — this build takes no broker's name at the founding, the firm name being the player's naming act. */
+  name: string;
+  /** Whether this entry is the firm's head broker — the founding entry of every roster, and the book every account stands in until hires divide it. */
+  isHeadBroker: boolean;
+  /** The morning the broker joined the roster: the founding morning for the head broker, the hiring's morning for a hire. */
+  hiredOn: string;
+  /** The gross commissions this broker's book has produced since the last settlement, in cents: the tally the settlement pays the share on, written at the working of each client order on an account the broker serves, and read to zero at each settlement — settled into pay or into owing, never carried twice. */
+  periodCommissionCents: number;
+  /** Salary that fell due at settlements the firm's cash could not cover, in cents: carried as owing on this line, and paid first at the next settlement, ahead of the period's own share. */
+  salaryOwedCents: number;
+  /** Commission share that fell due at settlements the firm's cash could not cover, in cents: carried as owing beside the salary, and paid after salary — wages before the split, the era's own order. */
+  shareOwedCents: number;
+}
+
+/**
+ * The firm's roster (Step 7): every broker on staff, in
+ * roster order — the head broker first, then the hires in the
+ * order they joined. The payroll settles in this order, the
+ * wage priority reads in this order, and the House standing
+ * counts this book.
+ */
+export interface StaffingState {
+  brokers: StaffBroker[];
+}
+
+/**
  * The founding data-set selection (Decision 257, as amended at the
  * selection surface by Decision 257's own terms): the Invented
  * Century stands selectable; Real World Data stands named and
@@ -630,6 +706,8 @@ export interface GameState {
   radioOwned: boolean;
   /** The morning the radio console was bought, or null. */
   radioPurchasedDate: string | null;
+  /** The firm's roster of brokers (Step 7 — Staffing and Broker Pay; Decisions 34, 93): the head broker and every hire, each a payroll line of their own. */
+  staffing: StaffingState;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** Full-game New Issues Desk book (Mockup 50, Decisions 231–240) */
@@ -719,6 +797,8 @@ export interface EraCloseRecord {
   keyClientsClosedNames: string[];
   judgmentsInEra: number;
   carryOnsInEra: number;
+  /** The brokers on staff at the era's close (Step 7): the House band reads the roster from this figure, frozen with the record. A record frozen before the roster stood carries none and reads one — the head broker alone, the standing it was frozen under. */
+  brokerCountAtClose?: number;
   /** Null when the loaded packs carry no benchmark series. */
   benchmark: BenchmarkStanding | null;
 }

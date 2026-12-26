@@ -30,6 +30,16 @@ import {
   reconcileVentureBookStep,
   resolvePackOfferings,
 } from "./offeringsAndVentures";
+import {
+  HEAD_BROKER_ID,
+  HEAD_BROKER_NAME,
+  brokerPayRuleOn,
+  createStaffingState,
+  rosterOf,
+  settleWeeklyPayroll,
+  wageClaimsFromRoster,
+  wagePriorityClaimCents,
+} from "./staffing";
 import { techNodeById } from "../data/techTree";
 import {
   createEmptyTechTreeState,
@@ -78,6 +88,7 @@ import type {
   TechHolding,
   TechTreeState,
   TradePreview,
+  WageClaim,
   WeekNotice,
 } from "./types";
 
@@ -201,6 +212,7 @@ export const BANKRUPTCY_STANDING_CEILING = 20;
 export function createEmptyBankruptcyState(): BankruptcyState {
   return {
     payrollOwedCents: 0,
+    shareOwedCents: 0,
     owingWatchSince: null,
     owingWatchSettledThrough: null,
     pendingJudgment: null,
@@ -1581,6 +1593,9 @@ export function computeEraClose(
     keyClientsClosedNames,
     judgmentsInEra,
     carryOnsInEra,
+    // The House standing's count, frozen with the record
+    // (Step 7): the roster as the era's close leaves it.
+    brokerCountAtClose: rosterOf(state).brokers.length,
     benchmark: readBenchmarkStanding(
       data,
       baseline.openingDate,
@@ -1686,6 +1701,9 @@ export function createNewGame(
     cumulativeCommissionsPaidCents: 0,
     cumulativeSalariesPaidCents: 0,
     cumulativeClientCommissionsCents: 0,
+    // The roster (Step 7 — Staffing and Broker Pay): the head
+    // broker alone at the founding, his line clean.
+    staffing: createStaffingState(firstDate),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2408,36 +2426,26 @@ export function advanceOneWeek(
     });
   }
 
-  // 1. The weekly payroll settlement (Decisions 93, 98–106): the standing
-  // owing is paid down before the new week's dues, from the cash as it
-  // stands; what the cash cannot cover stands owing — the payroll owing
-  // the bankruptcy road reads at step 9. The settlement never takes the
-  // cash below nothing for the payroll's sake: an unpaid settlement
-  // accrues as owing instead of driving the cash negative.
+  // 1. The weekly payroll settlement (Decisions 93, 98–106; Step 7 —
+  // Staffing and Broker Pay): the roster settles per broker, in
+  // roster order — standing salary owing and the week's salary first,
+  // then standing share owing and the period's share of the broker's
+  // own book — from the cash as it stands; what the cash cannot cover
+  // stands owing on the broker's own line, in its salary and share
+  // parts: the payroll owing the bankruptcy road reads at step 10, in
+  // the aggregates the settlement returns. The settlement never takes
+  // the cash below nothing for the payroll's sake: an unpaid
+  // settlement accrues as owing instead of driving the cash negative.
   const openingBankruptcy =
     state.bankruptcy ?? createEmptyBankruptcyState();
-  const payrollDueCents =
-    openingBankruptcy.payrollOwedCents + WEEKLY_BROKER_SALARY_CENTS;
-  const payrollPaidCents = Math.min(
-    Math.max(state.cashCents, 0),
-    payrollDueCents
-  );
-  let nextCash = state.cashCents - payrollPaidCents;
-  const nextPayrollOwedCents = payrollDueCents - payrollPaidCents;
+  const payroll = settleWeeklyPayroll(state, toDate);
+  let nextCash = payroll.cashCents;
+  const nextStaffing = payroll.staffing;
+  const nextPayrollOwedCents = payroll.salaryOwedCents;
+  const nextPayrollShareOwedCents = payroll.shareOwedCents;
   const nextSalaries =
-    state.cumulativeSalariesPaidCents + payrollPaidCents;
-  newFirmEntries.push({
-    id: `salary-${toDate}`,
-    date: toDate,
-    category: "salary",
-    summary:
-      nextPayrollOwedCents > 0
-        ? `Weekly office salary settled in part: ${formatMoney(payrollPaidCents)} paid, and ${formatMoney(nextPayrollOwedCents)} stands owing on the payroll.`
-        : payrollPaidCents > WEEKLY_BROKER_SALARY_CENTS
-          ? `Weekly office salary settled: ${formatMoney(payrollPaidCents)}, clearing the payroll owing in full.`
-          : `Weekly office salary settled: ${formatMoney(WEEKLY_BROKER_SALARY_CENTS)}.`,
-    cashDeltaCents: -payrollPaidCents,
-  });
+    state.cumulativeSalariesPaidCents + payroll.paidCents;
+  newFirmEntries.push(payroll.entry);
 
   // 1b. The fixture lease settlement (Step 3 — Fixture Economics;
   // Decisions 95, 107, 194): the rents settle monthly with the
@@ -2614,6 +2622,7 @@ export function advanceOneWeek(
       (state.cumulativeRealizedGainsCents ?? 0) +
       firmBook.realizedGainsCents,
     cumulativeSalariesPaidCents: nextSalaries,
+    staffing: nextStaffing,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -2628,6 +2637,7 @@ export function advanceOneWeek(
     bankruptcy: {
       ...openingBankruptcy,
       payrollOwedCents: nextPayrollOwedCents,
+      shareOwedCents: nextPayrollShareOwedCents,
     },
     eraComplete,
   };
@@ -2643,10 +2653,14 @@ export function advanceOneWeek(
     if (judgment) {
       const raisableCents =
         judgment.cashCents + judgment.holdingsValueCents;
+      const payrollOwingText =
+        judgment.shareOwedCents > 0
+          ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents + judgment.shareOwedCents)} — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
+          : `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}`;
       const owingText =
         judgment.leaseOwedCents > 0
-          ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)} and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
-          : `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents)}`;
+          ? `${payrollOwingText} and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
+          : payrollOwingText;
       const judgmentText = judgment.closesFirm
         ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
         : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
@@ -2843,11 +2857,15 @@ export function evaluateBankruptcy(
     return { bankruptcy: record, judgmentLanded: false };
   }
   // The settlement trigger reads the whole owing standing in the
-  // house book: the payroll owing and the fixture rent owing
-  // beside it (Step 3 — Fixture Economics). An unpaid month of
-  // rent opens the watch exactly as an unpaid payroll does.
+  // house book: the payroll owing — salary and commission share
+  // alike, the share standing on the roster's own lines since
+  // Step 7 — and the fixture rent owing beside it (Step 3 —
+  // Fixture Economics). An unpaid month of rent opens the watch
+  // exactly as an unpaid payroll does.
   const owing =
-    record.payrollOwedCents + (state.fixtures?.leaseOwedCents ?? 0);
+    record.payrollOwedCents +
+    (record.shareOwedCents ?? 0) +
+    (state.fixtures?.leaseOwedCents ?? 0);
   if (owing <= 0) {
     return {
       bankruptcy: {
@@ -2896,7 +2914,12 @@ export function evaluateBankruptcy(
     holdingsValueCents: holdingsValue,
     salaryOwedCents: record.payrollOwedCents,
     leaseOwedCents: state.fixtures?.leaseOwedCents ?? 0,
-    shareOwedCents: 0,
+    // The share owing stands on the judgment beside the salary
+    // (Step 7): the record's aggregate is the roster's own sum,
+    // and the claims the judgment freezes carry each broker's
+    // parts for the Carry On priority to read.
+    shareOwedCents: record.shareOwedCents ?? 0,
+    wageClaims: wageClaimsFromRoster(state),
     capitalTest: false,
     closesFirm,
   };
@@ -2997,25 +3020,45 @@ export function applyCarryOn(
     holdings: [],
   };
 
-  // The wage priority is paid first (Decision 105): the claim is the
-  // owing of the last three months — thirteen weekly paydays at the
-  // payroll's standing rule — capped per broker at the era statute's
-  // figure, and it is paid from the cash the sale raised before the
-  // firm keeps anything. This build carries one payroll line, the head
-  // broker's salary, so the one claim stands in the one broker's name;
-  // the cap and the window key at their choice points in the constants
-  // above, exactly where a fuller roster will read them per broker.
-  const salaryWindowCents =
-    wagePriorityWindowWeeksOn(judgedOn) * WEEKLY_BROKER_SALARY_CENTS;
-  const claimCents = Math.min(
-    wagePriorityCapCentsOn(judgedOn),
-    Math.min(judgment.salaryOwedCents, salaryWindowCents) +
-      judgment.shareOwedCents
+  // The wage priority is paid first (Decision 105): each broker's
+  // claim is the owing of the standing window — the window's weekly
+  // paydays at the standing wage — with the share owing beside it,
+  // capped per broker at the era statute's figure; the claims are
+  // paid in roster order from the cash the sale raised, before the
+  // firm keeps anything, and what the raised cash cannot reach is
+  // discharged with the rest. The judgment carries the claims it
+  // froze (Step 7 — Staffing and Broker Pay), and the cap and the
+  // window key at their choice points above. A judgment written
+  // before the roster stood carries no claims: its two owing
+  // figures read as the one claim in the head broker's name — the
+  // single-line reading this road was built under, kept entire.
+  const wageClaims: WageClaim[] = judgment.wageClaims ?? [
+    {
+      brokerId: HEAD_BROKER_ID,
+      brokerName: HEAD_BROKER_NAME,
+      salaryOwedCents: judgment.salaryOwedCents,
+      shareOwedCents: judgment.shareOwedCents,
+    },
+  ];
+  const wageCapCents = wagePriorityCapCentsOn(judgedOn);
+  const wageWindowWeeks = wagePriorityWindowWeeksOn(judgedOn);
+  const wageWeeklyCents = brokerPayRuleOn(judgedOn).weeklySalaryCents;
+  let priorityPaidCents = 0;
+  for (const claim of wageClaims) {
+    const claimCents = wagePriorityClaimCents(
+      claim,
+      wageCapCents,
+      wageWindowWeeks,
+      wageWeeklyCents
+    );
+    const paidHere = Math.min(claimCents, Math.max(nextCash, 0));
+    nextCash -= paidHere;
+    priorityPaidCents += paidHere;
+  }
+  const totalOwedCents = wageClaims.reduce(
+    (sum, claim) => sum + claim.salaryOwedCents + claim.shareOwedCents,
+    0
   );
-  const priorityPaidCents = Math.min(claimCents, Math.max(nextCash, 0));
-  nextCash -= priorityPaidCents;
-  const totalOwedCents =
-    judgment.salaryOwedCents + judgment.shareOwedCents;
   const dischargedCents = totalOwedCents - priorityPaidCents;
 
   // The standing is lost: every open key client's standing falls to the
@@ -3091,6 +3134,19 @@ export function applyCarryOn(
     // purchases alike — goes with the rooms, and the new rooms
     // open with nothing taken.
     techTree: createEmptyTechTreeState(),
+    // The payroll's own book opens clean (Step 7): the priority
+    // paid what it paid and the rest of the owing stands
+    // discharged with the rest of the old book — every roster
+    // line's owing reads zero and every tally stands cleared,
+    // the roster itself standing entire into the new rooms.
+    staffing: {
+      brokers: rosterOf(state).brokers.map((broker) => ({
+        ...broker,
+        periodCommissionCents: 0,
+        salaryOwedCents: 0,
+        shareOwedCents: 0,
+      })),
+    },
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
     // The liquidation realizes the book's gains and losses entire:
@@ -3104,6 +3160,7 @@ export function applyCarryOn(
     bankruptcy: {
       ...record,
       payrollOwedCents: 0,
+      shareOwedCents: 0,
       owingWatchSince: null,
       owingWatchSettledThrough: null,
       pendingJudgment: null,
@@ -3528,6 +3585,41 @@ export function ensureFullGameBooks(
   // save already carrying the tree book passes untouched.
   if (!next.techTree) {
     next = { ...next, techTree: seatTechTreeFromLegacyFields(next) };
+  }
+  // Step 7 — Staffing and Broker Pay: a save written while the
+  // payroll stood as one line carries no roster, and its whole
+  // standing payroll owing stands on the bankruptcy record's
+  // single aggregate. The roster seats onto the save at this
+  // door: the head broker alone — the only broker such a save
+  // has ever had — carrying the standing aggregate as his own
+  // salary owing, so the next settlement pays it on his line
+  // exactly as the single-line settlement would have paid it.
+  // No cent moves at the seating: the aggregate and the line
+  // read the same figure, and the record's share part — which
+  // no save of that era carries — opens at zero. A save already
+  // carrying the roster passes untouched; a record carrying the
+  // roster but no share part reads its share as zero.
+  if (!next.staffing) {
+    const standingOwing = next.bankruptcy?.payrollOwedCents ?? 0;
+    const headBroker = createStaffingState(next.currentDate).brokers[0]!;
+    next = {
+      ...next,
+      staffing: {
+        brokers: [{ ...headBroker, salaryOwedCents: standingOwing }],
+      },
+      bankruptcy: {
+        ...(next.bankruptcy ?? createEmptyBankruptcyState()),
+        shareOwedCents: next.bankruptcy?.shareOwedCents ?? 0,
+      },
+    };
+  } else if (
+    next.bankruptcy &&
+    next.bankruptcy.shareOwedCents === undefined
+  ) {
+    next = {
+      ...next,
+      bankruptcy: { ...next.bankruptcy, shareOwedCents: 0 },
+    };
   }
   if (!next.clientBook) {
     const seeded = seedClientBook(data.clientRoster, next.tier, openingDate);

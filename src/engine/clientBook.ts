@@ -3,6 +3,11 @@ import {
   formatMoney,
   formatQuotationOnDate,
 } from "./formatting";
+import {
+  accrueCommissionToBroker,
+  brokerIdOfAccount,
+  rosterOf,
+} from "./staffing";
 import type {
   ClientBookState,
   ClientControlStyle,
@@ -975,6 +980,17 @@ export function executeKeyClientTrade(
       cashCents: state.cashCents + commissionCents,
       cumulativeClientCommissionsCents:
         state.cumulativeClientCommissionsCents + commissionCents,
+      // The commission follows the account (Decision 93): the
+      // serving broker's period tally takes it, and the payroll
+      // settlement pays the share on his own book. Every client
+      // trade settles through this one door — the direct trade
+      // and the pending-order execution alike — so the tally
+      // lives here and nowhere else.
+      staffing: accrueCommissionToBroker(
+        rosterOf(state),
+        brokerIdOfAccount(acct),
+        commissionCents
+      ),
       history: [firmEntry, ...state.history],
       clientBook: {
         ...state.clientBook,

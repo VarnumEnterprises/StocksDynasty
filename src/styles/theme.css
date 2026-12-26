@@ -2238,6 +2238,15 @@ button.assistant-whisper:hover {
   color: #2c2015;
 }
 
+/* A roster past its founding line (Step 7): the pin-cards share
+   the board's height between them instead of standing at the
+   founding slots' measure, so a full house still fits the card. */
+.staff-directory-overlay.many .dir-slot {
+  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 .dir-slot strong {
   font-size: 0.54cqw;
   font-weight: 800;

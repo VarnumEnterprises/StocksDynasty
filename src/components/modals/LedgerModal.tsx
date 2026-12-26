@@ -15,6 +15,13 @@ import {
   formatQuotationOnDate,
   formatSignedMoney,
 } from "../../engine/formatting";
+import {
+  brokerIdOfAccount,
+  brokerIdOfPooled,
+  brokerPayRuleOn,
+  rosterOf,
+  staffingBoard,
+} from "../../engine/staffing";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
@@ -30,6 +37,9 @@ interface LedgerModalProps {
   onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
+  onHireBroker: (candidateId: string) => void;
+  onSeatKeyClient: (clientId: string, brokerId: string) => void;
+  onSeatPooled: (brokerId: string) => void;
   onClose: () => void;
 }
 
@@ -44,12 +54,47 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onOpenEraReview,
   onCarryOn,
   onBeginAgain,
+  onHireBroker,
+  onSeatKeyClient,
+  onSeatPooled,
   onClose,
 }) => {
-  const [tab, setTab] = useState<"holdings" | "history" | "summary">(
+  const [tab, setTab] = useState<"holdings" | "history" | "summary" | "staffing">(
     state.eraComplete || judgmentStands(state) ? "summary" : "holdings"
   );
   const judgment = state.bankruptcy.pendingJudgment;
+
+  // The staffing standing (Step 7 — Staffing and Broker Pay): the
+  // roster, this month's board, and the seating of the books, all
+  // read off the standing state.
+  const staffing = rosterOf(state);
+  const payRule = brokerPayRuleOn(state.currentDate);
+  const board = staffingBoard(state, state.currentDate);
+  const clientNameOf = (clientId: string) =>
+    data.clientRoster.clients.find((c) => c.id === clientId)?.name ??
+    clientId;
+  const bookServedLine = (brokerId: string): string => {
+    const parts: string[] = [];
+    for (const account of state.clientBook.keyClients) {
+      if (
+        account.closedDate === null &&
+        brokerIdOfAccount(account) === brokerId
+      ) {
+        parts.push(clientNameOf(account.id));
+      }
+    }
+    if (brokerIdOfPooled(state.clientBook.pooled) === brokerId) {
+      parts.push("the pooled book");
+    }
+    return parts.length > 0 ? parts.join(", ") : "No accounts seated yet";
+  };
+  const owingLine = (salaryOwed: number, shareOwed: number): string => {
+    if (salaryOwed <= 0 && shareOwed <= 0) return "—";
+    const parts: string[] = [];
+    if (salaryOwed > 0) parts.push(`${formatMoney(salaryOwed)} salary`);
+    if (shareOwed > 0) parts.push(`${formatMoney(shareOwed)} share`);
+    return parts.join(" · ");
+  };
 
   const unit = getPackPriceUnit(data, state.currentDate);
   const holdingsValue = getHoldingsMarketValueCents(
@@ -140,6 +185,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           onClick={() => setTab("summary")}
         >
           Era Standing
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "staffing"}
+          className={`tab-btn ${tab === "staffing" ? "active" : ""}`}
+          onClick={() => setTab("staffing")}
+        >
+          Staffing ({staffing.brokers.length})
         </button>
       </div>
 
@@ -237,6 +291,132 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
         </table>
       )}
 
+      {tab === "staffing" && (
+        <div>
+          <div className="notice-box">
+            House pay, under the rules in force today:{" "}
+            {formatMoney(payRule.weeklySalaryCents)} a week in salary to
+            each broker on the roster, and{" "}
+            {payRule.shareNumerator === 1 && payRule.shareDenominator === 3
+              ? "one third"
+              : `${payRule.shareNumerator} of every ${payRule.shareDenominator}`}{" "}
+            of the commissions on the broker's own book. The payroll
+            settles every week, broker by broker: salary owing first,
+            then the share.
+          </div>
+
+          <table className="ledger-table">
+            <thead>
+              <tr>
+                <th>Broker</th>
+                <th>Book Served</th>
+                <th className="num">Commissions This Period</th>
+                <th className="num">Standing Owing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {staffing.brokers.map((broker) => (
+                <tr key={broker.id}>
+                  <td>
+                    <strong>{broker.name}</strong>
+                    {broker.isHeadBroker ? " · Head Broker" : " · Broker"}
+                  </td>
+                  <td>{bookServedLine(broker.id)}</td>
+                  <td className="num">
+                    {formatMoney(broker.periodCommissionCents)}
+                  </td>
+                  <td className="num">
+                    {owingLine(broker.salaryOwedCents, broker.shareOwedCents)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h4 style={{ margin: "18px 0 6px" }}>
+            Looking For A Place — This Month's Board
+          </h4>
+          {board.length === 0 ? (
+            <div className="notice-box">
+              Every candidate in the pool already stands on the roster.
+            </div>
+          ) : (
+            <table className="ledger-table">
+              <tbody>
+                {board.map((candidate) => (
+                  <tr key={candidate.id}>
+                    <td>
+                      <strong>{candidate.name}</strong>
+                      <div>{candidate.note}</div>
+                    </td>
+                    <td className="num">
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={() => onHireBroker(candidate.id)}
+                      >
+                        Hire
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          <h4 style={{ margin: "18px 0 6px" }}>The Seating Of The Books</h4>
+          <table className="ledger-table">
+            <tbody>
+              {state.clientBook.keyClients
+                .filter((account) => account.closedDate === null)
+                .map((account) => (
+                  <tr key={account.id}>
+                    <td>{clientNameOf(account.id)}</td>
+                    <td className="num">
+                      <select
+                        aria-label={`Broker serving ${clientNameOf(account.id)}`}
+                        value={brokerIdOfAccount(account)}
+                        onChange={(e) =>
+                          onSeatKeyClient(account.id, e.target.value)
+                        }
+                      >
+                        {staffing.brokers.map((broker) => (
+                          <option key={broker.id} value={broker.id}>
+                            {broker.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              <tr>
+                <td>The Pooled Book</td>
+                <td className="num">
+                  <select
+                    aria-label="Broker serving the pooled book"
+                    value={brokerIdOfPooled(state.clientBook.pooled)}
+                    onChange={(e) => onSeatPooled(e.target.value)}
+                  >
+                    {staffing.brokers.map((broker) => (
+                      <option key={broker.id} value={broker.id}>
+                        {broker.name}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style={{ margin: "12px 0 0" }}>
+            A broker once hired stands on the roster. The house rules
+            no terms for letting a broker go — what he would be owed,
+            and where his book would go — and no such control stands
+            here until those terms are settled.
+          </p>
+        </div>
+      )}
+
       {tab === "summary" && (
         <div>
           {state.eraComplete && (
@@ -264,7 +444,13 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               <h4>The Firm Cannot Meet Its Obligations</h4>
               <p style={{ margin: "0 0 8px" }}>
                 Judgment fell on {formatDateMedium(judgment.judgedOn)}. The
-                payroll stands owing at {formatMoney(judgment.salaryOwedCents)}
+                payroll stands owing at{" "}
+                {formatMoney(
+                  judgment.salaryOwedCents + judgment.shareOwedCents
+                )}
+                {judgment.shareOwedCents > 0
+                  ? ` — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
+                  : ""}
                 {judgment.leaseOwedCents > 0
                   ? ` and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
                   : ""}
@@ -371,7 +557,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 </td>
               </tr>
               <tr>
-                <td>Office Salaries Settled ($10.00 / Week)</td>
+                <td>Broker Pay Settled (Salary And Commission Share)</td>
                 <td className="num val-down">
                   -{formatMoney(state.cumulativeSalariesPaidCents)}
                 </td>

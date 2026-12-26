@@ -23,6 +23,12 @@ import {
   formatQuotationOnDate,
   formatSignedMoney,
 } from "../../engine/formatting";
+import {
+  HEAD_BROKER_ID,
+  brokerIdOfAccount,
+  rosterOf,
+  staffBrokerFor,
+} from "../../engine/staffing";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
@@ -340,6 +346,23 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                 <p className="client-bio-para" style={{ marginBottom: 0 }}>
                   <strong>Standing Instructions:</strong>{" "}
                   {selectedRecord.instruction}
+                </p>
+                <p
+                  className="client-bio-para"
+                  style={{ marginBottom: 0, marginTop: 8 }}
+                >
+                  <strong>Served By:</strong>{" "}
+                  {staffBrokerFor(
+                    rosterOf(state),
+                    brokerIdOfAccount(selectedAccount)
+                  )?.name ?? "The Head Broker"}
+                  {" — "}
+                  the account stands in{" "}
+                  {brokerIdOfAccount(selectedAccount) === HEAD_BROKER_ID
+                    ? "the head broker's"
+                    : "this broker's"}{" "}
+                  book, and its commissions follow it. The seating is
+                  kept in the Ledger's Staffing book.
                 </p>
               </section>
 

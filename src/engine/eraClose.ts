@@ -216,10 +216,14 @@ export function eraCardBands(era: number, inputs: EraBandInputs): EraBands {
 }
 
 /**
- * The bands a frozen record carries. The House reads one broker —
- * the head broker alone; staffing is a later step's machinery —
- * and the Inner Circle reads its weakest word, no circle standing
- * in this build yet.
+ * The bands a frozen record carries. The House reads the roster
+ * count the record froze at its close (Step 7 — Staffing and
+ * Broker Pay): three brokers or more at the top word, two in
+ * the middle, the head broker alone at the bottom (Decision
+ * 101). A record frozen before the roster stood carries no
+ * count and reads one — the standing it was frozen under. The
+ * Inner Circle reads its weakest word, no circle standing in
+ * this build yet.
  */
 export function recordBands(record: EraCloseRecord): EraBands {
   return eraCardBands(record.era, {
@@ -227,7 +231,7 @@ export function recordBands(record: EraCloseRecord): EraBands {
     closingNetWorthCents: record.closingNetWorthCents,
     pooledStanding: record.pooledAtClose.standing,
     circleWarmth: null,
-    brokerCount: 1,
+    brokerCount: record.brokerCountAtClose ?? 1,
     judgments: record.judgmentsInEra,
   });
 }
@@ -356,7 +360,10 @@ export function computeLegacyReport(
       closingNetWorthCents: finalRecord.closingNetWorthCents,
       pooledStanding: finalRecord.pooledAtClose.standing,
       circleWarmth: null,
-      brokerCount: 1,
+      // The dynasty's House reads the roster as the final
+      // record froze it (Step 7), under the same discipline as
+      // the era cards read their own.
+      brokerCount: finalRecord.brokerCountAtClose ?? 1,
       judgments: judgmentsTotal,
     }),
     pooledAtClose: finalRecord.pooledAtClose,
