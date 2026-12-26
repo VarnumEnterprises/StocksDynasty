@@ -4,6 +4,7 @@ import { FoundingScreen } from "./components/FoundingScreen";
 import { OfficeScreen } from "./components/OfficeScreen";
 import { TitleScreen } from "./components/TitleScreen";
 import { DeskTrayModal } from "./components/modals/DeskTrayModal";
+import { EraReviewModal } from "./components/modals/EraReviewModal";
 import { ClientBookModal } from "./components/modals/ClientBookModal";
 import { LedgerModal } from "./components/modals/LedgerModal";
 import { MorningPaperModal } from "./components/modals/MorningPaperModal";
@@ -16,6 +17,7 @@ import { TickerCatalogModal } from "./components/modals/TickerCatalogModal";
 import { TradeModal } from "./components/modals/TradeModal";
 import { AssistantDrawer } from "./components/overlays/AssistantDrawer";
 import { EncyclopediaDrawer } from "./components/overlays/EncyclopediaDrawer";
+import { computeLegacyReport } from "./engine/eraClose";
 import { formatDateMedium } from "./engine/formatting";
 import {
   advanceByStepMode,
@@ -57,7 +59,8 @@ type ActiveFolio =
   | { kind: "clients" }
   | { kind: "newIssues"; tab: SyndicateDeskTab }
   | { kind: "ticker" }
-  | { kind: "catalog" };
+  | { kind: "catalog" }
+  | { kind: "eraReview" };
 
 type ActiveDrawer =
   | null
@@ -279,6 +282,23 @@ export const App: React.FC = () => {
       setPaperOpen(true);
       showToast(
         `Special Edition — ${result.pausedByEvent.title} (${formatDateMedium(result.state.currentDate)}).`
+      );
+    } else if (
+      result.closedEraRecord &&
+      !result.state.bankruptcy.pendingJudgment
+    ) {
+      // An era closed on this step (Step 5 — Era Close): its
+      // Report Card stands frozen, and the Era Review opens on
+      // it. At the century's close the Legacy Report stands in
+      // the same folio. A judgment standing on the same step
+      // takes the surface first — the Ledger branch below — and
+      // the card waits in the record.
+      setPaperOpen(false);
+      setActiveFolio({ kind: "eraReview" });
+      showToast(
+        computeLegacyReport(data, result.state)
+          ? "The Century Is Complete — the Legacy Report stands in the Era Review."
+          : `Era ${result.closedEraRecord.era} Has Closed — its Report Card stands in the Era Review.`
       );
     } else if (result.state.eraComplete) {
       setPaperOpen(false);
@@ -584,6 +604,7 @@ export const App: React.FC = () => {
         onToggleReducedMotion={() => setReducedMotion((v) => !v)}
         onOpenPaper={handleOpenPaper}
         onOpenLedger={handleOpenLedger}
+        onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
         onOpenTrade={handleOpenTrade}
         onOpenClients={handleOpenClients}
         onOpenNewIssues={handleOpenNewIssues}
@@ -608,8 +629,21 @@ export const App: React.FC = () => {
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}
+          onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
           onCarryOn={handleCarryOn}
           onBeginAgain={handleBeginAgain}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {activeFolio?.kind === "eraReview" && (
+        <EraReviewModal
+          data={data}
+          state={gameState}
+          drawerOpen={drawerOpen}
+          onAdvanceCalendar={handleAdvanceCalendar}
+          onChangeStepMode={handleChangeStepMode}
+          onOpenEncyclopedia={handleOpenEncyclopedia}
           onClose={() => setActiveFolio(null)}
         />
       )}

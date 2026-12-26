@@ -27,6 +27,7 @@ interface LedgerModalProps {
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
   onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
   onClose: () => void;
@@ -40,6 +41,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onAdvanceCalendar,
   onChangeStepMode,
   onOpenEncyclopedia,
+  onOpenEraReview,
   onCarryOn,
   onBeginAgain,
   onClose,
@@ -412,6 +414,16 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               )}
             </tbody>
           </table>
+
+          <div style={{ marginTop: "14px" }}>
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={onOpenEraReview}
+            >
+              The Era Report Cards
+            </button>
+          </div>
         </div>
       )}
     </DeskFolioShell>

@@ -34,6 +34,7 @@ import type {
   AssistantId,
   BankruptcyJudgment,
   BankruptcyState,
+  BenchmarkStanding,
   BrokerAppearance,
   CompanyCorporateActions,
   CompanyDescriptionEntry,
@@ -41,8 +42,10 @@ import type {
   CompanyRecord,
   CorporateActionEntry,
   DataSetId,
+  EraBaseline,
   EraClientRosterFile,
   EraClientRosterRecord,
+  EraCloseRecord,
   EraSegment,
   FixtureState,
   GameState,
@@ -589,6 +592,7 @@ export function indexEraData(
     clientRoster,
     offerings: resolvePackOfferings(pack),
     ventureCatalog: ERA1_VENTURE_CATALOG,
+    benchmarkSeries: pack.benchmarkSeries ?? null,
   };
 }
 
@@ -884,6 +888,12 @@ export function indexCenturyData(
     clientRoster: mergeClientRosters(sorted.map((e) => e.clientRoster)),
     offerings,
     ventureCatalog: ERA1_VENTURE_CATALOG,
+    // The century's benchmark series stands where a pack in the
+    // chain carries one (Step 5 — Era Close); the trial chain
+    // carries none, and the reading stands null entire.
+    benchmarkSeries:
+      sorted.map((e) => e.pack.benchmarkSeries ?? null).find((s) => s) ??
+      null,
   };
 }
 
@@ -1278,6 +1288,249 @@ export function getNetWorthCents(data: LoadedEraData, state: GameState): number 
   );
 }
 
+/* ==================== ERA CLOSE (Step 5 — Era Close) ==================== */
+
+/**
+ * Seats an era's opening baseline from a living state (Step 5 —
+ * Era Close): the founding seats it in createNewGame's own terms,
+ * each changeover seats the incoming era's from the same state the
+ * closing era's card froze from, a Begin Again checkpoint seats the
+ * new book's at its founding, and a save written before this step
+ * seats one fresh at its standing date. Because the closing card
+ * and the next baseline read the one state, the eras tile exactly:
+ * an era's closing net worth is the next era's opening net worth,
+ * and the era figures sum to the century's.
+ */
+export function seatEraBaseline(
+  data: LoadedEraData,
+  state: GameState
+): EraBaseline {
+  const holdingsCostBasisCents = Object.values(state.holdings).reduce(
+    (sum, pos) => sum + pos.totalCostBasisCents,
+    0
+  );
+  return {
+    era: eraNumberOnDate(data, state.currentDate),
+    openingDate: state.currentDate,
+    cashCents: state.cashCents,
+    holdingsValueCents: getHoldingsMarketValueCents(
+      data,
+      state.holdings,
+      state.currentDate
+    ),
+    holdingsCostBasisCents,
+    netWorthCents: getNetWorthCents(data, state),
+    realizedGainsCents: state.cumulativeRealizedGainsCents ?? 0,
+    dividendsReceivedCents: state.cumulativeDividendsCents ?? 0,
+    clientCommissionsEarnedCents: state.cumulativeClientCommissionsCents ?? 0,
+    ventureFeesCollectedCents:
+      state.ventureBook?.cumulativeFeesCollectedCents ?? 0,
+    ventureOutcomesSettledCents:
+      state.ventureBook?.cumulativeOutcomesSettledCents ?? 0,
+    pooled: {
+      clientCount: state.clientBook.pooled.clientCount,
+      fundsCents: state.clientBook.pooled.combinedFundsCents,
+      standing: state.clientBook.pooled.standing,
+    },
+  };
+}
+
+/**
+ * Reads the benchmark standing an era's card carries, from the
+ * loaded data's own benchmark series (Step 5 — Era Close): the
+ * last level standing on or before the era's opening morning
+ * against the last level standing on or before its closing
+ * morning. Where the packs carry no benchmark series — the
+ * standing of all nine trial packs — the reading is null and the
+ * card states the comparison the data supports: none stands, and
+ * the firm's own growth stands as the measure. No benchmark is
+ * ever invented, and no other data set's series is read across
+ * the founding selection's wall (Decisions 136 and 137).
+ */
+export function readBenchmarkStanding(
+  data: LoadedEraData,
+  openingDate: string,
+  closingDate: string
+): BenchmarkStanding | null {
+  const series = data.benchmarkSeries ?? null;
+  if (!series || series.points.length === 0) return null;
+  const sorted = [...series.points].sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+  let opening: number | null = null;
+  let closing: number | null = null;
+  for (const point of sorted) {
+    if (point.date <= openingDate) opening = point.levelHundredths;
+    if (point.date <= closingDate) closing = point.levelHundredths;
+  }
+  if (opening === null || closing === null) return null;
+  return {
+    name: series.name,
+    openingLevelHundredths: opening,
+    closingLevelHundredths: closing,
+  };
+}
+
+/**
+ * Computes an era's closing record from a living state and its
+ * standing baseline (Step 5 — Era Close). Every figure is the
+ * engine's own ledger read two ways: the closing state itself, and
+ * the difference of the lifetime counters against the baseline's.
+ * The judgment window runs from the baseline's opening morning
+ * through the era's own last morning, so a judgment landing on a
+ * changeover morning counts in the era it opens, never in the era
+ * it closes — the boundary morning belongs to the new era entire.
+ */
+export function computeEraClose(
+  data: LoadedEraData,
+  state: GameState,
+  options: {
+    era: number;
+    closingDate: string;
+    closedByJudgment: boolean;
+    judgmentDate: string | null;
+  }
+): EraCloseRecord {
+  const baseline = state.eraBaseline;
+  const segment = data.eraSegments.find((s) => s.era === options.era);
+  const windowEnd = options.closedByJudgment
+    ? (options.judgmentDate ?? options.closingDate)
+    : (segment?.lastDate ?? options.closingDate);
+
+  const closingHoldingsValueCents = getHoldingsMarketValueCents(
+    data,
+    state.holdings,
+    state.currentDate
+  );
+  const closingCostBasisCents = Object.values(state.holdings).reduce(
+    (sum, pos) => sum + pos.totalCostBasisCents,
+    0
+  );
+  const ventureStandingValueCents = (
+    state.ventureBook?.holdings ?? []
+  ).reduce(
+    (sum, h) =>
+      h.closed && !h.settled
+        ? sum + Math.max(0, h.standingValueCents - h.owingCents)
+        : sum,
+    0
+  );
+
+  const inWindow = (date: string) =>
+    date >= baseline.openingDate && date <= windowEnd;
+  let judgmentsInEra = 0;
+  let carryOnsInEra = 0;
+  for (const event of state.bankruptcy?.events ?? []) {
+    if (inWindow(event.judgment.judgedOn)) {
+      judgmentsInEra += 1;
+      if (event.road === "carryOn") carryOnsInEra += 1;
+    }
+  }
+  const pending = state.bankruptcy?.pendingJudgment ?? null;
+  if (pending && inWindow(pending.judgedOn)) {
+    judgmentsInEra += 1;
+  }
+
+  const rosterName = (id: string) =>
+    data.clientRoster.clients.find((c) => c.id === id)?.name ?? id;
+  const keyClientsOpenedNames: string[] = [];
+  const keyClientsClosedNames: string[] = [];
+  for (const account of state.clientBook.keyClients) {
+    if (
+      account.joinedDate > baseline.openingDate &&
+      account.joinedDate <= windowEnd
+    ) {
+      keyClientsOpenedNames.push(rosterName(account.id));
+    }
+    if (
+      account.closedDate !== null &&
+      account.closedDate > baseline.openingDate &&
+      account.closedDate <= windowEnd
+    ) {
+      keyClientsClosedNames.push(rosterName(account.id));
+    }
+  }
+
+  return {
+    era: options.era,
+    spanFirstDate: segment?.firstDate ?? baseline.openingDate,
+    spanLastDate: segment?.lastDate ?? options.closingDate,
+    openingDate: baseline.openingDate,
+    closingDate: options.closingDate,
+    closedByJudgment: options.closedByJudgment,
+    judgmentDate: options.judgmentDate,
+    openingCashCents: baseline.cashCents,
+    closingCashCents: state.cashCents,
+    openingHoldingsValueCents: baseline.holdingsValueCents,
+    closingHoldingsValueCents,
+    openingNetWorthCents: baseline.netWorthCents,
+    closingNetWorthCents: getNetWorthCents(data, state),
+    realizedGainsCents:
+      (state.cumulativeRealizedGainsCents ?? 0) - baseline.realizedGainsCents,
+    unrealizedGainAtCloseCents:
+      closingHoldingsValueCents - closingCostBasisCents,
+    dividendsReceivedCents:
+      (state.cumulativeDividendsCents ?? 0) -
+      baseline.dividendsReceivedCents,
+    clientCommissionsEarnedCents:
+      (state.cumulativeClientCommissionsCents ?? 0) -
+      baseline.clientCommissionsEarnedCents,
+    ventureFeesCollectedCents:
+      (state.ventureBook?.cumulativeFeesCollectedCents ?? 0) -
+      baseline.ventureFeesCollectedCents,
+    ventureOutcomesSettledCents:
+      (state.ventureBook?.cumulativeOutcomesSettledCents ?? 0) -
+      baseline.ventureOutcomesSettledCents,
+    ventureStandingValueCents,
+    pooledAtOpen: { ...baseline.pooled },
+    pooledAtClose: {
+      clientCount: state.clientBook.pooled.clientCount,
+      fundsCents: state.clientBook.pooled.combinedFundsCents,
+      standing: state.clientBook.pooled.standing,
+    },
+    keyClientsOpenedNames,
+    keyClientsClosedNames,
+    judgmentsInEra,
+    carryOnsInEra,
+    benchmark: readBenchmarkStanding(
+      data,
+      baseline.openingDate,
+      options.closingDate
+    ),
+  };
+}
+
+/**
+ * Freezes an era's record onto a state (Step 5 — Era Close).
+ * Returns null where a record for the same era already stands
+ * frozen at the same closing morning, so no close is ever taken
+ * twice — a judgment resolved at the century's close, where the
+ * final era already stands frozen, adds no second card.
+ */
+export function freezeEraClose(
+  data: LoadedEraData,
+  state: GameState,
+  options: {
+    era: number;
+    closingDate: string;
+    closedByJudgment: boolean;
+    judgmentDate: string | null;
+  }
+): { state: GameState; record: EraCloseRecord } | null {
+  const already = (state.eraCloseRecords ?? []).some(
+    (r) => r.era === options.era && r.closingDate === options.closingDate
+  );
+  if (already) return null;
+  const record = computeEraClose(data, state, options);
+  return {
+    state: {
+      ...state,
+      eraCloseRecords: [...(state.eraCloseRecords ?? []), record],
+    },
+    record,
+  };
+}
+
 export function createNewGame(
   data: LoadedEraData,
   options: {
@@ -1309,7 +1562,7 @@ export function createNewGame(
   );
   const listedCount = getListedCompanies(data, firstDate).length;
 
-  return {
+  const founded: GameState = {
     schemaVersion: 1,
     dataSetId: options.dataSetId ?? "invented-century",
     commissionRatePercent: 100,
@@ -1359,8 +1612,35 @@ export function createNewGame(
     lastPaperReadDate: null,
     seenEvents: [],
     bankruptcy: createEmptyBankruptcyState(),
+    cumulativeRealizedGainsCents: 0,
+    // The founding baseline (Step 5 — Era Close): the new book
+    // opens with the tier's capital in cash, no holdings, no
+    // ventures, and the seeded Client Book standing as seeded —
+    // every figure the general seating reads from a living state
+    // reads exactly this on the founding morning.
+    eraBaseline: {
+      era: eraNumberOnDate(data, firstDate),
+      openingDate: firstDate,
+      cashCents: startingCash,
+      holdingsValueCents: 0,
+      holdingsCostBasisCents: 0,
+      netWorthCents: startingCash,
+      realizedGainsCents: 0,
+      dividendsReceivedCents: 0,
+      clientCommissionsEarnedCents: 0,
+      ventureFeesCollectedCents: 0,
+      ventureOutcomesSettledCents: 0,
+      pooled: {
+        clientCount: seededBook.pooled.clientCount,
+        fundsCents: seededBook.pooled.combinedFundsCents,
+        standing: seededBook.pooled.standing,
+      },
+    },
+    eraCloseRecords: [],
     eraComplete: false,
   };
+
+  return founded;
 }
 
 export function previewFirmTrade(
@@ -1542,6 +1822,7 @@ export function executeFirmTrade(
   };
 
   let entrySummary: string;
+  let realizedThisTradeCents = 0;
   if (side === "buy") {
     current.shares += shares;
     current.totalCostBasisCents +=
@@ -1556,6 +1837,7 @@ export function executeFirmTrade(
     );
     const realized =
       preview.principalCents - preview.commissionCents - basisRemoved;
+    realizedThisTradeCents = realized;
     current.shares -= shares;
     current.totalCostBasisCents -= basisRemoved;
     if (current.shares <= 0) {
@@ -1585,6 +1867,8 @@ export function executeFirmTrade(
     history: [entry, ...state.history],
     cumulativeCommissionsPaidCents:
       state.cumulativeCommissionsPaidCents + preview.commissionCents,
+    cumulativeRealizedGainsCents:
+      (state.cumulativeRealizedGainsCents ?? 0) + realizedThisTradeCents,
     tradesSettled: state.tradesSettled + 1,
   };
 
@@ -1794,6 +2078,7 @@ function applyActionsToBook(
   holdings: Record<string, HoldingPosition>;
   cashCents: number;
   dividendsCents: number;
+  realizedGainsCents: number;
   entries: LedgerEntry[];
   notices: WeekNotice[];
 } {
@@ -1804,6 +2089,7 @@ function applyActionsToBook(
 
   let cashCents = cashInCents;
   let dividendsCents = 0;
+  let realizedGainsCents = 0;
   const entries: LedgerEntry[] = [];
   const notices: WeekNotice[] = [];
 
@@ -1877,6 +2163,7 @@ function applyActionsToBook(
           );
           realizedGain = cashInLieuCents - basisRemoved;
           cashCents += cashInLieuCents;
+          realizedGainsCents += realizedGain;
           pos.totalCostBasisCents -= basisRemoved;
         }
 
@@ -1944,6 +2231,7 @@ function applyActionsToBook(
       const payout = pos.shares * company.delisting.valuePerShareCents;
       const realized = payout - pos.totalCostBasisCents;
       cashCents += payout;
+      realizedGainsCents += realized;
       delete holdings[company.id];
 
       const causeWord =
@@ -1973,7 +2261,14 @@ function applyActionsToBook(
     }
   }
 
-  return { holdings, cashCents, dividendsCents, entries, notices };
+  return {
+    holdings,
+    cashCents,
+    dividendsCents,
+    realizedGainsCents,
+    entries,
+    notices,
+  };
 }
 
 /**
@@ -1992,15 +2287,41 @@ export function advanceOneWeek(
       pausedByEvent: null,
       newNewsPublished: false,
       enteredEra: null,
+      closedEraRecord: null,
     };
   }
   if (state.dateIndex >= data.dates.length - 1) {
+    // A state already standing at the data's last morning — a save
+    // written before this step among them — takes its final era's
+    // close here if the record does not stand yet (Step 5 — Era
+    // Close): the card freezes from the standing state, with no
+    // boundary invented behind it.
+    let standing: GameState = { ...state, eraComplete: true };
+    let closedEraRecord: EraCloseRecord | null = null;
+    const lastSegment = data.eraSegments[data.eraSegments.length - 1];
+    if (
+      lastSegment &&
+      state.eraBaseline &&
+      state.eraBaseline.era === lastSegment.era
+    ) {
+      const frozen = freezeEraClose(data, standing, {
+        era: lastSegment.era,
+        closingDate: state.currentDate,
+        closedByJudgment: false,
+        judgmentDate: null,
+      });
+      if (frozen) {
+        standing = frozen.state;
+        closedEraRecord = frozen.record;
+      }
+    }
     return {
-      state: { ...state, eraComplete: true },
+      state: standing,
       weeksStepped: 0,
       pausedByEvent: null,
       newNewsPublished: false,
       enteredEra: null,
+      closedEraRecord,
     };
   }
 
@@ -2238,6 +2559,9 @@ export function advanceOneWeek(
     history: [...newFirmEntries.reverse(), ...state.history],
     weekNotices: newNotices,
     cumulativeDividendsCents: nextDividends,
+    cumulativeRealizedGainsCents:
+      (state.cumulativeRealizedGainsCents ?? 0) +
+      firmBook.realizedGainsCents,
     cumulativeSalariesPaidCents: nextSalaries,
     clientBook:
       enteredEra !== null
@@ -2294,12 +2618,54 @@ export function advanceOneWeek(
     }
   }
 
+  // 11. The era's close (Step 5 — Era Close), read on the settled
+  // week after the bankruptcy reading, as the reference build read
+  // it: where the step crossed a changeover, the closed era's card
+  // freezes from this state — the living state on the boundary
+  // morning, after the week's settlements — and the incoming era's
+  // baseline seats from that same state, so the two eras tile to
+  // the cent. Where the step landed on the data's last morning,
+  // the final era closes the same way, and with it the century.
+  // A judgment that landed on the boundary morning stands counted
+  // in the era it opens, by the window rule in computeEraClose.
+  let closedEraRecord: EraCloseRecord | null = null;
+  if (enteredEra !== null) {
+    const frozen = freezeEraClose(data, nextState, {
+      era: enteredEra - 1,
+      closingDate: toDate,
+      closedByJudgment: false,
+      judgmentDate: null,
+    });
+    if (frozen) {
+      closedEraRecord = frozen.record;
+      nextState = {
+        ...frozen.state,
+        eraBaseline: seatEraBaseline(data, frozen.state),
+      };
+    }
+  } else if (eraComplete) {
+    const lastSegment = data.eraSegments[data.eraSegments.length - 1];
+    if (lastSegment && nextState.eraBaseline.era === lastSegment.era) {
+      const frozen = freezeEraClose(data, nextState, {
+        era: lastSegment.era,
+        closingDate: toDate,
+        closedByJudgment: false,
+        judgmentDate: null,
+      });
+      if (frozen) {
+        closedEraRecord = frozen.record;
+        nextState = frozen.state;
+      }
+    }
+  }
+
   return {
     state: nextState,
     weeksStepped: 1,
     pausedByEvent,
     newNewsPublished,
     enteredEra,
+    closedEraRecord,
   };
 }
 
@@ -2357,6 +2723,7 @@ export function advanceByStepMode(
   let pausedByEvent: MarketEventRecord | null = null;
   let anyNewNews = false;
   let enteredEra: number | null = null;
+  let closedEraRecord: EraCloseRecord | null = null;
   const aggregatedNotices: WeekNotice[] = [];
 
   while (
@@ -2371,6 +2738,7 @@ export function advanceByStepMode(
     aggregatedNotices.push(...working.weekNotices);
     if (step.newNewsPublished) anyNewNews = true;
     if (step.enteredEra !== null) enteredEra = step.enteredEra;
+    if (step.closedEraRecord !== null) closedEraRecord = step.closedEraRecord;
     if (step.pausedByEvent) {
       pausedByEvent = step.pausedByEvent;
       break; // Market events pause the clock per 02-DATA-FORMAT.md
@@ -2386,6 +2754,7 @@ export function advanceByStepMode(
     pausedByEvent,
     newNewsPublished: anyNewNews,
     enteredEra,
+    closedEraRecord,
   };
 }
 
@@ -2545,8 +2914,10 @@ export function applyCarryOn(
   // the creditors take the book as it stands, and the reduced firm
   // opens with no positions.
   let saleProceedsCents = 0;
+  let liquidatedBasisCents = 0;
   for (const [companyID, pos] of Object.entries(state.holdings)) {
     if (pos.shares <= 0) continue;
+    liquidatedBasisCents += pos.totalCostBasisCents;
     const quote = getPriceQuoteOnDate(data, companyID, judgedOn);
     if (quote === null) continue;
     saleProceedsCents += bankruptcySacrificeCents(
@@ -2665,6 +3036,14 @@ export function applyCarryOn(
     },
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
+    // The liquidation realizes the book's gains and losses entire:
+    // the sacrifice proceeds against the whole cost basis of the
+    // positions extinguished (Step 5 — Era Close). The ventures
+    // realized at their marks stand in the venture account, not
+    // here, exactly as their fees and outcomes always have.
+    cumulativeRealizedGainsCents:
+      (state.cumulativeRealizedGainsCents ?? 0) +
+      (saleProceedsCents - liquidatedBasisCents),
     bankruptcy: {
       ...record,
       payrollOwedCents: 0,
@@ -2718,7 +3097,28 @@ export function applyBeginAgain(
   // morning, not back at 1926. The new book carries the founding
   // selection with it.
   const segment = eraSegmentOnDate(data, state.currentDate);
-  return createNewGame(data, {
+
+  // The old book's era closes at the judgment (Step 5 — Era
+  // Close): its Era Report Card freezes here, marked with the
+  // judgment that closed it, before the new book opens. The
+  // dynasty's account survives the restart entire — the frozen
+  // records carry across into the new book, where the Legacy
+  // Report at the century's close reads them with the new book's
+  // own. A judgment that closes the firm (Decision 255) takes
+  // this same road: its era always closes at the judgment.
+  const judgmentDate =
+    record.pendingJudgment?.judgedOn ?? state.currentDate;
+  const frozen = freezeEraClose(data, state, {
+    era: state.eraBaseline?.era ?? segment?.era ?? 1,
+    closingDate: judgmentDate,
+    closedByJudgment: true,
+    judgmentDate,
+  });
+  const carriedRecords = frozen
+    ? frozen.state.eraCloseRecords
+    : (state.eraCloseRecords ?? []);
+
+  const fresh = createNewGame(data, {
     firmName: state.firmName,
     tier: state.tier,
     broker: state.broker,
@@ -2726,6 +3126,7 @@ export function applyBeginAgain(
     dataSetId: state.dataSetId ?? "invented-century",
     openingDate: segment?.firstDate ?? data.dates[0] ?? "1926-01-02",
   });
+  return { ...fresh, eraCloseRecords: carriedRecords };
 }
 
 /**
@@ -3082,6 +3483,53 @@ export function ensureFullGameBooks(
   }
   if (!next.bankruptcy) {
     next = { ...next, bankruptcy: createEmptyBankruptcyState() };
+  }
+  // Step 5 — Era Close: a save written before the era close stood
+  // carries no lifetime venture totals on its venture book, no
+  // realized-gains counter, no era baseline, and no frozen
+  // records. The venture totals seat from the standing holdings'
+  // own totals, exactly what the reconcile's differences would
+  // have carried. The era baseline seats fresh at the save's own
+  // standing morning from the living state — the reference
+  // build's fresh-seat pattern: no boundary is invented behind
+  // it, and the standing era's card reads from this morning
+  // forward. The realized-gains counter opens at nothing: gains
+  // realized before this morning stand inside the firm's cash
+  // and cost basis already, and none is reconstructed.
+  if (
+    next.ventureBook.cumulativeFeesCollectedCents === undefined ||
+    next.ventureBook.cumulativeOutcomesSettledCents === undefined
+  ) {
+    next = {
+      ...next,
+      ventureBook: {
+        ...next.ventureBook,
+        cumulativeFeesCollectedCents:
+          next.ventureBook.cumulativeFeesCollectedCents ??
+          next.ventureBook.holdings.reduce(
+            (sum, h) => sum + h.feesCollectedCents,
+            0
+          ),
+        cumulativeOutcomesSettledCents:
+          next.ventureBook.cumulativeOutcomesSettledCents ??
+          next.ventureBook.holdings.reduce(
+            (sum, h) => sum + (h.settled ? h.settledOutcomeCents : 0),
+            0
+          ),
+      },
+    };
+  }
+  if (
+    next.cumulativeRealizedGainsCents === undefined ||
+    next.eraBaseline === undefined ||
+    next.eraCloseRecords === undefined
+  ) {
+    next = {
+      ...next,
+      cumulativeRealizedGainsCents: next.cumulativeRealizedGainsCents ?? 0,
+      eraCloseRecords: next.eraCloseRecords ?? [],
+    };
+    next = { ...next, eraBaseline: seatEraBaseline(data, next) };
   }
   return next;
 }

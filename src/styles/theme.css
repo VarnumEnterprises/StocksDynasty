@@ -3383,3 +3383,54 @@ button.assistant-whisper:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Step 5 — Era Close: the Era Report Cards and the Legacy Report */
+.era-card-intro {
+  margin: 0 0 14px;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.era-card-section {
+  margin-bottom: 20px;
+}
+
+.era-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--brass);
+  padding-bottom: 4px;
+}
+
+.era-section-head h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 1.05rem;
+}
+
+.era-band {
+  background: var(--navy);
+  color: var(--cream);
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.era-note {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.era-sources {
+  margin: 18px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(18, 23, 88, 0.25);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

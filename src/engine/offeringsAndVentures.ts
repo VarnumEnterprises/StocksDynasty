@@ -861,6 +861,8 @@ export function createEmptyVentureBook(openingDate: string): VentureBookState {
     holdings: [],
     passedIds: [],
     lastReconciledDate: openingDate,
+    cumulativeFeesCollectedCents: 0,
+    cumulativeOutcomesSettledCents: 0,
   };
 }
 
@@ -1695,11 +1697,38 @@ export function reconcileVentureBookStep(
     return h;
   });
 
+  // Step 5 — Era Close: the lifetime venture totals ride the
+  // reconcile as differences of the holdings' own totals, so a fee
+  // or an outcome is counted exactly once, on the week it lands,
+  // and a Carry On liquidation that later clears the holdings
+  // cannot erase what the era already earned.
+  const feesBefore = book.holdings.reduce(
+    (sum, h) => sum + h.feesCollectedCents,
+    0
+  );
+  const outcomesBefore = book.holdings.reduce(
+    (sum, h) => sum + (h.settled ? h.settledOutcomeCents : 0),
+    0
+  );
+  const feesAfter = nextHoldings.reduce(
+    (sum, h) => sum + h.feesCollectedCents,
+    0
+  );
+  const outcomesAfter = nextHoldings.reduce(
+    (sum, h) => sum + (h.settled ? h.settledOutcomeCents : 0),
+    0
+  );
+
   return {
     book: {
       ...book,
       holdings: nextHoldings,
       lastReconciledDate: toDate,
+      cumulativeFeesCollectedCents:
+        (book.cumulativeFeesCollectedCents ?? 0) + (feesAfter - feesBefore),
+      cumulativeOutcomesSettledCents:
+        (book.cumulativeOutcomesSettledCents ?? 0) +
+        (outcomesAfter - outcomesBefore),
     },
     firmCashCents,
     firmEntries,

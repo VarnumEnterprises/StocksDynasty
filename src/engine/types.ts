@@ -99,6 +99,19 @@ export interface MarketPack {
   events: MarketEventRecord[];
   /** Optional Muse-compiled IPO offering records (Decisions 231–240) */
   offerings?: OfferingRecord[];
+  /**
+   * The pack's own benchmark or index series, as the data carries it
+   * (Step 5 — Era Close). The nine trial packs carry none; the Era
+   * Report Card reads this field and states the comparison the data
+   * supports, never an invented one.
+   */
+  benchmarkSeries?: PackBenchmarkSeries | null;
+}
+
+export interface PackBenchmarkSeries {
+  name: string;
+  /** Index levels in hundredths of a point, by ISO date. */
+  points: Array<{ date: string; levelHundredths: number }>;
 }
 
 export interface NewsItem {
@@ -157,6 +170,13 @@ export interface LoadedEraData {
   offerings: OfferingRecord[];
   /** Era venture syndicate circulars (kept strictly separate from IPO offerings per Decision 232) */
   ventureCatalog: VentureCatalogRecord[];
+  /**
+   * The loaded data's benchmark or index series (Step 5), read from
+   * the pack as the data carries it. Null when no pack in the loaded
+   * set carries a benchmark series — the standing of the nine trial
+   * packs, and of the Era Report Card built on them.
+   */
+  benchmarkSeries?: PackBenchmarkSeries | null;
 }
 
 export type StartingTier = "Classroom" | "Standard" | "Hardcore";
@@ -399,6 +419,15 @@ export interface VentureBookState {
   holdings: VentureHoldingRecord[];
   passedIds: string[];
   lastReconciledDate: string;
+  /**
+   * Lifetime venture totals (Step 5 — Era Close), maintained by the
+   * weekly reconcile so an era's venture performance reads as a
+   * difference of two standings — and so a Carry On liquidation,
+   * which clears the holdings, cannot erase the era's venture
+   * account with them.
+   */
+  cumulativeFeesCollectedCents: number;
+  cumulativeOutcomesSettledCents: number;
 }
 
 export type MarketMood =
@@ -576,7 +605,87 @@ export interface GameState {
   seenEvents: string[];
   /** The firm's bankruptcy record (Decisions 8, 98–106, 253–255): owing, grace watch, standing judgment, closing, and resolved failures. */
   bankruptcy: BankruptcyState;
+  /** Lifetime realized gains on the firm's own book (Step 5 — Era Close). */
+  cumulativeRealizedGainsCents: number;
+  /** The standing era's opening snapshot; the era's figures read as differences from it (Step 5 — Era Close). */
+  eraBaseline: EraBaseline;
+  /** Frozen Era Report Card records, in the order the eras closed (Step 5 — Era Close). */
+  eraCloseRecords: EraCloseRecord[];
   eraComplete: boolean;
+}
+
+export interface EraPooledSnapshot {
+  clientCount: number;
+  fundsCents: number;
+  standing: number;
+}
+
+/**
+ * The opening snapshot of the standing era (Step 5 — Era Close),
+ * seated at the founding, at each changeover, and at a Begin Again
+ * checkpoint. Every era figure on the Era Report Card is a
+ * difference between the closing state and this snapshot, so the
+ * eras tile exactly and their figures sum to the century's.
+ */
+export interface EraBaseline {
+  era: number;
+  openingDate: string;
+  cashCents: number;
+  holdingsValueCents: number;
+  holdingsCostBasisCents: number;
+  netWorthCents: number;
+  realizedGainsCents: number;
+  dividendsReceivedCents: number;
+  clientCommissionsEarnedCents: number;
+  ventureFeesCollectedCents: number;
+  ventureOutcomesSettledCents: number;
+  pooled: EraPooledSnapshot;
+}
+
+/** The benchmark standing an era's card carries, read from the pack's own series. */
+export interface BenchmarkStanding {
+  name: string;
+  openingLevelHundredths: number;
+  closingLevelHundredths: number;
+}
+
+/**
+ * A closed era's frozen accounting (Step 5 — Era Close). Frozen at
+ * the close from the engine's own books and never recomputed;
+ * closed eras read their records entire.
+ */
+export interface EraCloseRecord {
+  era: number;
+  spanFirstDate: string;
+  spanLastDate: string;
+  openingDate: string;
+  closingDate: string;
+  /** True when the era closed because the firm took the Begin Again road at a judgment. */
+  closedByJudgment: boolean;
+  judgmentDate: string | null;
+  openingCashCents: number;
+  closingCashCents: number;
+  openingHoldingsValueCents: number;
+  closingHoldingsValueCents: number;
+  openingNetWorthCents: number;
+  closingNetWorthCents: number;
+  realizedGainsCents: number;
+  /** Holdings value over cost basis at the close; may stand negative. */
+  unrealizedGainAtCloseCents: number;
+  dividendsReceivedCents: number;
+  clientCommissionsEarnedCents: number;
+  ventureFeesCollectedCents: number;
+  ventureOutcomesSettledCents: number;
+  /** Value of the open venture book standing at the close, on the net-worth reading. */
+  ventureStandingValueCents: number;
+  pooledAtOpen: EraPooledSnapshot;
+  pooledAtClose: EraPooledSnapshot;
+  keyClientsOpenedNames: string[];
+  keyClientsClosedNames: string[];
+  judgmentsInEra: number;
+  carryOnsInEra: number;
+  /** Null when the loaded packs carry no benchmark series. */
+  benchmark: BenchmarkStanding | null;
 }
 
 export interface TradePreview {
@@ -599,4 +708,6 @@ export interface StepResult {
   newNewsPublished: boolean;
   /** The era this step entered, where the step crossed an era changeover (Step 4 — Era Progression); null where it did not. */
   enteredEra: number | null;
+  /** The Era Report Card record frozen by this step, where an era closed (Step 5 — Era Close); null where none did. */
+  closedEraRecord: EraCloseRecord | null;
 }

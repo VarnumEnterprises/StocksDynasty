@@ -51,6 +51,7 @@ interface OfficeScreenProps {
   onToggleReducedMotion: () => void;
   onOpenPaper: () => void;
   onOpenLedger: () => void;
+  onOpenEraReview: () => void;
   onOpenTrade: (companyID?: string) => void;
   onOpenClients: () => void;
   onOpenNewIssues: (tab?: "newIssues" | "ventureDesk" | "ventureLedger") => void;
@@ -77,6 +78,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onToggleReducedMotion,
   onOpenPaper,
   onOpenLedger,
+  onOpenEraReview,
   onOpenTrade,
   onOpenClients,
   onOpenNewIssues,
@@ -819,6 +821,13 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           <span className={`mood-badge ${crashActive ? "panic" : ""}`}>
             {crashActive ? "Exchange Panic · Tape Late" : mood}
           </span>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            onClick={onOpenEraReview}
+          >
+            Report Cards
+          </button>
           <button
             type="button"
             className="bar-icon-btn"
