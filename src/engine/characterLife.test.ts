@@ -539,9 +539,13 @@ describe("Stocks Dynasty Step 13 — Character Life (register rows R22, R23, R24
 
   it(
     "traverses the century: eight departures, the ninth assistant standing at the close, no changeover at December 2026 (Decision 172)",
-    () => {
+    async () => {
       // The century traversal carries the Step 4 test's own
       // long timeout: 5,269 weekly steps on the trial packs.
+      // The loop yields to the event loop every 200 steps: a
+      // fully synchronous minute-long block starves the test
+      // worker's own reporting channel (the vitest worker RPC
+      // timeout artifact), which is machinery, not evidence.
       let state = createNewGame(data, {
         firmName: "Century Character House",
         tier: "Classroom",
@@ -571,6 +575,9 @@ describe("Stocks Dynasty Step 13 — Character Life (register rows R22, R23, R24
         const result = advanceOneWeek(data, state);
         state = result.state;
         steps += 1;
+        if (steps % 200 === 0) {
+          await new Promise((resolveYield) => setTimeout(resolveYield, 0));
+        }
         // Each standing changeover is confirmed as the page
         // would: the dealt people stand.
         const pending = state.characters.pendingChangeover;
