@@ -19,6 +19,16 @@ import { TickerCatalogModal } from "./components/modals/TickerCatalogModal";
 import { TradeModal } from "./components/modals/TradeModal";
 import { AssistantDrawer } from "./components/overlays/AssistantDrawer";
 import { EncyclopediaDrawer } from "./components/overlays/EncyclopediaDrawer";
+import {
+  loadEncyclopediaForesightMode,
+  mergeEncyclopediaBook,
+  parseEncyclopediaBook,
+  setStandingEncyclopediaDate,
+  setStandingEncyclopediaForesightMode,
+  standEncyclopediaBook,
+  type EncyclopediaEntryRecord,
+  type EncyclopediaForesightMode,
+} from "./engine/encyclopedia";
 import { computeLegacyReport } from "./engine/eraClose";
 import { formatDateMedium } from "./engine/formatting";
 import {
@@ -82,7 +92,7 @@ type ActiveDrawer =
   | null
   | { kind: "tray" }
   | { kind: "assistant" }
-  | { kind: "encyclopedia"; conceptId: string | null };
+  | { kind: "encyclopedia"; term: string | null };
 
 export const App: React.FC = () => {
   const [data, setData] = useState<LoadedEraData | null>(null);
@@ -97,6 +107,18 @@ export const App: React.FC = () => {
   const [paperOpen, setPaperOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [pulseTick, setPulseTick] = useState(0);
+  // The encyclopedia's standing choice (Step 11; Decision 247):
+  // a preference persisted beside the save, Timed until the
+  // player chooses All at Once. The book pack's entries stand
+  // beside it: the book loads as a rider and the founding never
+  // waits on it — a pack that cannot be read leaves the book
+  // empty, never invented entries in its place.
+  const [foresightMode, setForesightMode] =
+    useState<EncyclopediaForesightMode>(() => loadEncyclopediaForesightMode());
+  const [bookPackEntries, setBookPackEntries] = useState<
+    EncyclopediaEntryRecord[] | null
+  >(null);
+  const [bookLoadFailed, setBookLoadFailed] = useState(false);
   const [muted, setMuted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -202,6 +224,58 @@ export const App: React.FC = () => {
       active = false;
     };
   }, []);
+
+  // Load the encyclopedia's own content pack (Step 11;
+  // Decision 242) as a rider beside the century load: the
+  // founding never waits on the book, and a pack that cannot
+  // be read leaves the book empty with the failure standing on
+  // the record for the contents surface to state.
+  useEffect(() => {
+    let active = true;
+    const loadBook = async () => {
+      try {
+        const res = await fetch("./data/encyclopedia-book.json");
+        if (!res.ok) throw new Error("The encyclopedia book could not be loaded.");
+        const pack = parseEncyclopediaBook(await res.json());
+        if (!active) return;
+        setBookPackEntries(pack.entries);
+        setBookLoadFailed(false);
+      } catch {
+        if (!active) return;
+        setBookPackEntries([]);
+        setBookLoadFailed(true);
+      }
+    };
+    void loadBook();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Stand the one book every encyclopedia surface reads: the
+  // book pack's entries, with the loaded packs' own entries
+  // standing over them by term (Decision 242's second carrier).
+  useEffect(() => {
+    if (bookPackEntries === null) return;
+    try {
+      standEncyclopediaBook(
+        mergeEncyclopediaBook(bookPackEntries, data?.encyclopediaBook ?? []),
+        bookLoadFailed
+      );
+    } catch {
+      standEncyclopediaBook([], true);
+    }
+  }, [bookPackEntries, data, bookLoadFailed]);
+
+  // The standing choice and the standing morning, read by
+  // every encyclopedia surface and every dotted link.
+  useEffect(() => {
+    setStandingEncyclopediaForesightMode(foresightMode);
+  }, [foresightMode]);
+
+  useEffect(() => {
+    if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
+  }, [gameState]);
 
   // Persist save automatically during active office play unless discarding session
   useEffect(() => {
@@ -688,9 +762,18 @@ export const App: React.FC = () => {
     setActiveDrawer({ kind: "assistant" });
   };
 
-  const handleOpenEncyclopedia = (conceptId?: string) => {
+  const handleOpenEncyclopedia = (term?: string) => {
     periodAudio.playPaperFold();
-    setActiveDrawer({ kind: "encyclopedia", conceptId: conceptId ?? null });
+    setActiveDrawer({ kind: "encyclopedia", term: term ?? null });
+  };
+
+  const handleChangeForesightMode = (mode: EncyclopediaForesightMode) => {
+    setForesightMode(mode);
+    showToast(
+      mode === "timed"
+        ? "Encyclopedia standing set to Timed: advantage-bearing entries appear at their era."
+        : "Encyclopedia standing set to All at Once: every entry stands open from the start."
+    );
   };
 
   const handleChangeStepMode = (mode: StepMode) => {
@@ -973,7 +1056,7 @@ export const App: React.FC = () => {
             setActiveDrawer(null);
             handleOpenNewIssues("newIssues");
           }}
-          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onOpenConcept={(term) => handleOpenEncyclopedia(term)}
           onClose={() => setActiveDrawer(null)}
         />
       )}
@@ -1000,17 +1083,19 @@ export const App: React.FC = () => {
             setActiveDrawer(null);
             handleOpenPaper();
           }}
-          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onOpenConcept={(term) => handleOpenEncyclopedia(term)}
           onClose={() => setActiveDrawer(null)}
         />
       )}
 
       {activeDrawer?.kind === "encyclopedia" && (
         <EncyclopediaDrawer
-          selectedConceptId={activeDrawer.conceptId}
+          selectedTerm={activeDrawer.term}
+          foresightMode={foresightMode}
+          onChangeForesightMode={handleChangeForesightMode}
           hasOpenFolio={hasOpenFolioOrPaper}
-          onSelectConcept={(conceptId) =>
-            setActiveDrawer({ kind: "encyclopedia", conceptId })
+          onSelectTerm={(term) =>
+            setActiveDrawer({ kind: "encyclopedia", term })
           }
           onClose={() => setActiveDrawer(null)}
         />

@@ -1956,6 +1956,238 @@ button.assistant-whisper:hover {
   background: rgba(210, 166, 54, 0.22);
 }
 
+/* The wiki dress (Decision 244): after the turn the link stands
+   in the navy's own color with a solid underline. */
+.concept-link-wiki {
+  color: var(--navy);
+  text-decoration-style: solid;
+}
+
+/* ==================== ENCYCLOPEDIA: CONTENTS, FORESIGHT, ARTICLE FURNITURE (Step 11) ==================== */
+.book-standing-line {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #2b2b36;
+  margin: 0 0 12px;
+}
+
+.book-footer-line {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #5a5148;
+  margin: 14px 0 0;
+}
+
+.browse-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.browse-row-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--green);
+  margin-right: 2px;
+}
+
+.browse-chip {
+  appearance: none;
+  background: #fffdf8;
+  border: 1px solid rgba(24, 63, 56, 0.4);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.browse-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.foresight-choice {
+  border-top: 1px solid rgba(24, 63, 56, 0.25);
+  margin-top: 14px;
+  padding-top: 10px;
+}
+
+.foresight-choice-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.foresight-plaque {
+  appearance: none;
+  background: #fffdf8;
+  border: 1.5px solid rgba(24, 63, 56, 0.45);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.foresight-plaque.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.foresight-note {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #5a5148;
+  margin: 8px 0 0;
+}
+
+.wiki-article-actions {
+  margin-bottom: 8px;
+}
+
+.pill-plain {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  color: #5a5148;
+}
+
+.illustration-inset {
+  border: 1px solid rgba(210, 166, 54, 0.65);
+  background: rgba(210, 166, 54, 0.1);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+}
+
+.illustration-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.growth-section-heading {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.sources-block {
+  border-top: 1px solid rgba(24, 63, 56, 0.25);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.sources-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #2b2b36;
+}
+
+.sources-standing-empty {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #5a5148;
+  margin: 4px 0 0;
+}
+
+/* ==================== THE GAMEWIKI FORM (Decision 244) ==================== */
+.wiki-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.wiki-sidebar {
+  flex: 0 0 168px;
+  border-right: 1px solid rgba(24, 63, 56, 0.25);
+  padding-right: 10px;
+}
+
+.wiki-sidebar-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  margin: 10px 0 4px;
+}
+
+.wiki-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wiki-sidebar-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-style: solid;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wiki-sidebar-link.active {
+  font-weight: 700;
+}
+
+.wiki-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiki-contents-box {
+  border: 1px solid rgba(24, 63, 56, 0.35);
+  background: #fffdf8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+}
+
+.wiki-contents-box-title {
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.wiki-contents-box ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.wiki-history-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #2b2b36;
+}
+
 /* ==================== ENCYCLOPEDIA DRAWER ==================== */
 .wiki-mode-strip {
   display: flex;

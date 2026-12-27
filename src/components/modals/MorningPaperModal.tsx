@@ -12,7 +12,7 @@ interface MorningPaperModalProps {
   data: LoadedEraData;
   state: GameState;
   drawerOpen: boolean;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 

@@ -24,7 +24,7 @@ interface AssistantDrawerProps {
   onOpenTray: () => void;
   onOpenCatalog: () => void;
   onOpenPaper: () => void;
-  onOpenConcept: (conceptId: string) => void;
+  onOpenConcept: (term: string) => void;
   onClose: () => void;
 }
 
@@ -180,19 +180,19 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
             Click any issue on the Quotations Board or press <strong>1</strong>{" "}
             to open the Trading Floor. Every Saturday close is quoted in{" "}
             <ConceptLink
-              conceptId="fractional-eighths"
+              term="Fractional Eighths"
               onOpenConcept={onOpenConcept}
             />{" "}
             and settles under the 1924 to 1937{" "}
             <ConceptLink
-              conceptId="fixed-commission"
+              term="Fixed Exchange Commission"
               onOpenConcept={onOpenConcept}
             />{" "}
             schedule.
           </p>
           <p className="assistant-guidance-copy">
             Watch the Morning Paper for quarterly{" "}
-            <ConceptLink conceptId="dividend" onOpenConcept={onOpenConcept} />{" "}
+            <ConceptLink term="Dividend" onOpenConcept={onOpenConcept} />{" "}
             announcements, railroad freight reports, and corporate actions such
             as stock dividends or delistings.
           </p>
@@ -207,7 +207,7 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
           <p className="assistant-guidance-copy">
             Every key client in the Client Book keeps a{" "}
             <ConceptLink
-              conceptId="segregated-client-account"
+              term="Segregated Client Account"
               onOpenConcept={onOpenConcept}
             />{" "}
             strictly separate from house capital. Executing their signed
@@ -216,11 +216,11 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
           </p>
           <p className="assistant-guidance-copy">
             Private{" "}
-            <ConceptLink conceptId="syndicate" onOpenConcept={onOpenConcept} />{" "}
+            <ConceptLink term="Syndicate" onOpenConcept={onOpenConcept} />{" "}
             circulars stand on the Venture Desk inside the syndicate folder,
             each with its{" "}
             <ConceptLink
-              conceptId="allotted-participation"
+              term="Allotted Participation"
               onOpenConcept={onOpenConcept}
             />{" "}
             and dated stages. The Message Tray only reports what stands
@@ -237,7 +237,7 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
           <p className="assistant-guidance-copy">
             The Supply Catalog tracks period office technology. Starting January
             8, 1927, your firm can install the{" "}
-            <ConceptLink conceptId="trans-lux" onOpenConcept={onOpenConcept} />{" "}
+            <ConceptLink term="Trans-Lux Daylight Ticker" onOpenConcept={onOpenConcept} />{" "}
             for $500 cash on delivery, projecting live amber quotations directly
             across the upper office wall.
           </p>

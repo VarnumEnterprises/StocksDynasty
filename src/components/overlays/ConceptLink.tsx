@@ -1,34 +1,53 @@
 import React from "react";
-import { ENCYCLOPEDIA_BY_ID } from "../../data/encyclopediaEra1";
+import {
+  encyclopediaFormForDate,
+  standingEncyclopediaDate,
+  standingEncyclopediaEntryFor,
+  standingEncyclopediaLinkOpens,
+} from "../../engine/encyclopedia";
 
 interface ConceptLinkProps {
-  conceptId: string;
-  onOpenConcept: (conceptId: string) => void;
+  /** The encyclopedia term the word names, as the book carries it (Step 11 — the book is keyed by term, Decisions 242 and 246). */
+  term: string;
+  onOpenConcept: (term: string) => void;
   children?: React.ReactNode;
 }
 
+/**
+ * A dotted encyclopedia link (Decisions 64(b) and 246, at their
+ * widest): wherever a covered concept word or data-point label
+ * appears, it renders as a link to its entry. A term the book
+ * does not carry takes no link, and a link whose entry stands
+ * back under the Timed standing (Decision 247) renders as plain
+ * text — the word stands, the door waits for its era or the
+ * player's All at Once choice. After the wiki turn (Decision
+ * 244) the link stands in the wiki's dress: navy, solidly
+ * underlined; the book years keep the dotted dress.
+ */
 export const ConceptLink: React.FC<ConceptLinkProps> = ({
-  conceptId,
+  term,
   onOpenConcept,
   children,
 }) => {
-  const entry = ENCYCLOPEDIA_BY_ID[conceptId];
-  const label = children ?? entry?.term ?? conceptId;
+  const entry = standingEncyclopediaEntryFor(term);
+  const label = children ?? entry?.term ?? term;
+
+  if (!entry || !standingEncyclopediaLinkOpens(term)) {
+    return <>{label}</>;
+  }
+
+  const wiki = encyclopediaFormForDate(standingEncyclopediaDate()) === "wiki";
 
   return (
     <button
       type="button"
-      className="concept-link"
+      className={`concept-link ${wiki ? "concept-link-wiki" : ""}`}
       onClick={(e) => {
         e.stopPropagation();
-        onOpenConcept(conceptId);
+        onOpenConcept(term);
       }}
-      title={
-        entry
-          ? `${entry.term}: ${entry.summary} (Opens Encyclopedia)`
-          : "Open Encyclopedia definition"
-      }
-      aria-label={`Look up ${entry?.term ?? conceptId} in the Encyclopedia`}
+      title={`${entry.term}: ${entry.summary} (Opens Encyclopedia)`}
+      aria-label={`Look up ${entry.term} in the Encyclopedia`}
     >
       {label}
     </button>

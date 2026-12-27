@@ -74,7 +74,7 @@ interface ClientBookModalProps {
   onTradeCompany: (companyID: string) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -224,7 +224,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
           <span>
             Client Funds Held (
             <ConceptLink
-              conceptId="segregated-client-account"
+              term="Segregated Client Account"
               onOpenConcept={onOpenEncyclopedia}
             >
               Segregated Wall
@@ -238,7 +238,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
         Client funds belong to the clients and are never the money of the firm.
         Executing client orders earns the house only the{" "}
         <ConceptLink
-          conceptId="fixed-commission"
+          term="Fixed Exchange Commission"
           onOpenConcept={onOpenEncyclopedia}
         />
         .
