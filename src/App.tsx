@@ -181,6 +181,24 @@ export const App: React.FC = () => {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
+  // Reduce Motion is the device's setting and the game honors
+  // it (Decision 106): the standing above reads the device's
+  // own switch, and this wiring follows the switch as it
+  // changes, so the honoring is live for the whole visit. The
+  // game holds no motion control of its own — the office
+  // rail's visit-level toggle stood removed at Step 14, the
+  // reconciliation Step 12's judgment call 6 named for the
+  // accessibility settlements: a duplicate in-game switch
+  // would be a second source of truth beside the device's.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const followDevice = () => setReducedMotion(query.matches);
+    followDevice();
+    query.addEventListener("change", followDevice);
+    return () => query.removeEventListener("change", followDevice);
+  }, []);
+
   // The latest standing state, for the Every 15 Minutes
   // cadence timer to write what the firm stands at when its
   // moment comes (Step 12; Decision 80).
@@ -1142,7 +1160,6 @@ export const App: React.FC = () => {
         onAdvanceCalendar={handleAdvanceCalendar}
         onChangeStepMode={handleChangeStepMode}
         onToggleMute={handleToggleMute}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
         onOpenPaper={handleOpenPaper}
         onOpenLedger={handleOpenLedger}
         onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}

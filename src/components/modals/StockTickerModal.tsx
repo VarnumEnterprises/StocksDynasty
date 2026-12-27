@@ -243,7 +243,7 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
                 <button
                   type="button"
                   className="btn-brass"
-                  style={{ padding: "4px 10px", fontSize: "0.8rem" }}
+                  style={{ padding: "6px 10px", fontSize: "0.8rem" }}
                   onClick={() => onTradeCompany(r.company.id)}
                 >
                   Trade
