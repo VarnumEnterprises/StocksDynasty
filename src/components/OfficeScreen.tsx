@@ -63,6 +63,7 @@ interface OfficeScreenProps {
   onOpenCatalog: () => void;
   onOpenAssistant: () => void;
   onOpenEncyclopedia: (term?: string) => void;
+  onOpenSettings: () => void;
   onSaveAndQuit: () => void;
   onQuitWithoutSaving: () => void;
 }
@@ -92,6 +93,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onOpenCatalog,
   onOpenAssistant,
   onOpenEncyclopedia,
+  onOpenSettings,
   onSaveAndQuit,
   onQuitWithoutSaving,
 }) => {
@@ -859,6 +861,13 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
             onClick={onOpenRivals}
           >
             The Other Houses
+          </button>
+          <button
+            type="button"
+            className="bar-icon-btn"
+            onClick={onOpenSettings}
+          >
+            Settings
           </button>
           <button
             type="button"

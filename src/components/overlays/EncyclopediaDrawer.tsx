@@ -22,7 +22,6 @@ import { SideDrawerShell } from "./SideDrawerShell";
 interface EncyclopediaDrawerProps {
   selectedTerm: string | null;
   foresightMode: EncyclopediaForesightMode;
-  onChangeForesightMode: (mode: EncyclopediaForesightMode) => void;
   hasOpenFolio: boolean;
   onSelectTerm: (term: string | null) => void;
   onClose: () => void;
@@ -37,10 +36,6 @@ const STANDING_WORDS: Record<EncyclopediaEntryRecord["standing"], string> = {
 const SOURCES_STANDING_EMPTY_LINE =
   "The source list for this entry stands empty in the book's record. It is stated as it stands, and no source is named that the record does not carry.";
 
-/** The standing fact the foresight choice carries, in the reference Settings page's words (Decision 247). */
-const FORESIGHT_NOTE =
-  "No knowledge in the encyclopedia is gated by era: every entry stands open in every era. The one exception is an entry carrying knowledge that would give a player an unfair advantage read early. Timed is the standard the game ships with: those entries appear at their era. Under All at Once, they stand open from the start.";
-
 /**
  * The encyclopedia surface (Step 11 — Encyclopedia and
  * Descriptions; Decisions 242–252): the contents surface with
@@ -51,16 +46,16 @@ const FORESIGHT_NOTE =
  * the history face), every entry carrying its source list on
  * its face (Decision 250), growth sections appearing as their
  * dates pass (Decision 249), and the player's Timed / All at
- * Once standing over the one gated kind (Decision 247), seated
- * on this surface until the Settings surface of the next step
- * stands to carry it. The design is an homage to the wiki form
+ * Once standing over the one gated kind (Decision 247) — the
+ * choice itself seated in Settings since Step 12, on the same
+ * preference key and setter it always used; this surface reads
+ * the standing and names its seat. The design is an homage to the wiki form
  * in look and feel only: no Wikipedia or Wikimedia name or
  * mark stands anywhere in it.
  */
 export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
   selectedTerm,
   foresightMode,
-  onChangeForesightMode,
   hasOpenFolio,
   onSelectTerm,
   onClose,
@@ -279,7 +274,7 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
         {ENCYCLOPEDIA_ERA_SPANS[entry.era]}), open in every era under
         Decision 247
         {entry.advantageBearing
-          ? ", and carries advantage-bearing knowledge under the player's Timed / All at Once standing."
+          ? ", and carries advantage-bearing knowledge under the player's Timed / All at Once standing — the standing is the player's own, on the Settings page."
           : "."}
       </p>
     </div>
@@ -295,37 +290,12 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
       {standingBackCount === 1
         ? "One entry carries advantage and stands back until its era under the Timed standing."
         : `${standingBackCount} entries carry advantage and stand back until their eras under the Timed standing.`}{" "}
-      The choice between Timed and All at Once stands below.
+      The standing is yours, on the Settings page.
     </p>
   ) : (
     <p className="book-standing-line">
       Every entry stands open in every era. The book holds nothing back.
     </p>
-  );
-
-  const foresightChoice = (
-    <div className="foresight-choice">
-      <div className="foresight-choice-label">Advantage-Bearing Entries</div>
-      <div className="pill-group" role="group" aria-label="Encyclopedia foresight standing">
-        <button
-          type="button"
-          className={`foresight-plaque ${foresightMode === "timed" ? "selected" : ""}`}
-          aria-pressed={foresightMode === "timed"}
-          onClick={() => onChangeForesightMode("timed")}
-        >
-          Timed
-        </button>
-        <button
-          type="button"
-          className={`foresight-plaque ${foresightMode === "allAtOnce" ? "selected" : ""}`}
-          aria-pressed={foresightMode === "allAtOnce"}
-          onClick={() => onChangeForesightMode("allAtOnce")}
-        >
-          All at Once
-        </button>
-      </div>
-      <p className="foresight-note">{FORESIGHT_NOTE}</p>
-    </div>
   );
 
   const searchBox = (
@@ -430,7 +400,6 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
       {standingLine}
       {browseRows}
       {entryList}
-      {foresightChoice}
       <p className="book-footer-line">
         Reading never advances the clock. Take all the time you need.
       </p>
@@ -533,7 +502,6 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
             {standingLine}
             {browseRows}
             {entryList}
-            {foresightChoice}
             <p className="book-footer-line">
               Reading never advances the clock. Take all the time you need.
             </p>
