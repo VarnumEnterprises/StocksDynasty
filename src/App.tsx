@@ -20,7 +20,18 @@ import { StockTickerModal } from "./components/modals/StockTickerModal";
 import { TickerCatalogModal } from "./components/modals/TickerCatalogModal";
 import { TradeModal } from "./components/modals/TradeModal";
 import { AssistantDrawer } from "./components/overlays/AssistantDrawer";
+import { CharacterLifeModal } from "./components/overlays/CharacterLifeModal";
 import { EncyclopediaDrawer } from "./components/overlays/EncyclopediaDrawer";
+import { TourPlaque } from "./components/overlays/TourPlaque";
+import {
+  noteTourBuyFilled,
+  noteTourCompanyChosen,
+  noteTourFloorOpened,
+  noteTourPortfolioOpened,
+  noteTourPortfolioReturned,
+  noteTourQuantitySet,
+  noteTourWeekAdvanced,
+} from "./engine/characters";
 import {
   loadEncyclopediaForesightMode,
   mergeEncyclopediaBook,
@@ -51,6 +62,7 @@ import {
   meetCircleInvestor,
   placeCircleMemberTrade,
   placeKeyClientTrade,
+  previewFirmTrade,
   seatCircleMemberBroker,
   workCircleCounsel,
   type InstrumentResult,
@@ -81,6 +93,7 @@ import { returnTechNode, takeTechNode } from "./engine/techTree";
 import type {
   AssistantId,
   BrokerAppearance,
+  CharacterCustomization,
   CompanyDescriptionsFile,
   CounselAsk,
   DataSetId,
@@ -102,7 +115,8 @@ type ActiveFolio =
   | { kind: "newIssues"; tab: SyndicateDeskTab }
   | { kind: "ticker" }
   | { kind: "catalog" }
-  | { kind: "eraReview" };
+  | { kind: "eraReview" }
+  | { kind: "characters" };
 
 type ActiveDrawer =
   | null
@@ -137,6 +151,15 @@ export const App: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeFolio, setActiveFolio] = useState<ActiveFolio>(null);
   const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>(null);
+  // The tour's visit marker (Step 13 — Character Life): a return
+  // visit to a saved firm offers the walk's resume once; the
+  // marker counts firm openings in this session, and the plaque
+  // reads it against the visit it stands on.
+  const [returnVisit, setReturnVisit] = useState(false);
+  // The changeover last presented (Step 13): a standing
+  // changeover opens its celebration once per era turn.
+  const [presentedChangeoverEra, setPresentedChangeoverEra] =
+    useState<number | null>(null);
   const [paperOpen, setPaperOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [pulseTick, setPulseTick] = useState(0);
@@ -315,6 +338,21 @@ export const App: React.FC = () => {
     if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
   }, [gameState]);
 
+  // The changeover's celebration (Step 13 — Character Life;
+  // Decision 47): where a changeover stands unconfirmed, its
+  // folio opens once per era turn, over the office, when no
+  // other surface stands in front of it. Confirming seats the
+  // page's people and clears the standing; the folio can be
+  // reopened from the assistant's desk until it is confirmed.
+  const pendingChangeover = gameState?.characters?.pendingChangeover ?? null;
+  useEffect(() => {
+    if (!pendingChangeover) return;
+    if (presentedChangeoverEra === pendingChangeover.openedEra) return;
+    if (screen !== "office" || activeFolio !== null || paperOpen) return;
+    setPresentedChangeoverEra(pendingChangeover.openedEra);
+    setActiveFolio({ kind: "characters" });
+  }, [pendingChangeover, presentedChangeoverEra, screen, activeFolio, paperOpen]);
+
   // The autosave cadence at work (Step 12; Decision 80), in
   // the reference session's form: under Each Turn — the
   // standard the game ships with — every turn's standing is
@@ -400,6 +438,8 @@ export const App: React.FC = () => {
     assistantId: AssistantId;
     dataSetId: DataSetId;
     rivalCount: number;
+    headBroker: CharacterCustomization;
+    assistant: CharacterCustomization;
   }) => {
     if (!data) return;
     const fresh = createNewGame(data, config);
@@ -412,6 +452,8 @@ export const App: React.FC = () => {
     refreshBook();
     setActiveFirmId(firmId);
     setGameState(fresh);
+    setReturnVisit(false);
+    setPresentedChangeoverEra(null);
     closeAllOverlays();
     setScreen("office");
     periodAudio.playTickerClatter(false);
@@ -430,6 +472,10 @@ export const App: React.FC = () => {
     const hydrated = ensureFullGameBooks(data, record.state);
     setActiveFirmId(record.id);
     setGameState(hydrated);
+    // A return visit (Step 13): the tour's resume offer stands
+    // on this visit, once, where the walk stands unfinished.
+    setReturnVisit(true);
+    setPresentedChangeoverEra(null);
     closeAllOverlays();
     setScreen("office");
     periodAudio.playPaperFold();
@@ -519,7 +565,13 @@ export const App: React.FC = () => {
   const handleAdvanceCalendar = () => {
     if (!data || !gameState) return;
     const result = advanceByStepMode(data, gameState);
-    setGameState(result.state);
+    // The tour reads the turning week (Step 13): the walk's
+    // advance step completes as the calendar moves.
+    const landed =
+      result.weeksStepped > 0
+        ? noteTourWeekAdvanced(result.state)
+        : result.state;
+    setGameState(landed);
     setPulseTick((n) => n + 1);
 
     const crashNow = isCrashPeriod(result.state.currentDate);
@@ -613,13 +665,55 @@ export const App: React.FC = () => {
     shares: number
   ) => {
     if (!data || !gameState) return;
+    // The tour's fill facts are read before the trade lands
+    // (Step 13): the walk speaks the actual fill — company,
+    // shares, and the commission the ticket showed.
+    const preview = previewFirmTrade(data, gameState, companyID, side, shares);
     const res = executeFirmTrade(data, gameState, companyID, side, shares);
     if (res.ok) {
-      setGameState(res.state);
+      setGameState(
+        side === "buy"
+          ? noteTourBuyFilled(res.state, {
+              companyName:
+                data.companiesById[companyID]?.name ?? companyID,
+              shares,
+              commissionCents: preview.commissionCents,
+            })
+          : res.state
+      );
       periodAudio.playTradeStamp();
     }
     showToast(res.message);
   };
+
+  // The tour's remaining hooks (Step 13 — Character Life): each
+  // is a pure note on the standing state, and a note that does
+  // not apply leaves the state standing exactly as it was.
+  const handleTourFloorOpened = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourFloorOpened(current) : current
+    );
+  }, []);
+  const handleTourCompanyChosen = useCallback(
+    (companyID: string) => {
+      if (!data) return;
+      const name = data.companiesById[companyID]?.name ?? companyID;
+      setGameState((current) =>
+        current ? noteTourCompanyChosen(current, name) : current
+      );
+    },
+    [data]
+  );
+  const handleTourQuantitySet = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourQuantitySet(current) : current
+    );
+  }, []);
+  const handleTourPortfolioOpened = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourPortfolioOpened(current) : current
+    );
+  }, []);
 
   // Step 10 — Instruments: every desk working (the options
   // desks, the funds, the index fund window, and the wire)
@@ -858,9 +952,20 @@ export const App: React.FC = () => {
     setActiveFolio({ kind: "ledger" });
   };
 
+  // Closing the ledger is the walk's step back from the
+  // portfolio to the office (Step 13): the note applies only
+  // where the walk stands at the portfolio step.
+  const handleCloseLedger = () => {
+    setGameState((current) =>
+      current ? noteTourPortfolioReturned(current) : current
+    );
+    setActiveFolio(null);
+  };
+
   const handleOpenTrade = (companyID?: string) => {
     periodAudio.playPaperFold();
     setPaperOpen(false);
+    handleTourFloorOpened();
     setActiveFolio({ kind: "trade", companyID: companyID ?? null });
   };
 
@@ -1078,7 +1183,8 @@ export const App: React.FC = () => {
           onSeatPooled={handleSeatPooled}
           onOpenCircle={handleOpenCircle}
           onOpenRivals={handleOpenRivals}
-          onClose={() => setActiveFolio(null)}
+          onTourPortfolioOpened={handleTourPortfolioOpened}
+          onClose={handleCloseLedger}
         />
       )}
 
@@ -1092,6 +1198,57 @@ export const App: React.FC = () => {
           onOpenEncyclopedia={handleOpenEncyclopedia}
           onClose={() => setActiveFolio(null)}
         />
+      )}
+
+      {activeFolio?.kind === "characters" && gameState.characters && (
+        <CharacterLifeModal
+          state={gameState}
+          onConfirm={(next) => {
+            setGameState(next);
+            setActiveFolio(null);
+            showToast("The new people of the house stand seated.");
+          }}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {/* The assistant's tutorial plaque (Step 13 — Character
+          Life): the office placement stands over the office; the
+          floor and portfolio placements stand over their folios.
+          The resume offer stands on a return visit — a visit
+          after the firm's first in this session. */}
+      {!hasActiveOverlay && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="office"
+            resumeOfferVisit={returnVisit}
+            onState={setGameState}
+          />
+        </div>
+      )}
+      {activeFolio?.kind === "trade" && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="floor"
+            resumeOfferVisit={false}
+            onState={setGameState}
+          />
+        </div>
+      )}
+      {activeFolio?.kind === "ledger" && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="portfolio"
+            resumeOfferVisit={false}
+            onState={setGameState}
+          />
+        </div>
       )}
 
       {activeFolio?.kind === "clients" && (
@@ -1169,6 +1326,8 @@ export const App: React.FC = () => {
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}
+          onTourCompanyChosen={handleTourCompanyChosen}
+          onTourQuantitySet={handleTourQuantitySet}
           onClose={() => setActiveFolio(null)}
         />
       )}
@@ -1259,6 +1418,18 @@ export const App: React.FC = () => {
           onOpenPaper={() => {
             setActiveDrawer(null);
             handleOpenPaper();
+          }}
+          onOpenCircle={() => {
+            setActiveDrawer(null);
+            handleOpenCircle();
+          }}
+          onOpenRivals={() => {
+            setActiveDrawer(null);
+            handleOpenRivals();
+          }}
+          onOpenCharacters={() => {
+            setActiveDrawer(null);
+            setActiveFolio({ kind: "characters" });
           }}
           onOpenConcept={(term) => handleOpenEncyclopedia(term)}
           onClose={() => setActiveDrawer(null)}

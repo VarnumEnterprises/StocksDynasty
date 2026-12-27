@@ -1,17 +1,21 @@
 import React, { useState } from "react";
+import { TIER_CONFIG } from "../engine/marketEngine";
 import {
-  ASSISTANTS,
-  DEFAULT_BROKER_APPEARANCE,
-  TIER_CONFIG,
-} from "../engine/marketEngine";
+  CHARACTER_PRESETS,
+  appearanceForCharacter,
+  customizationFromPreset,
+  presetForCharacter,
+  seededCharacterName,
+} from "../engine/characters";
 import { formatMoney } from "../engine/formatting";
 import type {
   AssistantId,
   BrokerAppearance,
+  CharacterCustomization,
   DataSetId,
   StartingTier,
 } from "../engine/types";
-import { BrokerPortrait } from "./BrokerPortrait";
+import { CharacterCreator } from "./CharacterCreator";
 
 interface FoundingScreenProps {
   onBack: () => void;
@@ -22,54 +26,13 @@ interface FoundingScreenProps {
     assistantId: AssistantId;
     dataSetId: DataSetId;
     rivalCount: number;
+    /** The created people (Step 13 — Character Life; Decisions 15, 35): the head broker and the assistant as this page created them. */
+    headBroker: CharacterCustomization;
+    assistant: CharacterCustomization;
   }) => void;
 }
 
-const SKIN_OPTIONS: Array<{ value: BrokerAppearance["skinTone"]; label: string }> = [
-  { value: "ivory", label: "Ivory" },
-  { value: "warm", label: "Warm" },
-  { value: "bronze", label: "Bronze" },
-  { value: "deep", label: "Deep" },
-];
-
-const HAIR_STYLE_OPTIONS: Array<{
-  value: BrokerAppearance["hairStyle"];
-  label: string;
-}> = [
-  { value: "parted", label: "Side Part" },
-  { value: "slick", label: "Slick Back" },
-  { value: "bob", label: "1920s Bob" },
-  { value: "waves", label: "Finger Waves" },
-];
-
-const HAIR_COLOR_OPTIONS: Array<{
-  value: BrokerAppearance["hairColor"];
-  label: string;
-}> = [
-  { value: "espresso", label: "Espresso" },
-  { value: "chestnut", label: "Chestnut" },
-  { value: "silver", label: "Silver" },
-  { value: "raven", label: "Raven" },
-];
-
-const SUIT_OPTIONS: Array<{ value: BrokerAppearance["suitColor"]; label: string }> = [
-  { value: "navy", label: "Navy" },
-  { value: "charcoal", label: "Charcoal" },
-  { value: "forest", label: "Forest" },
-];
-
-const EYEWEAR_OPTIONS: Array<{ value: BrokerAppearance["eyewear"]; label: string }> = [
-  { value: "none", label: "None" },
-  { value: "round", label: "Round Brass" },
-  { value: "pince", label: "Pince-Nez" },
-];
-
-const ACCENT_OPTIONS: Array<{ value: BrokerAppearance["accent"]; label: string }> = [
-  { value: "mustache", label: "Mustache" },
-  { value: "bowtie", label: "Bow Tie" },
-  { value: "cravat", label: "Silk Cravat" },
-  { value: "pearl", label: "Pearl Strand" },
-];
+const ASSISTANT_SEATS: AssistantId[] = ["mabel", "elias", "clara"];
 
 export const FoundingScreen: React.FC<FoundingScreenProps> = ({
   onBack,
@@ -77,10 +40,23 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
 }) => {
   const [firmName, setFirmName] = useState("Varnum & Company");
   const [tier, setTier] = useState<StartingTier>("Standard");
-  const [broker, setBroker] = useState<BrokerAppearance>(
-    DEFAULT_BROKER_APPEARANCE
+  // Both figures are created in full on this page (Step 13 —
+  // Character Life; Decisions 15, 35): the head broker in the
+  // creator's full form, and the assistant in the same form —
+  // the assistant is no longer a choice among three fixed
+  // portraits. The head broker is created before the firm is
+  // named, and the name suggestions follow the broker's surname
+  // (Decision 45).
+  const [headBroker, setHeadBroker] = useState<CharacterCustomization>(() =>
+    customizationFromPreset(
+      2,
+      seededCharacterName("founding|head-broker"),
+      34
+    )
   );
-  const [assistantId, setAssistantId] = useState<AssistantId>("mabel");
+  const [assistant, setAssistant] = useState<CharacterCustomization>(() =>
+    customizationFromPreset(1, seededCharacterName("founding|assistant"), 34)
+  );
   // Decision 257 (Dec 24, 2026): two data sets stand at founding —
   // the Invented Century is selectable; Real World Data is named
   // and visible, not selectable, and carries "Coming soon." until
@@ -92,15 +68,33 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
   // otherwise, the reference build's own default.
   const [rivalCount, setRivalCount] = useState(0);
 
+  const brokerSurname =
+    headBroker.displayName.trim().split(/\s+/).slice(-1)[0] || "";
+  const firmNameSuggestions = brokerSurname
+    ? [
+        `${brokerSurname} & Company`,
+        `${brokerSurname} Brothers`,
+        `The ${brokerSurname} Exchange House`,
+      ]
+    : [];
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    const presetIndex = CHARACTER_PRESETS.indexOf(
+      presetForCharacter(assistant)
+    );
     onFoundFirm({
       firmName: firmName.trim() || "Varnum & Company",
       tier,
-      broker,
-      assistantId,
+      broker: appearanceForCharacter(
+        { role: "headBroker", customization: headBroker, tenureStartYear: 1926 },
+        1926
+      ),
+      assistantId: ASSISTANT_SEATS[Math.max(0, presetIndex) % 3]!,
       dataSetId,
       rivalCount,
+      headBroker,
+      assistant,
     });
   };
 
@@ -143,6 +137,27 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
                 placeholder="Enter firm name"
                 required
               />
+              {firmNameSuggestions.length > 0 && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: 6,
+                    marginTop: 8,
+                  }}
+                >
+                  {firmNameSuggestions.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      className="pill-btn"
+                      onClick={() => setFirmName(suggestion)}
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -273,169 +288,36 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
             </div>
           </section>
 
-          {/* Column 2: Modular Head Broker Appearance */}
+          {/* Column 2: The Head Broker, created in full (Step 13) */}
           <section className="founding-panel" aria-labelledby="panel-broker">
-            <h2 id="panel-broker">Head Broker Portrait</h2>
-
-            <div className="broker-preview-row">
-              <div style={{ flexShrink: 0 }}>
-                <BrokerPortrait
-                  appearance={broker}
-                  size={96}
-                  label="Live Head Broker Portrait Preview"
-                />
-              </div>
-              <div className="broker-preview-meta">
-                <strong>Managing Partner</strong>
-                Your portrait choices travel directly into the live 1926 office
-                and react to market turning points.
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Complexion</span>
-              <div className="pill-group">
-                {SKIN_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.skinTone === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, skinTone: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Hair Style</span>
-              <div className="pill-group">
-                {HAIR_STYLE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.hairStyle === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, hairStyle: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Hair Color</span>
-              <div className="pill-group">
-                {HAIR_COLOR_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.hairColor === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, hairColor: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Suit Tailoring</span>
-              <div className="pill-group">
-                {SUIT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.suitColor === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, suitColor: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Eyewear</span>
-              <div className="pill-group">
-                {EYEWEAR_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.eyewear === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, eyewear: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="field-label">Period Detail</span>
-              <div className="pill-group">
-                {ACCENT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`pill-btn ${broker.accent === opt.value ? "active" : ""}`}
-                    onClick={() =>
-                      setBroker((prev) => ({ ...prev, accent: opt.value }))
-                    }
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <h2 id="panel-broker">Design Your Head Broker</h2>
+            <CharacterCreator
+              roleLabel="Head Broker"
+              value={headBroker}
+              onChange={setHeadBroker}
+              seedKey={`${firmName}|founding|head-broker`}
+              portraitYear={1926}
+              tenureStartYear={1926}
+            />
           </section>
 
-          {/* Column 3: Assistant Selection */}
+          {/* Column 3: The Assistant, created in full (Step 13) */}
           <section className="founding-panel" aria-labelledby="panel-assistant">
-            <h2 id="panel-assistant">First Office Assistant</h2>
+            <h2 id="panel-assistant">Design Your Assistant</h2>
             <p style={{ margin: 0, fontSize: "0.86rem", color: "#4b4a56" }}>
-              Choose the clerk who will keep the quotation board, announce desk
-              correspondence, and brief you through the founding era.
+              Create the assistant who will keep the books and the board,
+              walk you through your first trade, and brief you through the
+              founding era — a full character, designed as fully as the
+              head broker.
             </p>
-            <div
-              className="choice-stack"
-              role="radiogroup"
-              aria-label="First Office Assistant"
-            >
-              {(["mabel", "elias", "clara"] as AssistantId[]).map((id) => {
-                const profile = ASSISTANTS[id];
-                const selected = assistantId === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    className={`choice-card ${selected ? "selected" : ""}`}
-                    onClick={() => setAssistantId(id)}
-                  >
-                    <div className="choice-card-top">
-                      <span>{profile.fullName}</span>
-                      <span style={{ fontSize: "0.78rem", color: "#6b5420" }}>
-                        {profile.roleTitle}
-                      </span>
-                    </div>
-                    <div className="choice-card-sub">{profile.tagline}</div>
-                  </button>
-                );
-              })}
-            </div>
+            <CharacterCreator
+              roleLabel="Assistant"
+              value={assistant}
+              onChange={setAssistant}
+              seedKey={`${firmName}|founding|assistant`}
+              portraitYear={1926}
+              tenureStartYear={1926}
+            />
 
             <div className="notice-box" style={{ marginTop: "auto", marginBottom: 0 }}>
               <strong>The Client Book Opens With The Firm:</strong> key

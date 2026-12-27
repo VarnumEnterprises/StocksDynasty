@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
   getHoldingsMarketValueCents,
@@ -50,6 +50,8 @@ interface LedgerModalProps {
   onOpenCircle: () => void;
   onOpenRivals: () => void;
   onClose: () => void;
+  /** The tour's hook (Step 13 — Character Life): the holdings view — Your Portfolio — stands open. */
+  onTourPortfolioOpened?: () => void;
 }
 
 export const LedgerModal: React.FC<LedgerModalProps> = ({
@@ -69,10 +71,17 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onOpenCircle,
   onOpenRivals,
   onClose,
+  onTourPortfolioOpened,
 }) => {
   const [tab, setTab] = useState<
     "holdings" | "history" | "summary" | "staffing" | "social"
   >(state.eraComplete || judgmentStands(state) ? "summary" : "holdings");
+
+  // The tour reads the portfolio's opening (Step 13): the
+  // holdings view standing open is the walk's portfolio step.
+  useEffect(() => {
+    if (tab === "holdings") onTourPortfolioOpened?.();
+  }, [tab, onTourPortfolioOpened]);
   const judgment = state.bankruptcy.pendingJudgment;
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
