@@ -4371,40 +4371,10 @@ export function ensureFullGameBooks(
   return next;
 }
 
-const SAVE_STORAGE_KEY = "stocks_dynasty_era1_save_v1";
-
-export function saveGameToStorage(state: GameState): void {
-  try {
-    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted contexts
-  }
-}
-
-export function loadGameFromStorage(): GameState | null {
-  try {
-    const raw = localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<GameState>;
-    if (
-      parsed &&
-      parsed.schemaVersion === 1 &&
-      typeof parsed.firmName === "string" &&
-      typeof parsed.currentDate === "string" &&
-      typeof parsed.cashCents === "number"
-    ) {
-      return parsed as GameState;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearSavedGame(): void {
-  try {
-    localStorage.removeItem(SAVE_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
-}
+// The save store itself — the firm book of multiple saved
+// firms, its legacy-slot adoption, and its portable form —
+// stands in engine/saves.ts (Step 12 — Saves and Settings;
+// register row R39). The single slot this file kept before
+// that step is adopted into the book there; the save door
+// above (ensureFullGameBooks) is unchanged, and every save
+// still passes through it at its opening.

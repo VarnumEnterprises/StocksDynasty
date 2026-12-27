@@ -1,0 +1,323 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  loadEncyclopediaForesightMode,
+  saveEncyclopediaForesightMode,
+} from "./encyclopedia";
+import {
+  DEFAULT_BROKER_APPEARANCE,
+  createNewGame,
+  ensureFullGameBooks,
+  indexCenturyData,
+} from "./marketEngine";
+import {
+  AUTOSAVE_MODES,
+  LINK_OPEN_MODES,
+  loadAutosaveMode,
+  loadLinkOpenMode,
+  saveAutosaveMode,
+  saveLinkOpenMode,
+} from "./preferences";
+import {
+  deleteFirmRecord,
+  exportFirmSave,
+  importFirmSave,
+  listFirmBook,
+  mostRecentFirm,
+  newFirmId,
+  readFirmRecord,
+  writeFirmRecord,
+  type SavedFirmRecord,
+} from "./saves";
+import type {
+  CompanyDescriptionsFile,
+  EraClientRosterFile,
+  GameState,
+  LoadedEraData,
+  MarketPack,
+  NewsDeck,
+} from "./types";
+
+/**
+ * Step 12 — Saves and Settings (register rows R39 and R40;
+ * Decisions 27, 57, 80, 247). The firm book: multiple firms
+ * standing side by side, most recently saved first; the
+ * retired single slot adopted into the book at the first
+ * reading, its firm loading exactly as it loaded before the
+ * change with no cent moved; unreadable entries reported and
+ * left untouched; a firm exported, imported, and read back;
+ * and the preferences standing apart from the book — the
+ * autosave cadence and the link destination in their own
+ * record, the encyclopedia foresight standing on its own
+ * Step 11 key, untouched by the Settings surface's new seat.
+ */
+
+const root = resolve(process.cwd(), "public/data");
+const read = (name: string) =>
+  JSON.parse(readFileSync(resolve(root, name), "utf-8"));
+
+function loadCenturyData(): LoadedEraData {
+  const eras = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((era) => ({
+    pack: read(`pack-trial-era${era}.json`) as MarketPack,
+    news: read(`news-deck-trial-era${era}.json`) as NewsDeck,
+    clientRoster: read(`era${era}-clients.json`) as EraClientRosterFile,
+    ventureCatalog: read(`era${era}-ventures.json`),
+  }));
+  const descriptions = read(
+    "company-descriptions-trial.json"
+  ) as CompanyDescriptionsFile;
+  return indexCenturyData(eras, descriptions);
+}
+
+const centuryData = loadCenturyData();
+
+function foundFirm(firmName: string): GameState {
+  return createNewGame(centuryData, {
+    firmName,
+    tier: "Classroom",
+    broker: DEFAULT_BROKER_APPEARANCE,
+    assistantId: "mabel",
+  });
+}
+
+/** An in-memory stand-in for the Web Storage the store writes to. */
+class MemoryStorage {
+  private entries = new Map<string, string>();
+
+  get length(): number {
+    return this.entries.size;
+  }
+
+  key(index: number): string | null {
+    return [...this.entries.keys()][index] ?? null;
+  }
+
+  getItem(key: string): string | null {
+    return this.entries.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.entries.set(key, String(value));
+  }
+
+  removeItem(key: string): void {
+    this.entries.delete(key);
+  }
+
+  clear(): void {
+    this.entries.clear();
+  }
+}
+
+const storage = new MemoryStorage();
+Object.defineProperty(globalThis, "localStorage", {
+  value: storage,
+  configurable: true,
+});
+
+const LEGACY_KEY = "stocks_dynasty_era1_save_v1";
+const FIRM_PREFIX = "stocks_dynasty_firm_v1:";
+
+beforeEach(() => {
+  storage.clear();
+});
+
+/** Restamps a standing record, so the book's ordering by the stamp can be proven on set values. */
+function restamp(record: SavedFirmRecord, savedAt: string): void {
+  storage.setItem(
+    FIRM_PREFIX + record.id,
+    JSON.stringify({ ...record, savedAt })
+  );
+}
+
+describe("Stocks Dynasty Step 12 — the firm book", () => {
+  it("holds multiple firms side by side, most recently saved first, and reads each back entire", () => {
+    const alpha = writeFirmRecord(newFirmId(), foundFirm("Alpha House"));
+    const beta = writeFirmRecord(newFirmId(), foundFirm("Beta House"));
+    expect(alpha).not.toBeNull();
+    expect(beta).not.toBeNull();
+    restamp(alpha!, "2026-01-02T00:00:00.000Z");
+    restamp(beta!, "2026-06-02T00:00:00.000Z");
+
+    const book = listFirmBook();
+    expect(book.unreadable).toEqual([]);
+    expect(book.firms.map((firm) => firm.state.firmName)).toEqual([
+      "Beta House",
+      "Alpha House",
+    ]);
+    expect(mostRecentFirm()?.state.firmName).toBe("Beta House");
+
+    const readBack = readFirmRecord(alpha!.id);
+    expect(readBack?.state.firmName).toBe("Alpha House");
+    expect(JSON.stringify(readBack?.state)).toBe(
+      JSON.stringify(alpha!.state)
+    );
+  });
+
+  it("removes one firm and leaves the others standing entire", () => {
+    const alpha = writeFirmRecord(newFirmId(), foundFirm("Alpha House"))!;
+    const beta = writeFirmRecord(newFirmId(), foundFirm("Beta House"))!;
+    deleteFirmRecord(alpha.id);
+    const book = listFirmBook();
+    expect(book.firms.map((firm) => firm.id)).toEqual([beta.id]);
+    expect(readFirmRecord(alpha.id)).toBeNull();
+    expect(readFirmRecord(beta.id)?.state.firmName).toBe("Beta House");
+  });
+
+  it("adopts the retired single slot into the book at the first reading, and the firm loads with no cent moved", () => {
+    // The save exactly as the build before this step wrote
+    // it: the bare save, alone under the old slot's key.
+    const founded = foundFirm("Legacy House");
+    storage.setItem(LEGACY_KEY, JSON.stringify(founded));
+
+    const book = listFirmBook();
+    expect(book.firms).toHaveLength(1);
+    expect(book.firms[0]?.state.firmName).toBe("Legacy House");
+    // The slot is cleared once the firm stands in the book,
+    // and a second reading does not adopt it twice.
+    expect(storage.getItem(LEGACY_KEY)).toBeNull();
+    expect(listFirmBook().firms).toHaveLength(1);
+
+    // Backward compatibility, per the standing rules: the
+    // adopted save passes the save door exactly as it would
+    // have loaded before the change — byte for byte, no cent
+    // moved, no field added or renamed.
+    const seated = ensureFullGameBooks(centuryData, book.firms[0]!.state);
+    expect(JSON.stringify(seated)).toBe(JSON.stringify(founded));
+    expect(seated.cashCents).toBe(founded.cashCents);
+    expect(seated.holdings).toEqual(founded.holdings);
+    expect(seated.clientBook).toEqual(founded.clientBook);
+  });
+
+  it("leaves an unreadable legacy slot untouched and names it in the book", () => {
+    storage.setItem(LEGACY_KEY, "not a save {");
+    const book = listFirmBook();
+    expect(book.firms).toEqual([]);
+    expect(book.unreadable).toEqual([{ key: LEGACY_KEY, savedAt: null }]);
+    expect(storage.getItem(LEGACY_KEY)).toBe("not a save {");
+  });
+
+  it("stands an unreadable firm entry in the unreadable list, its neighbors untouched", () => {
+    const good = writeFirmRecord(newFirmId(), foundFirm("Sound House"))!;
+    storage.setItem(FIRM_PREFIX + "firm-0000000000000000", "{torn");
+    const book = listFirmBook();
+    expect(book.firms.map((firm) => firm.id)).toEqual([good.id]);
+    expect(book.unreadable).toEqual([
+      { key: FIRM_PREFIX + "firm-0000000000000000", savedAt: null },
+    ]);
+    expect(storage.getItem(FIRM_PREFIX + "firm-0000000000000000")).toBe(
+      "{torn"
+    );
+  });
+});
+
+describe("Stocks Dynasty Step 12 — portability", () => {
+  it("exports a firm and imports it back, read back entire from an emptied book", () => {
+    const record = writeFirmRecord(
+      newFirmId(),
+      foundFirm("Portable House")
+    )!;
+    const exported = exportFirmSave(record);
+    storage.clear();
+    expect(listFirmBook().firms).toEqual([]);
+
+    const result = importFirmSave(exported);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.record.state.firmName).toBe("Portable House");
+    expect(JSON.stringify(result.record.state)).toBe(
+      JSON.stringify(record.state)
+    );
+    const book = listFirmBook();
+    expect(book.firms).toHaveLength(1);
+    expect(book.firms[0]?.state.cashCents).toBe(record.state.cashCents);
+  });
+
+  it("upserts an export whose own record still stands in the book — one firm, not two", () => {
+    const record = writeFirmRecord(newFirmId(), foundFirm("Home House"))!;
+    const result = importFirmSave(exportFirmSave(record));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.record.id).toBe(record.id);
+    expect(listFirmBook().firms).toHaveLength(1);
+  });
+
+  it("imports a bare save — the reference file's own form — under a fresh id", () => {
+    const founded = foundFirm("Bare House");
+    const result = importFirmSave(JSON.stringify(founded));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.record.id).toMatch(/^firm-[0-9a-f]{16}$/);
+    expect(result.record.state.firmName).toBe("Bare House");
+    expect(listFirmBook().firms).toHaveLength(1);
+  });
+
+  it("refuses what is not a save, in plain words, and writes nothing", () => {
+    for (const text of [
+      "not json at all",
+      JSON.stringify({ hello: "world" }),
+      JSON.stringify({
+        kind: "stocks-dynasty-firm-save",
+        version: 1,
+        id: "firm-0123456789abcdef",
+        savedAt: "2026-01-02T00:00:00.000Z",
+        state: { schemaVersion: 2 },
+      }),
+    ]) {
+      const result = importFirmSave(text);
+      expect(result.ok).toBe(false);
+    }
+    expect(listFirmBook().firms).toEqual([]);
+  });
+});
+
+describe("Stocks Dynasty Step 12 — the preferences", () => {
+  it("reads the shipped standards where no choice stands: Each Turn, and the Default Browser", () => {
+    expect(loadAutosaveMode()).toBe("eachTurn");
+    expect(loadLinkOpenMode()).toBe("defaultBrowser");
+  });
+
+  it("persists each choice, and one choice's write keeps the other standing", () => {
+    saveAutosaveMode("never");
+    saveLinkOpenMode("inGameViewer");
+    expect(loadAutosaveMode()).toBe("never");
+    expect(loadLinkOpenMode()).toBe("inGameViewer");
+    saveAutosaveMode("every15Minutes");
+    expect(loadAutosaveMode()).toBe("every15Minutes");
+    expect(loadLinkOpenMode()).toBe("inGameViewer");
+  });
+
+  it("falls back to the shipped standards on an unreadable preferences record", () => {
+    storage.setItem("stocks_dynasty_preferences_v1", "{torn");
+    expect(loadAutosaveMode()).toBe("eachTurn");
+    expect(loadLinkOpenMode()).toBe("defaultBrowser");
+    // And the next choice the player makes writes a clean record.
+    saveAutosaveMode("never");
+    expect(loadAutosaveMode()).toBe("never");
+  });
+
+  it("carries the cadence and link choices in Decision 80's and Decision 57's own terms", () => {
+    expect(AUTOSAVE_MODES.map((entry) => entry.label)).toEqual([
+      "Each Turn",
+      "Every 15 Minutes",
+      "Never",
+    ]);
+    expect(LINK_OPEN_MODES.map((entry) => entry.label)).toEqual([
+      "Default Browser",
+      "In-Game Viewer",
+    ]);
+  });
+
+  it("leaves the encyclopedia foresight standing on its own Step 11 key and setter, untouched by the preferences record", () => {
+    saveEncyclopediaForesightMode("allAtOnce");
+    saveAutosaveMode("never");
+    saveLinkOpenMode("inGameViewer");
+    expect(loadEncyclopediaForesightMode()).toBe("allAtOnce");
+    expect(
+      storage.getItem("stocks_dynasty_encyclopedia_foresight_v1")
+    ).toBe("allAtOnce");
+    const preferencesRaw = storage.getItem("stocks_dynasty_preferences_v1");
+    expect(preferencesRaw).not.toContain("foresight");
+  });
+});

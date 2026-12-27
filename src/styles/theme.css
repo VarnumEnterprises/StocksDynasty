@@ -2053,6 +2053,121 @@ button.assistant-whisper:hover {
   margin: 8px 0 0;
 }
 
+/* Step 12 — the Settings surface: sections in the Mockup 16
+   form, each standing on its own, the chosen plaque filled
+   with the brass check dot beside its name — selection
+   carried by fill, frame, and the dot together, never by
+   color alone. */
+.settings-section {
+  margin-bottom: 26px;
+}
+
+.settings-heading {
+  font-size: 1.25rem;
+  color: var(--navy);
+  margin: 0;
+}
+
+.settings-rule {
+  width: 56px;
+  height: 2px;
+  background: #d2a636;
+  margin: 6px 0 12px;
+}
+
+.settings-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.settings-note {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #5a5148;
+  margin: 10px 0 0;
+}
+
+.settings-plaque {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fffdf8;
+  border: 1.5px solid #d2a636;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.settings-plaque.selected {
+  background: var(--green);
+  border-color: var(--green);
+  border-width: 2.5px;
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.settings-check-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #d2a636;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Step 12 — Your Firms: the book's table on the title card,
+   in the ledger table's construction. */
+.firms-card {
+  max-width: 880px;
+  width: calc(100% - 48px);
+}
+
+.firms-table {
+  width: 100%;
+  margin: 14px 0;
+}
+
+.firms-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.firms-continue {
+  padding: 5px 14px;
+  font-size: 0.85rem;
+}
+
+.firms-remove {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.firms-empty {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #5a5148;
+  margin: 14px 0;
+}
+
+.firms-unreadable {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #9e3b25;
+  margin: 10px 0;
+}
+
 .wiki-article-actions {
   margin-bottom: 8px;
 }

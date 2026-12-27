@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { periodAudio } from "./audio/periodAudio";
 import { FoundingScreen } from "./components/FoundingScreen";
+import { FirmsScreen } from "./components/FirmsScreen";
 import { OfficeScreen } from "./components/OfficeScreen";
+import { SettingsModal } from "./components/SettingsModal";
 import { TitleScreen } from "./components/TitleScreen";
 import { DeskTrayModal } from "./components/modals/DeskTrayModal";
 import { EraReviewModal } from "./components/modals/EraReviewModal";
@@ -33,7 +35,6 @@ import { computeLegacyReport } from "./engine/eraClose";
 import { formatDateMedium } from "./engine/formatting";
 import {
   advanceByStepMode,
-  clearSavedGame,
   createNewGame,
   decideNewIssue,
   applyBeginAgain,
@@ -47,15 +48,30 @@ import {
   getNetWorthCents,
   indexCenturyData,
   isCrashPeriod,
-  loadGameFromStorage,
   meetCircleInvestor,
   placeCircleMemberTrade,
   placeKeyClientTrade,
-  saveGameToStorage,
   seatCircleMemberBroker,
   workCircleCounsel,
   type InstrumentResult,
 } from "./engine/marketEngine";
+import {
+  loadAutosaveMode,
+  loadLinkOpenMode,
+  saveAutosaveMode,
+  saveLinkOpenMode,
+  type AutosaveMode,
+  type LinkOpenMode,
+} from "./engine/preferences";
+import {
+  deleteFirmRecord,
+  importFirmSave,
+  listFirmBook,
+  newFirmId,
+  writeFirmRecord,
+  type FirmBook,
+  type SavedFirmRecord,
+} from "./engine/saves";
 import {
   hireBroker,
   seatKeyClient,
@@ -74,7 +90,7 @@ import type {
   StepMode,
 } from "./engine/types";
 
-type ScreenName = "title" | "founding" | "office";
+type ScreenName = "title" | "founding" | "firms" | "office";
 
 type ActiveFolio =
   | null
@@ -98,10 +114,27 @@ export const App: React.FC = () => {
   const [data, setData] = useState<LoadedEraData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [screen, setScreen] = useState<ScreenName>("title");
-  const [savedGame, setSavedGame] = useState<GameState | null>(() =>
-    loadGameFromStorage()
-  );
+  // The firm book (Step 12 — Saves and Settings; register row
+  // R39): every saved firm, read from the store and refreshed
+  // after every write this layer makes. The title's Continue
+  // and strip read its first firm — the most recently saved.
+  const [book, setBook] = useState<FirmBook>(() => listFirmBook());
+  // The open firm's record id: the identity its saves write
+  // under, minted at its founding and carried from its record
+  // at its opening. A firm with no id stands open unsaved —
+  // a state the founding and restore paths never leave behind.
+  const [activeFirmId, setActiveFirmId] = useState<string | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
+  // The Settings standings (Step 12; register row R40): the
+  // autosave cadence (Decision 80) and the link destination
+  // (Decision 57), preferences persisted beside the book.
+  const [autosaveMode, setAutosaveMode] = useState<AutosaveMode>(() =>
+    loadAutosaveMode()
+  );
+  const [linkOpenMode, setLinkOpenMode] = useState<LinkOpenMode>(() =>
+    loadLinkOpenMode()
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeFolio, setActiveFolio] = useState<ActiveFolio>(null);
   const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>(null);
   const [paperOpen, setPaperOpen] = useState(false);
@@ -125,9 +158,14 @@ export const App: React.FC = () => {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
-  // Tracks the pre-session persisted snapshot so "Quit to Menu Without Saving" is authentic
-  const sessionBaselineRef = useRef<GameState | null>(savedGame);
-  const suppressAutoSaveRef = useRef(false);
+  // The latest standing state, for the Every 15 Minutes
+  // cadence timer to write what the firm stands at when its
+  // moment comes (Step 12; Decision 80).
+  const latestStateRef = useRef<GameState | null>(null);
+
+  const refreshBook = useCallback(() => {
+    setBook(listFirmBook());
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -277,17 +315,45 @@ export const App: React.FC = () => {
     if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
   }, [gameState]);
 
-  // Persist save automatically during active office play unless discarding session
+  // The autosave cadence at work (Step 12; Decision 80), in
+  // the reference session's form: under Each Turn — the
+  // standard the game ships with — every turn's standing is
+  // written as it lands, a filled trade and a step alike, as
+  // every change of the state in office play is one of those.
+  // Under the other cadences this effect writes nothing: the
+  // timer below carries Every 15 Minutes, and Never writes
+  // only at the founding and at the Save and Quit door.
   useEffect(() => {
-    if (suppressAutoSaveRef.current) {
-      suppressAutoSaveRef.current = false;
-      return;
+    latestStateRef.current = gameState;
+    if (
+      screen === "office" &&
+      gameState &&
+      activeFirmId &&
+      autosaveMode === "eachTurn"
+    ) {
+      writeFirmRecord(activeFirmId, gameState);
+      refreshBook();
     }
-    if (screen === "office" && gameState) {
-      saveGameToStorage(gameState);
-      setSavedGame(gameState);
-    }
-  }, [gameState, screen]);
+  }, [gameState, screen, activeFirmId, autosaveMode, refreshBook]);
+
+  // Every 15 Minutes: a timer writes the firm's standing on
+  // that cadence while the firm stands open.
+  useEffect(() => {
+    if (screen !== "office" || autosaveMode !== "every15Minutes") return;
+    if (!activeFirmId) return;
+    const firmId = activeFirmId;
+    const id = window.setInterval(
+      () => {
+        const standing = latestStateRef.current;
+        if (standing) {
+          writeFirmRecord(firmId, standing);
+          refreshBook();
+        }
+      },
+      15 * 60 * 1000
+    );
+    return () => window.clearInterval(id);
+  }, [screen, autosaveMode, activeFirmId, refreshBook]);
 
   // Manage October–November 1929 storm ambience cleanly
   useEffect(() => {
@@ -336,8 +402,15 @@ export const App: React.FC = () => {
     rivalCount: number;
   }) => {
     if (!data) return;
-    sessionBaselineRef.current = savedGame;
     const fresh = createNewGame(data, config);
+    // The founding write (Step 12; the reference session's
+    // opening write): the firm stands in the book from its
+    // first morning, under every cadence — Each Turn, Every
+    // 15 Minutes, and Never alike.
+    const firmId = newFirmId();
+    writeFirmRecord(firmId, fresh);
+    refreshBook();
+    setActiveFirmId(firmId);
     setGameState(fresh);
     closeAllOverlays();
     setScreen("office");
@@ -347,10 +420,15 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleContinueSaved = () => {
-    if (!savedGame || !data) return;
-    const hydrated = ensureFullGameBooks(data, savedGame);
-    sessionBaselineRef.current = hydrated;
+  // Opens one firm from the book: its save passes the save
+  // door, as every load has since the door stood, and the
+  // session takes the record's own id — a restored firm opens
+  // with no opening write, its record already carrying its
+  // standing.
+  const openFirm = (record: SavedFirmRecord) => {
+    if (!data) return;
+    const hydrated = ensureFullGameBooks(data, record.state);
+    setActiveFirmId(record.id);
     setGameState(hydrated);
     closeAllOverlays();
     setScreen("office");
@@ -360,35 +438,82 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleClearSaved = () => {
-    clearSavedGame();
-    setSavedGame(null);
-    sessionBaselineRef.current = null;
+  const handleContinueSaved = () => {
+    const mostRecent = book.firms[0];
+    if (!mostRecent) return;
+    openFirm(mostRecent);
   };
 
+  const handleRemoveFirm = (id: string) => {
+    const record = book.firms.find((firm) => firm.id === id);
+    deleteFirmRecord(id);
+    refreshBook();
+    showToast(
+      record
+        ? `${record.state.firmName} was removed from the book.`
+        : "The firm was removed from the book."
+    );
+  };
+
+  const handleImportText = (text: string) => {
+    const result = importFirmSave(text);
+    if (result.ok) {
+      refreshBook();
+      showToast(
+        `${result.record.state.firmName} stands in the book, as imported.`
+      );
+    } else {
+      showToast(result.message);
+    }
+  };
+
+  // The Save and Quit door (the Exit Door Ruling): the write
+  // lands now, under every cadence — under Every 15 Minutes
+  // and Never it is the closing write the reference session
+  // takes as the office closes, so leaving a firm cleanly
+  // never strands it at an older standing than the player
+  // last saw.
   const handleSaveAndQuit = () => {
-    if (gameState) {
-      saveGameToStorage(gameState);
-      setSavedGame(gameState);
-      sessionBaselineRef.current = gameState;
+    if (gameState && activeFirmId) {
+      writeFirmRecord(activeFirmId, gameState);
+      refreshBook();
     }
     closeAllOverlays();
     setScreen("title");
   };
 
+  // The Quit Without Saving door (the Exit Door Ruling): the
+  // session writes nothing more, from this moment. What
+  // stands in the book is the last save the player could see
+  // — the founding write and whatever the cadence has written
+  // since — exactly as the choice states.
   const handleQuitWithoutSaving = () => {
-    suppressAutoSaveRef.current = true;
-    const baseline = sessionBaselineRef.current;
-    if (baseline) {
-      saveGameToStorage(baseline);
-      setSavedGame(baseline);
-    } else {
-      clearSavedGame();
-      setSavedGame(null);
-    }
     closeAllOverlays();
     setGameState(null);
+    setActiveFirmId(null);
     setScreen("title");
+  };
+
+  const handleChangeAutosaveMode = (mode: AutosaveMode) => {
+    setAutosaveMode(mode);
+    saveAutosaveMode(mode);
+    showToast(
+      mode === "eachTurn"
+        ? "Autosave set to Each Turn: the firm is recorded after every turn."
+        : mode === "every15Minutes"
+          ? "Autosave set to Every 15 Minutes: the firm is recorded on that cadence while its office stands open."
+          : "Autosave set to Never: the firm is recorded at its founding and at the Save and Quit door."
+    );
+  };
+
+  const handleChangeLinkOpenMode = (mode: LinkOpenMode) => {
+    setLinkOpenMode(mode);
+    saveLinkOpenMode(mode);
+    showToast(
+      mode === "defaultBrowser"
+        ? "Links set to open in the Default Browser."
+        : "Links set to open in the In-Game Viewer."
+    );
   };
 
   const handleAdvanceCalendar = () => {
@@ -462,6 +587,17 @@ export const App: React.FC = () => {
     if (!data || !gameState) return;
     const fresh = applyBeginAgain(data, gameState);
     if (!fresh) return;
+    // The new book is a new firm (Step 12; the reference
+    // restart's treatment): the closed firm's record leaves
+    // the book, and the new firm takes a fresh id and its own
+    // founding write — the old book's record never stands
+    // under the new firm's name.
+    const closedFirmId = activeFirmId;
+    const firmId = newFirmId();
+    if (closedFirmId) deleteFirmRecord(closedFirmId);
+    writeFirmRecord(firmId, fresh);
+    refreshBook();
+    setActiveFirmId(firmId);
     setGameState(fresh);
     setActiveFolio(null);
     setActiveDrawer(null);
@@ -821,14 +957,35 @@ export const App: React.FC = () => {
     );
   }
 
+  // The Settings surface stands over the title, the book,
+  // and the office alike (Step 12; the reference page's two
+  // doors — the title screen's and the office drawer's).
+  const settingsSurface = settingsOpen ? (
+    <SettingsModal
+      autosaveMode={autosaveMode}
+      onChooseAutosaveMode={handleChangeAutosaveMode}
+      linkOpenMode={linkOpenMode}
+      onChooseLinkOpenMode={handleChangeLinkOpenMode}
+      foresightMode={foresightMode}
+      onChangeForesightMode={handleChangeForesightMode}
+      muted={muted}
+      onToggleMute={handleToggleMute}
+      onClose={() => setSettingsOpen(false)}
+    />
+  ) : null;
+
   if (screen === "title") {
     return (
-      <TitleScreen
-        savedGame={savedGame}
-        onStartNew={() => setScreen("founding")}
-        onContinueSaved={handleContinueSaved}
-        onClearSaved={handleClearSaved}
-      />
+      <>
+        <TitleScreen
+          savedGame={book.firms[0]?.state ?? null}
+          onStartNew={() => setScreen("founding")}
+          onContinueSaved={handleContinueSaved}
+          onOpenFirms={() => setScreen("firms")}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        {settingsSurface}
+      </>
     );
   }
 
@@ -838,6 +995,23 @@ export const App: React.FC = () => {
         onBack={() => setScreen("title")}
         onFoundFirm={handleFoundFirm}
       />
+    );
+  }
+
+  if (screen === "firms") {
+    return (
+      <>
+        <FirmsScreen
+          data={data}
+          book={book}
+          onBack={() => setScreen("title")}
+          onContinueFirm={openFirm}
+          onRemoveFirm={handleRemoveFirm}
+          onFoundNew={() => setScreen("founding")}
+          onImportText={handleImportText}
+        />
+        {settingsSurface}
+      </>
     );
   }
 
@@ -877,9 +1051,12 @@ export const App: React.FC = () => {
         onOpenCatalog={handleOpenCatalog}
         onOpenAssistant={handleOpenAssistant}
         onOpenEncyclopedia={handleOpenEncyclopedia}
+        onOpenSettings={() => setSettingsOpen(true)}
         onSaveAndQuit={handleSaveAndQuit}
         onQuitWithoutSaving={handleQuitWithoutSaving}
       />
+
+      {settingsSurface}
 
       {/* Tier 2 Framed Desk Folios */}
       {activeFolio?.kind === "ledger" && (
@@ -1092,7 +1269,6 @@ export const App: React.FC = () => {
         <EncyclopediaDrawer
           selectedTerm={activeDrawer.term}
           foresightMode={foresightMode}
-          onChangeForesightMode={handleChangeForesightMode}
           hasOpenFolio={hasOpenFolioOrPaper}
           onSelectTerm={(term) =>
             setActiveDrawer({ kind: "encyclopedia", term })
