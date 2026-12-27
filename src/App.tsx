@@ -44,6 +44,7 @@ import {
   saveGameToStorage,
   seatCircleMemberBroker,
   workCircleCounsel,
+  type InstrumentResult,
 } from "./engine/marketEngine";
 import {
   hireBroker,
@@ -403,6 +404,22 @@ export const App: React.FC = () => {
   ) => {
     if (!data || !gameState) return;
     const res = executeFirmTrade(data, gameState, companyID, side, shares);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  // Step 10 — Instruments: every desk working (the options
+  // desks, the funds, the index fund window, and the wire)
+  // returns its ending in the one InstrumentResult form, and
+  // lands through this one door.
+  const handleInstrumentCall = (
+    call: (d: LoadedEraData, s: GameState) => InstrumentResult
+  ) => {
+    if (!data || !gameState) return;
+    const res = call(data, gameState);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
@@ -824,6 +841,7 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onExecutePendingOrder={handleExecuteKeyClientPendingOrder}
           onPlaceClientTrade={handlePlaceKeyClientTrade}
+          onInstrumentCall={handleInstrumentCall}
           onOpenCircle={handleOpenCircle}
           onTradeCompany={(companyID) =>
             setActiveFolio({ kind: "trade", companyID })
@@ -887,6 +905,7 @@ export const App: React.FC = () => {
           initialCompanyId={activeFolio.companyID}
           drawerOpen={drawerOpen}
           onExecuteTrade={handleExecuteTrade}
+          onInstrumentCall={handleInstrumentCall}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}

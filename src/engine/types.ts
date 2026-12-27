@@ -197,6 +197,22 @@ export interface LoadedEraData {
   circleRosters: Record<number, CircleRosterFile>;
   /** The rival houses' registers by era (Step 8), loaded from the bundled eraN-rivals.json files. */
   rivalRosters: Record<number, RivalRosterFile>;
+  /**
+   * The true index series set (Step 10 — Instruments; Decisions
+   * 136/137, 144, 145): index levels in hundredths of a point, by
+   * ISO date, keyed by series id ("sp-500", "sp-100",
+   * "nasdaq-100", "dow-jones-industrial-average"). The set belongs
+   * to the Real World Data century alone — the century rule: the
+   * two data sets never mix — so the Invented Century loaders
+   * leave it standing null, and the index desk and the
+   * exchange-traded funds stand announced and unpriced in
+   * production. Tests inject a fixture set through this field,
+   * the way the Era Close proofs inject a fixture benchmark
+   * series. A morning reads the step dated on or before it and
+   * no earlier than six days before it; a week the series does
+   * not carry prices and settles nothing.
+   */
+  indexSeries?: Record<string, Array<{ date: string; levelHundredths: number }>> | null;
 }
 
 export type StartingTier = "Classroom" | "Standard" | "Hardcore";
@@ -328,6 +344,41 @@ export interface KeyClientBookAccount {
   activeOrder: ClientOrder | null;
   lastOrderIssuedDate: string | null;
   history: LedgerEntry[];
+  /**
+   * The account's exchange-traded fund standings (Step 10 —
+   * Instruments; Decision 145): whole shares of a fund, keyed by
+   * the fund's record id, at their cost. Written only when a
+   * fund trade lands; absent reads as no fund standing, so a
+   * book written before the desk stood keeps its shape entire.
+   */
+  etfHoldings?: Record<string, HoldingPosition>;
+  /**
+   * The account's standing in the First Index Investment Trust
+   * (Step 10; Decision 135, choice 7): units in thousandths and
+   * what they cost, written only by a placement at the window.
+   * The fund is client-book furniture only — the firm's own
+   * book never takes a position in it.
+   */
+  indexFund?: IndexFundHolding;
+  /**
+   * The morning the account's wire account opened beside the
+   * advised account (Step 10; Decisions 146, 189): null or
+   * absent reads as no wire account standing.
+   */
+  wireOpenedOn?: string | null;
+  /**
+   * The account's fractional standings at the wire (Step 10;
+   * Decision 184): thousandths of a share by company id, dealt
+   * at the wire only from January 29, 2020. Fractions never
+   * transfer, and no other book reads this field.
+   */
+  wireFractionalMilliShares?: Record<string, number>;
+}
+
+/** One client's standing in the First Index Investment Trust (Step 10 — Instruments): units carried in thousandths, and what the units cost in cents, the window's load included. */
+export interface IndexFundHolding {
+  unitsMilli: number;
+  costCents: number;
 }
 
 export interface PooledBookState {
@@ -344,6 +395,73 @@ export interface ClientBookState {
   keyClients: KeyClientBookAccount[];
   pooled: PooledBookState;
   lastReconciledDate: string;
+}
+
+/* ==================== INSTRUMENTS (Step 10; Decisions 121–135, 144–146, 155, 156, 167, 168, 183–185, 187, 189) ==================== */
+
+/** Which side of a listed contract the firm stands on (Decisions 128, 135): the storage names are the reference build's own. */
+export type OptionsSide = "long" | "short" | "longPut" | "shortPut";
+
+/**
+ * One standing listed-options position on the firm's own book
+ * (Step 10 — Instruments; Decision 128): the underlying, the
+ * strike in cents per share, the expiration month, the side,
+ * and the count of whole contracts — one contract calls for
+ * 100 shares. The premium of the whole position stands in
+ * cents, as it stands; a written position's margin held and
+ * covered standing stand on the record; a holder's contrary
+ * instruction against Exercise by Exception stands where set
+ * (Decision 135, choice 2).
+ */
+export interface OptionsPosition {
+  companyID: string;
+  strikeCents: number;
+  expiryYear: number;
+  expiryMonth: number;
+  side: OptionsSide;
+  contracts: number;
+  premiumCents: number;
+  openedOn: string;
+  covered?: boolean;
+  marginHeldCents?: number;
+  exerciseByExceptionOff?: boolean;
+}
+
+/**
+ * One standing index-options position on the firm's own book
+ * (Step 10; Decision 144): cash-settled entire, the strike in
+ * hundredths of an index point, the $100 multiplier standing
+ * at settlement. A written position's cover stands as cash
+ * escrow in `escrowCents` — never a holding of the underlying,
+ * which cannot be held.
+ */
+export interface IndexOptionsPosition {
+  contractSymbol: string;
+  strikeHundredths: number;
+  expiryYear: number;
+  expiryMonth: number;
+  side: OptionsSide;
+  contracts: number;
+  premiumCents: number;
+  openedOn: string;
+  escrowCents?: number;
+  exerciseByExceptionOff?: boolean;
+}
+
+/**
+ * The firm's instruments book (Step 10 — Instruments): the
+ * listed options desk, the index options desk, and the firm's
+ * own exchange-traded fund standings, in one book beside the
+ * share holdings. Client-side instrument standings live on
+ * the client accounts themselves (the index fund, the funds,
+ * and the wire), under the Decision 98 wall. A save written
+ * before this book stood carries none of it, and the door in
+ * `ensureFullGameBooks` seats it empty — no cent moves.
+ */
+export interface InstrumentsState {
+  options: OptionsPosition[];
+  indexOptions: IndexOptionsPosition[];
+  etfHoldings: Record<string, HoldingPosition>;
 }
 
 /* ==================== SOCIAL BOOKS (Step 8; Decisions 23, 84–88, 90, 99, 101) ==================== */
@@ -933,6 +1051,8 @@ export interface GameState {
   newIssuesBook: NewIssuesBookState;
   /** Full-game Staged Venture Desk & Venture Ledger book (opens empty at founding per Dec 24 ruling) */
   ventureBook: VentureBookState;
+  /** The firm's instruments book (Step 10 — Instruments): the listed options desk, the index options desk, and the firm's own fund standings. Seated empty at the founding and at the save door for saves written before it stood. */
+  instruments: InstrumentsState;
   lastPaperReadDate: string | null;
   seenEvents: string[];
   /** The firm's bankruptcy record (Decisions 8, 98–106, 253–255): owing, grace watch, standing judgment, closing, and resolved failures. */

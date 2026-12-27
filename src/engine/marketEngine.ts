@@ -65,6 +65,16 @@ import {
   standingCounselOf,
   turnCircleBookToEra,
 } from "./socialBooks";
+import {
+  createEmptyInstrumentsState,
+  instrumentsOf,
+  settleExpiredInstruments,
+} from "./instruments";
+
+// Step 10 — Instruments: the desks' workings stand in
+// instruments.ts and are re-exported here, at the engine's one
+// door, as the other books' workings are.
+export * from "./instruments";
 import { techNodeById } from "../data/techTree";
 import {
   createEmptyTechTreeState,
@@ -1850,6 +1860,10 @@ export function createNewGame(
     ),
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
+    // The instruments book (Step 10 — Instruments): no contract
+    // standing and no fund held at the founding — the desks open
+    // on their own mornings, decades into the run.
+    instruments: createEmptyInstrumentsState(),
     lastPaperReadDate: null,
     seenEvents: [],
     bankruptcy: createEmptyBankruptcyState(),
@@ -2686,6 +2700,28 @@ export function advanceOneWeek(
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
 
+  // 6a. The instruments settlement (Step 10 — Instruments):
+  // every listed and index contract whose expiry has passed by
+  // this morning settles on the week's settled books — lapses,
+  // Exercise by Exception, assignments, escrow and margin
+  // returns — before the social books read the week, in the
+  // standing settlement order. A week with no expiry crossed
+  // moves nothing and says nothing.
+  const instrumentsStep = settleExpiredInstruments(
+    data,
+    {
+      cashCents: nextCash,
+      holdings: nextHoldingsAfterIpo,
+      instruments: instrumentsOf(state),
+    },
+    toDate
+  );
+  nextCash = instrumentsStep.cashCents;
+  const nextHoldingsAfterInstruments = instrumentsStep.holdings;
+  const nextInstruments = instrumentsStep.instruments;
+  newFirmEntries.push(...instrumentsStep.entries);
+  newNotices.push(...instrumentsStep.notices);
+
   // 6b. The Social Books reconciliation (Step 8 — Social Books):
   // member accounts settle their crossed actions, the record's
   // exits close, standing counsel lapses, the monthly judgment
@@ -2695,8 +2731,9 @@ export function advanceOneWeek(
   const circleFactsState: GameState = {
     ...state,
     cashCents: nextCash,
-    holdings: nextHoldingsAfterIpo,
+    holdings: nextHoldingsAfterInstruments,
     clientBook: nextClientBook,
+    instruments: nextInstruments,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -2779,13 +2816,15 @@ export function advanceOneWeek(
     previousDate: fromDate,
     currentDate: toDate,
     cashCents: nextCash,
-    holdings: nextHoldingsAfterIpo,
+    holdings: nextHoldingsAfterInstruments,
+    instruments: nextInstruments,
     history: [...newFirmEntries.reverse(), ...state.history],
     weekNotices: newNotices,
     cumulativeDividendsCents: nextDividends,
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      firmBook.realizedGainsCents,
+      firmBook.realizedGainsCents +
+      instrumentsStep.realizedGainsDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
     staffing: nextStaffing,
     clientBook:
@@ -4232,6 +4271,19 @@ export function ensureFullGameBooks(
         newIssuesBook: { ...next.newIssuesBook, decisions: nextDecisions },
       };
     }
+  }
+  // Step 10 — Instruments: a save written before the instruments
+  // book stood carries none of it — no options desk, no index
+  // desk, no fund standings, and no client-side instrument
+  // fields (those read as absent on the accounts themselves, the
+  // shape they were written in). The book seats empty at this
+  // door: no contract is invented for a past the save never
+  // held, no position is repriced, and no cent moves — the
+  // firm's cash, every holding, and every client account stand
+  // exactly as the save left them. A save already carrying the
+  // book passes untouched.
+  if (!next.instruments) {
+    next = { ...next, instruments: createEmptyInstrumentsState() };
   }
   return next;
 }
