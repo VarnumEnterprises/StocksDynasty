@@ -10,12 +10,31 @@ import {
   getVisibleClientBio,
 } from "../../engine/clientBook";
 import {
+  buyEtfForClient,
   computeFixedNyseCommission,
+  etfPriceCents,
+  etfRecordsStanding,
   getHoldingsMarketValueCents,
   getListedCompanies,
   getPackPriceUnit,
   getPriceOnDate,
+  indexFundHoldingValueCents,
+  indexFundStanding,
+  indexFundUnitValueCents,
+  indexFundWindowOpen,
+  openWireAccount,
+  placeClientInIndexFund,
+  sellEtfForClient,
   settleWholeTransactionCents,
+  wireBuyFractionalShares,
+  wireBuyShares,
+  wireConnectionHeld,
+  wireFractionalStanding,
+  wireSellFractionalShares,
+  wireSellShares,
+  wireStanding,
+  wireStandingLine,
+  type InstrumentResult,
 } from "../../engine/marketEngine";
 import {
   formatDateMedium,
@@ -48,6 +67,9 @@ interface ClientBookModalProps {
     companyID: string,
     side: "buy" | "sell",
     shares: number
+  ) => void;
+  onInstrumentCall: (
+    call: (d: LoadedEraData, s: GameState) => InstrumentResult
   ) => void;
   onTradeCompany: (companyID: string) => void;
   onAdvanceCalendar: () => void;
@@ -92,6 +114,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
   onOpenCircle,
   onExecutePendingOrder,
   onPlaceClientTrade,
+  onInstrumentCall,
   onTradeCompany,
   onAdvanceCalendar,
   onChangeStepMode,
@@ -102,6 +125,13 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
   const [tradeCompanyId, setTradeCompanyId] = useState<string>("");
   const [tradeSide, setTradeSide] = useState<"buy" | "sell">("buy");
   const [tradeShares, setTradeShares] = useState<string>("15");
+
+  // Step 10 — Instruments: the client-side desks' ticket state.
+  const [indexFundAmount, setIndexFundAmount] = useState<string>("1000");
+  const [clientFundId, setClientFundId] = useState<string>("");
+  const [clientFundShares, setClientFundShares] = useState<string>("10");
+  const [wireSharesInput, setWireSharesInput] = useState<string>("10");
+  const [wireMilliInput, setWireMilliInput] = useState<string>("500");
 
   const unit = getPackPriceUnit(data, state.currentDate);
   const listedCompanies = useMemo(
@@ -213,6 +243,14 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
         />
         .
       </p>
+      {/* Step 10 — Instruments: the wire's standing statement
+          stands on the book from its morning (Decisions 146,
+          156, 168, 184, 185). */}
+      {wireStandingLine(state.currentDate) && (
+        <p className="purse-law-line">
+          {wireStandingLine(state.currentDate)}
+        </p>
+      )}
 
       {selectedAccount && selectedRecord ? (
         /* ==================== CLIENT DETAIL VIEW (Mockup 11) ==================== */
@@ -669,6 +707,343 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                   )}
                 </section>
               )}
+
+              {/* Step 10 — Instruments: the index fund window, the
+                  funds in the client's own account, and the wire
+                  (Decisions 135, 145, 146, 189). Each stands only
+                  from its own morning. */}
+              {selectedAccount.closedDate === null &&
+                (indexFundStanding(state.currentDate) ||
+                  wireStanding(state.currentDate) ||
+                  etfRecordsStanding(state.currentDate).length > 0) && (
+                  <section className="folio-panel">
+                    <h4>Funds And The Wire</h4>
+
+                    {indexFundStanding(state.currentDate) && (
+                      <>
+                        <p className="client-bio-para">
+                          <strong>
+                            The First Index Investment Trust.
+                          </strong>{" "}
+                          {selectedAccount.indexFund &&
+                          selectedAccount.indexFund.unitsMilli > 0
+                            ? `${selectedRecord.name} holds ${(selectedAccount.indexFund.unitsMilli / 1000).toFixed(3)} units, standing at ${formatMoney(indexFundHoldingValueCents(data, selectedAccount.indexFund, state.currentDate) ?? 0)} on this morning's unit value of ${formatMoney(indexFundUnitValueCents(data, state.currentDate) ?? 0)}.`
+                            : "No standing in the fund stands in this account."}
+                        </p>
+                        {indexFundWindowOpen(state.currentDate) ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: 6,
+                              marginBottom: 10,
+                            }}
+                          >
+                            <input
+                              type="number"
+                              min={1}
+                              step={1}
+                              className="text-input"
+                              aria-label="Placement amount in cents"
+                              value={indexFundAmount}
+                              onChange={(e) =>
+                                setIndexFundAmount(e.target.value)
+                              }
+                            />
+                            <button
+                              type="button"
+                              className="btn-brass"
+                              onClick={() =>
+                                onInstrumentCall((d, s) =>
+                                  placeClientInIndexFund(
+                                    d,
+                                    s,
+                                    selectedAccount.id,
+                                    Math.floor(
+                                      Number(indexFundAmount) || 0
+                                    )
+                                  )
+                                )
+                              }
+                            >
+                              Place At The Window (Amount In Cents)
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="client-bio-para">
+                            The window stands closed: since the no-load
+                            turn of early 1977 the fund is held directly,
+                            and the desk places no client in it. A holding
+                            already standing stands as it stands.
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {etfRecordsStanding(state.currentDate).length > 0 &&
+                      (() => {
+                        const funds = etfRecordsStanding(state.currentDate);
+                        const fund =
+                          funds.find((r) => r.id === clientFundId) ??
+                          funds[0]!;
+                        const price = etfPriceCents(
+                          data,
+                          fund,
+                          state.currentDate
+                        );
+                        const held =
+                          selectedAccount.etfHoldings?.[fund.id]?.shares ??
+                          0;
+                        const sharesParsed = Math.max(
+                          0,
+                          Math.floor(Number(clientFundShares) || 0)
+                        );
+                        return (
+                          <>
+                            <p className="client-bio-para">
+                              <strong>Exchange-Traded Funds.</strong>{" "}
+                              {price !== null
+                                ? `${fund.symbol} stands at the computed standing of ${formatMoney(price)} a share this week, and this account holds ${held} shares.`
+                                : `${fund.symbol} stands named and dated, and unpriced: no measure stands for this week, and nothing trades on silence. This account holds ${held} shares.`}
+                            </p>
+                            <div
+                              style={{
+                                display: "flex",
+                                gap: 6,
+                                flexWrap: "wrap",
+                                marginBottom: 10,
+                              }}
+                            >
+                              <select
+                                className="text-input"
+                                aria-label="Fund"
+                                value={fund.id}
+                                onChange={(e) =>
+                                  setClientFundId(e.target.value)
+                                }
+                              >
+                                {funds.map((r) => (
+                                  <option key={r.id} value={r.id}>
+                                    {r.symbol} — {r.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                type="number"
+                                min={1}
+                                step={1}
+                                className="text-input"
+                                aria-label="Fund shares"
+                                value={clientFundShares}
+                                onChange={(e) =>
+                                  setClientFundShares(e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="pill-btn"
+                                disabled={sharesParsed <= 0}
+                                onClick={() =>
+                                  onInstrumentCall((d, s) =>
+                                    buyEtfForClient(
+                                      d,
+                                      s,
+                                      selectedAccount.id,
+                                      fund.id,
+                                      sharesParsed
+                                    )
+                                  )
+                                }
+                              >
+                                Buy Fund Shares
+                              </button>
+                              <button
+                                type="button"
+                                className="pill-btn"
+                                disabled={sharesParsed <= 0}
+                                onClick={() =>
+                                  onInstrumentCall((d, s) =>
+                                    sellEtfForClient(
+                                      d,
+                                      s,
+                                      selectedAccount.id,
+                                      fund.id,
+                                      sharesParsed
+                                    )
+                                  )
+                                }
+                              >
+                                Sell Fund Shares
+                              </button>
+                            </div>
+                          </>
+                        );
+                      })()}
+
+                    {wireStanding(state.currentDate) && (
+                      <>
+                        <p className="client-bio-para">
+                          <strong>The Wire.</strong>{" "}
+                          {selectedAccount.wireOpenedOn
+                            ? `The wire account stands open beside the advised account since ${formatDateMedium(selectedAccount.wireOpenedOn)}. The orders there are ${selectedRecord.name}'s own: no recommendation stands behind one, and the account's standing does not move on one.`
+                            : wireConnectionHeld(state)
+                              ? "No wire account stands open for this client yet. The wire account opens beside the advised account, and the orders there are the client's own."
+                              : "The wire runs on the firm's connection, and no connection stands in the office: take the Internet Connection, the T1 Line, or the Broadband Connection at the Supply Catalog first."}
+                        </p>
+                        {!selectedAccount.wireOpenedOn ? (
+                          <button
+                            type="button"
+                            className="btn-brass"
+                            style={{ marginBottom: 10 }}
+                            onClick={() =>
+                              onInstrumentCall((d, s) =>
+                                openWireAccount(d, s, selectedAccount.id)
+                              )
+                            }
+                          >
+                            Open The Wire Account
+                          </button>
+                        ) : (
+                          <>
+                            <div
+                              style={{
+                                display: "flex",
+                                gap: 6,
+                                flexWrap: "wrap",
+                                marginBottom: 8,
+                              }}
+                            >
+                              <input
+                                type="number"
+                                min={1}
+                                step={1}
+                                className="text-input"
+                                aria-label="Wire whole shares"
+                                value={wireSharesInput}
+                                onChange={(e) =>
+                                  setWireSharesInput(e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="pill-btn"
+                                onClick={() =>
+                                  onInstrumentCall((d, s) =>
+                                    wireBuyShares(
+                                      d,
+                                      s,
+                                      selectedAccount.id,
+                                      effectiveTradeCompanyId,
+                                      Math.floor(
+                                        Number(wireSharesInput) || 0
+                                      )
+                                    )
+                                  )
+                                }
+                              >
+                                Wire Buy (Issue Above)
+                              </button>
+                              <button
+                                type="button"
+                                className="pill-btn"
+                                onClick={() =>
+                                  onInstrumentCall((d, s) =>
+                                    wireSellShares(
+                                      d,
+                                      s,
+                                      selectedAccount.id,
+                                      effectiveTradeCompanyId,
+                                      Math.floor(
+                                        Number(wireSharesInput) || 0
+                                      )
+                                    )
+                                  )
+                                }
+                              >
+                                Wire Sell (Issue Above)
+                              </button>
+                            </div>
+                            {wireFractionalStanding(state.currentDate) && (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  gap: 6,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <input
+                                  type="number"
+                                  min={1}
+                                  step={1}
+                                  className="text-input"
+                                  aria-label="Wire fractional thousandths of a share"
+                                  value={wireMilliInput}
+                                  onChange={(e) =>
+                                    setWireMilliInput(e.target.value)
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  className="pill-btn"
+                                  onClick={() =>
+                                    onInstrumentCall((d, s) =>
+                                      wireBuyFractionalShares(
+                                        d,
+                                        s,
+                                        selectedAccount.id,
+                                        effectiveTradeCompanyId,
+                                        Math.floor(
+                                          Number(wireMilliInput) || 0
+                                        )
+                                      )
+                                    )
+                                  }
+                                >
+                                  Wire Buy Fraction (Thousandths)
+                                </button>
+                                <button
+                                  type="button"
+                                  className="pill-btn"
+                                  onClick={() =>
+                                    onInstrumentCall((d, s) =>
+                                      wireSellFractionalShares(
+                                        d,
+                                        s,
+                                        selectedAccount.id,
+                                        effectiveTradeCompanyId,
+                                        Math.floor(
+                                          Number(wireMilliInput) || 0
+                                        )
+                                      )
+                                    )
+                                  }
+                                >
+                                  Wire Sell Fraction (Thousandths)
+                                </button>
+                              </div>
+                            )}
+                            {selectedAccount.wireFractionalMilliShares &&
+                              Object.entries(
+                                selectedAccount.wireFractionalMilliShares
+                              ).length > 0 && (
+                                <p className="client-bio-para">
+                                  Fractional standings:{" "}
+                                  {Object.entries(
+                                    selectedAccount.wireFractionalMilliShares
+                                  )
+                                    .map(
+                                      ([cid, milli]) =>
+                                        `${data.companiesById[cid]?.name ?? cid} ${(milli / 1000).toFixed(3)}`
+                                    )
+                                    .join(" · ")}
+                                  . Fractions do not travel between houses.
+                                </p>
+                              )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </section>
+                )}
             </div>
           </div>
         </div>
