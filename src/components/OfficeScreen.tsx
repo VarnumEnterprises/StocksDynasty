@@ -52,7 +52,6 @@ interface OfficeScreenProps {
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
   onToggleMute: () => void;
-  onToggleReducedMotion: () => void;
   onOpenPaper: () => void;
   onOpenLedger: () => void;
   onOpenEraReview: () => void;
@@ -82,7 +81,6 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onAdvanceCalendar,
   onChangeStepMode,
   onToggleMute,
-  onToggleReducedMotion,
   onOpenPaper,
   onOpenLedger,
   onOpenEraReview,
@@ -504,11 +502,16 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
 
       {/* Band 2: Interactive PixiJS 8 Straight-On Stage inside Dark Walnut Matting */}
       <main className="stage-viewport">
-        {toastMessage && (
-          <div className="office-toast" role="status" aria-live="polite">
-            {toastMessage}
-          </div>
-        )}
+        {/* The standing live region (Decision 106): a trade's
+            result and a step's report land here and are
+            announced as they land. The region stands mounted
+            whether or not a message stands in it, so the
+            announcement never depends on the region arriving
+            with its text; the visible pill comes and goes with
+            the message, as it always has. */}
+        <div role="status" aria-live="polite">
+          {toastMessage && <div className="office-toast">{toastMessage}</div>}
+        </div>
 
         <div className="office-stage">
           <PixiOfficeScene
@@ -882,14 +885,11 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           >
             {muted ? "Sound Off" : "Sound On"}
           </button>
-          <button
-            type="button"
-            className="bar-icon-btn"
-            aria-pressed={reducedMotion}
-            onClick={onToggleReducedMotion}
-          >
-            {reducedMotion ? "Reduced Motion" : "Full Motion"}
-          </button>
+          {/* No motion control stands on this rail (Decision
+              106, reconciled at Step 14): Reduce Motion is the
+              device's setting, the game honors it, and the
+              Settings page states the fact. A switch here would
+              be a second source of truth beside the device's. */}
         </div>
       </footer>
     </div>

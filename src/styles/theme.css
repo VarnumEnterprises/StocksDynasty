@@ -44,12 +44,37 @@ select {
   font-family: inherit;
 }
 
+/* The one house focus style (Decision 106): a focused control
+   trades its resting frame for the era green at 2.5px — the
+   founding fields' treatment generalized to every framed
+   control. The office doors stand as the equivalent the ruling
+   allowed: their brass frame and label plate on focus, below. */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--brass-bright);
+  outline: 2.5px solid var(--green);
   outline-offset: 2px;
+}
+
+/* The framed family trades its frame itself, not only the
+   outline around it: desk plaques, option plaques, title
+   buttons, and the quantity field (a .text-input) among them. */
+.btn-brass:focus-visible,
+.btn-ink:focus-visible,
+.btn-outline:focus-visible,
+.btn-danger:focus-visible,
+.pill-btn:focus-visible,
+.side-btn:focus-visible,
+.clock-step-btn:focus-visible,
+.clock-mode-btn:focus-visible,
+.bar-icon-btn:focus-visible,
+.choice-card:focus-visible,
+.settings-plaque:focus-visible,
+.foresight-plaque:focus-visible,
+.wiki-entry-btn:focus-visible,
+.text-input:focus-visible {
+  border-color: var(--green);
 }
 
 .sr-only {
@@ -331,6 +356,13 @@ select:focus-visible,
   font-size: 0.98rem;
 }
 
+/* The founding form's hint stands at the passing shade
+   (Decision 106): the field's placeholder is the hint the
+   ruling names, at the muted ink's 0.75. */
+.text-input::placeholder {
+  color: rgba(26, 26, 36, 0.75);
+}
+
 .choice-stack {
   display: flex;
   flex-direction: column;
@@ -568,12 +600,15 @@ select:focus-visible,
 }
 
 .advance-clock-pill.compact .clock-mode-btn {
-  padding: 4px 7px;
+  /* The compact Advance pair stands over the tap-target floor
+     (Decision 106's gate): 6px of vertical padding carries the
+     pair's height clear of 24px at its standing type size. */
+  padding: 6px 7px;
   font-size: 0.73rem;
 }
 
 .advance-clock-pill.compact .clock-step-btn {
-  padding: 4px 10px;
+  padding: 6px 10px;
   font-size: 0.76rem;
 }
 
@@ -848,7 +883,9 @@ select:focus-visible,
 }
 
 .chalk-flat {
-  color: rgba(244, 235, 221, 0.6);
+  /* The unchanged figure is a named muted line (Decision 106):
+     the muted ink rises to the passing shade, alpha 0.75. */
+  color: rgba(244, 235, 221, 0.75);
   font-size: 0.82em;
 }
 
@@ -902,6 +939,12 @@ select:focus-visible,
   width: 86%;
   margin-top: 11%;
   text-align: center;
+  /* The month band carries a word, so the deep rust carries it
+     (Decision 106): the band stands in #9E3B25 under its cream
+     word, at the floor the ruling sets. */
+  background: var(--red);
+  border-radius: 2px;
+  padding: 0.18em 0;
   color: #fff6ea;
   font-weight: 700;
   font-size: clamp(7.5px, 0.74vw, 10.8px);
@@ -1010,6 +1053,14 @@ select:focus-visible,
 .hotspot-btn:focus-visible {
   border-color: rgba(236, 208, 121, 0.88);
   background: rgba(210, 166, 54, 0.12);
+}
+
+/* The office doors keep their own focus mark entire (Decision
+   106's equivalence): the brass frame above and the label plate
+   that focus raises, as on hover. The house outline does not
+   ride on top of it. */
+.hotspot-btn:focus-visible {
+  outline: none;
 }
 
 .hotspot-tag {
@@ -3098,19 +3149,12 @@ button.assistant-whisper:hover {
   border: 1px solid rgba(18, 23, 88, 0.2);
 }
 
-.trust-segments.trust-high .trust-seg.filled {
-  background: #23613c;
-  border-color: #19472b;
-}
-
-.trust-segments.trust-steady .trust-seg.filled {
-  background: #b8871c;
-  border-color: #8c6411;
-}
-
-.trust-segments.trust-shaky .trust-seg.filled {
-  background: #9e3b25;
-  border-color: #772816;
+/* The trust meter's fill takes the deep brass (Decision 106),
+   in every band: the band is carried by the word beside the
+   meter, whose own colors stand below. Filled and unfilled
+   segments keep the one border they already share. */
+.trust-seg.filled {
+  background: #a87f22;
 }
 
 .trust-word {
