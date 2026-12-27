@@ -1,4 +1,4 @@
-import { ASSISTANTS, getNetWorthCents } from "./marketEngine";
+import { assistantProfileFor, getNetWorthCents } from "./marketEngine";
 import { formatMoney } from "./formatting";
 import { rosterOf } from "./staffing";
 import { circleWarmthHandedOn } from "./socialBooks";
@@ -372,7 +372,10 @@ export function computeLegacyReport(
     records.reduce((total, r) => total + pick(r), 0);
 
   const judgmentsTotal = sum((r) => r.judgmentsInEra);
-  const assistant = ASSISTANTS[state.assistantId];
+  // The assistant of the close is the ninth of the line, standing
+  // at her desk (Decision 172): her own name from the character
+  // book, her title keyed at the closing year (Step 13).
+  const assistant = assistantProfileFor(state, 2026);
 
   return {
     eraRecords: records,

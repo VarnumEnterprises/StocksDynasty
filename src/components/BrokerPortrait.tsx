@@ -16,6 +16,8 @@ const HAIR_PALETTE: Record<BrokerAppearance["hairColor"], string> = {
   chestnut: "#6A3B22",
   silver: "#B5B9C2",
   raven: "#151720",
+  blond: "#D9A441",
+  red: "#9E3B25",
 };
 
 const SUIT_PALETTE: Record<

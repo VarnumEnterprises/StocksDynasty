@@ -75,6 +75,9 @@ interface TradeModalProps {
   onChangeStepMode: (mode: StepMode) => void;
   onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
+  /** The tour's hooks (Step 13 — Character Life): a priced company chosen on the board, and the ticket's quantity set. The walk reads them; nothing here knows the walk. */
+  onTourCompanyChosen?: (companyID: string) => void;
+  onTourQuantitySet?: () => void;
 }
 
 export const TradeModal: React.FC<TradeModalProps> = ({
@@ -88,6 +91,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   onChangeStepMode,
   onOpenEncyclopedia,
   onClose,
+  onTourCompanyChosen,
+  onTourQuantitySet,
 }) => {
   const unit = getPackPriceUnit(data, state.currentDate);
   const prevUnit = getPackPriceUnit(data, state.previousDate);
@@ -352,7 +357,10 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   <tr
                     key={company.id}
                     className={`clickable-row ${isSelected ? "selected-row" : ""}`}
-                    onClick={() => setSelectedId(company.id)}
+                    onClick={() => {
+                      setSelectedId(company.id);
+                      onTourCompanyChosen?.(company.id);
+                    }}
                   >
                     <td>
                       <strong>
@@ -549,34 +557,44 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     step={1}
                     className="text-input"
                     value={sharesInput}
-                    onChange={(e) => setSharesInput(e.target.value)}
+                    onChange={(e) => {
+                      setSharesInput(e.target.value);
+                      onTourQuantitySet?.();
+                    }}
                   />
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() => setSharesInput("10")}
+                    onClick={() => {
+                      setSharesInput("10");
+                      onTourQuantitySet?.();
+                    }}
                   >
                     10
                   </button>
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() => setSharesInput("50")}
+                    onClick={() => {
+                      setSharesInput("50");
+                      onTourQuantitySet?.();
+                    }}
                   >
                     50
                   </button>
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() =>
+                    onClick={() => {
                       setSharesInput(
                         String(
                           side === "buy"
                             ? Math.max(1, maxAffordable)
                             : Math.max(1, heldShares)
                         )
-                      )
-                    }
+                      );
+                      onTourQuantitySet?.();
+                    }}
                   >
                     Max
                   </button>

@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import {
-  ASSISTANTS,
   getAssistantBriefing,
+  getHoldingsMarketValueCents,
   getNetWorthCents,
   isCrashPeriod,
   judgmentStands,
   isTransLuxAvailable,
 } from "../../engine/marketEngine";
+import {
+  appearanceForCharacter,
+  assistantProfileFor,
+} from "../../engine/characters";
 import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
 import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
@@ -24,11 +28,28 @@ interface AssistantDrawerProps {
   onOpenTray: () => void;
   onOpenCatalog: () => void;
   onOpenPaper: () => void;
+  onOpenCircle?: () => void;
+  onOpenRivals?: () => void;
+  onOpenCharacters?: () => void;
   onOpenConcept: (term: string) => void;
   onClose: () => void;
 }
 
-type HelpTopicId = "priorities" | "trading" | "clients" | "catalog";
+type HelpTopicId =
+  | "priorities"
+  | "trading"
+  | "clients"
+  | "catalog"
+  | "conversation";
+
+type ConversationTopicId =
+  | "house"
+  | "posture"
+  | "answering"
+  | "paper"
+  | "how"
+  | "circle"
+  | "rivals";
 
 export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   data,
@@ -39,11 +60,17 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   onOpenTray,
   onOpenCatalog,
   onOpenPaper,
+  onOpenCircle,
+  onOpenRivals,
+  onOpenCharacters,
   onOpenConcept,
   onClose,
 }) => {
   const [topic, setTopic] = useState<HelpTopicId>("priorities");
-  const assistant = ASSISTANTS[state.assistantId];
+  const [askedTopic, setAskedTopic] = useState<ConversationTopicId>("house");
+  // The assistant of the character book (Step 13 — Character
+  // Life): her own name, and her title keyed at the standing year.
+  const assistant = assistantProfileFor(state);
   const briefing = getAssistantBriefing(data, state);
   const crashActive = isCrashPeriod(state.currentDate);
   const netWorth = getNetWorthCents(data, state);
@@ -77,10 +104,17 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
       <div className="assistant-drawer-profile">
         <div style={{ flexShrink: 0 }}>
           <BrokerPortrait
-            appearance={state.broker}
+            appearance={
+              state.characters
+                ? appearanceForCharacter(
+                    state.characters.assistant,
+                    Number(state.currentDate.slice(0, 4)) || 1926
+                  )
+                : state.broker
+            }
             mood={brokerMood}
             size={62}
-            label={`Managing Partner of ${state.firmName}`}
+            label={`${assistant.fullName}, ${assistant.roleTitle} of ${state.firmName}`}
           />
         </div>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -129,6 +163,15 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
         >
           Fixtures
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={topic === "conversation"}
+          className={`tab-btn ${topic === "conversation" ? "active" : ""}`}
+          onClick={() => setTopic("conversation")}
+        >
+          Conversation
+        </button>
       </div>
 
       {topic === "priorities" && (
@@ -170,6 +213,14 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
               The Supply Catalog (5)
               {transLuxReady ? " · New" : ""}
             </button>
+            {onOpenCharacters ? (
+              <button type="button" className="btn-ink" onClick={onOpenCharacters}>
+                The People Of The House
+                {state.characters?.pendingChangeover
+                  ? " · A Changeover Stands"
+                  : ""}
+              </button>
+            ) : null}
           </div>
         </div>
       )}
@@ -235,15 +286,129 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
       {topic === "catalog" && (
         <div className="assistant-topic-stack">
           <p className="assistant-guidance-copy">
-            The Supply Catalog tracks period office technology. Starting January
-            8, 1927, your firm can install the{" "}
+            The Supply Catalog tracks period office technology. From
+            January 1, 1927, your firm can take the{" "}
             <ConceptLink term="Trans-Lux Daylight Ticker" onOpenConcept={onOpenConcept} />{" "}
-            for $500 cash on delivery, projecting live amber quotations directly
-            across the upper office wall.
+            on a lease at $50.00 a month, projecting live amber quotations
+            directly across the upper office wall.
           </p>
           <button type="button" className="btn-brass" onClick={onOpenCatalog}>
             Open The Supply Catalog
           </button>
+        </div>
+      )}
+
+      {topic === "conversation" && (
+        <div className="assistant-topic-stack">
+          {/* The conversation (Step 13 — Character Life): the
+              assistant is the firm's memory, and every figure she
+              speaks is read from the firm's real state at the
+              morning asked. She prepares and explains; she
+              executes nothing (Decision 97). */}
+          <div
+            className="pill-group"
+            role="group"
+            aria-label="Ask the Assistant"
+          >
+            {(
+              [
+                ["house", "The State of the House"],
+                ["posture", "The Firm's Posture"],
+                ["answering", "Who Wants Answering"],
+                ["paper", "The Morning Paper"],
+                ["how", "How Things Work"],
+                ["circle", "The Inner Circle"],
+                ["rivals", "The Other Houses"],
+              ] as Array<[ConversationTopicId, string]>
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`pill-btn ${askedTopic === id ? "active" : ""}`}
+                aria-pressed={askedTopic === id}
+                onClick={() => setAskedTopic(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {askedTopic === "house" && (
+            <p className="assistant-guidance-copy">
+              The house stands on {formatDateMedium(state.currentDate)} with{" "}
+              {formatMoney(state.cashCents)} in cash, holdings worth{" "}
+              {formatMoney(
+                getHoldingsMarketValueCents(
+                  data,
+                  state.holdings,
+                  state.currentDate
+                )
+              )}
+              , and a net worth of {formatMoney(netWorth)} against the{" "}
+              {formatMoney(state.startingCashCents)} the firm opened with.{" "}
+              {state.tradesSettled} trades stand settled in the book.
+            </p>
+          )}
+          {askedTopic === "posture" && (
+            <p className="assistant-guidance-copy">
+              The Client Book's pooled standing reads{" "}
+              {state.clientBook.pooled.standing}, with{" "}
+              {state.clientBook.pooled.clientCount} clients and{" "}
+              {formatMoney(state.clientBook.pooled.combinedFundsCents)} of
+              client funds held apart from house money, as the law of the
+              house requires.
+            </p>
+          )}
+          {askedTopic === "answering" && (
+            <p className="assistant-guidance-copy">
+              {pendingTrayItems === 0
+                ? "Nothing wants answering this morning: no signed client order stands waiting, and no venture circular stands open in the tray."
+                : `${pendingTrayItems} ${pendingTrayItems === 1 ? "item wants" : "items want"} answering in the Message Tray. I have them ready; the answering itself is yours, at the desk they stand on.`}
+            </p>
+          )}
+          {askedTopic === "paper" && (
+            <p className="assistant-guidance-copy">
+              {state.lastPaperReadDate === state.currentDate
+                ? "You have read this morning's paper. Its headlines stand behind the day's prices, and the next edition comes with the next week."
+                : "This morning's paper stands unread on the desk. Read it before you trade: every step of the week opens with the newspaper, and its headlines stand behind the day's prices."}
+            </p>
+          )}
+          {askedTopic === "how" && (
+            <p className="assistant-guidance-copy">
+              Ask me at any desk and I will explain the step in front of
+              you. The walkthrough stands ready in the office until it is
+              taken or declined, and the Encyclopedia carries the lessons
+              of the house in full, in every era.
+            </p>
+          )}
+          {askedTopic === "circle" && (
+            <>
+              <p className="assistant-guidance-copy">
+                {state.circle && state.circle.members.length > 0
+                  ? `${state.circle.members.length} ${state.circle.members.length === 1 ? "member stands" : "members stand"} met in the Inner Circle this era. Counsel given there is worth following: a member's private word, followed, is remembered.`
+                  : "No member of the Inner Circle stands met yet this era. Introductions come through the book's own doors, and counsel comes with standing."}
+              </p>
+              {onOpenCircle ? (
+                <button type="button" className="btn-brass" onClick={onOpenCircle}>
+                  Open The Inner Circle
+                </button>
+              ) : null}
+            </>
+          )}
+          {askedTopic === "rivals" && (
+            <>
+              <p className="assistant-guidance-copy">
+                {state.rivals && state.rivals.houses.length > 0
+                  ? `${state.rivals.houses.length} rival ${state.rivals.houses.length === 1 ? "house stands" : "houses stand"} on the street. Their standings stand in the rivals book, and the business this firm turns away is named to them there.`
+                  : "The street stands empty: no rival house was dealt at the founding. Business the firm turns away goes to another house, unnamed."}
+              </p>
+              {onOpenRivals ? (
+                <button type="button" className="btn-brass" onClick={onOpenRivals}>
+                  Open The Other Houses
+                </button>
+              ) : null}
+            </>
+          )}
         </div>
       )}
     </SideDrawerShell>

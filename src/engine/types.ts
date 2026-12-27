@@ -250,10 +250,125 @@ export type StartingTier = "Classroom" | "Standard" | "Hardcore";
 export type StepMode = "weekly" | "monthly";
 export type AssistantId = "mabel" | "elias" | "clara";
 
+/* ==================== CHARACTER LIFE (Step 13; Decisions 12, 15, 35–40, 45–48, 89, 97, 111–171) ==================== */
+
+export type CharacterGender = "woman" | "man" | "nonBinary";
+
+/**
+ * One character's player-chosen identity and look (Step 13 —
+ * Character Life): the Flutter reference engine's
+ * CharacterCustomization, carried entire. Background and style
+ * fields are open strings so the option lists can grow without
+ * a save format change; the curated lists stand in
+ * engine/characters.ts. Customization is neither era-locked
+ * (Decision 15) nor gender-locked (Decision 35).
+ */
+export interface CharacterCustomization {
+  displayName: string;
+  gender: CharacterGender;
+  ethnicBackground: string;
+  hairStyle: string;
+  hairColor: string;
+  /** The age the character carried into the tenure; the standing age is read off the calendar (Decision 38), never edited after creation. */
+  ageYears: number;
+  outfit: string;
+}
+
+/** One person in the office: the standing head broker or the standing assistant, with the year the tenure began. */
+export interface OfficeCharacter {
+  role: "headBroker" | "assistant";
+  customization: CharacterCustomization;
+  tenureStartYear: number;
+}
+
+/** One departed assistant in the dynasty's line: who left, at which era's close, under what heading, and for what happy reason (Decision 39). */
+export interface AssistantDepartureRecord {
+  closedEra: number;
+  departedName: string;
+  heading: string | null;
+  reason: string;
+  successorName: string;
+}
+
+/**
+ * A changeover standing for the player's hand (Decisions 47,
+ * 48): the era turn has seated its default successor people,
+ * and the character design page stands open on them — the new
+ * assistant to customize in full, and the head broker's seat
+ * either retired (a full successor, the family descendant
+ * offered first) or continuing (hair and outfit only,
+ * Decision 38(b)). Confirming the page clears the standing;
+ * the people seated at the turn stand until it is confirmed.
+ */
+export interface CharacterChangeover {
+  closedEra: number;
+  openedEra: number;
+  date: string;
+  brokerRetired: boolean;
+  departedAssistantName: string;
+  departureHeading: string | null;
+  departureReason: string;
+  arrivalHeading: string;
+  /** True where the seated head broker successor is the family descendant offer of Decision 48. */
+  descendantOffered: boolean;
+}
+
+export type TourStepId =
+  | "enterFloor"
+  | "board"
+  | "setQuantity"
+  | "buy"
+  | "afterFill"
+  | "portfolio"
+  | "advanceWeek"
+  | "closing";
+
+/**
+ * The first-trade walkthrough's standing for one firm (Step 13;
+ * the tutorial build and the Small-Calls Clearance): where the
+ * walk stands, and the facts its later lines speak — the
+ * company chosen, the first fill and its commission. Settled
+ * stands for declined, ended, and finished alike: a settled
+ * tour is never offered again. The record rides the firm's own
+ * save in this build (one record per firm, as the book keeps
+ * them), where the reference keeps it in the app preferences
+ * under the firm's id — the same per-firm seat, in this build's
+ * storage form.
+ */
+export interface TourState {
+  status: "offered" | "walking" | "settled";
+  step: TourStepId;
+  chosenCompanyName: string | null;
+  filledCompanyName: string | null;
+  filledShares: number;
+  filledCommissionCents: number;
+  /** True where the walk was taken up again on a return visit: the office carries pointer lines for the steps that live on other pages. */
+  resumed: boolean;
+}
+
+/**
+ * The firm's character book (Step 13 — Character Life): the
+ * standing head broker and assistant as full characters, the
+ * retired head brokers of the dynasty wall (Decision 46), the
+ * departed assistants' line, the changeover standing for the
+ * design page, and the tour's record. A save written before
+ * this book stood carries none of it; the save door seats it
+ * from the save's own standing fields — the portrait the save
+ * carries and the assistant it names — with no cent moved.
+ */
+export interface CharacterLifeState {
+  headBroker: OfficeCharacter;
+  assistant: OfficeCharacter;
+  retiredBrokers: OfficeCharacter[];
+  departedAssistants: AssistantDepartureRecord[];
+  pendingChangeover: CharacterChangeover | null;
+  tour: TourState;
+}
+
 export interface BrokerAppearance {
   skinTone: "ivory" | "warm" | "bronze" | "deep";
   hairStyle: "parted" | "waves" | "bob" | "slick";
-  hairColor: "espresso" | "chestnut" | "silver" | "raven";
+  hairColor: "espresso" | "chestnut" | "silver" | "raven" | "blond" | "red";
   suitColor: "navy" | "charcoal" | "forest";
   eyewear: "none" | "round" | "pince";
   accent: "bowtie" | "cravat" | "pearl" | "mustache";
@@ -1046,6 +1161,15 @@ export interface GameState {
   startingCashCents: number;
   broker: BrokerAppearance;
   assistantId: AssistantId;
+  /**
+   * The character book (Step 13 — Character Life): the standing
+   * people of the firm as full characters. The two fields above
+   * stand as the founding views the older surfaces read — the
+   * head broker's portrait bundle and the assistant's sprite
+   * seat — kept in step with this book at every seating; the
+   * book governs names, ages, succession, and the tour.
+   */
+  characters: CharacterLifeState;
   dateIndex: number;
   currentDate: string;
   previousDate: string;
@@ -1181,6 +1305,19 @@ export interface EraCloseRecord {
   circleWarmthAtClose?: number | null;
   /** The closing era's met members frozen at the close: each name, final regard, and whether he had already departed by the closing morning. */
   circleMembersAtClose?: CircleMemberCloseSnapshot[];
+  /**
+   * The assistant changeover frozen with the record (Step 13 —
+   * Character Life; Decision 39): who kept the desk through the
+   * era, under the title she held at its close, and who takes
+   * the desk for the era that opens. A record frozen before this
+   * step carries none of the three, and its card reads the
+   * standing assistant as before. The final era's record carries
+   * none either: no changeover stands at the century's close
+   * (Decision 172).
+   */
+  departedAssistantName?: string;
+  departedAssistantRoleTitle?: string;
+  successorAssistantName?: string;
   /** Null when the loaded packs carry no benchmark series. */
   benchmark: BenchmarkStanding | null;
 }

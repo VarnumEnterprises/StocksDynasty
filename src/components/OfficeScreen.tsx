@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ASSISTANTS,
   getAssistantBriefing,
   getCompanyNameOnDate,
   getListedCompanies,
@@ -15,6 +14,10 @@ import {
   judgmentStands,
 } from "../engine/marketEngine";
 import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import {
+  assistantProfileFor,
+  headBrokerAppearanceFor,
+} from "../engine/characters";
 import { rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
@@ -122,7 +125,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const crashActive = isCrashPeriod(state.currentDate);
   const mood = getMarketMood(state.currentDate);
   const cal = getCalendarParts(state.currentDate);
-  const assistant = ASSISTANTS[state.assistantId];
+  // The standing assistant of the character book (Step 13):
+  // her own name, her title keyed at the standing year.
+  const assistant = assistantProfileFor(state);
   const briefing = useMemo(
     () => getAssistantBriefing(data, state),
     [data, state]
@@ -787,7 +792,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
                 >
                   <span className="apron-portrait-wrap">
                     <BrokerPortrait
-                      appearance={state.broker}
+                      appearance={headBrokerAppearanceFor(state)}
                       mood={brokerMood}
                       size={30}
                       label={`Managing Partner of ${state.firmName}`}

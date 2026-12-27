@@ -75,6 +75,16 @@ import {
 // instruments.ts and are re-exported here, at the engine's one
 // door, as the other books' workings are.
 export * from "./instruments";
+export * from "./characters";
+import {
+  ASSISTANT_SUCCESSIONS,
+  CHARACTER_PRESETS,
+  applyCharacterChangeover,
+  assistantProfileFor,
+  characterLifeOf,
+  createCharacterLife,
+  presetForCharacter,
+} from "./characters";
 import { techNodeById } from "../data/techTree";
 import {
   createEmptyTechTreeState,
@@ -93,6 +103,7 @@ import type {
   BankruptcyState,
   BenchmarkStanding,
   BrokerAppearance,
+  CharacterCustomization,
   CompanyCorporateActions,
   CompanyDescriptionEntry,
   CompanyDescriptionsFile,
@@ -635,6 +646,13 @@ export interface AssistantProfile {
   shortName: string;
   tagline: string;
   roleTitle: string;
+  /**
+   * The office scene's sprite seat for this assistant — the
+   * three seats are the scene painter's own (Step 13 keeps them
+   * as seats: a created assistant's portrait stands on the seat
+   * her preset deals, and the character herself is the book's).
+   */
+  portraitId: AssistantId;
 }
 
 export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
@@ -644,6 +662,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Mabel",
     tagline: "Careful and quick — keeps the quotation board spotless.",
     roleTitle: "Senior Floor Clerk",
+    portraitId: "mabel",
   },
   elias: {
     id: "elias",
@@ -651,6 +670,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Elias",
     tagline: "Patient and exact — checks every eighth before ink dries.",
     roleTitle: "Head Bookkeeper",
+    portraitId: "elias",
   },
   clara: {
     id: "clara",
@@ -658,6 +678,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Clara",
     tagline: "Bold and observant — reads the ticker tape ahead of the room.",
     roleTitle: "Wire Desk Associate",
+    portraitId: "clara",
   },
 };
 
@@ -1671,6 +1692,17 @@ export function computeEraClose(
     closingDate: string;
     closedByJudgment: boolean;
     judgmentDate: string | null;
+    /**
+     * The assistant changeover standing at this close (Step 13 —
+     * Character Life), where the close is a changeover: the
+     * departed assistant and her title at the close, and the
+     * successor's name, frozen into the record with the era.
+     */
+    succession?: {
+      departedAssistantName: string;
+      departedAssistantRoleTitle: string;
+      successorAssistantName: string;
+    };
   }
 ): EraCloseRecord {
   const baseline = state.eraBaseline;
@@ -1801,6 +1833,16 @@ export function computeEraClose(
       baseline.openingDate,
       options.closingDate
     ),
+    // The assistant changeover, frozen with the record where the
+    // caller carries one (Step 13 — Character Life).
+    ...(options.succession
+      ? {
+          departedAssistantName: options.succession.departedAssistantName,
+          departedAssistantRoleTitle:
+            options.succession.departedAssistantRoleTitle,
+          successorAssistantName: options.succession.successorAssistantName,
+        }
+      : {}),
   };
 }
 
@@ -1819,6 +1861,11 @@ export function freezeEraClose(
     closingDate: string;
     closedByJudgment: boolean;
     judgmentDate: string | null;
+    succession?: {
+      departedAssistantName: string;
+      departedAssistantRoleTitle: string;
+      successorAssistantName: string;
+    };
   }
 ): { state: GameState; record: EraCloseRecord } | null {
   const already = (state.eraCloseRecords ?? []).some(
@@ -1858,6 +1905,15 @@ export function createNewGame(
      * does not say otherwise.
      */
     rivalCount?: number;
+    /**
+     * The founding's created people (Step 13 — Character Life;
+     * Decisions 15, 35): the head broker and the assistant as
+     * the design page created them. A founding that creates
+     * neither stands on the standing views' people, as every
+     * founding before this step did.
+     */
+    headBroker?: CharacterCustomization;
+    assistant?: CharacterCustomization;
   }
 ): GameState {
   const firstDate = options.openingDate ?? data.dates[0] ?? "1926-01-02";
@@ -1882,6 +1938,18 @@ export function createNewGame(
     startingCashCents: startingCash,
     broker: { ...options.broker },
     assistantId: options.assistantId,
+    // The character book (Step 13 — Character Life): the created
+    // people where the founding created them, the standing
+    // views' people where it did not; the assistant's sprite
+    // seat follows the created assistant's preset where she was
+    // created (see below), the founding's chosen seat otherwise.
+    characters: createCharacterLife({
+      openingYear: Number(firstDate.slice(0, 4)) || 1926,
+      brokerAppearance: options.broker,
+      assistantId: options.assistantId,
+      headBroker: options.headBroker,
+      assistant: options.assistant,
+    }),
     dateIndex: openingIndex,
     currentDate: firstDate,
     previousDate: firstDate,
@@ -1977,6 +2045,18 @@ export function createNewGame(
     eraCloseRecords: [],
     eraComplete: false,
   };
+
+  if (options.assistant) {
+    // The created assistant's sprite seat follows her preset:
+    // the seat her preset's place in the creator's row deals
+    // (Step 13 — Character Life). The scene reads the seat; the
+    // character herself is the book's.
+    const presetIndex = CHARACTER_PRESETS.indexOf(
+      presetForCharacter(options.assistant)
+    );
+    const seats: AssistantId[] = ["mabel", "elias", "clara"];
+    founded.assistantId = seats[Math.max(0, presetIndex) % 3]!;
+  }
 
   return founded;
 }
@@ -2645,7 +2725,18 @@ export function advanceOneWeek(
   const eraTo = eraNumberOnDate(data, toDate);
   const enteredEra = eraTo !== eraFrom ? eraTo : null;
   if (enteredEra !== null) {
-    const changeoverText = `Era ${eraTo} opens this morning, ${formatDateMedium(toDate)}. The house book carries across entire: the cash, the holdings, the Client Book's standings, and the Venture Desk's open standings stand exactly as the closing ledger of Era ${eraFrom} left them.`;
+    // The people turn with the era (Step 13 — Character Life;
+    // Decisions 39, 47): the morning's notice names the
+    // assistant's happy departure and the new hand's arrival, as
+    // the settled record names them; the succession itself is
+    // seated on the settled state below, beside the era's close.
+    const succession = ASSISTANT_SUCCESSIONS[eraTo];
+    const lifeBefore = state.characters ? characterLifeOf(state) : null;
+    const peopleText =
+      succession && lifeBefore
+        ? ` ${lifeBefore.assistant.customization.displayName} ${succession.departureReason}. ${succession.arrivalHeading}: a new assistant takes the desk this morning, and the character design page stands open in the office.`
+        : "";
+    const changeoverText = `Era ${eraTo} opens this morning, ${formatDateMedium(toDate)}. The house book carries across entire: the cash, the holdings, the Client Book's standings, and the Venture Desk's open standings stand exactly as the closing ledger of Era ${eraFrom} left them.${peopleText}`;
     newNotices.push({ date: toDate, kind: "event", text: changeoverText });
     newFirmEntries.push({
       id: `era-changeover-${eraTo}-${toDate}`,
@@ -2973,6 +3064,49 @@ export function advanceOneWeek(
     }
   }
 
+  // 10b. The character changeover (Step 13 — Character Life;
+  // Decisions 38, 39, 47, 48): where the step crossed into a new
+  // era, the people turn on the settled state, before the closed
+  // era's card freezes — the new assistant takes the desk (the
+  // dealt successor stands until the design page's hand confirms
+  // her), the departure joins the dynasty's line, and the head
+  // broker's retirement is judged at the closed era's last year.
+  // The movement is cosmetic entire (Decision 40): no figure of
+  // any book is read or moved, and the departed assistant's name
+  // and title are carried into the freeze below so the closed
+  // era's card names the assistant who kept its desk.
+  let successionFreeze:
+    | {
+        departedAssistantName: string;
+        departedAssistantRoleTitle: string;
+        successorAssistantName: string;
+      }
+    | undefined;
+  if (enteredEra !== null && nextState.characters) {
+    const closedSegment = data.eraSegments.find(
+      (s) => s.era === enteredEra - 1
+    );
+    const closedEraLastYear = closedSegment
+      ? Number(closedSegment.lastDate.slice(0, 4))
+      : Number(toDate.slice(0, 4)) - 1;
+    const before = characterLifeOf(nextState);
+    const turned = applyCharacterChangeover(before, {
+      closedEra: enteredEra - 1,
+      openedEra: enteredEra,
+      date: toDate,
+      closedEraLastYear,
+      firmName: nextState.firmName,
+    });
+    successionFreeze = {
+      departedAssistantName: before.assistant.customization.displayName,
+      departedAssistantRoleTitle:
+        // The title she held at the closed era's close.
+        assistantProfileFor(nextState, closedEraLastYear).roleTitle,
+      successorAssistantName: turned.assistant.customization.displayName,
+    };
+    nextState = { ...nextState, characters: turned };
+  }
+
   // 11. The era's close (Step 5 — Era Close), read on the settled
   // week after the bankruptcy reading, as the reference build read
   // it: where the step crossed a changeover, the closed era's card
@@ -2990,6 +3124,7 @@ export function advanceOneWeek(
       closingDate: toDate,
       closedByJudgment: false,
       judgmentDate: null,
+      succession: successionFreeze,
     });
     if (frozen) {
       closedEraRecord = frozen.record;
@@ -3582,6 +3717,12 @@ export function applyBeginAgain(
     tier: state.tier,
     broker: state.broker,
     assistantId: state.assistantId,
+    // The new book's people are the founding people (Step 13 —
+    // Character Life): createNewGame seats its character book
+    // from the standing views above, which never move across a
+    // run's successions — the head broker and the assistant the
+    // firm was founded with, as the road's own text has always
+    // said. The new book's tour stands fresh, as a founding's does.
     dataSetId: state.dataSetId ?? "invented-century",
     openingDate: segment?.firstDate ?? data.dates[0] ?? "1926-01-02",
     // The street is dealt again at the closed firm's chosen count
@@ -4367,6 +4508,29 @@ export function ensureFullGameBooks(
   // book passes untouched.
   if (!next.instruments) {
     next = { ...next, instruments: createEmptyInstrumentsState() };
+  }
+  // Step 13 — Character Life: a save written before the
+  // character book stood carries none of it — the head broker
+  // stands in it only as the portrait bundle, and the assistant
+  // only as her seat. The door seats the book from the save's
+  // own standing views: the head broker read back from the
+  // portrait the save carries, at the tenure the era's own
+  // opening gives, and the assistant as the character her seat
+  // has always named. No cent moves and no standing changes:
+  // the people the save played with are the people it opens
+  // with. A save already carrying the book passes untouched.
+  if (!next.characters) {
+    const standingSegment = eraSegmentOnDate(data, next.currentDate);
+    next = {
+      ...next,
+      characters: createCharacterLife({
+        openingYear: standingSegment
+          ? Number(standingSegment.firstDate.slice(0, 4))
+          : Number(next.currentDate.slice(0, 4)) || 1926,
+        brokerAppearance: next.broker,
+        assistantId: next.assistantId,
+      }),
+    };
   }
   return next;
 }
