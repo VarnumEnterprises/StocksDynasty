@@ -548,3 +548,5 @@ export const PixiOfficeScene: React.FC<PixiOfficeSceneProps> = ({
 
   return <div ref={hostRef} className="pixi-layer" aria-hidden="true" />;
 };
+
+export default PixiOfficeScene;
