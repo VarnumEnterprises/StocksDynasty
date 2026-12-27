@@ -11,7 +11,7 @@ interface DeskFolioShellProps {
   drawerOpen: boolean;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
   children: React.ReactNode;
 }

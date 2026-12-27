@@ -127,6 +127,11 @@ import type {
   WageClaim,
   WeekNotice,
 } from "./types";
+import {
+  mergeEncyclopediaBook,
+  parseEncyclopediaEntries,
+  type EncyclopediaEntryRecord,
+} from "./encyclopedia";
 
 export const WEEKLY_BROKER_SALARY_CENTS = 1000; // $10.00 per week
 
@@ -665,6 +670,69 @@ export const DEFAULT_BROKER_APPEARANCE: BrokerAppearance = {
   accent: "mustache",
 };
 
+/**
+ * The descriptions file's structural validation (Step 11 —
+ * Encyclopedia and Descriptions; Decision 60, with the parser
+ * discipline of the Flutter reference line): every record
+ * carries its company, a true calendar date, its text, and its
+ * citations as a list of text, and no company carries two
+ * records dated the same morning — the dated chain the reading
+ * walks must be unambiguous. A file that does not cohere is a
+ * load fault, stated plainly, never a set quietly stood on
+ * broken records. Fields the reading does not use (the file's
+ * word counts, its own bookkeeping) are passed over, never
+ * trusted, as the reference parser passes over them.
+ */
+export function validateCompanyDescriptionsFile(
+  descriptions: CompanyDescriptionsFile
+): void {
+  const seen = new Set<string>();
+  for (const entry of descriptions.descriptions) {
+    if (!entry || typeof entry.companyID !== "string" || entry.companyID.length === 0) {
+      throw new Error("Company descriptions: a record carries no company.");
+    }
+    if (typeof entry.asOf !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.asOf)) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no calendar date.`
+      );
+    }
+    const parsed = new Date(`${entry.asOf}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== entry.asOf) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no calendar date.`
+      );
+    }
+    if (typeof entry.text !== "string" || entry.text.length === 0) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no text.`
+      );
+    }
+    if (
+      !Array.isArray(entry.citations) ||
+      entry.citations.some((citation) => typeof citation !== "string")
+    ) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries citations that are not a list of text.`
+      );
+    }
+    const key = `${entry.companyID}|${entry.asOf}`;
+    if (seen.has(key)) {
+      throw new Error(
+        `Company descriptions: ${entry.companyID} carries two records dated ${entry.asOf}.`
+      );
+    }
+    seen.add(key);
+  }
+}
+
+/** The encyclopedia entries one pack carries of its own, parsed by the book's loader (Step 11; Decision 242's second carrier). A pack carrying none stands with an empty list. */
+function packEncyclopediaEntries(pack: MarketPack): EncyclopediaEntryRecord[] {
+  if (!pack.encyclopediaEntries || pack.encyclopediaEntries.length === 0) {
+    return [];
+  }
+  return parseEncyclopediaEntries(pack.encyclopediaEntries);
+}
+
 export function indexEraData(
   pack: MarketPack,
   news: NewsDeck,
@@ -700,6 +768,7 @@ export function indexEraData(
     );
   }
 
+  validateCompanyDescriptionsFile(descriptions);
   const descriptionsById: Record<string, CompanyDescriptionEntry[]> = {};
   for (const entry of descriptions.descriptions) {
     if (!companiesById[entry.companyID]) continue; // Never expose companies outside the active pack
@@ -741,6 +810,10 @@ export function indexEraData(
       eraNumberOfPack(pack)
     ),
     benchmarkSeries: pack.benchmarkSeries ?? null,
+    // The pack's own encyclopedia entries (Step 11; Decision
+    // 242), parsed by the book's loader. The app layer stands
+    // them over the book pack's entries to make the one book.
+    encyclopediaBook: packEncyclopediaEntries(pack),
     // The social registers (Step 8 — Social Books): the pack's own
     // era's circle and rivals registers, where the caller carries
     // them; a single-era load without them reads empty registers.
@@ -1022,6 +1095,7 @@ export function indexCenturyData(
   }
   offerings.sort((a, b) => a.offeringDate.localeCompare(b.offeringDate));
 
+  validateCompanyDescriptionsFile(descriptions);
   const descriptionsById: Record<string, CompanyDescriptionEntry[]> = {};
   for (const entry of descriptions.descriptions) {
     if (!companiesById[entry.companyID]) continue;
@@ -1093,6 +1167,15 @@ export function indexCenturyData(
     benchmarkSeries:
       sorted.map((e) => e.pack.benchmarkSeries ?? null).find((s) => s) ??
       null,
+    // The packs' own encyclopedia entries (Step 11; Decision
+    // 242), parsed by the book's loader and merged in era
+    // order, a later era's pack entry standing over an earlier
+    // one's by term. The trial chain carries none.
+    encyclopediaBook: sorted.reduce<EncyclopediaEntryRecord[]>(
+      (book, input) =>
+        mergeEncyclopediaBook(book, packEncyclopediaEntries(input.pack)),
+      []
+    ),
   };
 }
 

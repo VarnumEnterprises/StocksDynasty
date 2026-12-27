@@ -106,6 +106,16 @@ export interface MarketPack {
    * supports, never an invented one.
    */
   benchmarkSeries?: PackBenchmarkSeries | null;
+  /**
+   * The pack's own encyclopedia entries, in the content pack's
+   * record form (Step 11 — Encyclopedia and Descriptions;
+   * Decision 242's second carrier): an era pack can carry
+   * entries of its own, standing over the book pack's by term.
+   * Carried raw here and parsed by the encyclopedia loader at
+   * index time. The nine trial packs carry none; the field
+   * stands ready for the Data lane's writing program.
+   */
+  encyclopediaEntries?: unknown[];
 }
 
 export interface PackBenchmarkSeries {
@@ -131,6 +141,16 @@ export interface CompanyDescriptionEntry {
   asOf: string; // ISO YYYY-MM-DD
   eraAbbreviation: string;
   text: string;
+  /**
+   * The record's citations, each in the standard format of
+   * Decisions 55, 56, and 63 (Step 11 — Encyclopedia and
+   * Descriptions): the descriptions file carries them on every
+   * record, and the company surface states them under the
+   * description, as the Flutter reference line's record carries
+   * them. Before this step the loaded type dropped them, and
+   * the citations the file carries never reached a surface.
+   */
+  citations: string[];
 }
 
 export interface CompanyDescriptionsFile {
@@ -213,6 +233,17 @@ export interface LoadedEraData {
    * not carry prices and settles nothing.
    */
   indexSeries?: Record<string, Array<{ date: string; levelHundredths: number }>> | null;
+  /**
+   * The encyclopedia entries the loaded packs carry of their
+   * own (Step 11 — Encyclopedia and Descriptions; Decision
+   * 242), parsed and merged in era order — a later era's pack
+   * entry stands over an earlier one's by term, as a pack's
+   * entries stand over the book pack's. The app layer merges
+   * these over the book pack's entries to stand the one book
+   * every encyclopedia surface reads. The nine trial packs
+   * carry none, so the standing book is the book pack's alone.
+   */
+  encyclopediaBook: import("./encyclopedia").EncyclopediaEntryRecord[];
 }
 
 export type StartingTier = "Classroom" | "Standard" | "Hardcore";

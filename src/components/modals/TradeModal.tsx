@@ -73,7 +73,7 @@ interface TradeModalProps {
   ) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -313,7 +313,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             <span className="folio-inline-tip">
               Quoted in{" "}
               <ConceptLink
-                conceptId="fractional-eighths"
+                term="Fractional Eighths"
                 onOpenConcept={onOpenEncyclopedia}
               />
             </span>
@@ -400,12 +400,12 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 }}
               >
                 <ConceptLink
-                  conceptId="industry"
+                  term="Industry"
                   onOpenConcept={onOpenEncyclopedia}
                 />
                 : {selectedCompany.industry} ·{" "}
                 <ConceptLink
-                  conceptId="founded"
+                  term="Founded"
                   onOpenConcept={onOpenEncyclopedia}
                 >
                   Listed
@@ -415,7 +415,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 )}{" "}
                 ·{" "}
                 <ConceptLink
-                  conceptId="dividend"
+                  term="Dividend"
                   onOpenConcept={onOpenEncyclopedia}
                 >
                   Dividends
@@ -423,16 +423,30 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               </div>
 
               {description && (
-                <p
-                  style={{
-                    margin: "0 0 10px",
-                    fontSize: "0.85rem",
-                    lineHeight: 1.48,
-                    color: "#2b2b36",
-                  }}
-                >
-                  {description.text}
-                </p>
+                <>
+                  <p
+                    style={{
+                      margin: "0 0 4px",
+                      fontSize: "0.85rem",
+                      lineHeight: 1.48,
+                      color: "#2b2b36",
+                    }}
+                  >
+                    {description.text}
+                  </p>
+                  {description.citations.length > 0 && (
+                    <p
+                      style={{
+                        margin: "0 0 10px",
+                        fontSize: "0.75rem",
+                        lineHeight: 1.4,
+                        color: "#5a5148",
+                      }}
+                    >
+                      Sources: {description.citations.join("; ")}
+                    </p>
+                  )}
+                </>
               )}
 
               {offeringStandingLine && (
@@ -522,7 +536,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <label htmlFor="shares-input" className="field-label">
                   Whole Shares (
                   <ConceptLink
-                    conceptId="shares-outstanding"
+                    term="Shares Outstanding"
                     onOpenConcept={onOpenEncyclopedia}
                   />
                   )
@@ -574,7 +588,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   <span>
                     Quoted Close (
                     <ConceptLink
-                      conceptId="fractional-eighths"
+                      term="Fractional Eighths"
                       onOpenConcept={onOpenEncyclopedia}
                     >
                       Eighths
@@ -592,7 +606,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <div className="slip-row">
                   <span>
                     <ConceptLink
-                      conceptId="fixed-commission"
+                      term="Fixed Exchange Commission"
                       onOpenConcept={onOpenEncyclopedia}
                     >
                       Fixed Commission

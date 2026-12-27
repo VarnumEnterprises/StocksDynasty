@@ -62,7 +62,7 @@ interface OfficeScreenProps {
   onOpenTicker: () => void;
   onOpenCatalog: () => void;
   onOpenAssistant: () => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onSaveAndQuit: () => void;
   onQuitWithoutSaving: () => void;
 }

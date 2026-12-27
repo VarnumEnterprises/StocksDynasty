@@ -40,7 +40,7 @@ interface LedgerModalProps {
   onTradeCompany: (companyID: string) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
@@ -225,7 +225,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               click any quotation on the chalkboard to establish a position.
               Client assets remain in a{" "}
               <ConceptLink
-                conceptId="segregated-client-account"
+                term="Segregated Client Account"
                 onOpenConcept={onOpenEncyclopedia}
               />
               .
@@ -718,7 +718,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 <td>
                   Cumulative Cash{" "}
                   <ConceptLink
-                    conceptId="dividend"
+                    term="Dividend"
                     onOpenConcept={onOpenEncyclopedia}
                   >
                     Dividends
@@ -733,7 +733,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 <td>
                   Client{" "}
                   <ConceptLink
-                    conceptId="fixed-commission"
+                    term="Fixed Exchange Commission"
                     onOpenConcept={onOpenEncyclopedia}
                   >
                     Brokerage Commissions
@@ -759,7 +759,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               <tr>
                 <td>
                   <ConceptLink
-                    conceptId="trans-lux"
+                    term="Trans-Lux Daylight Ticker"
                     onOpenConcept={onOpenEncyclopedia}
                   />{" "}
                   Standing

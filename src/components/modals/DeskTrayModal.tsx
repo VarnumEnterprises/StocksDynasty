@@ -26,7 +26,7 @@ interface DeskTrayModalProps {
   onOpenClientBook: () => void;
   onOpenNewIssuesDesk: () => void;
   onOpenCircle: () => void;
-  onOpenConcept: (conceptId: string) => void;
+  onOpenConcept: (term: string) => void;
   onClose: () => void;
 }
 
@@ -98,12 +98,12 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
         <p className="drawer-section-note">
           Signed slips stand in the{" "}
           <ConceptLink
-            conceptId="segregated-client-account"
+            term="Segregated Client Account"
             onOpenConcept={onOpenConcept}
           />{" "}
           of the Client Book. Executed slips earn the house the{" "}
           <ConceptLink
-            conceptId="fixed-commission"
+            term="Fixed Exchange Commission"
             onOpenConcept={onOpenConcept}
           />
           .
@@ -251,7 +251,7 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
 
         <p className="drawer-section-note">
           Private{" "}
-          <ConceptLink conceptId="syndicate" onOpenConcept={onOpenConcept} />{" "}
+          <ConceptLink term="Syndicate" onOpenConcept={onOpenConcept} />{" "}
           circulars and new issues are decided on their own desks, never in
           the tray. What stands open this morning:
         </p>
