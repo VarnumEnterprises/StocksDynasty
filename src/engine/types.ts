@@ -166,9 +166,21 @@ export interface LoadedEraData {
   descriptionsById: Record<string, CompanyDescriptionEntry[]>;
   /** Muse-compiled Era client roster (`stocks-dynasty.era-clients` v1) */
   clientRoster: EraClientRosterFile;
-  /** Active era IPO offerings (from pack.offerings when supplied, or era-aligned trial offerings) */
+  /**
+   * The New Issues Desk's population (Step 9 — Population
+   * Provenance): the packs' own offering records, converted from
+   * the pack schema at load — population is data, and no offering
+   * is authored or synthesized in engine code. An era whose pack
+   * carries no offering records stands with an empty desk; the
+   * verified population fills era by era (Decision 240).
+   */
   offerings: OfferingRecord[];
-  /** Era venture syndicate circulars (kept strictly separate from IPO offerings per Decision 232) */
+  /**
+   * The Venture Desk's population: the settled per-era venture
+   * registers (public/data/eraN-ventures.json), normalized at load
+   * (Step 9). Kept strictly separate from IPO offerings per
+   * Decision 232.
+   */
   ventureCatalog: VentureCatalogRecord[];
   /**
    * The loaded data's benchmark or index series (Step 5), read from
@@ -537,6 +549,15 @@ export interface OfferingDecisionRecord {
   landedStageIds: string[];
   feesCollectedCents: number;
   standingValueCents: number;
+  /**
+   * The taken offering's own record, seated into the decision at
+   * the taking (Step 9 — Population Provenance): a taken standing
+   * carries its terms in the save, so it settles on the terms it
+   * was taken under even where the desk's population later
+   * changes. Absent on decisions recorded before Step 9; the load
+   * door seats it for those from the terms of record.
+   */
+  offering?: OfferingRecord;
 }
 
 export interface NewIssuesBookState {
@@ -548,6 +569,21 @@ export interface NewIssuesBookState {
 
 export type VentureStageKind = "fees" | "mark" | "outcome" | "closing";
 
+/**
+ * An election a venture stage presents at the desk (Decision 113):
+ * an adjustment offered to the holders of a defaulted claim, to
+ * take on its stated terms or to hold out against. Carried in the
+ * register data entire (Step 9 — Population Provenance); the
+ * desk's election machinery is not built, and a stage carrying an
+ * election lands on its holdout branch — the stage's own value
+ * and statement — until it is.
+ */
+export interface VentureElectionRecord {
+  offerCopy: string;
+  takenValueCents: number;
+  takenNote: string;
+}
+
 export interface VentureCatalogStage {
   id: string;
   date: string; // ISO YYYY-MM-DD
@@ -556,6 +592,10 @@ export interface VentureCatalogStage {
   amountCents: number;
   /** The stage's own statement in the era's voice, where the settled catalog record carries one (the ported loan records of Step 4 — Era Progression). */
   note?: string;
+  /** The stage's own word for the Ledger's Stage Reached column, where the settled record carries one (the Young Loan's funding-bond stages read "Interest Funded"; its last reads "Closed"). */
+  stageWord?: string;
+  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, machinery unbuilt. */
+  election?: VentureElectionRecord;
 }
 
 export interface VentureCatalogRecord {
@@ -571,6 +611,12 @@ export interface VentureCatalogRecord {
   sourceNote: string;
   stages: VentureCatalogStage[];
   carriesIntoNextEra?: boolean;
+  /** The record's number in the research catalog (E1-01 and its kin), carried from the register (Step 9). */
+  catalogRef?: string;
+  /** The standing of the offer as the research carries it: "Documented" or "Construction" (Step 9). */
+  offerStanding?: string;
+  /** The standing of the outcome as the research carries it (Step 9). */
+  outcomeStanding?: string;
 }
 
 export interface VentureHoldingRecord {
@@ -586,6 +632,15 @@ export interface VentureHoldingRecord {
   standingValueCents: number;
   settled: boolean;
   carriedForward: boolean;
+  /**
+   * The taken circular's own record, seated into the holding at
+   * the pledge (Step 9 — Population Provenance): a taken standing
+   * carries its terms in the save, so it settles on the terms it
+   * was taken under even where the desk's population later
+   * changes. Absent on holdings recorded before Step 9; the load
+   * door seats it for those from the terms of record.
+   */
+  record?: VentureCatalogRecord;
 }
 
 export interface VentureBookState {

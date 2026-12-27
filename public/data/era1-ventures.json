@@ -1,0 +1,1193 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 1,
+ "source": "The settled Era 1 venture catalog (ERA1-VENTURE-CATALOG-2026-12-12-v2 research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra1VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "standing-radio-parts",
+   "catalogRef": "E1-02",
+   "name": "Radio Parts Underwriting",
+   "instrumentLine": "An Underwriting in the Radio Parts Trade",
+   "offerDate": "1926-10-01",
+   "closingDate": "1926-10-15",
+   "allottedCents": 400000,
+   "roleConferred": "Participant",
+   "offerCopy": "Subscriptions are invited to an underwriting in the radio parts trade. The company makes the parts that go into the sets of a dozen great names, and its order book grows with every parlour that takes a receiver. Radio is the growth story of the decade entire, and a house that stands behind the parts makers holds a claim on the whole trade at once. The subscription books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Oct 1926",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-10-15",
+     "valueAfterCents": 400000,
+     "feeCents": 4000,
+     "note": ""
+    },
+    {
+     "kind": "interimMark",
+     "date": "1927-03-15",
+     "valueAfterCents": 440000,
+     "feeCents": 0,
+     "note": "The parts trade runs strong, and the holding is marked up with it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-07-15",
+     "valueAfterCents": 30000,
+     "feeCents": 0,
+     "note": "The radio trade's wreckage reaches the parts makers at the last; the retained stake is carried to a small fraction of its cost."
+    }
+   ]
+  },
+  {
+   "id": "standing-midland-aviation",
+   "catalogRef": "E1-02",
+   "name": "Midland Aviation Syndicate",
+   "instrumentLine": "A Syndicate in the Aviation Trade",
+   "offerDate": "1926-06-01",
+   "closingDate": "1926-06-15",
+   "allottedCents": 600000,
+   "roleConferred": "Participant",
+   "offerCopy": "A syndicate is formed to hold a participation in the aviation trade. The aeroplane has come out of the war a working machine: the mails fly under contract, passengers ride on schedule in growing number, and new companies form in every season to build and to carry. The syndicate places the house beside the trade at its beginning, in the company of the houses that have followed aviation since its first commercial season. The subscription books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Oct 1926",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-06-15",
+     "valueAfterCents": 600000,
+     "feeCents": 9000,
+     "note": ""
+    },
+    {
+     "kind": "interimMark",
+     "date": "1926-11-15",
+     "valueAfterCents": 642000,
+     "feeCents": 0,
+     "note": ""
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1928-06-15",
+     "valueAfterCents": 540000,
+     "feeCents": 0,
+     "note": "The consolidation settles, and the participation closes at a modest loss against the fees it banked at its closing."
+    }
+   ]
+  },
+  {
+   "id": "standing-caribbean-sugar",
+   "catalogRef": "E1-02",
+   "name": "Caribbean Sugar Bonds",
+   "instrumentLine": "Bonds of a Caribbean Sugar Company",
+   "offerDate": "1926-12-01",
+   "closingDate": "1927-01-20",
+   "allottedCents": 350000,
+   "roleConferred": "Participant",
+   "offerCopy": "Subscriptions are invited to the bonds of a Caribbean sugar company, secured upon the plantations, the mills, and the railways of the island estates. Sugar stands in every kitchen of the Union, and the island trade ships in every season of the year. The bonds are offered to the houses that keep a foreign shelf, in the confidence the name has earned in this market. The subscription books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Oct 1926",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1927-01-20",
+     "valueAfterCents": 350000,
+     "feeCents": 3500,
+     "note": "The books closed on the sugar bonds, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1930-06-16",
+     "valueAfterCents": 280000,
+     "feeCents": 0,
+     "note": "Sugar stands at depression prices, and the bonds are marked down with the island trade."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1934-06-15",
+     "valueAfterCents": 140000,
+     "feeCents": 0,
+     "note": "The sugar bonds settle at a fraction of their face."
+    }
+   ]
+  },
+  {
+   "id": "standing-continental-trust",
+   "catalogRef": "E1-02",
+   "name": "Continental Investment Trust",
+   "instrumentLine": "Shares of an Investment Trust",
+   "offerDate": "1926-09-01",
+   "closingDate": "1926-09-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Shares of an investment trust are offered at its formation. The trust holds a portfolio of marketable securities, chosen by its managers and spread across the great industries, so that a single holding carries the fortune of no one company. The form has come over from Britain with a generation of sound practice behind it, and the shares are offered to the houses of the trust’s acquaintance. The subscription books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Oct 1926",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-09-15",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": ""
+    },
+    {
+     "kind": "interimMark",
+     "date": "1927-09-15",
+     "valueAfterCents": 530000,
+     "feeCents": 0,
+     "note": "The trust is marked up with the season."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1932-07-15",
+     "valueAfterCents": 190000,
+     "feeCents": 0,
+     "note": "The trust is marked down with the whole market at the trough."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1936-06-15",
+     "valueAfterCents": 260000,
+     "feeCents": 0,
+     "note": "The trust settles its Era 1 account at a partial recovery."
+    }
+   ]
+  },
+  {
+   "id": "great-lakes-shipping",
+   "catalogRef": "E1-01",
+   "name": "Great Lakes Shipping Company",
+   "instrumentLine": "First Mortgage Bonds — $2,000,000",
+   "offerDate": "1926-10-12",
+   "closingDate": "1926-10-20",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Subscriptions are invited to the First Mortgage Bonds of the Great Lakes Shipping Company, secured upon the fleet and the terminals of the company. The lakes trade moves in record volume this season, and the company carries ore, grain, and coal under contract with the great steel and milling houses of the lakes. Banking houses in Chicago, Cleveland, and Duluth have taken allotments in gratifying volume, and the subscription books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Oct 1926",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-10-20",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": "The books closed on the lake bonds, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-10-15",
+     "valueAfterCents": 540000,
+     "feeCents": 0,
+     "note": "Lake tonnage stands at the era's peak, and the bonds are marked up with the trade."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1933-06-15",
+     "valueAfterCents": 225000,
+     "feeCents": 0,
+     "note": "Interest was suspended in the lake trade's collapse; the recovery settles the holding at a fraction of its face."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1926",
+   "catalogRef": "E1-03",
+   "name": "Railroad Equipment Trust",
+   "instrumentLine": "Equipment Trust Certificates — Serial Maturities",
+   "offerDate": "1926-03-09",
+   "closingDate": "1926-04-06",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The trustee takes title to the rolling stock itself and leases it to the road, and the certificates retire in series against the rentals. The form is a dozen years proven, and the roads behind this trust have paid for their equipment through every season the manuals record. A house that holds its money in paper a trustee can point to — locomotives, cars, and the rails they run on — holds it where it can be seen.",
+   "citation": "Moody's Manual, 1927",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-04-06",
+     "valueAfterCents": 500000,
+     "feeCents": 2500,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1930-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Every serial and warrant paid at its date; the certificates stand at par."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1936-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Retired in full at par — the era's dullest record, and its soundest."
+    }
+   ]
+  },
+  {
+   "id": "province-of-ontario",
+   "catalogRef": "E1-04",
+   "name": "Province of Ontario",
+   "instrumentLine": "External Bonds of the Province",
+   "offerDate": "1926-05-11",
+   "closingDate": "1926-06-08",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Province stands behind these bonds with the revenues of the richest province of the Dominion. Canada and its senior provinces have serviced their dollar debt without interruption, and the name reads near to gilt in every house that keeps a foreign shelf. The subscription books close upon the date named below.",
+   "citation": "Moody's Manual, 1927",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1926-06-08",
+     "valueAfterCents": 500000,
+     "feeCents": 2500,
+     "note": "The Ontario books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1931-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Coupons paid at every date; the Province's credit stands unbroken."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1936-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Redeemed at par at the ten-year maturity."
+    }
+   ]
+  },
+  {
+   "id": "republic-of-peru",
+   "catalogRef": "E1-05",
+   "name": "Republic of Peru",
+   "instrumentLine": "Government External Bonds",
+   "offerDate": "1927-09-12",
+   "closingDate": "1927-10-10",
+   "allottedCents": 750000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Republic offers its external bonds through the National City Company, whose name stands behind the distribution in every city of the Union. Peru has borrowed in this market before and has paid, and the program is spoken of in the trade as the soundest of the South American offerings. The bonds are offered in the confidence that a great bank does not put its name to paper it has not examined.",
+   "citation": "Moody's Manual, 1927",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1927-10-10",
+     "valueAfterCents": 750000,
+     "feeCents": 15000,
+     "note": "The Peruvian books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1930-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The region's credit is cracking: Bolivia failed its sinking fund this month, and the Peruvian bonds are marked down with it."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1931-06-15",
+     "valueAfterCents": 75000,
+     "feeCents": 0,
+     "note": "Peru has suspended service on its external debt."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1933-12-15",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "The bonds sell at less than five percent of face."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "The holding stands in default at the era's end; its settlement belongs to a later era, and the book carries it forward at this mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1947-06-15",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "Peru has put a unilateral settlement plan into operation — par for par, the coupons cut to a fraction, the arrears ignored — and the bondholders’ representatives in the United States and Britain have rejected it on exactly those grounds. Service does not resume, and the claim stands at its mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1951-11-14",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "Negotiations opened in New York in the summer have come to an agreement, signed and announced this day: an adjustment of the external debt on stated terms, where the unilateral plan of 1947 was rejected. The claim stands at its mark while the Peruvian Congress takes the agreement up."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1952-12-15",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "The Peruvian Congress has approved the adjustment. The offer to the holders is to become effective in January, and the desk will present it as what it is: an election."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-01-19",
+     "valueAfterCents": 34000,
+     "feeCents": 0,
+     "note": "The firm holds out. The old bonds are kept, unexchanged; no service resumes on them under the plan, and the claim stands in the Ledger at its mark, in default, the election’s window passed.",
+     "election": {
+      "offerCopy": "The adjustment offer is effective this day. For the old dollar bonds, Peru offers new bonds bearing three percent from January 1, 1953, in exchange on a par-for-par basis; of the arrears of two decades, some ten percent is to be paid in non-interest-bearing scrip certificates, redeemed in annual installments over fifteen years from 1953, and the balance of the arrears is cancelled. The firm may surrender its bonds and take the new ones, or hold out and keep the old claim as it stands.",
+      "takenValueCents": 450000,
+      "takenNote": "The firm takes the adjustment. The old dollar bonds are surrendered, and new three percent bonds stand in their place, par for par: the principal whole in name, the coupon cut from its old rate to three percent, and two decades of arrears settled at a tenth in scrip. The holding stands in the book from this day as a performing foreign credit on the new bonds’ terms, at the desk’s mark for the exchange."
+     }
+    }
+   ]
+  },
+  {
+   "id": "german-municipal-loan",
+   "catalogRef": "E1-06",
+   "name": "A German Municipal Dollar Loan",
+   "instrumentLine": "Dollar Bonds of a German City",
+   "offerDate": "1927-08-08",
+   "closingDate": "1927-09-12",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A German city offers its dollar bonds in this market, one of the loans of the reconstruction. The currency stands stabilized, the Dawes machinery stands behind the Reich, and German municipal credit has paid its coupons in full since the stabilization. The coupons are high for paper of this standing, and the books close upon the date named below.",
+   "citation": "Commercial and Financial Chronicle, Aug 1927",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1927-09-12",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The German books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1933-06-15",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "The Transfer Moratorium Decree: half the service in foreign exchange, half in Conversion Office scrip."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1934-06-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The Reichsbank has suspended cash transfer altogether; interest is paid into the Conversion Office in marks."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The claim stands alive in transfer default at the era's end, and the book carries it forward at this mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-02-27",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The Agreement on German External Debts is signed at London this day. The municipal claims stand inside it: service to resume on the Agreement’s terms, the maturities extended, the arrears dealt with under its schedules."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-03-31",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "Service on the municipal dollar bonds resumes this day at seventy-five percent of the original contractual rate of interest, the maturities extended and the bonds subject to the validation procedures of the companion treaty. The claim stands from this day as a performing adjusted holding, marked at the desk’s figure for the resumption."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-09-16",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "The Agreement has entered into force, on ratification by the Federal Republic, the United States, the United Kingdom, and France. The default that stood since 1934 stands closed in this book; the holding runs on under the Agreement’s terms into the eras ahead."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1963-03-31",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "Under Annex I, Article 7(1)(c) of the Agreement on German External Debts, the sinking fund on the loans of the Länder and the municipalities rises this day from one percent to two percent per annum, for loans maturing in 1968 or after, added to the interest payments as a cumulative annuity. The holding carries on, performing, at its mark — carried into the eras ahead, not closed."
+    }
+   ]
+  },
+  {
+   "id": "radio-manufacturer",
+   "catalogRef": "E1-07",
+   "name": "A Radio Receiver and Parts Manufacturer",
+   "instrumentLine": "Underwriting of Common Shares",
+   "offerDate": "1927-05-09",
+   "closingDate": "1927-06-13",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The company makes receivers and parts for the radio trade, and its order book grows with every parlour that takes a set. Radio is the growth story of the decade entire, and a maker whose parts go into the sets of half a dozen great names holds a claim on the whole trade at once. The underwriting is offered to the houses that have followed the company since its first small issue.",
+   "citation": "Commercial and Financial Chronicle, May 1927",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1927-06-13",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The radio underwriting closed, and the fees landed — the desk's first taste of the fee-first shape."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-09-16",
+     "valueAfterCents": 1250000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a multiple of its cost in the mania's last month."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-07-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried to a small fraction; the fees, banked in 1927, were the profit."
+    }
+   ]
+  },
+  {
+   "id": "general-american-investors",
+   "catalogRef": "E1-08",
+   "name": "General American Investors",
+   "instrumentLine": "One Class of Stock — No Bonds, No Preferred",
+   "offerDate": "1927-01-25",
+   "closingDate": "1927-02-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new investment trust is formed by Lehman Brothers and Lazard Frères, drawn on the plainest lines the form allows: one class of stock, no bonds, and no preferred ahead of the common. The sponsors put their names and their management to a portfolio bought in the open market, and the shares are offered at the formation to the houses of their acquaintance.",
+   "citation": "Moody's Manual, 1928",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1927-02-10",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": "The formation closed, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1932-07-15",
+     "valueAfterCents": 220000,
+     "feeCents": 0,
+     "note": "Drawn down with the whole market — and no leverage to compound it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1936-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "Standing whole, with dividends paid through the era entire."
+    }
+   ]
+  },
+  {
+   "id": "rko-formation",
+   "catalogRef": "E1-09",
+   "name": "Radio-Keith-Orpheum Formation",
+   "instrumentLine": "The Formation Financing — Keith-Albee-Orpheum and the Film Booking Offices",
+   "offerDate": "1928-10-24",
+   "closingDate": "1928-11-15",
+   "allottedCents": 750000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Keith-Albee-Orpheum circuit and the Film Booking Offices are joined under the Radio Corporation in the Radio-Keith-Orpheum Corporation, some seven hundred theatres strong. Sound pictures are remaking the industry in a single season, and the combination holds its own sound system, its own circuit, and its own film supply. Lehman Brothers arranged the sale that made the combination possible, and the financing is offered as the trade's own paper.",
+   "citation": "Commercial and Financial Chronicle, Oct 1928",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1928-11-15",
+     "valueAfterCents": 750000,
+     "feeCents": 15000,
+     "note": "The formation financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-12-16",
+     "valueAfterCents": 825000,
+     "feeCents": 0,
+     "note": "The new circuit's first year: sound-era conversion spending runs heavy."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1933-01-16",
+     "valueAfterCents": 75000,
+     "feeCents": 0,
+     "note": "RKO is in receivership; the business plays on under the receiver, and the participation is carried to a fraction."
+    }
+   ]
+  },
+  {
+   "id": "sponsored-trading-corporation",
+   "catalogRef": "E1-10",
+   "name": "A Sponsored Trading Corporation",
+   "instrumentLine": "Shares of a Sponsored Trading Corporation",
+   "offerDate": "1928-12-04",
+   "closingDate": "1928-12-20",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A great house offers the shares of its sponsored trading corporation to the public. The sponsor takes its own large block at the inside price and stands its capital beside the public's money in the same shares — the strongest selling argument the trade knows how to make. The corporation trades in securities with the sponsor's own partners directing its book.",
+   "citation": "Commercial and Financial Chronicle, Dec 1928",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1928-12-20",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The selling concession landed at the closing."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-02-15",
+     "valueAfterCents": 1069711,
+     "feeCents": 0,
+     "note": "The shares stand at 222.50 — the sponsor's name has doubled the public's money in ten weeks."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1930-01-15",
+     "valueAfterCents": 196827,
+     "feeCents": 0,
+     "note": "The shares stand at 40.94."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-07-15",
+     "valueAfterCents": 8413,
+     "feeCents": 0,
+     "note": "The shares stand at 1.75, and the sponsor is buying the wreck back into merger."
+    }
+   ]
+  },
+  {
+   "id": "utility-holding-debentures",
+   "catalogRef": "E1-11",
+   "name": "Utility Holding Company Debentures",
+   "instrumentLine": "Debentures of a Middle Western Utility Holding Company",
+   "offerDate": "1928-05-07",
+   "closingDate": "1928-06-11",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Debentures of a Middle Western utility holding company, the layer above operating companies whose lights burn in a dozen cities. The holding form is the industry's modern shape: operating economies, expert management, and one great system's direction over properties no single company could gather. The bonds are offered on the system's name and record.",
+   "citation": "Commercial and Financial Chronicle, May 1928",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1928-06-11",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": "The debenture books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1931-12-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "Coupons paid; the holding layer above the operating companies begins to wobble."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-04-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "Receivership at the holding layer. The operating companies underneath keep the lights on, and their own bonds whole."
+    }
+   ]
+  },
+  {
+   "id": "aviation-holding",
+   "catalogRef": "E1-12",
+   "name": "An Aviation Holding Company",
+   "instrumentLine": "Shares of an Aviation Holding Company",
+   "offerDate": "1929-03-04",
+   "closingDate": "1929-04-08",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A syndicate participation in an aviation holding company of the consolidation now gathering the air lines and the makers into great systems. Lindbergh has crossed, the mail contracts flow, and the trade reads aviation as the railroads of the new century — the analogy every circular reaches for, and the money has followed it. Near a billion dollars stands ready for an industry building its first decade.",
+   "citation": "Commercial and Financial Chronicle, Mar 1929",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1929-04-08",
+     "valueAfterCents": 500000,
+     "feeCents": 12500,
+     "note": "The aviation syndicate closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-09-16",
+     "valueAfterCents": 650000,
+     "feeCents": 0,
+     "note": "The participation is marked up with the season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-07-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The participation stands at a small fraction of its cost; the industry's future belongs to other people's recapitalizations."
+    }
+   ]
+  },
+  {
+   "id": "kreuger-and-toll",
+   "catalogRef": "E1-13",
+   "name": "Kreuger and Toll",
+   "instrumentLine": "5 Percent Secured Sinking Fund Gold Debentures — $50,000,000 at 98",
+   "offerDate": "1929-03-01",
+   "closingDate": "1929-03-20",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Fifty million dollars of 5 percent Secured Sinking Fund Gold Debentures, offered at 98. The collateral is foreign government bonds of a little over sixty million dollars par, one hundred twenty percent of the issue, held under the indenture, with substitution at par on the company's certificate that the new bonds are eligible. The Match King lends to nations; his credit stands above governments in the market's esteem, and the debentures read as a claim on the treasuries of Europe with a Swedish guarantee of character.",
+   "citation": "Commercial and Financial Chronicle, Mar 1929",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1929-03-20",
+     "valueAfterCents": 500000,
+     "feeCents": 3500,
+     "note": "The debenture books closed, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1932-03-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "Kreuger is dead in Paris. The collateral list cabled to the Exchange shows substituted bonds where French government bonds had stood."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-05-16",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "Bankruptcy. The substituted collateral is worth some twenty cents on the dollar."
+    }
+   ]
+  },
+  {
+   "id": "leveraged-investment-trust",
+   "catalogRef": "E1-14",
+   "name": "A Leveraged Investment Trust",
+   "instrumentLine": "Preferred and Common Shares of an Investment Trust",
+   "offerDate": "1929-07-26",
+   "closingDate": "1929-08-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An investment trust launched by a great house jointly with a celebrated investment counsellor: preferred and common, the senior money cheap and the common a geared claim on the sponsors' direction. Leverage is sold as science, and the issue is reported oversubscribed many times over before the books have fairly opened.",
+   "citation": "Commercial and Financial Chronicle, Jul 1929",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1929-08-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The trust's books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1929-10-15",
+     "valueAfterCents": 1028571,
+     "feeCents": 0,
+     "note": "The common stands at 36 dollars."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1932-07-15",
+     "valueAfterCents": 14286,
+     "feeCents": 0,
+     "note": "The common stands at fifty cents, with 42,500,000 dollars of preference stock ahead of it on a shrunken portfolio."
+    }
+   ]
+  },
+  {
+   "id": "lehman-corporation",
+   "catalogRef": "E1-15",
+   "name": "The Lehman Corporation",
+   "instrumentLine": "1,000,000 Shares at $104 — One Class of Stock",
+   "offerDate": "1929-09-25",
+   "closingDate": "1929-10-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "One million shares at 104 dollars: one hundred million of cash to the corporation after expenses, one class of stock, no bonds, no preferred, no warrants — and the sponsoring firm's partners taking one hundred thousand shares for ten million dollars of their own money. One more sponsored trust in a full season, drawn on the plainest balance sheet of any of them.",
+   "citation": "Financial World, Sep 1929",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1929-10-10",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The selling concession landed at the closing."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1931-12-15",
+     "valueAfterCents": 385000,
+     "feeCents": 0,
+     "note": "The corporation held its cash through the crash and has bought into the decline."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1935-12-31",
+     "valueAfterCents": 449519,
+     "feeCents": 0,
+     "note": "Net asset value stands at 93 to 94 dollars for every original share."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1936-11-07",
+     "valueAfterCents": 738894,
+     "feeCents": 0,
+     "note": "Net assets of 134.34 dollars for every 104-dollar share, with 19.35 dollars a share of dividends paid across the seven years."
+    }
+   ]
+  },
+  {
+   "id": "foshay-company",
+   "catalogRef": "E1-16",
+   "name": "W. B. Foshay Company",
+   "instrumentLine": "Shares of a Utility Holding and Investment House",
+   "offerDate": "1929-09-10",
+   "closingDate": "1929-09-27",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The W. B. Foshay Company of Minneapolis offers its shares to the public it has served since 1921. The company has dedicated its tower this September — the tallest building in the Northwest — and a hometown empire with a skyscraper for its sign needs no other prospectus in the cities where its name is known.",
+   "citation": "Commercial and Financial Chronicle, Sep 1929",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1929-09-27",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The offering closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1929-11-01",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The company is in receivership, five weeks after the offering — unable to raise 300,000 dollars. The crash did not kill this one; it audited it."
+    }
+   ]
+  },
+  {
+   "id": "crash-window-syndicate",
+   "catalogRef": "E1-17",
+   "name": "An Industrial Preferred Issue",
+   "instrumentLine": "Preferred Shares of an Industrial Company",
+   "offerDate": "1929-10-16",
+   "closingDate": "1929-12-16",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An industrial preferred issue, priced in an ordinary week: a sound industrial name, a fair preferred, a market that corrected in September and steadied. The syndicate's window runs thirty days from the pricing, and the allotment is offered to the houses of the group's acquaintance on the usual terms.",
+   "citation": "Commercial and Financial Chronicle, Oct 1929",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "1929-10-29",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "The issue stands unsold at the offering price; the syndicate holds its inventory through the break."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1929-12-16",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The syndicate dissolves at a loss, and the participation returns a fraction of its commitment. No fees were earned; the stage stands as the syndicate's accounting."
+    }
+   ]
+  },
+  {
+   "id": "young-loan",
+   "catalogRef": "E1-18",
+   "name": "German Government International Loan",
+   "instrumentLine": "International 5½ Percent Loan 1930 — the American Tranche at 90",
+   "offerDate": "1930-06-12",
+   "closingDate": "1930-06-27",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The American tranche of the German Government International 5½ percent Loan 1930: ninety-eight and a quarter million dollars of a three hundred million world issue in nine countries, thirty-five-year bonds offered at 90 to yield 6.2 percent, the new Bank for International Settlements as trustee. This is the reparations settlement itself, offered to the public as diplomacy in bond form, and oversubscribed everywhere it has been sold.",
+   "citation": "Foreign Relations of the United States, 1930",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1930-06-27",
+     "valueAfterCents": 500000,
+     "feeCents": 6000,
+     "note": "The loan's books closed, and the selling group's concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1934-06-14",
+     "valueAfterCents": 275000,
+     "feeCents": 0,
+     "note": "The Reichsbank suspends cash transfer on the Dawes and Young service alike."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 275000,
+     "feeCents": 0,
+     "note": "The claim stands carried in transfer default at the era's end, and the book carries it forward at this mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-01-01",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The conversion stands from this day: interest on the dollar tranche at five percent from January 1, 1953, ahead of the signature that confirms it. The claim is marked up on the conversion, at the desk’s figure for a performing loan."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-02-27",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The Agreement on German External Debts is signed at London: the maturity extended from 1965 to 1980, the arrears of interest recalculated at four and a half percent simple, funding bonds issued for the arrears of 1945 to 1952, and the Bank for International Settlements continuing as trustee for the conversion bonds."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-09-16",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The Agreement has entered into force. The transfer default that stood since 1934 stands closed; the loan stands as a performing five percent holding to 1980 — and the record itself does not close here: a portion of the interest of 1945 to 1952 stands deferred until a reunification the Agreement does not date, and the tail of it belongs to a later book."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1980-05-16",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The Arbitral Tribunal of the Agreement on German External Debts delivers its decision this day in the case of the exchange-guarantee clause — Belgium, France, Switzerland, the United Kingdom, and the United States against the Federal Republic — resolving the three treaty texts’ divergence on the least depreciated currency by the interpretation that most closely approaches the Agreement’s object and purpose. The guarantee under which the maturity payment, weeks later, will be calculated stands construed by the treaty’s own tribunal."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1980-06-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The Young Loan conversion bonds reach their maturity this month, the maturity the London Agreement set at 1980 in place of the original 1965, and the principal is repaid, calculated by relation to the Belgian franc as the least depreciated currency of issue. The Bank for International Settlements, trustee for the conversion bonds, states itself unable to agree with the basis and method of the recalculation, the amounts that might become payable on a corrected basis reserved. The holding stands at its mark, principal paid — and the record does not close: the deferred interest of 1945 to 1952 runs on, unpaid in its reunification-deferred part, toward its last payment on October 3, 2010, in a later book. Carried, not closed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1990-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "German reunification is accomplished this day, and the condition on which the Agreement deferred the interest of 1945 to 1952 stands met: the deferred interest — some two hundred and thirty-nine million four hundred thousand marks across the Dawes and Young loans together — becomes payable, and the reunified Federal Republic funds it by issuing twenty-year funding bonds, on which the deferred interest is paid in annual instalments across the twenty years. This stage is an interim event of the tail, and expressly not a settlement: the deferral that defined the holding’s posture since 1953 has ended, the tail runs on its final course on the funding bonds, and the last payment stands on October 3, 2010, in a later book. Carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2000-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their tenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2001-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their eleventh annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their twelfth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2003-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their thirteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2004-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their fourteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2005-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their fifteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2006-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their sixteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their seventeenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their eighteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2009-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their nineteenth annual instalment this day: the deferred interest of 1945 to 1952 runs on its final course toward its last payment on October 3, 2010, in a later book. An instalment is not a settlement, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2010-10-03",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The twenty-year funding bonds pay their twentieth and last instalment this day: the deferred interest of 1945 to 1952, funded on the reunification of Germany in 1990, stands paid in full, the last payment of about 69.9 million euro closing the whole deferred account on the Federal Republic’s published record. The payments stand complete in fact, and the record is not closed — not even at its last payment: its closing stands reserved to a later book, in that book’s own era, and the record stands carried, not closed.",
+     "stageWord": "Interest Funded"
+    },
+    {
+     "kind": "interimMark",
+     "date": "2020-01-01",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The record closes in this book, at its opening standing, as the rulings of two eras reserved it: the payments stand complete in fact since October 3, 2010, the deferred interest of 1945 to 1952 paid in full on the twenty-year funding bonds, the tail’s course run, and no act of the record remains outstanding in any source read. Entered in Era 1’s catalog in 1930’s standing and carried through nine books, the century’s longest-carried record closes in the century’s last book, at the standing it has carried since its maturity: $4,250 on its $5,000 line, its instalments’ cash on the firm’s line unverified and unbooked to the end. The record stands closed.",
+     "stageWord": "Closed"
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1931",
+   "catalogRef": "E1-19",
+   "name": "Railroad Equipment Trust, 1931",
+   "instrumentLine": "Equipment Trust Certificates of a Strong Road",
+   "offerDate": "1931-03-09",
+   "closingDate": "1931-04-06",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a strong road, issued in a year when railroad new capital has fallen to a fraction of its season. The trustee holds the locomotives, and the road pays for its locomotives or stops running — by 1931, nearly the only railroad paper a careful house will touch.",
+   "citation": "Moody's Manual, 1932",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1931-04-06",
+     "valueAfterCents": 500000,
+     "feeCents": 2500,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Every serial and warrant paid at its date; the certificates stand at par while the road's own mortgage bonds trade at depression prices around them."
+    }
+   ]
+  },
+  {
+   "id": "utility-operating-refunding",
+   "catalogRef": "E1-20",
+   "name": "Operating Utility Refunding Bonds",
+   "instrumentLine": "Refunding Bonds of an Operating Electric Utility",
+   "offerDate": "1931-08-10",
+   "closingDate": "1931-09-14",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A refunding issue of an operating electric utility: the steadiest line of a thin year. The bonds refund the company's higher-coupon debt at the operating level, where the meters turn and the receipts come in — housekeeping, not speculation, and the one circular of the season that asks nobody to believe in anything new.",
+   "citation": "Moody's Manual, 1933",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1931-09-14",
+     "valueAfterCents": 500000,
+     "feeCents": 4000,
+     "note": "The refunding closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Coupons paid at every date; the bonds stand whole at par."
+    }
+   ]
+  },
+  {
+   "id": "utility-bond-1932",
+   "catalogRef": "E1-21",
+   "name": "Public Utility Operating Bonds, 1932",
+   "instrumentLine": "First Mortgage Bonds of a Public Utility",
+   "offerDate": "1932-05-09",
+   "closingDate": "1932-06-13",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A public utility operating bond, offered in the smallest capital market in memory. In a year when an underwriting circular of any kind is an event, a utility's name and a trustee's mortgage are argument enough, and the terms carry the season's width.",
+   "citation": "Moody's Manual, 1933",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1932-06-13",
+     "valueAfterCents": 500000,
+     "feeCents": 9000,
+     "note": "The books closed, and the fees landed at the trough's wide spread."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Coupons paid at every date; the bonds stand whole — the desk's cheapest lesson in what the bottom of a market pays the house that still has capital."
+    }
+   ]
+  },
+  {
+   "id": "registered-issue-1933",
+   "catalogRef": "E1-22",
+   "name": "A Registered Industrial Issue",
+   "instrumentLine": "A Small Industrial Issue, Registered under the Securities Act",
+   "offerDate": "1933-12-05",
+   "closingDate": "1933-12-22",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A small industrial issue, sold under the Securities Act of 1933 on a statutory prospectus — the first form of circular the law itself prescribes. Registration reads two ways in the trade; this house offers the issue on the second: the first terms on which public confidence might be rebuilt.",
+   "citation": "Securities Act of 1933, May 1933",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1933-12-22",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": "The registered issue closed, and the fees landed at the regulated era's thin compensation."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 510000,
+     "feeCents": 0,
+     "note": "The holding performs under its statutory prospectus."
+    }
+   ]
+  },
+  {
+   "id": "refunding-1935",
+   "catalogRef": "E1-23",
+   "name": "Utility Refunding Participation, 1935",
+   "instrumentLine": "Refunding at 3½ Percent — a Participation",
+   "offerDate": "1935-06-10",
+   "closingDate": "1935-07-08",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the refunding of a 1920s high-coupon utility issue at 3½ percent. Refunding is the market's convalescence — unglamorous, enormous in aggregate, and the first business in five years that a small house can plan a year around.",
+   "citation": "Federal Reserve Bank of New York, Annual Report 1935",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1935-07-08",
+     "valueAfterCents": 500000,
+     "feeCents": 4500,
+     "note": "The refunding closed, and the fees landed at the documented regulated level for bonds."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The new bonds perform; the old 6 percents were called away above the desk's head."
+    }
+   ]
+  },
+  {
+   "id": "industrial-issue-1936",
+   "catalogRef": "E1-24",
+   "name": "An Industrial New-Capital Issue, 1936",
+   "instrumentLine": "New-Capital Shares of an Industrial Company",
+   "offerDate": "1936-05-11",
+   "closingDate": "1936-06-08",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An industrial new-capital issue in a recovering market. New capital runs at a third of the pace of 1929, and a circular can again be read without irony — cautiously, in smaller type, to a public that now asks for the prospectus first.",
+   "citation": "Commercial and Financial Chronicle, 1936",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1936-06-08",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1936-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The holding stands at a fair mark, its resolution in the next era's record."
+    }
+   ]
+  }
+ ]
+}

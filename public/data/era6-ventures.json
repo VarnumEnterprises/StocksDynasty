@@ -1,0 +1,1200 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 6,
+ "source": "The settled Era 6 venture catalog (ERA6-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra6VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-1988",
+   "catalogRef": "E6-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "1988-01-01",
+   "closingDate": "1988-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of a calendar in which a hundred and five operating-company offerings of every kind will be made this year if the present pace holds — the paper that still sells when the calendar runs thin, at yields the famine years would have recognized. Utility new money in 1988 reads as refuge at a price, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 1989",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1988-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The bond market’s break of 1994: the marks have fallen with every long instrument in the country, the coupons paid beneath them at every date."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the desk’s steadiest line opens its sixth era as it opened its fifth."
+    }
+   ]
+  },
+  {
+   "id": "dell-computer-offering-1988",
+   "catalogRef": "E6-02",
+   "name": "Dell Computer Corporation",
+   "instrumentLine": "3,500,000 Shares at $8.50 a Share",
+   "offerDate": "1988-06-22",
+   "closingDate": "1988-06-22",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Michael Dell’s direct-sale personal-computer company, founded in 1984 in Austin, offers three million five hundred thousand shares at eight dollars and a half, raising about thirty million, the company valued at about eighty-five million at the offering. A four-year-old mail-order assembler in a market the great electronics houses own — no stores, no dealers, a catalogue and a telephone line — and the verifiable assets stand in the record beside the skepticism: the growth, the returns rate its direct model makes possible, and an industry whose distribution the model was built to undercut.",
+   "citation": "Dell Computer Corporation (company record), 1988 · The Motley Fool (Dell split history, from the company’s investor record), Mar 2018",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1988-06-22",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1992-04-15",
+     "valueAfterCents": 2350000,
+     "feeCents": 0,
+     "note": "The shares stand at almost forty dollars, and the first split, three for two, is made this month."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 4000000,
+     "feeCents": 0,
+     "note": "The personal computer has become the desk itself, and this maker has become one of its two or three standing names: the retained allotment is carried through the whole of it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 5000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: the era’s first documented great beginning, set where the record puts it, in the crash’s aftermath year, at eight dollars and a half."
+    }
+   ]
+  },
+  {
+   "id": "campeau-federated-takeover-paper-1988",
+   "catalogRef": "E6-03",
+   "name": "The Campeau–Federated Takeover Paper",
+   "instrumentLine": "Acquisition Financing for Federated Department Stores, Placed by Negotiation",
+   "offerDate": "1988-04-01",
+   "closingDate": "1988-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "The acquisition financing of Campeau Corporation’s purchase of Federated Department Stores — the country’s largest department-store company, Bloomingdale’s and Abraham and Straus among its houses — agreed this day at seventy-three dollars and a half a share, some six billion six hundred million of equity value, on a financing of about ninety-seven cents of debt in every dollar: some four billion two hundred million of high-yield bonds, with bank debt and bridge loans beside them. Takeover paper of this size is placed with the underwriters’ institutional network on negotiated terms, and no selling-group circular of the standing kind carries it. A great retailer, a determined bidder, the market’s leading houses on the financing — and printed in the same accounts, a bidder with no retail history, buying the country’s largest store company with borrowed money, on projections the stores have never met.",
+   "citation": "In re Federated Department Stores, Inc., 171 B.R. 603 (S.D. Ohio 1994) · Kaplan, Journal of Financial Economics, 1989 and 1994 · Federal Reserve Bank of New York (Open Market Operations during 1990), Mar 1991",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1988-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1989-09-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "The Campeau difficulties have sparked a general selloff in the high-yield market: the retained paper is marked with the whole class."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1990-01-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "Allied Stores and Federated Department Stores file Chapter 11 in Cincinnati this day — the largest retail bankruptcy in American history to this date, some fifty thousand seven hundred and fifty creditors listed in the petitions."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1992-02-15",
+     "valueAfterCents": 125000,
+     "feeCents": 0,
+     "note": "The companies emerge under new ownership, the acquisition paper standing exchanged for cash, new debt, and new stock at a fraction of its face: the stores were real, the names were the country’s best, and the capital structure was the security’s whole description."
+    }
+   ]
+  },
+  {
+   "id": "rjr-nabisco-buyout-paper-1988",
+   "catalogRef": "E6-04",
+   "name": "The RJR Nabisco Buyout Paper",
+   "instrumentLine": "Acquisition Financing for RJR Nabisco, Placed by Negotiation",
+   "offerDate": "1988-11-30",
+   "closingDate": "1989-02-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "The acquisition financing of Kohlberg Kravis Roberts and Company’s purchase of RJR Nabisco — the tobacco and food company of Winston, Camel, Oreo, and Ritz — awarded this day by the board’s special committee at a hundred and nine dollars a share, about twenty-five billion of equity value and about thirty-one billion entire, the largest leveraged buyout in history to this date. The contest opened on the twentieth of October with the management group’s proposal at seventy-five dollars; the management group’s final bid stood at a hundred and twelve, and the committee took the lower bid for the certainty of its cash. The financing runs to some twelve billion of bank and bridge debt and some eleven billion of high-yield bonds against about fifteen hundred million of equity. Every great house is bidding or financing, and the target’s cigarettes and cookies are the most dependable cash flows in American business — and at a hundred and nine dollars the buyer has paid the auction’s price, not the business’s, and the debt stands at nine dollars for every dollar of equity.",
+   "citation": "Burrough and Helyar, Barbarians at the Gate, 1990 · Federal Reserve Bank of New York (Open Market Operations during 1990), Mar 1991",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1989-02-09",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The tender is completed this day for about three quarters of the shares in cash, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1990-01-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The downgrades, in the high-yield market’s worst month — almost twenty billion of the company’s debt marked down at a stroke: the paper is marked with the whole class."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1992-06-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The refinancings: the tobacco cash flows are carrying the structure as the circular said they would, at prices the auction made dear."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-06-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The separation of the food and tobacco businesses this day: the buyout’s corporate form ends inside the era that began it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The income won at the era’s highest rates on the era’s largest name, the retained stake carried through a downgrade, a reset, and a decade of dismantlement, the issuer alive and its parts standing in the market at the era’s end: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1989",
+   "catalogRef": "E6-05",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives and Freight Cars",
+   "offerDate": "1989-01-01",
+   "closingDate": "1989-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against diesel locomotives and freight cars — the form in its seventh decade on this desk’s books, sold in the buyout decade’s last full year at the era’s yields. The trustee holds the equipment, and the road pays for its equipment or stops running: the paper a house buys when it has stopped believing circulars.",
+   "citation": "Moody’s Manual, 1990 · Commercial and Financial Chronicle, 1989",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1989-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serial principal and dividend warrants paid at each maturity to this day."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials retired or retiring on schedule at par at the era’s end: the collateral was the security, in the era of the convergence trade as in the era of the crash."
+    }
+   ]
+  },
+  {
+   "id": "original-issue-high-yield-collapse-cohort-1989",
+   "catalogRef": "E6-06",
+   "name": "An Original-Issue High-Yield Debenture",
+   "instrumentLine": "Subordinated Debentures of the Collapse Cohort, Placed by Negotiation",
+   "offerDate": "1989-01-01",
+   "closingDate": "1989-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation, by negotiated placement, in an original-issue high-yield debenture of the market’s last full year at its peak size — new issuance of twenty-seven billion in 1988, the buyers the standing institutional network, the issuers in the main the leveraged companies of the takeover decade’s second half. To the standing houses the paper reads as it has since 1977 — paper that should not exist, at eleven and twelve percent — and the record carries a second sentence the 1977 record did not: the issuers are no longer growing companies the banks would not finance; they are the decade’s own buyouts, refinancing themselves, and the difference is in the circulars for any house that reads them.",
+   "citation": "Federal Reserve Bank of Cleveland (The High-Yield Debt Market: 1980–1990), Apr 1990 · Stern Business (The Action in High-Yield Bond Markets), Spring 2001",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1989-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1990-02-13",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "Drexel Burnham Lambert, the high-yield market’s maker, files Chapter 11 this day: prices of lower-grade bonds have declined sharply for five months, secondary buyers are difficult to find, and the market’s liquidity stands revealed as one house’s balance sheet."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The cohort’s paper was carried through the default wave of 1990 and 1991 — above eighteen billion of defaults in each year, at rates above ten percent of the market — to a fraction of cost in the main: a fallen record, set in the book to date the fall, and not to condemn the form."
+    }
+   ]
+  },
+  {
+   "id": "cisco-systems-offering-1990",
+   "catalogRef": "E6-07",
+   "name": "Cisco Systems, Inc.",
+   "instrumentLine": "Initial Public Offering at $18 a Share",
+   "offerDate": "1990-02-16",
+   "closingDate": "1990-02-16",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Cisco Systems — the maker of the multiprotocol router, founded in 1984 by Leonard Bosack and Sandy Lerner of Stanford — offers its shares at eighteen dollars, the company standing at a market value of two hundred and twenty-four million at the offering, listed on the NASDAQ. A six-year-old maker of black boxes with an unpronounceable product, in a week when the financial pages carry a bankruptcy — and the verifiable assets are the revenues, the installed base at the universities and the agencies, and a protocol problem every network manager in the country can describe.",
+   "citation": "Cisco Systems, Inc. (company record), 1990 · The Motley Fool (Searching for 40,000% Returns), Feb 2005",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1990-02-16",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1991-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The bear market and the recession: the retained allotment is carried through both on a business whose order book the record shows growing through the downturn."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The wire’s arrival has made this company’s equipment the era’s picks and shovels, and the market prices it as such."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 4000000,
+     "feeCents": 0,
+     "note": "The holding stands at a very large multiple of cost at the era’s end: three days after the high-yield market’s maker filed, the calendar sold the company that would wire the next decade, at eighteen dollars, to whoever still had capital and read circulars."
+    }
+   ]
+  },
+  {
+   "id": "rule-144a-private-placement-1991",
+   "catalogRef": "E6-08",
+   "name": "A Rule 144A Private Placement",
+   "instrumentLine": "Restricted Debentures of a Growing Industrial Issuer, Placed Without Registration",
+   "offerDate": "1991-01-01",
+   "closingDate": "1991-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation in a private placement of restricted debentures of a growing industrial issuer, sold without registration under the new institutional resale regime — Rule 144A, adopted by the Commission on the nineteenth of April 1990 and effective the thirtieth of April 1990, under which restricted securities may be resold freely among qualified institutional buyers, institutions owning and investing a hundred million of securities or more. The desk’s line stands through its bank’s or its correspondent’s institutional account. A private deal with a new promise stapled to it — that the paper can be traded among institutions as if it were public, without ever having been registered — and the skepticism is the standing houses’ own: a market that exists by a safe harbor’s terms can be unmade by the same hand.",
+   "citation": "Securities and Exchange Commission (Release No. 33-6862), Apr 1990 · Federal Register, Apr 30, 1990 · Fordham Law Review, 1992",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1991-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1993-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The private market is building: the retained line is serviced at every date, its marks carrying the restricted form’s discount through the recovery."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The income won at institutional rates, the retained stake standing whole in principal and marked below the public market’s equivalent paper at every date for its form: a mixed record, and the record that dates the door — from this record forward the catalog carries a fourth sizing regime."
+    }
+   ]
+  },
+  {
+   "id": "seasoned-shelf-takedown-1992",
+   "catalogRef": "E6-09",
+   "name": "A Seasoned Shelf Takedown",
+   "instrumentLine": "Senior Notes of a Large Seasoned Issuer, Taken Down off the Shelf Registration",
+   "offerDate": "1992-01-01",
+   "closingDate": "1992-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Take-Down",
+   "offerCopy": "A takedown of senior notes of a large seasoned issuer off its standing shelf registration — the form this desk’s book dates to the third of March 1982 — in the year the Commission eases the shelf’s eligibility requirements and permits an issuer to register several classes of securities on a single registration statement. Housekeeping at speed: a great issuer, a standing registration, a price set in an afternoon — the revolutionary instrument of 1982 become, in ten years, the way the market’s best names borrow on a Tuesday.",
+   "citation": "European Financial Management (Accelerated Equity Offers and Firm Quality), 2011 · Gao and Ritter (seasoned offering record), 2010",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1992-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The take-down was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The bond market’s break: the class’s marks have fallen with every long instrument, and recovered with them."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the shelf door stood open through the era entire, widened once on a dated ruling of the Commission, and the desk’s seasoned paper walked through it on negotiated terms as a matter of routine."
+    }
+   ]
+  },
+  {
+   "id": "starbucks-offering-1992",
+   "catalogRef": "E6-10",
+   "name": "Starbucks Corporation",
+   "instrumentLine": "Initial Public Offering at $17 a Share",
+   "offerDate": "1992-06-26",
+   "closingDate": "1992-06-26",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Starbucks Corporation — the Seattle coffeehouse company, founded in 1971 as a roaster and remade from 1987 under Howard Schultz — offers its shares at seventeen dollars, listed on the NASDAQ. A regional chain selling expensive coffee to a recession’s survivors — a luxury habit at seventeen dollars a share — and the verifiable assets are the store economics, unit by unit, in the circular’s own statements, and a waiting line at the first shops any visiting holder can stand in.",
+   "citation": "Starbucks Corporation (investor record), 1992 · Ritter (IPO statistics), 2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1992-06-26",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1992-06-26",
+     "valueAfterCents": 625000,
+     "feeCents": 0,
+     "note": "The shares have risen about a quarter on their first day."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the concept’s national career."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 2500000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: the calendar of 1992 sold a coffee chain at seventeen dollars in the same form it sold everything else, and the desk’s work was the reading, and not the form."
+    }
+   ]
+  },
+  {
+   "id": "cellular-cable-high-yield-1992",
+   "catalogRef": "E6-11",
+   "name": "A Cellular and Cable High-Yield Debenture",
+   "instrumentLine": "Subordinated Debentures of the Revival Cohort, Placed by Negotiation",
+   "offerDate": "1992-01-01",
+   "closingDate": "1992-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation, by negotiated placement, in an original-issue high-yield debenture of the revival’s first full year — new issuance recovering from about ten billion in 1991 toward the decade’s great volumes, the buyers the rebuilt institutional network, the issuers in the documented main the growth companies of the form’s first life returned: cable systems, cellular carriers, and gaming houses building networks the investment-grade calendar will not finance whole. A survivor’s market — the form disgraced, its maker bankrupt, its paper cheap — and the record carries the other sentence entire: the networks the form financed in its first life are standing and billing, and the second life’s issuers are building the same kind of asset at the first life’s rates.",
+   "citation": "Stern Business (The Action in High-Yield Bond Markets), Spring 2001 · Federal Reserve Bank of Cleveland, Apr 1990",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1992-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The bond break: the class’s marks have fallen, and recovered."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The market this paper helped refound stands larger than the market that died in 1990, at sizes no holder of 1992 imagined."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The income won at the revival’s rates, the retained stake standing whole in principal on a going issuer and marked through two storms to get there: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "boston-chicken-offering-1993",
+   "catalogRef": "E6-12",
+   "name": "Boston Chicken, Inc.",
+   "instrumentLine": "1,900,000 Shares at $20 a Share",
+   "offerDate": "1993-11-09",
+   "closingDate": "1993-11-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Boston Chicken — the rotisserie-chicken restaurant company, founded in 1985 in Newton, Massachusetts, and expanded at speed under a franchising programme — offers a million nine hundred thousand shares at twenty dollars. The next great American restaurant chain, on the season’s reading: a home-meal replacement concept, lines at the counters, the most wanted issue of its season — and the record’s counterweight stands published in its own prospectus: the company’s earnings run on franchise fees and on interest from the developers it finances, a structure a careful house can trace in an afternoon.",
+   "citation": "Beck v. Boston Chicken, Inc. (Delaware Supreme Court record), Aug 1996 · The Motley Fool (Boston Chicken Autopsy), Oct 1998",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1993-11-09",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares opened at forty-five and closed their first day at forty-eight and a half, the most active issue on the NASDAQ that day."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1996-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The shares stand at their high, about forty-one dollars and a half split-adjusted: the retained allotment is carried to its best mark on a business already lending its substance away."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-10-15",
+     "valueAfterCents": 210000,
+     "feeCents": 0,
+     "note": "The shares stand at eight dollars and forty-seven cents, down eighty-two percent from the offering’s afterlife."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-08-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "A charge of about four hundred million is announced against the bad loans to the franchise area developers, and the shares stand at fifty cents on the announcement."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1998-10-05",
+     "valueAfterCents": 12500,
+     "feeCents": 0,
+     "note": "The Chapter 11 filing this day, with about nine hundred million of debt: the retained participation stands as a shareholder’s claim at a fraction of cost. A fallen record — what stood underneath the first day’s premium was a lender dressed as a restaurant, and the filings had said so."
+    }
+   ]
+  },
+  {
+   "id": "hot-issue-crop-1993",
+   "catalogRef": "E6-13",
+   "name": "The Hot-Issue Crop of 1993",
+   "instrumentLine": "Shares of a Small Growth Company, First Public Offering of the 1993 Calendar",
+   "offerDate": "1993-01-01",
+   "closingDate": "1993-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a representative small offering of the year’s calendar — five hundred and ten operating-company offerings in 1993, the fullest calendar since 1983, average first-day returns of about twelve and a half percent, the offerings in the main small growth companies sold into the bull market’s third year. A small offering reads as the bull market’s ordinary furniture — a growth story, a known underwriter, a first-day premium the financial pages report as weather.",
+   "citation": "Ritter and Welch, Journal of Finance, Aug 2002 · Ritter (IPO statistics), 2026",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1993-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The calendar’s pause: the crop’s marks are carried through the rate shock."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "Fees won at closing across the crop, the retained stakes in the main standing below what their first seasons promised, the survivors absorbed or standing small: a mixed record, by the count’s convention and by the class’s own arithmetic."
+    }
+   ]
+  },
+  {
+   "id": "convergence-fund-participation-1994",
+   "catalogRef": "E6-14",
+   "name": "A Participation in a Convergence Fund",
+   "instrumentLine": "Participation in a Private Investment Partnership of the Convergence Form",
+   "offerDate": "1994-03-01",
+   "closingDate": "1994-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Private Participation",
+   "offerCopy": "A participation in a private investment partnership of the new convergence form — Long-Term Capital Management, which begins trading this month with about a billion and ten million of capital, its partners drawn from the Salomon Brothers arbitrage desk and the universities, its method the leveraged purchase and sale of near-identical securities against the narrowing of their price differences. The desk’s line stands as a participation taken through a client-of-the-firm’s institutional account; a house of this size holds no direct seat at the fund’s minimums. The closest thing the market offers to a sure return, on the season’s reading — the finest arbitrage desk ever assembled, a method described as harvesting pennies from the world’s bond markets — and the record’s counterweight stands in the same accounts: the pennies are harvested with borrowed money at ratios no circular emphasizes, and the lockup means a holder watches, and does not leave.",
+   "citation": "University of Southern California (Derivatives Debacles: Orange County and LTCM), 2000 · Federal Reserve Bank of New York (LTCM rescue accounts), Sep 1998",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1994-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The participation was taken, and the participation fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The fund’s returns of its first years stand among the finest ever recorded, and capital is returned to outside investors this month at the partners’ election: the fund is made smaller and more leveraged at its own peak."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-08-17",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "Russia defaults this day, and the spreads the fund owns are widening as one position."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1998-09-23",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The rescue this day: fourteen banks and securities firms, gathered by the Federal Reserve Bank of New York, put three billion six hundred and twenty-five million into the fund for ninety percent of it, against losses of about four billion six hundred million on four billion eight hundred million of capital. The retained participation stands in a fund nine tenths owned by its lenders, at a fraction of its marks of the previous winter: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "county-investment-pool-line-1994",
+   "catalogRef": "E6-15",
+   "name": "A Line in a County Investment Pool",
+   "instrumentLine": "Participation in the Short-Term Financing of a County Investment Pool",
+   "offerDate": "1994-01-01",
+   "closingDate": "1994-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Participation in the Pooled Financing",
+   "offerCopy": "A participation in the short-term financing standing behind a great county’s investment pool — the Orange County Investment Pool, holding about seven billion five hundred million deposited by the county and some hundred and ninety cities, school districts, and public bodies, its treasurer having leveraged the deposits through reverse repurchase agreements into about twenty billion five hundred million of bonds and structured notes. The desk’s line is a small participation in paper of the pool’s financing chain, taken through its bank; no circular of the standing kind exists. A public fund with a quarter-century’s record of the country’s best municipal returns — and the record’s counterweight is arithmetic any house can do: returns of that size, on deposits of that kind, are not earned; they are borrowed, and the borrowing stands in the pool’s own published positions.",
+   "citation": "University of Southern California (Derivatives Debacles), 2000 · Jorion (Orange County post-mortem), 1995",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1994-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-11-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The rate rises of the year: the collateral calls are consuming the pool’s cash."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1994-12-01",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "The pool’s losses are announced at a billion seven hundred million this day, and the treasurer resigns the same day."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 375000,
+     "feeCents": 0,
+     "note": "The county has stood out of bankruptcy since June 1995, the pool’s account standing fixed at its loss with the recoveries litigation running on: the retained line stands carried to the fraction the fixing left. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "netscape-offering-1995",
+   "catalogRef": "E6-16",
+   "name": "Netscape Communications Corporation",
+   "instrumentLine": "5,000,000 Shares at $28 a Share",
+   "offerDate": "1995-08-09",
+   "closingDate": "1995-08-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Netscape Communications — the maker of the Navigator browser, founded in April 1994 by Marc Andreessen and Jim Clark, sixteen months old and unprofitable at the offering — offers five million shares at twenty-eight dollars, the price having been doubled from the fourteen-dollar range the prospectus first carried. A company giving its product away, selling the word internet itself — and the record’s counterweight is checkable by any house with a modem: the software stands on every new machine, the standard it sets is the one the era’s commerce is being built to, and the offering’s own range has doubled in three weeks on the book the underwriters built.",
+   "citation": "Ritter (IPOs Doubling on the First Day), 2026 · The Financier (Boom, Bust, Boom: Internet Company Valuations), 2006",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1995-08-09",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1995-08-09",
+     "valueAfterCents": 1040000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at seventy-one, touched seventy-four and three quarters, and closed at fifty-eight and a quarter — the era’s signature in a single session."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The browser war: the retained allotment is carried through the challenger’s answer, given away with its operating system, on a company whose product the record shows becoming the era’s doorway even as its price for the doorway falls."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The holding stands above cost in the acquirer’s shares — the sale to America Online, announced in November 1998 at about four billion two hundred million in stock and completed in March of this year, having converted it — the original company absorbed: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "lucent-technologies-offering-1996",
+   "catalogRef": "E6-17",
+   "name": "Lucent Technologies Inc.",
+   "instrumentLine": "112,037,037 Shares at $27 a Share",
+   "offerDate": "1996-04-04",
+   "closingDate": "1996-04-04",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Lucent Technologies — the systems and technology businesses of AT&T, Western Electric and Bell Laboratories among them, standing with twenty billion of annual sales at its birth — offers a hundred and twelve million shares at twenty-seven dollars, raising about three billion and twenty million, the largest initial public offering in the country’s history to this morning, the underwriting discount standing at a dollar and five cents a share in the prospectus’s own table. The telephone system’s own factory going public — Bell Laboratories, the transistor’s house, at twenty-seven dollars — and the skepticism is the conglomerate’s own history in reverse: a division set free at the top of its industry’s greatest building season, priced by a parent that keeps four fifths of it.",
+   "citation": "Lucent Technologies Inc. (prospectus, Form 424B1), Apr 1996 · RCR Wireless (Lucent IPO), Apr 1996",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1996-04-04",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares closed their first day at thirty dollars and five eighths."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the build-out the offering financed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding stands well above cost at the era’s end: the largest sale of the century to its morning was a hundred-year-old telephone works, priced at twenty-seven dollars, distributed through the standing syndicate."
+    }
+   ]
+  },
+  {
+   "id": "yahoo-offering-1996",
+   "catalogRef": "E6-18",
+   "name": "Yahoo! Inc.",
+   "instrumentLine": "2,600,000 Shares at $13 a Share",
+   "offerDate": "1996-04-12",
+   "closingDate": "1996-04-12",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Yahoo! — the directory of the World Wide Web, founded in 1994 by Jerry Yang and David Filo — offers two million six hundred thousand shares at thirteen dollars. Two men’s list of links, given away free, against the era’s great media houses — and the verifiable assets are the traffic, doubling on the record’s own counts, and a word becoming a verb in the era’s mouth while the underwriters price it.",
+   "citation": "Ritter (IPOs Doubling on the First Day), 2026 · Yahoo! Inc. (company record), 1996",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1996-04-12",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1996-04-12",
+     "valueAfterCents": 1250000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares closed at thirty-three dollars, the company valued at about eight hundred and fifty million at the close — a directory of other men’s pages, valued for showing the way to them."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-12-15",
+     "valueAfterCents": 2500000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the portal’s career."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 5000000,
+     "feeCents": 0,
+     "note": "The holding stands at a very large multiple of cost at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "amazon-offering-1997",
+   "catalogRef": "E6-19",
+   "name": "Amazon.com, Inc.",
+   "instrumentLine": "Initial Public Offering at $18 a Share",
+   "offerDate": "1997-05-15",
+   "closingDate": "1997-05-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Amazon.com — the online bookseller, founded in 1994 by Jeff Bezos, selling books over the wire since July 1995 — offers its shares at eighteen dollars, raising fifty-four million, the company valued at about four hundred and thirty-eight million at the offering, its revenues having grown from about five hundred thousand in 1995 to just under sixteen million in 1996. A website selling the one product every town already sells, at a discount, by post, against a chain of superstores on every highway — and the verifiable assets are the growth, thirty-two-fold in a year in the circular’s own figures, and a founder who tells his holders in writing that the losses are the plan.",
+   "citation": "Amazon.com, Inc. (company record), 1997 · Commoncog (How Amazon Survived), 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1997-05-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-05-15",
+     "valueAfterCents": 665000,
+     "feeCents": 0,
+     "note": "The shares have risen about a third on their first day — a modest mark beside the season’s, and the record carries the proportion plainly."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The widening: the retained allotment is carried through the era’s full re-pricing of the wire’s commerce."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 3000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a bookseller with sixteen million of sales and no profits, sold plainly at eighteen dollars with its losses printed in its own circular, was the era’s soundest kind of risk, because the circular had hidden nothing."
+    }
+   ]
+  },
+  {
+   "id": "emerging-market-dollar-bond-1997",
+   "catalogRef": "E6-20",
+   "name": "An Emerging-Market Dollar Bond",
+   "instrumentLine": "Dollar Bond of an Asian Sovereign or Its Standing Agency, Placed by Negotiation",
+   "offerDate": "1997-01-01",
+   "closingDate": "1997-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation in a dollar bond of an Asian sovereign or its standing agency, of the calendar in which the emerging world’s dollar paper sells at the narrowest spreads of its history — the Thai baht standing pegged to the dollar as it has for a decade, the region’s growth the era’s standing miracle on every account. The era’s standing compromise, on its reading: emerging growth at developed-world documentation, a spread over Treasuries for a peg that has held ten years — and the record’s counterweight stands in the region’s own published reserves and its property markets’ prices, in the same newspapers that carry the offering.",
+   "citation": "International Monetary Fund (Asian crisis record), 1997–1998 · Federal Reserve Bank of New York (1998 crisis accounts), 1998",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1997-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1997-12-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The crisis: the baht was floated on the second of July and fell, the contagion ran through the region by the autumn, and the retained line is marked down with the whole class, its coupons paid beneath the marks."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-08-17",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "Russia defaults and devalues this day: the second repricing, every emerging credit on the board marked together, the strongest with the weakest."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The retained stake stands at a fraction of cost at the era’s end on the class’s own marks: a fallen record. The name was a country’s, the peg was the security, and the peg was a policy."
+    }
+   ]
+  },
+  {
+   "id": "conoco-offering-1998",
+   "catalogRef": "E6-21",
+   "name": "Conoco Inc.",
+   "instrumentLine": "Initial Public Offering of About $4.4 Billion — the Largest Sale Yet Made",
+   "offerDate": "1998-10-01",
+   "closingDate": "1998-10-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Conoco — the petroleum business of E. I. du Pont de Nemours and Company, offered to the public in the parent’s separation of it — in an offering of about four billion four hundred million, the largest initial public offering in the country’s history to this date. The offering is made in the autumn the calendar has shut: six weeks after the Russian default, four weeks after the great fund’s rescue, in the season offerings are being withdrawn whole. A great asset sold in a frightened market by a parent in a hurry to be a chemical company: size as its own argument, at a season when size is the only argument still selling.",
+   "citation": "Hale and Dorr (The 1999 IPO Report), 1999 · WilmerHale (Internet IPOs Conclude a Sensational Year in 1999), Dec 1999",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1998-10-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-06-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the energy recovery."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end: the largest sale in the country’s history to its date was made not in the boom’s weather but in its worst month, by an oil company."
+    }
+   ]
+  },
+  {
+   "id": "ebay-offering-1998",
+   "catalogRef": "E6-22",
+   "name": "eBay Inc.",
+   "instrumentLine": "3,500,000 Shares at $18 a Share",
+   "offerDate": "1998-09-24",
+   "closingDate": "1998-09-24",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "eBay — the online auction house, founded in 1995 by Pierre Omidyar as AuctionWeb — offers three million five hundred thousand shares at eighteen dollars. The offering is priced in a hard week in the markets. A flea market on the wire, on the standing reading — no inventory, no warehouses, a fee for other men’s sales — and the verifiable assets are the profits, printed in the circular of an internet company that has never needed to explain a loss, and a growth rate the same pages carry.",
+   "citation": "Ritter (IPOs Doubling on the First Day), 2026 · eBay Inc. (company record), 1998",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1998-09-24",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-09-24",
+     "valueAfterCents": 1312500,
+     "feeCents": 0,
+     "note": "The first day entire: the shares closed at forty-seven dollars and three eighths, a gain of about a hundred and sixty-three percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-06-15",
+     "valueAfterCents": 2500000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the boom’s full career."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 4000000,
+     "feeCents": 0,
+     "note": "The holding stands at a very large multiple of cost at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "theglobe-offering-1998",
+   "catalogRef": "E6-23",
+   "name": "theglobe.com, inc.",
+   "instrumentLine": "3,100,000 Shares at $9 a Share",
+   "offerDate": "1998-11-13",
+   "closingDate": "1998-11-13",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "theglobe.com — an online community and chat company, founded in 1995 by two Cornell students — offers three million one hundred thousand shares at nine dollars. The company’s revenues for the first half of 1998 stand at a million two hundred thousand against a loss of five million eight hundred thousand. The wire’s town square, on the season’s reading — community, the era’s own word for what it is building — and the record’s counterweight stands in the same circular: the revenue, the loss, and the arithmetic between them.",
+   "citation": "Ritter (IPOs Doubling on the First Day), 2026 · TheStreet (VA Linux Smashes IPO Record), Dec 1999",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1998-11-13",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-11-13",
+     "valueAfterCents": 3525000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at eighty-seven, touched ninety-seven, and closed at sixty-three and a half, a gain of six hundred and six percent, the largest first-day gain in the calendar’s history to this date."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-06-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried down through the year its own first day advertised, on a company whose revenues the record shows growing and whose losses grow beside them."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The concession won at closing on the era’s most extreme first day, the retained stake standing above its nine-dollar cost and far below every price its first week printed: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-1998",
+   "catalogRef": "E6-24",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Withdrawn",
+   "offerDate": "1998-08-01",
+   "closingDate": "1998-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed and road-shown into the late summer and autumn calendar — a calendar that made four hundred and seventy-four offerings last year and stands cut down this year, its windows standing shut for weeks at a time. The desk’s commitment stands allotted and uncalled. In this season the postponements read, day by day, as weather.",
+   "citation": "Ritter (IPO statistics), 2026 · Hale and Dorr (The 1999 IPO Report), 1999",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "1998-08-17",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Russia defaults this day, and the sale is postponed, and postponed again: it has not occurred, and no fees stand earned."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1998-09-23",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The great fund’s rescue is gathered this day in the Federal Reserve Bank of New York’s rooms, and the calendar’s windows stand shut around it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1998-12-31",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering is withdrawn unpriced, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s one never-closed line."
+    }
+   ]
+  },
+  {
+   "id": "priceline-offering-1999",
+   "catalogRef": "E6-25",
+   "name": "priceline.com Incorporated",
+   "instrumentLine": "10,000,000 Shares at $16 a Share",
+   "offerDate": "1999-03-30",
+   "closingDate": "1999-03-30",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "priceline.com — the name-your-price travel seller, founded in 1997 by Jay Walker — offers ten million shares at sixteen dollars. The wire’s answer to the empty airline seat, on the season’s reading: a reverse auction, a price the customer names — and the record’s counterweight stands printed in its own accounts: the company buys tickets dear and sells them cheap, and calls the difference marketing, and loses money on a large share of the tickets it sells on its own statements.",
+   "citation": "Ritter (money left on the table in IPOs), 2026 · Hale and Dorr (The 1999 IPO Report), 1999",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1999-03-30",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-03-30",
+     "valueAfterCents": 2150000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at twenty-six and five eighths and closed at sixty-nine, a gain of about three hundred and thirty-one percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-06-15",
+     "valueAfterCents": 2500000,
+     "feeCents": 0,
+     "note": "The spring’s peak after it: the retained allotment is carried through a valuation the era’s own press measures against the airlines whose tickets the company discounts."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The concession won, the retained stake standing well above cost and far below its marks, the issuer alive and unprofitable at the era’s end: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "goldman-sachs-offering-1999",
+   "catalogRef": "E6-26",
+   "name": "The Goldman Sachs Group, Inc.",
+   "instrumentLine": "69,000,000 Shares at $53 a Share",
+   "offerDate": "1999-05-04",
+   "closingDate": "1999-05-04",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Goldman Sachs Group — the last great partnership of the old Wall Street, founded in 1869 — offers sixty-nine million shares at fifty-three dollars, raising three billion six hundred and fifty-seven million, a stake of about fifteen percent of the company, among the largest financial offerings in the country’s history to this date. The partnership era’s formal close, on the season’s reading: a hundred and thirty years of private capital sold in a morning — and the skepticism is the sellers’ own timing, stated in the same newspapers: the partners are selling at the top of the greatest bull market in the record, and every reader knows it.",
+   "citation": "Goldman Sachs (company history: the 1999 offering), 2019 · Goldman Sachs (25th Anniversary of Our IPO), 2024",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1999-05-04",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-05-04",
+     "valueAfterCents": 664000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at seventy-six and closed at seventy dollars and three eighths, a gain of about a third."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end: the greatest private house on the street has taken the public form, at fifty-three dollars, in the standing syndicate form."
+    }
+   ]
+  },
+  {
+   "id": "united-parcel-service-offering-1999",
+   "catalogRef": "E6-27",
+   "name": "United Parcel Service, Inc.",
+   "instrumentLine": "109,400,000 Shares of Class B Common Stock at $50 a Share",
+   "offerDate": "1999-11-10",
+   "closingDate": "1999-11-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "United Parcel Service — the parcel carrier, founded in 1907, employee-owned for its whole life to this morning — offers a hundred and nine million four hundred thousand shares of its class B common stock at fifty dollars, raising five billion four hundred and seventy million, the largest domestic initial public offering in the country’s history to this date, the underwriting discount standing at a dollar and three quarters a share in the prospectus’s own table. The boom’s certificate of soundness, on the season’s reading: a ninety-two-year-old company, owned by its own managers, selling a tenth of itself at fifty dollars — and its prospectus carries the era in one line of its own: in the 1998 holiday season the company shipped fifty-five percent of everything bought over the internet.",
+   "citation": "United Parcel Service, Inc. (prospectus, Form 424B4), Nov 1999 · Hale and Dorr (The 1999 IPO Report), 1999",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1999-11-10",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 682500,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end — the shares having closed their first day at sixty-eight dollars and a quarter: the largest sale in the country’s history ran through the standing machinery, a manager-set price, a printed discount, a selling group, and a participant’s standing ticket."
+    }
+   ]
+  },
+  {
+   "id": "webvan-offering-1999",
+   "catalogRef": "E6-28",
+   "name": "Webvan Group, Inc.",
+   "instrumentLine": "25,000,000 Shares at $15 a Share",
+   "offerDate": "1999-11-05",
+   "closingDate": "1999-11-05",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Webvan Group — the online grocer, founded in 1996 by Louis Borders, operating in one market, the San Francisco Bay Area — offers twenty-five million shares at fifteen dollars, raising three hundred and seventy-five million, on top of about three hundred and ninety-six million of venture capital raised before it, the offering’s expected range having been raised from eleven to thirteen dollars to thirteen to fifteen in its final week. The wire’s answer to the supermarket, on the season’s reading: a thirty-minute delivery window, warehouses of robots, the founder of a great bookstore chain at its head — and the record’s counterweight stands printed in its own prospectus: four million two hundred thousand of sales from its launch through September of this year, one city served, and a construction programme of about a billion dollars for automated warehouses in twenty-six cities promised against both.",
+   "citation": "Webvan Group, Inc. (prospectus, Form 424B4), Nov 1999 · TheStreet (Cobalt, Webvan Soar in Their Trading Debuts), Nov 1999",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1999-11-05",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares opened at twenty-six and closed their first day at twenty-four dollars and seven eighths."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-11-30",
+     "valueAfterCents": 1100000,
+     "feeCents": 0,
+     "note": "The shares have touched thirty-four dollars in their first quarter: the retained allotment is carried at the boom’s own marks."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-15",
+     "valueAfterCents": 800000,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end, the company operating its one market and building against its programme: a whole record by this book’s standing convention — the era’s outcome, on the era’s dates."
+    }
+   ]
+  },
+  {
+   "id": "internet-crop-1999",
+   "catalogRef": "E6-29",
+   "name": "The Internet Crop of 1999",
+   "instrumentLine": "Shares of a Representative Internet Offering of the 1999 Calendar",
+   "offerDate": "1999-01-01",
+   "closingDate": "1999-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a representative internet offering of the year’s calendar — two hundred and eighty-nine internet offerings raising twenty-four billion six hundred and sixty million on the season’s count, internet offerings standing at sixty percent of all offerings in the year, the average internet offering closing about ninety percent above its price on its first day. An internet offering reads as the era’s standing product — a word in the name, a first-day doubling reported as weather, allotments begged for as favours.",
+   "citation": "Hale and Dorr (The 1999 IPO Report), 1999 · WilmerHale (Internet IPOs Conclude a Sensational Year in 1999), Dec 1999 · Ritter (IPOs Doubling on the First Day), 2026",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1999-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1999-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The crop stands at the era’s close exactly as its report counts it: the average far above cost, the median promise already fraying, fifty of the counted names below their prices — and the year’s maximum standing at VA Linux Systems on the ninth of this month, at a first-day gain of six hundred and ninety-eight percent."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1999-12-31",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "Fees won at closing entire, the retentions divided inside the era itself, between names standing at multiples and names already under water: a mixed record, by the count’s convention and by the class’s own arithmetic."
+    }
+   ]
+  }
+ ]
+}

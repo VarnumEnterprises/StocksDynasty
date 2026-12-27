@@ -1,0 +1,1079 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 8,
+ "source": "The settled Era 8 venture catalog (ERA8-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra8VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-2009",
+   "catalogRef": "E8-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "2009-01-01",
+   "closingDate": "2009-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of a calendar in which forty-one operating-company offerings of every kind will be made this year if the present pace holds — the paper that still sells when the calendar has nearly stopped, at yields the famine years would have recognized. Utility new money in 2009 reads as refuge at a price, as it read in 2000 and in 2008, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 2010",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2009-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2015-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Coupons paid at every date through the low, the recovery, and the long calm, the marks rising with every long instrument in the country as the calm lengthens."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the desk’s steadiest line opens its eighth era as it opened its seventh. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2009",
+   "catalogRef": "E8-02",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Withdrawn",
+   "offerDate": "2009-01-01",
+   "closingDate": "2009-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed into the market the crisis has frozen — a calendar that will make forty-one offerings for the year entire against three hundred and eighty in 2000. Seasoned houses themselves are selling paper to the government under the programmes of the season before they sell it to the public at any price. The desk’s commitment stands allotted and uncalled. In this season the postponements read, day by day, as weather.",
+   "citation": "Ritter (IPO statistics), 2026 · Standard and Poor (index record, Mar 9, 2009)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2009-03-09",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The market’s crisis low this day, the Standard and Poor 500 closing at 676.53: the sale is postponed, and postponed again — it has not occurred, and no fees stand earned."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2009-12-31",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering is withdrawn unpriced, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s first never-closed line."
+    }
+   ]
+  },
+  {
+   "id": "commercial-lender-paper-2009",
+   "catalogRef": "E8-03",
+   "name": "CIT Group Inc.",
+   "instrumentLine": "A Participation in the Paper of the House’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2009-01-01",
+   "closingDate": "2009-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the paper standing behind a great commercial lender — CIT Group, founded in 1908, a lender to small and middle-market businesses across the country, standing on short-term funding its markets will no longer roll. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank, in the house’s financing chain. The recovery’s own wager, on the season’s reading: a century-old lender, a government facility standing behind it — and a house that funds long loans in a market that has stopped funding anything long.",
+   "citation": "CIT Group Inc. (bankruptcy record), Nov 1, 2009 · Contemporary accounts (the 2009 rescue and exchange), 2009",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2009-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2009-10-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The rescue, the exchange, and its failure stand in the open through these months, the exchange’s own terms stating in figures what the old paper is expected to be worth."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2009-11-01",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The house files a pre-arranged Chapter 11 this day, after its bondholders decline the exchange: the retained line stands as a creditor’s claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "general-motors-offering-2010",
+   "catalogRef": "E8-04",
+   "name": "General Motors Company",
+   "instrumentLine": "Common Stock at $33 a Share",
+   "offerDate": "2010-11-18",
+   "closingDate": "2010-11-18",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "General Motors — the reorganized motor company, standing seventeen months out of the old company’s Chapter 11 of June 1, 2009 — offers common stock at thirty-three dollars, raising about fifteen billion eight hundred million in common stock, with preferred stock sold beside it, the largest American offering of its year; the United States Treasury stands among the sellers, reducing the holding it took in the rescue. The crisis’s certificate of resolution in a single offering, on the season’s reading: the government selling, the public buying, the price argued in single figures — and the skepticism is the seller’s identity in reverse from 2007’s, a rescuer exiting a rescue, with figures checkable at every dealership in the country.",
+   "citation": "General Motors Company (offering record), Nov 2010 · United States Treasury (exit record), Dec 2013",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2010-11-18",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed — on the largest sale of its year."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2010-11-18",
+     "valueAfterCents": 518030,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at thirty-four dollars and nineteen cents, a gain of about 3.6 percent — a rescued company sold at the largest size of its year and gained less than four percent, in a season when four percent reads as a certificate."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2013-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The Treasury completes its exit this month, the rescue’s account closing on its own record."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The concession won at closing on the year’s largest sale, the retained stake standing above cost at the era’s end on a company whose survival, at the offering, had been a public act rather than a market judgement: a mixed record, on the standing convention for rescued issuers."
+    }
+   ]
+  },
+  {
+   "id": "tesla-offering-2010",
+   "catalogRef": "E8-05",
+   "name": "Tesla Motors, Inc.",
+   "instrumentLine": "13,300,000 Shares at $17 a Share",
+   "offerDate": "2010-06-29",
+   "closingDate": "2010-06-29",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Tesla Motors — the electric motor company, founded in 2003, the first American motor company to sell itself to the public since Ford in 1956 — offers thirteen million three hundred thousand shares at seventeen dollars, above its range of fourteen to sixteen, raising two hundred and twenty-six million one hundred thousand, at an underwriting discount of a dollar and ten and a half cents a share. A wager entire, on the season’s reading: a motor company with one model, losses printed in its own statements, and a technology the industry has declined for a century — and the cars exist, and the price, at two hundred and twenty-six million entire, is the smallest great argument of the reopening.",
+   "citation": "Tesla Motors, Inc. (prospectus, Form 424B4), Jun 28, 2010 · Contemporary accounts (first day), Jun 29, 2010",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2010-06-29",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2010-06-29",
+     "valueAfterCents": 702647,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at twenty-three dollars and eighty-nine cents, a gain of about 40.5 percent, on a day the general market falls by more than two percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2015-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the company’s era course at marks the record carries entire, this stage standing at a single dated point inside the 2011–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "seasoned-shelf-takedown-2010",
+   "catalogRef": "E8-06",
+   "name": "A Seasoned Shelf Takedown",
+   "instrumentLine": "Senior Notes of a Large Seasoned Issuer, Taken Down off an Automatic Shelf Registration",
+   "offerDate": "2010-01-01",
+   "closingDate": "2010-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Take-Down",
+   "offerCopy": "A takedown of senior notes of a large seasoned issuer off an automatic shelf registration statement — the form the Securities Offering Reform widened on December 1, 2005 — in the recovery’s first full calendar year, when the paper that sells first is the paper of houses that have never stopped being able to sell it. Housekeeping at speed in a reopening market, on the season’s reading: a great issuer, a standing registration, a price set in an afternoon — and that plainness, in a year of ninety-one offerings, is the form’s whole argument.",
+   "citation": "Ritter (IPO statistics), 2026 · Gao and Ritter (seasoned offering record), 2010",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2010-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The takedown was placed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2012-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The recovery’s second and third years: the class’s marks have recovered with the calendar’s, the line serviced at every date, this stage standing at a single dated point inside the 2011–2012 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: a whole record, and the era’s evidence that the shelf door stood open through its opening seasons entire, on negotiated terms, as a matter of routine."
+    }
+   ]
+  },
+  {
+   "id": "hca-offering-2011",
+   "catalogRef": "E8-07",
+   "name": "HCA Holdings, Inc.",
+   "instrumentLine": "Shares at $30 a Share",
+   "offerDate": "2011-03-01",
+   "closingDate": "2011-03-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "HCA Holdings — the country’s largest hospital company, taken private in 2006 in the buyout this desk’s Era 7 book carries — offers shares at thirty dollars, raising about three billion seven hundred and ninety million, the largest buyout-backed offering in the country’s history to this date. The buyout market’s certificate of survival entire, on the season’s reading: the largest name of 2006, sold back to the public by the same houses that took it private — and the counterweight is the debt the company still carries, stated in its circular in figures no reader of 2006’s needs explained twice.",
+   "citation": "HCA Holdings, Inc. (offering record), Mar 2011 · Contemporary accounts (the 2011 offering), Mar 2011",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2011-03-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2015-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the company’s whole era course as a public company, this stage standing at a single dated point inside the 2011–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "futures-broker-paper-2011",
+   "catalogRef": "E8-08",
+   "name": "MF Global Holdings Ltd.",
+   "instrumentLine": "A Participation in the Paper of the House’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2011-01-01",
+   "closingDate": "2011-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the paper standing behind a great futures and securities broker — MF Global, a house standing at the centre of the country’s futures markets, its chief executive a former governor and senator, its book carrying a position of about six billion three hundred million in the short-term debt of European governments. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank. A survivor’s market entire, on the season’s reading: a great franchise, a famous chief executive, a position in government paper of the kind the era calls a sure thing in print — and the sure thing stands at a multiple of the equity beneath it.",
+   "citation": "MF Global Holdings Ltd. (bankruptcy record), Oct 31, 2011 · Trustee’s record (customer segregated funds), 2011–2012",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2011-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2011-10-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The disclosure, the downgrades, and the withdrawal of the counterparties stand in a single week of this month, in the open."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2011-10-31",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The house files Chapter 11 this day, a shortfall in customer segregated funds, estimated at about a billion six hundred million, found in the filing’s first days: the retained line stands as a creditor’s claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "groupon-offering-2011",
+   "catalogRef": "E8-09",
+   "name": "Groupon, Inc.",
+   "instrumentLine": "35,000,000 Shares at $20 a Share",
+   "offerDate": "2011-11-04",
+   "closingDate": "2011-11-04",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Groupon — the daily-deals company, founded in 2008, the fastest-growing company of its season on the era’s own accounts — offers thirty-five million shares at twenty dollars, above its range, raising seven hundred million. The wire’s claim on local commerce entire, on the season’s reading: tens of millions of subscribers, growth at rates the era measures in hundreds of percent, a refusal of a great search company’s purchase offer standing in its story as a certificate — and the counterweight is arithmetic any house can do from the same circular: the company pays more to acquire each subscriber than the subscriber’s deals, in the main, return.",
+   "citation": "Groupon, Inc. (offering record), Nov 2011 · Contemporary accounts (first day and 2012 course), 2011–2012",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2011-11-04",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares close their first day at twenty-six dollars and eleven cents, a gain of about 31 percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2012-04-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The shares stand below the offering price, the company’s accounts restated in the same season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The retained participation stands at a fraction of cost at the era’s end, on a company still alive as a small name in a market that has absorbed its form: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "great-name-paper-2011",
+   "catalogRef": "E8-10",
+   "name": "Eastman Kodak Company",
+   "instrumentLine": "A Participation in the Debt of the House’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2011-01-01",
+   "closingDate": "2011-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the debt standing behind a great name of the print century — Eastman Kodak, founded in the nineteenth century, the standing name in photography for a hundred years, standing in the networked century with a portfolio of patents where its film business stood. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank. A patent sale waiting to happen, on the season’s reading: a great name, a portfolio the technology houses are said to need, a price that assumes the auction — and the company burns cash in every quarter the auction is awaited.",
+   "citation": "Eastman Kodak Company (bankruptcy record), Jan 19, 2012 · Contemporary accounts (the patent sale), 2012",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2011-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2011-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The company’s cash falls through the year, in the open."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2012-01-19",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The company files Chapter 11 this day: the retained line stands as a creditor’s claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "facebook-offering-2012",
+   "catalogRef": "E8-11",
+   "name": "Facebook, Inc.",
+   "instrumentLine": "421,233,615 Shares at $38 a Share",
+   "offerDate": "2012-05-18",
+   "closingDate": "2012-05-18",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Facebook — the social network, founded in 2004 — offers four hundred and twenty-one million two hundred and thirty-three thousand six hundred and fifteen shares at thirty-eight dollars, at the top of a range raised from twenty-eight to thirty-five dollars to thirty-four to thirty-eight in the offering’s final week, raising sixteen billion and valuing the company at about a hundred and four billion, the largest valuation for a newly public company to this date and the largest technology offering in the country’s history to this date. The wire’s standing doorway entire, on the season’s reading: a billion users standing in its own statements — and the price has been raised, and the size increased by a quarter, in the sale’s final week, by sellers a part of whose shares are their own.",
+   "citation": "Facebook, Inc. (offering record), May 2012 · Contemporary accounts (the offering and first day), May 2012",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2012-05-18",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2012-05-18",
+     "valueAfterCents": 503026,
+     "feeCents": 0,
+     "note": "The first day entire: the shares open at forty-two dollars and five cents after an exchange systems failure delays the opening, and close at thirty-eight dollars and twenty-three cents, a gain of twenty-three cents, held at the price in the main by the lead manager’s support."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2012-09-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The shares stand at about half the offering price this month."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2016-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The price recovered in the summer of 2013, and the retained allotment is carried through the company’s whole era course, this stage standing at a single dated point inside the 2013–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "rule-144a-placement-2012",
+   "catalogRef": "E8-12",
+   "name": "A Rule 144A Private Placement",
+   "instrumentLine": "Restricted Debentures of a Growing Industrial Issuer, Placed Without Registration",
+   "offerDate": "2012-01-01",
+   "closingDate": "2012-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation in a private placement of restricted debentures of a growing industrial issuer, sold without registration under the institutional resale regime dated to April 30, 1990 — Rule 144A, under which restricted securities are resold freely among qualified institutional buyers, institutions owning and investing a hundred million of securities or more. A house of this firm’s size is not itself a qualified institutional buyer at the rule’s hundred-million line, and its line in such a placement stands through its bank’s or its correspondent’s institutional account. The market’s ordinary private form, on the season’s reading: a deal documented for institutions, traded among institutions, priced off the public curve with a discount for its papers.",
+   "citation": "Securities and Exchange Commission (Release No. 33-6862), Apr 1990 · Fordham Law Review, 1992",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2012-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2016-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The retained line is serviced at every date through the calm, this stage standing at a single dated point inside the 2013–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The income won at institutional rates, the retained stake standing whole in principal and marked, at the era’s end, at the private market’s standing discount for its form: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "recovery-crop-2013",
+   "catalogRef": "E8-13",
+   "name": "The Recovery Crop of 2013",
+   "instrumentLine": "Shares of a Representative Offering of the 2013 Calendar",
+   "offerDate": "2013-01-01",
+   "closingDate": "2013-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a representative offering of the calm’s first full calendar — a hundred and fifty-eight offerings this year, at an average first-day return of about 20.5 percent, the offerings in the main operating companies with revenues, sold into the bull market’s fifth year under the Jumpstart Our Business Startups Act’s new filing forms standing beside the old ones. A new offering reads as work again, on the season’s reading: a prospectus read for its revenues, a roadshow asked about its margins — and the calendar stands below its 2000 count still, the difference being the companies that would have sold in 2000 and do not need to sell in 2013.",
+   "citation": "Ritter (IPO statistics), 2026 · Jumpstart Our Business Startups Act (Public Law 112-106), Apr 5, 2012",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2013-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2016-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The crop is carried through the calm’s middle years, this stage standing at a single dated point inside the 2014–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "Fees won at closing across the crop, the retained stakes dividing in the ordinary proportions, the survivors standing as going companies: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "high-yield-debenture-2013",
+   "catalogRef": "E8-14",
+   "name": "A High-Yield Debenture",
+   "instrumentLine": "Original-Issue High-Yield Debentures of a Leveraged Borrower, Placed by Negotiation",
+   "offerDate": "2013-01-01",
+   "closingDate": "2013-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation in an original-issue high-yield debenture of the leveraged markets’ reopened season — the borrowers of the calm’s middle years refinancing and raising in a market that has relearned the form after its second disgrace, at yields that have compressed, year by year of the calm, toward the levels the form carried before the crisis. A refinancing market entire, on the season’s reading: the form restored, its paper priced, its issuers’ assets real — and a holder is paid, in this season, about what a holder was paid in 2005 for the same promise, which is what a long calm does to a price of risk.",
+   "citation": "Federal Reserve (high-yield record), 2013–2019 · Moody’s Manual, 2014",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2013-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2016-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The retained line is serviced at every date through the calm, this stage standing at a single dated point inside the 2014–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The income won at the calm’s compressed rates, the retained stake standing whole in principal on a going borrower and marked at the calm’s prices: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "alibaba-offering-2014",
+   "catalogRef": "E8-15",
+   "name": "Alibaba Group Holding Limited",
+   "instrumentLine": "American Depositary Shares at $68 a Share",
+   "offerDate": "2014-09-19",
+   "closingDate": "2014-09-19",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Alibaba Group Holding — the Chinese commerce company, founded in 1999 — offers American depositary shares at sixty-eight dollars on the New York Stock Exchange, raising about twenty-one billion eight hundred million at pricing and about twenty-five billion with the underwriters’ overallotment, the largest initial public offering in the country’s history to this date. The calm’s certificate of scale entire, on the season’s reading: the largest commerce market in the world, sold in New York because New York’s rules admit its structure — its marketplaces having handled, in its prior year, a volume of commerce larger than the two great American online sellers’ combined.",
+   "citation": "Alibaba Group Holding Limited (offering record), Sep 2014 · Contemporary accounts (the offering, about $25 billion with the overallotment), Sep 2014",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2014-09-19",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed — on the largest sale yet made."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2014-09-19",
+     "valueAfterCents": 690368,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at ninety-three dollars and eighty-nine cents, a gain of about 38 percent, in the calm’s fullest season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "buyout-structure-paper-2013",
+   "catalogRef": "E8-16",
+   "name": "Energy Future Holdings Corp.",
+   "instrumentLine": "A Participation in the Debt of the Structure’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2013-01-01",
+   "closingDate": "2013-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the debt standing behind the largest buyout structure of the second peak — Energy Future Holdings, the renamed TXU Corporation of this desk’s Era 7 book, taken private in October 2007 at about forty-five billion with about eight billion of equity against more than thirty-seven billion of debt, its wager standing, in the financing’s own terms, on the price of natural gas. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank. A maturity negotiation entire, on the season’s reading: a great regulated franchise standing beside a competitive business whose wager has failed, creditors arguing over a restructuring in print.",
+   "citation": "Energy Future Holdings Corp. (restructuring announcement and Chapter 11 petitions, District of Delaware), Apr 29, 2014 · Contemporary accounts (the TXU buyout, $45 billion), Feb 2007",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2013-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2014-03-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The retained line is carried through the structure’s last year, the gas price’s course standing in the same newspapers that carry the calm, this stage standing at a single dated point inside the 2013–2014 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2014-04-29",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The company files Chapter 11 this day, with about forty billion of debt, to restructure under an agreement with its principal creditors reached before the filing, the regulated delivery business, Oncor, standing outside the filing: the retained line stands as a creditor’s claim in the restructuring. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "lendingclub-offering-2014",
+   "catalogRef": "E8-17",
+   "name": "LendingClub Corporation",
+   "instrumentLine": "Shares at $15 a Share",
+   "offerDate": "2014-12-11",
+   "closingDate": "2014-12-11",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "LendingClub — the online lending marketplace, founded in 2006, matching borrowers with investors who fund their loans through its platform — offers shares at fifteen dollars, above its range, raising about eight hundred and seventy million. The bank’s successor entire, on the season’s reading: a marketplace in place of a balance sheet, technology in place of branches — and the platform bears none of the loans’ risk and all of the loans’ reputation, and a holder is buying the second of those.",
+   "citation": "LendingClub Corporation (offering record), Dec 2014 · LendingClub Corporation (announcement), May 9, 2016",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2014-12-11",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares close their first day at twenty-three dollars and forty-three cents, a gain of about 56 percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2016-05-09",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The company’s founder and chief executive resigns this day after an internal review finds sales of loans that did not conform to the buyer’s instructions and a failure to disclose a personal interest, on the company’s own announcement: the shares fall by about a third on the announcement."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The retained participation stands at a fraction of cost at the era’s end, on a company still operating: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "fitbit-offering-2015",
+   "catalogRef": "E8-18",
+   "name": "Fitbit, Inc.",
+   "instrumentLine": "Shares at $20 a Share",
+   "offerDate": "2015-06-18",
+   "closingDate": "2015-06-18",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Fitbit — the wearable-device company, founded in 2007, standing at the head of its category — offers shares at twenty dollars, above its range, raising about seven hundred and thirty-two million. The wearable future entire, on the season’s reading: the device on every wrist of the season, a category created in the open, profits printed in its own statements — and the device stands on the wrist the telephone’s makers have already claimed as their next territory, and the circular’s risk pages say so.",
+   "citation": "Fitbit, Inc. (offering record), Jun 2015 · Contemporary accounts (the acquisition agreement, $7.35 a share), Nov 2019",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2015-06-18",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares close their first day at twenty-nine dollars and sixty-eight cents, a gain of about 48 percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2017-12-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried down through the category’s absorption, this stage standing at a single dated point inside the 2016–2019 carry."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-11-15",
+     "valueAfterCents": 183750,
+     "feeCents": 0,
+     "note": "The company agrees this month to be acquired by a great search company at seven dollars and thirty-five cents a share — an era event, the acquisition itself closing after the era’s end."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 183750,
+     "feeCents": 0,
+     "note": "The retained participation stands at a fraction of cost, its exit priced inside the era at about a third of the offering price: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "square-offering-2015",
+   "catalogRef": "E8-19",
+   "name": "Square, Inc.",
+   "instrumentLine": "Shares at $9 a Share, Below a Range of $11 to $13",
+   "offerDate": "2015-11-19",
+   "closingDate": "2015-11-19",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Square — the payments company, founded in 2009, standing behind the small merchants’ card readers of the era — offers shares at nine dollars, below its range of eleven to thirteen, raising about two hundred and forty-three million. A priced-down promise entire, on the season’s reading: a famous founder, a payments franchise among the smallest merchants, losses printed in its own statements, and a price its managers cut before they sold it — and a seller who lowers a price in public has told the buyers the one thing a roadshow exists to avoid telling them.",
+   "citation": "Square, Inc. (offering record), Nov 2015 · Contemporary accounts (first day), Nov 2015",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2015-11-19",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2015-11-19",
+     "valueAfterCents": 726111,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at thirteen dollars and seven cents, a gain of about 45 percent from the offering price and a price standing at the range’s own top."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-2016",
+   "catalogRef": "E8-20",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives and Freight Cars",
+   "offerDate": "2016-01-01",
+   "closingDate": "2016-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against diesel locomotives and freight cars — the form in its ninth decade on this desk’s books, sold in the calm’s thinnest calendar year, seventy-five offerings entire, at the era’s yields. The trustee holds the equipment, and the road pays for its equipment or stops running: the paper a house buys when it has stopped believing circulars, as it read in 1932, in 1950, in 1977, in 1987, in 1989, and in 2002.",
+   "citation": "Moody’s Manual, 2017 · Commercial and Financial Chronicle, 2016",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2016-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2018-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serial principal and dividend warrants paid at each maturity to this date: the collateral is the security."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials stand retired or retiring on schedule at par at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "snap-offering-2017",
+   "catalogRef": "E8-21",
+   "name": "Snap Inc.",
+   "instrumentLine": "Shares at $17 a Share, Carrying No Voting Rights",
+   "offerDate": "2017-03-02",
+   "closingDate": "2017-03-02",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Snap — the camera and messaging company, founded in 2011 — offers shares at seventeen dollars, above its range, raising about three billion four hundred million, the shares carrying no voting rights, a term the circular states in its own pages. The young audience’s own network entire, on the season’s reading: the camera as the era’s first page, growth printed in its own statements, a founder’s control stated as a feature — and the shares carry no vote at all, in the plainest type of the era, on the offering’s cover.",
+   "citation": "Snap Inc. (offering record), Mar 2017 · Contemporary accounts (first day), Mar 2017",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2017-03-02",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares close their first day at twenty-four dollars and forty-eight cents, a gain of about 44 percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2017-12-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "The shares stand below the offering price, on a restated count of the company’s own users standing in the same seasons’ accounts."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The concession won at closing on the late calm’s emblematic sale, the retained stake standing below cost at the era’s end on a going firm: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "blue-apron-offering-2017",
+   "catalogRef": "E8-22",
+   "name": "Blue Apron Holdings, Inc.",
+   "instrumentLine": "Shares at $10 a Share, at the Bottom of a Cut Range",
+   "offerDate": "2017-06-29",
+   "closingDate": "2017-06-29",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Blue Apron — the meal-kit company, founded in 2012, delivering measured ingredients and recipes by post — offers shares at ten dollars, at the bottom of a range cut from fifteen to seventeen dollars to ten to eleven in the offering’s final week, raising about three hundred million. The wire’s claim on the kitchen entire, on the season’s reading: subscribers, growth, a great grocer’s purchase of a rival standing in the same month’s news as the category’s certificate — and the company sells heavy goods cheap and ships them dear, pays more to win each subscriber than the subscriber’s boxes return, and has cut its own price by a third in the week it sells.",
+   "citation": "Blue Apron Holdings, Inc. (offering record), Jun 2017 · Contemporary accounts (the offering and its course), 2017",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2017-06-29",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2018-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried down through the era, this stage standing at a single dated point inside the 2017–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The retained participation stands at a fraction of cost at the era’s end, on a company still alive as a small name: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "dropbox-offering-2018",
+   "catalogRef": "E8-23",
+   "name": "Dropbox, Inc.",
+   "instrumentLine": "Shares at $21 a Share",
+   "offerDate": "2018-03-23",
+   "closingDate": "2018-03-23",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Dropbox — the file-storage company, founded in 2007, standing among the first of the wire’s household names to sell itself — offers shares at twenty-one dollars, above its raised range, raising about seven hundred and fifty-six million. The platform era’s own seasoned name entire, on the season’s reading: a decade old, revenues in its own statements, a household word for its category — and its rivals are the largest houses in the market, giving its product away inside their own, and the price assumes the toll will hold anyway.",
+   "citation": "Dropbox, Inc. (offering record), Mar 2018 · Contemporary accounts (first day), Mar 2018",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2018-03-23",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2018-03-23",
+     "valueAfterCents": 678095,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at twenty-eight dollars and forty-eight cents, a gain of about 36 percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-06-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried through the late calm at marks on both sides of its price, this stage standing at a single dated point inside the 2018–2019 carry."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The concession won, the retained stake standing near cost at the era’s end on a going firm, its verdict standing in the next era’s book: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "lyft-offering-2019",
+   "catalogRef": "E8-24",
+   "name": "Lyft, Inc.",
+   "instrumentLine": "32,500,000 Shares at $72 a Share",
+   "offerDate": "2019-03-29",
+   "closingDate": "2019-03-29",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Lyft — the ride-hailing company, founded in 2012, the smaller of the country’s two great networks of its form — offers thirty-two million five hundred thousand shares at seventy-two dollars, at the top of its range, raising about two billion three hundred and forty million, the first of its form to sell itself to the public. The future of the city’s movement entire, on the season’s reading: a network in every market, growth printed in its own statements, the form’s first sale standing as the category’s certificate — and the company has lost more, in its last full year before the sale, than it raised in several of its private rounds, in figures its own circular prints.",
+   "citation": "Lyft, Inc. (offering record), Mar 2019 · Contemporary accounts (first day and year-end), 2019",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2019-03-29",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-03-29",
+     "valueAfterCents": 543681,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at seventy-eight dollars and twenty-nine cents, a gain of about 8.7 percent."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-31",
+     "valueAfterCents": 298750,
+     "feeCents": 0,
+     "note": "The concession won at closing on the form’s first sale, the retained stake standing at three fifths of its price — forty-three dollars and two cents a share — at the era’s end on a going company, its verdict standing in the next era’s book entire: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "beyond-meat-offering-2019",
+   "catalogRef": "E8-25",
+   "name": "Beyond Meat, Inc.",
+   "instrumentLine": "Shares at $25 a Share",
+   "offerDate": "2019-05-02",
+   "closingDate": "2019-05-02",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Beyond Meat — the plant-based food company, founded in 2009 — offers shares at twenty-five dollars, above a range raised in the offering’s final days, raising about two hundred and forty-one million. A category’s creation in the open entire, on the season’s reading: a product on every menu of the season, growth at rates the food industry does not produce, a market measured in the trillions of the meat trade’s own figures — and the sale itself is small, about two hundred and forty-one million of stock, a small float, and a price set by the queue for it.",
+   "citation": "Beyond Meat, Inc. (offering record), May 2019 · Contemporary accounts (first day and 2019 course), 2019",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2019-05-02",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-05-02",
+     "valueAfterCents": 1315000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at sixty-five dollars and seventy-five cents, a gain of about 163 percent, the largest first-day gain of the era’s last year."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-10-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The summer’s peak above two hundred dollars and the autumn’s return, this stage standing at a single dated point inside the July to December 2019 course."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding stands above cost at the era’s end, far below the first day’s close and the summer’s marks: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "uber-offering-2019",
+   "catalogRef": "E8-26",
+   "name": "Uber Technologies, Inc.",
+   "instrumentLine": "180,000,000 Shares at $45 a Share",
+   "offerDate": "2019-05-10",
+   "closingDate": "2019-05-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Uber Technologies — the ride-hailing company, founded in 2009, the largest of its form in the world — offers a hundred and eighty million shares at forty-five dollars, toward the lower end of its range of forty-four to fifty, raising eight billion one hundred million and valuing the company at about eighty-two billion, the largest American offering of its year. The private market’s formal monument entire, on the season’s reading: the largest of the era’s privately valued companies, sold at a valuation below its last private marks, by managers who price it, in the open, as a concession to the season — and its losses stand printed in its own circular.",
+   "citation": "Uber Technologies, Inc. (offering record), May 2019 · Contemporary accounts (the offering, first day, and year-end), 2019",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2019-05-10",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-05-10",
+     "valueAfterCents": 461889,
+     "feeCents": 0,
+     "note": "The first day entire: the shares open at forty-two dollars and close at forty-one dollars and fifty-seven cents, below the price, in the calm’s tenth year."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-31",
+     "valueAfterCents": 330444,
+     "feeCents": 0,
+     "note": "The concession won, the retained stake standing at two thirds of its price — twenty-nine dollars and seventy-four cents a share — at the era’s end on a going company, its verdict standing in the next era’s book: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2019",
+   "catalogRef": "E8-27",
+   "name": "The We Company",
+   "instrumentLine": "Shares Registered and Withdrawn Before Pricing",
+   "offerDate": "2019-08-14",
+   "closingDate": "2019-09-30",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The We Company — the office-leasing company, founded in 2010 as WeWork, standing at a private valuation of about forty-seven billion on its last private round — files a public registration statement in a calendar open for every other name of the season. The filing reads, in its own pages, as a leasing company standing on long leases and short memberships, with losses doubling as its revenues do and a founder’s transactions with the company stated in its own pages. The desk’s commitment stands allotted and uncalled.",
+   "citation": "The We Company (registration statement), Aug 14, 2019 · The We Company (withdrawal of registration statement), Sep 30, 2019 · Contemporary accounts (the rescue), Oct 2019",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2019-08-14",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The registration is made public this day; the circular is read, in the open, by the whole market at once — and no fees stand earned."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2019-09-24",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The company’s founder stands down as chief executive this day."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-09-30",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The registration is withdrawn this day, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s second never-closed line."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-bond-2019",
+   "catalogRef": "E8-28",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "2019-01-01",
+   "closingDate": "2019-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of a calendar in which a hundred and twelve operating-company offerings of every kind will be made this year if the present pace holds — the paper that still sells when the calendar runs at its late measure, at yields the calm itself has compressed to the lowest of the game’s span. Utility new money in 2019 reads as refuge at the calm’s price, as it read in 2009, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 2020",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2019-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2019-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the desk’s steadiest line closes its eighth era as it opened it, in the same form, eleven years and one long calm apart. A whole record."
+    }
+   ]
+  }
+ ]
+}

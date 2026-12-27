@@ -1,0 +1,1094 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 4,
+ "source": "The settled Era 4 venture catalog (ERA4-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra4VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-1963",
+   "catalogRef": "E4-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "1963-01-01",
+   "closingDate": "1963-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, in the last full year before the calendar’s temper changed around it: load growth, subdivision construction, a rate base expanding under both — the peace economy’s standing order, as it read in 1950 and in 1960.",
+   "citation": "Securities and Exchange Commission, Mar 1969 (Smith) · Moody’s Manual, 1964",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1963-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed at the regulated era’s bond compensation."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-04-23",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "Consolidated Edison has omitted its quarterly dividend, the first omission since 1885, and every utility name’s marks have fallen with it in the weeks following — this issuer’s service uninterrupted beneath its marks, the wound at the level of price rather than payment."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end, the construction it financed two decades into service."
+    }
+   ]
+  },
+  {
+   "id": "comsat-stock-1964",
+   "catalogRef": "E4-02",
+   "name": "Communications Satellite Corporation",
+   "instrumentLine": "10,000,000 Shares of Common Stock at $20 a Share — the Comsat Sale",
+   "offerDate": "1964-06-02",
+   "closingDate": "1964-06-02",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The space age offered to the public by statute: the Communications Satellite Corporation, created by the Communications Satellite Act of 1962, offers ten million shares at twenty dollars — one half to the public toward the widest possible distribution, through a nationwide group of three hundred and eighty-five underwriting firms, this house one among them, and one half reserved for the authorized communications carriers. The corporation has no revenues and no satellite in commercial service; a careful house can verify the Act, the carriers’ half, and the three hundred and eighty-five firms. It cannot verify a satellite telephone market, because none exists.",
+   "citation": "Communications Satellite Corporation (COMSAT at 15), 1964 · Securities and Exchange Commission, News Digest, May 1964",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1964-06-02",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The great sale closed, oversubscribed on its first day, and the selling concession landed. More than a hundred and thirty thousand individual shareholders stand of record, and the shares rose quickly to twenty-seven dollars over the counter."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1965-04-06",
+     "valueAfterCents": 675000,
+     "feeCents": 0,
+     "note": "Early Bird, the first commercial communications satellite, was launched this day: the venture the circular sold is, within ten months, a working satellite."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The break: the technology multiples compress, and the holding is marked down with the glamour names."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The second fall marks the technology names again; the corporation stands through it as a going, regulated carrier of a new kind."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The holding stands whole at the era’s end — the era’s space venture in its institutional form: a creature of Congress, sold by three hundred and eighty-five houses, that did the thing its prospectus said."
+    }
+   ]
+  },
+  {
+   "id": "equity-funding-stock-1964",
+   "catalogRef": "E4-03",
+   "name": "Equity Funding Corporation of America",
+   "instrumentLine": "Common Stock at $6 a Share",
+   "offerDate": "1964-12-01",
+   "closingDate": "1964-12-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A Los Angeles company that sells mutual funds and life insurance in a single package, its customers paying in installments against funded loans, comes public at six dollars a share: an ingenious financial packager, offered to a market learning to love financial conglomerates. The package is perpetually short of cash by its design — the customers pay in installments while the company’s promises run ahead — and a house that models the cash rather than the earnings can see the gap in the form itself.",
+   "citation": "Dirks v. Securities and Exchange Commission, 463 U.S. 646, 1983 · American Institute of Certified Public Accountants, Special Committee Report, 1975 · Equity Funding Corporation of America (company history), 1964–1973",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1964-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1972-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The reported course entire: steady reported earnings growth, the stock risen far from its six dollars toward the heights the retrospective accounts record, acquisitions made with the appreciated shares."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-03-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "A former officer has told an analyst the assets are vastly overstated; the analyst investigated, told the Commission and his institutional clients, and the clients sold — the price fallen from above twenty-eight dollars on March 9 to below fifteen within two weeks."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-03-27",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The Exchange has halted trading in the shares this day."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1973-04-05",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The company has filed in bankruptcy this day, the second-largest failure in the country’s history at this date: of the three and two-tenths billion dollars of insurance shown in force at the end of 1972, some two and one-tenth billion was fictitious. The retained allotment is carried to a fraction of its cost, its recovery a creditor’s claim in a fraud estate."
+    }
+   ]
+  },
+  {
+   "id": "mcdonalds-offering-1965",
+   "catalogRef": "E4-04",
+   "name": "McDonald’s Corporation",
+   "instrumentLine": "Initial Public Offering at $22.50 a Share",
+   "offerDate": "1965-04-21",
+   "closingDate": "1965-04-21",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A hamburger chain of some seven hundred franchised stands offers its shares to the public for the first time at twenty-two dollars and a half: fifteen-cent hamburgers, no seating in the early form, a business the trade press treats as a novelty of the highways, offered to a market whose glamour line runs to electronics and acquisition machines. Nothing in the circular promises a system; the verifiable asset is a franchising discipline and a French fry, which is what a careful house can check.",
+   "citation": "McDonald’s Corporation (company history), 1965 · McDonald’s Corporation (stock split record), 1966–1968",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1965-04-21",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares closed their first day of trading at thirty dollars."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The splits — three for two in April 1966, two for one in May 1968 — and the holding stands at a multiple of cost on the growth market, the company’s sales and earnings increased in every quarter since the offering."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The break: the growth multiples compress, and the holding gives back a part of its mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-06-15",
+     "valueAfterCents": 900000,
+     "feeCents": 0,
+     "note": "The second fall marks the growth names again; the company’s earnings rise through it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 1100000,
+     "feeCents": 0,
+     "note": "The holding stands well above cost at the era’s end — the era’s consumer lesson in its sound form: a franchise system whose unit economics a careful house could verify from the roadside, priced at twenty-two dollars and a half without conglomerate machinery."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1965",
+   "catalogRef": "E4-05",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives and Freight Cars",
+   "offerDate": "1965-01-01",
+   "closingDate": "1965-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against diesel locomotives and freight cars — the form in its fifth decade on this desk’s books: the trustee holds the equipment, and the road pays for its equipment or stops running. In 1965 the equipment certificate is the railroad paper a careful house buys without argument.",
+   "citation": "Guaranty Trust Company of New York, 1914 · Moody’s Manual, 1966",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1965-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-06-21",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The Penn Central failure this day: the largest railroad in the country in reorganization, and its equipment obligations — secured by the rolling stock itself, held by trustees under the Philadelphia plan — standing as the class’s sternest test. This trust, drawn on another road, pays its serials through it at par."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials retired or retiring on schedule at par at the era’s end. The desk’s oldest lesson opens its fourth era as it closed its third."
+    }
+   ]
+  },
+  {
+   "id": "conglomerate-participation-1965",
+   "catalogRef": "E4-06",
+   "name": "A Conglomerate Participation",
+   "instrumentLine": "Participation in the Equity of an Acquiring Holding Company",
+   "offerDate": "1965-01-01",
+   "closingDate": "1965-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the equity of an acquiring holding company: a high-multiple acquirer buying lower-multiple operating companies for stock and convertible paper, its reported earnings per share rising with each purchase by the arithmetic of the multiples themselves. In 1965 the form reads as management science applied to capital — and the skepticism is in the same record: the growth is in the multiple, not in the acquired companies, whose own growth rates do not change on being acquired.",
+   "citation": "Conglomerate merger record, 1968 · Commercial and Financial Chronicle, 1965",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1965-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The participation closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1967-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a rising multiple; the acquisitions proceed, toward the merger wave’s peak of some four thousand five hundred mergers in 1968."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-06-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The Litton break has repriced the whole class: the multiples compress from January, and the holding gives back a part of its mark."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-12-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The fall: the retained allotment stands under water at the trough, the issuer surviving on its operating companies’ earnings, shorn of its multiple."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The allotment stands below cost and above its 1970 low at the era’s end — the conglomerate form’s Era 4 verdict in its general form: the arithmetic was real arithmetic, and it ran in both directions."
+    }
+   ]
+  },
+  {
+   "id": "manhattan-fund-1966",
+   "catalogRef": "E4-07",
+   "name": "The Manhattan Fund",
+   "instrumentLine": "Shares of an Open-End Investment Company, Sold Continuously Through Dealers",
+   "offerDate": "1966-02-01",
+   "closingDate": "1966-02-15",
+   "allottedCents": 500000,
+   "roleConferred": "Dealer in a Continuing Distribution",
+   "offerCopy": "Gerald Tsai’s own investment company, offered as he leaves Fidelity after building the Capital Fund from twelve and three-tenths million dollars in 1959 to three hundred and forty million in 1965: the manager sought twenty-five million and the public subscribed ten times that sum, a planned offering of two and a half million shares ballooning to twenty-seven million — the largest offering for an investment company yet made. A fund’s shares are sold through dealers in a distribution, not in a closing syndicate; the desk’s line here is a dealer’s place, and the closing named here is the desk’s initial allotment.",
+   "citation": "Brooks, The Go-Go Years, 1973 · Morningstar (Tsai retrospective), 1966–1969 · Bianco Research (go-go funds study), 1966",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1966-02-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The dealer concession landed from the initial allotment — the month the fund began trading being the same month the Industrial Average made its high for the decade, touching one thousand and one intraday on February 9."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1967-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "Two middling years: the retained allotment is carried at asset value through the gunslinger market’s full career."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-07-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The fund stands as the sixth-worst-performing fund in the country this month."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-12-15",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The break: the fund’s value has fallen some ninety percent from its standing, the management company sold, and the retained allotment is carried to a fraction."
+    }
+   ]
+  },
+  {
+   "id": "litton-industries-participation-1967",
+   "catalogRef": "E4-08",
+   "name": "A Litton Industries Participation",
+   "instrumentLine": "Participation in the Equity of Litton Industries",
+   "offerDate": "1967-01-01",
+   "closingDate": "1967-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the equity of Litton Industries, the conglomerate form’s elder statesman: higher earnings reported for fifty-seven consecutive quarters, its shares selling near forty times earnings. In 1967 Litton reads as the future administered by engineers — a technological company, in its own preferred words, never a conglomerate — and the skepticism is in the same record: at forty times earnings the acquisition pace and the streak are the whole argument, stated in the circular’s own terms for a house that reads them as conditions rather than as ornaments.",
+   "citation": "Litton Industries, Inc. (company history), 1953–1968 · Brooks, The Go-Go Years, 1973",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1967-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The participation closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-01-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The streak is broken at fifty-seven quarters: a quarterly profit of twenty-one cents a share against sixty-three for the prior year’s quarter, and the stock has fallen from about ninety dollars to about fifty-three in the selling wave that followed, conglomerate shares as a class down roughly forty percent. Nothing in the announcement was fraud, or even a loss — the price had never been a price on the earnings. It had been a price on the streak."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The fall’s second leg: the retained allotment stands at a fraction of cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-12-15",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The shares stand near eight dollars and a half on the retrospective account — a fall of roughly ninety-three percent from the 1967 high."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 60000,
+     "feeCents": 0,
+     "note": "The allotment stands at a small fraction of cost at the era’s end, the company a going concern of real businesses at a broken multiple."
+    }
+   ]
+  },
+  {
+   "id": "ling-temco-vought-participation-1967",
+   "catalogRef": "E4-09",
+   "name": "A Ling-Temco-Vought Participation",
+   "instrumentLine": "Participation in the Equity of Ling-Temco-Vought",
+   "offerDate": "1967-01-01",
+   "closingDate": "1967-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the equity of Ling-Temco-Vought, listed fourteenth in the Fortune 500 with sales above a billion dollars, Wilson and Company — twice its own size — taken over this year, its shares trading at a hundred and sixty-seven dollars at the era’s high: the decade’s boldest proof of the acquisition method. The skepticism is in the same record: the growth was bought with debt at rising prices for companies whose earnings were falling, and the arithmetic required the stock to keep rising so the next purchase could be made.",
+   "citation": "The LTV Corporation (company history), 1967–1970 · United States v. Ling-Temco-Vought, Inc., 315 F. Supp. 1301 (W.D. Pa. 1970)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1967-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The participation closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "Greatamerica taken for ninety-five million in debentures, Braniff Airways and National Car Rental with it; and the Jones and Laughlin Steel tender — four hundred and twenty-five million in cash at eighty-five dollars a share, the largest conglomerate acquisition yet made, on borrowed money, for a steel company whose earnings were already sliding."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-03-22",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The Department of Justice has filed its antitrust suit this day — the government’s test case against the conglomerate form itself."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-05-15",
+     "valueAfterCents": 35000,
+     "feeCents": 0,
+     "note": "The shares stand at eleven dollars, from a hundred and sixty-seven; divisions are sold for cash against the debt."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-06-15",
+     "valueAfterCents": 40000,
+     "feeCents": 0,
+     "note": "Ling has been removed from the chairmanship by his own board and bankers: the retained allotment stands at a small fraction of cost, the company surviving into the next era under another name and another chairman."
+    }
+   ]
+  },
+  {
+   "id": "four-seasons-nursing-1968",
+   "catalogRef": "E4-10",
+   "name": "Four Seasons Nursing Centers of America",
+   "instrumentLine": "Common Stock, Listed on the American Stock Exchange",
+   "offerDate": "1968-01-01",
+   "closingDate": "1968-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A builder and operator of nursing homes, of Oklahoma City, floated into the nursing-home boom the Medicare and Medicaid programs have created: a claim on the era’s most certain demographic promise — the federal government has just undertaken to pay for the care of the old, the buildings are rising in every state, and the trade promises returns of twenty to twenty-five percent in print.",
+   "citation": "In re Four Seasons Nursing Centers of America, Inc., 472 F.2d 747 (10th Cir. 1973) · United States v. Clark, 481 F.2d 276 (2d Cir. 1973)",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1968-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The flotation closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The shares stand at their height, the company’s market value about two hundred million dollars, the nursing-home names among the era’s fevered favourites — some ninety such companies standing public by 1970."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-05-13",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "Trading suspended, first by the American Stock Exchange on April 30 and now by the Commission, the Commission cautioning prospective purchasers in terms."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-07-22",
+     "valueAfterCents": 10000,
+     "feeCents": 0,
+     "note": "The Chapter X petitions are filed this day: the retained allotment is carried into a reorganization in which the assets stand exhausted by the creditor and defrauded-purchaser claims ahead of the general shareholders — a fraction approaching nothing for the desk’s line."
+    }
+   ]
+  },
+  {
+   "id": "national-student-marketing-1968",
+   "catalogRef": "E4-11",
+   "name": "National Student Marketing Corporation",
+   "instrumentLine": "Initial Public Offering at $6 a Share",
+   "offerDate": "1968-04-01",
+   "closingDate": "1968-04-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A corporation formed in 1966 to sell products and services to the student market offers its common stock to the public for the first time at six dollars a share: the decade’s demographics made into a company — the baby boom at college age, a market no established house understands and a young founder plainly does.",
+   "citation": "Securities and Exchange Commission v. National Student Marketing Corp., 457 F. Supp. 682 (D.D.C. 1978) · Wachovia Bank and Trust Co. v. National Student Marketing Corp., 461 F. Supp. 999 (D.D.C. 1978)",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1968-04-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-10-31",
+     "valueAfterCents": 900000,
+     "feeCents": 0,
+     "note": "The Interstate National merger closes this day. The company’s auditors’ comfort letter, containing adjustments that convert the reported nine-month profit of some seven hundred thousand dollars into a net loss, arrives at the other side’s offices on November 3, the merger already closed — the adjustments undisclosed to the shareholders who approved it."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The acquisition campaign: more than twenty-five acquisitions made with the appreciated stock, and the shares risen from six dollars toward a hundred and forty-four by mid-December — the era’s purest multiple on the era’s purest story."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-02-17",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "An expected quarterly loss announced, the founder resigned, and the shares plunged — from sixty-nine dollars and a half on December 17 to twenty-six dollars this day, and onward down as the investigation shows the earnings consistently overstated."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a small fraction of cost at the era’s end, the Commission’s action in the courts and the founder’s guilty plea of 1974 standing in the record."
+    }
+   ]
+  },
+  {
+   "id": "hot-issue-1968",
+   "catalogRef": "E4-12",
+   "name": "A Hot Issue of 1968",
+   "instrumentLine": "First Public Offering of a Small Unseasoned Company",
+   "offerDate": "1968-01-01",
+   "closingDate": "1968-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering of a small, unseasoned company of the fiscal 1968–1969 crop — the two fiscal years in which two thousand one hundred and seventy-one unseasoned issues are offered to the public, at underpricing the scholars will measure at eighty to a hundred percent. For the public subscribing, a hot issue’s first-day doubling is not a warning but the product itself; the Commission, in March 1969, will name the spate of excessive speculation and hot issues among the new order of problems.",
+   "citation": "Securities and Exchange Commission, Mar 1969 (Smith) · Ibbotson and Jaffe, Journal of Finance, 1975 · Journal of Financial and Quantitative Analysis (unseasoned issues study), 1968–1969",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1968-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The crop’s peak marks: the retained allotment stands at a multiple of cost on a market that is, by now, the only buyer of its own story."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The break took the class first and hardest: the retained allotment has fallen through its offering price to a fraction, standing below cost at the era’s end and dormant thereafter."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-bond-1968",
+   "catalogRef": "E4-13",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money Bonds of an Operating Utility",
+   "offerDate": "1968-01-01",
+   "closingDate": "1968-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money bond issue of an operating utility, of the calendar in which two thousand four hundred and seventy-three registration statements are filed in the fiscal year and the market’s machinery is closing on Wednesdays to clear its own paper. Utility new money in 1968 reads as it did in 1963 — the growth story a conservative house can buy without apology; the era has changed around it at full speed, and the circular has not.",
+   "citation": "Securities and Exchange Commission, Dec 1968 (Cohen) · Moody’s Manual, 1969",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1968-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1968-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The Wednesday closings: the desk’s certificates for every line of its book move by hand through a market shut one day a week against its own backlog — the era’s texture falling on the sound paper exactly as it fell on the promotions. Coupons paid at every date; the bonds stand at par."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "conglomerate-convertible-1969",
+   "catalogRef": "E4-14",
+   "name": "A Conglomerate Convertible Debenture",
+   "instrumentLine": "Subordinated Convertible Debentures of a Mid-Rank Acquiring Company",
+   "offerDate": "1969-01-01",
+   "closingDate": "1969-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A subordinated convertible debenture of a mid-rank acquiring company — the class’s own paper, sold into the class’s own fall: a coupon below the issuer’s straight-debt cost, a conversion premium stated against a share price already halved from its 1967–1968 high, and an indenture behind a bank line and senior notes. A house that reads the debenture as a bond on the subsidiaries, rather than as a cheap share, reads it as the record will resolve it.",
+   "citation": "Moody’s Manual, 1970 · Commercial and Financial Chronicle, 1969",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1969-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The debenture books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The conversion value gone with the shares: the paper is marked to its bond floor, the desk’s retained debenture carried below par through the trough."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-06-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The issuer pays its coupons from operating earnings, and the paper recovers toward par as the era’s surviving acquirers become operating companies again."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "The holder whole in income and near whole in principal at the era’s end, the conversion right worthless — the seniority lesson in the class’s own paper: in a promotion, the desk’s place in the capital structure was worth more than the desk’s opinion of the promotion."
+    }
+   ]
+  },
+  {
+   "id": "penn-central-financing-1969",
+   "catalogRef": "E4-15",
+   "name": "A Penn Central Financing Participation",
+   "instrumentLine": "Participation in a Financing of the Penn Central Transportation Company",
+   "offerDate": "1969-01-01",
+   "closingDate": "1969-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a financing of the Penn Central Transportation Company — formed February 1, 1968 by the merger of the Pennsylvania and the New York Central, the nation’s largest railroad and its sixth-largest corporation: in 1969 the bluest of blue chips, a name under which this desk’s predecessors sold bonds for a century. The skepticism is in the same record: the merger joined two declining roads, the holding company is spending the credit on diversification, and the short-term market is carrying a railroad. A house that reads the maturity schedule rather than the name has the record’s question entire.",
+   "citation": "Goldman, Sachs and Company (house history: Penn Central), 1970 · Sobel, The Fallen Colossus, 1977",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1969-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The merged road’s reported course: the merger’s promised savings unarriving, the passenger losses continuing, the holding company’s diversification proceeding on the railroad’s credit — a company borrowing short against assets it cannot sell."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1970-06-21",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The filing this day, under Section 77: the largest corporate failure in American history to this date, more than eighty million dollars of commercial paper in default, and the market’s discovery, in a weekend, that the sixth-largest corporation in the country had been a liquidity structure. The Federal Reserve answers through the discount window."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 125000,
+     "feeCents": 0,
+     "note": "The retained participation stands in the reorganization as a creditor’s claim at a fraction of its face, the road running under trustees into the government’s eventual settlement of the Northeast railroads, which stands in Era 5’s book."
+    }
+   ]
+  },
+  {
+   "id": "hot-issue-1969",
+   "catalogRef": "E4-16",
+   "name": "A Hot Issue of 1969",
+   "instrumentLine": "First Public Offering of a Small Unseasoned Company",
+   "offerDate": "1969-01-01",
+   "closingDate": "1969-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering of a small, unseasoned company of the fiscal 1968–1969 crop’s second year — the same documented population as the peak crop, two thousand one hundred and seventy-one issues across the two fiscal years — sold now into a market already falling, its first-day premium the last of the crop’s certainties. By 1969 the contemporary view has itself split: the Commission publicly concerned, the speculative public still subscribing, and the careful houses withdrawing from the calendar.",
+   "citation": "Journal of Financial and Quantitative Analysis (unseasoned issues study), 1968–1969 · Securities and Exchange Commission (hot issues investigation), 1972",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1969-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1969-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The premium narrowing as the calendar thins: the retained allotment is marked down through the autumn."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The break: the allotment is carried to a fraction, the issuer’s name dormant or delisted by the era’s middle years."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-1970",
+   "catalogRef": "E4-17",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of a Mid-Sized Industrial Company, Registered and Withdrawn",
+   "offerDate": "1970-03-01",
+   "closingDate": "1970-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A registration filed and priced in the spring of 1970 for a mid-sized industrial issuer of the kind the 1968 calendar would have absorbed in a week. In the spring the postponements read, week by week, as weather; by the autumn they will read as climate.",
+   "citation": "Ibbotson, Sindelar, and Ritter, Journal of Applied Corporate Finance, 1988 · Securities and Exchange Commission, 1970",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "1970-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Postponed, and postponed again, as the market fell through May: the sale has not occurred, and no fees stand earned."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1970-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The registration is withdrawn, the Penn Central filing having closed the calendar to all but the strongest names: the desk’s commitment is released whole — nothing lost and nothing made, the record standing as the era’s negative space, the year the desk’s living was not made."
+    }
+   ]
+  },
+  {
+   "id": "wal-mart-offering-1970",
+   "catalogRef": "E4-18",
+   "name": "Wal-Mart Stores, Inc.",
+   "instrumentLine": "300,000 Shares of Common Stock at $16.50 a Share",
+   "offerDate": "1970-10-01",
+   "closingDate": "1970-10-01",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Sam Walton’s discount chain, of Bentonville, Arkansas — grown from a single five-and-ten of 1945 and a first Wal-Mart store of 1962 — offers three hundred thousand shares at sixteen dollars and a half, net proceeds about three million dollars, through Stephens Inc. of Little Rock and White, Weld and Company of New York, leading a group of forty-four investment firms, this house one among them. The offering was planned for May and was delayed by the spring’s break: in October 1970 Wal-Mart reads as a regional discount chain of some dozens of stores in five states, offered to a market that has just buried the glamour names. The verifiable assets are the stores’ turnover and a founder who counts his costs in public.",
+   "citation": "Wal-Mart Stores, Inc. (stock split and offering history), 1970 · The Wall Street Journal, 1970",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1970-10-01",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1971-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The shares are carried through the market’s flat aftermath at modest marks: nothing in the record of these years distinguishes the holding from any small regional growth name."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1972-08-25",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The shares are listed on the New York Stock Exchange this day."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-03-15",
+     "valueAfterCents": 575000,
+     "feeCents": 0,
+     "note": "The first dividend is declared this month."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end — a sound small company compounding through the era’s worst market."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-bond-1970",
+   "catalogRef": "E4-19",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money Bonds of an Operating Utility",
+   "offerDate": "1970-01-01",
+   "closingDate": "1970-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money bond issue of an operating utility, of the shrunken calendar of the collapse year — the paper that still sold when almost nothing else did, sold to the era’s frightened bid at the era’s new yields. Utility new money in 1970 reads as refuge, and is bought as refuge by a market that has learned the price of excitement.",
+   "citation": "Moody’s Manual, 1971 · Commercial and Financial Chronicle, 1970",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1970-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-05-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The Consolidated Edison omission’s weeks: the class’s marks have fallen, this issuer’s service beneath them uninterrupted, its coupons paid at every date through the era’s second fall."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "lockheed-guaranteed-credit-1971",
+   "catalogRef": "E4-20",
+   "name": "The Lockheed Guaranteed Credit",
+   "instrumentLine": "Participation in the Bank Credit Under the Emergency Loan Guarantee Act",
+   "offerDate": "1971-08-09",
+   "closingDate": "1971-09-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Participation in the Guaranteed Bank Credit",
+   "offerCopy": "Lockheed’s financing is a bank credit under federal guarantee, not a syndicate circular, and the desk’s line is a participation in that credit of the kind a house of this size takes through its bank: the Emergency Loan Guarantee Act, signed this day, stands a federal guarantee of up to two hundred and fifty million dollars of private bank loans behind the country’s largest defence contractor, after the era’s closest congressional debate on a corporate rescue. A careful house can verify the statute and the guarantee; what it cannot verify is the policy’s future, which is the credit’s real foundation.",
+   "citation": "Emergency Loan Guarantee Act, Public Law 92-70, Aug 1971 · General Accounting Office, Report B-169300, 1972",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1971-09-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The participation was taken, and the participation fee landed: the credit agreement stands dated August 30, and the Guarantee Board agreed to the guarantee on September 14."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1972-09-30",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "A hundred and thirty million dollars stands borrowed under the guarantee this day, on the General Accounting Office’s report — the rescue drawn, not merely authorized."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The credit performs; the authorized ceiling steps down on the statute’s own schedule toward seventy million at the end of 1974."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The participation stands whole, serviced under the guarantee, the borrower a going concern at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "intel-offering-1971",
+   "catalogRef": "E4-21",
+   "name": "Intel Corporation",
+   "instrumentLine": "Initial Public Offering at $23.50 a Share",
+   "offerDate": "1971-10-13",
+   "closingDate": "1971-10-13",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A three-year-old semiconductor house of the second rank — founded in 1968 by Robert Noyce and Gordon Moore from Fairchild Semiconductor — offers its shares to the public for the first time at twenty-three dollars and a half, raising about six and eight-tenths million dollars, among the first companies listed on the new NASDAQ system of this year. The verifiable assets are the founders’ records and the 1103 memory chip’s adoption.",
+   "citation": "Intel Corporation (investor record: the 1971 offering), 1971 · Intel Corporation (company history), 1968–1974",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1971-10-13",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the company’s first profit, about a million dollars, stands in its 1971 record, its revenues of nine and four-tenths million doubling the year before."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1971-11-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The 4004 microprocessor is introduced this month — a calculator contract’s by-product, and read as one; the stage states the event without importing its future into 1971’s price."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-06-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The bear market in the technology names: the retained allotment is carried through it on a company whose business the record shows growing through it — the 8008 followed the 4004 in April 1972."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The retained stake stands below cost at the era’s end, the concession banked at closing — the era’s forward lesson in its smallest form: the most consequential offering in this book raised six and eight-tenths million dollars, and no circular in the era said so."
+    }
+   ]
+  },
+  {
+   "id": "mortgage-reit-1972",
+   "catalogRef": "E4-22",
+   "name": "A Mortgage Real Estate Investment Trust",
+   "instrumentLine": "Shares of a Bank-Sponsored Mortgage Real Estate Investment Trust, Sold Through Dealers",
+   "offerDate": "1972-01-01",
+   "closingDate": "1972-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Dealer in a Continuing Distribution",
+   "offerCopy": "A participation in the shares of a mortgage real estate investment trust of the bank-sponsored form — the era’s fastest-growing security class, its assets risen from about a billion dollars in 1969 toward twenty billion — lending short-term construction and development money at the era’s highest yields, its borrowings short and its loans shorter in name than in fact. The trust shares are sold through dealers in a distribution of the fund form, and the closing named here is the desk’s initial allotment. The skepticism is in the same record: the structure’s soundness requires building never to stop.",
+   "citation": "American Institute for Economic Research, Research Reports, Sep 1974 · Commercial and Financial Chronicle, 1972",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1972-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The dealer concession landed from the initial allotment."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-06-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The distributions paid at their advertised rates: the retained allotment stands at a premium on the class’s growth figures."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-12-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The Kassuba Realty failure this month — owing about a hundred and ten million dollars to twelve real estate investment trusts — and the class’s marks are breaking."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 125000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a fraction of cost at the era’s end, the trust’s development loans in workout, its short borrowings renewed at the banks’ pleasure — the era’s income lesson entire: the yield was the risk, stated as a rate."
+    }
+   ]
+  },
+  {
+   "id": "hot-issue-revival-1972",
+   "catalogRef": "E4-23",
+   "name": "A Hot Issue of the Revival",
+   "instrumentLine": "First Public Offering of a Small Unseasoned Company",
+   "offerDate": "1972-01-01",
+   "closingDate": "1972-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering of a small, unseasoned company of the revival crop — five hundred and sixty-two offerings in 1972 against three hundred and ninety-one in 1971 — sold into a market that has relearned appetite and not yet relearned fear. In 1972 the new-issue trade reads as convalescence: smaller deals, real companies, prices a house can argue for.",
+   "citation": "Ibbotson, Sindelar, and Ritter, Journal of Applied Corporate Finance, 1988 · The Wall Street Journal, 1972",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1972-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1972-11-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The premium taken: the retained allotment stands above cost at the Industrial Average’s November crossing above one thousand, the first in the era."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The second fall: the retained allotment is carried below cost at the era’s end, the issuer a going concern of the diminished kind the revival produced — the concession banked, the stake under water, the company alive."
+    }
+   ]
+  },
+  {
+   "id": "consolidated-edison-bond-1973",
+   "catalogRef": "E4-24",
+   "name": "A Consolidated Edison Bond Participation",
+   "instrumentLine": "Participation in a Bond Financing of the Consolidated Edison Company of New York",
+   "offerDate": "1973-01-01",
+   "closingDate": "1973-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a bond financing of the Consolidated Edison Company of New York — the largest utility in the country financing the largest construction programme in its history, against rising fuel costs. The skepticism is in the same record: the company’s rates lag its costs by regulatory design, its fuel is oil — some eighty-five percent of its generating capacity — and its construction is nuclear in the year the country’s temper on both is turning.",
+   "citation": "Federal Reserve Bank of San Francisco, Economic Letter, May 1974 · Brimmer (Federal Reserve remarks), May 1974 · Consolidated Edison Company (case record), 1974",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1973-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1973-10-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The embargo: the company’s fuel bill doubles against a rate structure the regulators will not move at the same speed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-04-23",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The quarterly dividend is omitted this day — the first omission since 1885 — and the company’s bonds are cut from BBB to BB the same day, below investment grade; utility share prices fall fifteen percent and more in the weeks following. The desk’s bonds are marked with the class’s fallen paper."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1974-06-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The state’s purchase of two unfinished generating plants for six hundred and twelve million dollars stands in the record as the resolution’s form; the company’s service to its bondholders continues beneath the marks."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The holder whole in principal standing and in the company’s continued service at the era’s end: the wound was to the equity and to the marks, and the bondholder’s injury was price, not payment."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1974",
+   "catalogRef": "E4-25",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against New Freight Equipment",
+   "offerDate": "1974-01-01",
+   "closingDate": "1974-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against new freight equipment — the desk’s oldest line, sold in the era’s worst year at the era’s highest yields on the class, into a calendar of a hundred and five offerings’ scarcity in which sound secured paper is nearly the only paper a small house is offered. In 1974 the equipment certificate reads as it did in 1932 and in 1950: the paper a house buys when it has stopped believing circulars.",
+   "citation": "Moody’s Manual, 1975 · Commercial and Financial Chronicle, 1974",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1974-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed; the serials stand paid from the closing."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1974-12-31",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials retiring on schedule at par, the era closing as Era 3 closed and Era 1 opened — on the desk’s oldest lesson, in the year the lesson was worth most: the collateral was the security, the serials were the schedule, and neither had ever required the market to agree."
+    }
+   ]
+  }
+ ]
+}

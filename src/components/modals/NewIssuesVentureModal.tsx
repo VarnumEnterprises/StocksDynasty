@@ -840,9 +840,9 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                 </thead>
                 <tbody>
                   {state.ventureBook.holdings.map((h) => {
-                    const rec = data.ventureCatalog.find(
-                      (v) => v.id === h.ventureID
-                    );
+                    const rec =
+                      h.record ??
+                      data.ventureCatalog.find((v) => v.id === h.ventureID);
                     if (!rec) return null;
                     return (
                       <tr key={h.ventureID}>
