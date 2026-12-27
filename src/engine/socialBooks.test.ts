@@ -63,6 +63,7 @@ function loadCenturyData(): LoadedEraData {
     clientRoster: read(`era${era}-clients.json`) as EraClientRosterFile,
     circleRoster: read(`era${era}-circle.json`),
     rivalsRoster: read(`era${era}-rivals.json`),
+    ventureCatalog: read(`era${era}-ventures.json`),
   }));
   const descriptions = read(
     "company-descriptions-trial.json"

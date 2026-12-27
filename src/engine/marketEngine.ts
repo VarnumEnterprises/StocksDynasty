@@ -18,18 +18,22 @@ import {
   seedClientBook,
 } from "./clientBook";
 import {
-  ERA1_VENTURE_CATALOG,
-  convertPackOffering,
+  convertPackOfferings,
   createEmptyNewIssuesBook,
   createEmptyVentureBook,
   decideOfferingAllotment,
   decideVentureCatalogCircular,
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
+  normalizeVentureCatalog,
   reconcileNewIssuesStep,
   reconcileVentureBookStep,
-  resolvePackOfferings,
 } from "./offeringsAndVentures";
+import {
+  RETIRED_OFFERING_TERMS,
+  RETIRED_VENTURE_TERMS,
+  reconstructRetiredRosterOffering,
+} from "./legacyTerms";
 import {
   HEAD_BROKER_ID,
   HEAD_BROKER_NAME,
@@ -657,7 +661,8 @@ export function indexEraData(
   descriptions: CompanyDescriptionsFile,
   clientRoster: EraClientRosterFile = DEFAULT_ERA1_CLIENT_ROSTER,
   circleRosterRaw?: unknown,
-  rivalsRosterRaw?: unknown
+  rivalsRosterRaw?: unknown,
+  ventureCatalogRaw?: unknown
 ): LoadedEraData {
   const companiesById: Record<string, CompanyRecord> = {};
   for (const c of pack.companies) {
@@ -715,8 +720,16 @@ export function indexEraData(
     actionsById,
     descriptionsById,
     clientRoster,
-    offerings: resolvePackOfferings(pack),
-    ventureCatalog: ERA1_VENTURE_CATALOG,
+    // Step 9 — Population Provenance: the desk reads the pack's
+    // own offering records and nothing else; a pack carrying
+    // none (Era 1's among them) stands with an empty desk.
+    offerings: convertPackOfferings(
+      (pack as { offerings?: unknown }).offerings
+    ),
+    ventureCatalog: normalizeVentureCatalog(
+      ventureCatalogRaw,
+      eraNumberOfPack(pack)
+    ),
     benchmarkSeries: pack.benchmarkSeries ?? null,
     // The social registers (Step 8 — Social Books): the pack's own
     // era's circle and rivals registers, where the caller carries
@@ -786,6 +799,8 @@ export interface EraChainInput {
   circleRoster?: unknown;
   /** The era's rivals register file (eraN-rivals.json), as parsed JSON (Step 8); absent reads as an empty register. */
   rivalsRoster?: unknown;
+  /** The era's venture register file (eraN-ventures.json), as parsed JSON (Step 9 — Population Provenance); absent reads as an empty register. */
+  ventureCatalog?: unknown;
 }
 
 function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
@@ -896,17 +911,17 @@ export function mergeClientRosters(
  * - News decks merge whole; every read of the paper is gated
  *   by date, so no headline stands readable before its morning.
  * - The client roster merges under its own win rule (above).
- * - Offerings stand as the packs and the desk's own record
- *   carry them: Era 1's synthesized desk (the build's standing
- *   form), and the two compiled pack records — Varnum
- *   Enterprises (Era 6) and MCK Records (Era 8) — converted from
- *   the pack schema. No offering is synthesized for a later era:
- *   the verified population fills era by era (Step 9 owns that
- *   provenance), and an invented population is exactly what
- *   Decision 240's machinery waits on data for.
- * - The venture catalog stands as the desk's own catalog,
- *   Era 1's book with the two ported loan records whose stages
- *   run the century (Step 9 owns the full per-era catalogs).
+ * - Offerings stand as the packs carry them and nothing else
+ *   (Step 9 — Population Provenance): the two compiled pack
+ *   records — Varnum Enterprises (Era 6) and MCK Records
+ *   (Era 8) — converted from the pack schema, figures untouched.
+ *   No offering is synthesized for any era: the verified
+ *   population fills era by era, and an invented population is
+ *   exactly what Decision 240's machinery waits on data for.
+ * - The venture catalog stands as the settled per-era registers
+ *   (Step 9), normalized into one century catalog: the three
+ *   R-3 records' stages run the century inside it, and every
+ *   era's circulars stand on their own dates.
  *
  * The merged data carries the nine era segments, and the weekly
  * step reads them at the changeovers: the incoming pack takes
@@ -980,18 +995,20 @@ export function indexCenturyData(
     });
   }
 
-  // The desk's offerings: Era 1's standing synthesized desk, and
-  // the compiled pack records wherever a pack carries them,
-  // converted from the pack schema with figures untouched.
+  // The desk's offerings (Step 9 — Population Provenance): the
+  // compiled pack records wherever a pack carries them, Era 1
+  // included, converted from the pack schema with figures
+  // untouched — and nothing else. No era's desk is synthesized:
+  // the trial chain carries exactly two records (Varnum
+  // Enterprises in Era 6, MCK Records in Era 8), and the eras
+  // without population stand empty until the Data research
+  // fills them (Decision 240).
   for (const input of sorted) {
-    if (eraNumberOfPack(input.pack) === 1) {
-      offerings.push(...resolvePackOfferings(input.pack));
-    } else if (input.pack.offerings && input.pack.offerings.length > 0) {
-      for (const raw of input.pack.offerings as unknown[]) {
-        const converted = convertPackOffering(raw);
-        if (converted) offerings.push(converted);
-      }
-    }
+    offerings.push(
+      ...convertPackOfferings(
+        (input.pack as { offerings?: unknown }).offerings
+      )
+    );
   }
   offerings.sort((a, b) => a.offeringDate.localeCompare(b.offeringDate));
 
@@ -1037,7 +1054,13 @@ export function indexCenturyData(
     descriptionsById,
     clientRoster: mergeClientRosters(sorted.map((e) => e.clientRoster)),
     offerings,
-    ventureCatalog: ERA1_VENTURE_CATALOG,
+    // The venture registers of every era in the chain, normalized
+    // in era order (Step 9): one catalog for the century, as the
+    // source's own whole-catalog list stands — a holding taken in
+    // any era resolves against its record in every later one.
+    ventureCatalog: sorted.flatMap((input) =>
+      normalizeVentureCatalog(input.ventureCatalog, eraNumberOfPack(input.pack))
+    ),
     // The social registers (Step 8 — Social Books), kept per era:
     // the circle deals from the standing era's register and the
     // street is dealt from the founding era's, so the registers
@@ -4153,6 +4176,62 @@ export function ensureFullGameBooks(
           true
         ),
     };
+  }
+  // Step 9 — Population Provenance: a save written before this
+  // step holds standings taken under the population the engine
+  // authored in its own code, and those standings carry no terms
+  // of their own. The door seats each taken standing's record
+  // into the save, so the standing settles on the terms it was
+  // taken under, entire. A venture holding seats from the
+  // retired catalog's terms of record first (the annex in
+  // legacyTerms.ts — the standings were taken under those
+  // records, stage ids and all), then from the standing register
+  // where the record stands there. An offering decision seats
+  // from the retired desk's terms, from the packs' own standing
+  // records where the offering stands there still, or — for the
+  // retired desk's generated roster offerings — from a
+  // reconstruction off the decision's own figures and the
+  // company's own record. No cent moves at the seating and no
+  // figure is repriced: the seated record is the standing's own
+  // past, carried forward. A save whose standings all carry
+  // their terms passes this door untouched.
+  {
+    let seatedAny = false;
+    const nextHoldings = next.ventureBook.holdings.map((h) => {
+      if (h.record) return h;
+      const terms =
+        RETIRED_VENTURE_TERMS.find((v) => v.id === h.ventureID) ??
+        data.ventureCatalog.find((v) => v.id === h.ventureID);
+      if (!terms) return h;
+      seatedAny = true;
+      return {
+        ...h,
+        record: { ...terms, stages: terms.stages.map((s) => ({ ...s })) },
+      };
+    });
+    const nextDecisions = next.newIssuesBook.decisions.map((d) => {
+      if (d.action !== "taken" || d.offering) return d;
+      const terms =
+        RETIRED_OFFERING_TERMS.find((o) => o.id === d.offeringID) ??
+        data.offerings.find((o) => o.id === d.offeringID) ??
+        reconstructRetiredRosterOffering(data, d);
+      if (!terms) return d;
+      seatedAny = true;
+      return {
+        ...d,
+        offering: {
+          ...terms,
+          stages: terms.stages?.map((s) => ({ ...s })),
+        },
+      };
+    });
+    if (seatedAny) {
+      next = {
+        ...next,
+        ventureBook: { ...next.ventureBook, holdings: nextHoldings },
+        newIssuesBook: { ...next.newIssuesBook, decisions: nextDecisions },
+      };
+    }
   }
   return next;
 }

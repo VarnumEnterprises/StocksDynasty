@@ -1,0 +1,1065 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 7,
+ "source": "The settled Era 7 venture catalog (ERA7-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra7VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-2000",
+   "catalogRef": "E7-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "2000-01-01",
+   "closingDate": "2000-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of a calendar in which three hundred and eighty operating-company offerings of every kind will be made this year if the present pace holds — the paper that still sells when the calendar runs at full career, at yields the famine years would have recognized. Utility new money in 2000 reads as refuge at a price, as it read in 1975 and in 1988, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 2001",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2000-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-10-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The crisis autumn: the marks have fallen with every long instrument in the country, the coupons paid beneath them at every date."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the desk’s steadiest line opens its seventh era as it opened its sixth."
+    }
+   ]
+  },
+  {
+   "id": "palm-offering-2000",
+   "catalogRef": "E7-02",
+   "name": "Palm, Inc.",
+   "instrumentLine": "23,000,000 Shares at $38 a Share",
+   "offerDate": "2000-03-02",
+   "closingDate": "2000-03-02",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Palm — the handheld-computer business of 3Com, maker of the Palm Pilot line — offers twenty-three million shares at thirty-eight dollars, raising eight hundred and seventy-four million, about five percent of the company, at an underwriting discount of a dollar and ninety-nine and a half cents a share. The handheld future entire, on the season’s reading: the device in every executive’s pocket, a parent giving the public its first small taste of it — and the record’s counterweight is arithmetic any house can do: the parent still holds about ninety-five percent of this company, and the part and the whole cannot both be priced as the season will price them.",
+   "citation": "Palm, Inc. (prospectus, Form 424B4), Mar 2000 · Lamont and Thaler (Palm–3Com record), 2003 · WilmerHale (First Quarter 2000 IPO Report), Apr 2000",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2000-03-02",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the shares opened at a hundred and sixty-five dollars and closed their first day at ninety-five dollars and six cents, the company valued at about fifty-three billion — more than its parent entire."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2000-03-31",
+     "valueAfterCents": 590395,
+     "feeCents": 0,
+     "note": "The shares stand at forty-four dollars and eighty-seven cents at the quarter’s end, down more than half from their first close in four weeks."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-08-15",
+     "valueAfterCents": 7895,
+     "feeCents": 0,
+     "note": "The shares stand at about sixty cents: the retained allotment is carried at the bust’s own marks."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 75000,
+     "feeCents": 0,
+     "note": "The holding stands at a fraction of cost at the era’s end, on a company still alive as a small maker in a market the telephone is absorbing: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "att-wireless-offering-2000",
+   "catalogRef": "E7-03",
+   "name": "AT&T Wireless Group",
+   "instrumentLine": "Shares Offered as a Tracking Stock, an Offering of About $10.6 Billion",
+   "offerDate": "2000-04-01",
+   "closingDate": "2000-04-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "AT&T Wireless Group — the wireless business of AT&T, offered to the public as a tracking stock in the parent’s separation of it — in an offering of about ten billion six hundred million, the largest initial public offering in the country’s history to this date. The boom’s certificate of soundness in reverse, on the season’s reading: a real network, real subscribers, a household name, sold at a record size — and the skepticism is the calendar’s own: the record size is achieved by a parent separating its growth business at the top of that business’s market, six weeks after the Nasdaq’s peak, into a market already falling.",
+   "citation": "AT&T Wireless Group (offering record), Apr 2000 · Visa Inc. (offering accounts, on the record surpassed), Mar 2008",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2000-04-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed — on the largest sale yet made."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The telecom bust: the retained allotment is carried through the class’s collapse, on a carrier whose subscribers grow through the same years its paper falls."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2004-12-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The business is sold to Cingular Wireless this year and absorbed, the holding converted at the sale’s terms and ending as a separate name."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The concession won at closing on the largest sale yet made, the retained stake ending in an acquisition at terms below the season that sold it, the business standing inside its buyer: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "pets-com-offering-2000",
+   "catalogRef": "E7-04",
+   "name": "Pets.com, Inc.",
+   "instrumentLine": "7,500,000 Shares at $11 a Share",
+   "offerDate": "2000-02-11",
+   "closingDate": "2000-02-11",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Pets.com — the online pet-supplies seller, founded in 1998, famous for a sock-puppet mascot and a Super Bowl advertisement — offers seven million five hundred thousand shares at eleven dollars. The wire’s claim on a great category, on the season’s reading: pet supplies, bought by devoted owners, in a market measured in tens of billions — and the record’s counterweight stands in the same circular: the company sells heavy goods cheap and ships them dear, at prices below its cost of delivery, and its most valuable asset, by its own marketing’s account, is a puppet.",
+   "citation": "Pets.com, Inc. (company record), 2000 · Contemporary accounts (liquidation), Nov 2000",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2000-02-11",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2000-08-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The retained allotment is carried down through the spring and summer as the company’s cash burns on the schedule its own circular printed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2000-11-09",
+     "valueAfterCents": 10000,
+     "feeCents": 0,
+     "note": "The company is out of business this day, nine months after its offering, its board having adopted a plan of liquidation on the fourth: the retained participation stands as a shareholder’s claim at a fraction of cost approaching nothing. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "internet-crop-2000",
+   "catalogRef": "E7-05",
+   "name": "The Internet Crop of 2000",
+   "instrumentLine": "Shares of a Representative Internet Offering of the 2000 Calendar",
+   "offerDate": "2000-01-01",
+   "closingDate": "2000-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a representative internet offering of the year’s calendar — three hundred and eighty operating-company offerings this year, at an average first-day return of about fifty-six percent, two hundred and sixty-one of them technology offerings, of which fourteen percent are profitable at their offerings. An internet offering reads, in its first season, as the era’s standing product entire — and a calendar of three hundred and eighty offerings at a fifty-six percent average first day is itself a venture fact, whatever any single name in it proves to be.",
+   "citation": "Ritter (IPO statistics and technology table), 2026 · Federal Reserve (Nasdaq series, peak and trough), 2000–2002",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2000-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-10-09",
+     "valueAfterCents": 110000,
+     "feeCents": 0,
+     "note": "The index’s trough this day: the Nasdaq stands down about seventy-eight percent from its March 2000 peak, about five trillion of market value gone, and the crop stands at the era’s low entire."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "Fees won at closing across the crop, the retained stakes in the main standing at a fraction of their first seasons’ marks, the survivors standing among the era’s great names: a mixed record, by the class’s own arithmetic."
+    }
+   ]
+  },
+  {
+   "id": "telecom-high-yield-debenture-2001",
+   "catalogRef": "E7-06",
+   "name": "A Telecom High-Yield Debenture",
+   "instrumentLine": "Original-Issue High-Yield Debentures of a Telecom Carrier, Placed by Negotiation",
+   "offerDate": "2001-01-01",
+   "closingDate": "2001-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "An original-issue high-yield debenture of the telecom build-out’s refinancing season — the carriers and fibre builders of the last decade rolling their construction debt into a market that has stopped believing the construction’s revenue, at yields that admit the doubt and pay for it in the same coupon. A survivor’s market in reverse, on the season’s reading: the form disgraced a second time in a decade, its paper cheap, its issuers’ assets real and gleaming in the ground — and the demand the fibre was built for is real, and will arrive; what the bond has bought is the capital structure’s timetable, not the technology’s.",
+   "citation": "Federal Reserve Bank of Cleveland (high-yield record), 1990–2002 · Contemporary accounts (Global Crossing filing), Jan 2002",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2001-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-01-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "Global Crossing files this month, among the largest bankruptcies in the country’s history to this date: the class’s marks stand in one carrier’s balance sheet, revealed as such in a season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The cohort’s paper stands carried through the default wave of 2001 and 2002 to a fraction of cost in the main, on a class whose fibre, sold out of the bankruptcies at cents, carries the next decade’s traffic whole: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "energy-trader-paper-2001",
+   "catalogRef": "E7-07",
+   "name": "Enron Corporation",
+   "instrumentLine": "A Participation in the Paper of the House’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2001-01-01",
+   "closingDate": "2001-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the short-term and term paper standing behind a great energy-trading house — Enron Corporation of Houston, the country’s seventh-largest company by revenue, named its most innovative company six years running, its trading floors the model of the deregulated energy market. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank, in the house’s financing chain. The future of energy itself, on the season’s reading: an asset-light trader among asset-heavy utilities — and for any house that traces the related parties in its filings, the profits stand where the losses have been put, in entities its chief financial officer runs.",
+   "citation": "Securities and Exchange Commission (Enron record), 2001–2002 · Contemporary accounts (filing, $63.4 billion of assets), Dec 2001",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2001-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2001-11-08",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The house restates four years of profits this day, its earnings shown to have stood in partnerships it controlled and did not consolidate, a six hundred and eighteen million quarterly loss having been reported on the sixteenth of October: the partnerships’ disclosure stands entire."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2001-12-02",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The house files Chapter 11 this day, with about sixty-three billion four hundred million of assets, the largest bankruptcy in American history to this date: the retained line stands as a creditor’s claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2001",
+   "catalogRef": "E7-08",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Withdrawn",
+   "offerDate": "2001-09-01",
+   "closingDate": "2001-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed and road-shown into the market the bust has already halved — a calendar that will make eighty offerings for the year entire against three hundred and eighty the year before. The desk’s commitment stands allotted and uncalled. In this season the postponements read, day by day, as weather.",
+   "citation": "Ritter (IPO statistics), 2026 · Contemporary accounts (exchange closure and reopening), Sep 2001",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2001-09-17",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The exchanges reopen this day, having stood closed for four trading days after the eleventh — the longest closure in the desk’s records, stated as a closure and not a fall — and the sale is postponed, and postponed again: it has not occurred, and no fees stand earned."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2001-12-31",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering is withdrawn unpriced, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s first never-closed line."
+    }
+   ]
+  },
+  {
+   "id": "long-distance-carrier-paper-2002",
+   "catalogRef": "E7-09",
+   "name": "WorldCom, Inc.",
+   "instrumentLine": "A Participation in the Debt of the House’s Financing Chain, Taken Through the Desk’s Bank",
+   "offerDate": "2002-01-01",
+   "closingDate": "2002-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Financing-Chain Participation",
+   "offerCopy": "A small participation in the debt standing behind the country’s second-largest long-distance carrier — WorldCom, built by acquisition into a telecommunications giant, its shares once among the market’s standing growth names. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank, in the house’s financing chain. A fallen giant at a survivor’s price, on the season’s reading: the telecom bust’s largest living carrier, its troubles the industry’s troubles — and a carrier whose costs are its business is reporting margins its competitors, paying the same costs, cannot approach.",
+   "citation": "Securities and Exchange Commission (WorldCom record), Jun 2002 · Contemporary accounts (filing, about $107 billion of assets), Jul 2002 · Sarbanes-Oxley Act (Public Law 107-204), Jul 30, 2002",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2002-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2002-06-25",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The company discloses this day that about three billion eight hundred million of ordinary operating costs — line costs, the fees a carrier pays to use other carriers’ networks — have been recorded as capital investment, inflating its profits by the same amount."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2002-07-21",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The company files Chapter 11 this day, with about a hundred and seven billion of assets, the largest bankruptcy in American history, taking the record Enron held for seven months: the retained line stands as a creditor’s claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-2002",
+   "catalogRef": "E7-10",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives and Freight Cars",
+   "offerDate": "2002-01-01",
+   "closingDate": "2002-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against diesel locomotives and freight cars — the form in its eighth decade on this desk’s books, sold in the fraud season’s year at the era’s yields. The trustee holds the equipment, and the road pays for its equipment or stops running: the paper a house buys when it has stopped believing circulars, as it read in 1932, in 1950, in 1977, in 1987, and in 1989.",
+   "citation": "Moody’s Manual, 2003 · Commercial and Financial Chronicle, 2002",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2002-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2005-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serial principal and dividend warrants paid at each maturity to this date: the collateral is the security, in the era of the journal entry as in every era before it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials stand retired or retiring on schedule at par at the era’s end: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "seasoned-shelf-takedown-2003",
+   "catalogRef": "E7-11",
+   "name": "A Seasoned Shelf Takedown",
+   "instrumentLine": "Senior Notes of a Large Seasoned Issuer, Taken Down off a Standing Shelf Registration",
+   "offerDate": "2003-01-01",
+   "closingDate": "2003-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Take-Down",
+   "offerCopy": "A takedown of senior notes of a large seasoned issuer off its standing shelf registration, in the thinnest calendar year of the century’s book since the 1930s — sixty-three offerings entire — when the paper that sells is the paper of houses that have never stopped being able to sell it. Housekeeping at speed in a silent market, on the season’s reading: a great issuer, a standing registration, a price set in an afternoon — and that plainness, in a year of sixty-three offerings, is the form’s whole argument.",
+   "citation": "Ritter (IPO statistics), 2026 · Gao and Ritter (seasoned offering record), 2010",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2003-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The takedown was placed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2005-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The reopening: the class’s marks have recovered with the calendar’s, the line serviced at every date."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: a whole record, and the era’s evidence that the shelf door stood open through its thinnest years entire, on negotiated terms, as a matter of routine."
+    }
+   ]
+  },
+  {
+   "id": "google-offering-2004",
+   "catalogRef": "E7-12",
+   "name": "Google Inc.",
+   "instrumentLine": "19,605,052 Shares at $85 a Share, Priced by Modified Dutch Auction",
+   "offerDate": "2004-08-19",
+   "closingDate": "2004-08-19",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Google — the search company, founded in 1998, profitable and growing at rates its circular prints — offers nineteen million six hundred and five thousand shares at eighty-five dollars, raising about a billion six hundred and seventy million, the company valued at about twenty-three billion at the offering. The price is set by a modified Dutch auction, bids taken from the public through participating brokers, the first range of a hundred and eight to a hundred and thirty-five dollars cut in the offering’s final days. The wire’s toll booth entire, on the season’s reading: a search page, an advertising auction behind it, profits printed in its own statements — and an auction that cuts its price by a third in its final week reads, to the standing houses, as a sale going wrong.",
+   "citation": "Google Inc. (prospectus), Aug 2004 · Choo (Going Dutch: The Google IPO), 2005",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2004-08-19",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2004-08-19",
+     "valueAfterCents": 590176,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at a hundred dollars and thirty-three cents, a gain of about eighteen percent — reported as a disappointment by a press still calibrated to 1999."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end, the company compounding through the era as search became the wire’s standing doorway: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "post-bust-crop-2004",
+   "catalogRef": "E7-13",
+   "name": "The Post-Bust Crop of 2004",
+   "instrumentLine": "Shares of a Representative Offering of the 2004 Calendar",
+   "offerDate": "2004-01-01",
+   "closingDate": "2004-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a representative offering of the reopening’s first full calendar — a hundred and seventy-three offerings this year, at an average first-day return of about twelve percent, the offerings in the main operating companies with revenues, sold under a new statute’s certifications. A new offering reads as work again, on the season’s reading: a prospectus read for its revenues, a roadshow asked about its margins, a first-day gain reported in single figures without embarrassment.",
+   "citation": "Ritter (IPO statistics), 2026 · Sarbanes-Oxley Act (Public Law 107-204), Jul 30, 2002",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2004-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2006-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The crop is carried through the middle years’ rise, at the reopening’s own temper."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "Fees won at closing across the crop, the retained stakes carried through the crisis’s marks at the era’s end, the survivors standing as going companies: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "rule-144a-placement-2005",
+   "catalogRef": "E7-14",
+   "name": "A Rule 144A Private Placement",
+   "instrumentLine": "Restricted Debentures of a Growing Industrial Issuer, Placed Among Qualified Institutions",
+   "offerDate": "2005-01-01",
+   "closingDate": "2005-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A private placement of restricted debentures of a growing industrial issuer, sold without registration under the institutional resale regime of April 30, 1990 — Rule 144A, under which restricted securities are resold freely among qualified institutional buyers. A house of this firm’s size is not itself a qualified buyer at the rule’s hundred-million line, and its line in such a placement stands through its bank’s or its correspondent’s institutional account. The market’s ordinary private form, on the season’s reading: a deal documented for institutions, traded among institutions, priced off the public curve with a discount for its papers.",
+   "citation": "Securities and Exchange Commission (Release No. 33-6862), Apr 1990 · Fordham Law Review, 1992",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2005-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The private market’s peak years: the retained line stands serviced at every date."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The income won at institutional rates, the retained stake standing whole in principal and marked, at the era’s end, in a market that has stopped pricing restricted paper at any spread a holder would accept: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "mastercard-offering-2006",
+   "catalogRef": "E7-15",
+   "name": "MasterCard Incorporated",
+   "instrumentLine": "61,500,000 Shares at $39 a Share",
+   "offerDate": "2006-05-01",
+   "closingDate": "2006-05-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "MasterCard Incorporated — the payments network, owned for its whole life to this morning by the banks that use it — offers sixty-one million five hundred thousand shares at thirty-nine dollars, raising about two billion four hundred million. A toll road offered by its own users, on the season’s reading: the banks selling a network whose volumes compound with the card economy — and the skepticism is the sellers’ identity in reverse from 1999: these sellers are not promoters exiting a story but owners converting an association, and the circular’s volumes are checkable at every register in the country.",
+   "citation": "MasterCard Incorporated (company record), 2006 · Contemporary accounts (MasterCard course, in the Visa offering’s record), Mar 2008",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2006-05-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2006-05-15",
+     "valueAfterCents": 589744,
+     "feeCents": 0,
+     "note": "The shares closed their first day at forty-six dollars, a gain of about eighteen percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-03-14",
+     "valueAfterCents": 2675000,
+     "feeCents": 0,
+     "note": "The shares stand at two hundred and eight dollars and sixty-five cents this day, up about four hundred and thirty-five percent from the offering price."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end, the network extending no credit itself and standing among the crisis’s few financial names above their marks: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "automatic-shelf-takedown-2006",
+   "catalogRef": "E7-16",
+   "name": "An Automatic Shelf Takedown",
+   "instrumentLine": "Senior Notes of a Well-Known Seasoned Issuer, Taken Down off an Automatic Shelf Registration",
+   "offerDate": "2006-01-01",
+   "closingDate": "2006-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Take-Down",
+   "offerCopy": "A takedown of senior notes of a large seasoned issuer off an automatic shelf registration statement — the form the Securities Offering Reform created effective December 1, 2005, under which a well-known seasoned issuer files a shelf that is effective on filing, unallocated as to amount and plan of distribution, and takes paper down at the market’s moment with the fees payable at the takedown. The registration system arriving at the speed of the market it regulates, on the season’s reading: a great issuer, a filing effective before the ink is dry, a price set the same afternoon.",
+   "citation": "Securities and Exchange Commission (Release No. 33-8591, Securities Offering Reform), 2005 · Securities and Exchange Commission (Transition Questions and Answers), Dec 2005",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2006-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The takedown was placed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-10-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The crisis autumn: the retained line stands serviced at every date, its marks fallen with every long instrument in the country."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: a whole record, and the era’s evidence that the shelf door was rebuilt, once, on a dated rule, for the largest issuers in the market — and the desk’s seasoned paper walked through the rebuilt door on the same negotiated terms as through the old one."
+    }
+   ]
+  },
+  {
+   "id": "hca-buyout-paper-2006",
+   "catalogRef": "E7-17",
+   "name": "The HCA Buyout Paper",
+   "instrumentLine": "Acquisition Financing for HCA Inc., Placed by Negotiation",
+   "offerDate": "2006-01-01",
+   "closingDate": "2006-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "The acquisition financing of the buyout of HCA — the country’s largest hospital company — by Bain Capital, Kohlberg Kravis Roberts, Merrill Lynch Global Private Equity, and the Frist family, at fifty-one dollars a share, in a merger valued at about thirty-three billion including about eleven billion seven hundred million of assumed or repaid debt, the largest leveraged buyout in history at its signing. Buyout paper of this size is placed with the underwriters’ institutional network on negotiated terms, and no selling-group circular of the standing kind carries it. The buyout market’s maturity entire, on the season’s reading: a great operating company, a founding family inside the buying group, the market’s leading houses on the financing.",
+   "citation": "HCA Inc. (merger record), 2006 · Contemporary accounts (the 2006 buyout), 2006",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2006-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-06-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The retained stake stands in a private structure, serviced from hospital revenues among the era’s most recession-resistant, its marks a private valuation’s and not a market’s through the crisis."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The income won at the second peak’s rates on the era’s largest name to its date, the retained stake standing illiquid in a loaded structure at the era’s end, the issuer alive and billing: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "structured-mortgage-participation-2006",
+   "catalogRef": "E7-18",
+   "name": "A Structured Mortgage Paper Participation",
+   "instrumentLine": "A Participation in a Collateralized Debt Obligation, Taken Through an Institutional Account",
+   "offerDate": "2006-01-01",
+   "closingDate": "2006-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Structured Participation",
+   "offerCopy": "A participation in a collateralized debt obligation of the housing boom’s peak year — a security assembled from tranches of mortgage-backed securities, themselves assembled from mortgages, the whole sliced into tranches of descending claim and ascending yield, the senior tranches carrying the highest ratings of the rating agencies. A house of this firm’s size holds no direct seat in such a structure’s placement, and the desk’s line stands through a bank’s or a correspondent’s institutional account. The era’s standing compromise entire, on the season’s reading: mortgage yield at a government bond’s rating, diversification printed as mathematics, the agencies’ letters on the cover.",
+   "citation": "Financial Crisis Inquiry Commission (subprime and CDO record), 2011 · Markit (ABX.HE index record), 2006–2008 · Case-Shiller (twenty-city index), Jul 2006",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2006-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The participation was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2006-07-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The Case-Shiller twenty-city house-price index peaks this month, inside the record’s own year, unremarked at the time in any account the desk has read."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-12-15",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "The index’s fall: the BBB-minus series of the 2006 structures stands in the low sixties by late February of this year and in single digits by its end, on the index record."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The retained participation stands at a fraction of cost, on a structure whose senior claims are themselves impaired, the mortgages beneath it defaulting in proportions the offering’s models treated as impossible in combination: a fallen record."
+    }
+   ]
+  },
+  {
+   "id": "equity-office-buyout-paper-2007",
+   "catalogRef": "E7-19",
+   "name": "The Equity Office Buyout Paper",
+   "instrumentLine": "Acquisition Financing for Equity Office Properties Trust, Placed by Negotiation",
+   "offerDate": "2007-02-01",
+   "closingDate": "2007-02-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "The acquisition financing of the Blackstone Group’s purchase of Equity Office Properties Trust — the country’s largest owner of office buildings — at fifty-five dollars and a half a share, in a transaction valued at about thirty-nine billion including assumed debt, closed this month after a bidding contest with Vornado Realty Trust raised the price, the largest buyout yet made at its closing. Real estate itself going private, on the season’s reading: the country’s office stock, a bidding war won by the era’s greatest buyer, rents rising in every market the trust owns in — and the contest has raised the price in public, in weeks, and the debt stands at the contest’s price, not the buildings’.",
+   "citation": "Contemporary accounts (the Equity Office buyout and sales), 2007 · Retrospective accounts (the 2007 exit), 2008",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-02-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The buyer has sold roughly two thirds of the properties within months of the closing, at the boom’s last prices: the best-timed exit of the second peak entire."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The income won, the retained stake standing in a structure two thirds liquidated at the top and one third carried into the fall, the financing’s early paper serviced by the sales: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "fortress-offering-2007",
+   "catalogRef": "E7-20",
+   "name": "Fortress Investment Group LLC",
+   "instrumentLine": "About 34,300,000 Shares at $18.50 a Share",
+   "offerDate": "2007-02-09",
+   "closingDate": "2007-02-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Fortress Investment Group — an alternative asset manager of private equity and hedge funds, founded in 1998 — offers about thirty-four million three hundred thousand shares at eighteen dollars and a half, raising about six hundred and thirty-four million, the first such manager to sell itself to the American public. A new kind of company entire, on the season’s reading: the fees of private funds, made perpetual and public — and the fees stand on funds whose assets are marked by the manager itself, at the top of the greatest credit market in the record, and a buyer of the manager is buying the marks twice over.",
+   "citation": "Fortress Investment Group LLC (offering record), Feb 2007 · Contemporary accounts (first day), Feb 2007",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-02-09",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-02-09",
+     "valueAfterCents": 837838,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at thirty-one dollars, a gain of about sixty-eight percent — the sellers of the second peak’s paper selling themselves, in the peak’s own form."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 125000,
+     "feeCents": 0,
+     "note": "The concession won at closing, the retained stake standing below cost at the era’s end on a going firm, carried down with the whole class of asset managers: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "blackstone-offering-2007",
+   "catalogRef": "E7-21",
+   "name": "The Blackstone Group L.P.",
+   "instrumentLine": "133,333,334 Common Units at $31.00 a Unit",
+   "offerDate": "2007-06-21",
+   "closingDate": "2007-06-21",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Blackstone Group — the largest alternative asset manager of the era, founded in 1985 — offers a hundred and thirty-three million three hundred and thirty-three thousand common units at thirty-one dollars, raising four billion a hundred and thirty-three million, at the top of its range, with a concurrent sale of three billion of non-voting units to an investment vehicle of the People’s Republic of China standing beside the offering, the largest American offering in five years. The private-equity era’s formal monument, on the season’s reading: the firm that took Equity Office at thirty-nine billion in February selling itself in June — and the skepticism is the sellers’ own timing, stated in the same newspapers: the partners are selling at the top of the greatest credit market in the record, and every reader knows it, and buys.",
+   "citation": "The Blackstone Group L.P. (pricing release), Jun 21, 2007 · Contemporary accounts (the offering and valuation), Jun 2007",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-06-21",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the units begin trading on the twenty-second."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-08-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The credit seizure: the offering stands, within six weeks, as the peak’s dated monument entire, the buyout calendar the firm’s own product fed standing shut by the autumn."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The concession won, the retained stake standing below cost and far below its first marks, the issuer standing first in its industry at the era’s end: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "txu-buyout-paper-2007",
+   "catalogRef": "E7-22",
+   "name": "The TXU Buyout Paper",
+   "instrumentLine": "Acquisition Financing for TXU Corporation, Placed by Negotiation",
+   "offerDate": "2007-02-01",
+   "closingDate": "2007-10-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "The acquisition financing of the purchase of TXU Corporation — the Texas electric utility, holding company of the former Dallas Power and Light — by Kohlberg Kravis Roberts, TPG Capital, and Goldman Sachs Capital Partners, agreed this month in a transaction valued at about forty-five billion including assumed debt, the largest leveraged buyout in history, the buyers contributing about eight billion of equity against more than thirty-seven billion of debt. The buyout form’s apotheosis entire, on the season’s reading: a utility, the steadiest cash flows in the market’s oldest industry, taken at the largest size ever financed, by the form’s three greatest houses — and the steadiness is the wager’s collateral, not its substance; the substance is a gas price, and gas prices are not a utility’s to promise.",
+   "citation": "Contemporary accounts (the TXU buyout, $45 billion), Feb 2007 · Retrospective accounts (the deal’s structure), 2014",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-10-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The purchase closed this month, the company renamed Energy Future Holdings at the closing, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The retained stake stands in a private structure whose wager — gas prices — the record shows already turning against it inside the era, the shale fields’ supply rising in the same newspapers that carry the crisis: no default, no restructuring, and no exit stands inside the era."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The income won at the second peak’s fullest rates on the largest name in the form’s history, the retained stake standing illiquid in the most leveraged structure the desk’s books have ever carried, the issuer alive and generating: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "covenant-lite-loan-participation-2007",
+   "catalogRef": "E7-23",
+   "name": "A Covenant-Lite Leveraged Loan Participation",
+   "instrumentLine": "A Participation in a Leveraged Loan Carrying No Maintenance Covenants, Placed by Negotiation",
+   "offerDate": "2007-01-01",
+   "closingDate": "2007-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Placement",
+   "offerCopy": "A participation in a leveraged loan of the buyout market’s peak year — a loan to a leveraged borrower carrying no maintenance covenants, the lender’s standing right to test the borrower’s condition quarterly surrendered at the form’s own altar, in the year covenant-lite issuance reaches about a hundred and eight billion, against about a billion six hundred million in 2005. The borrower’s market entire, on the season’s reading: strong sponsors, competing lenders, terms set by the taker of the money — and the loans are called light because something has been taken out of them, and the something is the lender’s.",
+   "citation": "Federal Reserve Board (covenant-lite issuance series), Feb 2013 · Federal Reserve Bank of Dallas (leveraged lending), Sep 2014",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The placement was taken, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-06-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The leveraged loan market’s seizure and fall: the retained line stands serviced through the era by a borrower whose condition no covenant obliges it to report in the form’s own terms, covenant-lite issuance having fallen to about three billion this year."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The income won at the peak’s spreads, the retained stake standing whole in principal on a going borrower and marked at the crisis’s prices, its protection standing, by the form’s own design, at the borrower’s goodwill: a mixed record."
+    }
+   ]
+  },
+  {
+   "id": "structured-credit-funds-2007",
+   "catalogRef": "E7-24",
+   "name": "The Bear Stearns Structured Credit Funds",
+   "instrumentLine": "A Participation in Two Structured-Credit Funds, Taken Through an Institutional Account",
+   "offerDate": "2007-01-01",
+   "closingDate": "2007-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Negotiated Private Participation",
+   "offerCopy": "A participation in two hedge funds of a great securities house — the Bear Stearns High-Grade Structured Credit Strategies Fund and its Enhanced Leverage companion — funds holding leveraged positions in collateralized debt obligations backed in the main by subprime mortgages. A house of this firm’s size holds no direct seat at such funds’ minimums, and the desk’s line stands through a client-of-the-firm’s institutional account. The housing market’s arbitrage entire, on the season’s reading: senior tranches, agency-grade ratings, a great house’s own money beside the investors’ — and the collateral’s price has been falling in public since February, and a leveraged holder of a falling price does not have a valuation problem; it has a calendar.",
+   "citation": "Contemporary accounts (the Bear Stearns funds), Jun–Jul 2007 · Standard accounts (losses of about $1.8 billion), 2007",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2007-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The participation was taken, and the participation fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2007-06-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The collateral calls: the funds’ collateral is seized and sold by their lenders through June, and the house lends one fund three billion two hundred million in an attempt to hold the position."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2007-07-31",
+     "valueAfterCents": 10000,
+     "feeCents": 0,
+     "note": "Both funds file for bankruptcy this day, with total investor losses estimated at about a billion eight hundred million: the retained participation stands at a fraction of its marks of the previous winter approaching nothing. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "visa-offering-2008",
+   "catalogRef": "E7-25",
+   "name": "Visa Inc.",
+   "instrumentLine": "406,000,000 Shares of Class A Common Stock at $44 a Share",
+   "offerDate": "2008-03-18",
+   "closingDate": "2008-03-18",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Visa — the payments network, owned for its whole life to this morning by the banks that use it — offers four hundred and six million shares of its class A common stock at forty-four dollars, two dollars above the high end of its expected range of thirty-seven to forty-two, raising seventeen billion nine hundred million, the largest initial public offering in the country’s history to this date. The crisis’s own sorting made visible, on the season’s reading: the one great financial asset whose business is the movement of money rather than the lending of it, offered by the banks that own it in the week they most need the proceeds, two days after the Federal Reserve’s rescue sale of Bear Stearns — and its prospectus states that the network handled more than forty-four billion transactions in its prior year.",
+   "citation": "Visa Inc. (company record), Mar 2008 · Contemporary accounts (the offering, $17.9 billion), Mar 2008",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2008-03-18",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed; the underwriters exercise their overallotment for forty million six hundred thousand further shares on the twentieth, bringing the proceeds to about nineteen billion one hundred million."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-03-19",
+     "valueAfterCents": 642045,
+     "feeCents": 0,
+     "note": "The first day entire: the shares close at fifty-six dollars and a half, a gain of about twenty-eight percent — the market paying above a raised price for a payments network in the week it buried an investment bank."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The holding stands whole and above cost at the era’s end, through the crisis’s worst autumn: a whole record."
+    }
+   ]
+  },
+  {
+   "id": "repo-line-investment-bank-2008",
+   "catalogRef": "E7-26",
+   "name": "Lehman Brothers Holdings Inc.",
+   "instrumentLine": "A Participation in the Overnight Repurchase Financing of a Great Investment Bank, Taken Through the Desk’s Bank",
+   "offerDate": "2008-01-01",
+   "closingDate": "2008-01-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Participation in the Pooled Financing",
+   "offerCopy": "A participation in the overnight repurchase financing standing behind a great investment bank — Lehman Brothers Holdings, the country’s fourth-largest, a house of about six hundred and thirty-nine billion of assets funded in the main in the repo market, rolling its borrowings nightly against collateral whose largest part is the era’s mortgage paper. No circular of the standing kind exists for a line of this form; the desk’s line stands through its bank. The money market’s own furniture, on the season’s reading: overnight, collateralized, a great name, a rate a fraction over the government’s — and a balance sheet of six hundred and thirty-nine billion standing on equity of about twenty-six billion, funded nightly, is not a credit decision renewed each morning; it is a confidence decision, and confidence is the one collateral that cannot be inspected.",
+   "citation": "Lehman Brothers Holdings Inc. (bankruptcy petition, S.D.N.Y. Case No. 08-13555), Sep 15, 2008 · Federal Reserve (AIG facility), Sep 16, 2008",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2008-01-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-03-16",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The Bear Stearns sale is gathered this day under Federal Reserve support: the form’s warning, in the open, six months early."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-09-15",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The house files Chapter 11 in the early morning of this day, listing about six hundred and thirty-nine billion of assets and about six hundred and thirteen billion of debts, the largest bankruptcy in the country’s history: the retained line stands as a claim at a fraction of its face. A fallen record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2008",
+   "catalogRef": "E7-27",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Withdrawn",
+   "offerDate": "2008-09-01",
+   "closingDate": "2008-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed into the market the September filings have frozen — a calendar that will make twenty-one offerings for the year entire, the great majority of the year’s proceeds standing in a single March sale. The desk’s commitment stands allotted and uncalled. In this season the postponements read, day by day, as weather.",
+   "citation": "Ritter (IPO statistics), 2026 · Emergency Economic Stabilization Act (Public Law 110-343), Oct 3, 2008",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2008-09-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Lehman Brothers files this day, and the sale is postponed, and postponed again: it has not occurred, and no fees stand earned."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-10-03",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The Emergency Economic Stabilization Act is signed this day, authorizing the seven hundred billion Troubled Asset Relief Program, and the calendar’s windows stand shut around it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-31",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering is withdrawn unpriced, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s second never-closed line."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-bond-2008",
+   "catalogRef": "E7-28",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "2008-01-01",
+   "closingDate": "2008-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of a calendar in which twenty-one operating-company offerings of every kind will be made this year if the present pace holds — the paper that still sells when the calendar has nearly stopped, at yields the famine years would have recognized. Utility new money in the autumn of 2008 reads as refuge at a price, as it read in 2000, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 2009",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2008-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2008-10-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The crisis at its height: the marks have fallen with every long instrument in the country, the coupons paid beneath them at every date."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2008-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end: the desk’s steadiest line closes its seventh era as it opened it, in the same form, eight years and two crashes apart."
+    }
+   ]
+  }
+ ]
+}

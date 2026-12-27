@@ -64,7 +64,18 @@ function loadRealEra1Data(): LoadedEraData {
   const clientRoster = JSON.parse(
     readFileSync(resolve(root, "era1-clients.json"), "utf-8")
   ) as EraClientRosterFile;
-  return indexEraData(pack, news, descriptions, clientRoster);
+  const ventureCatalog = JSON.parse(
+    readFileSync(resolve(root, "era1-ventures.json"), "utf-8")
+  ) as unknown;
+  return indexEraData(
+    pack,
+    news,
+    descriptions,
+    clientRoster,
+    undefined,
+    undefined,
+    ventureCatalog
+  );
 }
 
 function loadCenturyData(): LoadedEraData {
@@ -75,6 +86,7 @@ function loadCenturyData(): LoadedEraData {
     pack: read(`pack-trial-era${era}.json`) as MarketPack,
     news: read(`news-deck-trial-era${era}.json`) as NewsDeck,
     clientRoster: read(`era${era}-clients.json`) as EraClientRosterFile,
+    ventureCatalog: read(`era${era}-ventures.json`),
   }));
   const descriptions = read(
     "company-descriptions-trial.json"

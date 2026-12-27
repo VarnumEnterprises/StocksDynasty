@@ -1,0 +1,774 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 2,
+ "source": "The settled Era 2 venture catalog (ERA2-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra2VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "philadelphia-electric-refunding",
+   "catalogRef": "E2-01",
+   "name": "Philadelphia Electric Company Refunding",
+   "instrumentLine": "First and Refunding Mortgage Bonds of an Electric Utility",
+   "offerDate": "1937-03-01",
+   "closingDate": "1937-03-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "In the second week of March 1937 this read as the recovery’s certificate — the biggest housekeeping issue of the season, offered into a market at its recovery high, by the steadiest class of borrower the regulated market knew.",
+   "citation": "Board of Governors, Memorandum to Chairman Eccles, Apr 1937 · Federal Reserve Bank of New York, Annual Report 1937",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1937-03-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The refunding books closed, and the fees landed at the regulated era’s bond compensation."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1937-10-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "High-grade bonds held their ground better than equities in the autumn break, and the window this issue got through was already closing behind it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end, the refunded coupons saving the company money in every year of the era."
+    }
+   ]
+  },
+  {
+   "id": "industrial-issue-at-the-peak",
+   "catalogRef": "E2-02",
+   "name": "An Industrial New-Capital Issue at the Peak",
+   "instrumentLine": "New Capital Shares of an Industrial Company",
+   "offerDate": "1937-02-01",
+   "closingDate": "1937-02-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "In February 1937 a new industrial issue read as the recovery made tangible — dividends across American industry had risen from $2.8 billion in 1935 to $4.5 billion in 1936, and the circular asked nobody to believe in anything the morning’s paper did not also believe.",
+   "citation": "The Recession of 1937: A Reassessment, 2026 · Federal Reserve Bank of New York, Annual Report 1937",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1937-02-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed at the recovery’s high, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1938-03-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a fraction of cost at the recession’s trough; the syndicate’s own unsold balance was long since distributed at concessions."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1941-06-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "Defense orders are rebuilding the issuer’s book, and the allotment is recovering toward cost."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "The holding stands above cost on the postwar market: the era’s one equity lesson in what a peak price costs in time rather than in principal."
+    }
+   ]
+  },
+  {
+   "id": "recession-window-syndicate",
+   "catalogRef": "E2-03",
+   "name": "A Recession-Window Syndicate",
+   "instrumentLine": "Preferred Shares of an Industrial Company",
+   "offerDate": "1937-10-01",
+   "closingDate": "1937-11-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "On the pricing date the issue read as a bargain deliberately struck — a sound industrial name at recession terms. Nothing in the circular priced the recession’s second year, because in October 1937 the trade still read the decline as a correction inside a recovery.",
+   "citation": "Federal Reserve Bank of New York, Annual Report 1937 · Commercial and Financial Chronicle, Oct 1937",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "1937-11-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The syndicate’s accounting: the fees were not earned in full. The issue stands unsold at the offering price, the syndicate holding inventory into the decline."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1937-11-30",
+     "valueAfterCents": 175000,
+     "feeCents": 0,
+     "note": "The syndicate dissolves at a loss, the desk’s participation returning a fraction of its commitment. The regulated market’s windows could still break; they broke in weeks instead of days."
+    }
+   ]
+  },
+  {
+   "id": "us-steel-debentures",
+   "catalogRef": "E2-04",
+   "name": "United States Steel Corporation Debentures",
+   "instrumentLine": "Debentures of the United States Steel Corporation",
+   "offerDate": "1938-01-01",
+   "closingDate": "1938-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The year’s signature deal read as the new investment banking announcing itself — a house founded in 1935 out of the Morgan split leading the country’s largest industrial borrower, in the trough year, on size and grade rather than on story. A small house’s ticket in a 102-name syndicate was the era’s ordinary way of standing in great deals.",
+   "citation": "Morgan Stanley (house history), 1938 · Federal Reserve Bank of New York, Annual Report 1938",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1938-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The selling concession landed at the closing."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1944-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The steel industry’s war: the credit beyond argument, the bonds’ price governed by the peg."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1938",
+   "catalogRef": "E2-05",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates, Philadelphia Plan",
+   "offerDate": "1938-01-01",
+   "closingDate": "1938-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "In 1938 the equipment certificate was again nearly the only railroad paper a careful house would touch — the same sentence Era 1’s 1931 record carried, and the era re-teaching it is the point.",
+   "citation": "Guaranty Trust Company of New York, 1914 · Moody’s Manual, 1939",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1938-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1944-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serial principal and dividend warrants paid at each maturity, through slump and war alike."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials retired or retiring on schedule at par, the trust’s equipment by then a decade into war and postwar traffic."
+    }
+   ]
+  },
+  {
+   "id": "utility-operating-bond",
+   "catalogRef": "E2-06",
+   "name": "A Utility Operating Company Bond",
+   "instrumentLine": "First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "1939-01-01",
+   "closingDate": "1939-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An operating utility’s mortgage bond in 1939 read as the market’s furniture — unglamorous, rate-based, and spoken of in the trade chiefly when it was absent.",
+   "citation": "Federal Reserve Bank of New York, Annual Report 1938 · Moody’s Manual, 1940",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1939-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed, and the fees landed; the coupons stand paid at every date since."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end. For every utility bond the desk was offered in these years, another went direct and was never offered at all."
+    }
+   ]
+  },
+  {
+   "id": "railroad-refunding-1939",
+   "catalogRef": "E2-07",
+   "name": "A Railroad Refunding Participation",
+   "instrumentLine": "Refunding Mortgage Bonds of a Railroad",
+   "offerDate": "1939-01-01",
+   "closingDate": "1939-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A rail refunding in 1939 read two ways and the trade knew both — war in Europe meant traffic, and traffic had saved rail credit before; against that stood a decade of receiverships, in the same manuals, in the same ink.",
+   "citation": "Morgan Stanley (house history), 1939 · Moody’s Manual, 1940",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1939-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The refunding books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1944-06-15",
+     "valueAfterCents": 510000,
+     "feeCents": 0,
+     "note": "War traffic: the road’s earnings at levels the 1930s never saw."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at the era’s end; the postwar traffic decline is a mark question for the next era’s book, not this one’s."
+    }
+   ]
+  },
+  {
+   "id": "defense-industrial-bond",
+   "catalogRef": "E2-08",
+   "name": "A Defense-Adjacent Industrial Bond",
+   "instrumentLine": "Bonds of a Machinery and Electrical Equipment Maker",
+   "offerDate": "1940-01-01",
+   "closingDate": "1940-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "In 1940 the circular’s selling point was a word the 1930s had not used — preparedness — and a careful house read the bond as a claim on appropriations not yet voted, which in the event were voted beyond the circular’s imagining.",
+   "citation": "Securities and Exchange Commission, Statistical Bulletin, 1945 · Commercial and Financial Chronicle, 1940",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1940-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1941-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Pearl Harbor: the issuer’s order book transformed in a week, the bond’s mark governed by the peg rather than by the book."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par, the issuer reconverted and selling into the postwar capital-goods market."
+    }
+   ]
+  },
+  {
+   "id": "utility-competitive-bidding",
+   "catalogRef": "E2-09",
+   "name": "A Utility Issue at Competitive Bidding",
+   "instrumentLine": "Bonds Sold at Competitive Bidding under Rule U-50",
+   "offerDate": "1941-05-01",
+   "closingDate": "1941-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The trade’s own argument is the contemporary view, and the record carries both sides as the era printed them: the Commission held that negotiated sale to an affiliated originating house had never tested the price; the Investment Bankers Association answered that compulsory bidding would over-price issues at investors’ expense and concentrate distribution in few hands. A small house read its own interest in the second argument and its own experience in the first.",
+   "citation": "Securities and Exchange Commission, Aug 1941 (Healy) · Investment Bankers Association of America, Jan 1941",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1941-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 6000,
+     "note": "The selling concession landed — thinner than the negotiated era’s: the bid squeezed the spread before the selling group saw it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end, the coupons paid at every date."
+    }
+   ]
+  },
+  {
+   "id": "last-peacetime-refunding",
+   "catalogRef": "E2-10",
+   "name": "A Last Peacetime Refunding",
+   "instrumentLine": "Refunding Bonds of an Industrial Company",
+   "offerDate": "1941-10-01",
+   "closingDate": "1941-11-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A late-1941 refunding circular read as pure housekeeping — the last of a seven-year wave, priced off a yield curve nobody expected to survive whatever was coming, and taken anyway because the saving was arithmetic, not opinion.",
+   "citation": "Securities and Exchange Commission, Oct 1941 (Burke) · Commercial and Financial Chronicle, 1941",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1941-11-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The refunding books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1941-12-07",
+     "valueAfterCents": 495000,
+     "feeCents": 0,
+     "note": "December 7, 1941: the closing stands a month before the calendar changes kind."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The new bonds performing; the old high coupons called away eight years before."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-war-traffic",
+   "catalogRef": "E2-11",
+   "name": "An Equipment Trust for War Traffic",
+   "instrumentLine": "Equipment Trust Certificates for War Traffic",
+   "offerDate": "1943-01-01",
+   "closingDate": "1943-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An equipment trust in 1943 was the one corporate circular whose story needed no selling — the traffic was in the morning’s paper, in ton-miles, every day of the year.",
+   "citation": "National Bureau of Economic Research, 1947 · Moody’s Manual, 1944",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1943-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1946-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serials and warrants paid at each date through the war’s traffic."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Retiring on schedule at par, the equipment worn by the traffic it was bought for."
+    }
+   ]
+  },
+  {
+   "id": "between-drives-refunding",
+   "catalogRef": "E2-12",
+   "name": "A Between-Drives Refunding",
+   "instrumentLine": "Refunding Bonds of a High-Grade Utility",
+   "offerDate": "1944-08-01",
+   "closingDate": "1944-09-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A 1944 refunding circular read as a familiar instrument in an unfamiliar frame — the prospectus ordinary, the calendar around it entirely the government’s.",
+   "citation": "Federal Reserve Bank of New York, Apr 1946 · Securities and Exchange Commission, Statistical Bulletin, 1945",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1944-09-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed between the drives, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par. In the war years, when a syndicate could open was set in Washington, not on Wall Street."
+    }
+   ]
+  },
+  {
+   "id": "private-placement-unseen",
+   "catalogRef": "E2-13",
+   "name": "The Private Placement the Desk Did Not See",
+   "instrumentLine": "No Instrument — No Offer Was Made",
+   "offerDate": "1944-06-30",
+   "closingDate": "1944-06-30",
+   "allottedCents": 0,
+   "roleConferred": "Participant",
+   "offerCopy": "The trade press argued the point all era — whether direct placement was issuers fleeing registration or institutions outbidding the public market — and the Commission’s own answer, economic forces rather than evasion, is the view the record carries.",
+   "citation": "Securities and Exchange Commission, Annual Report 1944",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": []
+  },
+  {
+   "id": "victory-year-refunding",
+   "catalogRef": "E2-14",
+   "name": "A Victory-Year Refunding",
+   "instrumentLine": "Refunding Bonds of a Utility",
+   "offerDate": "1945-01-01",
+   "closingDate": "1945-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A 1945 refunding read as the war market’s last routine — the rates still pegged, the saving still arithmetic, and the trade already reading the calendar past the drives to the reconversion it could smell.",
+   "citation": "Council of Economic Advisers, Economic Indicators, Nov 1948 · Federal Reserve Bank of New York, Apr 1946",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1945-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The refunding books closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par, the refunded credit by then financing expansion with new money in the same name."
+    }
+   ]
+  },
+  {
+   "id": "kaiser-frazer-common",
+   "catalogRef": "E2-15",
+   "name": "Kaiser-Frazer Corporation Common Stock",
+   "instrumentLine": "Common Shares of the Kaiser-Frazer Corporation",
+   "offerDate": "1945-09-01",
+   "closingDate": "1945-09-26",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "In September 1945 Kaiser-Frazer read as the reconversion itself — Henry Kaiser’s name, a great plant, a public that had not been able to buy a new car since 1942, and a queue for everything. The skepticism was in the record too: the first house approached declined the underwriting, and the trade knew it.",
+   "citation": "Stella v. Graham-Paige Motors Corp., 104 F. Supp. 957 (S.D.N.Y. 1952) · Securities and Exchange Commission (Smeltzer, staff history), 2004",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1945-09-26",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The first sale closed — 1,700,000 new shares to the public — and the selling concession landed."
+    },
+    {
+     "kind": "feesAtClosing",
+     "date": "1946-01-23",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The second sale closed — 1,800,000 further shares, a great success, the two sales raising $54.2 million in all — and the second concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1947-06-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "Production is real, and the shares stand off their offering levels as the costs of the independents meet the prices of the majors."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a fraction of cost, the two concessions banked: fees won twice on a story that was true and insufficient — the cars were built, the demand was real, and the industry belonged to the majors."
+    }
+   ]
+  },
+  {
+   "id": "industrial-expansion-1946",
+   "catalogRef": "E2-16",
+   "name": "An Industrial Expansion Issue",
+   "instrumentLine": "New-Money Issue of an Industrial Company",
+   "offerDate": "1946-04-01",
+   "closingDate": "1946-05-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A spring-1946 expansion circular read as the peace economy’s prospectus — plant, equipment, and working capital for goods the public had done without for four years, offered to investors holding wartime savings and looking for exactly this paper.",
+   "citation": "Federal Reserve Bank of New York, Monthly Review, Jun 1946",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1946-05-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed in the era’s most confident season, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1946-10-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The autumn break: the retained allotment under water within months."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The allotment recovered to about cost on the 1949 market, the issuer expanded and servicing: the new money of 1946 was real, and its first marks were still the marks of a peak."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-1946",
+   "catalogRef": "E2-17",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money Bonds of an Operating Utility",
+   "offerDate": "1946-01-01",
+   "closingDate": "1946-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Utility new money in 1946 read as the growth story a conservative house could finally buy — load growth, construction backlogs, and a rate base expanding under it.",
+   "citation": "Federal Reserve Bank of New York, Monthly Review, Jun 1946 · Moody’s Manual, 1947",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1946-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed, and the fees landed; the coupons stand paid at every date since."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par: refunding at the peak, refunding between the drives, new money in the peace — the same credit class in three different markets, whole in all three."
+    }
+   ]
+  },
+  {
+   "id": "natural-gas-pipeline-bond",
+   "catalogRef": "E2-18",
+   "name": "A Natural-Gas Pipeline Bond",
+   "instrumentLine": "Bonds for Natural-Gas Transmission Construction",
+   "offerDate": "1947-01-01",
+   "closingDate": "1947-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A pipeline bond in 1947 read as infrastructure for a fuel changing over — coal towns converting, new subdivisions built for gas heat — and read, for once, as conservatively as it was drawn.",
+   "citation": "Securities and Exchange Commission, Oct 1948 (Hanrahan)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1947-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing, construction completing into the fastest-growing fuel market of the era."
+    }
+   ]
+  },
+  {
+   "id": "international-bank-first-bonds",
+   "catalogRef": "E2-19",
+   "name": "The International Bank’s First Bonds",
+   "instrumentLine": "Bonds of the International Bank for Reconstruction and Development",
+   "offerDate": "1947-07-15",
+   "closingDate": "1947-07-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The Bank had to be explained before it could be sold — an institution owned by governments, lending to governments, with no earnings record — and the marketing was the era’s great exercise in making a new kind of credit legible to the brokers of the public.",
+   "citation": "International Bank for Reconstruction and Development, Jul 1947 · United Nations Yearbook, 1948–49 · Morgan Stanley (house history), 1947",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1947-07-15",
+     "valueAfterCents": 500000,
+     "feeCents": 5000,
+     "note": "The selling concession landed: one dealer among more than 1,700, in the largest and safest syndicate the era knew."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 515000,
+     "feeCents": 0,
+     "note": "Performing at a premium, the Bank by then a seasoned borrower in the same market it had entered through this selling group."
+    }
+   ]
+  },
+  {
+   "id": "kaiser-frazer-third-offering",
+   "catalogRef": "E2-20",
+   "name": "Kaiser-Frazer’s Third Offering",
+   "instrumentLine": "Common Shares of the Kaiser-Frazer Corporation",
+   "offerDate": "1948-02-03",
+   "closingDate": "1948-02-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "On February 4 the offering read as routine — the same underwriters, the same issuer, two successful sales behind them. The lesson the record carries is that the third circular of a good story is the one to read hardest; the earnings figure was in it, and it was wrong.",
+   "citation": "Kaiser-Frazer Corp. v. Otis and Co., 195 F.2d 838 (2d Cir. 1952) · Securities and Exchange Commission (Smeltzer, staff history), 2004",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "1948-02-09",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "On the closing date a stockholder’s suit was filed in Michigan, naming the company, its directors, and the three underwriting firms, to enjoin the sale. The underwriters refused to close."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1948-02-09",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering aborted: no concession earned, the desk’s commitment released whole. The disclosure failed, so the deal died, and the selling group’s loss was its time."
+    }
+   ]
+  },
+  {
+   "id": "utility-common-1948",
+   "catalogRef": "E2-21",
+   "name": "A Utility Common Stock Offering",
+   "instrumentLine": "Common Shares of an Operating Utility",
+   "offerDate": "1948-01-01",
+   "closingDate": "1948-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Utility common in 1948 asked the buyer to take equity risk for a bond-like return, and the trade said so — the buyers were the income accounts, and the circular was written for them in those words.",
+   "citation": "Securities and Exchange Commission, Oct 1948 (Hanrahan) · Moody’s Manual, 1949",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1948-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1949-06-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "The marks of the recession; the dividend paid through."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1949-12-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "Standing near cost with dividends received: the utility line ends, as it began, in the steadiest name on the desk’s book."
+    }
+   ]
+  },
+  {
+   "id": "industrial-new-money-1949",
+   "catalogRef": "E2-22",
+   "name": "An Industrial New-Money Issue",
+   "instrumentLine": "New-Money Issue of an Industrial Company",
+   "offerDate": "1949-01-01",
+   "closingDate": "1949-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "By 1949 a new-money industrial circular was read the way the era had taught — prospectus first, story second — by a public whose savings had been through a war and come out holding governments.",
+   "citation": "Council of Economic Advisers, Economic Indicators, Nov 1948 · Commercial and Financial Chronicle, 1949",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1949-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The holding stands at a fair mark, performing; its resolution stands in the next era’s record."
+    }
+   ]
+  },
+  {
+   "id": "diesel-equipment-trust",
+   "catalogRef": "E2-23",
+   "name": "A Diesel Equipment Trust",
+   "instrumentLine": "Equipment Trust Certificates against Diesel Locomotives",
+   "offerDate": "1949-01-01",
+   "closingDate": "1949-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A diesel equipment trust in 1949 read as the railroad future arriving on the installment plan — the one rail story of the year that nobody argued with.",
+   "citation": "Guaranty Trust Company of New York, 1914 · Moody’s Manual, 1950",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1949-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The trust closed, and the fees landed; the serials stand paid from the closing."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1949-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end, the trust running into the next era on its serial schedule: the form that paid in 1926, in 1931, and in 1943 pays in 1949."
+    }
+   ]
+  }
+ ]
+}

@@ -49,7 +49,6 @@ import {
   getVisibleClientBio,
 } from "./clientBook";
 import {
-  ERA1_VENTURE_CATALOG,
   getCompanyOfferingStandingLine,
   getOfferingStandingOnDate,
   getVentureLedgerRowsInClosingOrder,
@@ -62,6 +61,7 @@ import type {
   LoadedEraData,
   MarketPack,
   NewsDeck,
+  OfferingRecord,
 } from "./types";
 
 function loadRealEra1Data(): LoadedEraData {
@@ -78,7 +78,18 @@ function loadRealEra1Data(): LoadedEraData {
   const clientRoster = JSON.parse(
     readFileSync(resolve(root, "era1-clients.json"), "utf-8")
   ) as EraClientRosterFile;
-  return indexEraData(pack, news, descriptions, clientRoster);
+  const ventureCatalog = JSON.parse(
+    readFileSync(resolve(root, "era1-ventures.json"), "utf-8")
+  ) as unknown;
+  return indexEraData(
+    pack,
+    news,
+    descriptions,
+    clientRoster,
+    undefined,
+    undefined,
+    ventureCatalog
+  );
 }
 
 describe("Stocks Dynasty Era 1 Financial Engine", () => {
@@ -431,7 +442,80 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
   });
 
   it("implements The New Issues Desk (Mockup 50, Decisions 231–240): fixed ticket, offer range, client allotments, off-roster stages, withdrawn refund, and company-screen standing", () => {
-    let state = createNewGame(data, {
+    // The machinery is proven on fixture population supplied as
+    // data: since Step 9 the desk's population is the packs' own
+    // records and nothing else, and Era 1's pack carries none —
+    // the real desk stands empty (proven in the Step 9 suite),
+    // and the desk's acts are exercised here against records the
+    // test itself carries, exactly as a pack would carry them.
+    const fixtureOfferings: OfferingRecord[] = [
+      {
+        id: "off-klamath-timber-1926",
+        name: "Klamath Timber and Land Company",
+        tradeLine: "Timber Lands in the Pacific Northwest · Off-Roster Staged Participation",
+        companyID: null,
+        populationKind: "offRoster",
+        completes: true,
+        offeringPriceCents: 2000,
+        allotment: { kind: "fixed", shares: 100 },
+        roleLabel: "Selling Group Member",
+        announcementLeadDays: 0,
+        offeringDate: "1926-01-02",
+        firstTradingDate: null,
+        withdrawalDate: null,
+        withdrawalNote: null,
+        dateStanding: "exact",
+        dateStandingNote: null,
+        sourceNote: "Test fixture population, carried as data.",
+        stages: [
+          { id: "klamath-fees", date: "1926-02-06", kind: "fees", label: "Selling Group Fees at Closing", amountCents: 8000 },
+          { id: "klamath-mark", date: "1926-08-07", kind: "mark", label: "Mid-Year Stumpage Valuation Mark", amountCents: 215000 },
+          { id: "klamath-outcome", date: "1927-02-05", kind: "outcome", label: "Final Distribution Settled", amountCents: 232000 },
+        ],
+      },
+      {
+        id: "off-interstate-vending-1926",
+        name: "Interstate Vending Machine Company",
+        tradeLine: "Coin Vending Machines for Stations and Theatres",
+        companyID: null,
+        populationKind: "withdrawn",
+        completes: false,
+        offeringPriceCents: 1500,
+        allotment: { kind: "fixed", shares: 100 },
+        roleLabel: "Syndicate Participant",
+        announcementLeadDays: 0,
+        offeringDate: "1926-01-02",
+        firstTradingDate: null,
+        withdrawalDate: "1926-01-16",
+        withdrawalNote:
+          "The underwriting syndicate withdrew the issue before allotment. Every subscription dollar stands returned entire with no loss booked.",
+        dateStanding: "exact",
+        dateStandingNote: null,
+        sourceNote: "Test fixture population, carried as data.",
+      },
+      {
+        id: "ipo-ironclad-steel",
+        name: "Ironclad Steel",
+        tradeLine: "Steel · A New Company Coming to Market",
+        companyID: "ironclad-steel",
+        populationKind: "roster",
+        completes: true,
+        offeringPriceCents: 2500,
+        allotment: { kind: "range", minShares: 20, maxShares: 120, stepShares: 10 },
+        roleLabel: "Co-Underwriter",
+        announcementLeadDays: 28,
+        offeringDate: "1927-12-31",
+        firstTradingDate: "1928-01-07",
+        withdrawalDate: null,
+        withdrawalNote: null,
+        dateStanding: "exact",
+        dateStandingNote: null,
+        sourceNote: "Test fixture population, carried as data.",
+      },
+    ];
+    const deskData: LoadedEraData = { ...data, offerings: fixtureOfferings };
+
+    let state = createNewGame(deskData, {
       firmName: "Syndicate House",
       tier: "Classroom",
       broker: DEFAULT_BROKER_APPEARANCE,
@@ -439,10 +523,10 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     });
 
     // 1. Opening morning: Klamath (off-roster) & Interstate Vending (withdrawn) are open
-    const klamath = data.offerings.find(
+    const klamath = deskData.offerings.find(
       (o) => o.id === "off-klamath-timber-1926"
     )!;
-    const vending = data.offerings.find(
+    const vending = deskData.offerings.find(
       (o) => o.id === "off-interstate-vending-1926"
     )!;
     expect(
@@ -454,9 +538,9 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
 
     // Off-roster rejects client book take; Firm book takes Klamath ($2,000)
     expect(
-      decideNewIssue(data, state, klamath.id, "babe-ruff", true).ok
+      decideNewIssue(deskData, state, klamath.id, "babe-ruff", true).ok
     ).toBe(false);
-    const takeKlamath = decideNewIssue(data, state, klamath.id, "firm", true);
+    const takeKlamath = decideNewIssue(deskData, state, klamath.id, "firm", true);
     expect(takeKlamath.ok).toBe(true);
     state = takeKlamath.state;
 
@@ -465,16 +549,16 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     const ruffCashBeforeVend = state.clientBook.keyClients.find(
       (c) => c.id === "babe-ruff"
     )!.cashCents;
-    state = decideNewIssue(data, state, vending.id, "firm", true).state;
-    state = decideNewIssue(data, state, vending.id, "babe-ruff", true).state;
+    state = decideNewIssue(deskData, state, vending.id, "firm", true).state;
+    state = decideNewIssue(deskData, state, vending.id, "babe-ruff", true).state;
     expect(state.cashCents).toBe(firmCashBeforeVend - 150000);
     expect(
       state.clientBook.keyClients.find((c) => c.id === "babe-ruff")!.cashCents
     ).toBe(ruffCashBeforeVend - 150000);
 
     // Advance 2 Saturdays to 1926-01-16 -> Interstate Vending withdraws & refunds ENTIRE to both purses!
-    state = advanceOneWeek(data, state).state;
-    state = advanceOneWeek(data, state).state;
+    state = advanceOneWeek(deskData, state).state;
+    state = advanceOneWeek(deskData, state).state;
     expect(state.currentDate).toBe("1926-01-16");
     expect(
       getOfferingStandingOnDate(vending, state.newIssuesBook, state.currentDate)
@@ -490,20 +574,20 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
 
     // 2. Ironclad Steel company-screen standing is null before its announcement morning (zero hindsight)
     expect(
-      getCompanyOfferingStandingLine(data, state, "ironclad-steel")
+      getCompanyOfferingStandingLine(deskData, state, "ironclad-steel")
     ).toBeNull();
 
     // Advance to 1927-12-31 (Ironclad Steel offering morning) and take Firm + Clara Bowtie allotments
     while (state.currentDate < "1927-12-31") {
-      state = advanceOneWeek(data, state).state;
+      state = advanceOneWeek(deskData, state).state;
     }
     expect(state.currentDate).toBe("1927-12-31");
     expect(
-      getCompanyOfferingStandingLine(data, state, "ironclad-steel")
+      getCompanyOfferingStandingLine(deskData, state, "ironclad-steel")
     ).toContain("Open This Morning");
 
     const takeIronFirm = decideNewIssue(
-      data,
+      deskData,
       state,
       "ipo-ironclad-steel",
       "firm",
@@ -514,7 +598,7 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     state = takeIronFirm.state;
 
     const takeIronClara = decideNewIssue(
-      data,
+      deskData,
       state,
       "ipo-ironclad-steel",
       "clara-bowtie",
@@ -524,7 +608,7 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     state = takeIronClara.state;
 
     // Step 1 week to 1928-01-07 (Ironclad Steel firstTradingDate) -> shares seat into both books!
-    state = advanceOneWeek(data, state).state;
+    state = advanceOneWeek(deskData, state).state;
     expect(state.currentDate).toBe("1928-01-07");
     expect(state.holdings["ironclad-steel"]?.shares).toBe(60);
     expect(
@@ -532,19 +616,24 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
         .holdings["ironclad-steel"]?.shares
     ).toBe(20);
     expect(
-      getCompanyOfferingStandingLine(data, state, "ironclad-steel")
+      getCompanyOfferingStandingLine(deskData, state, "ironclad-steel")
     ).toContain("Come to Market");
   });
 
   it("implements The Venture Desk & Venture Ledger (Dec 24 empty opening, pledge-then-call, owing discipline, 1934 drought, and R-3 Era 2 carry)", () => {
+    // The desk's population is the settled Era 1 register, read
+    // from its data file (Step 9): the figures asserted here are
+    // the register's own — the Railroad Equipment Trust's $5,000
+    // ticket and $25 fees, the Republic of Peru's $7,500 ticket
+    // and $150 fees, carried open at its December 1936 mark.
     // 1934 underwriting drought: zero circulars dated in 1934
     expect(
-      ERA1_VENTURE_CATALOG.filter((v) => v.offerDate.startsWith("1934-")).length
+      data.ventureCatalog.filter((v) => v.offerDate.startsWith("1934-")).length
     ).toBe(0);
 
     let state = createNewGame(data, {
       firmName: "Venture House",
-      tier: "Standard",
+      tier: "Classroom",
       broker: DEFAULT_BROKER_APPEARANCE,
       assistantId: "elias",
     });
@@ -555,53 +644,68 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       0
     );
 
-    // Accept Caribbean Sugar Bonds on 1926-01-02 -> pledge moves $0 cash until closing on 1926-02-06
+    // Step to the Equipment Trust's offer morning and accept:
+    // the pledge moves $0 cash until the closing calls it.
+    while (state.currentDate < "1926-03-09") {
+      state = advanceOneWeek(data, state).state;
+    }
     const cashBeforePledge = state.cashCents;
     const pledge = decideVentureCircular(
       data,
       state,
-      "caribbean-sugar-1926",
+      "equipment-trust-1926",
       true
     );
     expect(pledge.ok).toBe(true);
     state = pledge.state;
     expect(state.cashCents).toBe(cashBeforePledge);
     expect(state.ventureBook.holdings[0]?.closed).toBe(false);
+    expect(state.ventureBook.holdings[0]?.committedCents).toBe(500000);
 
-    // Step to closing on 1926-02-06 -> calls $3,500 commitment AND pays $55 fees at closing!
-    while (state.currentDate < "1926-02-06") {
+    // Step past the closing on 1926-04-06 -> calls the $5,000
+    // commitment AND pays the $25 fees at closing.
+    while (state.currentDate < "1926-04-06") {
       state = advanceOneWeek(data, state).state;
     }
-    const csHolding = state.ventureBook.holdings.find(
-      (h) => h.ventureID === "caribbean-sugar-1926"
+    const etHolding = state.ventureBook.holdings.find(
+      (h) => h.ventureID === "equipment-trust-1926"
     )!;
-    expect(csHolding.closed).toBe(true);
-    expect(csHolding.paidCents).toBe(350000);
-    expect(csHolding.owingCents).toBe(0);
-    expect(csHolding.feesCollectedCents).toBe(5500);
+    expect(etHolding.closed).toBe(true);
+    expect(etHolding.paidCents).toBe(500000);
+    expect(etHolding.owingCents).toBe(0);
+    expect(etHolding.feesCollectedCents).toBe(2500);
 
-    // Step through 1928-03-03 -> accept Republic of Peru (Ruling R-3 carries open into Era 2 at Dec 1936 mark)
-    while (state.currentDate < "1928-03-03") {
+    // Step to the Republic of Peru's offer morning and accept
+    // (Ruling R-3 carries it open into Era 2 at its Dec 1936 mark)
+    while (state.currentDate < "1927-09-12") {
       state = advanceOneWeek(data, state).state;
     }
-    state = decideVentureCircular(data, state, "peru-external-1928", true).state;
+    state = decideVentureCircular(data, state, "republic-of-peru", true).state;
 
     // Step to Era 1 close (1936-12-26)
     while (!state.eraComplete) {
       state = advanceOneWeek(data, state).state;
     }
     expect(state.currentDate).toBe("1936-12-26");
-    const csFinal = state.ventureBook.holdings.find(
-      (h) => h.ventureID === "caribbean-sugar-1926"
+    const etFinal = state.ventureBook.holdings.find(
+      (h) => h.ventureID === "equipment-trust-1926"
     )!;
     const peruFinal = state.ventureBook.holdings.find(
-      (h) => h.ventureID === "peru-external-1928"
+      (h) => h.ventureID === "republic-of-peru"
     )!;
-    expect(csFinal.settled).toBe(true);
-    expect(csFinal.settledOutcomeCents).toBe(382000);
+    expect(etFinal.settled).toBe(true);
+    expect(etFinal.settledOutcomeCents).toBe(500000);
     expect(peruFinal.settled).toBe(false);
-    expect(peruFinal.carriedForward).toBe(true);
-    expect(peruFinal.standingValueCents).toBe(77000);
+    expect(peruFinal.standingValueCents).toBe(34000);
+    // The carried-forward flag stands, by the reconcile's own
+    // rule, when a carried record's stages have run out while
+    // the holding stands open. The settled register's Peru
+    // record runs thirteen stages to 2020, so at Era 1's close
+    // its stages have not run out and the flag stands unset:
+    // the R-3 carry is that the stages keep landing in the eras
+    // ahead inside the one book, proven on the chained century
+    // in the Step 9 suite.
+    expect(peruFinal.carriedForward).toBe(false);
 
     // Venture Ledger returns rows ordered by closingDate and derives Settled in Cash accurately
     const ledgerRows = getVentureLedgerRowsInClosingOrder(
@@ -609,11 +713,11 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
       state.ventureBook
     );
     expect(ledgerRows.length).toBe(2);
-    expect(ledgerRows[0]?.record.id).toBe("caribbean-sugar-1926");
-    expect(ledgerRows[1]?.record.id).toBe("peru-external-1928");
+    expect(ledgerRows[0]?.record.id).toBe("equipment-trust-1926");
+    expect(ledgerRows[1]?.record.id).toBe("republic-of-peru");
     const totals = getVentureLedgerTotals(state.ventureBook);
-    // Settled in Cash = Caribbean ($55 fees + $3,820 outcome) + Peru ($65 fees only; mark pays $0)
-    expect(totals.totalSettledInCashCents).toBe(5500 + 382000 + 6500);
+    // Settled in Cash = Equipment Trust ($25 fees + $5,000 outcome) + Peru ($150 fees only; marks pay $0)
+    expect(totals.totalSettledInCashCents).toBe(2500 + 500000 + 15000);
   });
 });
 
@@ -995,14 +1099,14 @@ describe("Stocks Dynasty Step 2 — Legacy Deduplication (register row R18)", ()
     expect(serialized).not.toContain("pendelton");
     expect(serialized).not.toContain("hudson");
 
-    // The staged catalog carries no second copy of the retired syndicate,
-    // and its remaining Era 1 circulars stand untouched.
+    // The settled register carries no copy of the retired
+    // syndicate, and its Era 1 circulars stand as data (Step 9).
     expect(
-      ERA1_VENTURE_CATALOG.find((v) => v.id === "hudson-bridge-1926")
+      data.ventureCatalog.find((v) => v.id === "hudson-bridge-1926")
     ).toBeUndefined();
-    expect(ERA1_VENTURE_CATALOG.length).toBeGreaterThan(0);
+    expect(data.ventureCatalog.length).toBe(27);
     expect(
-      ERA1_VENTURE_CATALOG.find((v) => v.id === "caribbean-sugar-1926")
+      data.ventureCatalog.find((v) => v.id === "young-loan")
     ).toBeDefined();
 
     // The real books stand seeded in their place.

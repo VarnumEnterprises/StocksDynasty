@@ -47,6 +47,7 @@ function loadCenturyData(): LoadedEraData {
     pack: read(`pack-trial-era${era}.json`) as MarketPack,
     news: read(`news-deck-trial-era${era}.json`) as NewsDeck,
     clientRoster: read(`era${era}-clients.json`) as EraClientRosterFile,
+    ventureCatalog: read(`era${era}-ventures.json`),
   }));
   const descriptions = read(
     "company-descriptions-trial.json"

@@ -128,34 +128,56 @@ export const App: React.FC = () => {
         const [descRes, ...eraResults] = await Promise.all([
           fetch("./data/company-descriptions-trial.json"),
           ...eraNumbers.map(async (era) => {
-            const [packRes, newsRes, clientsRes, circleRes, rivalsRes] =
-              await Promise.all([
-                fetch(`./data/pack-trial-era${era}.json`),
-                fetch(`./data/news-deck-trial-era${era}.json`),
-                fetch(`./data/era${era}-clients.json`),
-                fetch(`./data/era${era}-circle.json`),
-                fetch(`./data/era${era}-rivals.json`),
-              ]);
+            const [
+              packRes,
+              newsRes,
+              clientsRes,
+              circleRes,
+              rivalsRes,
+              venturesRes,
+            ] = await Promise.all([
+              fetch(`./data/pack-trial-era${era}.json`),
+              fetch(`./data/news-deck-trial-era${era}.json`),
+              fetch(`./data/era${era}-clients.json`),
+              fetch(`./data/era${era}-circle.json`),
+              fetch(`./data/era${era}-rivals.json`),
+              fetch(`./data/era${era}-ventures.json`),
+            ]);
             if (
               !packRes.ok ||
               !newsRes.ok ||
               !clientsRes.ok ||
               !circleRes.ok ||
-              !rivalsRes.ok
+              !rivalsRes.ok ||
+              !venturesRes.ok
             ) {
               throw new Error(
                 `One or more Era ${era} data files could not be loaded.`
               );
             }
-            const [pack, news, clientRoster, circleRoster, rivalsRoster] =
-              await Promise.all([
-                packRes.json(),
-                newsRes.json(),
-                clientsRes.json(),
-                circleRes.json(),
-                rivalsRes.json(),
-              ]);
-            return { pack, news, clientRoster, circleRoster, rivalsRoster };
+            const [
+              pack,
+              news,
+              clientRoster,
+              circleRoster,
+              rivalsRoster,
+              ventureCatalog,
+            ] = await Promise.all([
+              packRes.json(),
+              newsRes.json(),
+              clientsRes.json(),
+              circleRes.json(),
+              rivalsRes.json(),
+              venturesRes.json(),
+            ]);
+            return {
+              pack,
+              news,
+              clientRoster,
+              circleRoster,
+              rivalsRoster,
+              ventureCatalog,
+            };
           }),
         ]);
         if (!descRes.ok) {
