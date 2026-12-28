@@ -664,6 +664,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 Client money stands behind the wall of this house and is no
                 part of the settlement.
               </p>
+              {judgment.capitalTest && (
+                <p style={{ margin: "0 0 8px" }}>
+                  This judgment stands on the capital test: at the firm's
+                  annual computation, its aggregate indebtedness stood
+                  beyond what the era's capital rule allows against its
+                  net capital, and judgment fell on that computation,
+                  without the payment test's grace.
+                </p>
+              )}
               {judgment.closesFirm ? (
                 <>
                   <p style={{ margin: "0 0 8px" }}>

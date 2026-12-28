@@ -2747,6 +2747,31 @@ export function advanceOneWeek(
     });
   }
 
+  // 0b. The capital rule's announcement (Decision 109, under
+  // Decision 42's principle): on the first standing Saturday of
+  // the autumn of 1942 the week's notices carry the new rule in
+  // the same form the dated machinery of this step uses — the
+  // black-box conversion's notice is its standing kin. The deck
+  // itself is the packs' own data and carries no seat for a
+  // code-side announcement; the notice channel is where this
+  // build's dated announcements run, and the choice stands named
+  // in the build report as a judgment call.
+  if (fromDate < CAPITAL_TEST_ANNOUNCEMENT_DATE && toDate >= CAPITAL_TEST_ANNOUNCEMENT_DATE) {
+    const announcementText = `The Commission has adopted a capital rule for brokerage houses: from the first morning of 1943, a house whose aggregate indebtedness exceeds 2,000 percent of its net capital stands judged on the capital test at its annual computation, as surely as on a failure to pay. Net capital is counted in the rule's own way, without the firm's fixtures and without the value of its Exchange seat. The house's computation will be read each January from 1943.`;
+    newNotices.push({
+      date: toDate,
+      kind: "event",
+      text: announcementText,
+    });
+    newFirmEntries.push({
+      id: `capital-test-announcement-${toDate}`,
+      date: toDate,
+      category: "event",
+      summary: announcementText,
+      cashDeltaCents: 0,
+    });
+  }
+
   // 1. The weekly payroll settlement (Decisions 93, 98–106; Step 7 —
   // Staffing and Broker Pay): the roster settles per broker, in
   // roster order — standing salary owing and the week's salary first,
@@ -2979,10 +3004,11 @@ export function advanceOneWeek(
     }
   }
 
-  // 10. The bankruptcy reading (Decisions 8, 98–106, 253–255), read on the
-  // settled week, and the era's close. The tier-flag insolvency test that
-  // stood here is replaced entire: the road runs on the payroll owing,
-  // at every tier alike.
+  // 10. The bankruptcy reading (Decisions 8, 98–106, 109, 253–255), read on
+  // the settled week, and the era's close. The tier-flag insolvency test
+  // that stood here is replaced entire: the payment road runs on the
+  // payroll owing, at every tier alike, and the capital road reads at
+  // its annual computation mornings from 1943.
   const eraComplete = nextIndex >= data.dates.length - 1;
 
   const assembledState: GameState = {
@@ -3042,9 +3068,35 @@ export function advanceOneWeek(
         judgment.leaseOwedCents > 0
           ? `${payrollOwingText} and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
           : payrollOwingText;
-      const judgmentText = judgment.closesFirm
-        ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
-        : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+      // A judgment on the capital test (Decision 109) speaks its
+      // own computation: the annual reading that fell, in the
+      // era's figures — the ceiling the house stood beyond, the
+      // floor it stood below, or the requirement of the standard
+      // it elected. The roads sentence is the standing one.
+      const computation = evaluation.capitalComputation;
+      let judgmentText: string;
+      if (judgment.capitalTest && computation) {
+        const roadsText = judgment.closesFirm
+          ? ` There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+          : ` The choice of roads stands in front of the firm.`;
+        if (computation.failedLeg === "floor") {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)}, below the ${formatMoney(computation.floorCents ?? 0)} the capital rule requires of a house in the general securities business, and judgment falls on the capital test.${roadsText}`;
+        } else if (computation.failedLeg === "alternative") {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)}, below the ${formatMoney(computation.alternativeRequiredCents ?? 0)} the standard it elected requires, and judgment falls on the capital test.${roadsText}`;
+        } else if (computation.netCapitalCents > 0) {
+          const ratioPercent = Math.round(
+            (computation.indebtednessCents * 100) /
+              computation.netCapitalCents
+          );
+          judgmentText = `The firm's annual computation stands against it: the house's aggregate indebtedness of ${formatMoney(computation.indebtednessCents)} stands at ${ratioPercent.toLocaleString("en-US")} percent of its net capital of ${formatMoney(computation.netCapitalCents)}, beyond the ${(computation.ceilingPercent ?? 0).toLocaleString("en-US")} percent the capital rule allows, and judgment falls on the capital test.${roadsText}`;
+        } else {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)} against aggregate indebtedness of ${formatMoney(computation.indebtednessCents)}, and judgment falls on the capital test.${roadsText}`;
+        }
+      } else {
+        judgmentText = judgment.closesFirm
+          ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+          : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+      }
       nextState = {
         ...nextState,
         history: [
@@ -3258,9 +3310,351 @@ export function advanceByStepMode(
   };
 }
 
+/* ==================== THE CAPITAL TEST (Decision 109) ==================== */
+
 /**
- * Reads one settlement for a bankruptcy, and records the judgment where
- * the settlement has earned it (Decisions 8, 98–106, 253–255). Called at
+ * Decision 109 — The Capital Test (Gregory, Dec 13, 2026), built
+ * entire on its ruled terms. Era 1's bankruptcy knows one road to
+ * judgment: the payment test below. From January 1, 1943 a second
+ * road stands: a house whose aggregate indebtedness exceeds the
+ * era's ceiling percent of its net capital stands judged on the
+ * capital test as it would on the payment test, and the standing
+ * settlement follows — the same roads, the same wage order, the
+ * same closing terminus. The form is the era's own: Rule X-15C3-1
+ * (adopted October 27, 1942), keyed at 2,000 percent from 1943,
+ * and re-keyed to the uniform net capital rule, Rule 15c3-1, at
+ * September 1, 1975 on the later ruling's terms (Decision 122's
+ * confirmation and the Era 5 keying): the ceiling falls to 1,500
+ * percent, an 800 percent ceiling stands for a house in its first
+ * twelve months of business, a net capital floor of $25,000 stands
+ * for a house in the general securities business, and the elective
+ * alternative standard stands as the rule offers it — net capital
+ * not less than the greater of $100,000 or 4 percent of aggregate
+ * debit items, the percentage lowered to 2 percent effective
+ * May 1, 1982.
+ *
+ * The judgment falls at each annual report computation, and this
+ * build's cadence (TUNING, labeled as such under the decision's
+ * own label for the mapping) reads the computation at the first
+ * standing Saturday of each calendar year from 1943. No grace
+ * watch and no cure window stand on this road: a failing
+ * computation judges at once, where the payment test's watch has
+ * no counterpart.
+ */
+
+/** The first calendar year whose January computation the capital test reads: the test stands from January 1, 1943 (Decision 109). */
+export const CAPITAL_TEST_FIRST_YEAR = 1943;
+/** The morning the rule's announcement runs in the week's notices: the first standing Saturday of the autumn of 1942 (Decision 109, under Decision 42's principle). */
+export const CAPITAL_TEST_ANNOUNCEMENT_DATE = "1942-09-05";
+/** The 1943 ceiling: aggregate indebtedness shall not exceed 2,000 percent of net capital (Rule X-15C3-1). */
+export const CAPITAL_CEILING_1943_PERCENT = 2000;
+/** The morning the test re-keys to the uniform net capital rule (Rule 15c3-1, effective September 1, 1975). */
+export const CAPITAL_REKEY_DATE = "1975-09-01";
+/** The uniform rule's ceiling from its effective date: 1,500 percent. */
+export const CAPITAL_CEILING_1975_PERCENT = 1500;
+/** The uniform rule's ceiling for a house in its first twelve months of business: 800 percent. */
+export const CAPITAL_CEILING_FIRST_YEAR_PERCENT = 800;
+/** The uniform rule's floor for a house in the general securities business: net capital of not less than $25,000. */
+export const CAPITAL_FLOOR_1975_CENTS = 2_500_000;
+/** The alternative standard's own floor: net capital of not less than $100,000. */
+export const CAPITAL_ALTERNATIVE_FLOOR_CENTS = 10_000_000;
+/** The alternative standard's percentage of aggregate debit items before May 1, 1982: 4 percent. */
+export const CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982 = 4;
+/** The alternative standard's percentage from May 1, 1982 (Release No. 34-18417): 2 percent. */
+export const CAPITAL_ALTERNATIVE_PERCENT_FROM_1982 = 2;
+/** The morning the alternative percentage lowers. */
+export const CAPITAL_ALTERNATIVE_PERCENT_DATE = "1982-05-01";
+
+/**
+ * Whether a morning is an annual computation morning: the first
+ * standing Saturday of a calendar year from 1943 — a January
+ * Saturday standing in the month's first seven days, the standing
+ * dates tiling every Saturday of the century, so exactly one such
+ * morning stands in each year.
+ */
+export function isCapitalComputationMorning(dateIso: string): boolean {
+  const year = Number(dateIso.slice(0, 4));
+  const month = Number(dateIso.slice(5, 7));
+  const day = Number(dateIso.slice(8, 10));
+  return year >= CAPITAL_TEST_FIRST_YEAR && month === 1 && day <= 7;
+}
+
+/**
+ * The morning the standing book opened — the founding the "first
+ * twelve months of business" runs from (TUNING derivation, under
+ * Decision 109's label): the dynasty's first era record opens the
+ * account, and a Begin Again book opens at its own first record
+ * after the judgment-closed record that ended the book before it;
+ * where no record of the standing book stands frozen yet, the
+ * standing era baseline's opening morning is the book's own —
+ * a fresh founding's baseline seats at the founding, and a Begin
+ * Again book's at its checkpoint. A Carry On opens no new book
+ * and moves nothing here, as it should not: the house that carries
+ * on is the same house, in business since its own opening.
+ */
+export function capitalBookOpenedOn(state: GameState): string {
+  const records = state.eraCloseRecords ?? [];
+  let lastJudgmentClose = -1;
+  for (let i = 0; i < records.length; i++) {
+    if (records[i]!.closedByJudgment) lastJudgmentClose = i;
+  }
+  const firstStanding = records[lastJudgmentClose + 1];
+  if (firstStanding) return firstStanding.openingDate;
+  return state.eraBaseline?.openingDate ?? state.currentDate;
+}
+
+/** Whether the standing book stands in its first twelve months of business on the given morning. */
+function capitalBookInFirstYear(state: GameState, dateIso: string): boolean {
+  const openedOn = capitalBookOpenedOn(state);
+  const anniversary = `${Number(openedOn.slice(0, 4)) + 1}${openedOn.slice(4)}`;
+  return dateIso >= openedOn && dateIso < anniversary;
+}
+
+/**
+ * One annual computation of the capital test, as the computation
+ * read it: the two figures of the rule, the standard the house
+ * stands under, the leg that failed where one did, and the terms
+ * the reading keyed on. Stands as the step's notice text's source
+ * and the proofs' reading of the terms.
+ */
+export interface CapitalTestComputation {
+  /** The computation morning. */
+  date: string;
+  /** Aggregate indebtedness, in cents, on the mapping stated at computeCapitalTest. */
+  indebtednessCents: number;
+  /** Net capital, in cents, on the same mapping: the firm's own assets at their standing values, less aggregate indebtedness, fixed assets excluded entire. */
+  netCapitalCents: number;
+  /** The standard the house stood under at the computation: its standing election, read from the bankruptcy book. */
+  standard: "basic" | "alternative";
+  /** The ceiling percent the basic standard keyed on, or null under the alternative standard, which carries no ratio. */
+  ceilingPercent: number | null;
+  /** The dollar floor the basic standard carried, in cents, or null where the era's rule carries none (before September 1, 1975) or under the alternative standard. */
+  floorCents: number | null;
+  /** The alternative standard's percentage of aggregate debit items, or null under the basic standard. */
+  alternativePercent: number | null;
+  /** Aggregate debit items, in cents: the ledger carries no client margin debit balances in this build, so the leg reads zero and the alternative standard's dollar floor stands alone (a named gap, carried in the build report). */
+  debitItemsCents: number;
+  /** The net capital the alternative standard required, in cents, or null under the basic standard. */
+  alternativeRequiredCents: number | null;
+  /** Whether the computation failed — the house stands judged on the capital test. */
+  fails: boolean;
+  /** The leg the failure stands on, or null where the house stands. */
+  failedLeg: "ceiling" | "floor" | "alternative" | null;
+}
+
+/**
+ * Reads the standing book once for the capital test (Decision 109).
+ * Returns null on any morning that is not an annual computation
+ * morning — before 1943 entire, and on every other morning of the
+ * year: pre-1943 play reads exactly as it read before this build.
+ *
+ * THE MAPPING (TUNING, under Decision 109's own label — the
+ * decision settles the figures and the dates; the mapping of its
+ * two quantities onto the game's ledger is this build's, stated
+ * here entire and kept out of the player's text):
+ *
+ * Aggregate indebtedness is the firm's own standing obligations:
+ * the payroll owing, salary and commission share alike, standing
+ * on the bankruptcy record; the fixture rent standing owing in
+ * the fixture book; and the unpaid closing calls standing owing
+ * on the venture book's closed, unsettled holdings. The ledger
+ * carries no other firm borrowing: the options desk's writer
+ * margin is held out of the firm's cash as it is written, so it
+ * already stands out of the capital below and is no second leg.
+ * Client money and client obligations stand outside the reading
+ * entire (Decision 98): no client purse, no client account, and
+ * no circle member's money is read as the firm's debt, or as the
+ * firm's asset, at any point of this computation.
+ *
+ * Net capital is the firm's own assets at their standing values,
+ * less aggregate indebtedness: the cash; the firm's own holdings
+ * at the morning's standing prices (their full market value, not
+ * the payment test's sacrifice realization — the capital test
+ * reads the book as it stands, not as a sale would leave it); the
+ * taken, unsettled firm offerings at their standing values, and
+ * the closed, unsettled venture holdings at theirs — the same
+ * populations the house's own net-worth reading counts, so the
+ * two readings never disagree about what stands on the book.
+ * Fixed assets stand excluded entire, in the rule's own
+ * exclusions: no fixture's value is counted — the rooms' machines
+ * are leased in this build, and the one owned set, the radio,
+ * stands in no figure here — and the value of the Exchange
+ * membership stands in no figure either, the game carrying none.
+ *
+ * Aggregate debit items read zero in this build (see the
+ * computation record): the alternative standard's percentage leg
+ * therefore requires nothing beyond its $100,000 floor, which
+ * stands entire.
+ */
+export function computeCapitalTest(
+  data: LoadedEraData,
+  state: GameState
+): CapitalTestComputation | null {
+  const date = state.currentDate;
+  if (!isCapitalComputationMorning(date)) return null;
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+
+  const payrollOwingCents =
+    record.payrollOwedCents + (record.shareOwedCents ?? 0);
+  const leaseOwingCents = state.fixtures?.leaseOwedCents ?? 0;
+  const ventureOwingCents = (state.ventureBook?.holdings ?? []).reduce(
+    (sum, h) =>
+      h.closed && !h.settled ? sum + Math.max(0, h.owingCents) : sum,
+    0
+  );
+  const indebtednessCents =
+    payrollOwingCents + leaseOwingCents + ventureOwingCents;
+
+  const holdingsValueCents = getHoldingsMarketValueCents(
+    data,
+    state.holdings,
+    date
+  );
+  const offeringsValueCents = (state.newIssuesBook?.decisions ?? []).reduce(
+    (sum, dec) =>
+      dec.bookKey === "firm" && dec.action === "taken" && !dec.settled
+        ? sum + dec.standingValueCents
+        : sum,
+    0
+  );
+  const ventureValueCents = (state.ventureBook?.holdings ?? []).reduce(
+    (sum, h) =>
+      h.closed && !h.settled ? sum + Math.max(0, h.standingValueCents) : sum,
+    0
+  );
+  const netCapitalCents =
+    state.cashCents +
+    holdingsValueCents +
+    offeringsValueCents +
+    ventureValueCents -
+    indebtednessCents;
+
+  const standard = record.capitalStandardElection ?? "basic";
+  const rekeyed = date >= CAPITAL_REKEY_DATE;
+
+  if (standard === "alternative" && rekeyed) {
+    // The elective standard stands in the ratio's place entire:
+    // no ceiling and no $25,000 floor read on an elected house —
+    // its own requirement is the greater of its dollar floor and
+    // its percentage of aggregate debit items.
+    const alternativePercent =
+      date >= CAPITAL_ALTERNATIVE_PERCENT_DATE
+        ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
+        : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
+    const debitItemsCents = 0;
+    const alternativeRequiredCents = Math.max(
+      CAPITAL_ALTERNATIVE_FLOOR_CENTS,
+      Math.floor((debitItemsCents * alternativePercent) / 100)
+    );
+    const fails = netCapitalCents < alternativeRequiredCents;
+    return {
+      date,
+      indebtednessCents,
+      netCapitalCents,
+      standard,
+      ceilingPercent: null,
+      floorCents: null,
+      alternativePercent,
+      debitItemsCents,
+      alternativeRequiredCents,
+      fails,
+      failedLeg: fails ? "alternative" : null,
+    };
+  }
+
+  // The basic standard: the era's ceiling, and from the uniform
+  // rule's morning its floor beside it. An election recorded
+  // before the uniform rule stands has no alternative to read —
+  // the rule that offers it is not yet the law — and the house
+  // reads on the basic standard of its day, as a house that never
+  // elected would.
+  const ceilingPercent = !rekeyed
+    ? CAPITAL_CEILING_1943_PERCENT
+    : capitalBookInFirstYear(state, date)
+      ? CAPITAL_CEILING_FIRST_YEAR_PERCENT
+      : CAPITAL_CEILING_1975_PERCENT;
+  const floorCents = rekeyed ? CAPITAL_FLOOR_1975_CENTS : null;
+  const ceilingFails =
+    indebtednessCents * 100 > ceilingPercent * netCapitalCents;
+  const floorFails = floorCents !== null && netCapitalCents < floorCents;
+  const fails = ceilingFails || floorFails;
+  return {
+    date,
+    indebtednessCents,
+    netCapitalCents,
+    standard: "basic",
+    ceilingPercent,
+    floorCents,
+    alternativePercent: null,
+    debitItemsCents: 0,
+    alternativeRequiredCents: null,
+    fails,
+    failedLeg: fails ? (ceilingFails ? "ceiling" : "floor") : null,
+  };
+}
+
+/**
+ * The bankruptcy reading entire (Decisions 8, 98–106, 109,
+ * 253–255), called at the close of each weekly step: the payment
+ * test reads first, on its standing terms, and where it lands no
+ * judgment the capital test reads on a computation morning
+ * (Decision 109) — a second road to the same judgment, its record
+ * marked with the test it fell on, flowing through the standing
+ * roads unchanged. The capital reading runs on the payment
+ * reading's own record, so a watch the payment test opened that
+ * morning stands as it stood; a capital judgment supersedes the
+ * watch, as any judgment does.
+ */
+export function evaluateBankruptcy(
+  data: LoadedEraData,
+  state: GameState
+): {
+  bankruptcy: BankruptcyState;
+  judgmentLanded: boolean;
+  capitalComputation?: CapitalTestComputation;
+} {
+  const payment = readPaymentTest(data, state);
+  if (payment.judgmentLanded) return payment;
+  const record = payment.bankruptcy;
+  if (record.pendingJudgment !== null || record.closed) return payment;
+  const computation = computeCapitalTest(data, state);
+  if (computation === null || !computation.fails) return payment;
+
+  const closesFirm = bankruptcyFirmStandsEmpty(data, state, state.currentDate);
+  const holdingsValue = getHoldingsSacrificeValueCents(
+    data,
+    state.holdings,
+    state.currentDate
+  );
+  const judgment: BankruptcyJudgment = {
+    judgedOn: state.currentDate,
+    cashCents: state.cashCents,
+    holdingsValueCents: holdingsValue,
+    salaryOwedCents: record.payrollOwedCents,
+    leaseOwedCents: state.fixtures?.leaseOwedCents ?? 0,
+    shareOwedCents: record.shareOwedCents ?? 0,
+    wageClaims: wageClaimsFromRoster(state),
+    capitalTest: true,
+    closesFirm,
+  };
+  return {
+    bankruptcy: {
+      ...record,
+      owingWatchSince: null,
+      owingWatchSettledThrough: null,
+      pendingJudgment: judgment,
+      closed: closesFirm,
+      judgmentsTaken: record.judgmentsTaken + 1,
+    },
+    judgmentLanded: true,
+    capitalComputation: computation,
+  };
+}
+
+/**
+ * The payment test's own reading (Decisions 8, 98–106, 253–255): one
+ * settlement read for a bankruptcy, and the judgment recorded where
+ * the settlement has earned it. Called by the bankruptcy reading at
  * the close of each weekly step, after that step's payroll settlement
  * has run, so a judgment it records stands in the state the step writes.
  *
@@ -3282,7 +3676,7 @@ export function advanceByStepMode(
  * raisable counts the firm's cash and the firm's own holdings, and no
  * client's purse is ever read as the firm's to settle with.
  */
-export function evaluateBankruptcy(
+function readPaymentTest(
   data: LoadedEraData,
   state: GameState
 ): { bankruptcy: BankruptcyState; judgmentLanded: boolean } {
