@@ -1032,6 +1032,20 @@ export interface BankruptcyState {
   events: BankruptcyEvent[];
   /** The count of judgments this firm has taken (the Dynasty dimension's figure). */
   judgmentsTaken: number;
+  /**
+   * The house's standing election under the uniform net capital
+   * rule (Decision 109, from September 1, 1975): "basic" reads the
+   * rule's own standard — the 1,500 percent ceiling, the 800
+   * percent of a house's first twelve months, and the $25,000
+   * floor; "alternative" reads the elective standard the rule
+   * offers in its place — net capital not less than the greater
+   * of $100,000 or the era's percentage of aggregate debit items.
+   * Absent on a record written before the election stood, and
+   * reads "basic", the standard a house that never elected stands
+   * under. No surface sets the election in this build; the book
+   * carries the standing choice for the computation to read.
+   */
+  capitalStandardElection?: "basic" | "alternative";
 }
 
 /**
