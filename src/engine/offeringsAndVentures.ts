@@ -29,6 +29,21 @@ export function getOfferingAnnouncementDate(offering: OfferingRecord): string {
   return shiftIsoDays(offering.offeringDate, -offering.announcementLeadDays);
 }
 
+/**
+ * The meeting Saturday of a dated record (Gregory's ruling,
+ * Dec 27, 2026): the game clock stands only on Saturdays, so a
+ * record whose dated morning is not a Saturday is met at the
+ * first Saturday on or after its date. The record's stated date
+ * never changes — only the morning the clock meets it on. A
+ * Saturday input returns itself.
+ */
+export function nextStandingSaturday(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y ?? 1926, (m ?? 1) - 1, d ?? 1));
+  const advance = (6 - dt.getUTCDay() + 7) % 7;
+  return shiftIsoDays(isoDate, advance);
+}
+
 /* ==================== NEW ISSUES POPULATION (Decisions 231–240; Step 9 — Population Provenance) ==================== */
 
 /**
@@ -328,7 +343,14 @@ export function getOfferingStandingOnDate(
     return "standingAhead";
   }
 
-  if (currentDate === offering.offeringDate) {
+  // The offering morning, for clock purposes, is the record's
+  // meeting Saturday (Gregory's ruling, Dec 27, 2026): a Friday
+  // offering — both of the packs' real offerings are Fridays —
+  // stands open on the Saturday that follows, which is the
+  // morning its own firstTradingDate names. A Saturday current
+  // date before that morning is before the offering date itself
+  // (the branch above), so no morning falls between.
+  if (currentDate === nextStandingSaturday(offering.offeringDate)) {
     return "open";
   }
 
@@ -851,6 +873,25 @@ export function reconcileNewIssuesStep(
 
 /* ==================== STAGED VENTURE DESK & LEDGER (Decisions 49–77a) ==================== */
 
+/**
+ * Whether a venture circular stands open on a morning: inside
+ * its window [offerDate, closingDate), or — where the window
+ * holds no Saturday at all — on its meeting Saturday (Gregory's
+ * ruling, Dec 27, 2026). The desk list and the acceptance gate
+ * read this one predicate so the two can never drift. Where the
+ * window does hold a Saturday, the meeting Saturday already
+ * stands inside it, so the second clause fills the gap alone.
+ */
+export function ventureCircularOpenOn(
+  record: VentureCatalogRecord,
+  currentDate: string
+): boolean {
+  if (currentDate >= record.offerDate && currentDate < record.closingDate) {
+    return true;
+  }
+  return currentDate === nextStandingSaturday(record.offerDate);
+}
+
 export function getOpenVentureCirculars(
   catalog: VentureCatalogRecord[],
   book: VentureBookState,
@@ -861,10 +902,7 @@ export function getOpenVentureCirculars(
     ...book.passedIds,
   ]);
   return catalog.filter(
-    (v) =>
-      !decidedIds.has(v.id) &&
-      currentDate >= v.offerDate &&
-      currentDate < v.closingDate
+    (v) => !decidedIds.has(v.id) && ventureCircularOpenOn(v, currentDate)
   );
 }
 
@@ -895,10 +933,7 @@ export function decideVentureCatalogCircular(
     };
   }
 
-  if (
-    state.currentDate < record.offerDate ||
-    state.currentDate >= record.closingDate
-  ) {
+  if (!ventureCircularOpenOn(record, state.currentDate)) {
     return {
       state,
       ok: false,

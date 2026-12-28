@@ -14,9 +14,13 @@ import {
   indexEraData,
 } from "./marketEngine";
 import {
+  createEmptyNewIssuesBook,
   getCompanyOfferingStandingLine,
+  getOfferingStandingOnDate,
   getOpenVentureCirculars,
   getVentureLedgerRowsInClosingOrder,
+  nextStandingSaturday,
+  reconcileNewIssuesStep,
 } from "./offeringsAndVentures";
 import type {
   CompanyDescriptionsFile,
@@ -188,10 +192,10 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
     // Equipment Trust stands open on the Saturday inside its
     // window. The later eras' same-morning records (priced and
     // closed on one weekday morning — Google, 2004-08-19, a
-    // Thursday) stand in the catalog as data entire, and the
-    // window as built, which reads the Saturday clock, never
-    // deals them: a dating gap the report names, not a
-    // population gap.
+    // Thursday) stand in the catalog as data entire; the dating
+    // gap Step 9 named against them stands closed by Gregory's
+    // ruling of Dec 27, 2026: the clock meets such a record at
+    // the next standing Saturday, and on that morning alone.
     const book = {
       holdings: [],
       passedIds: [],
@@ -204,8 +208,36 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
     const google = catalog.find((v) => v.id === "google-offering-2004")!;
     expect(google.offerDate).toBe("2004-08-19");
     expect(google.closingDate).toBe("2004-08-19");
+    expect(nextStandingSaturday(google.offerDate)).toBe("2004-08-21");
     const openAfter = getOpenVentureCirculars(catalog, book, "2004-08-21");
-    expect(openAfter.map((v) => v.id)).not.toContain("google-offering-2004");
+    expect(openAfter.map((v) => v.id)).toContain("google-offering-2004");
+    expect(
+      getOpenVentureCirculars(catalog, book, "2004-08-14").map((v) => v.id)
+    ).not.toContain("google-offering-2004");
+    expect(
+      getOpenVentureCirculars(catalog, book, "2004-08-28").map((v) => v.id)
+    ).not.toContain("google-offering-2004");
+  });
+
+  it("accepts a same-morning venture circular at its meeting Saturday, and on no other morning (Gregory's ruling, Dec 27, 2026)", () => {
+    const base = foundFirm(centuryData);
+    const accepted = decideVentureCircular(
+      centuryData,
+      { ...base, currentDate: "2004-08-21" },
+      "google-offering-2004",
+      true
+    );
+    expect(accepted.ok).toBe(true);
+    expect(
+      accepted.state.ventureBook.holdings.map((h) => h.ventureID)
+    ).toContain("google-offering-2004");
+    const late = decideVentureCircular(
+      centuryData,
+      { ...base, currentDate: "2004-08-28" },
+      "google-offering-2004",
+      true
+    );
+    expect(late.ok).toBe(false);
   });
 
   it("carries the German municipal loan open into the later eras on the chained century (Ruling R-3)", async () => {
@@ -300,6 +332,80 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
     expect(
       getCompanyOfferingStandingLine(era1Data, state, "dunmore-telephone")
     ).toBeNull();
+  });
+
+  it("meets the packs' Friday offerings at the next standing Saturday: open there, takeable there, and settled on first trading (Gregory's ruling, Dec 27, 2026)", () => {
+    // A Saturday returns itself: Saturday-dated records behave
+    // exactly as they always have (the Saturday fixture offering
+    // of the refund proof below is the standing regression).
+    expect(nextStandingSaturday("1926-01-02")).toBe("1926-01-02");
+
+    const cases = [
+      {
+        id: "offering-varnum-enterprises",
+        saturdayBefore: "1996-06-01",
+        meeting: "1996-06-08",
+        costCents: 1000 * 1300,
+      },
+      {
+        id: "offering-mck-records",
+        saturdayBefore: "2010-06-12",
+        meeting: "2010-06-19",
+        costCents: 1000 * 2400,
+      },
+    ];
+    for (const c of cases) {
+      const offering = centuryData.offerings.find((o) => o.id === c.id)!;
+      // The meeting Saturday is the morning the record's own
+      // firstTradingDate names; the record's stated date stands.
+      expect(offering.offeringDate < c.meeting).toBe(true);
+      expect(nextStandingSaturday(offering.offeringDate)).toBe(c.meeting);
+      expect(offering.firstTradingDate).toBe(c.meeting);
+
+      const emptyBook = createEmptyNewIssuesBook("1926-01-02");
+      expect(
+        getOfferingStandingOnDate(offering, emptyBook, c.saturdayBefore)
+      ).toBe("standingAhead");
+      expect(getOfferingStandingOnDate(offering, emptyBook, c.meeting)).toBe(
+        "open"
+      );
+
+      // A firm take on the meeting morning succeeds at the
+      // record's fixed allotment and price.
+      const seated = {
+        ...foundFirm(centuryData),
+        currentDate: c.meeting,
+        cashCents: 10000000,
+      };
+      const take = decideNewIssue(centuryData, seated, c.id, "firm", true);
+      expect(take.ok).toBe(true);
+      expect(take.state.cashCents).toBe(10000000 - c.costCents);
+      const decision = take.state.newIssuesBook.decisions.find(
+        (d) => d.offeringID === c.id && d.bookKey === "firm"
+      )!;
+      expect(decision.action).toBe("taken");
+      expect(decision.settled).toBe(false);
+
+      // The step crossing first trading seats the shares in the
+      // firm's holdings (Decision 233), on the record's terms.
+      const settled = reconcileNewIssuesStep(
+        centuryData,
+        take.state.newIssuesBook,
+        take.state.cashCents,
+        take.state.holdings,
+        take.state.clientBook.keyClients,
+        offering.offeringDate,
+        c.meeting
+      );
+      const settledDecision = settled.book.decisions.find(
+        (d) => d.offeringID === c.id && d.bookKey === "firm"
+      )!;
+      expect(settledDecision.settled).toBe(true);
+      expect(settled.firmHoldings[offering.companyID!]?.shares).toBe(1000);
+      expect(
+        settled.firmHoldings[offering.companyID!]?.totalCostBasisCents
+      ).toBe(c.costCents);
+    }
   });
 
   it("the pack channel converts a pack-carried record into the desk's population", () => {
