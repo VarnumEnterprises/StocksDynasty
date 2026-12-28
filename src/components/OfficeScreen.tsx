@@ -39,7 +39,8 @@ import {
 } from "../config/roomLayouts";
 import type { GameState, LoadedEraData, StepMode } from "../engine/types";
 import { BrokerPortrait } from "./BrokerPortrait";
-import { PixiOfficeScene } from "./PixiOfficeScene";
+
+const PixiOfficeScene = React.lazy(() => import("./PixiOfficeScene"));
 
 interface OfficeScreenProps {
   data: LoadedEraData;
@@ -514,17 +515,21 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
         </div>
 
         <div className="office-stage">
-          <PixiOfficeScene
-            layout={layout}
-            assistantId={state.assistantId}
-            dateIndex={state.dateIndex}
-            crashActive={crashActive}
-            transLuxOwned={state.transLuxOwned}
-            tickerRibbonText={tickerRibbonText}
-            reducedMotion={reducedMotion}
-            hoveredHotspot={hovered}
-            pulseTick={pulseTick}
-          />
+          <React.Suspense
+            fallback={<div className="pixi-layer" aria-hidden="true" />}
+          >
+            <PixiOfficeScene
+              layout={layout}
+              assistantId={state.assistantId}
+              dateIndex={state.dateIndex}
+              crashActive={crashActive}
+              transLuxOwned={state.transLuxOwned}
+              tickerRibbonText={tickerRibbonText}
+              reducedMotion={reducedMotion}
+              hoveredHotspot={hovered}
+              pulseTick={pulseTick}
+            />
+          </React.Suspense>
 
           {/* Layer 6: Accessible DOM Mirror + Flat 0-Degree Live Diegetic Instruments */}
           <div className="diegetic-layer">
