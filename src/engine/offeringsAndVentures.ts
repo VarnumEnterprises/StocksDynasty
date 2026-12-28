@@ -9,6 +9,8 @@ import type {
   OfferingRecord,
   VentureBookState,
   VentureCatalogRecord,
+  VentureCatalogStage,
+  VentureElectionRecord,
   VentureHoldingRecord,
   WeekNotice,
 } from "./types";
@@ -145,8 +147,8 @@ export function convertPackOffering(raw: unknown): OfferingRecord | null {
  * register's own words — the stage's own word where it carries
  * one, else its kind's standing phrase — with its month and
  * year. Peru's election (Decision 113) is carried in the data
- * entire; the election machinery is not built, and the stage
- * lands on its holdout branch until it is.
+ * entire, and the desk's election machinery (below) presents
+ * it: a stage carrying an election does not land unanswered.
  *
  * One register record is not dealt to the desk: a record whose
  * ticket stands at zero (Era 2's private-placement-unseen) is
@@ -1008,6 +1010,119 @@ export function decideVentureCatalogCircular(
 }
 
 /**
+ * The election standing on a holding, where one stands
+ * (Decision 113): the stage that carries it and the offer's own
+ * terms, read off the holding's own record — the terms it was
+ * taken under, as the holding carries them in the save.
+ */
+export function getPendingVentureElection(
+  record: VentureCatalogRecord,
+  h: VentureHoldingRecord
+): { stage: VentureCatalogStage; election: VentureElectionRecord } | null {
+  if (!h.pendingElectionStageId) return null;
+  const stage = record.stages.find((s) => s.id === h.pendingElectionStageId);
+  if (!stage?.election) return null;
+  return { stage, election: stage.election };
+}
+
+/**
+ * Decision 113: the firm answers an election standing on a
+ * venture holding — takes the adjustment on the record's terms,
+ * or holds out on the old claim. Either answer lands the stage
+ * on the morning of the answer, on the Ledger, at no cash: the
+ * record books the exchange as a mark, not a payment, and the
+ * holdout keeps the claim at its mark.
+ *
+ * Taking: the old bonds are surrendered and the holding stands
+ * at the record's taken value (Peru: $4,500, the desk's mark for
+ * the exchange) under the record's taken statement — the new
+ * three percent bonds par for par, the arrears settled at a
+ * tenth in scrip and the balance cancelled, all inside the
+ * record's own words and its one mark; no separate scrip cash
+ * line stands in the record, and none is invented here.
+ *
+ * Holding out: the stage lands as written, at its own value
+ * (Peru: $340) under its own statement — the old bonds kept,
+ * unexchanged, no service resuming on them under the plan, the
+ * claim standing in default at its mark. The record carries no
+ * later stage for the claim and no recovery beyond it, and none
+ * is built: the holding stands open at that mark, its stages
+ * run out, carried forward under Ruling R-3's own rule.
+ */
+export function decideVentureCatalogElection(
+  data: LoadedEraData,
+  state: GameState,
+  ventureID: string,
+  take: boolean
+): { state: GameState; ok: boolean; message: string } {
+  const holding = state.ventureBook.holdings.find(
+    (h) => h.ventureID === ventureID
+  );
+  if (!holding?.pendingElectionStageId) {
+    return {
+      state,
+      ok: false,
+      message: "No election stands open on that holding.",
+    };
+  }
+  const record =
+    holding.record ?? data.ventureCatalog.find((v) => v.id === ventureID);
+  const pending = record ? getPendingVentureElection(record, holding) : null;
+  if (!record || !pending) {
+    return {
+      state,
+      ok: false,
+      message: "The election's terms were not found on the holding's record.",
+    };
+  }
+  const { stage, election } = pending;
+
+  const answered: VentureHoldingRecord = {
+    ...holding,
+    landedStageIds: [...holding.landedStageIds, stage.id],
+    standingValueCents: take ? election.takenValueCents : stage.amountCents,
+    pendingElectionStageId: undefined,
+  };
+  // The reconcile's R-3 rule, applied at the answer: a carried
+  // record whose stages have all landed while the holding
+  // stands open carries forward at its standing mark.
+  if (
+    record.carriesIntoNextEra &&
+    !answered.settled &&
+    answered.landedStageIds.length >= record.stages.length
+  ) {
+    answered.carriedForward = true;
+  }
+
+  const entry: LedgerEntry = {
+    id: `vdesk-election-${record.id}-${stage.id}`,
+    date: state.currentDate,
+    category: "venture",
+    summary: take
+      ? election.takenNote
+      : (stage.note ?? `The firm holds out on ${record.title}.`),
+    cashDeltaCents: 0,
+  };
+
+  return {
+    state: {
+      ...state,
+      history: [entry, ...state.history],
+      ventureBook: {
+        ...state.ventureBook,
+        holdings: state.ventureBook.holdings.map((h) =>
+          h.ventureID === ventureID ? answered : h
+        ),
+      },
+    },
+    ok: true,
+    message: take
+      ? `The firm takes the adjustment in ${record.title}: the old bonds are surrendered for the new three percent bonds, par for par.`
+      : `The firm holds out on ${record.title}: the old claim stands at its mark, in default.`,
+  };
+}
+
+/**
  * Reconciles Venture Desk closings, short-cash owing repayments, and dated stages
  * strictly on Firm Cash alone.
  */
@@ -1097,9 +1212,39 @@ export function reconcileVentureBookStep(
       notices.push({ date: toDate, kind: "venture", text });
     }
 
-    // 3. Land crossed stages on their dates
+    // 2a. An election already standing on the holding is named
+    // again among this week's notices (Decision 113): the offer
+    // stands at the desk until the firm answers it, and the
+    // week's notices say so for as long as it does.
+    if (orig.pendingElectionStageId && !h.settled) {
+      notices.push({
+        date: toDate,
+        kind: "venture",
+        text: `Venture Election Standing — ${record.title}: the adjustment offer awaits the firm's answer on the Venture Desk.`,
+      });
+    }
+
+    // 3. Land crossed stages on their dates. A stage carrying
+    // an election (Decision 113) does not land: crossed on its
+    // morning — Peru's offer is dated Monday, January 19, 1953,
+    // and the clock meets it on the first Saturday it stands on
+    // after that date, its meeting Saturday under the dating
+    // rule (Gregory's ruling, Dec 27, 2026) — it raises the
+    // election on the holding and waits for the firm's answer,
+    // and every later stage of the holding waits behind it, the
+    // position unsettled until answered.
     for (const stage of record.stages) {
       if (stage.date <= toDate && !h.landedStageIds.includes(stage.id)) {
+        if (h.pendingElectionStageId) break;
+        if (stage.election && !h.settled) {
+          h.pendingElectionStageId = stage.id;
+          notices.push({
+            date: toDate,
+            kind: "venture",
+            text: `Venture Election — ${record.title}: an adjustment offer stands effective on this holding. The offer stands on the Venture Desk until the firm answers it.`,
+          });
+          break;
+        }
         h.landedStageIds.push(stage.id);
         if (stage.kind === "fees") {
           firmCashCents += stage.amountCents;
@@ -1236,6 +1381,8 @@ export function getVentureNextStageLabel(
   h: VentureHoldingRecord
 ): string {
   if (h.settled) return "Complete";
+  if (getPendingVentureElection(record, h))
+    return "Election Standing — Awaiting the Firm's Answer";
   if (h.carriedForward) return `Resolution in Era ${record.era + 1}`;
   const next = record.stages.find((s) => !h.landedStageIds.includes(s.id));
   if (!next)
