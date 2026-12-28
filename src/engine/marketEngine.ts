@@ -2773,9 +2773,10 @@ export function advanceOneWeek(
   // house settlements, after the payroll in the era order — wages
   // before rent. Whole months fall due after the fixture book's
   // anchor; what the cash cannot cover stands owing in the
-  // fixture book, where the bankruptcy reading at step 10 reads
-  // it beside the payroll owing. A taken lease whose unpaid run
-  // reaches its close is cut off inside the settlement.
+  // fixture book, on its own track: the bankruptcy reading does
+  // not read it (the trigger reads the payroll owing alone,
+  // Gregory's ruling, Dec 27, 2026). A taken lease whose unpaid
+  // run reaches its close is cut off inside the settlement.
   const fixtureSettlement = settleFixtureLeases(state, toDate, nextCash);
   nextCash = fixtureSettlement.cashCents;
   const nextFixtures = fixtureSettlement.fixtures;
@@ -3289,16 +3290,18 @@ export function evaluateBankruptcy(
   if (record.pendingJudgment !== null || record.closed) {
     return { bankruptcy: record, judgmentLanded: false };
   }
-  // The settlement trigger reads the whole owing standing in the
-  // house book: the payroll owing — salary and commission share
-  // alike, the share standing on the roster's own lines since
-  // Step 7 — and the fixture rent owing beside it (Step 3 —
-  // Fixture Economics). An unpaid month of rent opens the watch
-  // exactly as an unpaid payroll does.
+  // The settlement trigger reads the payroll owing alone —
+  // salary and commission share alike, the share standing on the
+  // roster's own lines since Step 7. The fixture rent owing does
+  // not open the watch and does not land a judgment (Gregory's
+  // ruling, Dec 27, 2026, decisions walk Item 4: the trigger
+  // matches the Flutter reference build, payroll only). The rent
+  // owing keeps its own consequences inside the fixture book —
+  // the lease cut-off reads it there — and a judgment, when the
+  // payroll lands one, still carries the rent owing on its
+  // record as part of the firm's stated obligations.
   const owing =
-    record.payrollOwedCents +
-    (record.shareOwedCents ?? 0) +
-    (state.fixtures?.leaseOwedCents ?? 0);
+    record.payrollOwedCents + (record.shareOwedCents ?? 0);
   if (owing <= 0) {
     return {
       bankruptcy: {
