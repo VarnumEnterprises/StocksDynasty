@@ -5,6 +5,8 @@ import {
   DEFAULT_BROKER_APPEARANCE,
   advanceOneWeek,
   applyBeginAgain,
+  applyCarryOn,
+  confirmCharacterChangeover,
   createNewGame,
   decideVentureCircular,
   ensureFullGameBooks,
@@ -361,6 +363,46 @@ describe("Stocks Dynasty Step 4 — Era Progression (register row R11)", () => {
     expect(gmlAtEra9.standingValueCents).toBe(375000);
   });
 
+  it("funds a checkpoint book from its own era alone: no 1926 wire lands in a 1937 book (bug sweep, Dec 28, 2026)", () => {
+    // A book opened at Era 2's checkpoint seats the standing
+    // faces of that morning. Henry Fjord stands among them — and
+    // his only scheduled wire is dated 1926-03-06, eleven years
+    // before the book opened. Before the fix the seating gathered
+    // every wire dated on or before the joining, so his account
+    // opened with $10,000 of 1926 money and a funding entry
+    // predating the book itself.
+    const fresh = createNewGame(data, {
+      firmName: "Checkpoint Wire House",
+      tier: "Standard",
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "mabel",
+      openingDate: "1937-01-02",
+    });
+    const fjord = fresh.clientBook.keyClients.find(
+      (c) => c.id === "henry-fjord"
+    );
+    expect(fjord).toBeDefined();
+    expect(fjord!.cashCents).toBe(0);
+    expect(
+      fjord!.history.every((e) => e.date >= "1937-01-02")
+    ).toBe(true);
+
+    // The founding morning's own wires still land at a founding:
+    // Babe Ruff's opening wire is dated the founding morning
+    // itself, and her account opens funded by it.
+    const founded = createNewGame(data, {
+      firmName: "Founding Wire House",
+      tier: "Standard",
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "mabel",
+    });
+    const ruff = founded.clientBook.keyClients.find(
+      (c) => c.id === "babe-ruff"
+    );
+    expect(ruff).toBeDefined();
+    expect(ruff!.cashCents).toBe(600000);
+  });
+
   it("opens a Begin Again book at the current era's checkpoint and carries the founding selection standing", () => {
     let state = createNewGame(data, {
       firmName: "Checkpoint House",
@@ -488,6 +530,151 @@ describe("Stocks Dynasty Step 4 — Era Progression (register row R11)", () => {
       expect(yl.settled).toBe(true);
       expect(yl.standingValueCents).toBe(425000);
       expect(yl.settledOutcomeCents).toBe(0);
+    },
+    600000
+  );
+
+  it(
+    "walks the widened roads on weekly steps: succession fires at the first era turn, and a mid-century save restores whole (bug sweep, Dec 28, 2026)",
+    async () => {
+      let state = createNewGame(data, {
+        firmName: "Widened Road House",
+        tier: "Classroom",
+        broker: DEFAULT_BROKER_APPEARANCE,
+        assistantId: "mabel",
+      });
+      const basket = executeFirmTrade(
+        data,
+        state,
+        "dunmore-telephone",
+        "buy",
+        25
+      );
+      expect(basket.ok).toBe(true);
+      state = basket.state;
+
+      // Weekly steps to Era 3's opening morning. At the first
+      // era turn the house's succession fires: the changeover
+      // stands in the character book, the departed assistant is
+      // recorded, and her successor stands seated — confirmed
+      // here as the player confirms it, so the road can walk on.
+      let successionFired = false;
+      let steps = 0;
+      while (state.currentDate < "1950-01-07" && steps < 2000) {
+        const result = advanceOneWeek(data, state);
+        state = result.state;
+        steps++;
+        if (steps % 50 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
+        const pending = state.characters?.pendingChangeover ?? null;
+        if (pending && !successionFired) {
+          successionFired = true;
+          expect(result.enteredEra).toBe(2);
+          expect(pending.openedEra).toBe(2);
+          const life = state.characters!;
+          expect(life.departedAssistants).toHaveLength(1);
+          expect(life.assistant.customization.displayName).toBe(
+            life.departedAssistants[0]!.successorName
+          );
+          const confirmed = confirmCharacterChangeover(life, {
+            assistant: life.assistant.customization,
+            continuingBrokerLook: {
+              hairStyle: life.headBroker.customization.hairStyle,
+              outfit: life.headBroker.customization.outfit,
+            },
+          });
+          state = { ...state, characters: confirmed };
+          expect(state.characters?.pendingChangeover).toBeNull();
+        }
+      }
+      expect(successionFired).toBe(true);
+      expect(state.currentDate).toBe("1950-01-07");
+
+      // The mid-century save and restore, on the road the run
+      // is walking: the state as the save file carries it —
+      // serialized whole and read back through the save door —
+      // stands identical on every standing measure, and the
+      // restored firm steps forward on its own morning.
+      const savedText = JSON.stringify(state);
+      const restored = ensureFullGameBooks(
+        data,
+        JSON.parse(savedText) as GameState
+      );
+      expect(JSON.stringify(restored)).toBe(savedText);
+      expect(restored.currentDate).toBe("1950-01-07");
+      expect(data.dates[restored.dateIndex]).toBe("1950-01-07");
+      const stepped = advanceOneWeek(data, restored);
+      expect(stepped.weeksStepped).toBe(1);
+      expect(stepped.state.currentDate).toBe("1950-01-14");
+    },
+    600000
+  );
+
+  it(
+    "meets the Bankruptcy Road on weekly steps and carries on (bug sweep, Dec 28, 2026)",
+    async () => {
+      let state = createNewGame(data, {
+        firmName: "Carry On House",
+        tier: "Standard",
+        broker: DEFAULT_BROKER_APPEARANCE,
+        assistantId: "mabel",
+      });
+      const basket = executeFirmTrade(
+        data,
+        state,
+        "dunmore-telephone",
+        "buy",
+        1
+      );
+      expect(basket.ok).toBe(true);
+      // The traversal's stated fixture: the firm's cash stands
+      // at nothing against the coming settlements, and its one
+      // share stands in the book. Payroll settles from cash
+      // alone, so the salary stands owing from the first week;
+      // while the owing stands within what the share would
+      // raise at sacrifice the settlement reads payable, and
+      // the watch opens only when the owing outgrows it — the
+      // road's own terms, walked here week by week.
+      state = { ...basket.state, cashCents: 0 };
+
+      let watchOpened = false;
+      let guard = 0;
+      while (!state.bankruptcy.pendingJudgment && guard < 12) {
+        state = advanceOneWeek(data, state).state;
+        guard++;
+        if (state.bankruptcy.owingWatchSince !== null) {
+          watchOpened = true;
+          expect(state.bankruptcy.pendingJudgment).toBeNull();
+        }
+      }
+      // The first unpayable settlement opened the watch; the
+      // second landed the judgment — and the firm does not
+      // close, its share standing to be raised.
+      expect(watchOpened).toBe(true);
+      const judgment = state.bankruptcy.pendingJudgment;
+      expect(judgment).not.toBeNull();
+      expect(judgment?.salaryOwedCents).toBeGreaterThan(0);
+      expect(judgment?.holdingsValueCents).toBeGreaterThan(0);
+      expect(judgment?.closesFirm).toBe(false);
+      expect(state.bankruptcy.closed).toBe(false);
+
+      // Carry On: the share is realized at sacrifice, the wage
+      // priority is paid first from what the sale raised, the
+      // rest of the owing is discharged, and the firm walks
+      // on — the next weekly step moves the calendar again.
+      const judgedDate = state.currentDate;
+      const carried = applyCarryOn(data, state);
+      expect(carried.ok).toBe(true);
+      expect(carried.state.bankruptcy.pendingJudgment).toBeNull();
+      expect(carried.state.bankruptcy.payrollOwedCents).toBe(0);
+      expect(
+        carried.state.holdings["dunmore-telephone"]?.shares ?? 0
+      ).toBe(0);
+      const stepped = advanceOneWeek(data, carried.state);
+      expect(stepped.weeksStepped).toBe(1);
+      expect(stepped.state.currentDate > judgedDate).toBe(true);
+      await new Promise((r) => setTimeout(r, 0));
     },
     600000
   );

@@ -36,6 +36,16 @@ export interface BrokerCandidate {
  */
 export const STAFFING_BOARD_SIZE = 3;
 
+/**
+ * The last morning the Era 1 pool stands on the board: the
+ * pool is Era 1's own people, and it stands for Era 1's
+ * mornings alone. Later eras take pools of their own authoring
+ * when their eras build; until one stands, the board in those
+ * eras stands empty rather than dealing 1926's people into
+ * 2015 (bug sweep, Dec 28, 2026).
+ */
+export const ERA1_STAFF_POOL_LAST_DATE = "1936-12-31";
+
 /** The Era 1 candidate pool: twelve people, the board drawing three of them in a month under the firm's seed. */
 export const ERA1_STAFF_CANDIDATES: BrokerCandidate[] = [
   {

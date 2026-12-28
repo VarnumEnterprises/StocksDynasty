@@ -72,6 +72,7 @@ import {
 } from "./socialBooks";
 import {
   createEmptyInstrumentsState,
+  getFirmEtfHoldingsValueCents,
   instrumentsOf,
   settleExpiredInstruments,
 } from "./instruments";
@@ -308,6 +309,24 @@ export function getHoldingsSacrificeValueCents(
 }
 
 /**
+ * Everything the firm's venture book raises at a Carry On settlement,
+ * in cents: every closed, unsettled venture holding at its full
+ * standing mark — the one reading of the venture book's raisable
+ * worth, shared by the closing test, the judgment's stated figure,
+ * and the Carry On settlement itself, so the three can never
+ * disagree about what the firm can raise.
+ */
+export function getVentureRaisableCents(state: GameState): number {
+  let total = 0;
+  for (const holding of state.ventureBook?.holdings ?? []) {
+    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
+      total += holding.standingValueCents;
+    }
+  }
+  return total;
+}
+
+/**
  * Whether the firm stands with nothing left to settle with
  * (Decision 255): no cash, and nothing the Carry On settlement could
  * raise — its own holdings at their sacrifice realization come to
@@ -324,10 +343,8 @@ export function bankruptcyFirmStandsEmpty(
   if (getHoldingsSacrificeValueCents(data, state.holdings, date) > 0) {
     return false;
   }
-  for (const holding of state.ventureBook?.holdings ?? []) {
-    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
-      return false;
-    }
+  if (getVentureRaisableCents(state) > 0) {
+    return false;
   }
   return true;
 }
@@ -1588,11 +1605,19 @@ export function getNetWorthCents(data: LoadedEraData, state: GameState): number 
         : sum,
     0
   );
+  // The firm's fund book stands in its worth at its computed
+  // standings (bug sweep, Dec 28, 2026).
+  const etfHoldingsValue = getFirmEtfHoldingsValueCents(
+    data,
+    state,
+    state.currentDate
+  );
   return (
     state.cashCents +
     holdingsValue +
     openFirmOfferingsValue +
-    openVentureHoldingsValue
+    openVentureHoldingsValue +
+    etfHoldingsValue
   );
 }
 
@@ -3121,8 +3146,15 @@ export function advanceOneWeek(
   if (evaluation.judgmentLanded) {
     const judgment = evaluation.bankruptcy.pendingJudgment;
     if (judgment) {
+      // Everything the firm can raise is everything the Carry On
+      // settlement raises: the cash, the holdings at sacrifice, and
+      // the venture book's unsettled marks entire — the figure the
+      // choice of roads is made from must be the figure the road
+      // itself settles by.
       const raisableCents =
-        judgment.cashCents + judgment.holdingsValueCents;
+        judgment.cashCents +
+        judgment.holdingsValueCents +
+        getVentureRaisableCents(nextState);
       const payrollOwingText =
         judgment.shareOwedCents > 0
           ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents + judgment.shareOwedCents)} — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
@@ -3157,8 +3189,8 @@ export function advanceOneWeek(
         }
       } else {
         judgmentText = judgment.closesFirm
-          ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
-          : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+          ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+          : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
       }
       nextState = {
         ...nextState,
@@ -3589,7 +3621,11 @@ export function computeCapitalTest(
     state.cashCents +
     holdingsValueCents +
     offeringsValueCents +
-    ventureValueCents -
+    ventureValueCents +
+    // The firm's fund book stands in its net capital at its
+    // computed standings, as it stands in its net worth
+    // (bug sweep, Dec 28, 2026).
+    getFirmEtfHoldingsValueCents(data, state, date) -
     indebtednessCents;
 
   const standard = record.capitalStandardElection ?? "basic";
@@ -3901,12 +3937,7 @@ export function applyCarryOn(
   // nothing. A holding's unpaid pledge is discharged with the rest of
   // the old book's debts, and the reduced firm opens with no venture
   // standing.
-  let ventureRealizedCents = 0;
-  for (const holding of state.ventureBook?.holdings ?? []) {
-    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
-      ventureRealizedCents += holding.standingValueCents;
-    }
-  }
+  const ventureRealizedCents = getVentureRaisableCents(state);
   nextCash += ventureRealizedCents;
   const nextVentureBook: GameState["ventureBook"] = {
     ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
@@ -4678,6 +4709,25 @@ export function ensureFullGameBooks(
     const repairedIndex = data.dates.indexOf(next.currentDate);
     if (repairedIndex >= 0) {
       next = { ...next, dateIndex: repairedIndex };
+    } else {
+      // A save whose morning stands in no chain this build has
+      // shipped (bug sweep, Dec 28, 2026 — the suspicion settled
+      // by probe): no writer of this build can produce one, but
+      // met at the door it formerly kept whatever stale index
+      // it carried, and the next step settled from that seat,
+      // possibly behind the save's own morning. The index seats
+      // at the last chain morning on or before the save's own,
+      // so the calendar resumes forward from where the save
+      // stands.
+      let seat = 0;
+      for (let i = 0; i < data.dates.length; i += 1) {
+        if (data.dates[i]! <= next.currentDate) {
+          seat = i;
+        } else {
+          break;
+        }
+      }
+      next = { ...next, dateIndex: seat };
     }
   }
 

@@ -36,6 +36,7 @@ import {
   seatPooledBook,
   settleWeeklyPayroll,
   staffBrokerFor,
+  staffPoolStandsOn,
   staffingBoard,
   wageClaimsFromRoster,
   wagePriorityClaimCents,
@@ -158,6 +159,23 @@ describe("Stocks Dynasty Step 7 — the board and the hiring (Decisions 34, 37)"
     // A different firm is dealt its own board by its own seed.
     const other = staffingBoard(foundFirm("Another House"), "1926-01-02");
     expect(other.length).toBe(3);
+  });
+
+  it("stands the board for the pool's own era alone, and refuses a hiring outside it (bug sweep, Dec 28, 2026)", () => {
+    const state = foundFirm("Era Gate House");
+    const candidate = staffingBoard(state, "1926-01-02")[0]!;
+    // Era 1's mornings deal the pool; a morning in a later era
+    // deals nobody — the same twelve people do not stand looking
+    // for a place in 2015.
+    expect(staffPoolStandsOn("1936-12-26")).toBe(true);
+    expect(staffPoolStandsOn("1937-01-02")).toBe(false);
+    expect(staffingBoard(state, "2015-06-06")).toEqual([]);
+    const late: GameState = { ...state, currentDate: "2015-06-06" };
+    const refused = hireBroker(late, candidate.id);
+    expect(refused.ok).toBe(false);
+    expect(rosterOf(refused.state).brokers.length).toBe(1);
+    // And inside the era the road stands as it stood.
+    expect(hireBroker(state, candidate.id).ok).toBe(true);
   });
 
   it("hires at the player's act: an empty book, a clean line, nothing charged — and a person is hired once", () => {
@@ -353,6 +371,29 @@ describe("Stocks Dynasty Step 7 — the payroll settlement (Decision 93)", () =>
     expect(settled.cumulativeSalariesPaidCents).toBe(1000);
   });
 
+  it("names a share that fell due and was paid in full as share, not salary (bug sweep, Dec 28, 2026)", () => {
+    // One broker, $300.00 of period commissions — a $100.00 share
+    // falls due and the cash clears it entire. The after-settlement
+    // owing is zero, but the week's payment was $10.00 of salary
+    // and $100.00 of share, and the entry must say so.
+    const base = foundFirm("Share Naming House");
+    const withTally: GameState = {
+      ...base,
+      staffing: {
+        brokers: rosterOf(base).brokers.map((broker) => ({
+          ...broker,
+          periodCommissionCents: 30000,
+        })),
+      },
+    };
+    const settled = settleWeeklyPayroll(withTally, "1926-01-09");
+    expect(settled.paidCents).toBe(11000);
+    expect(settled.shareOwedCents).toBe(0);
+    expect(settled.entry.summary).toContain("$10.00 salary");
+    expect(settled.entry.summary).toContain("$100.00 share");
+    expect(settled.entry.summary).not.toContain("Weekly office salary");
+  });
+
   it("carries a short payroll owing per broker in its parts — salary before share — and clears it first at the next settlement", () => {
     const base = foundFirm("Short Payroll House");
     const candidate = staffingBoard(base, base.currentDate)[0]!;
@@ -529,9 +570,29 @@ describe("Stocks Dynasty Step 7 — the per-seat services read the roster (Decis
     // The head broker's desk alone seats no second chair.
     expect(takeTechNode(first.state, "reading-machine", 0).ok).toBe(false);
 
-    const candidate = staffingBoard(first.state, first.state.currentDate)[0]!;
-    const hired = hireBroker(first.state, candidate.id);
-    expect(hired.ok).toBe(true);
+    // A second broker on the roster widens the cap. The roster is
+    // seated by hand here: this state's morning stands in 2023,
+    // and the board — Era 1's pool, gated to its era by the
+    // Dec 28, 2026 bug sweep — deals nobody there. The cap reads
+    // the roster, which is this test's whole subject.
+    const head = rosterOf(first.state).brokers[0]!;
+    const hired: { state: GameState } = {
+      state: {
+        ...first.state,
+        staffing: {
+          brokers: [
+            ...rosterOf(first.state).brokers,
+            {
+              ...head,
+              id: "second-broker",
+              name: "Second Broker",
+              isHeadBroker: false,
+              hiredOn: first.state.currentDate,
+            },
+          ],
+        },
+      },
+    };
     expect(techSeatCap(hired.state)).toBe(2);
     const second = takeTechNode(hired.state, "reading-machine", 0);
     expect(second.ok).toBe(true);

@@ -26,9 +26,12 @@ import type {
   CompanyDescriptionsFile,
   EraClientRosterFile,
   GameState,
+  KeyClientBookAccount,
   LoadedEraData,
   MarketPack,
   NewsDeck,
+  NewIssuesBookState,
+  OfferingDecisionRecord,
 } from "./types";
 
 /**
@@ -406,6 +409,215 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
         settled.firmHoldings[offering.companyID!]?.totalCostBasisCents
       ).toBe(c.costCents);
     }
+  });
+
+  it("settles no allotment — shares or refund — into a closed client account, and dates the opening notice to the meeting Saturday (bug sweep, Dec 28, 2026)", () => {
+    const offering = centuryData.offerings.find(
+      (o) => o.id === "offering-varnum-enterprises"
+    )!;
+    const account = (
+      closedDate: string | null
+    ): KeyClientBookAccount => ({
+      id: "probe-client",
+      joinedDate: "1996-06-01",
+      closedDate,
+      standing: 50,
+      cashCents: 0,
+      holdings: {},
+      ordersExecuted: 0,
+      commissionEarnedForFirmCents: 0,
+      activeOrder: null,
+      lastOrderIssuedDate: null,
+      history: [],
+    });
+    const takenBook = (): NewIssuesBookState => ({
+      decisions: [
+        {
+          offeringID: offering.id,
+          bookKey: "probe-client",
+          action: "taken",
+          decisionDate: "1996-06-08",
+          shares: 1000,
+          costCents: 1300000,
+          settled: false,
+          refunded: false,
+          landedStageIds: [],
+          feesCollectedCents: 0,
+          standingValueCents: 1300000,
+        } as OfferingDecisionRecord,
+      ],
+      lastReconciledDate: "1996-06-01",
+    });
+
+    // The closed arm: the account closed the week before first
+    // trading. Neither the shares nor anything else lands in it,
+    // and the decision stands unsettled on its own record.
+    const closedRun = reconcileNewIssuesStep(
+      centuryData,
+      takenBook(),
+      0,
+      {},
+      [account("1996-06-06")],
+      "1996-06-01",
+      "1996-06-08"
+    );
+    expect(closedRun.book.decisions[0]!.settled).toBe(false);
+    expect(closedRun.keyClients[0]!.holdings).toEqual({});
+    expect(closedRun.keyClients[0]!.cashCents).toBe(0);
+    expect(closedRun.keyClients[0]!.history).toEqual([]);
+
+    // The open arm settles as it always has.
+    const openRun = reconcileNewIssuesStep(
+      centuryData,
+      takenBook(),
+      0,
+      {},
+      [account(null)],
+      "1996-06-01",
+      "1996-06-08"
+    );
+    expect(openRun.book.decisions[0]!.settled).toBe(true);
+    expect(
+      openRun.keyClients[0]!.holdings[offering.companyID!]?.shares
+    ).toBe(1000);
+
+    // The opening notice stands in the meeting Saturday's paper,
+    // dated that morning — the record's date is a Friday.
+    const notice = openRun.notices.find((n) =>
+      n.text.includes("Open This Morning")
+    );
+    expect(notice).toBeDefined();
+    expect(offering.offeringDate).toBe("1996-06-07");
+    expect(notice!.date).toBe("1996-06-08");
+
+    // The refund arm: a withdrawn offering's money likewise never
+    // lands in a closed account.
+    const fixture: LoadedEraData = {
+      ...era1Data,
+      offerings: [
+        {
+          id: "off-fixture-vending",
+          name: "Fixture Vending Machine Company",
+          tradeLine: "Coin Vending Machines",
+          companyID: null,
+          populationKind: "withdrawn",
+          completes: false,
+          offeringPriceCents: 1500,
+          allotment: { kind: "fixed", shares: 100 },
+          roleLabel: "Syndicate Participant",
+          announcementLeadDays: 0,
+          offeringDate: "1926-01-02",
+          firstTradingDate: null,
+          withdrawalDate: "1926-01-16",
+          withdrawalNote: "Withdrawn before allotment.",
+          dateStanding: "exact",
+          dateStandingNote: null,
+          sourceNote: "Test fixture population, carried as data.",
+        },
+      ],
+    };
+    const refundBook: NewIssuesBookState = {
+      decisions: [
+        {
+          offeringID: "off-fixture-vending",
+          bookKey: "probe-client",
+          action: "taken",
+          decisionDate: "1926-01-02",
+          shares: 100,
+          costCents: 150000,
+          settled: false,
+          refunded: false,
+          landedStageIds: [],
+          feesCollectedCents: 0,
+          standingValueCents: 150000,
+        } as OfferingDecisionRecord,
+      ],
+      lastReconciledDate: "1926-01-09",
+    };
+    const closedRefund = reconcileNewIssuesStep(
+      fixture,
+      refundBook,
+      0,
+      {},
+      [{ ...account("1926-01-10"), id: "probe-client" }],
+      "1926-01-09",
+      "1926-01-16"
+    );
+    expect(closedRefund.book.decisions[0]!.refunded).toBe(false);
+    expect(closedRefund.book.decisions[0]!.settled).toBe(false);
+    expect(closedRefund.keyClients[0]!.cashCents).toBe(0);
+  });
+
+  it("refuses a subscription on a roster offering whose first trading morning is not named (bug sweep, Dec 28, 2026)", () => {
+    // The probe of the sweep's fourth suspicion, made standing:
+    // the conversion admits firstTradingDate: null; the standing
+    // reads "open" on the meeting Saturday; the seating reads
+    // the date and can never fire. Before the fix the take
+    // landed and the decision read "lapsed" for the century
+    // with the subscription money out.
+    const fixtureOffering = {
+      id: "off-fixture-unnamed",
+      name: "Fixture Unnamed Trading Company",
+      tradeLine: "Unnamed Trading",
+      companyID: null,
+      populationKind: "roster" as const,
+      completes: true,
+      offeringPriceCents: 1500,
+      allotment: { kind: "fixed", shares: 100 } as const,
+      roleLabel: "Syndicate Participant",
+      announcementLeadDays: 0,
+      offeringDate: "1926-01-02",
+      firstTradingDate: null,
+      withdrawalDate: null,
+      withdrawalNote: null,
+      dateStanding: "exact" as const,
+      dateStandingNote: null,
+      sourceNote: "Test fixture population, carried as data.",
+    };
+    const fixture: LoadedEraData = {
+      ...era1Data,
+      offerings: [
+        fixtureOffering,
+        { ...fixtureOffering, id: "off-fixture-named", firstTradingDate: "1926-01-09" },
+      ],
+    };
+    const state = foundFirm(fixture);
+    expect(
+      getOfferingStandingOnDate(
+        fixture.offerings[0]!,
+        state.newIssuesBook,
+        state.currentDate
+      )
+    ).toBe("open");
+    const refused = decideNewIssue(
+      fixture,
+      state,
+      "off-fixture-unnamed",
+      "firm",
+      true
+    );
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain("first trading morning is not yet named");
+    expect(refused.state.cashCents).toBe(state.cashCents);
+    expect(refused.state.newIssuesBook.decisions).toHaveLength(0);
+    // A pass on the same offering stands as it always has, and
+    // the named offering beside it takes in the ordinary way.
+    const passed = decideNewIssue(
+      fixture,
+      state,
+      "off-fixture-unnamed",
+      "firm",
+      false
+    );
+    expect(passed.ok).toBe(true);
+    const taken = decideNewIssue(
+      fixture,
+      state,
+      "off-fixture-named",
+      "firm",
+      true
+    );
+    expect(taken.ok).toBe(true);
   });
 
   it("the pack channel converts a pack-carried record into the desk's population", () => {

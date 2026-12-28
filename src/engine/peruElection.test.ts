@@ -301,4 +301,63 @@ describe("Peru's election (Decision 113)", () => {
     const seatedFounded = ensureFullGameBooks(data, founded);
     expect(JSON.stringify(seatedFounded)).toBe(JSON.stringify(founded));
   });
+
+  it("(f) a standing that carries no terms seats them at the reconcile, and a later revision of the register cannot strand its election (bug sweep, Dec 28, 2026)", () => {
+    // The probe of the sweep's third suspicion. A holding
+    // pledged through the desk carries its record from the
+    // pledge, so the exposed shape is a standing that carries
+    // none — a save written before the terms-seating. Strip the
+    // record from the offer-eve standing, and let the reconcile
+    // raise the election on it.
+    const eve = reachOfferEve();
+    const recordless: GameState = {
+      ...eve,
+      ventureBook: {
+        ...eve.ventureBook,
+        holdings: eve.ventureBook.holdings.map((h) => {
+          if (h.ventureID !== "republic-of-peru") return h;
+          const copy = { ...h };
+          delete copy.record;
+          return copy;
+        }),
+      },
+    };
+    expect(peruHolding(recordless).record).toBeUndefined();
+    const raisedState = advanceOneWeek(data, recordless).state;
+    const raised = peruHolding(raisedState);
+    expect(raised.pendingElectionStageId).toBe(electionStage.id);
+    // The reconcile seated the terms the election was raised
+    // under into the holding itself.
+    expect(raised.record?.id).toBe("republic-of-peru");
+    expect(
+      raised.record?.stages.find((s) => s.id === electionStage.id)?.election
+    ).toBeDefined();
+
+    // A later revision of the register reorders the record's
+    // stages, and normalization regenerates the stage ids by
+    // position: in the revised record the pending id names a
+    // different, election-less stage. The election answers all
+    // the same, on the terms the holding carries.
+    const revisedRecord = {
+      ...peruRecord,
+      stages: [...peruRecord.stages]
+        .reverse()
+        .map((s, i) => ({ ...s, id: `${peruRecord.id}-s${i + 1}` })),
+    };
+    const revisedData: LoadedEraData = {
+      ...data,
+      ventureCatalog: data.ventureCatalog.map((v) =>
+        v.id === "republic-of-peru" ? revisedRecord : v
+      ),
+    };
+    const answered = decideVentureElection(
+      revisedData,
+      raisedState,
+      "republic-of-peru",
+      true
+    );
+    expect(answered.ok).toBe(true);
+    expect(peruHolding(answered.state).standingValueCents).toBe(450000);
+    expect(peruHolding(answered.state).pendingElectionStageId).toBeUndefined();
+  });
 });
