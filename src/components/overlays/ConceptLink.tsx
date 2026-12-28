@@ -23,6 +23,13 @@ interface ConceptLinkProps {
  * player's All at Once choice. After the wiki turn (Decision
  * 244) the link stands in the wiki's dress: navy, solidly
  * underlined; the book years keep the dotted dress.
+ *
+ * The hover text names the door and nothing more (Decision
+ * 251's audit, Dec 28, 2026): it once carried the entry's own
+ * summary, which repeated the second layer's text inside the
+ * first — the two-layer rule (Decision 107) allows no text
+ * duplicated between the layers, so the summary stands in the
+ * book alone and the hover invites the reading.
  */
 export const ConceptLink: React.FC<ConceptLinkProps> = ({
   term,
@@ -46,7 +53,7 @@ export const ConceptLink: React.FC<ConceptLinkProps> = ({
         e.stopPropagation();
         onOpenConcept(term);
       }}
-      title={`${entry.term}: ${entry.summary} (Opens Encyclopedia)`}
+      title={`Look up ${entry.term} in the Encyclopedia`}
       aria-label={`Look up ${entry.term} in the Encyclopedia`}
     >
       {label}
