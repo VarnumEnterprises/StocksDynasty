@@ -51,6 +51,7 @@ import {
   applyBeginAgain,
   applyCarryOn,
   decideVentureCircular,
+  decideVentureElection,
   askCircleCounsel,
   declineCircleInvestor,
   ensureFullGameBooks,
@@ -813,6 +814,16 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleDecideVentureElection = (ventureID: string, take: boolean) => {
+    if (!data || !gameState) return;
+    const res = decideVentureElection(data, gameState, ventureID, take);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
   const handleTakeTechNode = (nodeId: string) => {
     if (!data || !gameState) return;
     const res = takeTechNode(
@@ -1325,6 +1336,7 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onDecideOffering={handleDecideOffering}
           onDecideVentureCircular={handleDecideVentureCircular}
+          onDecideVentureElection={handleDecideVentureElection}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}

@@ -838,9 +838,11 @@ export type VentureStageKind = "fees" | "mark" | "outcome" | "closing";
  * an adjustment offered to the holders of a defaulted claim, to
  * take on its stated terms or to hold out against. Carried in the
  * register data entire (Step 9 — Population Provenance); the
- * desk's election machinery is not built, and a stage carrying an
- * election lands on its holdout branch — the stage's own value
- * and statement — until it is.
+ * desk's election machinery presents it at the Venture Desk and
+ * waits for the firm's answer — the stage does not land
+ * unanswered. Taking the offer stands the holding at
+ * takenValueCents under takenNote's statement; holding out lands
+ * the stage itself, at its own value under its own statement.
  */
 export interface VentureElectionRecord {
   offerCopy: string;
@@ -858,7 +860,7 @@ export interface VentureCatalogStage {
   note?: string;
   /** The stage's own word for the Ledger's Stage Reached column, where the settled record carries one (the Young Loan's funding-bond stages read "Interest Funded"; its last reads "Closed"). */
   stageWord?: string;
-  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, machinery unbuilt. */
+  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, presented by the desk's election machinery. */
   election?: VentureElectionRecord;
 }
 
@@ -891,6 +893,19 @@ export interface VentureHoldingRecord {
   paidCents: number;
   owingCents: number;
   landedStageIds: string[];
+  /**
+   * The stage whose election stands open on this holding,
+   * awaiting the firm's answer at the desk (Decision 113). A
+   * stage carrying an election does not land while it stands
+   * here: the weekly reconcile raises it on the morning the
+   * stage is crossed, and it clears when the firm takes the
+   * offer or holds out. Absent on every holding with no
+   * election standing — including every holding written before
+   * the election machinery stood, whose crossed election stages
+   * already landed on their holdout branch and stand as they
+   * landed; there is nothing for the save door to seat.
+   */
+  pendingElectionStageId?: string;
   feesCollectedCents: number;
   settledOutcomeCents: number;
   standingValueCents: number;

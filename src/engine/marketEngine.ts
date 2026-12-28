@@ -24,6 +24,7 @@ import {
   createEmptyVentureBook,
   decideOfferingAllotment,
   decideVentureCatalogCircular,
+  decideVentureCatalogElection,
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
   normalizeVentureCatalog,
@@ -4624,6 +4625,21 @@ export function decideVentureCircular(
   accept: boolean
 ): { state: GameState; ok: boolean; message: string } {
   return decideVentureCatalogCircular(data, state, ventureID, accept);
+}
+
+/**
+ * Decision 113: the firm answers an election standing on a
+ * venture holding — takes the adjustment on the record's terms
+ * (Peru's new three percent bonds, par for par), or holds out
+ * on the old claim at its mark.
+ */
+export function decideVentureElection(
+  data: LoadedEraData,
+  state: GameState,
+  ventureID: string,
+  take: boolean
+): { state: GameState; ok: boolean; message: string } {
+  return decideVentureCatalogElection(data, state, ventureID, take);
 }
 
 /**
