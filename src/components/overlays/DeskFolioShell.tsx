@@ -100,7 +100,7 @@ export const DeskFolioShell: React.FC<DeskFolioShellProps> = ({
               type="button"
               className="modal-close-btn"
               onClick={() => onOpenEncyclopedia()}
-              title="Open Era 1 Financial Encyclopedia beside this folio"
+              title="Open the Financial Encyclopedia beside this folio"
             >
               Encyclopedia
             </button>

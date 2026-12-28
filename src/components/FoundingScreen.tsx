@@ -291,6 +291,16 @@ export const FoundingScreen: React.FC<FoundingScreenProps> = ({
           {/* Column 2: The Head Broker, created in full (Step 13) */}
           <section className="founding-panel" aria-labelledby="panel-broker">
             <h2 id="panel-broker">Design Your Head Broker</h2>
+            {/* The panel's first layer (Decision 251's audit,
+                Dec 28, 2026): the assistant's panel beside it
+                carried its sentence from the founding build,
+                and this panel stood without one. */}
+            <p style={{ margin: 0, fontSize: "0.86rem", color: "#4b4a56" }}>
+              Create the head broker who will stand at the board in
+              the firm&apos;s name — a full character, designed as
+              fully as the assistant, and the first of the line whose
+              portraits the dynasty wall will keep.
+            </p>
             <CharacterCreator
               roleLabel="Head Broker"
               value={headBroker}

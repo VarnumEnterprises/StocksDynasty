@@ -300,7 +300,17 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
       )}
 
       {tab === "history" && (
-        <table className="ledger-table">
+        <>
+          {/* The first layer at the journal's head (Decision
+              251's audit, Dec 28, 2026): the tab stood as a bare
+              table in every state, and the audit seats the
+              moment's sentence here. */}
+          <p style={{ margin: "0 0 8px" }}>
+            Every movement of the house&apos;s cash stands written here
+            as it landed — trades, dividends, payroll, and the
+            settlements — the newest first.
+          </p>
+          <table className="ledger-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -331,7 +341,8 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </>
       )}
 
       {tab === "staffing" && (

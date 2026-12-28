@@ -733,6 +733,17 @@ export const InnerCircleModal: React.FC<InnerCircleModalProps> = ({
         </div>
       ) : (
         <>
+          {/* The first layer at the folio's head (Decision 251's
+              audit, Dec 28, 2026): the roster view opened on its
+              cards alone, and the audit seats the moment's
+              sentence here, in the folio's own line form. */}
+          <p className="purse-law-line" style={{ margin: "0 0 14px" }}>
+            These are the era&apos;s standing investors, the firm&apos;s
+            circle: each is met on his own roads, stated on his page,
+            and served in his own name once he stands a member. Regard
+            well kept opens his counsel at A Confidant.
+          </p>
+
           <div className="summary-grid" style={{ marginBottom: 16 }}>
             <div className="summary-card">
               <span>Circle Warmth</span>
