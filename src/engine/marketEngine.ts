@@ -12,6 +12,7 @@ import {
 } from "./commissions";
 import {
   DEFAULT_ERA1_CLIENT_ROSTER,
+  applyConduct,
   executeKeyClientTrade,
   getPendingKeyClientOrdersCount,
   reconcileClientBookStep,
@@ -40,6 +41,7 @@ import {
   brokerPayRuleOn,
   createStaffingState,
   firmSeedFor,
+  reconcileStaffingCapacity,
   rosterOf,
   variationHash,
   settleWeeklyPayroll,
@@ -55,10 +57,12 @@ import {
   declineCircleMeeting,
   executeCircleMemberTrade,
   followCircleCounsel,
+  inheritingHouse,
   introductionStanding,
   normalizeCircleRoster,
   normalizeRivalRoster,
   reconcileCircleStep,
+  recordRivalInheritance,
   rivalRosterForEra,
   seatCircleMember,
   seatRivals,
@@ -1979,6 +1983,10 @@ export function createNewGame(
     // The roster (Step 7 — Staffing and Broker Pay): the head
     // broker alone at the founding, his line clean.
     staffing: createStaffingState(firstDate),
+    // The capacity judgment's clock (Decision 34): the founding
+    // month seats silently, so the firm is judged first at the
+    // turning of the next month, on the book as it then stands.
+    lastCapacityMonthKey: firstDate.slice(0, 7),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2867,6 +2875,58 @@ export function advanceOneWeek(
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
 
+  // 4b. The monthly capacity judgment (Decision 34; the figures
+  // Gregory settled Dec 28, 2026): the books are judged against
+  // the staff's capacity once a month, inside the step's chain
+  // between the Client Book's own reconciliation and the desks
+  // that read the judged book, so the week's later readings
+  // already read the book as judged. A strained broker's open
+  // key clients take the conduct law's neglect in their own
+  // histories; the pooled book drifts or grows at the roster
+  // seeds' own rate of funds; and the judgment is idempotent
+  // by its month key — the seated month on the state is its
+  // whole clock, and a month already judged moves nothing.
+  const capacityStep = reconcileStaffingCapacity(
+    state,
+    nextClientBook,
+    data.clientRoster,
+    toDate,
+    applyConduct
+  );
+  nextClientBook = capacityStep.book;
+  let nextRivalsStanding = state.rivals;
+  if (capacityStep.driftedClients > 0) {
+    // The drift's warning stands among the week's notices as a
+    // house memorandum, one to a judged month — and where a
+    // rival stands seated, the drift goes somewhere the
+    // morning can name (Decision 88): the house the dealing
+    // chooses takes the drifted clients, the street's ledger
+    // keeps the count, and the memorandum names it. With no
+    // rival seated, the drift stands as it always has — away,
+    // to no named house.
+    const driftHouse = inheritingHouse(
+      state.rivals,
+      firmSeedFor(state),
+      `drift-${capacityStep.monthKey}`
+    );
+    if (driftHouse) {
+      nextRivalsStanding = recordRivalInheritance(state.rivals, {
+        date: toDate,
+        kind: "pooledDrift",
+        subjectName: "The pooled book",
+        rivalId: driftHouse.id,
+        count: capacityStep.driftedClients,
+      });
+    }
+    newNotices.push({
+      date: toDate,
+      kind: "client",
+      text: driftHouse
+        ? `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month, to ${driftHouse.name}. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`
+        : `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`,
+    });
+  }
+
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
     data,
@@ -2934,6 +2994,7 @@ export function advanceOneWeek(
     holdings: nextHoldingsAfterInstruments,
     clientBook: nextClientBook,
     instruments: nextInstruments,
+    rivals: nextRivalsStanding,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -3028,6 +3089,7 @@ export function advanceOneWeek(
       instrumentsStep.realizedGainsDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
     staffing: nextStaffing,
+    lastCapacityMonthKey: capacityStep.monthKey,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -4927,6 +4989,23 @@ export function ensureFullGameBooks(
         brokerAppearance: next.broker,
         assistantId: next.assistantId,
       }),
+    };
+  }
+  // Decision 34 — the capacity judgment: a save written before
+  // the judgment stood carries no seated month. The first
+  // sight of the household seats its month silently, as the
+  // reference build's late-seated tray invents no letters
+  // behind itself: the firm is judged first at the turning of
+  // the next month, on the book as it then stands. No cent
+  // moves and no standing moves at the seating. A save already
+  // carrying its month passes untouched.
+  if (
+    next.lastCapacityMonthKey === undefined ||
+    next.lastCapacityMonthKey === null
+  ) {
+    next = {
+      ...next,
+      lastCapacityMonthKey: next.currentDate.slice(0, 7),
     };
   }
   return next;

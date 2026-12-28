@@ -13,6 +13,14 @@ import {
 } from "../../engine/characters";
 import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
 import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
+import {
+  KEY_CLIENTS_PER_BROKER,
+  brokerIdOfPooled,
+  brokerOverCapacity,
+  keyLoadForBroker,
+  pooledCapacityOf,
+  rosterOf,
+} from "../../engine/staffing";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
 import type { GameState, LoadedEraData } from "../../engine/types";
 import { BrokerPortrait } from "../BrokerPortrait";
@@ -84,6 +92,31 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
       state.ventureBook,
       state.currentDate
     ).length;
+
+  // The staff, in her state-of-the-house answer (Decision 34;
+  // the reference build's own gain to that answer): the roster
+  // from real state, and the strain stated in her own words
+  // where it stands.
+  const staffing = rosterOf(state);
+  const staffSentence = `The staff stands at ${staffing.brokers.length}: ${staffing.brokers
+    .map((broker) => {
+      const load = keyLoadForBroker(state.clientBook, broker.id);
+      const servesPooled =
+        brokerIdOfPooled(state.clientBook.pooled) === broker.id;
+      return `${broker.name} serves ${load} key ${load === 1 ? "client" : "clients"}${servesPooled ? " and the pooled book" : ""}`;
+    })
+    .join("; ")}.`;
+  const strainedBrokers = staffing.brokers.filter((broker) =>
+    brokerOverCapacity(state.clientBook, broker.id)
+  );
+  const strainSentence =
+    strainedBrokers.length > 0
+      ? ` ${strainedBrokers.map((broker) => `${broker.name}'s book`).join(" and ")} stand${strainedBrokers.length === 1 ? "s" : ""} over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+      : "";
+  const pooledStrainSentence =
+    state.clientBook.pooled.clientCount > pooledCapacityOf(staffing)
+      ? " The pooled book stands over the staff's capacity, and clients drift away at the month's judgment."
+      : "";
 
   const brokerMood: "calm" | "worried" | "triumph" =
     crashActive || judgmentStands(state)
@@ -346,7 +379,10 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
               )}
               , and a net worth of {formatMoney(netWorth)} against the{" "}
               {formatMoney(state.startingCashCents)} the firm opened with.{" "}
-              {state.tradesSettled} trades stand settled in the book.
+              {state.tradesSettled} trades stand settled in the book.{" "}
+              {staffSentence}
+              {strainSentence}
+              {pooledStrainSentence}
             </p>
           )}
           {askedTopic === "posture" && (
