@@ -113,7 +113,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <Section
             heading="Links"
             label="Open Links In"
-            note="Default Browser is the standard the game ships with."
+            note="Default Browser is the standard the game ships with. The choice governs the game's citation and source links — the encyclopedia's source lists and the company citations among them."
           >
             <div
               className="pill-group"

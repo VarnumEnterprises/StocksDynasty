@@ -76,13 +76,17 @@ import {
   type AutosaveMode,
   type LinkOpenMode,
 } from "./engine/preferences";
+import { standLinkOpenMode } from "./engine/links";
 import {
+  SAVE_FAILURE_NOTICE,
   deleteFirmRecord,
   importFirmSave,
   listFirmBook,
   newFirmId,
+  saveFailureStanding,
   writeFirmRecord,
   type FirmBook,
+  type SaveFailureStanding,
   type SavedFirmRecord,
 } from "./engine/saves";
 import {
@@ -205,8 +209,20 @@ export const App: React.FC = () => {
   // moment comes (Step 12; Decision 80).
   const latestStateRef = useRef<GameState | null>(null);
 
+  // The save-failure standing (Step 12's pair, part two): the
+  // office speaks a failed write in plain words while it
+  // stands. Every write the session makes is followed by a
+  // book refresh, so the refresh reads the standing too — a
+  // failure raises the word once, at the moment it happens,
+  // and the standing line in the office carries it until a
+  // write lands and clears it. No stale warning stands.
+  const [saveFailure, setSaveFailure] = useState<SaveFailureStanding | null>(
+    null
+  );
+
   const refreshBook = useCallback(() => {
     setBook(listFirmBook());
+    setSaveFailure(saveFailureStanding());
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -218,6 +234,19 @@ export const App: React.FC = () => {
     const id = window.setTimeout(() => setToast(null), 4200);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  // The moment a save failure first stands, the word is spoken
+  // once through the office's standing toast; the standing line
+  // (below, beside the toast) carries it from there until a
+  // write lands. A failure already standing does not re-speak
+  // on every turn's write.
+  const saveFailureSpokenRef = useRef(false);
+  useEffect(() => {
+    if (saveFailure && !saveFailureSpokenRef.current) {
+      showToast(SAVE_FAILURE_NOTICE);
+    }
+    saveFailureSpokenRef.current = saveFailure !== null;
+  }, [saveFailure, showToast]);
 
   // Load the nine Invented Century era packs and chain them
   // (Step 4 — Era Progression; Decision 253). The loader takes
@@ -352,6 +381,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     setStandingEncyclopediaForesightMode(foresightMode);
   }, [foresightMode]);
+
+  // The standing link choice (Step 12's pair, part one;
+  // Decision 57): stood from the player's persisted preference
+  // at the load and at every change, so every citation surface
+  // opens its links the same way.
+  useEffect(() => {
+    standLinkOpenMode(linkOpenMode);
+  }, [linkOpenMode]);
 
   useEffect(() => {
     if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
@@ -1166,6 +1203,7 @@ export const App: React.FC = () => {
         muted={muted}
         reducedMotion={reducedMotion}
         toastMessage={toast}
+        saveFailureMessage={saveFailure ? SAVE_FAILURE_NOTICE : null}
         pulseTick={pulseTick}
         hasActiveOverlay={hasActiveOverlay}
         onAdvanceCalendar={handleAdvanceCalendar}

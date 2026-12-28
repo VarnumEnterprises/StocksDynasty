@@ -20,6 +20,7 @@ import {
   saveLinkOpenMode,
 } from "./preferences";
 import {
+  SAVE_FAILURE_NOTICE,
   deleteFirmRecord,
   exportFirmSave,
   importFirmSave,
@@ -27,6 +28,7 @@ import {
   mostRecentFirm,
   newFirmId,
   readFirmRecord,
+  saveFailureStanding,
   writeFirmRecord,
   type SavedFirmRecord,
 } from "./saves";
@@ -319,5 +321,74 @@ describe("Stocks Dynasty Step 12 — the preferences", () => {
     ).toBe("allAtOnce");
     const preferencesRaw = storage.getItem("stocks_dynasty_preferences_v1");
     expect(preferencesRaw).not.toContain("foresight");
+  });
+});
+
+describe("Stocks Dynasty Step 12's pair — a failed write stands spoken", () => {
+  /** Stands the store's storage with its writer broken, quota-style, for one test's span. */
+  function withBrokenWriter(run: () => void): void {
+    const original = storage.setItem.bind(storage);
+    storage.setItem = () => {
+      throw new Error("QuotaExceededError");
+    };
+    try {
+      run();
+    } finally {
+      storage.setItem = original;
+    }
+  }
+
+  it("sets the failure standing on a failed write — the firm named, the moment stamped — and leaves the last landed save untouched", () => {
+    const firm = foundFirm("Standing Firm");
+    const id = newFirmId();
+    // A landed write first: the standing starts clear.
+    expect(writeFirmRecord(id, firm)).not.toBeNull();
+    expect(saveFailureStanding()).toBeNull();
+
+    withBrokenWriter(() => {
+      expect(writeFirmRecord(id, firm)).toBeNull();
+    });
+    const standing = saveFailureStanding();
+    expect(standing?.firmId).toBe(id);
+    expect(typeof standing?.failedAt).toBe("string");
+    // The failure moved nothing in the book: the last save
+    // that landed still stands, read back entire.
+    expect(readFirmRecord(id)?.state.firmName).toBe("Standing Firm");
+  });
+
+  it("clears the standing when a later write lands — no stale warning — and the success path writes the record it always wrote", () => {
+    const firm = foundFirm("Clearing Firm");
+    const id = newFirmId();
+    withBrokenWriter(() => {
+      writeFirmRecord(id, firm);
+    });
+    expect(saveFailureStanding()?.firmId).toBe(id);
+
+    const record = writeFirmRecord(id, firm);
+    expect(record).not.toBeNull();
+    expect(saveFailureStanding()).toBeNull();
+    // The written record's own shape, unchanged: the book's
+    // bookkeeping around the untouched save, no field added
+    // for the failure standing — it rides beside the store.
+    const raw = storage.getItem(FIRM_PREFIX + id);
+    const parsed = JSON.parse(raw ?? "{}") as Record<string, unknown>;
+    expect(Object.keys(parsed).sort()).toEqual(["id", "savedAt", "state"]);
+    expect(readFirmRecord(id)?.state.firmName).toBe("Clearing Firm");
+  });
+
+  it("speaks the failure in plain words, and the office carries the standing until a write lands", () => {
+    expect(SAVE_FAILURE_NOTICE).toContain("could not be saved");
+    expect(SAVE_FAILURE_NOTICE).toContain("keep trying");
+    const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf-8");
+    // The refresh that follows every write reads the standing,
+    // and the notice the office shows is the store's own words.
+    expect(app).toContain("setSaveFailure(saveFailureStanding())");
+    expect(app).toContain("saveFailure ? SAVE_FAILURE_NOTICE : null");
+    const office = readFileSync(
+      resolve(process.cwd(), "src/components/OfficeScreen.tsx"),
+      "utf-8"
+    );
+    expect(office).toContain('className="office-save-notice" role="alert"');
+    expect(office).toContain("{saveFailureMessage}");
   });
 });
