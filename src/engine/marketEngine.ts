@@ -900,6 +900,67 @@ export function eraSegmentOnDate(
   return null;
 }
 
+/**
+ * The pack sequence a morning carries (Decision 253, its
+ * letter): the ordered identities of the data set's packs as
+ * the game has loaded them along the chain to that morning —
+ * every era segment whose first morning has come, in era
+ * order. A morning before the chain's first segment carries
+ * the empty sequence; every standing morning of the chain
+ * carries at least its first pack.
+ */
+export function packSequenceForDate(
+  data: LoadedEraData,
+  isoDate: string
+): string[] {
+  const sequence: string[] = [];
+  for (const segment of data.eraSegments) {
+    if (segment.firstDate !== "" && segment.firstDate <= isoDate) {
+      sequence.push(segment.packID);
+    }
+  }
+  return sequence;
+}
+
+/**
+ * The restore's check of a save's carried pack sequence
+ * (Decision 253, its letter built on Gregory's ruling of
+ * Dec 28, 2026): the carried sequence must stand equal,
+ * identity for identity and in order, to the sequence the
+ * save's own morning implies against the chain standing
+ * loaded. A save carrying no sequence — one written before
+ * the field stood — passes the check and gains its sequence
+ * at the save door, derived from its date; a save carrying a
+ * sequence that is not a sequence of identities at all, or
+ * one that disagrees with its own morning's implication —
+ * a save of another data set, or of a revised chain, or one
+ * whose run of packs was altered after its writing — is
+ * refused in the open, in the refusal idiom the import door
+ * keeps: plain words, and nothing read against the wrong
+ * packs.
+ */
+export function checkPackSequence(
+  data: LoadedEraData,
+  state: GameState
+): { ok: true } | { ok: false; message: string } {
+  const carried = state.packSequence;
+  if (carried === undefined) return { ok: true };
+  const implied = packSequenceForDate(data, state.currentDate);
+  const agrees =
+    Array.isArray(carried) &&
+    carried.length === implied.length &&
+    carried.every(
+      (packID, index) =>
+        typeof packID === "string" && packID === implied[index]
+    );
+  if (agrees) return { ok: true };
+  return {
+    ok: false,
+    message:
+      "That save was written against a different run of the century's packs than the one standing loaded, and the game will not read it against the wrong packs.",
+  };
+}
+
 /** The era a date stands in (1 where the date precedes the first segment, the last era where it runs past the last). */
 export function eraNumberOnDate(data: LoadedEraData, isoDate: string): number {
   const segment = eraSegmentOnDate(data, isoDate);
@@ -1962,6 +2023,12 @@ export function createNewGame(
   const founded: GameState = {
     schemaVersion: 1,
     dataSetId: options.dataSetId ?? "invented-century",
+    // The pack sequence the save carries (Decision 253, its
+    // letter): the founding morning's own sequence — the one
+    // pack the chain has loaded as the book opens, or the
+    // checkpoint era's run of packs where Begin Again opens
+    // the new book deeper in the century.
+    packSequence: packSequenceForDate(data, firstDate),
     commissionRatePercent: 100,
     firmName: cleanName,
     tier: options.tier,
@@ -3103,6 +3170,13 @@ export function advanceOneWeek(
     dateIndex: nextIndex,
     previousDate: fromDate,
     currentDate: toDate,
+    // The pack sequence kept standing (Decision 253, its
+    // letter): the run of packs the chain has loaded as the
+    // calendar stands on the new morning, so the save the
+    // step writes carries the sequence its own morning
+    // implies — a crossing into the next era's segment is
+    // where the run grows.
+    packSequence: packSequenceForDate(data, toDate),
     cashCents: nextCash,
     holdings: nextHoldingsAfterInstruments,
     instruments: nextInstruments,
@@ -3689,6 +3763,35 @@ export function computeCapitalTest(
     alternativeRequiredCents: null,
     fails,
     failedLeg: fails ? (ceilingFails ? "ceiling" : "floor") : null,
+  };
+}
+
+/**
+ * The house's election between the capital rule's standards
+ * (Decision 109; the seat ruled by Gregory, Dec 28, 2026, on
+ * the bug sweep's second finding — the computation read the
+ * field and nothing in play could write it). The election is
+ * an act of the house, taken in the Ledger: from the uniform
+ * rule's morning, September 1, 1975, the house may stand under
+ * the rule's own (basic) standard or elect the alternative
+ * standard the rule offers in its place. Before that morning
+ * the election does not stand to be taken — the rule that
+ * offers it is not yet the law — and the call returns the
+ * state untouched. The election stands on the bankruptcy
+ * record until the house changes it; each annual computation
+ * reads the election then standing, as computeCapitalTest
+ * reads it above.
+ */
+export function electCapitalStandard(
+  state: GameState,
+  election: "basic" | "alternative"
+): GameState {
+  if (state.currentDate < CAPITAL_REKEY_DATE) return state;
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+  if ((record.capitalStandardElection ?? "basic") === election) return state;
+  return {
+    ...state,
+    bankruptcy: { ...record, capitalStandardElection: election },
   };
 }
 
@@ -4703,6 +4806,22 @@ export function ensureFullGameBooks(
       ...next,
       dataSetId: next.dataSetId ?? "invented-century",
       commissionRatePercent: next.commissionRatePercent ?? 100,
+    };
+  }
+  // Decision 253's letter (Gregory's ruling, Dec 28, 2026): a
+  // save written before the pack sequence stood carries none,
+  // and gains at this door exactly the sequence its own date
+  // implies against the standing chain — the field seated,
+  // and nothing else moved. A save carrying a sequence keeps
+  // it as carried: whether it agrees with its morning is the
+  // restore check's business (checkPackSequence), read before
+  // the door at the opening, never repaired here — a door
+  // that silently rewrote a disagreeing sequence would
+  // unmake the check the ruling builds.
+  if (next.packSequence === undefined) {
+    next = {
+      ...next,
+      packSequence: packSequenceForDate(data, next.currentDate),
     };
   }
   if (data.dates[next.dateIndex] !== next.currentDate) {

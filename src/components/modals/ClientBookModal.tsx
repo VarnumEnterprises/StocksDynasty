@@ -24,6 +24,7 @@ import {
   indexFundWindowOpen,
   openWireAccount,
   placeClientInIndexFund,
+  redeemClientFromIndexFund,
   sellEtfForClient,
   settleWholeTransactionCents,
   wireBuyFractionalShares,
@@ -128,6 +129,8 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
 
   // Step 10 — Instruments: the client-side desks' ticket state.
   const [indexFundAmount, setIndexFundAmount] = useState<string>("1000");
+  const [indexFundRedeemAmount, setIndexFundRedeemAmount] =
+    useState<string>("1000");
   const [clientFundId, setClientFundId] = useState<string>("");
   const [clientFundShares, setClientFundShares] = useState<string>("10");
   const [wireSharesInput, setWireSharesInput] = useState<string>("10");
@@ -773,9 +776,51 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                             The window stands closed: since the no-load
                             turn of early 1977 the fund is held directly,
                             and the desk places no client in it. A holding
-                            already standing stands as it stands.
+                            already standing may be redeemed at the desk
+                            below — the fund redeems on demand, at the
+                            morning{"'"}s unit value, in whole or in part.
                           </p>
                         )}
+                        {selectedAccount.indexFund &&
+                          selectedAccount.indexFund.unitsMilli > 0 && (
+                            <div
+                              style={{
+                                display: "flex",
+                                gap: 6,
+                                marginBottom: 10,
+                              }}
+                            >
+                              <input
+                                type="number"
+                                min={1}
+                                step={1}
+                                className="text-input"
+                                aria-label="Redemption amount in cents"
+                                value={indexFundRedeemAmount}
+                                onChange={(e) =>
+                                  setIndexFundRedeemAmount(e.target.value)
+                                }
+                              />
+                              <button
+                                type="button"
+                                className="btn-brass"
+                                onClick={() =>
+                                  onInstrumentCall((d, s) =>
+                                    redeemClientFromIndexFund(
+                                      d,
+                                      s,
+                                      selectedAccount.id,
+                                      Math.floor(
+                                        Number(indexFundRedeemAmount) || 0
+                                      )
+                                    )
+                                  )
+                                }
+                              >
+                                Redeem At The Desk (Amount In Cents)
+                              </button>
+                            </div>
+                          )}
                       </>
                     )}
 

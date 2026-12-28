@@ -25,6 +25,7 @@ import {
   exerciseIndexOption,
   exerciseOptionPosition,
   indexDeskStandingLine,
+  indexFundHoldingValueCents,
   indexFundUnitValueCents,
   instrumentsOf,
   openWireAccount,
@@ -34,6 +35,7 @@ import {
   optionsStrikeLadderCents,
   optionsWriterMarginCents,
   placeClientInIndexFund,
+  redeemClientFromIndexFund,
   setOptionExerciseByExceptionOff,
   settleExpiredInstruments,
   wireBuyFractionalShares,
@@ -558,6 +560,123 @@ describe("Step 10 — the First Index Investment Trust", () => {
     );
     expect(refused.ok).toBe(false);
     expect(refused.message).toContain("window stands closed");
+  });
+
+  it("redeems a standing in part at the mark, and the rest after: the money lands in the client's own account, and no firm money moves (Gregory's ruling, Dec 28, 2026)", () => {
+    const state = withClientCash(
+      stateAt(dataA, "1976-09-04", 5_000_000),
+      100_000
+    );
+    const clientId = firstClientId(state);
+    const placed = placeClientInIndexFund(dataA, state, clientId, 10_000);
+    // 95.000 units at the morning's 100-cent unit value, on a
+    // cost of the whole $100.00 placed.
+    expect(placed.state.clientBook.keyClients[0]?.indexFund).toEqual({
+      unitsMilli: 95_000,
+      costCents: 10_000,
+    });
+
+    // In part, after the window has closed — the road stands
+    // open past the no-load turn: $47.50 of the standing
+    // $95.00, at the same morning's mark.
+    const part = redeemClientFromIndexFund(
+      dataA,
+      { ...placed.state, currentDate: "1977-02-05" },
+      clientId,
+      4_750
+    );
+    expect(part.ok).toBe(true);
+    const partAccount = part.state.clientBook.keyClients[0]!;
+    expect(partAccount.cashCents).toBe(90_000 + 4_750);
+    expect(partAccount.indexFund).toEqual({
+      unitsMilli: 47_500,
+      costCents: 5_000,
+    });
+    // No firm money moved: the firm's cash stands where the
+    // placement's load left it, and its book is untouched.
+    expect(part.state.cashCents).toBe(placed.state.cashCents);
+    expect(part.state.holdings).toEqual({});
+
+    // The rest, ten years on at the fixture's 98-cent unit:
+    // the whole standing value retires every unit and every
+    // cent of the remaining cost.
+    const standingValue = indexFundHoldingValueCents(
+      dataA,
+      partAccount.indexFund!,
+      "1986-09-06"
+    );
+    expect(standingValue).toBe(4_655);
+    const rest = redeemClientFromIndexFund(
+      dataA,
+      { ...part.state, currentDate: "1986-09-06" },
+      clientId,
+      standingValue!
+    );
+    expect(rest.ok).toBe(true);
+    const restAccount = rest.state.clientBook.keyClients[0]!;
+    expect(restAccount.cashCents).toBe(94_750 + 4_655);
+    expect(restAccount.indexFund).toEqual({
+      unitsMilli: 0,
+      costCents: 0,
+    });
+    expect(rest.state.cashCents).toBe(placed.state.cashCents);
+  });
+
+  it("refuses a redemption past the holding's standing value, and pays nothing where no fund value can be read", () => {
+    const state = withClientCash(
+      stateAt(dataA, "1976-09-04", 5_000_000),
+      100_000
+    );
+    const clientId = firstClientId(state);
+    const placed = placeClientInIndexFund(dataA, state, clientId, 10_000);
+    const past = redeemClientFromIndexFund(
+      dataA,
+      placed.state,
+      clientId,
+      9_501
+    );
+    expect(past.ok).toBe(false);
+    expect(past.state).toBe(placed.state);
+
+    // The unpriced morning: a pack whose names carry no price
+    // at the fund's first morning reads no unit value on any
+    // morning, and a holding seated by hand redeems nothing
+    // there — the road pays nothing it cannot price.
+    const latePack = makePack(
+      "pack-fixture-late",
+      [{ record: company("late-co", "Late Listings"), priceCount: 800 }],
+      "1980-01-05",
+      "1990-12-29"
+    );
+    const lateData = makeData(latePack);
+    expect(indexFundUnitValueCents(lateData, "1986-09-06")).toBeNull();
+    const seated = withClientCash(
+      stateAt(lateData, "1986-09-06", 5_000_000),
+      100_000
+    );
+    const withHolding: GameState = {
+      ...seated,
+      clientBook: {
+        ...seated.clientBook,
+        keyClients: seated.clientBook.keyClients.map((c, i) =>
+          i === 0
+            ? {
+                ...c,
+                indexFund: { unitsMilli: 95_000, costCents: 10_000 },
+              }
+            : c
+        ),
+      },
+    };
+    const refused = redeemClientFromIndexFund(
+      lateData,
+      withHolding,
+      firstClientId(withHolding),
+      1_000
+    );
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain("No fund value can be read");
+    expect(refused.state).toBe(withHolding);
   });
 });
 

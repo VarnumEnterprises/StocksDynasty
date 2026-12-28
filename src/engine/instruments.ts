@@ -2676,6 +2676,112 @@ export function placeClientInIndexFund(
   };
 }
 
+/**
+ * Redeems a client's standing in the fund at the desk
+ * (Gregory's ruling, Dec 28, 2026, on the bug sweep's eighth
+ * finding — placements stood with no road out, in any era):
+ * the open-end fund's own term, redemption on demand at the
+ * standing mark. The desk that takes placements takes
+ * redemptions on the same form — an amount in whole dollars,
+ * in part or in whole — and the road stands open on every
+ * morning the fund stands, the placement window's closing
+ * notwithstanding: the window governed placings-in, never
+ * holdings-out. The proceeds land in the client's own cash —
+ * client money, returned inside the client's own account
+ * (Decision 98) — and no firm money moves at any point: the
+ * window's load was the firm's revenue at the placing, and
+ * no redemption charge stands in the record, so none is
+ * taken. Units retire at the morning's unit value on the
+ * holding value's own rounding, and the holding's cost
+ * retires in the units' proportion, settled round-half-up
+ * once; a redemption of the holding's whole standing value
+ * retires every unit and every cent of its cost. Where no
+ * unit value can be read on the morning — the fund unpriced
+ * on the standing data — the road pays nothing it cannot
+ * price, and says so in the placement's own standing words.
+ */
+export function redeemClientFromIndexFund(
+  data: LoadedEraData,
+  state: GameState,
+  clientId: string,
+  amountCents: number
+): InstrumentResult {
+  const today = state.currentDate;
+  if (!indexFundStanding(today)) {
+    return fail(
+      state,
+      "The index fund does not stand yet: the First Index Investment Trust enters the book on August 31, 1976."
+    );
+  }
+  const found = findClient(state, clientId);
+  if (!found) return fail(state, "That client account was not found in the Client Book.");
+  const { account, index } = found;
+  const name = clientNameOf(data, clientId);
+  if (account.closedDate !== null) {
+    return fail(state, "The account stands closed.");
+  }
+  const standing = account.indexFund ?? { unitsMilli: 0, costCents: 0 };
+  if (standing.unitsMilli <= 0) {
+    return fail(state, "No standing in the fund stands in this account.");
+  }
+  if (!Number.isInteger(amountCents) || amountCents <= 0) {
+    return fail(state, "A redemption is made in whole dollars or not at all.");
+  }
+  const unit = indexFundUnitValueCents(data, today);
+  if (unit === null || unit <= 0) {
+    return fail(state, "No fund value can be read on this morning.");
+  }
+  const standingValue = indexFundHoldingValueCents(data, standing, today);
+  if (standingValue === null || standingValue <= 0) {
+    return fail(state, "No fund value can be read on this morning.");
+  }
+  if (amountCents > standingValue) {
+    return fail(
+      state,
+      "The holding's standing value does not cover the redemption."
+    );
+  }
+  const whole = amountCents >= standingValue;
+  const unitsRedeemed = whole
+    ? standing.unitsMilli
+    : Math.floor((amountCents * 1000) / unit);
+  if (unitsRedeemed <= 0) {
+    return fail(state, "The redemption takes no whole thousandth of a unit.");
+  }
+  const proceeds = Math.floor((unitsRedeemed * unit + 500) / 1000);
+  if (proceeds <= 0) {
+    return fail(state, "The redemption takes no whole thousandth of a unit.");
+  }
+  const costRetired = whole
+    ? standing.costCents
+    : Math.floor(
+        (2 * standing.costCents * unitsRedeemed + standing.unitsMilli) /
+          (2 * standing.unitsMilli)
+      );
+  const clientEntry: LedgerEntry = {
+    id: entryId("indexfund-redeem", today),
+    date: today,
+    category: "client",
+    summary: `${name} redeemed from the First Index Investment Trust at the desk: ${(unitsRedeemed / 1000).toFixed(3)} units at ${formatMoney(unit)} the unit, and ${formatMoney(proceeds)} returned to the account's cash.`,
+    cashDeltaCents: proceeds,
+  };
+  const updated: KeyClientBookAccount = {
+    ...account,
+    cashCents: account.cashCents + proceeds,
+    indexFund: {
+      unitsMilli: standing.unitsMilli - unitsRedeemed,
+      costCents: standing.costCents - costRetired,
+    },
+    history: [clientEntry, ...account.history],
+  };
+  return {
+    state: withClientAccount(state, index, updated),
+    ok: true,
+    message:
+      "Redeemed from the First Index Investment Trust: the money stands in the client's account.",
+  };
+}
+
 /* ==================== EXCHANGE-TRADED FUNDS (Decisions 145, 155, 167, 183) ==================== */
 
 export interface EtfRecord {

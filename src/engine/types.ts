@@ -1057,8 +1057,12 @@ export interface BankruptcyState {
    * of $100,000 or the era's percentage of aggregate debit items.
    * Absent on a record written before the election stood, and
    * reads "basic", the standard a house that never elected stands
-   * under. No surface sets the election in this build; the book
-   * carries the standing choice for the computation to read.
+   * under. The Ledger's capital-rule seat sets it, from the
+   * uniform rule's morning (Gregory's ruling, Dec 28, 2026, on
+   * the bug sweep's second finding — the field stood read and
+   * written nowhere); the election stands until the house
+   * changes it, and each January's computation reads the
+   * election then standing.
    */
   capitalStandardElection?: "basic" | "alternative";
 }
@@ -1175,6 +1179,23 @@ export interface GameState {
   schemaVersion: 1;
   /** The data set the firm was founded on (Decision 257). Saves written before the selection stood read as the Invented Century, the only set that has ever run. */
   dataSetId: DataSetId;
+  /**
+   * The pack sequence the save carries (Decision 253, its
+   * letter built on Gregory's ruling of Dec 28, 2026): the
+   * ordered identities of the data set's packs as the game has
+   * loaded them along the chain to the save's own morning —
+   * every era segment whose first morning has come, in era
+   * order. Seated at the founding, kept standing by the weekly
+   * step, and seated at the save door for a save written before
+   * the field stood, derived there from the save's own date
+   * against the standing chain — such a save gains exactly the
+   * sequence its date implies. The restore checks the carried
+   * sequence against the standing chain (checkPackSequence,
+   * at the door's side in marketEngine): a save whose sequence
+   * disagrees is refused in the open. Absent only on a save
+   * written before this build, and only until the door seats it.
+   */
+  packSequence?: string[];
   /**
    * The firm's negotiated commission standing, as a percent of the
    * old fixed schedule's last form (Decision 133): 100 stands for
