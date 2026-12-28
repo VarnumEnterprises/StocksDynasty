@@ -24,6 +24,7 @@ import {
   circleRegardWord,
   circleWarmthCarried,
   circleWarmthHandedOn,
+  CIRCLE_STANDING_THRESHOLDS,
   introductionStanding,
   rivalStandingWord,
   seatRivals,
@@ -308,6 +309,101 @@ describe("introductions (Decision 88)", () => {
     expect(
       introductionStanding(data, stained, livermoor, getNetWorthCents(data, stained))
         .standingReady
+    ).toBe(false);
+  });
+
+  it("carries a standing-alone threshold for every circle investor in every era, Era 1's six standing exact (Gregory's ruling, Dec 28, 2026)", () => {
+    // Era 1's six, byte for byte as the reference figures stand.
+    expect(CIRCLE_STANDING_THRESHOLDS["jesse-livermoor"]).toEqual({
+      netWorthCents: 4_000_000,
+      seasons: 2,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["bernard-barook"]).toEqual({
+      netWorthCents: 5_000_000,
+      seasons: 3,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["mickey-meenan"]).toEqual({
+      netWorthCents: 1_500_000,
+      seasons: 1,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["billy-durand"]).toEqual({
+      netWorthCents: 2_000_000,
+      seasons: 1,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["joe-kenneday"]).toEqual({
+      netWorthCents: 1_500_000,
+      seasons: 0,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["art-cotton"]).toEqual({
+      netWorthCents: 3_000_000,
+      seasons: 2,
+    });
+    // The census: every investor in every era's register carries
+    // a threshold, so the standing-alone road stands in all nine
+    // eras — 58 names in all.
+    let census = 0;
+    for (const era of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      for (const investor of data.circleRosters[era]!.investors) {
+        census += 1;
+        expect(
+          CIRCLE_STANDING_THRESHOLDS[investor.id],
+          `${investor.id} (Era ${era})`
+        ).toBeDefined();
+      }
+    }
+    expect(census).toBe(58);
+    expect(Object.keys(CIRCLE_STANDING_THRESHOLDS)).toHaveLength(58);
+  });
+
+  it("readies a later era's standing-alone road at its derived figures, and bars it under a stain", () => {
+    const founded = foundFirm();
+    const barook2 = data.circleRosters[2]!.investors.find(
+      (i) => i.id === "bernard-barook-2"
+    )!;
+    // Era 2's top rung, derived at ×1.4: $70,000 and 3 seasons.
+    const below: GameState = {
+      ...founded,
+      cashCents: 6_000_000,
+      currentDate: "1940-06-03",
+    };
+    const belowStanding = introductionStanding(
+      data,
+      below,
+      barook2,
+      getNetWorthCents(data, below)
+    );
+    expect(belowStanding.standingThreshold).toEqual({
+      netWorthCents: 7_000_000,
+      seasons: 3,
+    });
+    expect(belowStanding.standingReady).toBe(false);
+
+    const at: GameState = { ...below, cashCents: 8_000_000 };
+    expect(
+      introductionStanding(data, at, barook2, getNetWorthCents(data, at))
+        .standingReady
+    ).toBe(true);
+
+    const stained: GameState = {
+      ...at,
+      bankruptcy: {
+        ...at.bankruptcy,
+        events: [
+          {
+            judgment: judgmentLiteral("1939-05-01"),
+            resolvedOn: "1939-05-01",
+            road: "carryOn",
+          },
+        ],
+      },
+    };
+    expect(
+      introductionStanding(
+        data,
+        stained,
+        barook2,
+        getNetWorthCents(data, stained)
+      ).standingReady
     ).toBe(false);
   });
 
