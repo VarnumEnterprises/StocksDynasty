@@ -351,6 +351,11 @@ function entryText(entry: BookEntry): string {
 }
 
 describe("Decision 251 — no text duplicated between the layers", () => {
+  // The three scans below read the whole source tree by design;
+  // each carries a 30-second timeout so a slow runner's pace is
+  // machinery, not a verdict (Gregory's ruling, Dec 28, 2026,
+  // after the merge run flaked at 5,089 ms against the 5,000
+  // default).
   const book = JSON.parse(
     readFileSync(resolve(root, "public/data/encyclopedia-book.json"), "utf8")
   ) as { entries: BookEntry[] };
@@ -382,7 +387,7 @@ describe("Decision 251 — no text duplicated between the layers", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it("finds no eight-word run of any entry standing in the source tree", () => {
     const files = sourceFiles(join(root, "src"));
@@ -397,7 +402,7 @@ describe("Decision 251 — no text duplicated between the layers", () => {
         expect(sourceGrams.has(g), `${entry.term}: "${g}"`).toBe(false);
       }
     }
-  });
+  }, 30_000);
 
   it("finds no eight-word run shared between the book and the data-held first layer", () => {
     const firstLayer = [
@@ -413,7 +418,7 @@ describe("Decision 251 — no text duplicated between the layers", () => {
         expect(firstGrams.has(g), `${entry.term}: "${g}"`).toBe(false);
       }
     }
-  });
+  }, 30_000);
 
   it("stands the audit's one resolution at its seat: the dotted link's hover no longer carries the entry's summary", () => {
     const conceptLink = read("src/components/overlays/ConceptLink.tsx");
