@@ -1,3 +1,4 @@
+import { ERA1_COUNSEL_BANKS } from "../data/counselBanks";
 import { getClientClosingIsoDate, getStandingWord } from "./clientBook";
 import type { BookActionApplier } from "./clientBook";
 import {
@@ -1558,8 +1559,11 @@ export function circleCounselInverted(investor: CircleInvestorRecord): boolean {
  * and the dealing names a priced company from the field and a
  * round lot from the era's lots, by the variation hash of the
  * firm's seed, so the same morning deals the same counsel in every
- * run. His words compose from the register's own counsel character
- * and topics with the dealt facts; the counsel stands fourteen
+ * run. His words are dealt from his own line bank where one stands
+ * (Era 1's six, in src/data/counselBanks.ts), its company and lot
+ * slots filled from the dealt facts; a member with no bank speaks
+ * in the composed form, from the register's own counsel character
+ * and topics with the dealt facts. The counsel stands fourteen
  * days.
  */
 export function dealCircleCounsel(
@@ -1685,20 +1689,44 @@ export function dealCircleCounsel(
       )
     ]!;
   const priceStr = formatQuotationOnDate(quote.count, quote.unit, date, false);
-  const topics = investor.counselTopics;
-  const topic =
-    topics.length > 0
-      ? topics[
-          variationIndex(
-            `${seedKey}|counsel-topic|${investorId}|${date}|${ask}`,
-            topics.length
-          )
-        ]!
-      : "the market";
   const inverted = circleCounselInverted(investor);
-  const text = inverted
-    ? `${investor.contraryNote} The name he enthuses over this morning is ${companyName} — ${shares} shares at ${priceStr}. Heeding the warning is the whole of the trade.`
-    : `${investor.counselCharacter} On ${topic}, ${investor.pronoun === "she" ? "she" : "he"} names ${companyName}: ${shares} shares at ${priceStr} stand behind the word.`;
+  const bank = ERA1_COUNSEL_BANKS[investorId]?.[ask];
+  let text: string;
+  if (bank) {
+    // His authored words (Decisions 84 to 90): a line dealt from
+    // his own bank for this ask by the variation hash, its
+    // company and lot slots filled from the dealt facts. For
+    // Meenan the bank line is itself the warning his inverted
+    // counsel gives — the inversion stands in the following,
+    // not in the text.
+    const line =
+      bank[
+        variationIndex(
+          `${seedKey}|counsel-text|${investorId}|${date}|${ask}`,
+          bank.length
+        )
+      ]!;
+    text = line
+      .replaceAll("{company}", companyName)
+      .replaceAll("{shares}", String(shares));
+  } else if (inverted) {
+    // The composed form for an inverted member with no bank of
+    // his own (none stands in the population today: the one
+    // ruled inversion speaks from his banks above).
+    text = `${investor.contraryNote} The name he enthuses over this morning is ${companyName} — ${shares} shares at ${priceStr}. Heeding the warning is the whole of the trade.`;
+  } else {
+    const topics = investor.counselTopics;
+    const topic =
+      topics.length > 0
+        ? topics[
+            variationIndex(
+              `${seedKey}|counsel-topic|${investorId}|${date}|${ask}`,
+              topics.length
+            )
+          ]!
+        : "the market";
+    text = `${investor.counselCharacter} On ${topic}, ${investor.pronoun === "she" ? "she" : "he"} names ${companyName}: ${shares} shares at ${priceStr} stand behind the word.`;
+  }
   const offer: CounselOfferRecord = {
     id: `counsel-${investorId}-${date}-${member.counsels.length + 1}`,
     ask,
