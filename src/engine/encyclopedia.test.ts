@@ -339,6 +339,40 @@ describe("Stocks Dynasty Step 11 — growth and the form turn (Decisions 249 and
     ).toEqual(["The Early Exchanges", "A Listed Exchange Opens"]);
   });
 
+  it("searches only the sections standing on the morning (bug sweep, Dec 28, 2026)", () => {
+    // "Chicago" stands in the 1973 section alone; "street" in
+    // the 1930 section alone. The search formerly folded every
+    // section in, and found the entry in 1930 by a 1973 word.
+    const book = [growing];
+    expect(
+      searchEncyclopediaEntries(book, "chicago", "1930-06-07", "timed")
+    ).toEqual([]);
+    expect(
+      searchEncyclopediaEntries(book, "street", "1929-01-05", "timed")
+    ).toEqual([]);
+    expect(
+      searchEncyclopediaEntries(book, "street", "1930-06-07", "timed").map(
+        (e) => e.term
+      )
+    ).toEqual(["Options"]);
+    expect(
+      searchEncyclopediaEntries(book, "chicago", "1973-04-28", "timed").map(
+        (e) => e.term
+      )
+    ).toEqual(["Options"]);
+    // Under All at Once the advantage-bearing section stands
+    // open from the start, and the search reads it there, as
+    // the reader can.
+    expect(
+      searchEncyclopediaEntries(book, "chicago", "1929-01-05", "allAtOnce").map(
+        (e) => e.term
+      )
+    ).toEqual(["Options"]);
+    expect(
+      searchEncyclopediaEntries(book, "street", "1929-01-05", "allAtOnce")
+    ).toEqual([]);
+  });
+
   it("turns the form on the in-game date after 2001, mid-era as it falls", () => {
     expect(encyclopediaFormForDate("1926-01-02")).toBe("book");
     expect(encyclopediaFormForDate("2001-12-29")).toBe("book");

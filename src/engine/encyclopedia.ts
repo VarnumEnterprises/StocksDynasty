@@ -474,14 +474,27 @@ export function openEncyclopediaEntries(
     .sort((a, b) => a.term.localeCompare(b.term));
 }
 
-/** The plain text of an entry, for search: its term, subject, summary, article, illustration, and growth headings and text. */
-export function encyclopediaEntryPlainText(entry: EncyclopediaEntryRecord): string {
+/**
+ * The plain text of an entry as it stands on a morning, for
+ * search: its term, subject, summary, article, illustration,
+ * and the headings and text of the growth sections STANDING on
+ * that morning under the foresight standing — the search reads
+ * no section the reader cannot yet open (bug sweep, Dec 28,
+ * 2026: the search formerly folded every section in, so a word
+ * standing only in a 1950 section found its entry in 1930, a
+ * foresight leak of the kind Decision 247 exists to prevent).
+ */
+export function encyclopediaEntryPlainText(
+  entry: EncyclopediaEntryRecord,
+  isoDate: string,
+  mode: EncyclopediaForesightMode
+): string {
   const spanText = (spans: EncyclopediaTextSpan[]) =>
     spans.map((span) => span.text ?? span.term ?? "").join("");
   const parts: string[] = [entry.term, entry.subject, entry.summary];
   for (const paragraph of entry.articleParagraphs ?? []) parts.push(spanText(paragraph));
   if (entry.illustration) parts.push(spanText(entry.illustration.spans));
-  for (const section of entry.growthSections) {
+  for (const section of visibleGrowthSections(entry, isoDate, mode)) {
     parts.push(section.heading);
     for (const paragraph of section.paragraphs) parts.push(spanText(paragraph));
   }
@@ -506,7 +519,9 @@ export function searchEncyclopediaEntries(
   const normalized = query.trim().toLowerCase();
   if (!normalized) return open;
   return open.filter((entry) =>
-    encyclopediaEntryPlainText(entry).toLowerCase().includes(normalized)
+    encyclopediaEntryPlainText(entry, isoDate, mode)
+      .toLowerCase()
+      .includes(normalized)
   );
 }
 
