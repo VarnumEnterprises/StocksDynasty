@@ -52,6 +52,7 @@ import {
   formatSignedQuotationChangeOnDate,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
+import { CitationLink } from "../CitationLink";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
 
@@ -451,7 +452,13 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                         color: "#5a5148",
                       }}
                     >
-                      Sources: {description.citations.join("; ")}
+                      Sources:{" "}
+                      {description.citations.map((citation, idx) => (
+                        <React.Fragment key={citation}>
+                          {idx > 0 && "; "}
+                          <CitationLink citation={citation} />
+                        </React.Fragment>
+                      ))}
                     </p>
                   )}
                 </>

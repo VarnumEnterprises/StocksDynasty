@@ -48,6 +48,8 @@ interface OfficeScreenProps {
   muted: boolean;
   reducedMotion: boolean;
   toastMessage: string | null;
+  /** The plain words of a standing save failure (Step 12's pair, part two), or null where the last write landed. Unlike the toast, the line stands until a write lands and clears it. */
+  saveFailureMessage: string | null;
   pulseTick: number;
   hasActiveOverlay: boolean;
   onAdvanceCalendar: () => void;
@@ -77,6 +79,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   muted,
   reducedMotion,
   toastMessage,
+  saveFailureMessage,
   pulseTick,
   hasActiveOverlay,
   onAdvanceCalendar,
@@ -513,6 +516,16 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
         <div role="status" aria-live="polite">
           {toastMessage && <div className="office-toast">{toastMessage}</div>}
         </div>
+
+        {/* The save failure's standing line (Step 12's pair,
+            part two): spoken in plain words from the moment a
+            write fails, and standing — where the toast comes
+            and goes — until a write lands and clears it. */}
+        {saveFailureMessage && (
+          <div className="office-save-notice" role="alert">
+            {saveFailureMessage}
+          </div>
+        )}
 
         <div className="office-stage">
           <React.Suspense
