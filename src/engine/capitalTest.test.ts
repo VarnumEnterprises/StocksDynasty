@@ -8,6 +8,7 @@ import {
   capitalBookOpenedOn,
   computeCapitalTest,
   createNewGame,
+  electCapitalStandard,
   ensureFullGameBooks,
   evaluateBankruptcy,
   executeFirmTrade,
@@ -485,5 +486,48 @@ describe("Stocks Dynasty — Decision 109, The Capital Test", () => {
     expect(steppedEarlier.state.bankruptcy.owingWatchSince).toBe(
       "1942-01-03"
     );
+  });
+
+  it("reads the house's election as the Ledger seats it: elect alternative and the computation judges on it; elect back and the basic standard returns (Gregory's ruling, Dec 28, 2026)", () => {
+    // A house in the uniform rule's years with net capital of
+    // $60,000 and nothing owing: the basic standard passes it
+    // (over the $25,000 floor, no indebtedness against the
+    // ceiling); the alternative standard fails it (under its
+    // $100,000 floor). The election alone decides the reading.
+    const morning = "1976-01-03";
+    const basic = readingState(morning, { cashCents: 6_000_000 });
+    expect(computeCapitalTest(data, basic)?.standard).toBe("basic");
+    expect(computeCapitalTest(data, basic)?.fails).toBe(false);
+
+    // Before the uniform rule's morning the election cannot
+    // be taken: the call returns the state untouched.
+    const early = readingState("1975-08-30", { cashCents: 6_000_000 });
+    expect(electCapitalStandard(early, "alternative")).toBe(early);
+
+    // The Ledger's act, in the engine's form: the field lands
+    // on the bankruptcy record, and the next computation
+    // judges the house on the alternative standard — and the
+    // judgment itself falls on that reading.
+    const elected = electCapitalStandard(basic, "alternative");
+    expect(elected.bankruptcy.capitalStandardElection).toBe(
+      "alternative"
+    );
+    const computation = computeCapitalTest(data, elected);
+    expect(computation?.standard).toBe("alternative");
+    expect(computation?.fails).toBe(true);
+    expect(computation?.failedLeg).toBe("alternative");
+    const judged = evaluateBankruptcy(data, elected);
+    expect(judged.judgmentLanded).toBe(true);
+    expect(judged.capitalComputation?.standard).toBe("alternative");
+    expect(
+      judged.bankruptcy.pendingJudgment?.capitalTest
+    ).toBe(true);
+
+    // Elect back, and the basic standard returns entire: the
+    // same house passes its computation again.
+    const back = electCapitalStandard(elected, "basic");
+    expect(back.bankruptcy.capitalStandardElection).toBe("basic");
+    expect(computeCapitalTest(data, back)?.standard).toBe("basic");
+    expect(computeCapitalTest(data, back)?.fails).toBe(false);
   });
 });

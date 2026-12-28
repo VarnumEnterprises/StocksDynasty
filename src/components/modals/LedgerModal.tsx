@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import {
   BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
+  CAPITAL_ALTERNATIVE_FLOOR_CENTS,
+  CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982,
+  CAPITAL_ALTERNATIVE_PERCENT_DATE,
+  CAPITAL_ALTERNATIVE_PERCENT_FROM_1982,
+  CAPITAL_CEILING_1943_PERCENT,
+  CAPITAL_CEILING_1975_PERCENT,
+  CAPITAL_CEILING_FIRST_YEAR_PERCENT,
+  CAPITAL_FLOOR_1975_CENTS,
+  CAPITAL_REKEY_DATE,
   getHoldingsMarketValueCents,
   getNetWorthCents,
   getPackPriceUnit,
@@ -51,6 +60,8 @@ interface LedgerModalProps {
   onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
+  /** The house's capital-standard election (Decision 109; Gregory's ruling, Dec 28, 2026): the Ledger's capital-rule seat writes it on the bankruptcy record, from the uniform rule's morning. */
+  onElectCapitalStandard: (election: "basic" | "alternative") => void;
   onHireBroker: (candidateId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
@@ -72,6 +83,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onOpenEraReview,
   onCarryOn,
   onBeginAgain,
+  onElectCapitalStandard,
   onHireBroker,
   onSeatKeyClient,
   onSeatPooled,
@@ -90,6 +102,21 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (tab === "holdings") onTourPortfolioOpened?.();
   }, [tab, onTourPortfolioOpened]);
   const judgment = state.bankruptcy.pendingJudgment;
+
+  // The capital rule's standing (Decision 109): the test stands
+  // from the first morning of 1943, and the election seat from
+  // the uniform rule's morning, September 1, 1975 (Gregory's
+  // ruling, Dec 28, 2026 — the computation read the election
+  // and no surface could set it). The election stands on the
+  // bankruptcy record until the house changes it.
+  const capitalTestStands = state.currentDate >= "1943-01-01";
+  const capitalElectionStands = state.currentDate >= CAPITAL_REKEY_DATE;
+  const capitalElection =
+    state.bankruptcy.capitalStandardElection ?? "basic";
+  const alternativePercent =
+    state.currentDate >= CAPITAL_ALTERNATIVE_PERCENT_DATE
+      ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
+      : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
   // roster, this month's board, and the seating of the books, all
@@ -689,6 +716,64 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   <strong>Era 1 Complete (1926–1936):</strong> {state.firmName}{" "}
                   navigated all 574 trading Saturdays through the boom, the 1929
                   Panic, the 1932 trough, and the 1933 Bank Holiday.
+                </>
+              )}
+            </div>
+          )}
+          {capitalTestStands && (
+            <div className="notice-box">
+              <strong>The Capital Rule.</strong>{" "}
+              {!capitalElectionStands ? (
+                <>
+                  Since January 1, 1943 the house stands under Rule
+                  X-15C3-1: at the annual computation each January, a
+                  house whose aggregate indebtedness stands beyond{" "}
+                  {CAPITAL_CEILING_1943_PERCENT.toLocaleString()} percent
+                  of its net capital is judged on the computation,
+                  without the payment test{"'"}s grace. The rule offers
+                  the house no election: every house is read on the
+                  rule{"'"}s own standard.
+                </>
+              ) : (
+                <>
+                  Since September 1, 1975 the house stands under the
+                  uniform net capital rule, Rule 15c3-1: at the annual
+                  computation each January, a house whose aggregate
+                  indebtedness stands beyond{" "}
+                  {CAPITAL_CEILING_1975_PERCENT.toLocaleString()} percent
+                  of its net capital —{" "}
+                  {CAPITAL_CEILING_FIRST_YEAR_PERCENT} percent in a
+                  house{"'"}s first twelve months — or whose net capital
+                  stands below {formatMoney(CAPITAL_FLOOR_1975_CENTS)},
+                  is judged on the computation. The rule offers an
+                  election: a house may stand under the alternative
+                  standard instead, under which its net capital must not
+                  stand below the greater of{" "}
+                  {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} or{" "}
+                  {alternativePercent} percent of its aggregate debit
+                  items. The house stands under{" "}
+                  {capitalElection === "alternative"
+                    ? "the alternative standard"
+                    : "the rule's own standard"}
+                  .
+                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      disabled={capitalElection === "basic"}
+                      onClick={() => onElectCapitalStandard("basic")}
+                    >
+                      Stand Under The Rule{"'"}s Own Standard
+                    </button>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      disabled={capitalElection === "alternative"}
+                      onClick={() => onElectCapitalStandard("alternative")}
+                    >
+                      Elect The Alternative Standard
+                    </button>
+                  </div>
                 </>
               )}
             </div>

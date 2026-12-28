@@ -7,9 +7,12 @@ import {
 } from "./encyclopedia";
 import {
   DEFAULT_BROKER_APPEARANCE,
+  advanceOneWeek,
+  checkPackSequence,
   createNewGame,
   ensureFullGameBooks,
   indexCenturyData,
+  packSequenceForDate,
 } from "./marketEngine";
 import {
   AUTOSAVE_MODES,
@@ -391,5 +394,108 @@ describe("Stocks Dynasty Step 12's pair — a failed write stands spoken", () =>
     );
     expect(office).toContain('className="office-save-notice" role="alert"');
     expect(office).toContain("{saveFailureMessage}");
+  });
+});
+
+describe("Stocks Dynasty — Decision 253's letter: the pack sequence carried and checked (Gregory's ruling, Dec 28, 2026)", () => {
+  it("seats the founding morning's sequence at the founding, and grows it at the changeover step", () => {
+    const founded = foundFirm("Sequence House");
+    expect(founded.packSequence).toEqual(["pack-trial-era1"]);
+    expect(packSequenceForDate(centuryData, "1926-01-02")).toEqual([
+      "pack-trial-era1",
+    ]);
+    expect(packSequenceForDate(centuryData, "1950-06-03")).toEqual([
+      "pack-trial-era1",
+      "pack-trial-era2",
+      "pack-trial-era3",
+    ]);
+    // The last Saturday of Era 1 steps into Era 2's first
+    // morning, and the carried run grows by the incoming pack.
+    const atSeam: GameState = {
+      ...founded,
+      currentDate: "1936-12-26",
+      previousDate: "1936-12-19",
+      dateIndex: centuryData.dates.indexOf("1936-12-26"),
+    };
+    const stepped = advanceOneWeek(centuryData, atSeam);
+    expect(stepped.state.currentDate).toBe("1937-01-02");
+    expect(stepped.state.packSequence).toEqual([
+      "pack-trial-era1",
+      "pack-trial-era2",
+    ]);
+  });
+
+  it("seats a pre-build save's sequence at the door, derived from its own date — and moves nothing else", () => {
+    const founded = foundFirm("Old Save House");
+    const { packSequence: _carried, ...stripped } = founded;
+    expect(_carried).toEqual(["pack-trial-era1"]);
+    const oldSave = stripped as GameState;
+    const seated = ensureFullGameBooks(centuryData, oldSave);
+    expect(seated.packSequence).toEqual(["pack-trial-era1"]);
+    // Byte-careful: apart from the field the ruling adds, the
+    // door's output is the save it was handed, field for field.
+    const { packSequence: _seated, ...seatedRest } = seated;
+    expect(seatedRest).toEqual(oldSave);
+
+    // A pre-build save standing deeper in the century gains
+    // exactly the sequence its date implies — no pack more,
+    // no pack less.
+    const deepSave: GameState = {
+      ...oldSave,
+      currentDate: "1950-06-03",
+      dateIndex: 0,
+    };
+    const seatedDeep = ensureFullGameBooks(centuryData, deepSave);
+    expect(seatedDeep.packSequence).toEqual([
+      "pack-trial-era1",
+      "pack-trial-era2",
+      "pack-trial-era3",
+    ]);
+    expect(seatedDeep.currentDate).toBe("1950-06-03");
+  });
+
+  it("checks the carried sequence at the restore: agreement passes, disagreement is refused in the open", () => {
+    const founded = foundFirm("Checked House");
+    // A save of this build, carrying its morning's sequence,
+    // passes.
+    expect(checkPackSequence(centuryData, founded).ok).toBe(true);
+    // A save carrying no sequence — every save written before
+    // this build — passes, and gains its sequence at the door.
+    const { packSequence: _none, ...noSequence } = founded;
+    expect(
+      checkPackSequence(centuryData, noSequence as GameState).ok
+    ).toBe(true);
+    // A save of another data set's chain, standing on the
+    // same morning, is refused in plain words.
+    const otherSet: GameState = {
+      ...founded,
+      packSequence: ["pack-real-era1"],
+    };
+    const refused = checkPackSequence(centuryData, otherSet);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) {
+      expect(refused.message).toContain("different run of the century's packs");
+    }
+    // A sequence longer than its own morning implies — a run
+    // of packs the save's date has not reached — is refused
+    // the same way, as is one that stops short.
+    const ahead: GameState = {
+      ...founded,
+      packSequence: ["pack-trial-era1", "pack-trial-era2"],
+    };
+    expect(checkPackSequence(centuryData, ahead).ok).toBe(false);
+    const deep = ensureFullGameBooks(centuryData, {
+      ...(noSequence as GameState),
+      currentDate: "1950-06-03",
+      dateIndex: 0,
+    });
+    expect(deep.packSequence).toHaveLength(3);
+    const short: GameState = { ...deep, packSequence: ["pack-trial-era1"] };
+    expect(checkPackSequence(centuryData, short).ok).toBe(false);
+    // And the App's opening reads the check before the door:
+    // the refusal stands between the book and the office.
+    const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf-8");
+    expect(app).toContain("checkPackSequence(data, record.state)");
+    expect(app).toContain("showToast(sequenceCheck.message)");
   });
 });

@@ -509,7 +509,15 @@ describe("Stocks Dynasty Step 4 — Era Progression (register row R11)", () => {
       expect(steps).toBe(5269);
       expect(state.currentDate).toBe("2026-12-26");
       expect(state.eraComplete).toBe(true);
-      expect(state.cumulativeSalariesPaidCents).toBe(5269 * 1000);
+      // The century's salary bill on the keyed wage line
+      // (Gregory's ruling, Dec 28, 2026): $10.00 a week in
+      // Era 1, stepping between the research's anchors at the
+      // era openings, $50.00 from 1952, and the cap-line
+      // keyings past it — the sum below is that line read over
+      // the run's own 5,269 stepped mornings, computed from
+      // the table itself, not from the flat $10 the line
+      // replaced (5,269 × $10.00 stood here before the ruling).
+      expect(state.cumulativeSalariesPaidCents).toBe(164816760);
       expect(state.bankruptcy.payrollOwedCents).toBe(0);
       expect(enteredEras.map((e) => e.era)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
       expect(enteredEras.map((e) => e.on)).toEqual(
@@ -552,6 +560,17 @@ describe("Stocks Dynasty Step 4 — Era Progression (register row R11)", () => {
       );
       expect(basket.ok).toBe(true);
       state = basket.state;
+      // The road's firm is funded to walk it (the fixture's
+      // own seating, stated): on the keyed wage line
+      // (Gregory's ruling, Dec 28, 2026) the Classroom purse
+      // alone no longer carries a one-name firm to 1950 —
+      // the payroll of the Era 2 years at $26.92 a week runs
+      // past it in the autumn of 1949, and the firm is judged
+      // on the road the walk means to survey. The walk's
+      // subjects are the succession and the save, not the
+      // purse, so the purse is seated deep enough to reach
+      // them.
+      state = { ...state, cashCents: 5_000_000 };
 
       // Weekly steps to Era 3's opening morning. At the first
       // era turn the house's succession fires: the changeover

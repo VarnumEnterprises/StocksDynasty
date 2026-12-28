@@ -73,12 +73,46 @@ export interface BrokerPayRule {
 }
 
 /**
- * The pay rules across the century, as the research carries
- * them. Era 1 stands alone for now; a later era's form joins
- * the list when its era builds, on its own research — the
- * 1952 salary instance in the record (a customer's man at
- * $50 per week, a documented court finding) is Era 3's
- * anchor, and it does not stand here ahead of its era.
+ * The pay rules across the century. The base wage keys by era
+ * on the research's own line (Gregory's ruling, Dec 28, 2026,
+ * on the bug sweep's third finding — the wage stood at its
+ * 1926 figure for the whole century beside a wage-priority
+ * cap table that keys fourteen times). The line, stated
+ * entire:
+ *
+ * Two documented anchors. The first is the record's Era 1
+ * instance — a customer's man at $10 per week (Irving M.
+ * Weiss's memoir, early 1929; an anecdote, labeled as such) —
+ * standing from the line's first morning, as the rule has
+ * always read it. The second is the record's 1952 instance —
+ * a customer's man at $50 per week, a documented court
+ * finding covering his employment from 1952 forward (New
+ * York Supreme Court, Special Term, New York County, 1959).
+ *
+ * Between the anchors the line steps at each era's opening
+ * on the straight line between them (TUNING — an
+ * interpolation, stated as one): at an era opening in year
+ * Y the wage stands at $10 + $40 × (Y − 1926) / 26, settled
+ * round-half-up to the cent — Era 2's opening (1937) at
+ * $26.92, Era 3's (1950) at $46.92.
+ *
+ * Past the second anchor the wage follows the wage
+ * priority's own cap table (wagePriorityCapCentsOn, in the
+ * bankruptcy road): at each morning that table re-keys, the
+ * wage takes the 1952 anchor scaled by the cap's movement
+ * from the $600 the cap stood at through the whole anchor
+ * span — $50 × cap / $600, round-half-up to the cent
+ * (TUNING — the extension is drawn on the cap line so pay
+ * and cap move together, as the ruling directs; the cap's
+ * own figures are its statutes' and its Judicial Conference
+ * notices', read there). The share stands at one third in
+ * every form, untouched by the ruling: the documented floor
+ * of the band the record carries (the SEC Tully Committee
+ * report's 33 to 45 percent, April 10, 1995; a period
+ * official's "a third to a half," Commissioner A. A.
+ * Sommer Jr., May 1975). The band's upper reaches belong
+ * to the recruiting market, and stand for the poaching
+ * build.
  */
 export const BROKER_PAY_RULES: BrokerPayRule[] = [
   {
@@ -86,7 +120,119 @@ export const BROKER_PAY_RULES: BrokerPayRule[] = [
     weeklySalaryCents: 1000,
     shareNumerator: 1,
     shareDenominator: 3,
-    note: "The salary stands at the record's one Era 1 instance: a customer's man at 10 dollars per week (Irving M. Weiss's memoir of a midtown boutique house, early 1929 — an anecdote in the record and labeled as such). The share stands at one third of the commissions on the broker's own book, the documented floor of the band the record carries (the SEC Tully Committee report's 33 to 45 percent, April 10, 1995; a period official's \"a third to a half,\" Commissioner A. A. Sommer Jr., May 1975). The band's upper reaches belong to the recruiting market, and stand for the poaching build.",
+    note: "The first anchor: the record's one Era 1 instance, a customer's man at 10 dollars per week (Irving M. Weiss's memoir of a midtown boutique house, early 1929 — an anecdote in the record and labeled as such), standing from the line's first morning.",
+  },
+  {
+    inForceFrom: "1937-01-01",
+    weeklySalaryCents: 2692,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: Era 2's opening step on the straight line between the two documented anchors — $10 at 1926 rising to $50 at 1952, the 1937 opening standing eleven twenty-sixths along it.",
+  },
+  {
+    inForceFrom: "1950-01-01",
+    weeklySalaryCents: 4692,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: Era 3's opening step on the same straight line — the 1950 opening standing twenty-four twenty-sixths along it, two years short of the 1952 anchor it approaches.",
+  },
+  {
+    inForceFrom: "1952-01-01",
+    weeklySalaryCents: 5000,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "The second anchor: a customer's man at 50 dollars per week, a documented court finding covering his employment from 1952 forward (New York Supreme Court, Special Term, New York County, 1959; the record does not state whether he also shared in commissions, and the share here stands on its own citations, unchanged).",
+  },
+  {
+    inForceFrom: "1979-10-01",
+    weeklySalaryCents: 16667,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the wage follows the wage priority's cap line — the 1952 anchor scaled by the cap's movement at the Bankruptcy Code's first morning ($2,000 against the $600 the cap stood at through the anchor span).",
+  },
+  {
+    inForceFrom: "1994-10-22",
+    weeklySalaryCents: 33333,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 1994 keying ($4,000) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "1998-04-01",
+    weeklySalaryCents: 35833,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's first triennial keying ($4,300) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2001-04-01",
+    weeklySalaryCents: 38750,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2001 keying ($4,650) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2004-04-01",
+    weeklySalaryCents: 41042,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2004 keying ($4,925) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2005-04-20",
+    weeklySalaryCents: 83333,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2005 keying ($10,000) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2007-04-01",
+    weeklySalaryCents: 91250,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2007 keying ($10,950) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2010-04-01",
+    weeklySalaryCents: 97708,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2010 keying ($11,725) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2013-04-01",
+    weeklySalaryCents: 103958,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2013 keying ($12,475) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2016-04-01",
+    weeklySalaryCents: 107083,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2016 keying ($12,850) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2019-04-01",
+    weeklySalaryCents: 113750,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2019 keying ($13,650) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2022-04-01",
+    weeklySalaryCents: 126250,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2022 keying ($15,150) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2025-04-01",
+    weeklySalaryCents: 142917,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2025 keying ($17,150) carried onto the wage on the same scaling — the line's last form, standing to the century's end.",
   },
 ];
 

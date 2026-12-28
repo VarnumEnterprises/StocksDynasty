@@ -50,6 +50,8 @@ import {
   decideNewIssue,
   applyBeginAgain,
   applyCarryOn,
+  checkPackSequence,
+  electCapitalStandard,
   decideVentureCircular,
   decideVentureElection,
   askCircleCounsel,
@@ -545,6 +547,19 @@ export const App: React.FC = () => {
   // standing.
   const openFirm = (record: SavedFirmRecord) => {
     if (!data) return;
+    // The restore's pack-sequence check (Decision 253, its
+    // letter; Gregory's ruling, Dec 28, 2026): the save's
+    // carried sequence is read against the standing chain
+    // before the door seats anything, and a save whose
+    // sequence disagrees is refused in the open — the firm
+    // does not open, and nothing is read against the wrong
+    // packs. A save carrying no sequence passes, and gains
+    // its own at the door.
+    const sequenceCheck = checkPackSequence(data, record.state);
+    if (!sequenceCheck.ok) {
+      showToast(sequenceCheck.message);
+      return;
+    }
     const hydrated = ensureFullGameBooks(data, record.state);
     setActiveFirmId(record.id);
     setGameState(hydrated);
@@ -704,6 +719,24 @@ export const App: React.FC = () => {
         `Stepped ${result.weeksStepped} Saturdays to ${formatDateMedium(result.state.currentDate)}.`
       );
     }
+  };
+
+  // The house's capital-standard election (Decision 109;
+  // Gregory's ruling, Dec 28, 2026): taken in the Ledger,
+  // standing on the bankruptcy record until the house changes
+  // it, and read by each January's computation as it stands.
+  const handleElectCapitalStandard = (
+    election: "basic" | "alternative"
+  ) => {
+    if (!gameState) return;
+    const next = electCapitalStandard(gameState, election);
+    if (next === gameState) return;
+    setGameState(next);
+    showToast(
+      election === "alternative"
+        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items."
+        : "The house stands under the rule's own standard: from the next annual computation, its indebtedness and its net capital are read on the basic standard."
+    );
   };
 
   const handleCarryOn = () => {
@@ -1283,6 +1316,7 @@ export const App: React.FC = () => {
           onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
           onCarryOn={handleCarryOn}
           onBeginAgain={handleBeginAgain}
+          onElectCapitalStandard={handleElectCapitalStandard}
           onHireBroker={handleHireBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
