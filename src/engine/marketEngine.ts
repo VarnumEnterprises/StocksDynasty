@@ -18,18 +18,22 @@ import {
   seedClientBook,
 } from "./clientBook";
 import {
-  ERA1_VENTURE_CATALOG,
-  convertPackOffering,
+  convertPackOfferings,
   createEmptyNewIssuesBook,
   createEmptyVentureBook,
   decideOfferingAllotment,
   decideVentureCatalogCircular,
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
+  normalizeVentureCatalog,
   reconcileNewIssuesStep,
   reconcileVentureBookStep,
-  resolvePackOfferings,
 } from "./offeringsAndVentures";
+import {
+  RETIRED_OFFERING_TERMS,
+  RETIRED_VENTURE_TERMS,
+  reconstructRetiredRosterOffering,
+} from "./legacyTerms";
 import {
   HEAD_BROKER_ID,
   HEAD_BROKER_NAME,
@@ -61,6 +65,26 @@ import {
   standingCounselOf,
   turnCircleBookToEra,
 } from "./socialBooks";
+import {
+  createEmptyInstrumentsState,
+  instrumentsOf,
+  settleExpiredInstruments,
+} from "./instruments";
+
+// Step 10 — Instruments: the desks' workings stand in
+// instruments.ts and are re-exported here, at the engine's one
+// door, as the other books' workings are.
+export * from "./instruments";
+export * from "./characters";
+import {
+  ASSISTANT_SUCCESSIONS,
+  CHARACTER_PRESETS,
+  applyCharacterChangeover,
+  assistantProfileFor,
+  characterLifeOf,
+  createCharacterLife,
+  presetForCharacter,
+} from "./characters";
 import { techNodeById } from "../data/techTree";
 import {
   createEmptyTechTreeState,
@@ -79,6 +103,7 @@ import type {
   BankruptcyState,
   BenchmarkStanding,
   BrokerAppearance,
+  CharacterCustomization,
   CompanyCorporateActions,
   CompanyDescriptionEntry,
   CompanyDescriptionsFile,
@@ -113,6 +138,11 @@ import type {
   WageClaim,
   WeekNotice,
 } from "./types";
+import {
+  mergeEncyclopediaBook,
+  parseEncyclopediaEntries,
+  type EncyclopediaEntryRecord,
+} from "./encyclopedia";
 
 export const WEEKLY_BROKER_SALARY_CENTS = 1000; // $10.00 per week
 
@@ -616,6 +646,13 @@ export interface AssistantProfile {
   shortName: string;
   tagline: string;
   roleTitle: string;
+  /**
+   * The office scene's sprite seat for this assistant — the
+   * three seats are the scene painter's own (Step 13 keeps them
+   * as seats: a created assistant's portrait stands on the seat
+   * her preset deals, and the character herself is the book's).
+   */
+  portraitId: AssistantId;
 }
 
 export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
@@ -625,6 +662,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Mabel",
     tagline: "Careful and quick — keeps the quotation board spotless.",
     roleTitle: "Senior Floor Clerk",
+    portraitId: "mabel",
   },
   elias: {
     id: "elias",
@@ -632,6 +670,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Elias",
     tagline: "Patient and exact — checks every eighth before ink dries.",
     roleTitle: "Head Bookkeeper",
+    portraitId: "elias",
   },
   clara: {
     id: "clara",
@@ -639,6 +678,7 @@ export const ASSISTANTS: Record<AssistantId, AssistantProfile> = {
     shortName: "Clara",
     tagline: "Bold and observant — reads the ticker tape ahead of the room.",
     roleTitle: "Wire Desk Associate",
+    portraitId: "clara",
   },
 };
 
@@ -651,13 +691,77 @@ export const DEFAULT_BROKER_APPEARANCE: BrokerAppearance = {
   accent: "mustache",
 };
 
+/**
+ * The descriptions file's structural validation (Step 11 —
+ * Encyclopedia and Descriptions; Decision 60, with the parser
+ * discipline of the Flutter reference line): every record
+ * carries its company, a true calendar date, its text, and its
+ * citations as a list of text, and no company carries two
+ * records dated the same morning — the dated chain the reading
+ * walks must be unambiguous. A file that does not cohere is a
+ * load fault, stated plainly, never a set quietly stood on
+ * broken records. Fields the reading does not use (the file's
+ * word counts, its own bookkeeping) are passed over, never
+ * trusted, as the reference parser passes over them.
+ */
+export function validateCompanyDescriptionsFile(
+  descriptions: CompanyDescriptionsFile
+): void {
+  const seen = new Set<string>();
+  for (const entry of descriptions.descriptions) {
+    if (!entry || typeof entry.companyID !== "string" || entry.companyID.length === 0) {
+      throw new Error("Company descriptions: a record carries no company.");
+    }
+    if (typeof entry.asOf !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.asOf)) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no calendar date.`
+      );
+    }
+    const parsed = new Date(`${entry.asOf}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== entry.asOf) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no calendar date.`
+      );
+    }
+    if (typeof entry.text !== "string" || entry.text.length === 0) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries no text.`
+      );
+    }
+    if (
+      !Array.isArray(entry.citations) ||
+      entry.citations.some((citation) => typeof citation !== "string")
+    ) {
+      throw new Error(
+        `Company descriptions: the record for ${entry.companyID} carries citations that are not a list of text.`
+      );
+    }
+    const key = `${entry.companyID}|${entry.asOf}`;
+    if (seen.has(key)) {
+      throw new Error(
+        `Company descriptions: ${entry.companyID} carries two records dated ${entry.asOf}.`
+      );
+    }
+    seen.add(key);
+  }
+}
+
+/** The encyclopedia entries one pack carries of its own, parsed by the book's loader (Step 11; Decision 242's second carrier). A pack carrying none stands with an empty list. */
+function packEncyclopediaEntries(pack: MarketPack): EncyclopediaEntryRecord[] {
+  if (!pack.encyclopediaEntries || pack.encyclopediaEntries.length === 0) {
+    return [];
+  }
+  return parseEncyclopediaEntries(pack.encyclopediaEntries);
+}
+
 export function indexEraData(
   pack: MarketPack,
   news: NewsDeck,
   descriptions: CompanyDescriptionsFile,
   clientRoster: EraClientRosterFile = DEFAULT_ERA1_CLIENT_ROSTER,
   circleRosterRaw?: unknown,
-  rivalsRosterRaw?: unknown
+  rivalsRosterRaw?: unknown,
+  ventureCatalogRaw?: unknown
 ): LoadedEraData {
   const companiesById: Record<string, CompanyRecord> = {};
   for (const c of pack.companies) {
@@ -685,6 +789,7 @@ export function indexEraData(
     );
   }
 
+  validateCompanyDescriptionsFile(descriptions);
   const descriptionsById: Record<string, CompanyDescriptionEntry[]> = {};
   for (const entry of descriptions.descriptions) {
     if (!companiesById[entry.companyID]) continue; // Never expose companies outside the active pack
@@ -715,9 +820,21 @@ export function indexEraData(
     actionsById,
     descriptionsById,
     clientRoster,
-    offerings: resolvePackOfferings(pack),
-    ventureCatalog: ERA1_VENTURE_CATALOG,
+    // Step 9 — Population Provenance: the desk reads the pack's
+    // own offering records and nothing else; a pack carrying
+    // none (Era 1's among them) stands with an empty desk.
+    offerings: convertPackOfferings(
+      (pack as { offerings?: unknown }).offerings
+    ),
+    ventureCatalog: normalizeVentureCatalog(
+      ventureCatalogRaw,
+      eraNumberOfPack(pack)
+    ),
     benchmarkSeries: pack.benchmarkSeries ?? null,
+    // The pack's own encyclopedia entries (Step 11; Decision
+    // 242), parsed by the book's loader. The app layer stands
+    // them over the book pack's entries to make the one book.
+    encyclopediaBook: packEncyclopediaEntries(pack),
     // The social registers (Step 8 — Social Books): the pack's own
     // era's circle and rivals registers, where the caller carries
     // them; a single-era load without them reads empty registers.
@@ -786,6 +903,8 @@ export interface EraChainInput {
   circleRoster?: unknown;
   /** The era's rivals register file (eraN-rivals.json), as parsed JSON (Step 8); absent reads as an empty register. */
   rivalsRoster?: unknown;
+  /** The era's venture register file (eraN-ventures.json), as parsed JSON (Step 9 — Population Provenance); absent reads as an empty register. */
+  ventureCatalog?: unknown;
 }
 
 function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
@@ -896,17 +1015,17 @@ export function mergeClientRosters(
  * - News decks merge whole; every read of the paper is gated
  *   by date, so no headline stands readable before its morning.
  * - The client roster merges under its own win rule (above).
- * - Offerings stand as the packs and the desk's own record
- *   carry them: Era 1's synthesized desk (the build's standing
- *   form), and the two compiled pack records — Varnum
- *   Enterprises (Era 6) and MCK Records (Era 8) — converted from
- *   the pack schema. No offering is synthesized for a later era:
- *   the verified population fills era by era (Step 9 owns that
- *   provenance), and an invented population is exactly what
- *   Decision 240's machinery waits on data for.
- * - The venture catalog stands as the desk's own catalog,
- *   Era 1's book with the two ported loan records whose stages
- *   run the century (Step 9 owns the full per-era catalogs).
+ * - Offerings stand as the packs carry them and nothing else
+ *   (Step 9 — Population Provenance): the two compiled pack
+ *   records — Varnum Enterprises (Era 6) and MCK Records
+ *   (Era 8) — converted from the pack schema, figures untouched.
+ *   No offering is synthesized for any era: the verified
+ *   population fills era by era, and an invented population is
+ *   exactly what Decision 240's machinery waits on data for.
+ * - The venture catalog stands as the settled per-era registers
+ *   (Step 9), normalized into one century catalog: the three
+ *   R-3 records' stages run the century inside it, and every
+ *   era's circulars stand on their own dates.
  *
  * The merged data carries the nine era segments, and the weekly
  * step reads them at the changeovers: the incoming pack takes
@@ -980,21 +1099,24 @@ export function indexCenturyData(
     });
   }
 
-  // The desk's offerings: Era 1's standing synthesized desk, and
-  // the compiled pack records wherever a pack carries them,
-  // converted from the pack schema with figures untouched.
+  // The desk's offerings (Step 9 — Population Provenance): the
+  // compiled pack records wherever a pack carries them, Era 1
+  // included, converted from the pack schema with figures
+  // untouched — and nothing else. No era's desk is synthesized:
+  // the trial chain carries exactly two records (Varnum
+  // Enterprises in Era 6, MCK Records in Era 8), and the eras
+  // without population stand empty until the Data research
+  // fills them (Decision 240).
   for (const input of sorted) {
-    if (eraNumberOfPack(input.pack) === 1) {
-      offerings.push(...resolvePackOfferings(input.pack));
-    } else if (input.pack.offerings && input.pack.offerings.length > 0) {
-      for (const raw of input.pack.offerings as unknown[]) {
-        const converted = convertPackOffering(raw);
-        if (converted) offerings.push(converted);
-      }
-    }
+    offerings.push(
+      ...convertPackOfferings(
+        (input.pack as { offerings?: unknown }).offerings
+      )
+    );
   }
   offerings.sort((a, b) => a.offeringDate.localeCompare(b.offeringDate));
 
+  validateCompanyDescriptionsFile(descriptions);
   const descriptionsById: Record<string, CompanyDescriptionEntry[]> = {};
   for (const entry of descriptions.descriptions) {
     if (!companiesById[entry.companyID]) continue;
@@ -1037,7 +1159,13 @@ export function indexCenturyData(
     descriptionsById,
     clientRoster: mergeClientRosters(sorted.map((e) => e.clientRoster)),
     offerings,
-    ventureCatalog: ERA1_VENTURE_CATALOG,
+    // The venture registers of every era in the chain, normalized
+    // in era order (Step 9): one catalog for the century, as the
+    // source's own whole-catalog list stands — a holding taken in
+    // any era resolves against its record in every later one.
+    ventureCatalog: sorted.flatMap((input) =>
+      normalizeVentureCatalog(input.ventureCatalog, eraNumberOfPack(input.pack))
+    ),
     // The social registers (Step 8 — Social Books), kept per era:
     // the circle deals from the standing era's register and the
     // street is dealt from the founding era's, so the registers
@@ -1060,6 +1188,15 @@ export function indexCenturyData(
     benchmarkSeries:
       sorted.map((e) => e.pack.benchmarkSeries ?? null).find((s) => s) ??
       null,
+    // The packs' own encyclopedia entries (Step 11; Decision
+    // 242), parsed by the book's loader and merged in era
+    // order, a later era's pack entry standing over an earlier
+    // one's by term. The trial chain carries none.
+    encyclopediaBook: sorted.reduce<EncyclopediaEntryRecord[]>(
+      (book, input) =>
+        mergeEncyclopediaBook(book, packEncyclopediaEntries(input.pack)),
+      []
+    ),
   };
 }
 
@@ -1555,6 +1692,17 @@ export function computeEraClose(
     closingDate: string;
     closedByJudgment: boolean;
     judgmentDate: string | null;
+    /**
+     * The assistant changeover standing at this close (Step 13 —
+     * Character Life), where the close is a changeover: the
+     * departed assistant and her title at the close, and the
+     * successor's name, frozen into the record with the era.
+     */
+    succession?: {
+      departedAssistantName: string;
+      departedAssistantRoleTitle: string;
+      successorAssistantName: string;
+    };
   }
 ): EraCloseRecord {
   const baseline = state.eraBaseline;
@@ -1685,6 +1833,16 @@ export function computeEraClose(
       baseline.openingDate,
       options.closingDate
     ),
+    // The assistant changeover, frozen with the record where the
+    // caller carries one (Step 13 — Character Life).
+    ...(options.succession
+      ? {
+          departedAssistantName: options.succession.departedAssistantName,
+          departedAssistantRoleTitle:
+            options.succession.departedAssistantRoleTitle,
+          successorAssistantName: options.succession.successorAssistantName,
+        }
+      : {}),
   };
 }
 
@@ -1703,6 +1861,11 @@ export function freezeEraClose(
     closingDate: string;
     closedByJudgment: boolean;
     judgmentDate: string | null;
+    succession?: {
+      departedAssistantName: string;
+      departedAssistantRoleTitle: string;
+      successorAssistantName: string;
+    };
   }
 ): { state: GameState; record: EraCloseRecord } | null {
   const already = (state.eraCloseRecords ?? []).some(
@@ -1742,6 +1905,15 @@ export function createNewGame(
      * does not say otherwise.
      */
     rivalCount?: number;
+    /**
+     * The founding's created people (Step 13 — Character Life;
+     * Decisions 15, 35): the head broker and the assistant as
+     * the design page created them. A founding that creates
+     * neither stands on the standing views' people, as every
+     * founding before this step did.
+     */
+    headBroker?: CharacterCustomization;
+    assistant?: CharacterCustomization;
   }
 ): GameState {
   const firstDate = options.openingDate ?? data.dates[0] ?? "1926-01-02";
@@ -1766,6 +1938,18 @@ export function createNewGame(
     startingCashCents: startingCash,
     broker: { ...options.broker },
     assistantId: options.assistantId,
+    // The character book (Step 13 — Character Life): the created
+    // people where the founding created them, the standing
+    // views' people where it did not; the assistant's sprite
+    // seat follows the created assistant's preset where she was
+    // created (see below), the founding's chosen seat otherwise.
+    characters: createCharacterLife({
+      openingYear: Number(firstDate.slice(0, 4)) || 1926,
+      brokerAppearance: options.broker,
+      assistantId: options.assistantId,
+      headBroker: options.headBroker,
+      assistant: options.assistant,
+    }),
     dateIndex: openingIndex,
     currentDate: firstDate,
     previousDate: firstDate,
@@ -1827,6 +2011,10 @@ export function createNewGame(
     ),
     newIssuesBook: createEmptyNewIssuesBook(firstDate),
     ventureBook: createEmptyVentureBook(firstDate),
+    // The instruments book (Step 10 — Instruments): no contract
+    // standing and no fund held at the founding — the desks open
+    // on their own mornings, decades into the run.
+    instruments: createEmptyInstrumentsState(),
     lastPaperReadDate: null,
     seenEvents: [],
     bankruptcy: createEmptyBankruptcyState(),
@@ -1857,6 +2045,18 @@ export function createNewGame(
     eraCloseRecords: [],
     eraComplete: false,
   };
+
+  if (options.assistant) {
+    // The created assistant's sprite seat follows her preset:
+    // the seat her preset's place in the creator's row deals
+    // (Step 13 — Character Life). The scene reads the seat; the
+    // character herself is the book's.
+    const presetIndex = CHARACTER_PRESETS.indexOf(
+      presetForCharacter(options.assistant)
+    );
+    const seats: AssistantId[] = ["mabel", "elias", "clara"];
+    founded.assistantId = seats[Math.max(0, presetIndex) % 3]!;
+  }
 
   return founded;
 }
@@ -2525,7 +2725,18 @@ export function advanceOneWeek(
   const eraTo = eraNumberOnDate(data, toDate);
   const enteredEra = eraTo !== eraFrom ? eraTo : null;
   if (enteredEra !== null) {
-    const changeoverText = `Era ${eraTo} opens this morning, ${formatDateMedium(toDate)}. The house book carries across entire: the cash, the holdings, the Client Book's standings, and the Venture Desk's open standings stand exactly as the closing ledger of Era ${eraFrom} left them.`;
+    // The people turn with the era (Step 13 — Character Life;
+    // Decisions 39, 47): the morning's notice names the
+    // assistant's happy departure and the new hand's arrival, as
+    // the settled record names them; the succession itself is
+    // seated on the settled state below, beside the era's close.
+    const succession = ASSISTANT_SUCCESSIONS[eraTo];
+    const lifeBefore = state.characters ? characterLifeOf(state) : null;
+    const peopleText =
+      succession && lifeBefore
+        ? ` ${lifeBefore.assistant.customization.displayName} ${succession.departureReason}. ${succession.arrivalHeading}: a new assistant takes the desk this morning, and the character design page stands open in the office.`
+        : "";
+    const changeoverText = `Era ${eraTo} opens this morning, ${formatDateMedium(toDate)}. The house book carries across entire: the cash, the holdings, the Client Book's standings, and the Venture Desk's open standings stand exactly as the closing ledger of Era ${eraFrom} left them.${peopleText}`;
     newNotices.push({ date: toDate, kind: "event", text: changeoverText });
     newFirmEntries.push({
       id: `era-changeover-${eraTo}-${toDate}`,
@@ -2663,6 +2874,28 @@ export function advanceOneWeek(
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
 
+  // 6a. The instruments settlement (Step 10 — Instruments):
+  // every listed and index contract whose expiry has passed by
+  // this morning settles on the week's settled books — lapses,
+  // Exercise by Exception, assignments, escrow and margin
+  // returns — before the social books read the week, in the
+  // standing settlement order. A week with no expiry crossed
+  // moves nothing and says nothing.
+  const instrumentsStep = settleExpiredInstruments(
+    data,
+    {
+      cashCents: nextCash,
+      holdings: nextHoldingsAfterIpo,
+      instruments: instrumentsOf(state),
+    },
+    toDate
+  );
+  nextCash = instrumentsStep.cashCents;
+  const nextHoldingsAfterInstruments = instrumentsStep.holdings;
+  const nextInstruments = instrumentsStep.instruments;
+  newFirmEntries.push(...instrumentsStep.entries);
+  newNotices.push(...instrumentsStep.notices);
+
   // 6b. The Social Books reconciliation (Step 8 — Social Books):
   // member accounts settle their crossed actions, the record's
   // exits close, standing counsel lapses, the monthly judgment
@@ -2672,8 +2905,9 @@ export function advanceOneWeek(
   const circleFactsState: GameState = {
     ...state,
     cashCents: nextCash,
-    holdings: nextHoldingsAfterIpo,
+    holdings: nextHoldingsAfterInstruments,
     clientBook: nextClientBook,
+    instruments: nextInstruments,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -2756,13 +2990,15 @@ export function advanceOneWeek(
     previousDate: fromDate,
     currentDate: toDate,
     cashCents: nextCash,
-    holdings: nextHoldingsAfterIpo,
+    holdings: nextHoldingsAfterInstruments,
+    instruments: nextInstruments,
     history: [...newFirmEntries.reverse(), ...state.history],
     weekNotices: newNotices,
     cumulativeDividendsCents: nextDividends,
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      firmBook.realizedGainsCents,
+      firmBook.realizedGainsCents +
+      instrumentsStep.realizedGainsDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
     staffing: nextStaffing,
     clientBook:
@@ -2828,6 +3064,49 @@ export function advanceOneWeek(
     }
   }
 
+  // 10b. The character changeover (Step 13 — Character Life;
+  // Decisions 38, 39, 47, 48): where the step crossed into a new
+  // era, the people turn on the settled state, before the closed
+  // era's card freezes — the new assistant takes the desk (the
+  // dealt successor stands until the design page's hand confirms
+  // her), the departure joins the dynasty's line, and the head
+  // broker's retirement is judged at the closed era's last year.
+  // The movement is cosmetic entire (Decision 40): no figure of
+  // any book is read or moved, and the departed assistant's name
+  // and title are carried into the freeze below so the closed
+  // era's card names the assistant who kept its desk.
+  let successionFreeze:
+    | {
+        departedAssistantName: string;
+        departedAssistantRoleTitle: string;
+        successorAssistantName: string;
+      }
+    | undefined;
+  if (enteredEra !== null && nextState.characters) {
+    const closedSegment = data.eraSegments.find(
+      (s) => s.era === enteredEra - 1
+    );
+    const closedEraLastYear = closedSegment
+      ? Number(closedSegment.lastDate.slice(0, 4))
+      : Number(toDate.slice(0, 4)) - 1;
+    const before = characterLifeOf(nextState);
+    const turned = applyCharacterChangeover(before, {
+      closedEra: enteredEra - 1,
+      openedEra: enteredEra,
+      date: toDate,
+      closedEraLastYear,
+      firmName: nextState.firmName,
+    });
+    successionFreeze = {
+      departedAssistantName: before.assistant.customization.displayName,
+      departedAssistantRoleTitle:
+        // The title she held at the closed era's close.
+        assistantProfileFor(nextState, closedEraLastYear).roleTitle,
+      successorAssistantName: turned.assistant.customization.displayName,
+    };
+    nextState = { ...nextState, characters: turned };
+  }
+
   // 11. The era's close (Step 5 — Era Close), read on the settled
   // week after the bankruptcy reading, as the reference build read
   // it: where the step crossed a changeover, the closed era's card
@@ -2845,6 +3124,7 @@ export function advanceOneWeek(
       closingDate: toDate,
       closedByJudgment: false,
       judgmentDate: null,
+      succession: successionFreeze,
     });
     if (frozen) {
       closedEraRecord = frozen.record;
@@ -3437,6 +3717,12 @@ export function applyBeginAgain(
     tier: state.tier,
     broker: state.broker,
     assistantId: state.assistantId,
+    // The new book's people are the founding people (Step 13 —
+    // Character Life): createNewGame seats its character book
+    // from the standing views above, which never move across a
+    // run's successions — the head broker and the assistant the
+    // firm was founded with, as the road's own text has always
+    // said. The new book's tour stands fresh, as a founding's does.
     dataSetId: state.dataSetId ?? "invented-century",
     openingDate: segment?.firstDate ?? data.dates[0] ?? "1926-01-02",
     // The street is dealt again at the closed firm's chosen count
@@ -4154,43 +4440,105 @@ export function ensureFullGameBooks(
         ),
     };
   }
+  // Step 9 — Population Provenance: a save written before this
+  // step holds standings taken under the population the engine
+  // authored in its own code, and those standings carry no terms
+  // of their own. The door seats each taken standing's record
+  // into the save, so the standing settles on the terms it was
+  // taken under, entire. A venture holding seats from the
+  // retired catalog's terms of record first (the annex in
+  // legacyTerms.ts — the standings were taken under those
+  // records, stage ids and all), then from the standing register
+  // where the record stands there. An offering decision seats
+  // from the retired desk's terms, from the packs' own standing
+  // records where the offering stands there still, or — for the
+  // retired desk's generated roster offerings — from a
+  // reconstruction off the decision's own figures and the
+  // company's own record. No cent moves at the seating and no
+  // figure is repriced: the seated record is the standing's own
+  // past, carried forward. A save whose standings all carry
+  // their terms passes this door untouched.
+  {
+    let seatedAny = false;
+    const nextHoldings = next.ventureBook.holdings.map((h) => {
+      if (h.record) return h;
+      const terms =
+        RETIRED_VENTURE_TERMS.find((v) => v.id === h.ventureID) ??
+        data.ventureCatalog.find((v) => v.id === h.ventureID);
+      if (!terms) return h;
+      seatedAny = true;
+      return {
+        ...h,
+        record: { ...terms, stages: terms.stages.map((s) => ({ ...s })) },
+      };
+    });
+    const nextDecisions = next.newIssuesBook.decisions.map((d) => {
+      if (d.action !== "taken" || d.offering) return d;
+      const terms =
+        RETIRED_OFFERING_TERMS.find((o) => o.id === d.offeringID) ??
+        data.offerings.find((o) => o.id === d.offeringID) ??
+        reconstructRetiredRosterOffering(data, d);
+      if (!terms) return d;
+      seatedAny = true;
+      return {
+        ...d,
+        offering: {
+          ...terms,
+          stages: terms.stages?.map((s) => ({ ...s })),
+        },
+      };
+    });
+    if (seatedAny) {
+      next = {
+        ...next,
+        ventureBook: { ...next.ventureBook, holdings: nextHoldings },
+        newIssuesBook: { ...next.newIssuesBook, decisions: nextDecisions },
+      };
+    }
+  }
+  // Step 10 — Instruments: a save written before the instruments
+  // book stood carries none of it — no options desk, no index
+  // desk, no fund standings, and no client-side instrument
+  // fields (those read as absent on the accounts themselves, the
+  // shape they were written in). The book seats empty at this
+  // door: no contract is invented for a past the save never
+  // held, no position is repriced, and no cent moves — the
+  // firm's cash, every holding, and every client account stand
+  // exactly as the save left them. A save already carrying the
+  // book passes untouched.
+  if (!next.instruments) {
+    next = { ...next, instruments: createEmptyInstrumentsState() };
+  }
+  // Step 13 — Character Life: a save written before the
+  // character book stood carries none of it — the head broker
+  // stands in it only as the portrait bundle, and the assistant
+  // only as her seat. The door seats the book from the save's
+  // own standing views: the head broker read back from the
+  // portrait the save carries, at the tenure the era's own
+  // opening gives, and the assistant as the character her seat
+  // has always named. No cent moves and no standing changes:
+  // the people the save played with are the people it opens
+  // with. A save already carrying the book passes untouched.
+  if (!next.characters) {
+    const standingSegment = eraSegmentOnDate(data, next.currentDate);
+    next = {
+      ...next,
+      characters: createCharacterLife({
+        openingYear: standingSegment
+          ? Number(standingSegment.firstDate.slice(0, 4))
+          : Number(next.currentDate.slice(0, 4)) || 1926,
+        brokerAppearance: next.broker,
+        assistantId: next.assistantId,
+      }),
+    };
+  }
   return next;
 }
 
-const SAVE_STORAGE_KEY = "stocks_dynasty_era1_save_v1";
-
-export function saveGameToStorage(state: GameState): void {
-  try {
-    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted contexts
-  }
-}
-
-export function loadGameFromStorage(): GameState | null {
-  try {
-    const raw = localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<GameState>;
-    if (
-      parsed &&
-      parsed.schemaVersion === 1 &&
-      typeof parsed.firmName === "string" &&
-      typeof parsed.currentDate === "string" &&
-      typeof parsed.cashCents === "number"
-    ) {
-      return parsed as GameState;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearSavedGame(): void {
-  try {
-    localStorage.removeItem(SAVE_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
-}
+// The save store itself — the firm book of multiple saved
+// firms, its legacy-slot adoption, and its portable form —
+// stands in engine/saves.ts (Step 12 — Saves and Settings;
+// register row R39). The single slot this file kept before
+// that step is adopted into the book there; the save door
+// above (ensureFullGameBooks) is unchanged, and every save
+// still passes through it at its opening.

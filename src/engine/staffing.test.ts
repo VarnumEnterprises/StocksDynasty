@@ -84,7 +84,18 @@ function loadRealEra1Data(): LoadedEraData {
   const clientRoster = JSON.parse(
     readFileSync(resolve(root, "era1-clients.json"), "utf-8")
   ) as EraClientRosterFile;
-  return indexEraData(pack, news, descriptions, clientRoster);
+  const ventureCatalog = JSON.parse(
+    readFileSync(resolve(root, "era1-ventures.json"), "utf-8")
+  ) as unknown;
+  return indexEraData(
+    pack,
+    news,
+    descriptions,
+    clientRoster,
+    undefined,
+    undefined,
+    ventureCatalog
+  );
 }
 
 const data = loadRealEra1Data();

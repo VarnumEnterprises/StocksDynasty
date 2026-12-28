@@ -36,7 +36,7 @@ interface NewIssuesVentureModalProps {
   onDecideVentureCircular: (ventureID: string, accept: boolean) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -290,7 +290,7 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                             <div>
                               <strong>
                                 <ConceptLink
-                                  conceptId="allotted-participation"
+                                  term="Allotted Participation"
                                   onOpenConcept={onOpenEncyclopedia}
                                 />
                               </strong>{" "}
@@ -756,7 +756,7 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                       <div className="slip-row">
                         <span>
                           <ConceptLink
-                            conceptId="allotted-participation"
+                            term="Allotted Participation"
                             onOpenConcept={onOpenEncyclopedia}
                           />
                         </span>
@@ -766,12 +766,12 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                         <span>
                           Role (
                           <ConceptLink
-                            conceptId="participant"
+                            term="Participant"
                             onOpenConcept={onOpenEncyclopedia}
                           />{" "}
                           in the{" "}
                           <ConceptLink
-                            conceptId="syndicate"
+                            term="Syndicate"
                             onOpenConcept={onOpenEncyclopedia}
                           >
                             syndicate
@@ -830,7 +830,7 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                     <th className="num">Committed</th>
                     <th>
                       <ConceptLink
-                        conceptId="stage-reached"
+                        term="Stage Reached"
                         onOpenConcept={onOpenEncyclopedia}
                       />
                     </th>
@@ -840,9 +840,9 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                 </thead>
                 <tbody>
                   {state.ventureBook.holdings.map((h) => {
-                    const rec = data.ventureCatalog.find(
-                      (v) => v.id === h.ventureID
-                    );
+                    const rec =
+                      h.record ??
+                      data.ventureCatalog.find((v) => v.id === h.ventureID);
                     if (!rec) return null;
                     return (
                       <tr key={h.ventureID}>
@@ -925,7 +925,7 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                     <th className="num">Committed</th>
                     <th>
                       <ConceptLink
-                        conceptId="stage-reached"
+                        term="Stage Reached"
                         onOpenConcept={onOpenEncyclopedia}
                       />
                     </th>

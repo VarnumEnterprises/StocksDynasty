@@ -2,18 +2,31 @@ import React from "react";
 import { formatDateMedium, formatMoney } from "../engine/formatting";
 import type { GameState } from "../engine/types";
 
+/**
+ * The title screen. Its doors: Found New Firm, Continue (the
+ * book's most recently saved firm), Your Firms (the book
+ * itself — Step 12, register row R39), and Settings (the
+ * surface of Step 12, register row R40). The saved strip
+ * states the most recent firm's standing; removal of a firm
+ * stands on the Your Firms surface, behind its confirmation —
+ * the title carries no erase of its own any more.
+ */
+
 interface TitleScreenProps {
+  /** The most recently saved firm's save, or null where the book holds none. */
   savedGame: GameState | null;
   onStartNew: () => void;
   onContinueSaved: () => void;
-  onClearSaved: () => void;
+  onOpenFirms: () => void;
+  onOpenSettings: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   savedGame,
   onStartNew,
   onContinueSaved,
-  onClearSaved,
+  onOpenFirms,
+  onOpenSettings,
 }) => {
   return (
     <main className="title-screen">
@@ -58,6 +71,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               Continue Saved Firm
             </button>
           )}
+
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={onOpenFirms}
+          >
+            Your Firms
+          </button>
+
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={onOpenSettings}
+          >
+            Settings
+          </button>
         </div>
 
         {savedGame && (
@@ -65,15 +94,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <strong>Saved House Ledger:</strong> {savedGame.firmName} ({savedGame.tier}) ·{" "}
             {formatDateMedium(savedGame.currentDate)} · Cash{" "}
             {formatMoney(savedGame.cashCents)}
-            <div style={{ marginTop: 8 }}>
-              <button
-                type="button"
-                className="bar-icon-btn"
-                onClick={onClearSaved}
-              >
-                Erase Saved Ledger
-              </button>
-            </div>
           </div>
         )}
 

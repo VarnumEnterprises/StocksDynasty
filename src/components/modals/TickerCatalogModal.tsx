@@ -35,7 +35,7 @@ interface TickerCatalogModalProps {
   onOpenTicker: () => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -189,7 +189,7 @@ interface TechNodeCardProps {
   netWorthCents: number;
   onTakeTechNode: (nodeId: string) => void;
   onReturnTechNode: (nodeId: string) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
 }
 
 /** The road of a keyed lease, stated on its face: each rate with the morning it governs from. */
@@ -247,7 +247,7 @@ const TechNodeCard: React.FC<TechNodeCardProps> = ({
       <h4>
         {node.id === "trans-lux" ? (
           <ConceptLink
-            conceptId="trans-lux"
+            term="Trans-Lux Daylight Ticker"
             onOpenConcept={onOpenEncyclopedia}
           >
             {node.name}

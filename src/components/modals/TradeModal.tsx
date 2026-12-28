@@ -1,5 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  buyEtfForFirm,
+  buyIndexOption,
+  buyOptionCall,
+  closeIndexOption,
+  closeOptionPosition,
+  etfPriceCents,
+  etfRecordsStanding,
+  etfStandingLine,
+  exerciseIndexOption,
+  exerciseOptionPosition,
   getCompanyDescriptionOnDate,
   getCompanyNameOnDate,
   getListedCompanies,
@@ -8,7 +18,29 @@ import {
   getPreviousPriceBeforeDate,
   getPriceOnDate,
   getVisiblePriceHistory,
+  indexContractSpec,
+  indexDeskStandingLine,
+  indexExpiriesOn,
+  indexLevelHundredthsForWeek,
+  indexOptionsDeskOpen,
+  indexPremiumCentsPerContract,
+  indexStrikeLadder,
+  instrumentsOf,
+  optionsCallPremiumCentsPerShare,
+  optionsCarriedOn,
+  optionsDeskHelp,
+  optionsDeskOpen,
+  optionsExpiriesOn,
+  optionsStrikeLadderCents,
+  optionsVolatilityFor,
   previewFirmTrade,
+  sellEtfForFirm,
+  setIndexOptionExerciseByExceptionOff,
+  setOptionExerciseByExceptionOff,
+  spotCentsPerShare,
+  writeIndexOption,
+  writeOptionCall,
+  type InstrumentResult,
 } from "../../engine/marketEngine";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
@@ -33,10 +65,19 @@ interface TradeModalProps {
     side: "buy" | "sell",
     shares: number
   ) => void;
+  onInstrumentCall: (
+    call: (
+      d: LoadedEraData,
+      s: GameState
+    ) => InstrumentResult
+  ) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
+  /** The tour's hooks (Step 13 — Character Life): a priced company chosen on the board, and the ticket's quantity set. The walk reads them; nothing here knows the walk. */
+  onTourCompanyChosen?: (companyID: string) => void;
+  onTourQuantitySet?: () => void;
 }
 
 export const TradeModal: React.FC<TradeModalProps> = ({
@@ -45,10 +86,13 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   initialCompanyId,
   drawerOpen,
   onExecuteTrade,
+  onInstrumentCall,
   onAdvanceCalendar,
   onChangeStepMode,
   onOpenEncyclopedia,
   onClose,
+  onTourCompanyChosen,
+  onTourQuantitySet,
 }) => {
   const unit = getPackPriceUnit(data, state.currentDate);
   const prevUnit = getPackPriceUnit(data, state.previousDate);
@@ -69,6 +113,18 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [sharesInput, setSharesInput] = useState<string>("25");
+
+  // Step 10 — Instruments: the desks' own ticket state.
+  const [optExpiryKey, setOptExpiryKey] = useState<string>("");
+  const [optStrike, setOptStrike] = useState<string>("");
+  const [optContracts, setOptContracts] = useState<string>("1");
+  const [fundId, setFundId] = useState<string>("");
+  const [fundShares, setFundShares] = useState<string>("10");
+  const [idxSymbol, setIdxSymbol] = useState<string>("OEX");
+  const [idxStrike, setIdxStrike] = useState<string>("");
+  const [idxExpiryKey, setIdxExpiryKey] = useState<string>("");
+  const [idxContracts, setIdxContracts] = useState<string>("1");
+  const [idxIsPut, setIdxIsPut] = useState<boolean>(false);
 
   useEffect(() => {
     if (initialCompanyId && listed.some((c) => c.id === initialCompanyId)) {
@@ -157,6 +213,90 @@ export const TradeModal: React.FC<TradeModalProps> = ({
     onExecuteTrade(selectedId, side, parsedShares);
   };
 
+  // ---- Step 10 — Instruments: the desks standing on this morning ----
+  const today = state.currentDate;
+  const book = instrumentsOf(state);
+  const deskOpen = optionsDeskOpen(today);
+  const selectedCarried = selectedId
+    ? optionsCarriedOn(data, selectedId, today)
+    : false;
+  const selectedSpotCents = selectedId
+    ? spotCentsPerShare(data, selectedId, today)
+    : null;
+  const optExpiries = selectedId
+    ? optionsExpiriesOn(today, selectedId)
+    : [];
+  const optExpiry =
+    optExpiries.find((e) => `${e.year}-${e.month}` === optExpiryKey) ??
+    optExpiries[0] ??
+    null;
+  const optLadder =
+    selectedSpotCents !== null
+      ? optionsStrikeLadderCents({
+          spotDollars: selectedSpotCents / 100,
+          on: today,
+        })
+      : [];
+  const optStrikeCents =
+    optLadder.find((s) => String(s) === optStrike) ?? optLadder[0] ?? 0;
+  const optContractsParsed = Math.max(
+    0,
+    Math.floor(Number(optContracts) || 0)
+  );
+  const optPremiumPerShare =
+    selectedSpotCents !== null && optExpiry && selectedId
+      ? optionsCallPremiumCentsPerShare({
+          spotDollars: selectedSpotCents / 100,
+          strikeCents: optStrikeCents,
+          on: today,
+          expiryYear: optExpiry.year,
+          expiryMonth: optExpiry.month,
+          volatility: optionsVolatilityFor(data, selectedId, today),
+        })
+      : 0;
+
+  const idxDeskOpen = indexOptionsDeskOpen(today);
+  const idxSpec = indexContractSpec(idxSymbol);
+  const idxLevel =
+    idxSpec !== null
+      ? indexLevelHundredthsForWeek(data, idxSpec.seriesID, today)
+      : null;
+  const idxExpiries = indexExpiriesOn(today);
+  const idxExpiry =
+    idxExpiries.find((e) => `${e.year}-${e.month}` === idxExpiryKey) ??
+    idxExpiries[0] ??
+    null;
+  const idxLadder = idxLevel !== null ? indexStrikeLadder(idxLevel) : [];
+  const idxStrikeHundredths =
+    idxLadder.find((s) => String(s) === idxStrike) ?? idxLadder[4] ?? 0;
+  const idxContractsParsed = Math.max(
+    0,
+    Math.floor(Number(idxContracts) || 0)
+  );
+  const idxPremiumPerContract =
+    idxSpec !== null && idxExpiry
+      ? indexPremiumCentsPerContract({
+          data,
+          spec: idxSpec,
+          isPut: idxIsPut,
+          strikeHundredths: idxStrikeHundredths,
+          on: today,
+          expiryYear: idxExpiry.year,
+          expiryMonth: idxExpiry.month,
+        })
+      : 0;
+
+  const standingFunds = etfRecordsStanding(today);
+  const selectedFund =
+    standingFunds.find((r) => r.id === fundId) ?? standingFunds[0] ?? null;
+  const fundSharesParsed = Math.max(
+    0,
+    Math.floor(Number(fundShares) || 0)
+  );
+  const selectedFundPrice = selectedFund
+    ? etfPriceCents(data, selectedFund, today)
+    : null;
+
   return (
     <DeskFolioShell
       title="Trading Floor · Order Execution"
@@ -178,7 +318,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             <span className="folio-inline-tip">
               Quoted in{" "}
               <ConceptLink
-                conceptId="fractional-eighths"
+                term="Fractional Eighths"
                 onOpenConcept={onOpenEncyclopedia}
               />
             </span>
@@ -217,7 +357,10 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   <tr
                     key={company.id}
                     className={`clickable-row ${isSelected ? "selected-row" : ""}`}
-                    onClick={() => setSelectedId(company.id)}
+                    onClick={() => {
+                      setSelectedId(company.id);
+                      onTourCompanyChosen?.(company.id);
+                    }}
                   >
                     <td>
                       <strong>
@@ -265,12 +408,12 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 }}
               >
                 <ConceptLink
-                  conceptId="industry"
+                  term="Industry"
                   onOpenConcept={onOpenEncyclopedia}
                 />
                 : {selectedCompany.industry} ·{" "}
                 <ConceptLink
-                  conceptId="founded"
+                  term="Founded"
                   onOpenConcept={onOpenEncyclopedia}
                 >
                   Listed
@@ -280,7 +423,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 )}{" "}
                 ·{" "}
                 <ConceptLink
-                  conceptId="dividend"
+                  term="Dividend"
                   onOpenConcept={onOpenEncyclopedia}
                 >
                   Dividends
@@ -288,16 +431,30 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               </div>
 
               {description && (
-                <p
-                  style={{
-                    margin: "0 0 10px",
-                    fontSize: "0.85rem",
-                    lineHeight: 1.48,
-                    color: "#2b2b36",
-                  }}
-                >
-                  {description.text}
-                </p>
+                <>
+                  <p
+                    style={{
+                      margin: "0 0 4px",
+                      fontSize: "0.85rem",
+                      lineHeight: 1.48,
+                      color: "#2b2b36",
+                    }}
+                  >
+                    {description.text}
+                  </p>
+                  {description.citations.length > 0 && (
+                    <p
+                      style={{
+                        margin: "0 0 10px",
+                        fontSize: "0.75rem",
+                        lineHeight: 1.4,
+                        color: "#5a5148",
+                      }}
+                    >
+                      Sources: {description.citations.join("; ")}
+                    </p>
+                  )}
+                </>
               )}
 
               {offeringStandingLine && (
@@ -387,7 +544,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <label htmlFor="shares-input" className="field-label">
                   Whole Shares (
                   <ConceptLink
-                    conceptId="shares-outstanding"
+                    term="Shares Outstanding"
                     onOpenConcept={onOpenEncyclopedia}
                   />
                   )
@@ -400,34 +557,44 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     step={1}
                     className="text-input"
                     value={sharesInput}
-                    onChange={(e) => setSharesInput(e.target.value)}
+                    onChange={(e) => {
+                      setSharesInput(e.target.value);
+                      onTourQuantitySet?.();
+                    }}
                   />
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() => setSharesInput("10")}
+                    onClick={() => {
+                      setSharesInput("10");
+                      onTourQuantitySet?.();
+                    }}
                   >
                     10
                   </button>
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() => setSharesInput("50")}
+                    onClick={() => {
+                      setSharesInput("50");
+                      onTourQuantitySet?.();
+                    }}
                   >
                     50
                   </button>
                   <button
                     type="button"
                     className="pill-btn"
-                    onClick={() =>
+                    onClick={() => {
                       setSharesInput(
                         String(
                           side === "buy"
                             ? Math.max(1, maxAffordable)
                             : Math.max(1, heldShares)
                         )
-                      )
-                    }
+                      );
+                      onTourQuantitySet?.();
+                    }}
                   >
                     Max
                   </button>
@@ -439,7 +606,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   <span>
                     Quoted Close (
                     <ConceptLink
-                      conceptId="fractional-eighths"
+                      term="Fractional Eighths"
                       onOpenConcept={onOpenEncyclopedia}
                     >
                       Eighths
@@ -457,7 +624,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <div className="slip-row">
                   <span>
                     <ConceptLink
-                      conceptId="fixed-commission"
+                      term="Fixed Exchange Commission"
                       onOpenConcept={onOpenEncyclopedia}
                     >
                       Fixed Commission
@@ -504,6 +671,505 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           )}
         </div>
       </div>
+
+      {/* ==================== STEP 10 — THE OPTIONS DESK (Decisions 121–135) ==================== */}
+      {deskOpen && (
+        <section className="folio-panel" style={{ marginTop: 16 }}>
+          <h4>The Options Desk — Listed Calls</h4>
+          <p className="client-bio-para">{optionsDeskHelp(today)}</p>
+          {selectedCompany && !selectedCarried && (
+            <div className="notice-box">
+              No listed contracts stand on{" "}
+              {getCompanyNameOnDate(data, selectedId, today)} on this
+              morning: the Exchange lists calls on its record names only,
+              and only where the name stands in the market of the day.
+            </div>
+          )}
+          {selectedCompany && selectedCarried && optExpiry && (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  marginBottom: 8,
+                }}
+              >
+                <label className="field-label">
+                  Expiry
+                  <select
+                    className="text-input"
+                    value={`${optExpiry.year}-${optExpiry.month}`}
+                    onChange={(e) => setOptExpiryKey(e.target.value)}
+                  >
+                    {optExpiries.map((e) => (
+                      <option
+                        key={`${e.year}-${e.month}`}
+                        value={`${e.year}-${e.month}`}
+                      >
+                        {formatDateMedium(
+                          `${e.year}-${String(e.month).padStart(2, "0")}-01`
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  Strike (Per Share)
+                  <select
+                    className="text-input"
+                    value={String(optStrikeCents)}
+                    onChange={(e) => setOptStrike(e.target.value)}
+                  >
+                    {optLadder.map((s) => (
+                      <option key={s} value={String(s)}>
+                        {formatMoney(s)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  Contracts (100 Shares Each)
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    className="text-input"
+                    value={optContracts}
+                    onChange={(e) => setOptContracts(e.target.value)}
+                  />
+                </label>
+              </div>
+              <p className="client-bio-para">
+                The modeled premium stands at{" "}
+                {formatMoney(optPremiumPerShare)} a share —{" "}
+                {formatMoney(optPremiumPerShare * 100 * optContractsParsed)}{" "}
+                for {optContractsParsed}{" "}
+                {optContractsParsed === 1 ? "contract" : "contracts"}, paid in
+                full at the purchase, with the standing commission.
+              </p>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-brass"
+                  disabled={optContractsParsed <= 0}
+                  onClick={() =>
+                    onInstrumentCall((d, s) =>
+                      buyOptionCall(d, s, {
+                        companyID: selectedId,
+                        strikeCents: optStrikeCents,
+                        expiryYear: optExpiry.year,
+                        expiryMonth: optExpiry.month,
+                        contracts: optContractsParsed,
+                      })
+                    )
+                  }
+                >
+                  Buy Calls
+                </button>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  disabled={optContractsParsed <= 0}
+                  onClick={() =>
+                    onInstrumentCall((d, s) =>
+                      writeOptionCall(d, s, {
+                        companyID: selectedId,
+                        strikeCents: optStrikeCents,
+                        expiryYear: optExpiry.year,
+                        expiryMonth: optExpiry.month,
+                        contracts: optContractsParsed,
+                      })
+                    )
+                  }
+                >
+                  Write Calls
+                </button>
+              </div>
+            </>
+          )}
+          {book.options.length > 0 && (
+            <table className="ledger-table" style={{ marginTop: 12 }}>
+              <thead>
+                <tr>
+                  <th>Standing Contracts</th>
+                  <th className="num">Contracts</th>
+                  <th className="num">Premium</th>
+                  <th>Standing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {book.options.map((p, idx) => (
+                  <tr key={`${p.companyID}-${p.side}-${p.strikeCents}-${p.expiryYear}-${p.expiryMonth}-${idx}`}>
+                    <td>
+                      {p.side === "long" || p.side === "longPut"
+                        ? "Held"
+                        : "Written"}{" "}
+                      {p.side === "longPut" || p.side === "shortPut"
+                        ? "put"
+                        : "call"}{" "}
+                      on {getCompanyNameOnDate(data, p.companyID, today)} at{" "}
+                      {formatMoney(p.strikeCents)}, expiring{" "}
+                      {formatDateMedium(
+                        `${p.expiryYear}-${String(p.expiryMonth).padStart(2, "0")}-01`
+                      )}
+                      {p.covered ? " · covered" : ""}
+                      {(p.marginHeldCents ?? 0) > 0
+                        ? ` · margin held ${formatMoney(p.marginHeldCents ?? 0)}`
+                        : ""}
+                    </td>
+                    <td className="num">{p.contracts}</td>
+                    <td className="num">{formatMoney(p.premiumCents)}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="pill-btn"
+                          onClick={() =>
+                            onInstrumentCall((d, s) =>
+                              closeOptionPosition(d, s, idx)
+                            )
+                          }
+                        >
+                          Close
+                        </button>
+                        {(p.side === "long" || p.side === "longPut") && (
+                          <>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              onClick={() =>
+                                onInstrumentCall((d, s) =>
+                                  exerciseOptionPosition(d, s, idx)
+                                )
+                              }
+                            >
+                              Exercise
+                            </button>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              onClick={() =>
+                                onInstrumentCall((_d, s) =>
+                                  setOptionExerciseByExceptionOff(
+                                    s,
+                                    idx,
+                                    !p.exerciseByExceptionOff
+                                  )
+                                )
+                              }
+                            >
+                              {p.exerciseByExceptionOff
+                                ? "Clear Contrary Instruction"
+                                : "Stand Contrary Instruction"}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
+      {/* ==================== STEP 10 — THE INDEX DESK AND THE FUNDS (Decisions 144, 145, 155, 167) ==================== */}
+      {(idxDeskOpen || standingFunds.length > 0) && (
+        <section className="folio-panel" style={{ marginTop: 16 }}>
+          <h4>The Index Desk And The Exchange-Traded Funds</h4>
+          {idxDeskOpen && (
+            <p className="client-bio-para">
+              {indexDeskStandingLine(data, today)}
+            </p>
+          )}
+          {idxDeskOpen && idxSpec && idxLevel !== null && idxExpiry && (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  marginBottom: 8,
+                }}
+              >
+                <label className="field-label">
+                  Contract
+                  <select
+                    className="text-input"
+                    value={idxSymbol}
+                    onChange={(e) => setIdxSymbol(e.target.value)}
+                  >
+                    <option value="OEX">OEX — Options on the S&amp;P 100</option>
+                    <option value="SPX">SPX — Options on the S&amp;P 500</option>
+                  </select>
+                </label>
+                <label className="field-label">
+                  Side
+                  <select
+                    className="text-input"
+                    value={idxIsPut ? "put" : "call"}
+                    onChange={(e) => setIdxIsPut(e.target.value === "put")}
+                  >
+                    <option value="call">Call</option>
+                    <option value="put">Put</option>
+                  </select>
+                </label>
+                <label className="field-label">
+                  Strike (Points)
+                  <select
+                    className="text-input"
+                    value={String(idxStrikeHundredths)}
+                    onChange={(e) => setIdxStrike(e.target.value)}
+                  >
+                    {idxLadder.map((s) => (
+                      <option key={s} value={String(s)}>
+                        {s / 100}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  Expiry
+                  <select
+                    className="text-input"
+                    value={`${idxExpiry.year}-${idxExpiry.month}`}
+                    onChange={(e) => setIdxExpiryKey(e.target.value)}
+                  >
+                    {idxExpiries.map((e) => (
+                      <option
+                        key={`${e.year}-${e.month}`}
+                        value={`${e.year}-${e.month}`}
+                      >
+                        {formatDateMedium(
+                          `${e.year}-${String(e.month).padStart(2, "0")}-01`
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  Contracts
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    className="text-input"
+                    value={idxContracts}
+                    onChange={(e) => setIdxContracts(e.target.value)}
+                  />
+                </label>
+              </div>
+              <p className="client-bio-para">
+                The measure stands at {(idxLevel / 100).toFixed(2)} this
+                week, and the modeled premium stands at{" "}
+                {formatMoney(idxPremiumPerContract)} a contract, cash-settled
+                at the measure times the $100 multiplier.
+              </p>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-brass"
+                  disabled={idxContractsParsed <= 0}
+                  onClick={() =>
+                    onInstrumentCall((d, s) =>
+                      buyIndexOption(d, s, {
+                        symbol: idxSymbol,
+                        isPut: idxIsPut,
+                        strikeHundredths: idxStrikeHundredths,
+                        expiryYear: idxExpiry.year,
+                        expiryMonth: idxExpiry.month,
+                        contracts: idxContractsParsed,
+                      })
+                    )
+                  }
+                >
+                  Buy Index Contracts
+                </button>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  disabled={idxContractsParsed <= 0}
+                  onClick={() =>
+                    onInstrumentCall((d, s) =>
+                      writeIndexOption(d, s, {
+                        symbol: idxSymbol,
+                        isPut: idxIsPut,
+                        strikeHundredths: idxStrikeHundredths,
+                        expiryYear: idxExpiry.year,
+                        expiryMonth: idxExpiry.month,
+                        contracts: idxContractsParsed,
+                      })
+                    )
+                  }
+                >
+                  Write Index Contracts
+                </button>
+              </div>
+            </>
+          )}
+          {book.indexOptions.length > 0 && (
+            <table className="ledger-table" style={{ marginTop: 12 }}>
+              <thead>
+                <tr>
+                  <th>Standing Index Contracts</th>
+                  <th className="num">Contracts</th>
+                  <th className="num">Premium</th>
+                  <th>Standing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {book.indexOptions.map((p, idx) => (
+                  <tr key={`${p.contractSymbol}-${p.side}-${p.strikeHundredths}-${p.expiryYear}-${p.expiryMonth}-${idx}`}>
+                    <td>
+                      {p.side === "long" || p.side === "longPut"
+                        ? "Held"
+                        : "Written"}{" "}
+                      {p.side === "longPut" || p.side === "shortPut"
+                        ? "put"
+                        : "call"}{" "}
+                      on {p.contractSymbol} at {p.strikeHundredths / 100},
+                      expiring{" "}
+                      {formatDateMedium(
+                        `${p.expiryYear}-${String(p.expiryMonth).padStart(2, "0")}-01`
+                      )}
+                      {(p.escrowCents ?? 0) > 0
+                        ? ` · escrow held ${formatMoney(p.escrowCents ?? 0)}`
+                        : ""}
+                    </td>
+                    <td className="num">{p.contracts}</td>
+                    <td className="num">{formatMoney(p.premiumCents)}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="pill-btn"
+                          onClick={() =>
+                            onInstrumentCall((d, s) =>
+                              closeIndexOption(d, s, idx)
+                            )
+                          }
+                        >
+                          Close
+                        </button>
+                        {(p.side === "long" || p.side === "longPut") && (
+                          <>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              onClick={() =>
+                                onInstrumentCall((d, s) =>
+                                  exerciseIndexOption(d, s, idx)
+                                )
+                              }
+                            >
+                              Exercise
+                            </button>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              onClick={() =>
+                                onInstrumentCall((_d, s) =>
+                                  setIndexOptionExerciseByExceptionOff(
+                                    s,
+                                    idx,
+                                    !p.exerciseByExceptionOff
+                                  )
+                                )
+                              }
+                            >
+                              {p.exerciseByExceptionOff
+                                ? "Clear Contrary Instruction"
+                                : "Stand Contrary Instruction"}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {standingFunds.length > 0 && (
+            <>
+              <h4 style={{ marginTop: 14 }}>The Funds On The Desk</h4>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  marginBottom: 8,
+                }}
+              >
+                <label className="field-label">
+                  Fund
+                  <select
+                    className="text-input"
+                    value={selectedFund?.id ?? ""}
+                    onChange={(e) => setFundId(e.target.value)}
+                  >
+                    {standingFunds.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.symbol} — {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-label">
+                  Whole Shares
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    className="text-input"
+                    value={fundShares}
+                    onChange={(e) => setFundShares(e.target.value)}
+                  />
+                </label>
+              </div>
+              {selectedFund && (
+                <p className="client-bio-para">
+                  {etfStandingLine(data, selectedFund, today)}
+                  {selectedFundPrice !== null
+                    ? ` The computed standing is ${formatMoney(selectedFundPrice)} a share, and the firm holds ${book.etfHoldings[selectedFund.id]?.shares ?? 0} shares.`
+                    : ` The firm holds ${book.etfHoldings[selectedFund.id]?.shares ?? 0} shares.`}
+                </p>
+              )}
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-brass"
+                  disabled={!selectedFund || fundSharesParsed <= 0}
+                  onClick={() =>
+                    selectedFund &&
+                    onInstrumentCall((d, s) =>
+                      buyEtfForFirm(d, s, selectedFund.id, fundSharesParsed)
+                    )
+                  }
+                >
+                  Buy For The Firm
+                </button>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  disabled={!selectedFund || fundSharesParsed <= 0}
+                  onClick={() =>
+                    selectedFund &&
+                    onInstrumentCall((d, s) =>
+                      sellEtfForFirm(d, s, selectedFund.id, fundSharesParsed)
+                    )
+                  }
+                >
+                  Sell From The Firm
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
     </DeskFolioShell>
   );
 };

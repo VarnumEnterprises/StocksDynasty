@@ -47,6 +47,7 @@ function loadCenturyData(): LoadedEraData {
     pack: read(`pack-trial-era${era}.json`) as MarketPack,
     news: read(`news-deck-trial-era${era}.json`) as NewsDeck,
     clientRoster: read(`era${era}-clients.json`) as EraClientRosterFile,
+    ventureCatalog: read(`era${era}-ventures.json`),
   }));
   const descriptions = read(
     "company-descriptions-trial.json"
@@ -514,10 +515,17 @@ describe("Stocks Dynasty Step 5 — Era Close (register rows R12, R13, R16)", ()
         "Closed at its carried mark of $4,250.00. No fee was taken and no cash was booked at the closing."
       );
 
-      // The assistant's line: the founding assistant stands at
-      // the desk at the close.
-      expect(legacy!.assistantName).toBe("Mabel Finch");
-      expect(legacy!.assistantRoleTitle).toBe("Senior Floor Clerk");
+      // The assistant's line (Step 13 — Character Life;
+      // Decision 172): the founding assistant departed at Era
+      // 1's close, and the ninth of the line stands at the desk
+      // at the close, under the title the 2026 keying gives her.
+      expect(legacy!.assistantName).toBe(
+        state.characters.assistant.customization.displayName
+      );
+      expect(legacy!.assistantName).not.toBe("Mabel Finch");
+      expect(legacy!.assistantRoleTitle).toBe(
+        "Senior Research Analyst and Machine Coordinator"
+      );
     },
     600000
   );

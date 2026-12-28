@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
   getHoldingsMarketValueCents,
@@ -40,7 +40,7 @@ interface LedgerModalProps {
   onTradeCompany: (companyID: string) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
@@ -50,6 +50,8 @@ interface LedgerModalProps {
   onOpenCircle: () => void;
   onOpenRivals: () => void;
   onClose: () => void;
+  /** The tour's hook (Step 13 — Character Life): the holdings view — Your Portfolio — stands open. */
+  onTourPortfolioOpened?: () => void;
 }
 
 export const LedgerModal: React.FC<LedgerModalProps> = ({
@@ -69,10 +71,17 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onOpenCircle,
   onOpenRivals,
   onClose,
+  onTourPortfolioOpened,
 }) => {
   const [tab, setTab] = useState<
     "holdings" | "history" | "summary" | "staffing" | "social"
   >(state.eraComplete || judgmentStands(state) ? "summary" : "holdings");
+
+  // The tour reads the portfolio's opening (Step 13): the
+  // holdings view standing open is the walk's portfolio step.
+  useEffect(() => {
+    if (tab === "holdings") onTourPortfolioOpened?.();
+  }, [tab, onTourPortfolioOpened]);
   const judgment = state.bankruptcy.pendingJudgment;
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
@@ -225,7 +234,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               click any quotation on the chalkboard to establish a position.
               Client assets remain in a{" "}
               <ConceptLink
-                conceptId="segregated-client-account"
+                term="Segregated Client Account"
                 onOpenConcept={onOpenEncyclopedia}
               />
               .
@@ -718,7 +727,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 <td>
                   Cumulative Cash{" "}
                   <ConceptLink
-                    conceptId="dividend"
+                    term="Dividend"
                     onOpenConcept={onOpenEncyclopedia}
                   >
                     Dividends
@@ -733,7 +742,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 <td>
                   Client{" "}
                   <ConceptLink
-                    conceptId="fixed-commission"
+                    term="Fixed Exchange Commission"
                     onOpenConcept={onOpenEncyclopedia}
                   >
                     Brokerage Commissions
@@ -759,7 +768,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               <tr>
                 <td>
                   <ConceptLink
-                    conceptId="trans-lux"
+                    term="Trans-Lux Daylight Ticker"
                     onOpenConcept={onOpenEncyclopedia}
                   />{" "}
                   Standing

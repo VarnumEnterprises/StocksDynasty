@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { periodAudio } from "./audio/periodAudio";
 import { FoundingScreen } from "./components/FoundingScreen";
+import { FirmsScreen } from "./components/FirmsScreen";
 import { OfficeScreen } from "./components/OfficeScreen";
+import { SettingsModal } from "./components/SettingsModal";
 import { TitleScreen } from "./components/TitleScreen";
 import { DeskTrayModal } from "./components/modals/DeskTrayModal";
 import { EraReviewModal } from "./components/modals/EraReviewModal";
@@ -18,12 +20,32 @@ import { StockTickerModal } from "./components/modals/StockTickerModal";
 import { TickerCatalogModal } from "./components/modals/TickerCatalogModal";
 import { TradeModal } from "./components/modals/TradeModal";
 import { AssistantDrawer } from "./components/overlays/AssistantDrawer";
+import { CharacterLifeModal } from "./components/overlays/CharacterLifeModal";
 import { EncyclopediaDrawer } from "./components/overlays/EncyclopediaDrawer";
+import { TourPlaque } from "./components/overlays/TourPlaque";
+import {
+  noteTourBuyFilled,
+  noteTourCompanyChosen,
+  noteTourFloorOpened,
+  noteTourPortfolioOpened,
+  noteTourPortfolioReturned,
+  noteTourQuantitySet,
+  noteTourWeekAdvanced,
+} from "./engine/characters";
+import {
+  loadEncyclopediaForesightMode,
+  mergeEncyclopediaBook,
+  parseEncyclopediaBook,
+  setStandingEncyclopediaDate,
+  setStandingEncyclopediaForesightMode,
+  standEncyclopediaBook,
+  type EncyclopediaEntryRecord,
+  type EncyclopediaForesightMode,
+} from "./engine/encyclopedia";
 import { computeLegacyReport } from "./engine/eraClose";
 import { formatDateMedium } from "./engine/formatting";
 import {
   advanceByStepMode,
-  clearSavedGame,
   createNewGame,
   decideNewIssue,
   applyBeginAgain,
@@ -37,14 +59,31 @@ import {
   getNetWorthCents,
   indexCenturyData,
   isCrashPeriod,
-  loadGameFromStorage,
   meetCircleInvestor,
   placeCircleMemberTrade,
   placeKeyClientTrade,
-  saveGameToStorage,
+  previewFirmTrade,
   seatCircleMemberBroker,
   workCircleCounsel,
+  type InstrumentResult,
 } from "./engine/marketEngine";
+import {
+  loadAutosaveMode,
+  loadLinkOpenMode,
+  saveAutosaveMode,
+  saveLinkOpenMode,
+  type AutosaveMode,
+  type LinkOpenMode,
+} from "./engine/preferences";
+import {
+  deleteFirmRecord,
+  importFirmSave,
+  listFirmBook,
+  newFirmId,
+  writeFirmRecord,
+  type FirmBook,
+  type SavedFirmRecord,
+} from "./engine/saves";
 import {
   hireBroker,
   seatKeyClient,
@@ -54,6 +93,7 @@ import { returnTechNode, takeTechNode } from "./engine/techTree";
 import type {
   AssistantId,
   BrokerAppearance,
+  CharacterCustomization,
   CompanyDescriptionsFile,
   CounselAsk,
   DataSetId,
@@ -63,7 +103,7 @@ import type {
   StepMode,
 } from "./engine/types";
 
-type ScreenName = "title" | "founding" | "office";
+type ScreenName = "title" | "founding" | "firms" | "office";
 
 type ActiveFolio =
   | null
@@ -75,36 +115,98 @@ type ActiveFolio =
   | { kind: "newIssues"; tab: SyndicateDeskTab }
   | { kind: "ticker" }
   | { kind: "catalog" }
-  | { kind: "eraReview" };
+  | { kind: "eraReview" }
+  | { kind: "characters" };
 
 type ActiveDrawer =
   | null
   | { kind: "tray" }
   | { kind: "assistant" }
-  | { kind: "encyclopedia"; conceptId: string | null };
+  | { kind: "encyclopedia"; term: string | null };
 
 export const App: React.FC = () => {
   const [data, setData] = useState<LoadedEraData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [screen, setScreen] = useState<ScreenName>("title");
-  const [savedGame, setSavedGame] = useState<GameState | null>(() =>
-    loadGameFromStorage()
-  );
+  // The firm book (Step 12 — Saves and Settings; register row
+  // R39): every saved firm, read from the store and refreshed
+  // after every write this layer makes. The title's Continue
+  // and strip read its first firm — the most recently saved.
+  const [book, setBook] = useState<FirmBook>(() => listFirmBook());
+  // The open firm's record id: the identity its saves write
+  // under, minted at its founding and carried from its record
+  // at its opening. A firm with no id stands open unsaved —
+  // a state the founding and restore paths never leave behind.
+  const [activeFirmId, setActiveFirmId] = useState<string | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
+  // The Settings standings (Step 12; register row R40): the
+  // autosave cadence (Decision 80) and the link destination
+  // (Decision 57), preferences persisted beside the book.
+  const [autosaveMode, setAutosaveMode] = useState<AutosaveMode>(() =>
+    loadAutosaveMode()
+  );
+  const [linkOpenMode, setLinkOpenMode] = useState<LinkOpenMode>(() =>
+    loadLinkOpenMode()
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeFolio, setActiveFolio] = useState<ActiveFolio>(null);
   const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>(null);
+  // The tour's visit marker (Step 13 — Character Life): a return
+  // visit to a saved firm offers the walk's resume once; the
+  // marker counts firm openings in this session, and the plaque
+  // reads it against the visit it stands on.
+  const [returnVisit, setReturnVisit] = useState(false);
+  // The changeover last presented (Step 13): a standing
+  // changeover opens its celebration once per era turn.
+  const [presentedChangeoverEra, setPresentedChangeoverEra] =
+    useState<number | null>(null);
   const [paperOpen, setPaperOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [pulseTick, setPulseTick] = useState(0);
+  // The encyclopedia's standing choice (Step 11; Decision 247):
+  // a preference persisted beside the save, Timed until the
+  // player chooses All at Once. The book pack's entries stand
+  // beside it: the book loads as a rider and the founding never
+  // waits on it — a pack that cannot be read leaves the book
+  // empty, never invented entries in its place.
+  const [foresightMode, setForesightMode] =
+    useState<EncyclopediaForesightMode>(() => loadEncyclopediaForesightMode());
+  const [bookPackEntries, setBookPackEntries] = useState<
+    EncyclopediaEntryRecord[] | null
+  >(null);
+  const [bookLoadFailed, setBookLoadFailed] = useState(false);
   const [muted, setMuted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
-  // Tracks the pre-session persisted snapshot so "Quit to Menu Without Saving" is authentic
-  const sessionBaselineRef = useRef<GameState | null>(savedGame);
-  const suppressAutoSaveRef = useRef(false);
+  // Reduce Motion is the device's setting and the game honors
+  // it (Decision 106): the standing above reads the device's
+  // own switch, and this wiring follows the switch as it
+  // changes, so the honoring is live for the whole visit. The
+  // game holds no motion control of its own — the office
+  // rail's visit-level toggle stood removed at Step 14, the
+  // reconciliation Step 12's judgment call 6 named for the
+  // accessibility settlements: a duplicate in-game switch
+  // would be a second source of truth beside the device's.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const followDevice = () => setReducedMotion(query.matches);
+    followDevice();
+    query.addEventListener("change", followDevice);
+    return () => query.removeEventListener("change", followDevice);
+  }, []);
+
+  // The latest standing state, for the Every 15 Minutes
+  // cadence timer to write what the firm stands at when its
+  // moment comes (Step 12; Decision 80).
+  const latestStateRef = useRef<GameState | null>(null);
+
+  const refreshBook = useCallback(() => {
+    setBook(listFirmBook());
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -128,34 +230,56 @@ export const App: React.FC = () => {
         const [descRes, ...eraResults] = await Promise.all([
           fetch("./data/company-descriptions-trial.json"),
           ...eraNumbers.map(async (era) => {
-            const [packRes, newsRes, clientsRes, circleRes, rivalsRes] =
-              await Promise.all([
-                fetch(`./data/pack-trial-era${era}.json`),
-                fetch(`./data/news-deck-trial-era${era}.json`),
-                fetch(`./data/era${era}-clients.json`),
-                fetch(`./data/era${era}-circle.json`),
-                fetch(`./data/era${era}-rivals.json`),
-              ]);
+            const [
+              packRes,
+              newsRes,
+              clientsRes,
+              circleRes,
+              rivalsRes,
+              venturesRes,
+            ] = await Promise.all([
+              fetch(`./data/pack-trial-era${era}.json`),
+              fetch(`./data/news-deck-trial-era${era}.json`),
+              fetch(`./data/era${era}-clients.json`),
+              fetch(`./data/era${era}-circle.json`),
+              fetch(`./data/era${era}-rivals.json`),
+              fetch(`./data/era${era}-ventures.json`),
+            ]);
             if (
               !packRes.ok ||
               !newsRes.ok ||
               !clientsRes.ok ||
               !circleRes.ok ||
-              !rivalsRes.ok
+              !rivalsRes.ok ||
+              !venturesRes.ok
             ) {
               throw new Error(
                 `One or more Era ${era} data files could not be loaded.`
               );
             }
-            const [pack, news, clientRoster, circleRoster, rivalsRoster] =
-              await Promise.all([
-                packRes.json(),
-                newsRes.json(),
-                clientsRes.json(),
-                circleRes.json(),
-                rivalsRes.json(),
-              ]);
-            return { pack, news, clientRoster, circleRoster, rivalsRoster };
+            const [
+              pack,
+              news,
+              clientRoster,
+              circleRoster,
+              rivalsRoster,
+              ventureCatalog,
+            ] = await Promise.all([
+              packRes.json(),
+              newsRes.json(),
+              clientsRes.json(),
+              circleRes.json(),
+              rivalsRes.json(),
+              venturesRes.json(),
+            ]);
+            return {
+              pack,
+              news,
+              clientRoster,
+              circleRoster,
+              rivalsRoster,
+              ventureCatalog,
+            };
           }),
         ]);
         if (!descRes.ok) {
@@ -180,17 +304,112 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Persist save automatically during active office play unless discarding session
+  // Load the encyclopedia's own content pack (Step 11;
+  // Decision 242) as a rider beside the century load: the
+  // founding never waits on the book, and a pack that cannot
+  // be read leaves the book empty with the failure standing on
+  // the record for the contents surface to state.
   useEffect(() => {
-    if (suppressAutoSaveRef.current) {
-      suppressAutoSaveRef.current = false;
-      return;
+    let active = true;
+    const loadBook = async () => {
+      try {
+        const res = await fetch("./data/encyclopedia-book.json");
+        if (!res.ok) throw new Error("The encyclopedia book could not be loaded.");
+        const pack = parseEncyclopediaBook(await res.json());
+        if (!active) return;
+        setBookPackEntries(pack.entries);
+        setBookLoadFailed(false);
+      } catch {
+        if (!active) return;
+        setBookPackEntries([]);
+        setBookLoadFailed(true);
+      }
+    };
+    void loadBook();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Stand the one book every encyclopedia surface reads: the
+  // book pack's entries, with the loaded packs' own entries
+  // standing over them by term (Decision 242's second carrier).
+  useEffect(() => {
+    if (bookPackEntries === null) return;
+    try {
+      standEncyclopediaBook(
+        mergeEncyclopediaBook(bookPackEntries, data?.encyclopediaBook ?? []),
+        bookLoadFailed
+      );
+    } catch {
+      standEncyclopediaBook([], true);
     }
-    if (screen === "office" && gameState) {
-      saveGameToStorage(gameState);
-      setSavedGame(gameState);
+  }, [bookPackEntries, data, bookLoadFailed]);
+
+  // The standing choice and the standing morning, read by
+  // every encyclopedia surface and every dotted link.
+  useEffect(() => {
+    setStandingEncyclopediaForesightMode(foresightMode);
+  }, [foresightMode]);
+
+  useEffect(() => {
+    if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
+  }, [gameState]);
+
+  // The changeover's celebration (Step 13 — Character Life;
+  // Decision 47): where a changeover stands unconfirmed, its
+  // folio opens once per era turn, over the office, when no
+  // other surface stands in front of it. Confirming seats the
+  // page's people and clears the standing; the folio can be
+  // reopened from the assistant's desk until it is confirmed.
+  const pendingChangeover = gameState?.characters?.pendingChangeover ?? null;
+  useEffect(() => {
+    if (!pendingChangeover) return;
+    if (presentedChangeoverEra === pendingChangeover.openedEra) return;
+    if (screen !== "office" || activeFolio !== null || paperOpen) return;
+    setPresentedChangeoverEra(pendingChangeover.openedEra);
+    setActiveFolio({ kind: "characters" });
+  }, [pendingChangeover, presentedChangeoverEra, screen, activeFolio, paperOpen]);
+
+  // The autosave cadence at work (Step 12; Decision 80), in
+  // the reference session's form: under Each Turn — the
+  // standard the game ships with — every turn's standing is
+  // written as it lands, a filled trade and a step alike, as
+  // every change of the state in office play is one of those.
+  // Under the other cadences this effect writes nothing: the
+  // timer below carries Every 15 Minutes, and Never writes
+  // only at the founding and at the Save and Quit door.
+  useEffect(() => {
+    latestStateRef.current = gameState;
+    if (
+      screen === "office" &&
+      gameState &&
+      activeFirmId &&
+      autosaveMode === "eachTurn"
+    ) {
+      writeFirmRecord(activeFirmId, gameState);
+      refreshBook();
     }
-  }, [gameState, screen]);
+  }, [gameState, screen, activeFirmId, autosaveMode, refreshBook]);
+
+  // Every 15 Minutes: a timer writes the firm's standing on
+  // that cadence while the firm stands open.
+  useEffect(() => {
+    if (screen !== "office" || autosaveMode !== "every15Minutes") return;
+    if (!activeFirmId) return;
+    const firmId = activeFirmId;
+    const id = window.setInterval(
+      () => {
+        const standing = latestStateRef.current;
+        if (standing) {
+          writeFirmRecord(firmId, standing);
+          refreshBook();
+        }
+      },
+      15 * 60 * 1000
+    );
+    return () => window.clearInterval(id);
+  }, [screen, autosaveMode, activeFirmId, refreshBook]);
 
   // Manage October–November 1929 storm ambience cleanly
   useEffect(() => {
@@ -237,11 +456,22 @@ export const App: React.FC = () => {
     assistantId: AssistantId;
     dataSetId: DataSetId;
     rivalCount: number;
+    headBroker: CharacterCustomization;
+    assistant: CharacterCustomization;
   }) => {
     if (!data) return;
-    sessionBaselineRef.current = savedGame;
     const fresh = createNewGame(data, config);
+    // The founding write (Step 12; the reference session's
+    // opening write): the firm stands in the book from its
+    // first morning, under every cadence — Each Turn, Every
+    // 15 Minutes, and Never alike.
+    const firmId = newFirmId();
+    writeFirmRecord(firmId, fresh);
+    refreshBook();
+    setActiveFirmId(firmId);
     setGameState(fresh);
+    setReturnVisit(false);
+    setPresentedChangeoverEra(null);
     closeAllOverlays();
     setScreen("office");
     periodAudio.playTickerClatter(false);
@@ -250,11 +480,20 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleContinueSaved = () => {
-    if (!savedGame || !data) return;
-    const hydrated = ensureFullGameBooks(data, savedGame);
-    sessionBaselineRef.current = hydrated;
+  // Opens one firm from the book: its save passes the save
+  // door, as every load has since the door stood, and the
+  // session takes the record's own id — a restored firm opens
+  // with no opening write, its record already carrying its
+  // standing.
+  const openFirm = (record: SavedFirmRecord) => {
+    if (!data) return;
+    const hydrated = ensureFullGameBooks(data, record.state);
+    setActiveFirmId(record.id);
     setGameState(hydrated);
+    // A return visit (Step 13): the tour's resume offer stands
+    // on this visit, once, where the walk stands unfinished.
+    setReturnVisit(true);
+    setPresentedChangeoverEra(null);
     closeAllOverlays();
     setScreen("office");
     periodAudio.playPaperFold();
@@ -263,41 +502,94 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleClearSaved = () => {
-    clearSavedGame();
-    setSavedGame(null);
-    sessionBaselineRef.current = null;
+  const handleContinueSaved = () => {
+    const mostRecent = book.firms[0];
+    if (!mostRecent) return;
+    openFirm(mostRecent);
   };
 
+  const handleRemoveFirm = (id: string) => {
+    const record = book.firms.find((firm) => firm.id === id);
+    deleteFirmRecord(id);
+    refreshBook();
+    showToast(
+      record
+        ? `${record.state.firmName} was removed from the book.`
+        : "The firm was removed from the book."
+    );
+  };
+
+  const handleImportText = (text: string) => {
+    const result = importFirmSave(text);
+    if (result.ok) {
+      refreshBook();
+      showToast(
+        `${result.record.state.firmName} stands in the book, as imported.`
+      );
+    } else {
+      showToast(result.message);
+    }
+  };
+
+  // The Save and Quit door (the Exit Door Ruling): the write
+  // lands now, under every cadence — under Every 15 Minutes
+  // and Never it is the closing write the reference session
+  // takes as the office closes, so leaving a firm cleanly
+  // never strands it at an older standing than the player
+  // last saw.
   const handleSaveAndQuit = () => {
-    if (gameState) {
-      saveGameToStorage(gameState);
-      setSavedGame(gameState);
-      sessionBaselineRef.current = gameState;
+    if (gameState && activeFirmId) {
+      writeFirmRecord(activeFirmId, gameState);
+      refreshBook();
     }
     closeAllOverlays();
     setScreen("title");
   };
 
+  // The Quit Without Saving door (the Exit Door Ruling): the
+  // session writes nothing more, from this moment. What
+  // stands in the book is the last save the player could see
+  // — the founding write and whatever the cadence has written
+  // since — exactly as the choice states.
   const handleQuitWithoutSaving = () => {
-    suppressAutoSaveRef.current = true;
-    const baseline = sessionBaselineRef.current;
-    if (baseline) {
-      saveGameToStorage(baseline);
-      setSavedGame(baseline);
-    } else {
-      clearSavedGame();
-      setSavedGame(null);
-    }
     closeAllOverlays();
     setGameState(null);
+    setActiveFirmId(null);
     setScreen("title");
+  };
+
+  const handleChangeAutosaveMode = (mode: AutosaveMode) => {
+    setAutosaveMode(mode);
+    saveAutosaveMode(mode);
+    showToast(
+      mode === "eachTurn"
+        ? "Autosave set to Each Turn: the firm is recorded after every turn."
+        : mode === "every15Minutes"
+          ? "Autosave set to Every 15 Minutes: the firm is recorded on that cadence while its office stands open."
+          : "Autosave set to Never: the firm is recorded at its founding and at the Save and Quit door."
+    );
+  };
+
+  const handleChangeLinkOpenMode = (mode: LinkOpenMode) => {
+    setLinkOpenMode(mode);
+    saveLinkOpenMode(mode);
+    showToast(
+      mode === "defaultBrowser"
+        ? "Links set to open in the Default Browser."
+        : "Links set to open in the In-Game Viewer."
+    );
   };
 
   const handleAdvanceCalendar = () => {
     if (!data || !gameState) return;
     const result = advanceByStepMode(data, gameState);
-    setGameState(result.state);
+    // The tour reads the turning week (Step 13): the walk's
+    // advance step completes as the calendar moves.
+    const landed =
+      result.weeksStepped > 0
+        ? noteTourWeekAdvanced(result.state)
+        : result.state;
+    setGameState(landed);
     setPulseTick((n) => n + 1);
 
     const crashNow = isCrashPeriod(result.state.currentDate);
@@ -365,6 +657,17 @@ export const App: React.FC = () => {
     if (!data || !gameState) return;
     const fresh = applyBeginAgain(data, gameState);
     if (!fresh) return;
+    // The new book is a new firm (Step 12; the reference
+    // restart's treatment): the closed firm's record leaves
+    // the book, and the new firm takes a fresh id and its own
+    // founding write — the old book's record never stands
+    // under the new firm's name.
+    const closedFirmId = activeFirmId;
+    const firmId = newFirmId();
+    if (closedFirmId) deleteFirmRecord(closedFirmId);
+    writeFirmRecord(firmId, fresh);
+    refreshBook();
+    setActiveFirmId(firmId);
     setGameState(fresh);
     setActiveFolio(null);
     setActiveDrawer(null);
@@ -380,7 +683,65 @@ export const App: React.FC = () => {
     shares: number
   ) => {
     if (!data || !gameState) return;
+    // The tour's fill facts are read before the trade lands
+    // (Step 13): the walk speaks the actual fill — company,
+    // shares, and the commission the ticket showed.
+    const preview = previewFirmTrade(data, gameState, companyID, side, shares);
     const res = executeFirmTrade(data, gameState, companyID, side, shares);
+    if (res.ok) {
+      setGameState(
+        side === "buy"
+          ? noteTourBuyFilled(res.state, {
+              companyName:
+                data.companiesById[companyID]?.name ?? companyID,
+              shares,
+              commissionCents: preview.commissionCents,
+            })
+          : res.state
+      );
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  // The tour's remaining hooks (Step 13 — Character Life): each
+  // is a pure note on the standing state, and a note that does
+  // not apply leaves the state standing exactly as it was.
+  const handleTourFloorOpened = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourFloorOpened(current) : current
+    );
+  }, []);
+  const handleTourCompanyChosen = useCallback(
+    (companyID: string) => {
+      if (!data) return;
+      const name = data.companiesById[companyID]?.name ?? companyID;
+      setGameState((current) =>
+        current ? noteTourCompanyChosen(current, name) : current
+      );
+    },
+    [data]
+  );
+  const handleTourQuantitySet = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourQuantitySet(current) : current
+    );
+  }, []);
+  const handleTourPortfolioOpened = useCallback(() => {
+    setGameState((current) =>
+      current ? noteTourPortfolioOpened(current) : current
+    );
+  }, []);
+
+  // Step 10 — Instruments: every desk working (the options
+  // desks, the funds, the index fund window, and the wire)
+  // returns its ending in the one InstrumentResult form, and
+  // lands through this one door.
+  const handleInstrumentCall = (
+    call: (d: LoadedEraData, s: GameState) => InstrumentResult
+  ) => {
+    if (!data || !gameState) return;
+    const res = call(data, gameState);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
@@ -609,9 +970,20 @@ export const App: React.FC = () => {
     setActiveFolio({ kind: "ledger" });
   };
 
+  // Closing the ledger is the walk's step back from the
+  // portfolio to the office (Step 13): the note applies only
+  // where the walk stands at the portfolio step.
+  const handleCloseLedger = () => {
+    setGameState((current) =>
+      current ? noteTourPortfolioReturned(current) : current
+    );
+    setActiveFolio(null);
+  };
+
   const handleOpenTrade = (companyID?: string) => {
     periodAudio.playPaperFold();
     setPaperOpen(false);
+    handleTourFloorOpened();
     setActiveFolio({ kind: "trade", companyID: companyID ?? null });
   };
 
@@ -649,9 +1021,18 @@ export const App: React.FC = () => {
     setActiveDrawer({ kind: "assistant" });
   };
 
-  const handleOpenEncyclopedia = (conceptId?: string) => {
+  const handleOpenEncyclopedia = (term?: string) => {
     periodAudio.playPaperFold();
-    setActiveDrawer({ kind: "encyclopedia", conceptId: conceptId ?? null });
+    setActiveDrawer({ kind: "encyclopedia", term: term ?? null });
+  };
+
+  const handleChangeForesightMode = (mode: EncyclopediaForesightMode) => {
+    setForesightMode(mode);
+    showToast(
+      mode === "timed"
+        ? "Encyclopedia standing set to Timed: advantage-bearing entries appear at their era."
+        : "Encyclopedia standing set to All at Once: every entry stands open from the start."
+    );
   };
 
   const handleChangeStepMode = (mode: StepMode) => {
@@ -699,14 +1080,35 @@ export const App: React.FC = () => {
     );
   }
 
+  // The Settings surface stands over the title, the book,
+  // and the office alike (Step 12; the reference page's two
+  // doors — the title screen's and the office drawer's).
+  const settingsSurface = settingsOpen ? (
+    <SettingsModal
+      autosaveMode={autosaveMode}
+      onChooseAutosaveMode={handleChangeAutosaveMode}
+      linkOpenMode={linkOpenMode}
+      onChooseLinkOpenMode={handleChangeLinkOpenMode}
+      foresightMode={foresightMode}
+      onChangeForesightMode={handleChangeForesightMode}
+      muted={muted}
+      onToggleMute={handleToggleMute}
+      onClose={() => setSettingsOpen(false)}
+    />
+  ) : null;
+
   if (screen === "title") {
     return (
-      <TitleScreen
-        savedGame={savedGame}
-        onStartNew={() => setScreen("founding")}
-        onContinueSaved={handleContinueSaved}
-        onClearSaved={handleClearSaved}
-      />
+      <>
+        <TitleScreen
+          savedGame={book.firms[0]?.state ?? null}
+          onStartNew={() => setScreen("founding")}
+          onContinueSaved={handleContinueSaved}
+          onOpenFirms={() => setScreen("firms")}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        {settingsSurface}
+      </>
     );
   }
 
@@ -716,6 +1118,23 @@ export const App: React.FC = () => {
         onBack={() => setScreen("title")}
         onFoundFirm={handleFoundFirm}
       />
+    );
+  }
+
+  if (screen === "firms") {
+    return (
+      <>
+        <FirmsScreen
+          data={data}
+          book={book}
+          onBack={() => setScreen("title")}
+          onContinueFirm={openFirm}
+          onRemoveFirm={handleRemoveFirm}
+          onFoundNew={() => setScreen("founding")}
+          onImportText={handleImportText}
+        />
+        {settingsSurface}
+      </>
     );
   }
 
@@ -741,7 +1160,6 @@ export const App: React.FC = () => {
         onAdvanceCalendar={handleAdvanceCalendar}
         onChangeStepMode={handleChangeStepMode}
         onToggleMute={handleToggleMute}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
         onOpenPaper={handleOpenPaper}
         onOpenLedger={handleOpenLedger}
         onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
@@ -755,9 +1173,12 @@ export const App: React.FC = () => {
         onOpenCatalog={handleOpenCatalog}
         onOpenAssistant={handleOpenAssistant}
         onOpenEncyclopedia={handleOpenEncyclopedia}
+        onOpenSettings={() => setSettingsOpen(true)}
         onSaveAndQuit={handleSaveAndQuit}
         onQuitWithoutSaving={handleQuitWithoutSaving}
       />
+
+      {settingsSurface}
 
       {/* Tier 2 Framed Desk Folios */}
       {activeFolio?.kind === "ledger" && (
@@ -779,7 +1200,8 @@ export const App: React.FC = () => {
           onSeatPooled={handleSeatPooled}
           onOpenCircle={handleOpenCircle}
           onOpenRivals={handleOpenRivals}
-          onClose={() => setActiveFolio(null)}
+          onTourPortfolioOpened={handleTourPortfolioOpened}
+          onClose={handleCloseLedger}
         />
       )}
 
@@ -795,6 +1217,57 @@ export const App: React.FC = () => {
         />
       )}
 
+      {activeFolio?.kind === "characters" && gameState.characters && (
+        <CharacterLifeModal
+          state={gameState}
+          onConfirm={(next) => {
+            setGameState(next);
+            setActiveFolio(null);
+            showToast("The new people of the house stand seated.");
+          }}
+          onClose={() => setActiveFolio(null)}
+        />
+      )}
+
+      {/* The assistant's tutorial plaque (Step 13 — Character
+          Life): the office placement stands over the office; the
+          floor and portfolio placements stand over their folios.
+          The resume offer stands on a return visit — a visit
+          after the firm's first in this session. */}
+      {!hasActiveOverlay && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="office"
+            resumeOfferVisit={returnVisit}
+            onState={setGameState}
+          />
+        </div>
+      )}
+      {activeFolio?.kind === "trade" && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="floor"
+            resumeOfferVisit={false}
+            onState={setGameState}
+          />
+        </div>
+      )}
+      {activeFolio?.kind === "ledger" && (
+        <div className="pointer-events-none fixed bottom-24 left-4 z-40">
+          <TourPlaque
+            data={data}
+            state={gameState}
+            placement="portfolio"
+            resumeOfferVisit={false}
+            onState={setGameState}
+          />
+        </div>
+      )}
+
       {activeFolio?.kind === "clients" && (
         <ClientBookModal
           data={data}
@@ -802,6 +1275,7 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onExecutePendingOrder={handleExecuteKeyClientPendingOrder}
           onPlaceClientTrade={handlePlaceKeyClientTrade}
+          onInstrumentCall={handleInstrumentCall}
           onOpenCircle={handleOpenCircle}
           onTradeCompany={(companyID) =>
             setActiveFolio({ kind: "trade", companyID })
@@ -865,9 +1339,12 @@ export const App: React.FC = () => {
           initialCompanyId={activeFolio.companyID}
           drawerOpen={drawerOpen}
           onExecuteTrade={handleExecuteTrade}
+          onInstrumentCall={handleInstrumentCall}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}
+          onTourCompanyChosen={handleTourCompanyChosen}
+          onTourQuantitySet={handleTourQuantitySet}
           onClose={() => setActiveFolio(null)}
         />
       )}
@@ -932,7 +1409,7 @@ export const App: React.FC = () => {
             setActiveDrawer(null);
             handleOpenNewIssues("newIssues");
           }}
-          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onOpenConcept={(term) => handleOpenEncyclopedia(term)}
           onClose={() => setActiveDrawer(null)}
         />
       )}
@@ -959,17 +1436,30 @@ export const App: React.FC = () => {
             setActiveDrawer(null);
             handleOpenPaper();
           }}
-          onOpenConcept={(conceptId) => handleOpenEncyclopedia(conceptId)}
+          onOpenCircle={() => {
+            setActiveDrawer(null);
+            handleOpenCircle();
+          }}
+          onOpenRivals={() => {
+            setActiveDrawer(null);
+            handleOpenRivals();
+          }}
+          onOpenCharacters={() => {
+            setActiveDrawer(null);
+            setActiveFolio({ kind: "characters" });
+          }}
+          onOpenConcept={(term) => handleOpenEncyclopedia(term)}
           onClose={() => setActiveDrawer(null)}
         />
       )}
 
       {activeDrawer?.kind === "encyclopedia" && (
         <EncyclopediaDrawer
-          selectedConceptId={activeDrawer.conceptId}
+          selectedTerm={activeDrawer.term}
+          foresightMode={foresightMode}
           hasOpenFolio={hasOpenFolioOrPaper}
-          onSelectConcept={(conceptId) =>
-            setActiveDrawer({ kind: "encyclopedia", conceptId })
+          onSelectTerm={(term) =>
+            setActiveDrawer({ kind: "encyclopedia", term })
           }
           onClose={() => setActiveDrawer(null)}
         />

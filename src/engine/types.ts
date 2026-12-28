@@ -106,6 +106,16 @@ export interface MarketPack {
    * supports, never an invented one.
    */
   benchmarkSeries?: PackBenchmarkSeries | null;
+  /**
+   * The pack's own encyclopedia entries, in the content pack's
+   * record form (Step 11 — Encyclopedia and Descriptions;
+   * Decision 242's second carrier): an era pack can carry
+   * entries of its own, standing over the book pack's by term.
+   * Carried raw here and parsed by the encyclopedia loader at
+   * index time. The nine trial packs carry none; the field
+   * stands ready for the Data lane's writing program.
+   */
+  encyclopediaEntries?: unknown[];
 }
 
 export interface PackBenchmarkSeries {
@@ -131,6 +141,16 @@ export interface CompanyDescriptionEntry {
   asOf: string; // ISO YYYY-MM-DD
   eraAbbreviation: string;
   text: string;
+  /**
+   * The record's citations, each in the standard format of
+   * Decisions 55, 56, and 63 (Step 11 — Encyclopedia and
+   * Descriptions): the descriptions file carries them on every
+   * record, and the company surface states them under the
+   * description, as the Flutter reference line's record carries
+   * them. Before this step the loaded type dropped them, and
+   * the citations the file carries never reached a surface.
+   */
+  citations: string[];
 }
 
 export interface CompanyDescriptionsFile {
@@ -166,9 +186,21 @@ export interface LoadedEraData {
   descriptionsById: Record<string, CompanyDescriptionEntry[]>;
   /** Muse-compiled Era client roster (`stocks-dynasty.era-clients` v1) */
   clientRoster: EraClientRosterFile;
-  /** Active era IPO offerings (from pack.offerings when supplied, or era-aligned trial offerings) */
+  /**
+   * The New Issues Desk's population (Step 9 — Population
+   * Provenance): the packs' own offering records, converted from
+   * the pack schema at load — population is data, and no offering
+   * is authored or synthesized in engine code. An era whose pack
+   * carries no offering records stands with an empty desk; the
+   * verified population fills era by era (Decision 240).
+   */
   offerings: OfferingRecord[];
-  /** Era venture syndicate circulars (kept strictly separate from IPO offerings per Decision 232) */
+  /**
+   * The Venture Desk's population: the settled per-era venture
+   * registers (public/data/eraN-ventures.json), normalized at load
+   * (Step 9). Kept strictly separate from IPO offerings per
+   * Decision 232.
+   */
   ventureCatalog: VentureCatalogRecord[];
   /**
    * The loaded data's benchmark or index series (Step 5), read from
@@ -185,16 +217,158 @@ export interface LoadedEraData {
   circleRosters: Record<number, CircleRosterFile>;
   /** The rival houses' registers by era (Step 8), loaded from the bundled eraN-rivals.json files. */
   rivalRosters: Record<number, RivalRosterFile>;
+  /**
+   * The true index series set (Step 10 — Instruments; Decisions
+   * 136/137, 144, 145): index levels in hundredths of a point, by
+   * ISO date, keyed by series id ("sp-500", "sp-100",
+   * "nasdaq-100", "dow-jones-industrial-average"). The set belongs
+   * to the Real World Data century alone — the century rule: the
+   * two data sets never mix — so the Invented Century loaders
+   * leave it standing null, and the index desk and the
+   * exchange-traded funds stand announced and unpriced in
+   * production. Tests inject a fixture set through this field,
+   * the way the Era Close proofs inject a fixture benchmark
+   * series. A morning reads the step dated on or before it and
+   * no earlier than six days before it; a week the series does
+   * not carry prices and settles nothing.
+   */
+  indexSeries?: Record<string, Array<{ date: string; levelHundredths: number }>> | null;
+  /**
+   * The encyclopedia entries the loaded packs carry of their
+   * own (Step 11 — Encyclopedia and Descriptions; Decision
+   * 242), parsed and merged in era order — a later era's pack
+   * entry stands over an earlier one's by term, as a pack's
+   * entries stand over the book pack's. The app layer merges
+   * these over the book pack's entries to stand the one book
+   * every encyclopedia surface reads. The nine trial packs
+   * carry none, so the standing book is the book pack's alone.
+   */
+  encyclopediaBook: import("./encyclopedia").EncyclopediaEntryRecord[];
 }
 
 export type StartingTier = "Classroom" | "Standard" | "Hardcore";
 export type StepMode = "weekly" | "monthly";
 export type AssistantId = "mabel" | "elias" | "clara";
 
+/* ==================== CHARACTER LIFE (Step 13; Decisions 12, 15, 35–40, 45–48, 89, 97, 111–171) ==================== */
+
+export type CharacterGender = "woman" | "man" | "nonBinary";
+
+/**
+ * One character's player-chosen identity and look (Step 13 —
+ * Character Life): the Flutter reference engine's
+ * CharacterCustomization, carried entire. Background and style
+ * fields are open strings so the option lists can grow without
+ * a save format change; the curated lists stand in
+ * engine/characters.ts. Customization is neither era-locked
+ * (Decision 15) nor gender-locked (Decision 35).
+ */
+export interface CharacterCustomization {
+  displayName: string;
+  gender: CharacterGender;
+  ethnicBackground: string;
+  hairStyle: string;
+  hairColor: string;
+  /** The age the character carried into the tenure; the standing age is read off the calendar (Decision 38), never edited after creation. */
+  ageYears: number;
+  outfit: string;
+}
+
+/** One person in the office: the standing head broker or the standing assistant, with the year the tenure began. */
+export interface OfficeCharacter {
+  role: "headBroker" | "assistant";
+  customization: CharacterCustomization;
+  tenureStartYear: number;
+}
+
+/** One departed assistant in the dynasty's line: who left, at which era's close, under what heading, and for what happy reason (Decision 39). */
+export interface AssistantDepartureRecord {
+  closedEra: number;
+  departedName: string;
+  heading: string | null;
+  reason: string;
+  successorName: string;
+}
+
+/**
+ * A changeover standing for the player's hand (Decisions 47,
+ * 48): the era turn has seated its default successor people,
+ * and the character design page stands open on them — the new
+ * assistant to customize in full, and the head broker's seat
+ * either retired (a full successor, the family descendant
+ * offered first) or continuing (hair and outfit only,
+ * Decision 38(b)). Confirming the page clears the standing;
+ * the people seated at the turn stand until it is confirmed.
+ */
+export interface CharacterChangeover {
+  closedEra: number;
+  openedEra: number;
+  date: string;
+  brokerRetired: boolean;
+  departedAssistantName: string;
+  departureHeading: string | null;
+  departureReason: string;
+  arrivalHeading: string;
+  /** True where the seated head broker successor is the family descendant offer of Decision 48. */
+  descendantOffered: boolean;
+}
+
+export type TourStepId =
+  | "enterFloor"
+  | "board"
+  | "setQuantity"
+  | "buy"
+  | "afterFill"
+  | "portfolio"
+  | "advanceWeek"
+  | "closing";
+
+/**
+ * The first-trade walkthrough's standing for one firm (Step 13;
+ * the tutorial build and the Small-Calls Clearance): where the
+ * walk stands, and the facts its later lines speak — the
+ * company chosen, the first fill and its commission. Settled
+ * stands for declined, ended, and finished alike: a settled
+ * tour is never offered again. The record rides the firm's own
+ * save in this build (one record per firm, as the book keeps
+ * them), where the reference keeps it in the app preferences
+ * under the firm's id — the same per-firm seat, in this build's
+ * storage form.
+ */
+export interface TourState {
+  status: "offered" | "walking" | "settled";
+  step: TourStepId;
+  chosenCompanyName: string | null;
+  filledCompanyName: string | null;
+  filledShares: number;
+  filledCommissionCents: number;
+  /** True where the walk was taken up again on a return visit: the office carries pointer lines for the steps that live on other pages. */
+  resumed: boolean;
+}
+
+/**
+ * The firm's character book (Step 13 — Character Life): the
+ * standing head broker and assistant as full characters, the
+ * retired head brokers of the dynasty wall (Decision 46), the
+ * departed assistants' line, the changeover standing for the
+ * design page, and the tour's record. A save written before
+ * this book stood carries none of it; the save door seats it
+ * from the save's own standing fields — the portrait the save
+ * carries and the assistant it names — with no cent moved.
+ */
+export interface CharacterLifeState {
+  headBroker: OfficeCharacter;
+  assistant: OfficeCharacter;
+  retiredBrokers: OfficeCharacter[];
+  departedAssistants: AssistantDepartureRecord[];
+  pendingChangeover: CharacterChangeover | null;
+  tour: TourState;
+}
+
 export interface BrokerAppearance {
   skinTone: "ivory" | "warm" | "bronze" | "deep";
   hairStyle: "parted" | "waves" | "bob" | "slick";
-  hairColor: "espresso" | "chestnut" | "silver" | "raven";
+  hairColor: "espresso" | "chestnut" | "silver" | "raven" | "blond" | "red";
   suitColor: "navy" | "charcoal" | "forest";
   eyewear: "none" | "round" | "pince";
   accent: "bowtie" | "cravat" | "pearl" | "mustache";
@@ -316,6 +490,41 @@ export interface KeyClientBookAccount {
   activeOrder: ClientOrder | null;
   lastOrderIssuedDate: string | null;
   history: LedgerEntry[];
+  /**
+   * The account's exchange-traded fund standings (Step 10 —
+   * Instruments; Decision 145): whole shares of a fund, keyed by
+   * the fund's record id, at their cost. Written only when a
+   * fund trade lands; absent reads as no fund standing, so a
+   * book written before the desk stood keeps its shape entire.
+   */
+  etfHoldings?: Record<string, HoldingPosition>;
+  /**
+   * The account's standing in the First Index Investment Trust
+   * (Step 10; Decision 135, choice 7): units in thousandths and
+   * what they cost, written only by a placement at the window.
+   * The fund is client-book furniture only — the firm's own
+   * book never takes a position in it.
+   */
+  indexFund?: IndexFundHolding;
+  /**
+   * The morning the account's wire account opened beside the
+   * advised account (Step 10; Decisions 146, 189): null or
+   * absent reads as no wire account standing.
+   */
+  wireOpenedOn?: string | null;
+  /**
+   * The account's fractional standings at the wire (Step 10;
+   * Decision 184): thousandths of a share by company id, dealt
+   * at the wire only from January 29, 2020. Fractions never
+   * transfer, and no other book reads this field.
+   */
+  wireFractionalMilliShares?: Record<string, number>;
+}
+
+/** One client's standing in the First Index Investment Trust (Step 10 — Instruments): units carried in thousandths, and what the units cost in cents, the window's load included. */
+export interface IndexFundHolding {
+  unitsMilli: number;
+  costCents: number;
 }
 
 export interface PooledBookState {
@@ -332,6 +541,73 @@ export interface ClientBookState {
   keyClients: KeyClientBookAccount[];
   pooled: PooledBookState;
   lastReconciledDate: string;
+}
+
+/* ==================== INSTRUMENTS (Step 10; Decisions 121–135, 144–146, 155, 156, 167, 168, 183–185, 187, 189) ==================== */
+
+/** Which side of a listed contract the firm stands on (Decisions 128, 135): the storage names are the reference build's own. */
+export type OptionsSide = "long" | "short" | "longPut" | "shortPut";
+
+/**
+ * One standing listed-options position on the firm's own book
+ * (Step 10 — Instruments; Decision 128): the underlying, the
+ * strike in cents per share, the expiration month, the side,
+ * and the count of whole contracts — one contract calls for
+ * 100 shares. The premium of the whole position stands in
+ * cents, as it stands; a written position's margin held and
+ * covered standing stand on the record; a holder's contrary
+ * instruction against Exercise by Exception stands where set
+ * (Decision 135, choice 2).
+ */
+export interface OptionsPosition {
+  companyID: string;
+  strikeCents: number;
+  expiryYear: number;
+  expiryMonth: number;
+  side: OptionsSide;
+  contracts: number;
+  premiumCents: number;
+  openedOn: string;
+  covered?: boolean;
+  marginHeldCents?: number;
+  exerciseByExceptionOff?: boolean;
+}
+
+/**
+ * One standing index-options position on the firm's own book
+ * (Step 10; Decision 144): cash-settled entire, the strike in
+ * hundredths of an index point, the $100 multiplier standing
+ * at settlement. A written position's cover stands as cash
+ * escrow in `escrowCents` — never a holding of the underlying,
+ * which cannot be held.
+ */
+export interface IndexOptionsPosition {
+  contractSymbol: string;
+  strikeHundredths: number;
+  expiryYear: number;
+  expiryMonth: number;
+  side: OptionsSide;
+  contracts: number;
+  premiumCents: number;
+  openedOn: string;
+  escrowCents?: number;
+  exerciseByExceptionOff?: boolean;
+}
+
+/**
+ * The firm's instruments book (Step 10 — Instruments): the
+ * listed options desk, the index options desk, and the firm's
+ * own exchange-traded fund standings, in one book beside the
+ * share holdings. Client-side instrument standings live on
+ * the client accounts themselves (the index fund, the funds,
+ * and the wire), under the Decision 98 wall. A save written
+ * before this book stood carries none of it, and the door in
+ * `ensureFullGameBooks` seats it empty — no cent moves.
+ */
+export interface InstrumentsState {
+  options: OptionsPosition[];
+  indexOptions: IndexOptionsPosition[];
+  etfHoldings: Record<string, HoldingPosition>;
 }
 
 /* ==================== SOCIAL BOOKS (Step 8; Decisions 23, 84–88, 90, 99, 101) ==================== */
@@ -537,6 +813,15 @@ export interface OfferingDecisionRecord {
   landedStageIds: string[];
   feesCollectedCents: number;
   standingValueCents: number;
+  /**
+   * The taken offering's own record, seated into the decision at
+   * the taking (Step 9 — Population Provenance): a taken standing
+   * carries its terms in the save, so it settles on the terms it
+   * was taken under even where the desk's population later
+   * changes. Absent on decisions recorded before Step 9; the load
+   * door seats it for those from the terms of record.
+   */
+  offering?: OfferingRecord;
 }
 
 export interface NewIssuesBookState {
@@ -548,6 +833,21 @@ export interface NewIssuesBookState {
 
 export type VentureStageKind = "fees" | "mark" | "outcome" | "closing";
 
+/**
+ * An election a venture stage presents at the desk (Decision 113):
+ * an adjustment offered to the holders of a defaulted claim, to
+ * take on its stated terms or to hold out against. Carried in the
+ * register data entire (Step 9 — Population Provenance); the
+ * desk's election machinery is not built, and a stage carrying an
+ * election lands on its holdout branch — the stage's own value
+ * and statement — until it is.
+ */
+export interface VentureElectionRecord {
+  offerCopy: string;
+  takenValueCents: number;
+  takenNote: string;
+}
+
 export interface VentureCatalogStage {
   id: string;
   date: string; // ISO YYYY-MM-DD
@@ -556,6 +856,10 @@ export interface VentureCatalogStage {
   amountCents: number;
   /** The stage's own statement in the era's voice, where the settled catalog record carries one (the ported loan records of Step 4 — Era Progression). */
   note?: string;
+  /** The stage's own word for the Ledger's Stage Reached column, where the settled record carries one (the Young Loan's funding-bond stages read "Interest Funded"; its last reads "Closed"). */
+  stageWord?: string;
+  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, machinery unbuilt. */
+  election?: VentureElectionRecord;
 }
 
 export interface VentureCatalogRecord {
@@ -571,6 +875,12 @@ export interface VentureCatalogRecord {
   sourceNote: string;
   stages: VentureCatalogStage[];
   carriesIntoNextEra?: boolean;
+  /** The record's number in the research catalog (E1-01 and its kin), carried from the register (Step 9). */
+  catalogRef?: string;
+  /** The standing of the offer as the research carries it: "Documented" or "Construction" (Step 9). */
+  offerStanding?: string;
+  /** The standing of the outcome as the research carries it (Step 9). */
+  outcomeStanding?: string;
 }
 
 export interface VentureHoldingRecord {
@@ -586,6 +896,15 @@ export interface VentureHoldingRecord {
   standingValueCents: number;
   settled: boolean;
   carriedForward: boolean;
+  /**
+   * The taken circular's own record, seated into the holding at
+   * the pledge (Step 9 — Population Provenance): a taken standing
+   * carries its terms in the save, so it settles on the terms it
+   * was taken under even where the desk's population later
+   * changes. Absent on holdings recorded before Step 9; the load
+   * door seats it for those from the terms of record.
+   */
+  record?: VentureCatalogRecord;
 }
 
 export interface VentureBookState {
@@ -842,6 +1161,15 @@ export interface GameState {
   startingCashCents: number;
   broker: BrokerAppearance;
   assistantId: AssistantId;
+  /**
+   * The character book (Step 13 — Character Life): the standing
+   * people of the firm as full characters. The two fields above
+   * stand as the founding views the older surfaces read — the
+   * head broker's portrait bundle and the assistant's sprite
+   * seat — kept in step with this book at every seating; the
+   * book governs names, ages, succession, and the tour.
+   */
+  characters: CharacterLifeState;
   dateIndex: number;
   currentDate: string;
   previousDate: string;
@@ -878,6 +1206,8 @@ export interface GameState {
   newIssuesBook: NewIssuesBookState;
   /** Full-game Staged Venture Desk & Venture Ledger book (opens empty at founding per Dec 24 ruling) */
   ventureBook: VentureBookState;
+  /** The firm's instruments book (Step 10 — Instruments): the listed options desk, the index options desk, and the firm's own fund standings. Seated empty at the founding and at the save door for saves written before it stood. */
+  instruments: InstrumentsState;
   lastPaperReadDate: string | null;
   seenEvents: string[];
   /** The firm's bankruptcy record (Decisions 8, 98–106, 253–255): owing, grace watch, standing judgment, closing, and resolved failures. */
@@ -975,6 +1305,19 @@ export interface EraCloseRecord {
   circleWarmthAtClose?: number | null;
   /** The closing era's met members frozen at the close: each name, final regard, and whether he had already departed by the closing morning. */
   circleMembersAtClose?: CircleMemberCloseSnapshot[];
+  /**
+   * The assistant changeover frozen with the record (Step 13 —
+   * Character Life; Decision 39): who kept the desk through the
+   * era, under the title she held at its close, and who takes
+   * the desk for the era that opens. A record frozen before this
+   * step carries none of the three, and its card reads the
+   * standing assistant as before. The final era's record carries
+   * none either: no changeover stands at the century's close
+   * (Decision 172).
+   */
+  departedAssistantName?: string;
+  departedAssistantRoleTitle?: string;
+  successorAssistantName?: string;
   /** Null when the loaded packs carry no benchmark series. */
   benchmark: BenchmarkStanding | null;
 }

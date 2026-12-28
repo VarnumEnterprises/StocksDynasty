@@ -1,0 +1,950 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 3,
+ "source": "The settled Era 3 venture catalog (ERA3-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra3VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-1950",
+   "catalogRef": "E3-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "1950-01-01",
+   "closingDate": "1950-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, financing the postwar construction that every new street of houses requires. Registrations run into the billions this year, and the utility names stand at the head of the calendar: the steadiest class of borrower the market knows, borrowing to build.",
+   "citation": "Securities and Exchange Commission, Annual Report 1961 · Moody’s Manual, 1951",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1950-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed at the regulated era’s bond compensation."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1950-07-15",
+     "valueAfterCents": 495000,
+     "feeCents": 0,
+     "note": "The Korean break: the Industrial Average fell four and two-thirds percent in the first session after the invasion and some twelve percent at the July bottom. The bond’s mark is governed by the peg in its last year, not by the war, and it gives up almost nothing."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end, the construction it financed a decade into service."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1950",
+   "catalogRef": "E3-02",
+   "name": "An Equipment Trust Participation",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives",
+   "offerDate": "1950-01-01",
+   "closingDate": "1950-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad under the Philadelphia plan, against diesel locomotives: the trustee holds the engines, the road pays for its engines or stops running, and the diesel program is the roads’ own future arriving on schedule.",
+   "citation": "Guaranty Trust Company of New York, 1914 · Moody’s Manual, 1951",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1950-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1956-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serial principal and dividend warrants paid at each maturity of the program, as the form promises: the certificates stand at par while the serials retire around them."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The serials retired or retiring on schedule at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "industrial-bond-unpegging",
+   "catalogRef": "E3-03",
+   "name": "An Industrial Bond at the Unpegging",
+   "instrumentLine": "Debentures of an Industrial Company in the Machinery Line",
+   "offerDate": "1951-01-01",
+   "closingDate": "1951-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A debenture issue of an industrial company in the machinery line, priced in the spring of the Treasury–Federal Reserve Accord: the wartime peg on government yields is ended, the long rate is free to find its own level for the first time since 1941, and every bond on the calendar is priced in a market learning its own prices again.",
+   "citation": "Treasury–Federal Reserve Accord, Mar 1951 · Commercial and Financial Chronicle, 1951",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1951-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The debenture books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1953-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The unpegged market has found its level the hard way: long bonds marked down across the book as yields rose, the Accord’s cost standing in marks and not in coupons — the coupon paid at every date through the repricing."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "utility-competitive-bidding-1952",
+   "catalogRef": "E3-04",
+   "name": "A Utility Issue Sold at Competitive Bidding",
+   "instrumentLine": "Bonds of a Registered Holding Company’s Operating Subsidiary, Sold Under Rule U-50",
+   "offerDate": "1952-01-01",
+   "closingDate": "1952-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant (Selling Group, After the Bid)",
+   "offerCopy": "A bond issue of a registered holding company’s operating subsidiary, sold by public invitation of sealed proposals under Rule U-50: the bidding houses name their price in the open, and the selling group that forms behind the winning bid distributes at the bid’s thin concession. The form is Era 2’s, in its second decade.",
+   "citation": "Securities and Exchange Commission, Aug 1941 (Healy) · Moody’s Manual, 1953",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1952-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The selling concession landed at the competitive bid’s compression: the form pays less for the same work, and the desk takes the bid’s terms as the bid made them."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1957-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Coupons paid at every date; the bonds stand whole at par."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "texas-instruments-public",
+   "catalogRef": "E3-05",
+   "name": "Texas Instruments Comes Public",
+   "instrumentLine": "Common Shares by Merger with the Intercontinental Rubber Company",
+   "offerDate": "1953-10-01",
+   "closingDate": "1953-11-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Texas Instruments comes public by an unusual road: merger with the almost-dormant Intercontinental Rubber Company, bringing new working capital and a New York Stock Exchange listing in one motion. The company, renamed in 1951, works in the new electronics of the transistor age; the desk’s place in a merger-form listing is a purchase, not a selling group’s concession, and the circular says so.",
+   "citation": "Texas Instruments Inc. (company history), 1953 · Encyclopedia of Company Histories, 1953",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1953-11-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "A merger listing pays no selling concession: the stage stands as the desk’s purchase accounting, the allotment on the book at its cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The transistor house has become a space-age name: seven companies acquired in 1953 alone, and the shares stand among the era’s glamour electronics multiples, the holding at a multiple of its cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The break: the glamour multiples compress with the whole line, and the holding gives back a third of its mark in a season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 1250000,
+     "feeCents": 0,
+     "note": "The holding stands well above cost at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "studebaker-packard",
+   "catalogRef": "E3-06",
+   "name": "Studebaker-Packard",
+   "instrumentLine": "Equity of Studebaker-Packard Corporation, Formed by Merger October 1, 1954",
+   "offerDate": "1954-10-01",
+   "closingDate": "1954-10-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The independents’ answer to the great makers: Studebaker and Packard joined in one corporation, formed October 1, 1954, with substantial investment from the great life companies standing behind the merger. Two of the oldest names in the industry, their dealer bodies joined, their lines combined — the last stand of the independents, financed as a first-class proposition.",
+   "citation": "Studebaker-Packard Corporation (company history), 1954–1956 · Hemmings, 1956",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1954-10-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The merger books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1955-12-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The merged company’s losses are printed: some twenty-six million dollars for 1954 and near thirty million for 1955, and the break-even the merger promised at 165,000 cars stands corrected by its own finance officer to 282,000."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1956-06-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The creditors refused a fifty million dollar loan in January; a management rescue was taken from Curtiss-Wright in May; the last true Packards were built on June 25. The allotment stands at a fraction."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a fraction of cost at the era’s end, the name carried on in South Bend on Studebaker cars alone."
+    }
+   ]
+  },
+  {
+   "id": "general-motors-rights-1955",
+   "catalogRef": "E3-07",
+   "name": "General Motors Corporation Rights Offering",
+   "instrumentLine": "New Common Stock Offered to Existing Shareholders, Morgan Stanley Managing",
+   "offerDate": "1955-02-01",
+   "closingDate": "1955-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Standby for the Unsubscribed Balance",
+   "offerCopy": "The largest house in its industry offers new common stock to its own shareholders: more than three hundred and twenty-five million dollars of new money, Morgan Stanley managing, and the du Pont interest holding the right to purchase a million shares at seventy-five dollars. The desk’s place in a rights offering is stated plainly: standby for the unsubscribed balance, not a selling group of a public syndicate.",
+   "citation": "Morgan Stanley (house history), 1955 · Brooks, Business Adventures, 1964",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1955-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The standby fee landed: ninety-eight and a half percent of the rights were taken up by the shareholders themselves, and the standby stood behind a balance of one and a half percent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1955-09-26",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The President’s heart attack knocked the Industrial Average down six and a half percent in a day. The holding is marked with the market, and recovers with it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "Performing at the era’s end, the shares standing above the subscription price; the offering netted its company three hundred and twenty-five million dollars and its first billion-dollar earnings year."
+    }
+   ]
+  },
+  {
+   "id": "ling-electric-stock",
+   "catalogRef": "E3-08",
+   "name": "Ling Electric Company Common Stock",
+   "instrumentLine": "Common Stock at $2.25 a Share, Sold Without a Great-House Syndicate",
+   "offerDate": "1955-01-01",
+   "closingDate": "1955-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Direct Allotment",
+   "offerCopy": "James J. Ling sells his company’s stock in his own manner: four hundred and fifty thousand shares at two dollars and a quarter, about a million dollars of new capital, sold door to door and from a booth at the State Fair of Texas. No great-house syndicate stands in this sale; the desk’s ticket is a direct allotment, and the circular states the form rather than dressing it as a selling-group place.",
+   "citation": "Ling-Temco-Vought (company history), 1955–1961 · The LTV Corporation (company history), 1961",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1955-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The sale closed, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1959-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The proceeds and the bank loans bought eight manufacturing companies in four years — electronics, loudspeakers, instruments — and the allotment stands above cost on the buying."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1960-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The Temco Aircraft merger: the small electric company of 1955 is an aircraft house now, and the holding stands at twice its cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-08-16",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "Chance Vought is taken, this day: Ling-Temco-Vought stands formed, and the holding stands at a multiple of its cost."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 1250000,
+     "feeCents": 0,
+     "note": "The holding stands at a multiple of its two-and-a-quarter cost at the era’s end; the leverage that built it stands in the company’s own books, unpriced by this era."
+    }
+   ]
+  },
+  {
+   "id": "ford-motor-stock-1956",
+   "catalogRef": "E3-09",
+   "name": "Ford Motor Company Common Stock",
+   "instrumentLine": "Common Stock of the Ford Foundation’s Sale, at $64.50 a Share",
+   "offerDate": "1956-01-17",
+   "closingDate": "1956-01-25",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The sale of the decade: the Ford Foundation offers ten million two hundred thousand shares at sixty-four dollars and a half, six hundred and forty-two million dollars of stock, the underwriters taking the shares at sixty-three. Blyth and Company leads a syndicate of seven hundred and twenty-two investment houses, this house one among them, and the retail demand is rationed in chunks of no more than a hundred shares: some three hundred thousand new shareholders stand waiting for the first trading.",
+   "citation": "Financial History (Museum of American Finance), Fall 2017 · Cohan, Money and Power, 2011 · Ford Motor Company (offering record), Jan 1956",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1956-01-25",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The great sale closed, and the concession landed. Public trading opens tomorrow."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1958-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The recession marks: the shares that closed their first day at seventy dollars and a half stand under water with the whole motor line."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The break marks the glamour line hardest; the motor shares stand above their offering price through it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 575000,
+     "feeCents": 0,
+     "note": "Performing at the era’s end, the holding above its cost."
+    }
+   ]
+  },
+  {
+   "id": "industrial-new-money-1956",
+   "catalogRef": "E3-10",
+   "name": "An Industrial New-Money Issue",
+   "instrumentLine": "Common and Preferred Financing of a Mid-Sized Industrial Company",
+   "offerDate": "1956-01-01",
+   "closingDate": "1956-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money financing, common and preferred, of a mid-sized industrial company: the growth calendar’s ordinary citizen, an issuer with a plant to enlarge and an order book to finance, offered into the strongest market since the war.",
+   "citation": "Securities and Exchange Commission, Feb 1970 (Smith) · Commercial and Financial Chronicle, 1956",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Construction",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1956-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1958-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The recession of 1957 and 1958: the retained allotment stands under water with the industrial line."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "Recovered, and standing above cost on the new decade’s market."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The allotment stands near cost after the break, the issuer expanded and servicing at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "hewlett-packard-offering",
+   "catalogRef": "E3-11",
+   "name": "Hewlett-Packard Company Initial Public Offering",
+   "instrumentLine": "First Public Offering at $16 a Share",
+   "offerDate": "1957-11-06",
+   "closingDate": "1957-11-06",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering at sixteen dollars a share: an instrument maker of Palo Alto, founded in a garage in 1939 by two engineers whose names the company carries, selling precision electronic instruments to the laboratories of the defense and industrial world. A month ago the Russians put a satellite over every roof in America, and the country is counting its engineers.",
+   "citation": "Hewlett-Packard Company (house history), Nov 1957 · HP Inc. (stock record), 1957",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1957-11-06",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed on its own day, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1957-10-04",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Sputnik: on October 4 the Soviet Union put the first satellite into the sky, a month before this offering closed, and the space race the era runs on stands opened."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1960-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "A three-for-one split on September 1, 1960, and the holding stands at a multiple of its cost among the era’s sound electronics names."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 900000,
+     "feeCents": 0,
+     "note": "Standing well above cost after the break at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "control-data-stock",
+   "catalogRef": "E3-12",
+   "name": "Control Data Corporation Stock",
+   "instrumentLine": "Common Stock at $1 a Share, Sold Directly to the Public Without an Underwriter",
+   "offerDate": "1957-07-08",
+   "closingDate": "1957-12-15",
+   "allottedCents": 500000,
+   "roleConferred": "Direct Purchase for the Firm’s Own Account",
+   "offerCopy": "A sale with no underwriter in it: Control Data Corporation, incorporated this day, sells six hundred thousand shares at one dollar a share — six hundred thousand dollars of capital — directly to the public. William Norris, announced its president in August, leads a company of computer engineers out of the Univac world; the desk’s ticket is a direct purchase for the firm’s own account at the offering price, and no concession stands in the form.",
+   "citation": "Control Data Corporation (company history), 1957 · University of Minnesota (Charles Babbage Institute gallery), 1957 · Computer History Museum, 1957",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1957-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "No concession stands in a direct sale: the stage stands as the desk’s purchase accounting, the allotment on the book at its cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1958-12-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "The first year was touch and go, and the payrolls were cut: the allotment stands under water while the engineers build."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 2500000,
+     "feeCents": 0,
+     "note": "The 1604 was delivered to the Navy in 1960 as the fastest computer of its day, Seymour Cray among its engineers, and the shares stand at about a hundred and one dollars against their dollar of cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The break: the glamour multiples compress, and the holding gives back two fifths of its mark."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 2000000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of its dollar cost at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "thiokol-rights-1958",
+   "catalogRef": "E3-13",
+   "name": "Thiokol Chemical Corporation Rights Offering",
+   "instrumentLine": "113,500 Shares of $1 Par Capital Stock, at One New Share for Each Twelve Held",
+   "offerDate": "1958-08-22",
+   "closingDate": "1958-12-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Standby for the Unsubscribed Balance",
+   "offerCopy": "The space race’s own filing: Thiokol Chemical registers a hundred and thirteen thousand five hundred shares of its one-dollar par capital stock, offered to its stockholders at one new share for each twelve held, the proceeds to general funds including the expansion of its Utah Division, at expenditures approximating four and a half million dollars during 1958 and 1959. The unsubscribed shares go to the public through underwriters; the desk’s place is the standby, as the rights form carries it.",
+   "citation": "Securities and Exchange Commission, News Digest, Aug 1958 · Securities and Exchange Commission, News Digest, Sep 1958",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1958-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The standby closed on the amendment’s terms, and the fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 900000,
+     "feeCents": 0,
+     "note": "The missile build-out: Utah expanded, the solid-fuel house running with the program, and the holding standing above cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 700000,
+     "feeCents": 0,
+     "note": "The break marks the glamour line; the rocket house gives back a part of its mark."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 800000,
+     "feeCents": 0,
+     "note": "The holding stands above cost at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "att-convertible-debentures-1958",
+   "catalogRef": "E3-14",
+   "name": "American Telephone and Telegraph Company Convertible Debentures",
+   "instrumentLine": "$718 Million of Convertible Debentures, Offered to Its Own Stockholders",
+   "offerDate": "1958-03-01",
+   "closingDate": "1958-03-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant — Distribution of the Unsubscribed Balance",
+   "offerCopy": "Seven hundred and eighteen million dollars of convertible debentures, offered by the telephone company to its own stockholders: the largest rights financing of the era, in the era’s bluest name. The desk’s place is the rights form’s: distribution of the unsubscribed and converted balance through the dealer network.",
+   "citation": "Board of Governors (Federal Reserve), Memorandum, Apr 1958 · American Telephone and Telegraph Company, Annual Report 1959",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1958-03-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The debenture books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1958-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The recession bond market: the convertibles’ floor is the credit itself, and the holding stands at its cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1959-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The conversions are proceeding: thirty-eight million dollars of these debentures converted into stock in 1959 alone, and the holding stands above cost on the conversion value."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "Performing at the era’s end, the conversion value standing with the era’s bluest chip."
+    }
+   ]
+  },
+  {
+   "id": "tronics-new-issue-1959",
+   "catalogRef": "E3-15",
+   "name": "A “Tronics” New Issue",
+   "instrumentLine": "First Public Offering of a Small Electronics Company",
+   "offerDate": "1959-01-01",
+   "closingDate": "1959-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering of a small electronics company of the class the Street has learned to call the tronics: a name with a suffix, a laboratory’s promise, and a public that has begun to buy the suffix as much as the company. The class is the offering; no single issuer’s name stands on this circular, and none is fitted to it.",
+   "citation": "Securities and Exchange Commission, Special Study of Securities Markets, 1963 · Securities and Exchange Commission, Oct 1967 (Owens)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1959-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the concession landed: the hottest members of the class opened at premiums of as much as three hundred percent in their first hours."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at the glamour multiple: the class’s ceiling marks run to sixty-six and seventy-six times earnings, and the great names of the line to a hundred."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-06-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The break takes the class through its offering price and down: the retained allotment stands at a fraction of its peak mark and below its cost at the era’s end, on the documented median path of its class."
+    }
+   ]
+  },
+  {
+   "id": "investment-company-offering-1959",
+   "catalogRef": "E3-16",
+   "name": "An Investment Company Offering",
+   "instrumentLine": "Shares of a Registered Open-End Investment Company, Sold Continuously Through Dealers",
+   "offerDate": "1959-01-01",
+   "closingDate": "1959-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Dealer in a Continuing Distribution",
+   "offerCopy": "The fund decade’s desk line: shares of a registered open-end investment company, sold continuously through dealers rather than in a closing syndicate. The class has grown from three hundred and sixty-six companies and four and seven-tenths billion dollars of assets in 1950 toward the era’s end figures; the desk’s place is a dealer’s place in the continuing distribution, and the closing named here is the desk’s initial allotment.",
+   "citation": "Securities and Exchange Commission, Annual Report 1961 · Securities and Exchange Commission, Feb 1970 (Smith)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1959-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The dealer concession landed from the initial allotment."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 525000,
+     "feeCents": 0,
+     "note": "The fund decade’s high water: seventy new investment companies registered in fiscal 1959 alone, and the holding stands above cost at asset value."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "The break marks the fund shares with the market, at asset value as the form promises."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The holding stands near cost at the era’s end, the distributions received along the way."
+    }
+   ]
+  },
+  {
+   "id": "space-defense-bond-1960",
+   "catalogRef": "E3-17",
+   "name": "A Space-Defense Electronics Bond",
+   "instrumentLine": "Debentures of an Established Defense-Electronics Contractor",
+   "offerDate": "1960-01-01",
+   "closingDate": "1960-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A debenture issue of an established defense-electronics contractor: the missile program’s supplier, borrowing in the open market on a record of delivered hardware. The space race has a bond calendar, and this is its staid end.",
+   "citation": "Commercial and Financial Chronicle, 1960 · Moody’s Manual, 1961",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1960-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The debenture books closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The defense build-up: the contractor’s book grows with the program, and the bonds stand at par."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The break marked the equities, not this class’s coupons: the bonds stand at par through it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at par at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "utility-new-money-bond-1960",
+   "catalogRef": "E3-18",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money Bonds of an Operating Utility",
+   "offerDate": "1960-01-01",
+   "closingDate": "1960-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money bond issue of an operating utility, in a year whose registrations run past fourteen billion dollars: the construction program of the suburbs, financed at the calendar’s steadiest counter.",
+   "citation": "Securities and Exchange Commission, Annual Report 1961 · Moody’s Manual, 1961",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1960-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Whole at par at the era’s end, the coupons paid at every date."
+    }
+   ]
+  },
+  {
+   "id": "haloid-xerox-participation",
+   "catalogRef": "E3-19",
+   "name": "Haloid Xerox",
+   "instrumentLine": "Participation in the Equity Financing of the Haloid Xerox Company of Rochester",
+   "offerDate": "1960-01-01",
+   "closingDate": "1960-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the equity financing of the Haloid Xerox Company of Rochester: a photographic-paper house that has staked itself on a copying process out of a lone inventor’s laboratory, and is bringing its first office machine to market this year — leased, not sold, at ninety-five dollars a month with two thousand copies in the rent. The desk’s ticket stands in the company’s financings, and the circular states the form as it stands.",
+   "citation": "Brooks, Business Adventures, 1967 (Xerox chapter) · Xerox Corporation (house history), 1960–1962",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1960-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1960-03-01",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The first Xerox 914 shipped this day, March 1, 1960: a plain-paper copier, leased at ninety-five dollars a month with two thousand copies in the rent."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-07-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The company renamed itself Xerox Corporation on April 18, and listed on the Exchange on July 11, closing its first listed day at a hundred and four dollars: revenues of thirty-one million in 1959 are running toward fifty-nine in 1961, and the holding stands at a multiple of cost."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 1100000,
+     "feeCents": 0,
+     "note": "The break compresses the glamour marks; the copier’s revenues are still doubling, and the holding stands well above cost through it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 1400000,
+     "feeCents": 0,
+     "note": "The holding stands at a large multiple of cost at the era’s end, ten thousand machines shipped by its close."
+    }
+   ]
+  },
+  {
+   "id": "hot-issue-1961",
+   "catalogRef": "E3-20",
+   "name": "A Hot Issue of 1961",
+   "instrumentLine": "First Public Offering of a Small Unseasoned Company",
+   "offerDate": "1961-01-01",
+   "closingDate": "1961-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A first public offering of a small unseasoned company, of the peak year’s crop: first filings stand at half the year’s registration statements, and the unseasoned share of them at nearly three quarters. The heat of the new-issue market is the offering’s weather, and the circular is written in it, as they all were.",
+   "citation": "Securities and Exchange Commission, Special Study of Securities Markets, 1963 · Securities and Exchange Commission, Annual Report 1961 · Securities and Exchange Commission, Oct 1967 (Owens)",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1961-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 650000,
+     "feeCents": 0,
+     "note": "The crop’s peak marks: the Industrial Average stands near its high of seven hundred and forty-one, and the new issues stand above their offering prices as a class."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-09-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "The retained allotment stands below its offering price, with the documented seventy-seven and two-tenths percent of its crop, the over-the-counter market in the doldrums at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "litton-industries-participation",
+   "catalogRef": "E3-21",
+   "name": "A Litton Industries Participation",
+   "instrumentLine": "Participation in the Equity of Litton Industries",
+   "offerDate": "1961-01-01",
+   "closingDate": "1961-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the equity of Litton Industries, the conglomerate’s respectable face: founded in 1953 on a million and a half dollars of purchase money, grown by twenty-three acquisitions in eight years to sales of a hundred and twenty million by 1959, its shares standing at thirty-three times earnings. The desk’s ticket stands in the company’s financings, as the form stands.",
+   "citation": "Litton Industries, Inc. (company history), 1953–1961 · Britannica Money, 1953",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1961-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The financing closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-06-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "The break: the glamour multiples compress hardest of all, and the holding stands above cost and below where the heat had it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 700000,
+     "feeCents": 0,
+     "note": "The holding stands above cost and below its peak mark at the era’s end, the company still growing."
+    }
+   ]
+  },
+  {
+   "id": "brunswick-convertible-debentures",
+   "catalogRef": "E3-22",
+   "name": "Brunswick Corporation Convertible Debentures",
+   "instrumentLine": "$25,634,400 of Convertible Subordinated Debentures, and the Common Stock Issuable on Conversion",
+   "offerDate": "1961-01-11",
+   "closingDate": "1961-01-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Twenty-five million six hundred and thirty-four thousand four hundred dollars of convertible subordinated debentures of the Brunswick Corporation, the registration effective this day: the bowling boom’s financing, from a house whose sales have run from thirty-three million dollars in 1954 toward the present year’s hundreds of millions on the automatic pinsetter and the nation’s new lanes.",
+   "citation": "Colonial Realty Corp. v. Brunswick Corp., 337 F. Supp. 546 (S.D.N.Y. 1971) · Prince v. Brunswick Corp. (Del. Ch. 1968) · Brunswick Corporation (company history), 1954–1962",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1961-01-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The debenture books closed, and the concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1961-12-15",
+     "valueAfterCents": 800000,
+     "feeCents": 0,
+     "note": "The boom’s crest: sales of four hundred and sixty-two million dollars in 1961, and the conversion value stands at the market’s high."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "1962-12-15",
+     "valueAfterCents": 300000,
+     "feeCents": 0,
+     "note": "The retained allotment stands at a fraction of its peak mark and below cost: sales fell to three hundred and fifty-nine million in 1962, the bowling market oversold in a year."
+    }
+   ]
+  },
+  {
+   "id": "equipment-trust-1962",
+   "catalogRef": "E3-23",
+   "name": "An Equipment Trust at the Era’s End",
+   "instrumentLine": "Equipment Trust Certificates of a First-Class Railroad, Against Diesel Locomotives and Freight Cars",
+   "offerDate": "1962-01-01",
+   "closingDate": "1962-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Equipment trust certificates of a first-class railroad, against diesel locomotives and freight cars: the era closes as it opened, with the trustee holding the engines and the serials running on their schedule into the era ahead.",
+   "citation": "Guaranty Trust Company of New York, 1914 · Moody’s Manual, 1963",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "1962-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The equipment trust closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "1962-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Serials and warrants paid from the closing; the trust stands performing at par at the era’s end, running into the next era on its serial schedule."
+    }
+   ]
+  }
+ ]
+}

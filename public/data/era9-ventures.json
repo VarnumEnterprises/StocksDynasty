@@ -1,0 +1,1132 @@
+{
+ "register": "stocks-dynasty.era-ventures",
+ "version": 1,
+ "era": 9,
+ "source": "The settled Era 9 venture catalog (ERA9-VENTURE-CATALOG research), as carried in the Flutter reference tree (app-wiring/lib/venture_catalog.dart, kEra9VentureCatalog). Ported entire Dec 26, 2026 (Step 9 — Population Provenance): population is data, consumed by the engine through normalizeVentureCatalog; no record is authored in engine code.",
+ "records": [
+  {
+   "id": "utility-new-money-bond-2020",
+   "catalogRef": "E9-01",
+   "name": "A Utility New-Money Bond",
+   "instrumentLine": "New-Money First Mortgage Bonds of an Operating Electric Utility",
+   "offerDate": "2020-01-01",
+   "closingDate": "2020-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A new-money first mortgage issue of an operating electric utility, of the calendar in which the operating-company count stood at 165 in the flood’s first year — the paper that sold in the pandemic’s spring, when the calendar had stopped for everything else, at yields set in a market the central bank was buying entire. Utility new money in 2020 reads as refuge at a price, as it read in 2009 and in 2000, and the price is the point.",
+   "citation": "Ritter (IPO statistics), 2026 · Moody’s Manual, 2021",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 10000,
+     "note": "The utility books closed, and the fees landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at its mark at the century’s end: coupons paid at every date through the fall, the flood, the tightening, and the machine years. The desk’s steadiest line opens its ninth era as it opened its eighth, and closes the century on the same line. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2020",
+   "catalogRef": "E9-02",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Postponed",
+   "offerDate": "2020-01-01",
+   "closingDate": "2020-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed into the calm the last era handed this one — and postponed unpriced as the fall arrived, in the weeks when the market-wide breakers fired four times and the calendar stopped entire. In the spring of 2020 an unpriced offering reads as the season’s ordinary casualty entire: sound companies and promotions alike standing in the same queue at the same shut window.",
+   "citation": "Ritter (IPO statistics), 2026 · Standard and Poor (index record), Mar 23, 2020",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2020-03-23",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The market’s pandemic low: the standard measure closing at 2,237.40, and the offering standing postponed in a calendar that has stopped entire."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2020-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering postponed and never repriced in the form the desk was offered, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s first never-closed line of the era. A venture book that shows only closings teaches a market that always clears; this era’s opening market did not clear — it closed, by act of a virus, in a fortnight."
+    }
+   ]
+  },
+  {
+   "id": "snowflake-ipo-2020",
+   "catalogRef": "E9-03",
+   "name": "Snowflake Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2020-09-16",
+   "closingDate": "2020-09-16",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Snowflake Inc. — the cloud data company, founded 2012 — offers 28,000,000 shares at $120 a share, above a range raised twice in the offering’s final week, raising $3.36 billion in the offering proper, the largest software offering yet made. In September 2020 Snowflake reads as the pandemic economy’s own infrastructure entire — every company in the country moving its figures into the cloud at once, the toll standing in the same statements — and the counterweight is the price’s own arithmetic: above one hundred times the company’s trailing sales at the first day’s close.",
+   "citation": "Snowflake Inc. (offering record), Sep 2020 · Contemporary accounts (first day), Sep 16, 2020",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-09-16",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2020-09-16",
+     "valueAfterCents": 1058000,
+     "feeCents": 0,
+     "note": "The first day entire: $120 to $253.93, the flood’s signature in a single session — a company priced above a twice-raised range doubling before the close, in a season when the calendar had been shut five months before."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The holding standing as a whole record on its documented course: carried through the fall of the whole growth calendar in 2022 and standing at the era’s close among the class’s survivors in their own right. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "airbnb-ipo-2020",
+   "catalogRef": "E9-04",
+   "name": "Airbnb, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2020-12-10",
+   "closingDate": "2020-12-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Airbnb, Inc. — the lodging marketplace, founded 2008 — offers shares at $68 a share, above its range, raising about $3.5 billion and valuing the company at about $47 billion at the price. In December 2020 Airbnb reads as the travel trade’s claim on its own recovery entire — a marketplace with no buildings, standing in its statements with its hosts’ properties as its inventory — and the skepticism is the spring’s own figures, printed in the same circular: the company had cut a quarter of its staff in May and raised emergency capital at a valuation near half the offering’s.",
+   "citation": "Airbnb, Inc. (offering record), Dec 2020 · Contemporary accounts (the offering and first day), Dec 2020",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-12-10",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2020-12-10",
+     "valueAfterCents": 1064000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at $146 and closed at $144.71 — a company whose bookings had fallen by four fifths in the pandemic’s spring, sold in its winter at twice its price before the close."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The holding standing at a multiple of cost on its documented course, the company a going concern of the first rank in its trade. A whole record — the era’s standing proof that the pandemic’s own casualties and the pandemic’s own beneficiaries were sometimes the same company in the same year, at dates eight months apart."
+    }
+   ]
+  },
+  {
+   "id": "doordash-ipo-2020",
+   "catalogRef": "E9-05",
+   "name": "DoorDash, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2020-12-09",
+   "closingDate": "2020-12-09",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "DoorDash, Inc. — the food delivery company, founded 2013 — offers 33,000,000 shares at $102 a share, above its range, raising about $3.37 billion. In December 2020 DoorDash reads as the pandemic’s own toll road entire — every closed dining room in the country paying it a share of every delivered meal — and the counterweight stands in the same circular: the company had never made a profit, and the price assumed the pandemic’s habits would outlast the pandemic at the pandemic’s own measure.",
+   "citation": "DoorDash, Inc. (offering record), Dec 2020 · Contemporary accounts (first day), Dec 9, 2020",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-12-09",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2020-12-09",
+     "valueAfterCents": 929000,
+     "feeCents": 0,
+     "note": "The first day entire: $102 to $189.51, the flood’s second signature in two days."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The shares below the offering price, the flood’s whole calendar repriced in the same seasons."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 600000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession won at closing on one of the year’s great sales, the retained stake carried through a fall below cost and a recovery on the company’s own standing as its trade’s surviving great name."
+    }
+   ]
+  },
+  {
+   "id": "blank-check-offering-2020",
+   "catalogRef": "E9-06",
+   "name": "A Blank-Check Offering",
+   "instrumentLine": "Units of a Special Purpose Acquisition Company, at $10 a Unit",
+   "offerDate": "2020-06-15",
+   "closingDate": "2020-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A special purpose acquisition company — a blank-check company, a shell with no business of its own — offers units at $10 a unit entire, its proceeds held in trust for an acquisition to be found within its stated term, of the calendar in which 248 such offerings raised about $83 billion in the flood’s first year against 59 in the year before. To its defenders the form reads as the public market’s answer to the private one’s prices — and the counterweight stands printed in every prospectus in the same type: the sponsor’s founder shares cost almost nothing and pay only if a merger closes, at any price the merged company can be sold at.",
+   "citation": "Ritter (SPAC statistics), 2026 · SPACInsider (the form’s calendar), 2020–2023",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The form’s season at its height: 613 further offerings, the desk’s shell seeking its acquisition among hundreds standing in the same queue, its sponsor’s term running."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2022-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The term expired unmerged, the trust returned at its measure, the desk’s commitment returned with the trust’s interest and without a venture standing in any company — the record standing as a never-closed line in the form this era invented for the purpose."
+    }
+   ]
+  },
+  {
+   "id": "nikola-pipe-2020",
+   "catalogRef": "E9-07",
+   "name": "Nikola Corporation",
+   "instrumentLine": "A Participation in the Private Investment Standing Beside a Blank-Check Merger",
+   "offerDate": "2020-06-04",
+   "closingDate": "2020-06-04",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the private investment standing beside a blank-check merger — Nikola Corporation, the electric truck company, founded 2014, which reached the market on June 4, 2020 by merger with a blank-check company, at a value that carried it, within days, to a market standing of about $29 billion, above the Ford Motor Company’s, on no delivered vehicles and no revenue standing in its accounts. The record’s counterweight stands in the same accounts, for any reader who prices the standing against the deliveries: the company had sold nothing.",
+   "citation": "Nikola Corporation (merger record), Jun 2020 · Contemporary accounts (the September 2020 report and the resignation), Sep 2020 · Nikola Corporation (bankruptcy record), Feb 2025",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-06-04",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The merger closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2020-09-15",
+     "valueAfterCents": 250000,
+     "feeCents": 0,
+     "note": "A short seller’s report stating, in terms, that the company’s demonstrations were staged and its orders and technology misstated; the founder’s resignation in the same month and the investigations opened, in a single season."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The founder’s conviction on securities fraud charges, December 2022."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2025-02-19",
+     "valueAfterCents": 25000,
+     "feeCents": 0,
+     "note": "The filing: the company’s Chapter 11 of February 2025, its assets sold in the case, its shares extinguished in substance, the retained line standing as a claim at a fraction of its face. A fallen record — the blank-check season’s central lesson: the merger form let the price stand first and the proof arrive by short seller, prosecutor, and bankruptcy court, in that order, over five years."
+    }
+   ]
+  },
+  {
+   "id": "robinhood-ipo-2021",
+   "catalogRef": "E9-08",
+   "name": "Robinhood Markets, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2021-07-29",
+   "closingDate": "2021-07-29",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Robinhood Markets, Inc. — the app-native brokerage house of the last era’s record, founded 2013, the wire’s app form standing as a great house in its own right — offers shares at $38 a share, at the bottom of its range. In July 2021 the house reads as the telephone crowd’s own doorway selling shares in itself — twenty-two million funded accounts standing in its statements, the January season’s restrictions and hearings standing in its story in the same pages — and the counterweight stands in the offering’s own allocation: a large share of the sale set aside for its own customers, at the offering price, without the standing lock-up.",
+   "citation": "Robinhood Markets, Inc. (offering record), Jul 2021 · Contemporary accounts (the first week and the 2022 course), 2021–2022",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-07-29",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-07-29",
+     "valueAfterCents": 458000,
+     "feeCents": 0,
+     "note": "The first day entire: the crowd’s own house, sold to the crowd at the range’s bottom, falling on its first day to $34.82 and doubling within a week — the crowd season’s temper stated in a single name, six months after the season itself."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 104000,
+     "feeCents": 0,
+     "note": "The shares below $8, the flood’s repricing entire in one line."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession won at closing, the retained stake carried through a fall to a fifth of cost and a recovery on the house’s own standing."
+    }
+   ]
+  },
+  {
+   "id": "rivian-ipo-2021",
+   "catalogRef": "E9-09",
+   "name": "Rivian Automotive, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2021-11-10",
+   "closingDate": "2021-11-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Rivian Automotive, Inc. — the electric motor company, founded 2009, backed by a great commerce house and a great motor company — offers 153,000,000 shares at $78 a share, above its raised range, raising $11.9 billion in the offering proper, the largest American sale of the flood’s fullest year. In November 2021 Rivian reads as the motor trade’s second coming entire — and the counterweight is arithmetic any house can do from the same circular: the company had delivered, at the pricing, a number of vehicles in the low hundreds, and its valuation stood above motor companies delivering millions.",
+   "citation": "Rivian Automotive, Inc. (offering record), Nov 2021 · Contemporary accounts (the offering, the first day, and the 2022 course), 2021–2022",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-11-10",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-11-10",
+     "valueAfterCents": 645500,
+     "feeCents": 0,
+     "note": "The first day entire: $78 to $100.73, the flood’s largest sale gaining more than a quarter of its price in a session."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 75000,
+     "feeCents": 0,
+     "note": "A fallen record by the count’s convention — the shares at a fraction of the price from the tightening of 2022 onward, the retained participation standing at a fraction of cost on a company still producing at the era’s end, its factories real and its price, at the offering, having capitalized a decade of production that had not occurred."
+    }
+   ]
+  },
+  {
+   "id": "coupang-ipo-2021",
+   "catalogRef": "E9-10",
+   "name": "Coupang, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2021-03-11",
+   "closingDate": "2021-03-11",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Coupang, Inc. — the Korean commerce company, founded 2010, listing in New York — offers shares at $35 a share, raising about $4.6 billion, the largest foreign listing of the flood’s season. In March 2021 Coupang reads as its home market’s commerce toll entire — a delivery network built at a decade’s losses standing in its statements as a moat — and the counterweight is the distance in every sense: a foreign issuer, a home market’s economics, and a price set in the flood’s fullest spring.",
+   "citation": "Coupang, Inc. (offering record), Mar 2021 · Contemporary accounts (first day), Mar 11, 2021",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-03-11",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-03-11",
+     "valueAfterCents": 703500,
+     "feeCents": 0,
+     "note": "The first day entire: $35 to $49.25."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 350000,
+     "feeCents": 0,
+     "note": "The shares below the offering price in the tightening."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession won, the retained stake carried below cost and back on the company’s own course, in the mixed column beside E9-05 and E9-08, the flood’s honest median standing in three names across three trades."
+    }
+   ]
+  },
+  {
+   "id": "didi-ipo-2021",
+   "catalogRef": "E9-11",
+   "name": "DiDi Global Inc.",
+   "instrumentLine": "Initial Public Offering of American Depositary Shares",
+   "offerDate": "2021-06-30",
+   "closingDate": "2021-06-30",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "DiDi Global Inc. — the Chinese ride-hailing company, founded 2012 — offers shares at $14 a share in New York, raising about $4.4 billion. In June 2021 DiDi reads as the ride-hailing trade’s other great house entire — the survivor of its home market’s own subsidy wars, its scale standing in its statements beside the American houses’ — and the counterweight is jurisdictional, printed in the circular’s risk pages in the standing language every foreign issuer carries: that its home government’s rules could change the company’s standing entire.",
+   "citation": "DiDi Global Inc. (offering record), Jun 2021 · Contemporary accounts (the review, the fine, and the delisting), 2021–2022",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-06-30",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-07-02",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The review, two days after the pricing, in the open: the home government’s cybersecurity review of the company announced, its applications removed from the stores in the same week."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-06-15",
+     "valueAfterCents": 75000,
+     "feeCents": 0,
+     "note": "The delisting: the shares delisted from the New York Stock Exchange in June 2022, standing thereafter in the over-the-counter market at a fraction of the offering price."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 50000,
+     "feeCents": 0,
+     "note": "A fallen record — the retained participation standing at a fraction of cost in a delisted line. The era’s standing lesson in a risk no circular in this book had ever had to price at this size: not the company’s trade, not its accounts, not its custody — its sovereign’s displeasure, announced after the price was set and before the first week closed."
+    }
+   ]
+  },
+  {
+   "id": "wework-merger-paper-2021",
+   "catalogRef": "E9-12",
+   "name": "WeWork Inc.",
+   "instrumentLine": "A Participation in the Paper Standing Behind a Blank-Check Merger",
+   "offerDate": "2021-10-21",
+   "closingDate": "2021-10-21",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the paper standing behind a flexible-office company — WeWork Inc., founded 2010, the company whose 2019 registration the last era’s book carries as its never-closed record — which reached the market on October 21, 2021 by merger with a blank-check company, at a value of about $9 billion, against the about $47 billion private standing of 2019. The counterweight stands in the lease book, unchanged in substance since 2019: long leases taken at the market’s prices, short memberships sold at the tenants’ convenience.",
+   "citation": "WeWork Inc. (merger record), Oct 2021 · WeWork Inc. (bankruptcy record), Nov 6, 2023 · Contemporary accounts (the emergence), Jun 2024",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-10-21",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The merger closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-08-15",
+     "valueAfterCents": 200000,
+     "feeCents": 0,
+     "note": "The merged shares falling through both years, the company’s going-concern doubt stated in its own filing of August 2023, in the open."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2023-11-06",
+     "valueAfterCents": 0,
+     "feeCents": 0,
+     "note": "The filing: Chapter 11 on November 6, 2023, with about $19 billion of liabilities standing in its petition, the company never having made a profit in any year of its life, and emerging in June 2024 as a private company with its old public shares cancelled. A fallen record — the offering the calm’s market refused in 2019 at $47 billion was sold by the flood’s form in 2021 at $9 billion to substantially the same result."
+    }
+   ]
+  },
+  {
+   "id": "high-yield-debenture-2021",
+   "catalogRef": "E9-13",
+   "name": "An Original-Issue High-Yield Debenture",
+   "instrumentLine": "Original-Issue High-Yield Debentures of a Leveraged Issuer",
+   "offerDate": "2021-06-15",
+   "closingDate": "2021-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "An original-issue high-yield debenture of a leveraged issuer, sold in the flood’s fullest credit season — the leveraged markets standing open at the floor’s prices, in a year when the form the fifth era’s book dated to 1977 funded the era’s buyouts and refinancings in ordinary course. In 2021 a high-yield line reads as the floor’s own arithmetic entire — cash yielding nothing, the class yielding its standing spread over governments, the tightening standing in every forecast and in no price — and that plainness is the form’s whole argument and its whole risk stated in one sentence.",
+   "citation": "Contemporary accounts (the leveraged markets), 2021–2023 · Moody’s Manual, 2022",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The placement closed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 425000,
+     "feeCents": 0,
+     "note": "The tightening: the class’s marks fell with every credit instrument in the country."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "A mixed record by the class’s standing — income won at the flood’s spreads, the retained stake carried through the tightening’s marks and standing serviced at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "shelf-takedown-2020",
+   "catalogRef": "E9-14",
+   "name": "A Seasoned Shelf Takedown",
+   "instrumentLine": "Senior Notes of a Large Seasoned Issuer, Taken Down off an Automatic Shelf",
+   "offerDate": "2020-04-15",
+   "closingDate": "2020-04-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A takedown of senior notes of a large seasoned issuer off an automatic shelf registration statement — the form the seventh era’s book dated in its widening to December 1, 2005 — in the pandemic’s own spring, when the era’s great issuers raised, in days and at sizes standing among the largest corporate sales ever made, the cash the shutdown’s length could not be priced without. In the spring of 2020 a shelf takedown reads as housekeeping at speed in a falling market, and that plainness, in a season of four market-wide halts, is the form’s whole argument: it is the machinery that runs in the season when no other machinery does.",
+   "citation": "Ritter (IPO statistics), 2026 · Gao and Ritter (seasoned offering record), 2010 · Contemporary accounts (the spring 2020 corporate calendar), 2020",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2020-04-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The takedown closed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2021-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The support’s seasons; the class’s marks recovered with the calendar’s."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "Performing at its mark — a whole record, and the era’s evidence for the inheritance question: the shelf door the fifth era dated and the seventh saw widened stood open through the era’s worst spring entire, on negotiated terms, as the machinery of first resort."
+    }
+   ]
+  },
+  {
+   "id": "rule-144a-placement-2021",
+   "catalogRef": "E9-15",
+   "name": "A Rule 144A Private Placement",
+   "instrumentLine": "Restricted Debentures of a Growing Industrial Issuer, Placed under Rule 144A",
+   "offerDate": "2021-09-15",
+   "closingDate": "2021-09-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in a private placement of restricted debentures of a growing industrial issuer, sold without registration under the institutional resale regime the sixth era’s book dated to April 30, 1990 — Rule 144A, under which restricted securities are resold freely among qualified institutional buyers. In 2021 a 144A line reads as the flood’s quiet room entire — the same growth paper the public calendar was pricing at the flood’s temper, placed among institutions at the private market’s discount — and the counterweight is the restriction itself, which in 2022’s seasons was worth exactly what it had always been worth: the difference between a mark and a bid.",
+   "citation": "Securities Act Release No. 33-6862 (Rule 144A), Apr 1990 · Contemporary accounts (the private placement market), 2021",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-09-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The placement closed, and the placement fee landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-12-15",
+     "valueAfterCents": 450000,
+     "feeCents": 0,
+     "note": "The tightening’s marks, carried in the private market’s own slower hand."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 475000,
+     "feeCents": 0,
+     "note": "A mixed record by the class’s standing — the fee and income won, the retained stake standing in its illiquid private structure at the era’s end, on the standing convention for the form."
+    }
+   ]
+  },
+  {
+   "id": "offering-never-closed-2022",
+   "catalogRef": "E9-16",
+   "name": "An Offering That Never Closed",
+   "instrumentLine": "Shares of an Operating Company, Filed and Withdrawn",
+   "offerDate": "2022-01-01",
+   "closingDate": "2022-12-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A representative operating-company offering of the season, filed into the reopening that had not come — and withdrawn unpriced as the window stayed shut, in a year that made 38 operating-company offerings entire against 311 in the year before. In 2022 an unpriced offering reads as the season’s ordinary casualty entire — the flood’s companies and the sound ones standing in the same queue at the same shut window — and the record’s proportion is the count’s: 38 offerings, in a country that had made 311 the year before.",
+   "citation": "Ritter (IPO statistics), 2026 · Contemporary accounts (the 2022 calendar), 2022",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "interimMark",
+     "date": "2022-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The rate road’s whole course, the window shut at every month of it."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2022-12-15",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The offering withdrawn, the desk’s commitment returned uncommitted — nothing lost and nothing made, the record standing as the book’s second never-closed line. Set beside E9-02 as the era’s pair of silences, at their difference entire: the first was a market closed by a virus in a fortnight; the second was a market closed by arithmetic over a year, and no support was coming for it, because the arithmetic was the support’s withdrawal."
+    }
+   ]
+  },
+  {
+   "id": "ftx-private-rounds-2021",
+   "catalogRef": "E9-17",
+   "name": "FTX Trading Ltd.",
+   "instrumentLine": "A Participation in the Late Private Rounds of a Crypto-Asset Exchange",
+   "offerDate": "2021-07-15",
+   "closingDate": "2021-07-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the late private rounds of a crypto-asset exchange — FTX Trading Ltd., founded 2019, standing in July 2021 at a valuation of $18 billion in its Series B and in January 2022 at $32 billion in its Series C, with the era’s standing venture houses standing in its register in the open. In 2021 a line in these rounds reads as the adjacency’s claim on the market’s own future entire — and the counterweight is structural, visible to any reader who asks the standing question: the exchange and the trading house that traded on it were one man’s two pockets, its token was its own creation standing as its own collateral, and its accounts were audited by no house whose name the era’s readers knew.",
+   "citation": "FTX Trading Ltd. (bankruptcy record), Nov 11, 2022 · Contemporary accounts (the 2021–2022 rounds and the November 2022 week), 2021–2022 · Sequoia Capital (letter to its investors), Nov 9, 2022",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2021-07-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The rounds closed, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2022-11-02",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The affiliated house’s balance sheet published, November 2, 2022."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2022-11-11",
+     "valueAfterCents": 0,
+     "feeCents": 0,
+     "note": "The filing: Chapter 11 on November 11, 2022, days after its affiliated trading house’s balance sheet was published and its rival’s rescue was offered and withdrawn; customer funds standing missing in the billions on the estate’s own record, the standing venture houses writing their lines to zero in the filing’s own week, the founder convicted on fraud charges in November 2023. A fallen record — the era’s custody lesson entire: what failed was not the arithmetic, but the custody, and custody is a practice before it is a rule in every era the nine books cover."
+    }
+   ]
+  },
+  {
+   "id": "venture-bank-paper-2022",
+   "catalogRef": "E9-18",
+   "name": "Silicon Valley Bank",
+   "instrumentLine": "A Participation in the Paper Standing Behind the Venture Economy’s Own Bank",
+   "offerDate": "2022-06-15",
+   "closingDate": "2022-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "A participation in the paper standing behind the venture economy’s own bank — Silicon Valley Bank, the banking house of the era’s founders and their funds, standing at about $209 billion of assets at its last year-end, its deposits gathered in the flood’s seasons from the very companies this book’s other records sold, about 94 percent of them uninsured at the end of 2022 on the supervisory record. The counterweight stands in the same statements, in figures any reader can price: deposits gathered at the floor, invested at the longest maturities, uninsured in their nine-tenths, and concentrated in a single trade whose own fortunes had already turned.",
+   "citation": "Silicon Valley Bank (closure record), Mar 10, 2023 · Federal Reserve (review of the failure), 2023 · Contemporary accounts (the March 2023 week), Mar 2023",
+   "offerStanding": "Construction",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2022-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 7500,
+     "note": "The line was taken, and the fees landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-03-08",
+     "valueAfterCents": 400000,
+     "feeCents": 0,
+     "note": "The announcement: the sale of about $21 billion of securities at a loss of about $1.8 billion, and a capital raise to follow."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-03-09",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "The run, in a day: the depositors — networked by their funds’ own messages at a speed no earlier run in the record approached — seeking about $42 billion."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2023-03-10",
+     "valueAfterCents": 100000,
+     "feeCents": 0,
+     "note": "The closure: the house closed by its state regulator on March 10, 2023, the second-largest bank failure in the country’s history to that date, the retained line standing as a claim in the receivership at a fraction of its face. A fallen record — the bank that held the flood’s proceeds had invested them, at the floor’s prices, in the longest paper in its market, so that the rate road’s turn took the deposits’ value and the deposits themselves in the same two days."
+    }
+   ]
+  },
+  {
+   "id": "arm-ipo-2023",
+   "catalogRef": "E9-19",
+   "name": "Arm Holdings plc",
+   "instrumentLine": "Initial Public Offering of American Depositary Shares",
+   "offerDate": "2023-09-14",
+   "closingDate": "2023-09-14",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Arm Holdings plc — the chip designer, founded 1990, standing in the ownership of a great Japanese holding house since 2016 — offers 95,500,000 American depositary shares at $51 a share, at the top of its range, raising $4.87 billion and valuing the company at about $54.5 billion, the largest offering in the country since Rivian. In September 2023 Arm reads as the reopening’s test entire — a profitable company, a real toll, a price argued in the open — and the counterweight is the float itself: barely a tenth of the company sold, the owner standing behind the price with nine tenths of the register.",
+   "citation": "Arm Holdings plc (offering record), Sep 2023 · Contemporary accounts (first day), Sep 14, 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2023-09-14",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-09-14",
+     "valueAfterCents": 623500,
+     "feeCents": 0,
+     "note": "The first day entire: $51 to $63.59, a quarter’s gain on the year’s largest sale, in a calendar of 54 — the reopening’s temper stated in a single session."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 750000,
+     "feeCents": 0,
+     "note": "The holding standing as a whole record on its documented course: the reading machine’s standing toll — its designs standing in the era’s telephones and, increasingly, in its machine rooms. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "instacart-ipo-2023",
+   "catalogRef": "E9-20",
+   "name": "Maplebear Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2023-09-19",
+   "closingDate": "2023-09-19",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Maplebear Inc., trading as Instacart — the grocery delivery company, founded 2012, a pandemic beneficiary of the first rank — offers 22,000,000 shares at $30 a share, raising $660 million and valuing the company at about $10 billion, against a private standing of $39 billion at the flood’s height. In September 2023 Instacart reads as the flood’s survivor at the reopening’s price entire — and the skepticism is the growth’s own course, printed in the same circular: the pandemic’s order volumes levelled, the company’s second trade carrying the argument the first trade no longer could.",
+   "citation": "Maplebear Inc. (offering record), Sep 2023 · Contemporary accounts (first day), Sep 19, 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2023-09-19",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-09-19",
+     "valueAfterCents": 561500,
+     "feeCents": 0,
+     "note": "The first day entire: a gain of an eighth on a price set at a quarter of the private peak — the reopening’s discipline stated in a single pair of figures."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession won, the retained stake standing near its cost at the era’s end on a company whose flood standing the offering itself had written down by three quarters before the desk was asked to pay it."
+    }
+   ]
+  },
+  {
+   "id": "kenvue-ipo-2023",
+   "catalogRef": "E9-21",
+   "name": "Kenvue Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2023-05-04",
+   "closingDate": "2023-05-04",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Kenvue Inc. — the consumer health company, separated from its great pharmaceutical parent in the largest separation sale of the reopening’s season — offers shares at $22 a share, raising about $3.8 billion, the largest offering of 2023 until Arm’s. In May 2023 the sale reads as the reopening’s first draft entire — a household name of a century’s standing, profits in its statements, a parent selling a part and keeping the rest — and the counterweight stands in the separation’s own arithmetic: the parent’s retained stake and the new company’s borrowings stand in the same figures as its brands.",
+   "citation": "Kenvue Inc. (offering record), May 2023 · Contemporary accounts (the 2023 offering), May 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2023-05-04",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 490000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession and the income won, the retained stake standing near cost at the era’s end: a seasoned, profitable, slow company sold in a shut season at a defensible price, which is what the calendar of 54 was mostly for."
+    }
+   ]
+  },
+  {
+   "id": "cava-ipo-2023",
+   "catalogRef": "E9-22",
+   "name": "Cava Group, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2023-06-15",
+   "closingDate": "2023-06-15",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Cava Group, Inc. — the Mediterranean restaurant company, founded 2006 — offers shares at $22 a share. In June 2023 Cava reads as the reopening’s proof that the window was open for businesses entire and not only for the machine’s — a restaurant company’s unit figures, printed and checkable at every location in the country — and the counterweight is the first day’s own arithmetic, standing ready in every reader’s mind: a doubling prices a decade of openings in a session, and the openings still have to happen one dining room at a time.",
+   "citation": "Cava Group, Inc. (offering record), Jun 2023 · Contemporary accounts (first day), Jun 15, 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2023-06-15",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-06-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The first day entire: the price doubled, in a calendar of 54, for a restaurant company with its units’ economics standing in its statements — the reopening’s appetite stated in its plainest form."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 1000000,
+     "feeCents": 0,
+     "note": "The holding standing as a whole record on its documented course. A whole record — set in the book beside E9-19 and E9-20 as the reopening’s range entire: a toll, a write-down, and a dining room."
+    }
+   ]
+  },
+  {
+   "id": "birkenstock-ipo-2023",
+   "catalogRef": "E9-23",
+   "name": "Birkenstock Holding plc",
+   "instrumentLine": "Initial Public Offering of Ordinary Shares",
+   "offerDate": "2023-10-11",
+   "closingDate": "2023-10-11",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Birkenstock Holding plc — the German sandal maker, founded in the eighteenth century, standing in a private equity house’s ownership since 2021 — offers 32,300,000 shares at $46 a share, raising about $1.49 billion and valuing the company at about $7.5 billion at the price. In October 2023 Birkenstock reads as a luxury argument entire — and the counterweight is the product itself, standing in every shop window in the country at a working price: a company can be both a sound maker and an overpriced offering.",
+   "citation": "Birkenstock Holding plc (offering record), Oct 2023 · Contemporary accounts (first day), Oct 11, 2023",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2023-10-11",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2023-10-11",
+     "valueAfterCents": 437000,
+     "feeCents": 0,
+     "note": "The first day entire: the reopening’s only great sale to fall on its first day, closing at $40.20 — a two-hundred-and-fifty-year-old company priced like a fashion house and marked, by the close, like a shoe company."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 550000,
+     "feeCents": 0,
+     "note": "A mixed record by the count’s convention — the concession won, the retained stake carried below cost and back on the company’s own course, the shares recovering their offering price across the following seasons and standing above it at the era’s end."
+    }
+   ]
+  },
+  {
+   "id": "reddit-ipo-2024",
+   "catalogRef": "E9-24",
+   "name": "Reddit, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2024-03-21",
+   "closingDate": "2024-03-21",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Reddit, Inc. — the community platform, founded 2005, nineteen years a private company — offers shares at $34 a share, valuing the company at about $6.4 billion at the price, with a standing share of the offering reserved for the platform’s own users and moderators in the offering’s own terms. In March 2024 Reddit reads as the era’s own archive selling itself entire — two decades of the crowd’s writing standing in its statements as an asset the machine’s houses would pay to read — and the counterweight stands in the company’s own history, printed in the same circular: nineteen years, in the main, without a profit.",
+   "citation": "Reddit, Inc. (offering record), Mar 2024 · Contemporary accounts (first day), Mar 21, 2024",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2024-03-21",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2024-03-21",
+     "valueAfterCents": 742000,
+     "feeCents": 0,
+     "note": "The first day entire: $34 to $50.44, the crowd season’s own platform sold to its crowd and to the public in one register, three years after the season."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 1500000,
+     "feeCents": 0,
+     "note": "The holding standing at a large multiple of cost on its documented course — its advertising growth and its data-licensing sales to the machine’s own houses standing in its statements. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "astera-labs-ipo-2024",
+   "catalogRef": "E9-25",
+   "name": "Astera Labs, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2024-03-20",
+   "closingDate": "2024-03-20",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Astera Labs, Inc. — the connectivity chip company, founded 2017, its products standing between the reading machine’s processors and their data — offers shares at $36 a share. In March 2024 Astera Labs reads as the machine’s plumbing entire — a small revenue standing in its statements beside a valuation that priced the machine rooms’ whole build-out — and the counterweight is concentration, printed in the same circular: a handful of great buyers standing for the main of its sales, whose own building programmes were the price’s whole foundation.",
+   "citation": "Astera Labs, Inc. (offering record), Mar 2024 · Contemporary accounts (first day and the November 2026 scorecard), 2024–2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2024-03-20",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2024-03-20",
+     "valueAfterCents": 860000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares gaining about 72 percent — the machine’s toll sold beside the crowd’s archive in the same week, at the same counters, in the same form."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 3080000,
+     "feeCents": 0,
+     "note": "The holding standing at a large multiple of cost on its documented course — in a November 2026 scorecard standing at $221.83, a gain of about 516 percent on the offering price. A whole record — set beside E9-19 as the machine’s pair entire: the designer whose toll stood in every telephone, and the connector whose toll stood in every machine room."
+    }
+   ]
+  },
+  {
+   "id": "coreweave-ipo-2025",
+   "catalogRef": "E9-26",
+   "name": "CoreWeave, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2025-03-28",
+   "closingDate": "2025-03-28",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "CoreWeave, Inc. — the machine cloud company, founded 2017 as a crypto-asset mining house and rebuilt entire as the reading machine’s landlord, renting the era’s scarce processors by the hour to the machine’s own great houses — offers 37,500,000 shares at $40 a share, at the bottom of a range cut from $47–$55 in the offering’s final week, raising $1.5 billion at a valuation of about $23 billion. The counterweight is the circle in that arithmetic, visible to every reader: the landlord’s tenants were also its suppliers’ other customers, and its machines were bought with debt against contracts with the very houses whose spending was the machine’s own wager.",
+   "citation": "CoreWeave, Inc. (offering record), Mar 2025 · Contemporary accounts (the offering, the first day, and the November 2026 scorecard), 2025–2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2025-03-28",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2025-03-28",
+     "valueAfterCents": 500000,
+     "feeCents": 0,
+     "note": "The first day entire: a cut price, a cut size, and a flat close at $40.00, on the machine’s own signature sale — the reopening’s discipline holding at the machine’s measure."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 665000,
+     "feeCents": 0,
+     "note": "The holding standing as a whole record on its documented course, its standing above cost at the era’s close carried on the scorecard’s figure — $53.13 in November 2026 — and not on any price this book sets. A whole record."
+    }
+   ]
+  },
+  {
+   "id": "circle-ipo-2025",
+   "catalogRef": "E9-27",
+   "name": "Circle Internet Group, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2025-06-05",
+   "closingDate": "2025-06-05",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Circle Internet Group, Inc. — the stablecoin house, founded 2013, issuer of the era’s standing dollar token under the era’s new statute for such instruments — offers 34,000,000 shares at $31 a share, above its range, raising about $1.05 billion in the offering proper, a first blank-check attempt of 2021 standing abandoned in its history. In June 2025 Circle reads as the adjacency grown respectable entire — a reserve standing in Treasury paper, an auditor’s name standing in its statements, a statute standing behind its instrument — and the counterweight is the reserve’s own arithmetic: the company’s income was, in the main, the interest on other people’s dollars, standing at the rate road’s measure.",
+   "citation": "Circle Internet Group, Inc. (offering record), Jun 2025 · Contemporary accounts (the offering and first day), Jun 2025",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2025-06-05",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2025-06-05",
+     "valueAfterCents": 1342500,
+     "feeCents": 0,
+     "note": "The first day entire: $31 to $83.23, the adjacency’s vindication stated in a single session, three years after its winter."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2025-06-30",
+     "valueAfterCents": 4193500,
+     "feeCents": 0,
+     "note": "The shares above $260 within the month, the fever’s own measure."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 1003000,
+     "feeCents": 0,
+     "note": "The holding standing at a multiple of cost on its documented course — $62.20 in the November 2026 scorecard, a gain of about 101 percent on the offering price. A whole record — set beside E9-17 as the adjacency’s pair entire: the house that took its customers’ funds and lent them to itself fell to zero; the house that held its customers’ funds in the government’s own paper, under a statute, and printed the holdings, stood at the era’s end at twice its price. The difference, in both records, is not the token. It is the custody."
+    }
+   ]
+  },
+  {
+   "id": "figma-ipo-2025",
+   "catalogRef": "E9-28",
+   "name": "Figma, Inc.",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2025-07-31",
+   "closingDate": "2025-07-31",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Figma, Inc. — the design software company, founded 2012, standing in the market after a great software house’s $20 billion purchase of it was stopped by the regulators in December 2023 — offers shares at $33 a share, above its range. In July 2025 Figma reads as the machine years’ first love entire — a beloved product, a stopped purchase standing in its story as a certificate of value — and the counterweight is the float’s arithmetic: a small supply against the whole market’s demand manufactures a first day, and the first day’s price then stands in every later account as the measure the company failed, when the company had never set it.",
+   "citation": "Figma, Inc. (offering record), Jul 2025 · Contemporary accounts (the offering, the first day, and the November 2026 scorecard), 2025–2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2025-07-31",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2025-07-31",
+     "valueAfterCents": 1750000,
+     "feeCents": 0,
+     "note": "The first day entire: $33 to $115.50 — the era’s standing proof that the flood’s temper had survived the flood, dormant through the tightening and standing ready in the machine years’ first fever."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 239000,
+     "feeCents": 0,
+     "note": "A fallen record by the count’s convention — the shares falling, across the era’s remainder, through their offering price and standing at $15.77 in the November 2026 scorecard, below half the offering price, on a company still standing, its product still the trade’s standard. The fall stands in the price and not in the business: an offering price is a season’s opinion."
+    }
+   ]
+  },
+  {
+   "id": "klarna-ipo-2025",
+   "catalogRef": "E9-29",
+   "name": "Klarna Group plc",
+   "instrumentLine": "Initial Public Offering of Ordinary Shares",
+   "offerDate": "2025-09-10",
+   "closingDate": "2025-09-10",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "Klarna Group plc — the Swedish buy-now-pay-later house, founded 2005, standing in the record with a private valuation cut of about 85 percent standing in its 2022 down round, from about $45 billion to about $6.7 billion — offers 34,300,000 shares at $40 a share, above its $35–$37 range, raising about $1.37 billion and valuing the company at about $15 billion. The counterweight is the company’s own history, printed in its accounts: a valuation that stood at $45 billion, at $6.7 billion, and at $15 billion inside four years is a price discovering its measure in public, and the offering was the third of those standings, not the last of them.",
+   "citation": "Klarna Group plc (offering record), Sep 2025 · Contemporary accounts (the offering, the first day, and the November 2026 scorecard), 2025–2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2025-09-10",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2025-09-10",
+     "valueAfterCents": 573000,
+     "feeCents": 0,
+     "note": "The first day entire: the shares opened at $52 and closed at $45.82 — the offering’s own morning was the stock’s best, a standing no later session of the era matched."
+    },
+    {
+     "kind": "finalOutcome",
+     "date": "2026-12-15",
+     "valueAfterCents": 150000,
+     "feeCents": 0,
+     "note": "A fallen record by the count’s convention — the shares falling below their offering price inside a fortnight and standing at about $12 in the November 2026 scorecard, about a third of the offering price, on a company standing a going concern at the era’s end. Set beside E9-28 as the machine years’ pair of fevers entire."
+    }
+   ]
+  },
+  {
+   "id": "largest-offering-2026",
+   "catalogRef": "E9-30",
+   "name": "The Century’s Largest Offering",
+   "instrumentLine": "Initial Public Offering of Common Shares",
+   "offerDate": "2026-06-12",
+   "closingDate": "2026-06-12",
+   "allottedCents": 500000,
+   "roleConferred": "Participant",
+   "offerCopy": "The space and machine company’s offering — the era’s great private house of both trades, founded in the century’s first decade, standing in the record as the largest private company of the era’s last years — offers shares at $135 a share, raising about $75 billion, the largest offering in the record’s whole span by a measure exceeding every great sale in the nine books before it. The counterweight is the size itself: at $75 billion the sale is not a price discovery but a transfer of the era’s savings at a scale no syndicate in the nine books had attempted.",
+   "citation": "Contemporary accounts (the offering and first day), Jun 2026",
+   "offerStanding": "Documented",
+   "outcomeStanding": "Documented",
+   "stages": [
+    {
+     "kind": "feesAtClosing",
+     "date": "2026-06-12",
+     "valueAfterCents": 500000,
+     "feeCents": 15000,
+     "note": "The offering closed, and the selling concession landed."
+    },
+    {
+     "kind": "interimMark",
+     "date": "2026-06-12",
+     "valueAfterCents": 596000,
+     "feeCents": 0,
+     "note": "The first day entire: $135 to $160.95, a gain of a fifth on the largest sale ever made — the century’s last first day, and its temper, after a hundred years of them, standing at the measure of a great company’s ordinary sale. The holding stands open at its mark: no final outcome stands entered, and none stands in any column of the count."
+    }
+   ]
+  }
+ ]
+}

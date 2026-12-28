@@ -44,12 +44,37 @@ select {
   font-family: inherit;
 }
 
+/* The one house focus style (Decision 106): a focused control
+   trades its resting frame for the era green at 2.5px — the
+   founding fields' treatment generalized to every framed
+   control. The office doors stand as the equivalent the ruling
+   allowed: their brass frame and label plate on focus, below. */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--brass-bright);
+  outline: 2.5px solid var(--green);
   outline-offset: 2px;
+}
+
+/* The framed family trades its frame itself, not only the
+   outline around it: desk plaques, option plaques, title
+   buttons, and the quantity field (a .text-input) among them. */
+.btn-brass:focus-visible,
+.btn-ink:focus-visible,
+.btn-outline:focus-visible,
+.btn-danger:focus-visible,
+.pill-btn:focus-visible,
+.side-btn:focus-visible,
+.clock-step-btn:focus-visible,
+.clock-mode-btn:focus-visible,
+.bar-icon-btn:focus-visible,
+.choice-card:focus-visible,
+.settings-plaque:focus-visible,
+.foresight-plaque:focus-visible,
+.wiki-entry-btn:focus-visible,
+.text-input:focus-visible {
+  border-color: var(--green);
 }
 
 .sr-only {
@@ -331,6 +356,13 @@ select:focus-visible,
   font-size: 0.98rem;
 }
 
+/* The founding form's hint stands at the passing shade
+   (Decision 106): the field's placeholder is the hint the
+   ruling names, at the muted ink's 0.75. */
+.text-input::placeholder {
+  color: rgba(26, 26, 36, 0.75);
+}
+
 .choice-stack {
   display: flex;
   flex-direction: column;
@@ -568,12 +600,15 @@ select:focus-visible,
 }
 
 .advance-clock-pill.compact .clock-mode-btn {
-  padding: 4px 7px;
+  /* The compact Advance pair stands over the tap-target floor
+     (Decision 106's gate): 6px of vertical padding carries the
+     pair's height clear of 24px at its standing type size. */
+  padding: 6px 7px;
   font-size: 0.73rem;
 }
 
 .advance-clock-pill.compact .clock-step-btn {
-  padding: 4px 10px;
+  padding: 6px 10px;
   font-size: 0.76rem;
 }
 
@@ -848,7 +883,9 @@ select:focus-visible,
 }
 
 .chalk-flat {
-  color: rgba(244, 235, 221, 0.6);
+  /* The unchanged figure is a named muted line (Decision 106):
+     the muted ink rises to the passing shade, alpha 0.75. */
+  color: rgba(244, 235, 221, 0.75);
   font-size: 0.82em;
 }
 
@@ -902,6 +939,12 @@ select:focus-visible,
   width: 86%;
   margin-top: 11%;
   text-align: center;
+  /* The month band carries a word, so the deep rust carries it
+     (Decision 106): the band stands in #9E3B25 under its cream
+     word, at the floor the ruling sets. */
+  background: var(--red);
+  border-radius: 2px;
+  padding: 0.18em 0;
   color: #fff6ea;
   font-weight: 700;
   font-size: clamp(7.5px, 0.74vw, 10.8px);
@@ -1010,6 +1053,14 @@ select:focus-visible,
 .hotspot-btn:focus-visible {
   border-color: rgba(236, 208, 121, 0.88);
   background: rgba(210, 166, 54, 0.12);
+}
+
+/* The office doors keep their own focus mark entire (Decision
+   106's equivalence): the brass frame above and the label plate
+   that focus raises, as on hover. The house outline does not
+   ride on top of it. */
+.hotspot-btn:focus-visible {
+  outline: none;
 }
 
 .hotspot-tag {
@@ -1956,6 +2007,353 @@ button.assistant-whisper:hover {
   background: rgba(210, 166, 54, 0.22);
 }
 
+/* The wiki dress (Decision 244): after the turn the link stands
+   in the navy's own color with a solid underline. */
+.concept-link-wiki {
+  color: var(--navy);
+  text-decoration-style: solid;
+}
+
+/* ==================== ENCYCLOPEDIA: CONTENTS, FORESIGHT, ARTICLE FURNITURE (Step 11) ==================== */
+.book-standing-line {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #2b2b36;
+  margin: 0 0 12px;
+}
+
+.book-footer-line {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #5a5148;
+  margin: 14px 0 0;
+}
+
+.browse-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.browse-row-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--green);
+  margin-right: 2px;
+}
+
+.browse-chip {
+  appearance: none;
+  background: #fffdf8;
+  border: 1px solid rgba(24, 63, 56, 0.4);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.browse-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.foresight-choice {
+  border-top: 1px solid rgba(24, 63, 56, 0.25);
+  margin-top: 14px;
+  padding-top: 10px;
+}
+
+.foresight-choice-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.foresight-plaque {
+  appearance: none;
+  background: #fffdf8;
+  border: 1.5px solid rgba(24, 63, 56, 0.45);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.foresight-plaque.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.foresight-note {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #5a5148;
+  margin: 8px 0 0;
+}
+
+/* Step 12 — the Settings surface: sections in the Mockup 16
+   form, each standing on its own, the chosen plaque filled
+   with the brass check dot beside its name — selection
+   carried by fill, frame, and the dot together, never by
+   color alone. */
+.settings-section {
+  margin-bottom: 26px;
+}
+
+.settings-heading {
+  font-size: 1.25rem;
+  color: var(--navy);
+  margin: 0;
+}
+
+.settings-rule {
+  width: 56px;
+  height: 2px;
+  background: #d2a636;
+  margin: 6px 0 12px;
+}
+
+.settings-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.settings-note {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #5a5148;
+  margin: 10px 0 0;
+}
+
+.settings-plaque {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fffdf8;
+  border: 1.5px solid #d2a636;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #2b2b36;
+  cursor: pointer;
+}
+
+.settings-plaque.selected {
+  background: var(--green);
+  border-color: var(--green);
+  border-width: 2.5px;
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.settings-check-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #d2a636;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Step 12 — Your Firms: the book's table on the title card,
+   in the ledger table's construction. */
+.firms-card {
+  max-width: 880px;
+  width: calc(100% - 48px);
+}
+
+.firms-table {
+  width: 100%;
+  margin: 14px 0;
+}
+
+.firms-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.firms-continue {
+  padding: 5px 14px;
+  font-size: 0.85rem;
+}
+
+.firms-remove {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+.firms-empty {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #5a5148;
+  margin: 14px 0;
+}
+
+.firms-unreadable {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #9e3b25;
+  margin: 10px 0;
+}
+
+.wiki-article-actions {
+  margin-bottom: 8px;
+}
+
+.pill-plain {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  color: #5a5148;
+}
+
+.illustration-inset {
+  border: 1px solid rgba(210, 166, 54, 0.65);
+  background: rgba(210, 166, 54, 0.1);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+}
+
+.illustration-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.growth-section-heading {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.sources-block {
+  border-top: 1px solid rgba(24, 63, 56, 0.25);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.sources-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #2b2b36;
+}
+
+.sources-standing-empty {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #5a5148;
+  margin: 4px 0 0;
+}
+
+/* ==================== THE GAMEWIKI FORM (Decision 244) ==================== */
+.wiki-layout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.wiki-sidebar {
+  flex: 0 0 168px;
+  border-right: 1px solid rgba(24, 63, 56, 0.25);
+  padding-right: 10px;
+}
+
+.wiki-sidebar-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  margin: 10px 0 4px;
+}
+
+.wiki-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wiki-sidebar-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-style: solid;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wiki-sidebar-link.active {
+  font-weight: 700;
+}
+
+.wiki-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wiki-contents-box {
+  border: 1px solid rgba(24, 63, 56, 0.35);
+  background: #fffdf8;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+}
+
+.wiki-contents-box-title {
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.wiki-contents-box ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.wiki-history-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #2b2b36;
+}
+
 /* ==================== ENCYCLOPEDIA DRAWER ==================== */
 .wiki-mode-strip {
   display: flex;
@@ -2751,19 +3149,12 @@ button.assistant-whisper:hover {
   border: 1px solid rgba(18, 23, 88, 0.2);
 }
 
-.trust-segments.trust-high .trust-seg.filled {
-  background: #23613c;
-  border-color: #19472b;
-}
-
-.trust-segments.trust-steady .trust-seg.filled {
-  background: #b8871c;
-  border-color: #8c6411;
-}
-
-.trust-segments.trust-shaky .trust-seg.filled {
-  background: #9e3b25;
-  border-color: #772816;
+/* The trust meter's fill takes the deep brass (Decision 106),
+   in every band: the band is carried by the word beside the
+   meter, whose own colors stand below. Filled and unfilled
+   segments keep the one border they already share. */
+.trust-seg.filled {
+  background: #a87f22;
 }
 
 .trust-word {

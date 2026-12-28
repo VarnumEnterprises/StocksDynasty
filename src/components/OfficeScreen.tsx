@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ASSISTANTS,
   getAssistantBriefing,
   getCompanyNameOnDate,
   getListedCompanies,
@@ -15,6 +14,10 @@ import {
   judgmentStands,
 } from "../engine/marketEngine";
 import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import {
+  assistantProfileFor,
+  headBrokerAppearanceFor,
+} from "../engine/characters";
 import { rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
@@ -36,7 +39,8 @@ import {
 } from "../config/roomLayouts";
 import type { GameState, LoadedEraData, StepMode } from "../engine/types";
 import { BrokerPortrait } from "./BrokerPortrait";
-import { PixiOfficeScene } from "./PixiOfficeScene";
+
+const PixiOfficeScene = React.lazy(() => import("./PixiOfficeScene"));
 
 interface OfficeScreenProps {
   data: LoadedEraData;
@@ -49,7 +53,6 @@ interface OfficeScreenProps {
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
   onToggleMute: () => void;
-  onToggleReducedMotion: () => void;
   onOpenPaper: () => void;
   onOpenLedger: () => void;
   onOpenEraReview: () => void;
@@ -62,7 +65,8 @@ interface OfficeScreenProps {
   onOpenTicker: () => void;
   onOpenCatalog: () => void;
   onOpenAssistant: () => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
+  onOpenSettings: () => void;
   onSaveAndQuit: () => void;
   onQuitWithoutSaving: () => void;
 }
@@ -78,7 +82,6 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onAdvanceCalendar,
   onChangeStepMode,
   onToggleMute,
-  onToggleReducedMotion,
   onOpenPaper,
   onOpenLedger,
   onOpenEraReview,
@@ -92,6 +95,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   onOpenCatalog,
   onOpenAssistant,
   onOpenEncyclopedia,
+  onOpenSettings,
   onSaveAndQuit,
   onQuitWithoutSaving,
 }) => {
@@ -120,7 +124,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const crashActive = isCrashPeriod(state.currentDate);
   const mood = getMarketMood(state.currentDate);
   const cal = getCalendarParts(state.currentDate);
-  const assistant = ASSISTANTS[state.assistantId];
+  // The standing assistant of the character book (Step 13):
+  // her own name, her title keyed at the standing year.
+  const assistant = assistantProfileFor(state);
   const briefing = useMemo(
     () => getAssistantBriefing(data, state),
     [data, state]
@@ -497,24 +503,33 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
 
       {/* Band 2: Interactive PixiJS 8 Straight-On Stage inside Dark Walnut Matting */}
       <main className="stage-viewport">
-        {toastMessage && (
-          <div className="office-toast" role="status" aria-live="polite">
-            {toastMessage}
-          </div>
-        )}
+        {/* The standing live region (Decision 106): a trade's
+            result and a step's report land here and are
+            announced as they land. The region stands mounted
+            whether or not a message stands in it, so the
+            announcement never depends on the region arriving
+            with its text; the visible pill comes and goes with
+            the message, as it always has. */}
+        <div role="status" aria-live="polite">
+          {toastMessage && <div className="office-toast">{toastMessage}</div>}
+        </div>
 
         <div className="office-stage">
-          <PixiOfficeScene
-            layout={layout}
-            assistantId={state.assistantId}
-            dateIndex={state.dateIndex}
-            crashActive={crashActive}
-            transLuxOwned={state.transLuxOwned}
-            tickerRibbonText={tickerRibbonText}
-            reducedMotion={reducedMotion}
-            hoveredHotspot={hovered}
-            pulseTick={pulseTick}
-          />
+          <React.Suspense
+            fallback={<div className="pixi-layer" aria-hidden="true" />}
+          >
+            <PixiOfficeScene
+              layout={layout}
+              assistantId={state.assistantId}
+              dateIndex={state.dateIndex}
+              crashActive={crashActive}
+              transLuxOwned={state.transLuxOwned}
+              tickerRibbonText={tickerRibbonText}
+              reducedMotion={reducedMotion}
+              hoveredHotspot={hovered}
+              pulseTick={pulseTick}
+            />
+          </React.Suspense>
 
           {/* Layer 6: Accessible DOM Mirror + Flat 0-Degree Live Diegetic Instruments */}
           <div className="diegetic-layer">
@@ -785,7 +800,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
                 >
                   <span className="apron-portrait-wrap">
                     <BrokerPortrait
-                      appearance={state.broker}
+                      appearance={headBrokerAppearanceFor(state)}
                       mood={brokerMood}
                       size={30}
                       label={`Managing Partner of ${state.firmName}`}
@@ -863,19 +878,23 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           <button
             type="button"
             className="bar-icon-btn"
+            onClick={onOpenSettings}
+          >
+            Settings
+          </button>
+          <button
+            type="button"
+            className="bar-icon-btn"
             aria-pressed={!muted}
             onClick={onToggleMute}
           >
             {muted ? "Sound Off" : "Sound On"}
           </button>
-          <button
-            type="button"
-            className="bar-icon-btn"
-            aria-pressed={reducedMotion}
-            onClick={onToggleReducedMotion}
-          >
-            {reducedMotion ? "Reduced Motion" : "Full Motion"}
-          </button>
+          {/* No motion control stands on this rail (Decision
+              106, reconciled at Step 14): Reduce Motion is the
+              device's setting, the game honors it, and the
+              Settings page states the fact. A switch here would
+              be a second source of truth beside the device's. */}
         </div>
       </footer>
     </div>

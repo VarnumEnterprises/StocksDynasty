@@ -25,7 +25,7 @@ interface StockTickerModalProps {
   onOpenCatalog: () => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -140,7 +140,7 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
             {!crashActive && (
               <>
                 <ConceptLink
-                  conceptId="fractional-eighths"
+                  term="Fractional Eighths"
                   onOpenConcept={onOpenEncyclopedia}
                 >
                   Fractional Eighths
@@ -190,7 +190,7 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
           <strong>
             {state.transLuxOwned ? (
               <ConceptLink
-                conceptId="trans-lux"
+                term="Trans-Lux Daylight Ticker"
                 onOpenConcept={onOpenEncyclopedia}
               >
                 Trans-Lux Installed
@@ -243,7 +243,7 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
                 <button
                   type="button"
                   className="btn-brass"
-                  style={{ padding: "4px 10px", fontSize: "0.8rem" }}
+                  style={{ padding: "6px 10px", fontSize: "0.8rem" }}
                   onClick={() => onTradeCompany(r.company.id)}
                 >
                   Trade

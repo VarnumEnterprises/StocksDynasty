@@ -1,8 +1,6 @@
 import React, { useState } from "react";
-import {
-  ASSISTANTS,
-  computeEraClose,
-} from "../../engine/marketEngine";
+import { computeEraClose } from "../../engine/marketEngine";
+import { assistantProfileFor } from "../../engine/characters";
 import {
   ASSISTANT_CLOSING_WORD,
   computeLegacyReport,
@@ -32,7 +30,7 @@ interface EraReviewModalProps {
   drawerOpen: boolean;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
-  onOpenEncyclopedia: (conceptId?: string) => void;
+  onOpenEncyclopedia: (term?: string) => void;
   onClose: () => void;
 }
 
@@ -88,7 +86,16 @@ const EraCardView: React.FC<{
   live: boolean;
 }> = ({ data, state, record, live }) => {
   const bands = recordBands(record);
-  const assistant = ASSISTANTS[state.assistantId];
+  // The assistant of the card is the one who kept the era's desk,
+  // frozen into the record at its close (Step 13 — Character
+  // Life); a record frozen before the succession stood reads the
+  // standing assistant under her title at the closing year.
+  const assistant = record.departedAssistantName
+    ? {
+        fullName: record.departedAssistantName,
+        roleTitle: record.departedAssistantRoleTitle ?? "",
+      }
+    : assistantProfileFor(state, Number(record.closingDate.slice(0, 4)));
   const movement = record.closingNetWorthCents - record.openingNetWorthCents;
   const segment = data.eraSegments.find((s) => s.era === record.era);
 
@@ -266,6 +273,13 @@ const EraCardView: React.FC<{
             </>
           )}
         </p>
+        {record.successorAssistantName ? (
+          <p className="era-note">
+            At the turn, {record.departedAssistantName} took her leave
+            of the house, and {record.successorAssistantName} took the
+            desk for the era that opens (Decision 39).
+          </p>
+        ) : null}
       </section>
 
       <section className="era-card-section">
@@ -359,7 +373,10 @@ const LegacyView: React.FC<{
   legacy: LegacyReportData;
 }> = ({ data, state, legacy }) => {
   const movement = legacy.closingNetWorthCents - legacy.openingNetWorthCents;
-  const assistant = ASSISTANTS[state.assistantId];
+  const assistant = {
+    fullName: legacy.assistantName,
+    roleTitle: legacy.assistantRoleTitle,
+  };
 
   return (
     <div>
@@ -481,12 +498,12 @@ const LegacyView: React.FC<{
       <section className="era-card-section">
         <SectionHead title="The House" band={legacy.bands.house} />
         <p className="era-note">
-          The head broker kept the desk through the century, and{" "}
-          {assistant.fullName}, {assistant.roleTitle}, stands at the desk
-          at the close. The assistant's line in this building of the
-          house runs one name long: the founding assistant served the
-          century entire, and the succession of nine the settled record
-          describes stands in a later building of the house.
+          The head brokers of the dynasty kept the desk in their
+          generations, and {assistant.fullName}, {assistant.roleTitle},
+          stands at the desk at the close. The assistant's line runs
+          nine names long: eight assistants departed at their turns
+          across the century, each for a road of her own choosing, and
+          the ninth stands at her desk (Decision 172).
         </p>
       </section>
 
