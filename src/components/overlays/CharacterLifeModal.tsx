@@ -11,6 +11,7 @@ import type {
 } from "../../engine/types";
 import { BrokerPortrait } from "../BrokerPortrait";
 import { CharacterCreator } from "../CharacterCreator";
+import { useDialogFocus } from "../useDialogFocus";
 
 /**
  * The character life folio (Step 13 — Character Life; Decisions
@@ -32,6 +33,7 @@ export function CharacterLifeModal(props: {
   onConfirm: (next: GameState) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useDialogFocus<HTMLDivElement>();
   const { state } = props;
   const life = state.characters;
   const pending = life?.pendingChangeover ?? null;
@@ -87,6 +89,8 @@ export function CharacterLifeModal(props: {
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#121758]/70 p-4"
       role="dialog"
       aria-modal="true"
@@ -206,10 +210,12 @@ export function CharacterLifeModal(props: {
 
             <div className="grid gap-6 md:grid-cols-2">
               <section
-                aria-label="Design the assistant"
+                aria-label={
+                  pending ? "Design the assistant" : "The standing assistant"
+                }
                 className="rounded-xl border border-[#C9B98A] bg-white/50 p-4"
               >
-                {assistantDraft ? (
+                {pending && assistantDraft ? (
                   <CharacterCreator
                     roleLabel="Assistant"
                     value={assistantDraft}
@@ -218,6 +224,37 @@ export function CharacterLifeModal(props: {
                     portraitYear={year}
                     tenureStartYear={life.assistant.tenureStartYear}
                   />
+                ) : !pending ? (
+                  // The quiet-weeks opening stands for a look,
+                  // as the head broker's panel beside it states:
+                  // the assistant's standing portrait and the
+                  // rule, with no creator offered whose work the
+                  // page could not keep (bug sweep, Dec 28,
+                  // 2026 — the creator formerly stood live here,
+                  // and its edits were silently discarded at
+                  // the Close).
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="overflow-hidden rounded-t-[72px] rounded-b-2xl border border-[#C9B98A] bg-[#EFE6CE]">
+                      <BrokerPortrait
+                        appearance={appearanceForCharacter(
+                          life.assistant,
+                          year
+                        )}
+                        size={132}
+                      />
+                    </div>
+                    <p className="font-serif text-base font-bold text-[#121758]">
+                      Assistant
+                    </p>
+                    <p className="text-center text-xs leading-relaxed text-[#5A4A22]">
+                      {life.assistant.customization.displayName},{" "}
+                      {assistantRoleTitleForYear(year)},{" "}
+                      {characterAgeInYear(life.assistant, year)}, in the
+                      tenure that began in{" "}
+                      {life.assistant.tenureStartYear}. The look changes
+                      at a founding and at an era turn, and nowhere else.
+                    </p>
+                  </div>
                 ) : null}
               </section>
 

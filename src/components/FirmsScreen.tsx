@@ -7,6 +7,7 @@ import {
   type SavedFirmRecord,
 } from "../engine/saves";
 import type { GameState, LoadedEraData } from "../engine/types";
+import { useDialogFocus } from "./useDialogFocus";
 
 /**
  * Your Firms (Step 12 — Saves and Settings; register row R39):
@@ -221,45 +222,59 @@ export const FirmsScreen: React.FC<FirmsScreenProps> = ({
       </section>
 
       {confirming && (
-        <div
-          className="modal-backdrop"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="remove-firm-title"
-          aria-describedby="remove-firm-copy"
-        >
-          <div className="modal-sheet narrow">
-            <div className="modal-header">
-              <h2 id="remove-firm-title">Remove This Firm</h2>
-            </div>
-            <div className="modal-body">
-              <p id="remove-firm-copy">
-                Remove {confirming.state.firmName} from the book? The saved
-                record will be deleted, and the firm cannot be opened again.
-              </p>
-              <div className="title-actions">
-                <button
-                  type="button"
-                  className="btn-outline"
-                  onClick={() => setConfirmingId(null)}
-                >
-                  Keep the Firm
-                </button>
-                <button
-                  type="button"
-                  className="btn-danger"
-                  onClick={() => {
-                    onRemoveFirm(confirming.id);
-                    setConfirmingId(null);
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <RemoveFirmDialog
+          firmName={confirming.state.firmName}
+          onKeep={() => setConfirmingId(null)}
+          onRemove={() => {
+            onRemoveFirm(confirming.id);
+            setConfirmingId(null);
+          }}
+        />
       )}
     </main>
+  );
+};
+
+/**
+ * The removal confirmation: a modal in its own component, so
+ * it mounts with its opening and the modal focus discipline
+ * seats at that moment (bug sweep, Dec 28, 2026).
+ */
+const RemoveFirmDialog: React.FC<{
+  firmName: string;
+  onKeep: () => void;
+  onRemove: () => void;
+}> = ({ firmName, onKeep, onRemove }) => {
+  const dialogRef = useDialogFocus<HTMLDivElement>();
+  return (
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      className="modal-backdrop"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="remove-firm-title"
+      aria-describedby="remove-firm-copy"
+    >
+      <div className="modal-sheet narrow">
+        <div className="modal-header">
+          <h2 id="remove-firm-title">Remove This Firm</h2>
+        </div>
+        <div className="modal-body">
+          <p id="remove-firm-copy">
+            Remove {firmName} from the book? The saved record will be
+            deleted, and the firm cannot be opened again.
+          </p>
+          <div className="title-actions">
+            <button type="button" className="btn-outline" onClick={onKeep}>
+              Keep the Firm
+            </button>
+            <button type="button" className="btn-danger" onClick={onRemove}>
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

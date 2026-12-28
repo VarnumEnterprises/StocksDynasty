@@ -71,8 +71,10 @@ import {
 import {
   loadAutosaveMode,
   loadLinkOpenMode,
+  loadSoundMuted,
   saveAutosaveMode,
   saveLinkOpenMode,
+  saveSoundMuted,
   type AutosaveMode,
   type LinkOpenMode,
 } from "./engine/preferences";
@@ -180,7 +182,11 @@ export const App: React.FC = () => {
     EncyclopediaEntryRecord[] | null
   >(null);
   const [bookLoadFailed, setBookLoadFailed] = useState(false);
-  const [muted, setMuted] = useState(false);
+  // The sound standing (Step 12's preferences, completed by
+  // the bug sweep of Dec 28, 2026): the player's persisted
+  // choice, seated at the visit's opening like the cadence
+  // and the link destination beside it.
+  const [muted, setMuted] = useState<boolean>(() => loadSoundMuted());
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -202,6 +208,12 @@ export const App: React.FC = () => {
     followDevice();
     query.addEventListener("change", followDevice);
     return () => query.removeEventListener("change", followDevice);
+  }, []);
+
+  // The persisted sound standing seats the audio engine at
+  // the visit's opening, before the first note can sound.
+  useEffect(() => {
+    periodAudio.setMuted(loadSoundMuted());
   }, []);
 
   // The latest standing state, for the Every 15 Minutes
@@ -461,12 +473,20 @@ export const App: React.FC = () => {
     };
   }, [screen, gameState]);
 
-  // Layered Escape closing: Tier 1 Drawer first -> Focused Paper -> Tier 2 Folio
+  // Layered Escape closing, topmost first: Settings -> Tier 1
+  // Drawer -> Focused Paper -> Tier 2 Folio. (Settings joined
+  // the layering at the bug sweep of Dec 28, 2026: it formerly
+  // closed by its ✕ alone, and Escape fell through to the
+  // surface beneath it. The Link Destination view hears its
+  // own Escape in CitationLink, standing topmost of all.)
   useEffect(() => {
     if (screen !== "office") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (activeDrawer !== null) {
+      if (settingsOpen) {
+        e.preventDefault();
+        setSettingsOpen(false);
+      } else if (activeDrawer !== null) {
         e.preventDefault();
         setActiveDrawer(null);
       } else if (paperOpen) {
@@ -479,7 +499,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [screen, activeDrawer, paperOpen, activeFolio]);
+  }, [screen, settingsOpen, activeDrawer, paperOpen, activeFolio]);
 
   const closeAllOverlays = () => {
     setActiveDrawer(null);
@@ -528,6 +548,11 @@ export const App: React.FC = () => {
     const hydrated = ensureFullGameBooks(data, record.state);
     setActiveFirmId(record.id);
     setGameState(hydrated);
+    // The book and the save-failure standing are re-read at
+    // the opening, as at every write (bug sweep, Dec 28,
+    // 2026): the standing the office speaks is this firm's
+    // own, never another firm's failure carried across.
+    refreshBook();
     // A return visit (Step 13): the tour's resume offer stands
     // on this visit, once, where the walk stands unfinished.
     setReturnVisit(true);
@@ -1097,6 +1122,7 @@ export const App: React.FC = () => {
     const next = !muted;
     setMuted(next);
     periodAudio.setMuted(next);
+    saveSoundMuted(next);
   };
 
   if (loadError) {
@@ -1150,6 +1176,7 @@ export const App: React.FC = () => {
       <>
         <TitleScreen
           savedGame={book.firms[0]?.state ?? null}
+          saturdayCount={data.dates.length}
           onStartNew={() => setScreen("founding")}
           onContinueSaved={handleContinueSaved}
           onOpenFirms={() => setScreen("firms")}
@@ -1190,8 +1217,16 @@ export const App: React.FC = () => {
     return null;
   }
 
+  // Settings stands among the overlays for the office's
+  // keyboard: while the Settings page stands open, the
+  // office's shortcuts do not fire beneath it (bug sweep,
+  // Dec 28, 2026 — Space formerly advanced the calendar a
+  // week under the open Settings page).
   const hasActiveOverlay =
-    activeFolio !== null || activeDrawer !== null || paperOpen;
+    activeFolio !== null ||
+    activeDrawer !== null ||
+    paperOpen ||
+    settingsOpen;
   const hasOpenFolioOrPaper = activeFolio !== null || paperOpen;
   const drawerOpen = activeDrawer !== null;
 
@@ -1203,7 +1238,11 @@ export const App: React.FC = () => {
         muted={muted}
         reducedMotion={reducedMotion}
         toastMessage={toast}
-        saveFailureMessage={saveFailure ? SAVE_FAILURE_NOTICE : null}
+        saveFailureMessage={
+          saveFailure && saveFailure.firmId === activeFirmId
+            ? SAVE_FAILURE_NOTICE
+            : null
+        }
         pulseTick={pulseTick}
         hasActiveOverlay={hasActiveOverlay}
         onAdvanceCalendar={handleAdvanceCalendar}

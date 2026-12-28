@@ -16,6 +16,7 @@ import {
   advanceOneWeek,
   applyBeginAgain,
   applyCarryOn,
+  getVentureRaisableCents,
   createEmptyBankruptcyState,
   createEmptyFixtureState,
   getHoldingsSacrificeValueCents,
@@ -799,6 +800,121 @@ describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", ()
     }
   });
 
+  it("states the venture book in the judgment's raisable figure, the same figure Carry On settles by (bug sweep, Dec 28, 2026)", () => {
+    // A firm with no cash and no share holdings, whose only asset is
+    // a closed, unsettled venture holding marked at $1,000. The
+    // closing test counts the mark (the firm does not close), Carry
+    // On realizes it in full — and the judgment's own text must
+    // state it, or the choice of roads is made on a figure of $0.00.
+    const base = foundFirm("Standard");
+    let s: GameState = {
+      ...base,
+      cashCents: 0,
+      ventureBook: {
+        ...base.ventureBook,
+        holdings: [
+          {
+            ventureID: "probe-venture",
+            pledgedDate: "1926-01-02",
+            closed: true,
+            committedCents: 100000,
+            paidCents: 100000,
+            owingCents: 0,
+            landedStageIds: [],
+            feesCollectedCents: 0,
+            settledOutcomeCents: 0,
+            standingValueCents: 100000,
+            settled: false,
+            carriedForward: false,
+          },
+        ],
+      },
+    };
+    expect(getVentureRaisableCents(s)).toBe(100000);
+
+    // First unpayable settlement opens the watch; the second judges.
+    s = advanceOneWeek(data, s).state;
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    s = advanceOneWeek(data, s).state;
+    const judgment = s.bankruptcy.pendingJudgment;
+    expect(judgment).not.toBeNull();
+    expect(judgment?.closesFirm).toBe(false);
+
+    const notice = s.weekNotices.find((n) =>
+      n.text.includes("everything the firm can raise")
+    );
+    expect(notice).toBeDefined();
+    expect(notice?.text).toContain(
+      "everything the firm can raise comes to $1,000.00"
+    );
+
+    // Carry On settles by the stated figure: the $1,000 mark is
+    // raised entire, the wage priority is paid first from it, and
+    // what stands in the reduced firm's hand is the stated figure
+    // less exactly that priority — the two readings agree to the
+    // cent, as they did not when the text read $0.00.
+    const carried = applyCarryOn(data, s);
+    expect(carried.ok).toBe(true);
+    const priorityPaidCents =
+      100000 - carried.state.cashCents;
+    expect(priorityPaidCents).toBe(
+      (judgment?.salaryOwedCents ?? 0) + (judgment?.shareOwedCents ?? 0)
+    );
+    expect(carried.state.cashCents).toBeGreaterThan(0);
+  });
+
+  it("settles no corporate action into a closed key-client account (bug sweep, Dec 28, 2026)", () => {
+    // One account, two arms: open, it collects the Apex Lakes
+    // dividend of March 13, 1926; closed on the founding morning,
+    // its record stands frozen and the same dividend never lands.
+    // Before the fix the actions step alone of the book's steps
+    // settled closed accounts, so a closed client's cash grew for
+    // the rest of the century.
+    const arm = (closedDate: string | null) => {
+      const founded = foundFirm("Standard");
+      const first = founded.clientBook.keyClients[0]!;
+      let s: GameState = {
+        ...founded,
+        clientBook: {
+          ...founded.clientBook,
+          keyClients: founded.clientBook.keyClients.map((c) =>
+            c.id === first.id
+              ? {
+                  ...c,
+                  cashCents: 0,
+                  closedDate,
+                  holdings: {
+                    "apex-lakes-railway": {
+                      shares: 100,
+                      totalCostBasisCents: 0,
+                    },
+                  },
+                }
+              : c
+          ),
+        },
+      };
+      while (s.currentDate < "1926-03-20") {
+        s = advanceOneWeek(data, s).state;
+      }
+      return s.clientBook.keyClients.find((c) => c.id === first.id)!;
+    };
+
+    const open = arm(null);
+    const openDividend = open.history.find(
+      (e) => e.category === "dividend" && e.cashDeltaCents === 3725
+    );
+    expect(openDividend).toBeDefined();
+    expect(open.cashCents).toBeGreaterThanOrEqual(3725);
+
+    const closed = arm("1926-01-02");
+    expect(closed.cashCents).toBe(0);
+    expect(
+      closed.history.filter((e) => e.category === "dividend")
+    ).toEqual([]);
+    expect(closed.holdings["apex-lakes-railway"]?.shares).toBe(100);
+  });
+
   it("clears the watch when the firm can raise the owing again, and the next settlement pays the owing down entire", () => {
     const bought = executeFirmTrade(
       data,
@@ -1161,6 +1277,26 @@ describe("Stocks Dynasty Step 2 — Legacy Deduplication (register row R18)", ()
     const state = foundFirm();
     const migrated = ensureFullGameBooks(data, state);
     expect(migrated).toBe(state);
+  });
+
+  it("seats an off-chain save's index at the last chain morning on or before its own (bug sweep, Dec 28, 2026)", () => {
+    // The probe of the sweep's first suspicion, made standing:
+    // a save whose morning is no Saturday of the chain at all —
+    // June 8, 1930 was a Sunday — carrying a stale index from
+    // another seat. No save this build writes can carry such a
+    // date; met at the door, the index formerly stood stale
+    // and the next step settled from it.
+    const base = foundFirm();
+    const offChain: GameState = {
+      ...base,
+      currentDate: "1930-06-08",
+      previousDate: "1930-06-08",
+      dateIndex: 3,
+    };
+    const migrated = ensureFullGameBooks(data, offChain);
+    expect(data.dates[migrated.dateIndex]).toBe("1930-06-07");
+    const stepped = advanceOneWeek(data, migrated);
+    expect(stepped.state.currentDate).toBe("1930-06-14");
   });
 });
 

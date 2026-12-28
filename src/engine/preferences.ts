@@ -5,10 +5,11 @@
 // (app-wiring/lib/saves.dart) into this build's storage form:
 // one small record kept apart from the firm book, read and
 // written as one map of values, so a write for one choice never
-// erases another. It carries the autosave cadence (Decision 80)
-// and the link destination choice (Decision 57) — player-facing
-// records about how the app treats the player, none of them
-// game data, so none of them rides in a firm's save.
+// erases another. It carries the autosave cadence (Decision 80),
+// the link destination choice (Decision 57), and the sound
+// standing — player-facing records about how the app treats
+// the player, none of them game data, so none of them rides in
+// a firm's save.
 //
 // The encyclopedia foresight standing (Decision 247) is NOT
 // carried here: it stands under its own key beside the save,
@@ -99,5 +100,24 @@ export function loadLinkOpenMode(): LinkOpenMode {
 export function saveLinkOpenMode(mode: LinkOpenMode): void {
   const values = readPreferenceValues();
   values["linkOpenMode"] = mode;
+  writePreferenceValues(values);
+}
+
+/**
+ * The player's sound standing: the office's sound stands ON
+ * until the player turns it off on the Settings page, and the
+ * choice persists beside the cadence and the link destination
+ * (bug sweep, Dec 28, 2026 — sound was the one Settings choice
+ * that stood for the visit alone, and a player who turned it
+ * off was greeted by it again at the next visit).
+ */
+export function loadSoundMuted(): boolean {
+  return readPreferenceValues()["soundMuted"] === true;
+}
+
+/** Records the player's sound choice, keeping every other record standing. */
+export function saveSoundMuted(muted: boolean): void {
+  const values = readPreferenceValues();
+  values["soundMuted"] = muted;
   writePreferenceValues(values);
 }

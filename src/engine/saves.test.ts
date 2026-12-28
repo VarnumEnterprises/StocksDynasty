@@ -383,7 +383,8 @@ describe("Stocks Dynasty Step 12's pair — a failed write stands spoken", () =>
     // The refresh that follows every write reads the standing,
     // and the notice the office shows is the store's own words.
     expect(app).toContain("setSaveFailure(saveFailureStanding())");
-    expect(app).toContain("saveFailure ? SAVE_FAILURE_NOTICE : null");
+    expect(app).toContain("saveFailure && saveFailure.firmId === activeFirmId");
+    expect(app).toContain("? SAVE_FAILURE_NOTICE");
     const office = readFileSync(
       resolve(process.cwd(), "src/components/OfficeScreen.tsx"),
       "utf-8"

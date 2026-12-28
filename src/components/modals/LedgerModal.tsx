@@ -5,6 +5,7 @@ import {
   getNetWorthCents,
   getPackPriceUnit,
   getPriceOnDate,
+  getVentureRaisableCents,
   judgmentStands,
   settleWholeTransactionCents,
 } from "../../engine/marketEngine";
@@ -32,6 +33,7 @@ import {
   keyCapacityOf,
   pooledCapacityOf,
   rosterOf,
+  staffPoolStandsOn,
   staffingBoard,
 } from "../../engine/staffing";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
@@ -309,6 +311,9 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             Every movement of the house&apos;s cash stands written here
             as it landed — trades, dividends, payroll, and the
             settlements — the newest first.
+            {state.history.length > 140
+              ? ` The journal carries ${state.history.length} entries in all; the newest 140 stand on this page.`
+              : ""}
           </p>
           <table className="ledger-table">
           <thead>
@@ -412,7 +417,9 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           </h4>
           {board.length === 0 ? (
             <div className="notice-box">
-              Every candidate in the pool already stands on the roster.
+              {staffPoolStandsOn(state.currentDate)
+                ? "Every candidate in the pool already stands on the roster."
+                : "The board stands empty in this era: the candidate pool belongs to the game's first era, and no pool of this era's own stands gathered."}
             </div>
           ) : (
             <table className="ledger-table">
@@ -703,9 +710,14 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   ? ` and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
                   : ""}
                 , the cash stands at {formatMoney(judgment.cashCents)}, and
-                everything the firm can raise, its own holdings at sacrifice
-                prices, comes to{" "}
-                {formatMoney(judgment.cashCents + judgment.holdingsValueCents)}.
+                everything the firm can raise — its own holdings at sacrifice
+                prices and its ventures at their standing marks — comes to{" "}
+                {formatMoney(
+                  judgment.cashCents +
+                    judgment.holdingsValueCents +
+                    getVentureRaisableCents(state)
+                )}
+                .
                 Client money stands behind the wall of this house and is no
                 part of the settlement.
               </p>

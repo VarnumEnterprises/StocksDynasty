@@ -1,5 +1,6 @@
 import {
   ERA1_STAFF_CANDIDATES,
+  ERA1_STAFF_POOL_LAST_DATE,
   STAFFING_BOARD_SIZE,
   staffCandidateById,
 } from "../data/staffing";
@@ -272,12 +273,19 @@ export function firmSeedFor(state: GameState): string {
  * device, turning over as the months turn, and never offering
  * a broker the firm already holds. The board is derived,
  * never saved: the same firm in the same month is always
- * offered the same board, forever.
+ * offered the same board, forever. Outside the pool's own
+ * era the board stands empty — the pool is that era's people.
  */
+/** Whether any candidate pool stands on the board on a morning: the one pool the build carries is Era 1's, and it stands for Era 1's mornings alone. */
+export function staffPoolStandsOn(isoDate: string): boolean {
+  return isoDate <= ERA1_STAFF_POOL_LAST_DATE;
+}
+
 export function staffingBoard(
   state: GameState,
   isoDate: string
 ): { id: string; name: string; note: string }[] {
+  if (!staffPoolStandsOn(isoDate)) return [];
   const month = isoDate.slice(0, 7);
   const seed = firmSeedFor(state);
   const onStaff = new Set(rosterOf(state).brokers.map((b) => b.id));
@@ -315,6 +323,13 @@ export function hireBroker(
       state,
       ok: false,
       message: "No such candidate stands looking for a place.",
+    };
+  }
+  if (!staffPoolStandsOn(state.currentDate)) {
+    return {
+      state,
+      ok: false,
+      message: `${candidate.name} stood on the board in the pool's own era; that pool does not stand in this one.`,
     };
   }
   const staffing = rosterOf(state);
@@ -526,8 +541,15 @@ export function settleWeeklyPayroll(
   const totals = payrollOwingTotals(nextStaffing);
   const owingTotal = totals.salaryOwedCents + totals.shareOwedCents;
 
+  // The founding form is chosen on what this settlement carried,
+  // not on what remains owing after it: a share that fell due and
+  // was paid in full in the week is part of the week's payment,
+  // and the itemized form is the truthful one for it (bug sweep,
+  // Dec 28, 2026 — the after-settlement test called a paid share
+  // "salary" whenever it happened to clear).
+  const shareStoodThisWeek = lines.some((line) => line.shareDue > 0);
   let summary: string;
-  if (staffing.brokers.length === 1 && totals.shareOwedCents === 0) {
+  if (staffing.brokers.length === 1 && !shareStoodThisWeek) {
     // The founding line's standing forms, kept word for word:
     // a one-broker firm with no share standing reads exactly
     // as the single-line settlement read.

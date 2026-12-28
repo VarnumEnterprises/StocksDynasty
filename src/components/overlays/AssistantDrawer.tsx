@@ -17,10 +17,12 @@ import {
   KEY_CLIENTS_PER_BROKER,
   brokerIdOfPooled,
   brokerOverCapacity,
+  brokerPayRuleOn,
   keyLoadForBroker,
   pooledCapacityOf,
   rosterOf,
 } from "../../engine/staffing";
+import { negotiatedRatesStanding } from "../../engine/commissions";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
 import type { GameState, LoadedEraData } from "../../engine/types";
 import { BrokerPortrait } from "../BrokerPortrait";
@@ -98,6 +100,12 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   // from real state, and the strain stated in her own words
   // where it stands.
   const staffing = rosterOf(state);
+  // The firm's standing weekly salary bill, read from the
+  // roster and the pay rule in force, as the office rail reads
+  // it (bug sweep, Dec 28, 2026).
+  const weeklySalaryBillCents =
+    brokerPayRuleOn(state.currentDate).weeklySalaryCents *
+    staffing.brokers.length;
   const staffSentence = `The staff stands at ${staffing.brokers.length}: ${staffing.brokers
     .map((broker) => {
       const load = keyLoadForBroker(state.clientBook, broker.id);
@@ -224,7 +232,9 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
             </div>
             <div className="slip-row">
               <span>Weekly Office Payroll</span>
-              <strong>$10.00 / Saturday</strong>
+              <strong>
+                {formatMoney(weeklySalaryBillCents)} / Saturday + Book Shares
+              </strong>
             </div>
           </div>
 
@@ -267,12 +277,22 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
               term="Fractional Eighths"
               onOpenConcept={onOpenConcept}
             />{" "}
-            and settles under the 1924 to 1937{" "}
-            <ConceptLink
-              term="Fixed Exchange Commission"
-              onOpenConcept={onOpenConcept}
-            />{" "}
-            schedule.
+            and settles under the commission schedule in force on the
+            morning —{" "}
+            {negotiatedRatesStanding(state.currentDate) ? (
+              "negotiated rates, in force since May 1, 1975"
+            ) : (
+              <>
+                the{" "}
+                <ConceptLink
+                  term="Fixed Exchange Commission"
+                  onOpenConcept={onOpenConcept}
+                />{" "}
+                schedule, fixed until May 1, 1975 and negotiated from
+                that morning
+              </>
+            )}
+            .
           </p>
           <p className="assistant-guidance-copy">
             Watch the Morning Paper for quarterly{" "}
