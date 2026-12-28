@@ -1210,6 +1210,16 @@ export interface GameState {
   radioPurchasedDate: string | null;
   /** The firm's roster of brokers (Step 7 — Staffing and Broker Pay; Decisions 34, 93): the head broker and every hire, each a payroll line of their own. */
   staffing: StaffingState;
+  /**
+   * The month the capacity judgment stands seated at, as
+   * "YYYY-MM" (Decision 34): the judgment's whole clock, seated
+   * at the founding and read in the weekly step's chain. Written
+   * only when set — a save written before the judgment stood
+   * carries none, reads as unseated, and seats its standing
+   * month silently at the save door, so no firm is ever judged
+   * for a month behind itself.
+   */
+  lastCapacityMonthKey?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */

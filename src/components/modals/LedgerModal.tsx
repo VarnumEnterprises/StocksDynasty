@@ -23,9 +23,14 @@ import {
   rivalStandingWord,
 } from "../../engine/socialBooks";
 import {
+  KEY_CLIENTS_PER_BROKER,
+  POOLED_CLIENTS_PER_BROKER,
   brokerIdOfAccount,
   brokerIdOfPooled,
+  brokerOverCapacity,
   brokerPayRuleOn,
+  keyCapacityOf,
+  pooledCapacityOf,
   rosterOf,
   staffingBoard,
 } from "../../engine/staffing";
@@ -115,6 +120,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (shareOwed > 0) parts.push(`${formatMoney(shareOwed)} share`);
     return parts.join(" · ");
   };
+  // The capacity standing (Decision 34; the figures Gregory
+  // settled Dec 28, 2026): the books read against the staff
+  // that serves them, and the strain stated in words where it
+  // stands — the monthly judgment's own facts, read live.
+  const openKeyCount = state.clientBook.keyClients.filter(
+    (account) => account.closedDate === null
+  ).length;
+  const pooledOverCapacity =
+    state.clientBook.pooled.clientCount > pooledCapacityOf(staffing);
 
   const unit = getPackPriceUnit(data, state.currentDate);
   const holdingsValue = getHoldingsMarketValueCents(
@@ -350,7 +364,12 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                     <strong>{broker.name}</strong>
                     {broker.isHeadBroker ? " · Head Broker" : " · Broker"}
                   </td>
-                  <td>{bookServedLine(broker.id)}</td>
+                  <td>
+                    {bookServedLine(broker.id)}
+                    {brokerOverCapacity(state.clientBook, broker.id)
+                      ? ` The book stands over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+                      : ""}
+                  </td>
                   <td className="num">
                     {formatMoney(broker.periodCommissionCents)}
                   </td>
@@ -361,6 +380,21 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               ))}
             </tbody>
           </table>
+
+          <h4 style={{ margin: "18px 0 6px" }}>Client Capacity</h4>
+          <p style={{ margin: "0 0 6px" }}>
+            One broker serves {KEY_CLIENTS_PER_BROKER} key clients well,
+            and {POOLED_CLIENTS_PER_BROKER} pooled clients stand to a
+            broker. The staff serves {keyCapacityOf(staffing)} key
+            clients and {pooledCapacityOf(staffing)} pooled:{" "}
+            {openKeyCount} key{" "}
+            {openKeyCount === 1 ? "client stands" : "clients stand"} open,
+            and the pooled book counts{" "}
+            {state.clientBook.pooled.clientCount}.
+            {pooledOverCapacity
+              ? " The pooled book stands larger than the staff can serve well, and clients drift away at the month's judgment."
+              : ""}
+          </p>
 
           <h4 style={{ margin: "18px 0 6px" }}>
             Looking For A Place — This Month's Board
