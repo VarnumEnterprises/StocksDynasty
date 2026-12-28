@@ -15,6 +15,8 @@ import type { GameState } from "../engine/types";
 interface TitleScreenProps {
   /** The most recently saved firm's save, or null where the book holds none. */
   savedGame: GameState | null;
+  /** The chained century's Saturday count, read from the loaded packs themselves — the Ledger's own source (bug sweep, Dec 28, 2026: the title formerly carried a stale literal, short by fifty-five). */
+  saturdayCount: number;
   onStartNew: () => void;
   onContinueSaved: () => void;
   onOpenFirms: () => void;
@@ -23,6 +25,7 @@ interface TitleScreenProps {
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   savedGame,
+  saturdayCount,
   onStartNew,
   onContinueSaved,
   onOpenFirms,
@@ -98,8 +101,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
 
         <p className="title-footer-note">
-          Nine Era Packs Chained (5,215 Saturdays, 1926–2026) · Strict Era
-          Truth · Zero Future Prices or Headlines Shown
+          Nine Era Packs Chained ({saturdayCount.toLocaleString("en-US")}{" "}
+          Saturdays, 1926–2026) · Strict Era Truth · Zero Future Prices or
+          Headlines Shown
         </p>
       </section>
     </main>

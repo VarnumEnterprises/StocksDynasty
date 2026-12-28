@@ -6,6 +6,7 @@ import {
   type AutosaveMode,
   type LinkOpenMode,
 } from "../engine/preferences";
+import { useDialogFocus } from "./useDialogFocus";
 
 /**
  * The Settings page (Step 12 — Saves and Settings; register
@@ -90,8 +91,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleMute,
   onClose,
 }) => {
+  const dialogRef = useDialogFocus<HTMLDivElement>();
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"

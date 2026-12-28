@@ -113,7 +113,7 @@ const SURFACE_FIRST_LAYER: Array<{
     file: "src/components/FirmsScreen.tsx",
     markers: [
       "Every firm in the book, most recently saved first.",
-      "Remove {confirming.state.firmName} from the book?",
+      "Remove {firmName} from the book?",
     ],
   },
   {

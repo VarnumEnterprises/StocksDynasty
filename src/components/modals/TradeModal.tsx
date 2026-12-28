@@ -42,6 +42,7 @@ import {
   writeOptionCall,
   type InstrumentResult,
 } from "../../engine/marketEngine";
+import { negotiatedRatesStanding } from "../../engine/commissions";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
@@ -301,7 +302,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   return (
     <DeskFolioShell
       title="Trading Floor · Order Execution"
-      subtitle="Saturday Closing Quotations · 1924–1937 Fixed Exchange Commissions"
+      subtitle={`Saturday Closing Quotations · ${
+        negotiatedRatesStanding(today)
+          ? "Negotiated Exchange Commissions"
+          : "Fixed Exchange Commissions"
+      }`}
       titleId="trade-folio-title"
       state={state}
       drawerOpen={drawerOpen}

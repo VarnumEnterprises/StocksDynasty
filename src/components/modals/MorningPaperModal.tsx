@@ -7,6 +7,7 @@ import {
 import { formatDateLong, formatDateMedium } from "../../engine/formatting";
 import { rivalStandingWord } from "../../engine/socialBooks";
 import type { GameState, LoadedEraData } from "../../engine/types";
+import { useDialogFocus } from "../useDialogFocus";
 
 interface MorningPaperModalProps {
   data: LoadedEraData;
@@ -29,9 +30,12 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
   const currentEvent = packEvents.find(
     (ev) => ev.isoDate === state.currentDate
   );
+  const dialogRef = useDialogFocus<HTMLDivElement>();
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className={`modal-backdrop ${drawerOpen ? "with-side-drawer" : ""}`}
       role="dialog"
       aria-modal="true"

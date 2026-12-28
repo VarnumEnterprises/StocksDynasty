@@ -18,7 +18,7 @@ import {
   assistantProfileFor,
   headBrokerAppearanceFor,
 } from "../engine/characters";
-import { rosterOf } from "../engine/staffing";
+import { brokerPayRuleOn, rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
@@ -123,6 +123,16 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     () => getNetWorthCents(data, state),
     [data, state]
   );
+
+  // The firm's standing weekly salary bill, read from the
+  // roster and the pay rule in force — the salary stands at
+  // the rule's figure for EACH broker, and each broker's share
+  // of their own book's commissions stands beside it (bug
+  // sweep, Dec 28, 2026: the rail formerly named one broker's
+  // salary as the firm's whole payroll, whatever the roster).
+  const payRule = brokerPayRuleOn(state.currentDate);
+  const weeklySalaryBillCents =
+    payRule.weeklySalaryCents * rosterOf(state).brokers.length;
 
   const crashActive = isCrashPeriod(state.currentDate);
   const mood = getMarketMood(state.currentDate);
@@ -855,7 +865,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           </div>
           <div className="foot-stat">
             <span>Payroll</span>
-            <strong>$10.00 / wk</strong>
+            <strong>
+              {formatMoney(weeklySalaryBillCents)} / wk + Book Shares
+            </strong>
           </div>
           <div className="foot-stat">
             <span>Firm Net Worth</span>
