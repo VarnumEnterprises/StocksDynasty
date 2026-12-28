@@ -1324,10 +1324,10 @@ describe("Stocks Dynasty Step 3 — Fixture Economics (register rows R6/R7, Deci
     ).toBe(true);
   });
 
-  it("accrues an unpaid month as owing the Bankruptcy Road reads: the watch opens on the rent owing beside the payroll owing, and the judgment record carries both parts (Decisions 194, 253)", () => {
+  it("accrues an unpaid month as owing on the fixture book's own track: the road's trigger reads the payroll owing alone, and a judgment the payroll lands carries the rent part on its record (Decisions 194, 253; Gregory's ruling, Dec 27, 2026)", () => {
     // A firm with cash for the January payrolls and part of the
     // first rent: the rent shortfall stands owing, and the road
-    // reads it.
+    // does not read it.
     let s = foundFirm("Standard");
     s = stepTo(s, "1927-01-08");
     s = leaseTransLux(s).state;
@@ -1342,18 +1342,23 @@ describe("Stocks Dynasty Step 3 — Fixture Economics (register rows R6/R7, Deci
     expect(s.fixtures.leaseOwedCents).toBe(500);
     expect(s.fixtures.leaseUnpaidRun).toBe(1);
     expect(s.bankruptcy.payrollOwedCents).toBe(1000);
-    // The road read the rent owing on its own: at the February 5
-    // settlement the payroll owing stood at nothing, the rent
-    // owing at $5.00, and the grace watch opened on the rent
-    // alone. The February 12 settlement — the second unpayable
-    // settlement, its payroll now unpaid entire — landed the
-    // judgment, and the judgment record carries the rent part by
-    // name beside the payroll part.
+    // The rent owing opened no watch: at the February 5
+    // settlement the payroll owing stood at nothing, and the road
+    // stood quiet with $5.00 of rent owing in the book. The watch
+    // opened on the payroll alone at February 12 — the first
+    // unpayable payroll settlement — and no judgment stands yet.
+    expect(s.bankruptcy.pendingJudgment).toBeNull();
+    expect(s.bankruptcy.owingWatchSince).toBe("1927-02-12");
+    // The February 19 payroll goes unpaid too — the second
+    // unpayable payroll settlement — and the judgment lands on
+    // the payroll owing alone, its record carrying the rent part
+    // by name beside the payroll part.
+    s = stepTo(s, "1927-02-19");
     const judgment = s.bankruptcy.pendingJudgment;
     expect(judgment).not.toBeNull();
-    expect(judgment?.judgedOn).toBe("1927-02-12");
+    expect(judgment?.judgedOn).toBe("1927-02-19");
     expect(judgment?.leaseOwedCents).toBe(500);
-    expect(judgment?.salaryOwedCents).toBe(1000);
+    expect(judgment?.salaryOwedCents).toBe(2000);
   });
 
   it("runs the cut-off on its own track: three consecutive settlements closing with rent owing end the Trans-Lux lease, the ticker service stands, and the owing is never forgiven (Decision 194)", () => {
