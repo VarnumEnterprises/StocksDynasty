@@ -230,7 +230,12 @@ describe("Family 9, Item 1 — the Firm's Own Website", () => {
 
 /* ---------- Item 2: the portal's patience ---------- */
 
-const echoActions: BookActionApplier = (_kind, holdings, cashInCents) => ({
+const echoActions: BookActionApplier = (
+  _data,
+  _bookName,
+  holdings,
+  cashInCents
+) => ({
   holdings,
   cashCents: cashInCents,
   dividendsCents: 0,
