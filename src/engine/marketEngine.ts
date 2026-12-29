@@ -40,6 +40,7 @@ import {
   HEAD_BROKER_ID,
   HEAD_BROKER_NAME,
   brokerPayRuleOn,
+  createEmptyBrokerActivity,
   createStaffingState,
   firmSeedFor,
   reconcileStaffingCapacity,
@@ -49,6 +50,7 @@ import {
   wageClaimsFromRoster,
   wagePriorityClaimCents,
 } from "./staffing";
+import { reconcileBrokerAutonomy } from "./brokerAutonomy";
 import {
   acceptCircleMeeting,
   circleInvestorById,
@@ -2080,6 +2082,10 @@ export function createNewGame(
     // month seats silently, so the firm is judged first at the
     // turning of the next month, on the book as it then stands.
     lastCapacityMonthKey: firstDate.slice(0, 7),
+    // The brokers' work's clock (Decision 262): no morning
+    // stands worked at the founding — the first week's step
+    // works the first week's books.
+    lastBrokerWorkDate: null,
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2887,7 +2893,7 @@ export function advanceOneWeek(
     state.bankruptcy ?? createEmptyBankruptcyState();
   const payroll = settleWeeklyPayroll(state, toDate);
   let nextCash = payroll.cashCents;
-  const nextStaffing = payroll.staffing;
+  let nextStaffing = payroll.staffing;
   const nextPayrollOwedCents = payroll.salaryOwedCents;
   const nextPayrollShareOwedCents = payroll.shareOwedCents;
   const nextSalaries =
@@ -2948,7 +2954,7 @@ export function advanceOneWeek(
     toDate
   );
   nextCash = firmBook.cashCents;
-  const nextHoldings = firmBook.holdings;
+  let nextHoldings = firmBook.holdings;
   const nextDividends =
     state.cumulativeDividendsCents + firmBook.dividendsCents;
   newFirmEntries.push(...firmBook.entries);
@@ -3019,6 +3025,63 @@ export function advanceOneWeek(
         : `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`,
     });
   }
+
+  // 4c. The brokers' own work (Decision 262; Gregory's ruling,
+  // Dec 29, 2026): the prices stand for the week and the Client
+  // Book stands reconciled and judged, and the hired brokers
+  // work the books seated with them — and the firm book, where
+  // the player has assigned a broker to it — through the same
+  // trade doors the player's hand settles through, bound here.
+  // The work is idempotent by its morning, as the capacity
+  // judgment is by its month: a morning already worked is
+  // never worked twice. The commissions the client work earns
+  // land in the week's cash and accrue to the serving brokers'
+  // tallies on the roster the payroll settled at step 1 — the
+  // share on them falls due at next week's settlement, as any
+  // commission's does — and the firm trades settle on the
+  // week's holdings ahead of the desks that read them.
+  const autonomyFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    history: state.history,
+  };
+  const autonomyStep = reconcileBrokerAutonomy(
+    data,
+    autonomyFactsState,
+    toDate,
+    {
+      quoteOn: (companyID) => getPriceQuoteOnDate(data, companyID, toDate),
+      settleCents: (priceCount, shares, unit) =>
+        settleWholeTransactionCents(priceCount, shares, unit),
+      commissionCentsOn: (doorState, companyID, shares) => {
+        const quote = getPriceQuoteOnDate(data, companyID, toDate);
+        return quote
+          ? houseCommissionOn(
+              quote.count,
+              shares,
+              quote.unit,
+              toDate,
+              doorState.commissionRatePercent ?? 100
+            ).cents
+          : null;
+      },
+      placeKeyClientTrade: (doorState, clientId, companyID, side, shares) =>
+        placeKeyClientTrade(data, doorState, clientId, companyID, side, shares),
+      executeFirmTrade: (doorState, companyID, side, shares) =>
+        executeFirmTrade(data, doorState, companyID, side, shares),
+    }
+  );
+  nextCash = autonomyStep.cashCents;
+  nextHoldings = autonomyStep.holdings;
+  nextClientBook = autonomyStep.clientBook;
+  nextStaffing = autonomyStep.staffing;
+  newFirmEntries.push(...autonomyStep.firmEntries);
+  newNotices.push(...autonomyStep.notices);
 
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
@@ -3186,10 +3249,24 @@ export function advanceOneWeek(
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
       firmBook.realizedGainsCents +
-      instrumentsStep.realizedGainsDeltaCents,
+      instrumentsStep.realizedGainsDeltaCents +
+      autonomyStep.firmRealizedDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
+    // The brokers' work's counters (Decision 262): the client
+    // commissions the week's work earned, the commissions the
+    // firm paid on its firm-book work, and the trades that
+    // work settled — each the step's own delta on the standing
+    // counter, as the instruments settlement's stands above.
+    cumulativeClientCommissionsCents:
+      state.cumulativeClientCommissionsCents +
+      autonomyStep.clientCommissionsDeltaCents,
+    cumulativeCommissionsPaidCents:
+      state.cumulativeCommissionsPaidCents +
+      autonomyStep.firmCommissionsPaidDeltaCents,
+    tradesSettled: state.tradesSettled + autonomyStep.tradesSettledDelta,
     staffing: nextStaffing,
     lastCapacityMonthKey: capacityStep.monthKey,
+    lastBrokerWorkDate: autonomyStep.lastBrokerWorkDate,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -5191,6 +5268,40 @@ export function ensureFullGameBooks(
     next = {
       ...next,
       lastCapacityMonthKey: next.currentDate.slice(0, 7),
+    };
+  }
+  // Decision 262 — the brokers' own work (Gregory's ruling,
+  // Dec 29, 2026): a save written before the brokers worked
+  // their books carries no firm-book assignment on any
+  // broker, no activity record, and no worked-week mark. The
+  // door seats the established defaults entire: every broker
+  // stands unassigned — no broker is made an assignee behind
+  // the player's back — with an empty record of work, and the
+  // mark seats at the honest never (null), the weekly chain
+  // working each morning once as it reaches it and no week
+  // behind the save standing worked twice, the chain's own
+  // forward motion being the guard. No cent moves and no
+  // order is worked at the seating: the save's books stand
+  // exactly as the save left them, and the brokers' first
+  // work falls at the next week's step. A save already
+  // carrying the fields passes untouched, field for field.
+  if (
+    next.lastBrokerWorkDate === undefined ||
+    next.staffing.brokers.some(
+      (broker) =>
+        broker.firmBookAssigned === undefined || broker.activity === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      lastBrokerWorkDate: next.lastBrokerWorkDate ?? null,
+      staffing: {
+        brokers: next.staffing.brokers.map((broker) => ({
+          ...broker,
+          firmBookAssigned: broker.firmBookAssigned ?? false,
+          activity: broker.activity ?? createEmptyBrokerActivity(),
+        })),
+      },
     };
   }
   return next;

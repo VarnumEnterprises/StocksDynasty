@@ -6,6 +6,8 @@ import {
 } from "../data/staffing";
 import { formatMoney } from "./formatting";
 import type {
+  BrokerActivityRecord,
+  BrokerWeekActivity,
   ClientBookState,
   ClientTemperament,
   ConductDriver,
@@ -42,6 +44,14 @@ import type {
  * share parts, paid first at the next settlement. The period's
  * tallies read to zero either way — settled into pay or into
  * owing, never carried twice.
+ *
+ * Since Decision 262 (Dec 29, 2026) this module also carries
+ * the record of the brokers' own work: the firm-book
+ * assignment the player sets, and the running activity
+ * record the week's work folds into. The work itself — the
+ * judgment and the orders — stands in brokerAutonomy.ts;
+ * what stands here is the roster's part of it, as the roster
+ * stands here entire.
  */
 
 /** The head broker's roster id: the founding entry of every roster, and the book every account stands in until hires divide it. */
@@ -275,6 +285,8 @@ export function createStaffingState(foundingDate: string): StaffingState {
         periodCommissionCents: 0,
         salaryOwedCents: 0,
         shareOwedCents: 0,
+        firmBookAssigned: false,
+        activity: createEmptyBrokerActivity(),
       },
     ],
   };
@@ -513,6 +525,8 @@ export function hireBroker(
             periodCommissionCents: 0,
             salaryOwedCents: 0,
             shareOwedCents: 0,
+            firmBookAssigned: false,
+            activity: createEmptyBrokerActivity(),
           },
         ],
       },
@@ -613,6 +627,147 @@ export function seatPooledBook(
     message: broker.isHeadBroker
       ? "The pooled book stands in the head broker's book."
       : `The pooled book stands in ${broker.name}'s book.`,
+  };
+}
+
+/* ==================== THE BROKERS' OWN WORK (Decision 262) ==================== */
+
+/**
+ * The weeks of a broker's own work the running record keeps
+ * (Decision 262): half a year of Mondays' evidence stands on
+ * the Staffing tab; the lifetime tallies carry the rest of
+ * the century. A record-keeping figure, not a balance
+ * figure — TUNING of the shelf, not of the work.
+ */
+export const BROKER_ACTIVITY_WEEKS_KEPT = 26;
+
+/** An empty activity record: the standing of a broker who has never worked a book, and the default the save door seats on a roster written before the ruling. */
+export function createEmptyBrokerActivity(): BrokerActivityRecord {
+  return {
+    ordersWorked: 0,
+    clientOrdersWorked: 0,
+    firmOrdersWorked: 0,
+    commissionEarnedCents: 0,
+    lastWorkedDate: null,
+    weeks: [],
+  };
+}
+
+/**
+ * The broker's activity record, read defensively in the
+ * roster's standing manner: a roster entry that reaches a
+ * reader without its record (a save the door has not yet
+ * passed) reads as an empty record. The door in
+ * ensureFullGameBooks is the one road that seats a real
+ * record onto an old save; this guard invents no work and
+ * moves no cent.
+ */
+export function brokerActivityOf(broker: StaffBroker): BrokerActivityRecord {
+  return broker.activity ?? createEmptyBrokerActivity();
+}
+
+/** Whether the player has assigned this broker to work the firm book (Decision 262): the written flag, absent reading as unassigned — and never read for the head broker, whose hand on the firm book is the player's own. */
+export function brokerWorksFirmBook(broker: StaffBroker): boolean {
+  return !broker.isHeadBroker && broker.firmBookAssigned === true;
+}
+
+/**
+ * Folds one week's work into one broker's running record
+ * (Decision 262): the lifetime tallies take the week's
+ * orders and commissions entire, the week's line stands at
+ * the head of the recent weeks, and the shelf keeps its
+ * standing count. A week in which the broker settled
+ * nothing writes nothing — the record is a record of work,
+ * and an idle week is not work. Called by the autonomy step
+ * alone, once per broker per worked week.
+ */
+export function recordBrokerWork(
+  staffing: StaffingState,
+  brokerId: string,
+  week: BrokerWeekActivity
+): StaffingState {
+  if (week.ordersWorked <= 0) return staffing;
+  return {
+    brokers: staffing.brokers.map((broker) => {
+      if (broker.id !== brokerId) return broker;
+      const record = brokerActivityOf(broker);
+      return {
+        ...broker,
+        activity: {
+          ordersWorked: record.ordersWorked + week.ordersWorked,
+          clientOrdersWorked:
+            record.clientOrdersWorked + week.clientOrdersWorked,
+          firmOrdersWorked: record.firmOrdersWorked + week.firmOrdersWorked,
+          commissionEarnedCents:
+            record.commissionEarnedCents + week.commissionEarnedCents,
+          lastWorkedDate: week.date,
+          weeks: [week, ...record.weeks].slice(
+            0,
+            BROKER_ACTIVITY_WEEKS_KEPT
+          ),
+        },
+      };
+    }),
+  };
+}
+
+/**
+ * Assigns one hired broker to work the firm book, or stands
+ * the broker down from it, at the player's hand (Decision
+ * 262): the ruling's one control over the brokers' autonomy,
+ * seated beside the seating of the client books it stands
+ * beside in kind. The assignment moves no money and works
+ * no order at the act — the broker's hand falls on the firm
+ * book at the week's step, under the same judgment the
+ * client books are worked by. The head broker takes no
+ * assignment: the firm book is already in the head broker's
+ * hand, and that hand is the player's.
+ */
+export function setBrokerFirmBookAssignment(
+  state: GameState,
+  brokerId: string,
+  assigned: boolean
+): { state: GameState; ok: boolean; message: string } {
+  const broker = staffBrokerFor(rosterOf(state), brokerId);
+  if (!broker) {
+    return {
+      state,
+      ok: false,
+      message: "No such broker stands on the roster.",
+    };
+  }
+  if (broker.isHeadBroker) {
+    return {
+      state,
+      ok: false,
+      message:
+        "The firm book stands in the head broker's own hand already: no assignment is written for it.",
+    };
+  }
+  if (brokerWorksFirmBook(broker) === assigned) {
+    return {
+      state,
+      ok: false,
+      message: assigned
+        ? `${broker.name} already stands assigned to the firm book.`
+        : `${broker.name} does not stand assigned to the firm book.`,
+    };
+  }
+  return {
+    state: {
+      ...state,
+      staffing: {
+        brokers: rosterOf(state).brokers.map((entry) =>
+          entry.id === brokerId
+            ? { ...entry, firmBookAssigned: assigned }
+            : entry
+        ),
+      },
+    },
+    ok: true,
+    message: assigned
+      ? `${broker.name} stands assigned to the firm book: the broker will work it at the week's step, beside the broker's own client book.`
+      : `${broker.name} stands down from the firm book: the broker's work is the client book alone from here.`,
   };
 }
 

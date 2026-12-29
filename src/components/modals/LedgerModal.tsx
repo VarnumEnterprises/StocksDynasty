@@ -35,10 +35,12 @@ import {
 import {
   KEY_CLIENTS_PER_BROKER,
   POOLED_CLIENTS_PER_BROKER,
+  brokerActivityOf,
   brokerIdOfAccount,
   brokerIdOfPooled,
   brokerOverCapacity,
   brokerPayRuleOn,
+  brokerWorksFirmBook,
   keyCapacityOf,
   pooledCapacityOf,
   rosterOf,
@@ -65,6 +67,8 @@ interface LedgerModalProps {
   onHireBroker: (candidateId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
+  /** The firm-book assignment (Decision 262): the player's one control over the brokers' own work, seated in the Staffing tab beside the seating of the books. */
+  onSetBrokerFirmBookAssignment: (brokerId: string, assigned: boolean) => void;
   onOpenCircle: () => void;
   onOpenRivals: () => void;
   onClose: () => void;
@@ -87,6 +91,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onHireBroker,
   onSeatKeyClient,
   onSeatPooled,
+  onSetBrokerFirmBookAssignment,
   onOpenCircle,
   onOpenRivals,
   onClose,
@@ -148,6 +153,35 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (salaryOwed > 0) parts.push(`${formatMoney(salaryOwed)} salary`);
     if (shareOwed > 0) parts.push(`${formatMoney(shareOwed)} share`);
     return parts.join(" · ");
+  };
+  // The brokers' own work (Decision 262): the running record
+  // each broker's hand has made — the orders settled by that
+  // hand and the commissions they earned the firm — read off
+  // the roster's activity records, in plain words.
+  const brokerWorkLine = (brokerId: string): string => {
+    const broker = staffing.brokers.find((b) => b.id === brokerId);
+    if (!broker) return "";
+    const record = brokerActivityOf(broker);
+    if (record.ordersWorked <= 0) {
+      return "No orders settled by the broker's own hand yet.";
+    }
+    const parts = [
+      `${record.ordersWorked} ${record.ordersWorked === 1 ? "order" : "orders"} settled by the broker's own hand`,
+    ];
+    if (record.clientOrdersWorked > 0) {
+      parts.push(
+        `${record.clientOrdersWorked} on the client book, earning ${formatMoney(record.commissionEarnedCents)} in commissions for the firm`
+      );
+    }
+    if (record.firmOrdersWorked > 0) {
+      parts.push(`${record.firmOrdersWorked} on the firm book`);
+    }
+    if (record.lastWorkedDate) {
+      parts.push(
+        `last at work ${formatDateMedium(record.lastWorkedDate)}`
+      );
+    }
+    return `${parts.join(" · ")}.`;
   };
   // The capacity standing (Decision 34; the figures Gregory
   // settled Dec 28, 2026): the books read against the staff
@@ -418,6 +452,53 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   </td>
                   <td className="num">
                     {owingLine(broker.salaryOwedCents, broker.shareOwedCents)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h4 style={{ margin: "18px 0 6px" }}>The Brokers' Own Work</h4>
+          <p style={{ margin: "0 0 6px" }}>
+            Every hired broker works the client book seated with the
+            broker at the week's step — the trades settled by that
+            hand, at the house commission, with the broker's share
+            read at the payroll as any commission's is. A broker
+            assigned to the firm book works it beside the client
+            book; the assignment is yours to give and to take back.
+          </p>
+          <table className="ledger-table">
+            <tbody>
+              {staffing.brokers.map((broker) => (
+                <tr key={broker.id}>
+                  <td>
+                    <strong>{broker.name}</strong>
+                    <div>{brokerWorkLine(broker.id)}</div>
+                  </td>
+                  <td className="num">
+                    {broker.isHeadBroker ? (
+                      "The firm book stands in the head broker's own hand."
+                    ) : brokerWorksFirmBook(broker) ? (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={() =>
+                          onSetBrokerFirmBookAssignment(broker.id, false)
+                        }
+                      >
+                        Stand Down from the Firm Book
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={() =>
+                          onSetBrokerFirmBookAssignment(broker.id, true)
+                        }
+                      >
+                        Assign to the Firm Book
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
