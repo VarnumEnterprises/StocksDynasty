@@ -18,7 +18,7 @@ import {
   assistantProfileFor,
   headBrokerAppearanceFor,
 } from "../engine/characters";
-import { rosterOf } from "../engine/staffing";
+import { brokerPayRuleOn, rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
@@ -48,6 +48,8 @@ interface OfficeScreenProps {
   muted: boolean;
   reducedMotion: boolean;
   toastMessage: string | null;
+  /** The plain words of a standing save failure (Step 12's pair, part two), or null where the last write landed. Unlike the toast, the line stands until a write lands and clears it. */
+  saveFailureMessage: string | null;
   pulseTick: number;
   hasActiveOverlay: boolean;
   onAdvanceCalendar: () => void;
@@ -77,6 +79,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   muted,
   reducedMotion,
   toastMessage,
+  saveFailureMessage,
   pulseTick,
   hasActiveOverlay,
   onAdvanceCalendar,
@@ -120,6 +123,16 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     () => getNetWorthCents(data, state),
     [data, state]
   );
+
+  // The firm's standing weekly salary bill, read from the
+  // roster and the pay rule in force — the salary stands at
+  // the rule's figure for EACH broker, and each broker's share
+  // of their own book's commissions stands beside it (bug
+  // sweep, Dec 28, 2026: the rail formerly named one broker's
+  // salary as the firm's whole payroll, whatever the roster).
+  const payRule = brokerPayRuleOn(state.currentDate);
+  const weeklySalaryBillCents =
+    payRule.weeklySalaryCents * rosterOf(state).brokers.length;
 
   const crashActive = isCrashPeriod(state.currentDate);
   const mood = getMarketMood(state.currentDate);
@@ -514,6 +527,16 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           {toastMessage && <div className="office-toast">{toastMessage}</div>}
         </div>
 
+        {/* The save failure's standing line (Step 12's pair,
+            part two): spoken in plain words from the moment a
+            write fails, and standing — where the toast comes
+            and goes — until a write lands and clears it. */}
+        {saveFailureMessage && (
+          <div className="office-save-notice" role="alert">
+            {saveFailureMessage}
+          </div>
+        )}
+
         <div className="office-stage">
           <React.Suspense
             fallback={<div className="pixi-layer" aria-hidden="true" />}
@@ -842,7 +865,9 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
           </div>
           <div className="foot-stat">
             <span>Payroll</span>
-            <strong>$10.00 / wk</strong>
+            <strong>
+              {formatMoney(weeklySalaryBillCents)} / wk + Book Shares
+            </strong>
           </div>
           <div className="foot-stat">
             <span>Firm Net Worth</span>

@@ -1,11 +1,17 @@
 import {
   ERA1_STAFF_CANDIDATES,
+  ERA1_STAFF_POOL_LAST_DATE,
   STAFFING_BOARD_SIZE,
   staffCandidateById,
 } from "../data/staffing";
 import { formatMoney } from "./formatting";
 import type {
+  ClientBookState,
+  ClientTemperament,
+  ConductDriver,
+  EraClientRosterFile,
   GameState,
+  KeyClientBookAccount,
   LedgerEntry,
   StaffBroker,
   StaffingState,
@@ -16,9 +22,11 @@ import type {
 /**
  * The staffing engine (Step 7 — Staffing and Broker Pay;
  * Decisions 34, 37, 93, 105): the roster, the hiring, the
- * seating of the books, and the payroll settlement. The
- * population stands as data in src/data/staffing.ts — the
- * settled Era 1 candidate pool ported entire — and this
+ * seating of the books, the payroll settlement, and — since
+ * the capacity build — the monthly capacity judgment of
+ * Decision 34, on the figures Gregory settled on Dec 28,
+ * 2026. The population stands as data in src/data/staffing.ts
+ * — the settled Era 1 candidate pool ported entire — and this
  * module carries only the law that reads it.
  *
  * The pay law is Decision 93's, in the reference build's own
@@ -65,12 +73,46 @@ export interface BrokerPayRule {
 }
 
 /**
- * The pay rules across the century, as the research carries
- * them. Era 1 stands alone for now; a later era's form joins
- * the list when its era builds, on its own research — the
- * 1952 salary instance in the record (a customer's man at
- * $50 per week, a documented court finding) is Era 3's
- * anchor, and it does not stand here ahead of its era.
+ * The pay rules across the century. The base wage keys by era
+ * on the research's own line (Gregory's ruling, Dec 28, 2026,
+ * on the bug sweep's third finding — the wage stood at its
+ * 1926 figure for the whole century beside a wage-priority
+ * cap table that keys fourteen times). The line, stated
+ * entire:
+ *
+ * Two documented anchors. The first is the record's Era 1
+ * instance — a customer's man at $10 per week (Irving M.
+ * Weiss's memoir, early 1929; an anecdote, labeled as such) —
+ * standing from the line's first morning, as the rule has
+ * always read it. The second is the record's 1952 instance —
+ * a customer's man at $50 per week, a documented court
+ * finding covering his employment from 1952 forward (New
+ * York Supreme Court, Special Term, New York County, 1959).
+ *
+ * Between the anchors the line steps at each era's opening
+ * on the straight line between them (TUNING — an
+ * interpolation, stated as one): at an era opening in year
+ * Y the wage stands at $10 + $40 × (Y − 1926) / 26, settled
+ * round-half-up to the cent — Era 2's opening (1937) at
+ * $26.92, Era 3's (1950) at $46.92.
+ *
+ * Past the second anchor the wage follows the wage
+ * priority's own cap table (wagePriorityCapCentsOn, in the
+ * bankruptcy road): at each morning that table re-keys, the
+ * wage takes the 1952 anchor scaled by the cap's movement
+ * from the $600 the cap stood at through the whole anchor
+ * span — $50 × cap / $600, round-half-up to the cent
+ * (TUNING — the extension is drawn on the cap line so pay
+ * and cap move together, as the ruling directs; the cap's
+ * own figures are its statutes' and its Judicial Conference
+ * notices', read there). The share stands at one third in
+ * every form, untouched by the ruling: the documented floor
+ * of the band the record carries (the SEC Tully Committee
+ * report's 33 to 45 percent, April 10, 1995; a period
+ * official's "a third to a half," Commissioner A. A.
+ * Sommer Jr., May 1975). The band's upper reaches belong
+ * to the recruiting market, and stand for the poaching
+ * build.
  */
 export const BROKER_PAY_RULES: BrokerPayRule[] = [
   {
@@ -78,7 +120,119 @@ export const BROKER_PAY_RULES: BrokerPayRule[] = [
     weeklySalaryCents: 1000,
     shareNumerator: 1,
     shareDenominator: 3,
-    note: "The salary stands at the record's one Era 1 instance: a customer's man at 10 dollars per week (Irving M. Weiss's memoir of a midtown boutique house, early 1929 — an anecdote in the record and labeled as such). The share stands at one third of the commissions on the broker's own book, the documented floor of the band the record carries (the SEC Tully Committee report's 33 to 45 percent, April 10, 1995; a period official's \"a third to a half,\" Commissioner A. A. Sommer Jr., May 1975). The band's upper reaches belong to the recruiting market, and stand for the poaching build.",
+    note: "The first anchor: the record's one Era 1 instance, a customer's man at 10 dollars per week (Irving M. Weiss's memoir of a midtown boutique house, early 1929 — an anecdote in the record and labeled as such), standing from the line's first morning.",
+  },
+  {
+    inForceFrom: "1937-01-01",
+    weeklySalaryCents: 2692,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: Era 2's opening step on the straight line between the two documented anchors — $10 at 1926 rising to $50 at 1952, the 1937 opening standing eleven twenty-sixths along it.",
+  },
+  {
+    inForceFrom: "1950-01-01",
+    weeklySalaryCents: 4692,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: Era 3's opening step on the same straight line — the 1950 opening standing twenty-four twenty-sixths along it, two years short of the 1952 anchor it approaches.",
+  },
+  {
+    inForceFrom: "1952-01-01",
+    weeklySalaryCents: 5000,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "The second anchor: a customer's man at 50 dollars per week, a documented court finding covering his employment from 1952 forward (New York Supreme Court, Special Term, New York County, 1959; the record does not state whether he also shared in commissions, and the share here stands on its own citations, unchanged).",
+  },
+  {
+    inForceFrom: "1979-10-01",
+    weeklySalaryCents: 16667,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the wage follows the wage priority's cap line — the 1952 anchor scaled by the cap's movement at the Bankruptcy Code's first morning ($2,000 against the $600 the cap stood at through the anchor span).",
+  },
+  {
+    inForceFrom: "1994-10-22",
+    weeklySalaryCents: 33333,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 1994 keying ($4,000) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "1998-04-01",
+    weeklySalaryCents: 35833,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's first triennial keying ($4,300) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2001-04-01",
+    weeklySalaryCents: 38750,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2001 keying ($4,650) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2004-04-01",
+    weeklySalaryCents: 41042,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2004 keying ($4,925) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2005-04-20",
+    weeklySalaryCents: 83333,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2005 keying ($10,000) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2007-04-01",
+    weeklySalaryCents: 91250,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2007 keying ($10,950) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2010-04-01",
+    weeklySalaryCents: 97708,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2010 keying ($11,725) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2013-04-01",
+    weeklySalaryCents: 103958,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2013 keying ($12,475) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2016-04-01",
+    weeklySalaryCents: 107083,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2016 keying ($12,850) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2019-04-01",
+    weeklySalaryCents: 113750,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2019 keying ($13,650) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2022-04-01",
+    weeklySalaryCents: 126250,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2022 keying ($15,150) carried onto the wage on the same scaling.",
+  },
+  {
+    inForceFrom: "2025-04-01",
+    weeklySalaryCents: 142917,
+    shareNumerator: 1,
+    shareDenominator: 3,
+    note: "TUNING: the cap line's 2025 keying ($17,150) carried onto the wage on the same scaling — the line's last form, standing to the century's end.",
   },
 ];
 
@@ -265,12 +419,19 @@ export function firmSeedFor(state: GameState): string {
  * device, turning over as the months turn, and never offering
  * a broker the firm already holds. The board is derived,
  * never saved: the same firm in the same month is always
- * offered the same board, forever.
+ * offered the same board, forever. Outside the pool's own
+ * era the board stands empty — the pool is that era's people.
  */
+/** Whether any candidate pool stands on the board on a morning: the one pool the build carries is Era 1's, and it stands for Era 1's mornings alone. */
+export function staffPoolStandsOn(isoDate: string): boolean {
+  return isoDate <= ERA1_STAFF_POOL_LAST_DATE;
+}
+
 export function staffingBoard(
   state: GameState,
   isoDate: string
 ): { id: string; name: string; note: string }[] {
+  if (!staffPoolStandsOn(isoDate)) return [];
   const month = isoDate.slice(0, 7);
   const seed = firmSeedFor(state);
   const onStaff = new Set(rosterOf(state).brokers.map((b) => b.id));
@@ -308,6 +469,13 @@ export function hireBroker(
       state,
       ok: false,
       message: "No such candidate stands looking for a place.",
+    };
+  }
+  if (!staffPoolStandsOn(state.currentDate)) {
+    return {
+      state,
+      ok: false,
+      message: `${candidate.name} stood on the board in the pool's own era; that pool does not stand in this one.`,
     };
   }
   const staffing = rosterOf(state);
@@ -519,8 +687,15 @@ export function settleWeeklyPayroll(
   const totals = payrollOwingTotals(nextStaffing);
   const owingTotal = totals.salaryOwedCents + totals.shareOwedCents;
 
+  // The founding form is chosen on what this settlement carried,
+  // not on what remains owing after it: a share that fell due and
+  // was paid in full in the week is part of the week's payment,
+  // and the itemized form is the truthful one for it (bug sweep,
+  // Dec 28, 2026 — the after-settlement test called a paid share
+  // "salary" whenever it happened to clear).
+  const shareStoodThisWeek = lines.some((line) => line.shareDue > 0);
   let summary: string;
-  if (staffing.brokers.length === 1 && totals.shareOwedCents === 0) {
+  if (staffing.brokers.length === 1 && !shareStoodThisWeek) {
     // The founding line's standing forms, kept word for word:
     // a one-broker firm with no share standing reads exactly
     // as the single-line settlement read.
@@ -601,4 +776,260 @@ export function wagePriorityClaimCents(
     capCents,
     Math.min(claim.salaryOwedCents, windowCents) + claim.shareOwedCents
   );
+}
+
+/* ==================== THE CAPACITY JUDGMENT (Decision 34) ==================== */
+
+/**
+ * The capacity figures of Decision 34, settled by Gregory on
+ * Dec 28, 2026 (the tuning walk, Item 1): no longer the
+ * reference build's provisional tuning block, but the figures
+ * stand where that block stood, in one place, for any future
+ * balance pass to re-rule in one place. The key figure is set
+ * against Decision 18's founding postures — Classroom seats
+ * five key clients on the opening morning — so a founded firm
+ * opens within its one broker's capacity in every difficulty,
+ * and the strain arrives only as the book grows: the hiring
+ * decision the judgment exists to pose. The pooled figure
+ * stands the same way: the largest founding book (Classroom's
+ * thirty) stands exactly at one broker's capacity, and growth
+ * past it is the second hiring pressure.
+ */
+/** One broker serves five key clients well. */
+export const KEY_CLIENTS_PER_BROKER = 5;
+/** The firm serves thirty pooled clients for every broker on staff. */
+export const POOLED_CLIENTS_PER_BROKER = 30;
+/** The pooled book grows or drifts by two clients in a judged month: a slow leak and a slow filling. */
+export const POOLED_MONTHLY_MOVEMENT_CLIENTS = 2;
+/**
+ * The funds one pooled client carries, in cents — not tuning
+ * but the roster's own rate: the seeds carry thirty clients
+ * and $9,000, twenty and $6,000, twelve and $3,600 in every
+ * difficulty, $300 a client, at which growth adds funds and
+ * drift removes them.
+ */
+export const POOLED_FUNDS_PER_CLIENT_CENTS = 30000;
+
+/**
+ * The history line a strained month writes in a key client's
+ * own record: the capacity judgment's one line, in the
+ * reference build's words, standing beside the unanswered
+ * order's line as the record of why the standing moved.
+ */
+export const CAPACITY_STRAIN_LINE =
+  "The book stood larger than its broker could serve well, and the service showed it.";
+
+/**
+ * Decision 94's neglect movement before any temperament
+ * tempers it: the movement the pooled book takes whole, the
+ * pooled book carrying no one temperament to temper by.
+ * clientBook's conduct table carries the same figure as its
+ * neglect base; the two stand or fall together under the one
+ * decision.
+ */
+const NEGLECT_BASE_MOVEMENT = -3;
+
+/** The month key of a morning, "YYYY-MM": the capacity judgment's whole clock. */
+export function capacityMonthKeyOf(isoDate: string): string {
+  return isoDate.slice(0, 7);
+}
+
+/** The open key accounts standing in one broker's book, in the book's own order: the load his capacity is judged against. */
+export function keyAccountsInBook(
+  book: ClientBookState,
+  brokerId: string
+): KeyClientBookAccount[] {
+  return book.keyClients.filter(
+    (account) =>
+      account.closedDate === null &&
+      brokerIdOfAccount(account) === brokerId
+  );
+}
+
+/** How many open key clients stand in one broker's book. */
+export function keyLoadForBroker(
+  book: ClientBookState,
+  brokerId: string
+): number {
+  return keyAccountsInBook(book, brokerId).length;
+}
+
+/** Whether one broker's key book stands over his capacity: the strain's trigger, judged on his own book as his pay is. */
+export function brokerOverCapacity(
+  book: ClientBookState,
+  brokerId: string
+): boolean {
+  return keyLoadForBroker(book, brokerId) > KEY_CLIENTS_PER_BROKER;
+}
+
+/** The key clients the whole staff can serve well: the per-broker figure, times the headcount. */
+export function keyCapacityOf(staffing: StaffingState): number {
+  return KEY_CLIENTS_PER_BROKER * staffing.brokers.length;
+}
+
+/** The pooled clients the whole staff can serve: the per-broker figure, times the headcount — the pooled book is one aggregate, so its capacity is the staff's whole figure. */
+export function pooledCapacityOf(staffing: StaffingState): number {
+  return POOLED_CLIENTS_PER_BROKER * staffing.brokers.length;
+}
+
+/** What one monthly capacity judgment did, for the step that wires it into the week's notices and the street's ledger. */
+export interface CapacityJudgment {
+  /** The Client Book as judged: strained standings moved and their lines written, the pooled book drifted or grown. The same book, untouched, where no month turned. */
+  book: ClientBookState;
+  /** The month key the judgment stands seated at after this reading: the month of the morning it read. */
+  monthKey: string;
+  /**
+   * The clients the pooled book lost to drift in this
+   * judgment, or zero. The naming of the drift — the house it
+   * went to, where a rival stands seated (Decision 88), and
+   * the memorandum that carries the warning — stands with the
+   * step's own wiring, which holds both books in its hands;
+   * this count and the pooled count after are the facts it
+   * reads.
+   */
+  driftedClients: number;
+  /** The pooled book's client count after the judgment: the figure the drift memorandum states. */
+  pooledCountAfter: number;
+}
+
+/**
+ * The monthly capacity judgment of Decision 34, ported from
+ * the reference build's reconcileStaffing on the settled
+ * figures: the books are judged against the staff's capacity
+ * once a month, inside the weekly step's chain between the
+ * Client Book's own reconciliation and the desks that read
+ * the judged book. Idempotent by its month key — the seated
+ * month on the state is the judgment's whole clock — and the
+ * first sight of a household seats its month silently, as a
+ * late-seated tray invents no letters behind itself: a firm
+ * founded this month, or restored from a save that predates
+ * the judgment, is judged first at the turning of the next
+ * month, on the book as it then stands.
+ *
+ * The judgment itself:
+ * - Key strain. A broker whose open key book stands over his
+ *   capacity serves it strained: each of his open key clients
+ *   takes the conduct law's neglect movement (Decision 94),
+ *   tempered by the client's own temperament and recorded in
+ *   the account's own history with the judgment's one line.
+ *   Strain moves standing only; it closes no account —
+ *   closings stay Decision 90's dated business.
+ * - Pooled drift. The pooled book over the firm's pooled
+ *   capacity loses two clients in the month (fewer where the
+ *   excess is fewer) at the roster seeds' own rate of funds,
+ *   and its standing takes the neglect whole.
+ * - Pooled growth. The pooled book under its capacity gains
+ *   two clients in the month (fewer where the room is fewer)
+ *   at the same rate. Growth lays no memorandum: it is the
+ *   quiet benefit, stated in the counts the surfaces carry.
+ *
+ * The conduct law itself is the Client Book's (applyConduct,
+ * Decision 94) and is handed in by the caller, in this
+ * build's standing pattern for a reconciliation that reads
+ * across the books — the same pattern the Client Book's own
+ * reconciliation takes for the firm book's actions.
+ */
+export function reconcileStaffingCapacity(
+  state: GameState,
+  book: ClientBookState,
+  roster: EraClientRosterFile,
+  toDate: string,
+  applyConduct: (
+    standing: number,
+    driver: ConductDriver,
+    temperament: ClientTemperament
+  ) => number
+): CapacityJudgment {
+  const monthKey = capacityMonthKeyOf(toDate);
+  const seated = state.lastCapacityMonthKey ?? null;
+  if (seated === null || seated === monthKey) {
+    // The first sight seats the month silently; a month
+    // already seated stands judged. Either way, nothing moves.
+    return {
+      book,
+      monthKey,
+      driftedClients: 0,
+      pooledCountAfter: book.pooled.clientCount,
+    };
+  }
+
+  const staffing = rosterOf(state);
+
+  // The key strain, broker by broker in roster order: a
+  // broker over his capacity serves his whole book strained.
+  let nextClients = book.keyClients;
+  let clientsCopied = false;
+  for (const broker of staffing.brokers) {
+    if (!brokerOverCapacity(book, broker.id)) continue;
+    for (const account of keyAccountsInBook(book, broker.id)) {
+      const record = roster.clients.find((c) => c.id === account.id);
+      if (!record) continue;
+      if (!clientsCopied) {
+        nextClients = [...book.keyClients];
+        clientsCopied = true;
+      }
+      const index = nextClients.findIndex((c) => c.id === account.id);
+      if (index < 0) continue;
+      const standing = nextClients[index]!;
+      nextClients[index] = {
+        ...standing,
+        standing: applyConduct(standing.standing, "neglect", record.patience),
+        history: [
+          {
+            id: `cb-strain-${account.id}-${monthKey}`,
+            date: toDate,
+            category: "client",
+            summary: CAPACITY_STRAIN_LINE,
+            cashDeltaCents: 0,
+          },
+          ...standing.history,
+        ],
+      };
+    }
+  }
+
+  // The pooled book, against the whole staff's capacity:
+  // over it, clients drift away and the book's trust falls;
+  // under it, the book grows into the room the staff makes.
+  const capacity = pooledCapacityOf(staffing);
+  let pooled = book.pooled;
+  let driftedClients = 0;
+  if (pooled.clientCount > capacity) {
+    const drift = Math.min(
+      pooled.clientCount - capacity,
+      POOLED_MONTHLY_MOVEMENT_CLIENTS
+    );
+    driftedClients = drift;
+    const fundsOut = drift * POOLED_FUNDS_PER_CLIENT_CENTS;
+    pooled = {
+      ...pooled,
+      clientCount: pooled.clientCount - drift,
+      combinedFundsCents: Math.max(0, pooled.combinedFundsCents - fundsOut),
+      standing: Math.max(
+        0,
+        Math.min(100, pooled.standing + NEGLECT_BASE_MOVEMENT)
+      ),
+    };
+  } else if (pooled.clientCount < capacity) {
+    const growth = Math.min(
+      capacity - pooled.clientCount,
+      POOLED_MONTHLY_MOVEMENT_CLIENTS
+    );
+    pooled = {
+      ...pooled,
+      clientCount: pooled.clientCount + growth,
+      combinedFundsCents:
+        pooled.combinedFundsCents + growth * POOLED_FUNDS_PER_CLIENT_CENTS,
+    };
+  }
+
+  const bookMoved = clientsCopied || pooled !== book.pooled;
+  return {
+    book: bookMoved
+      ? { ...book, keyClients: nextClients, pooled }
+      : book,
+    monthKey,
+    driftedClients,
+    pooledCountAfter: pooled.clientCount,
+  };
 }

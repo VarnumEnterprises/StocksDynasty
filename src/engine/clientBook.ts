@@ -404,7 +404,8 @@ function getTierKey(tier: StartingTier): "classroom" | "standard" | "hardcore" {
 
 function createKeyClientAccount(
   record: EraClientRosterRecord,
-  joinedDate: string
+  joinedDate: string,
+  wireWindowFrom: string
 ): KeyClientBookAccount {
   let openingCash = 0;
   const history: LedgerEntry[] = [
@@ -417,9 +418,19 @@ function createKeyClientAccount(
     },
   ];
 
-  // Apply any scheduled wire dated on or before joinedDate
+  // Apply any scheduled wire of this book's own era dated on or
+  // before joinedDate. The schedule is Era 1's founding furniture:
+  // a seating in a later era — a Begin Again checkpoint above all —
+  // must not gather 1926's wires into that era's book merely
+  // because a later roster reuses a client's id (bug sweep,
+  // Dec 28, 2026). The window opens at the era's own opening
+  // morning, which every caller carries.
   for (const wire of SCHEDULED_CLIENT_WIRES) {
-    if (wire.clientId === record.id && wire.date <= joinedDate) {
+    if (
+      wire.clientId === record.id &&
+      wire.date <= joinedDate &&
+      wire.date >= wireWindowFrom
+    ) {
       openingCash += wire.amountCents;
       history.unshift({
         id: `cb-wire-${record.id}-${wire.date}`,
@@ -483,7 +494,7 @@ export function seedClientBook(
     : eligibleAtStart.slice(0, openingCount);
 
   const keyClients = initialRecords.map((record) =>
-    createKeyClientAccount(record, openingDate)
+    createKeyClientAccount(record, openingDate, openingDate)
   );
 
   const pooledSeed = roster.pooledSeeds[tierKey];
@@ -562,6 +573,13 @@ export function reconcileClientBookStep(
 ): { book: ClientBookState; notices: WeekNotice[] } {
   const roster = data.clientRoster;
   const notices: WeekNotice[] = [];
+  // The wire schedule's window for accounts seated by this step:
+  // the opening morning of the era the book stands in, so a face
+  // seated mid-play gathers only its own era's wires at seating
+  // (the catch-up in createKeyClientAccount reads the window).
+  const wireWindowFrom =
+    data.eraSegments.find((s) => s.era === book.era)?.firstDate ??
+    openingDate;
   const tierKey = getTierKey(tier);
   const openingCount = roster.openingCounts[tierKey];
   const openingMonth = openingDate.slice(0, 7);
@@ -594,7 +612,7 @@ export function reconcileClientBookStep(
   for (let i = 0; i < targetEraOpenCount; i++) {
     const rec = eraOpenRecords[i];
     if (rec && !existingIds.has(rec.id)) {
-      const acct = createKeyClientAccount(rec, toDate);
+      const acct = createKeyClientAccount(rec, toDate, wireWindowFrom);
       nextClients.push(acct);
       existingIds.add(rec.id);
       notices.push({
@@ -608,7 +626,7 @@ export function reconcileClientBookStep(
   // 2. Late-entering faces arrive on their spanStart month
   for (const rec of roster.clients) {
     if (rec.spanStart > openingMonth && rec.spanStart <= toMonth && !existingIds.has(rec.id)) {
-      const acct = createKeyClientAccount(rec, toDate);
+      const acct = createKeyClientAccount(rec, toDate, wireWindowFrom);
       nextClients.push(acct);
       existingIds.add(rec.id);
       notices.push({
@@ -657,22 +675,29 @@ export function reconcileClientBookStep(
       }
     }
 
-    // 3b. Crossed corporate actions & delistings on segregated holdings
-    const applied = applyActions(
-      data,
-      "client",
-      acct.holdings,
-      acct.cashCents,
-      fromDate,
-      toDate
-    );
-    if (applied.entries.length > 0) {
-      acct = {
-        ...acct,
-        cashCents: applied.cashCents,
-        holdings: applied.holdings,
-        history: [...applied.entries, ...acct.history],
-      };
+    // 3b. Crossed corporate actions & delistings on segregated
+    // holdings — open accounts only, as every sibling step reads
+    // them: a closed account's record stands frozen entire, and
+    // its positions collect nothing further (bug sweep, Dec 28,
+    // 2026 — this step alone settled closed accounts, so a closed
+    // client's cash grew for the rest of the century).
+    if (acct.closedDate === null) {
+      const applied = applyActions(
+        data,
+        "client",
+        acct.holdings,
+        acct.cashCents,
+        fromDate,
+        toDate
+      );
+      if (applied.entries.length > 0) {
+        acct = {
+          ...acct,
+          cashCents: applied.cashCents,
+          holdings: applied.holdings,
+          history: [...applied.entries, ...acct.history],
+        };
+      }
     }
 
     // 3c. Account exit date (Decision 90: keep name & record on the book)

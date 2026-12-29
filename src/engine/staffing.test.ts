@@ -36,6 +36,7 @@ import {
   seatPooledBook,
   settleWeeklyPayroll,
   staffBrokerFor,
+  staffPoolStandsOn,
   staffingBoard,
   wageClaimsFromRoster,
   wagePriorityClaimCents,
@@ -141,6 +142,88 @@ describe("Stocks Dynasty Step 7 — the pay rule (Decision 93)", () => {
   });
 });
 
+describe("Stocks Dynasty — the base wage keyed by era (Gregory's ruling, Dec 28, 2026)", () => {
+  it("stands on the research's two anchors, steps between them at the era openings, and follows the cap line past 1952", () => {
+    // The first anchor: $10.00 from the line's first morning,
+    // standing through Era 1 entire.
+    expect(brokerPayRuleOn("1926-01-02").weeklySalaryCents).toBe(1000);
+    expect(brokerPayRuleOn("1936-12-26").weeklySalaryCents).toBe(1000);
+    // TUNING: the straight line's steps at the era openings —
+    // $26.92 at Era 2's (eleven twenty-sixths along), $46.92
+    // at Era 3's (twenty-four twenty-sixths).
+    expect(brokerPayRuleOn("1937-01-02").weeklySalaryCents).toBe(2692);
+    expect(brokerPayRuleOn("1950-01-07").weeklySalaryCents).toBe(4692);
+    expect(brokerPayRuleOn("1951-12-29").weeklySalaryCents).toBe(4692);
+    // The second anchor: $50.00 from the first morning of
+    // 1952, the court finding's own span.
+    expect(brokerPayRuleOn("1952-01-05").weeklySalaryCents).toBe(5000);
+    expect(brokerPayRuleOn("1979-09-29").weeklySalaryCents).toBe(5000);
+    // Past the anchor the wage follows the wage priority's
+    // cap line: $50 scaled by the cap's movement from $600.
+    expect(brokerPayRuleOn("1979-10-06").weeklySalaryCents).toBe(16667);
+    expect(brokerPayRuleOn("1994-10-22").weeklySalaryCents).toBe(33333);
+    expect(brokerPayRuleOn("2005-04-23").weeklySalaryCents).toBe(83333);
+    expect(brokerPayRuleOn("2025-04-05").weeklySalaryCents).toBe(142917);
+    expect(brokerPayRuleOn("2026-12-26").weeklySalaryCents).toBe(142917);
+  });
+
+  it("keeps the one-third share in every form of the line", () => {
+    for (const date of [
+      "1926-01-02",
+      "1937-01-02",
+      "1952-01-05",
+      "1980-01-05",
+      "2026-12-26",
+    ]) {
+      const rule = brokerPayRuleOn(date);
+      expect(rule.shareNumerator).toBe(1);
+      expect(rule.shareDenominator).toBe(3);
+      expect(brokerShareOfCents(rule, 250)).toBe(83);
+      expect(brokerShareOfCents(rule, 101)).toBe(34);
+    }
+  });
+
+  it("settles a 1952 payroll at the anchored wage", () => {
+    const state: GameState = { ...foundFirm(), cashCents: 100000 };
+    const settled = settleWeeklyPayroll(state, "1952-01-05");
+    // One broker, no commissions standing: the week's pay is
+    // the salary alone, at the second anchor's $50.00.
+    expect(settled.paidCents).toBe(5000);
+    expect(settled.salaryOwedCents).toBe(0);
+    expect(settled.entry.summary).toContain("$50.00");
+  });
+
+  it("reads the wage priority at one seam with pay and cap keyed together", () => {
+    // A judgment morning in the Code's first year: the cap
+    // stands at its 1979 keying of $2,000 and the wage at
+    // its own — $166.67, the 1952 anchor scaled by the same
+    // movement. Ten weeks owing reads under the cap at the
+    // keyed wage; a century's owing is cut to the keyed cap.
+    const judgedOn = "1980-01-05";
+    const cap = wagePriorityCapCentsOn(judgedOn);
+    const wage = brokerPayRuleOn(judgedOn).weeklySalaryCents;
+    expect(cap).toBe(200000);
+    expect(wage).toBe(16667);
+    const window = wagePriorityWindowWeeksOn(judgedOn);
+    expect(
+      wagePriorityClaimCents(
+        { brokerId: "b", brokerName: "B", salaryOwedCents: 10 * wage, shareOwedCents: 0 },
+        cap,
+        window,
+        wage
+      )
+    ).toBe(10 * wage);
+    expect(
+      wagePriorityClaimCents(
+        { brokerId: "b", brokerName: "B", salaryOwedCents: 520 * wage, shareOwedCents: 0 },
+        cap,
+        window,
+        wage
+      )
+    ).toBe(cap);
+  });
+});
+
 describe("Stocks Dynasty Step 7 — the board and the hiring (Decisions 34, 37)", () => {
   it("deals three candidates from the pool, the same board all month, never a broker already held", () => {
     const state = foundFirm("Board House");
@@ -158,6 +241,23 @@ describe("Stocks Dynasty Step 7 — the board and the hiring (Decisions 34, 37)"
     // A different firm is dealt its own board by its own seed.
     const other = staffingBoard(foundFirm("Another House"), "1926-01-02");
     expect(other.length).toBe(3);
+  });
+
+  it("stands the board for the pool's own era alone, and refuses a hiring outside it (bug sweep, Dec 28, 2026)", () => {
+    const state = foundFirm("Era Gate House");
+    const candidate = staffingBoard(state, "1926-01-02")[0]!;
+    // Era 1's mornings deal the pool; a morning in a later era
+    // deals nobody — the same twelve people do not stand looking
+    // for a place in 2015.
+    expect(staffPoolStandsOn("1936-12-26")).toBe(true);
+    expect(staffPoolStandsOn("1937-01-02")).toBe(false);
+    expect(staffingBoard(state, "2015-06-06")).toEqual([]);
+    const late: GameState = { ...state, currentDate: "2015-06-06" };
+    const refused = hireBroker(late, candidate.id);
+    expect(refused.ok).toBe(false);
+    expect(rosterOf(refused.state).brokers.length).toBe(1);
+    // And inside the era the road stands as it stood.
+    expect(hireBroker(state, candidate.id).ok).toBe(true);
   });
 
   it("hires at the player's act: an empty book, a clean line, nothing charged — and a person is hired once", () => {
@@ -353,6 +453,29 @@ describe("Stocks Dynasty Step 7 — the payroll settlement (Decision 93)", () =>
     expect(settled.cumulativeSalariesPaidCents).toBe(1000);
   });
 
+  it("names a share that fell due and was paid in full as share, not salary (bug sweep, Dec 28, 2026)", () => {
+    // One broker, $300.00 of period commissions — a $100.00 share
+    // falls due and the cash clears it entire. The after-settlement
+    // owing is zero, but the week's payment was $10.00 of salary
+    // and $100.00 of share, and the entry must say so.
+    const base = foundFirm("Share Naming House");
+    const withTally: GameState = {
+      ...base,
+      staffing: {
+        brokers: rosterOf(base).brokers.map((broker) => ({
+          ...broker,
+          periodCommissionCents: 30000,
+        })),
+      },
+    };
+    const settled = settleWeeklyPayroll(withTally, "1926-01-09");
+    expect(settled.paidCents).toBe(11000);
+    expect(settled.shareOwedCents).toBe(0);
+    expect(settled.entry.summary).toContain("$10.00 salary");
+    expect(settled.entry.summary).toContain("$100.00 share");
+    expect(settled.entry.summary).not.toContain("Weekly office salary");
+  });
+
   it("carries a short payroll owing per broker in its parts — salary before share — and clears it first at the next settlement", () => {
     const base = foundFirm("Short Payroll House");
     const candidate = staffingBoard(base, base.currentDate)[0]!;
@@ -529,9 +652,29 @@ describe("Stocks Dynasty Step 7 — the per-seat services read the roster (Decis
     // The head broker's desk alone seats no second chair.
     expect(takeTechNode(first.state, "reading-machine", 0).ok).toBe(false);
 
-    const candidate = staffingBoard(first.state, first.state.currentDate)[0]!;
-    const hired = hireBroker(first.state, candidate.id);
-    expect(hired.ok).toBe(true);
+    // A second broker on the roster widens the cap. The roster is
+    // seated by hand here: this state's morning stands in 2023,
+    // and the board — Era 1's pool, gated to its era by the
+    // Dec 28, 2026 bug sweep — deals nobody there. The cap reads
+    // the roster, which is this test's whole subject.
+    const head = rosterOf(first.state).brokers[0]!;
+    const hired: { state: GameState } = {
+      state: {
+        ...first.state,
+        staffing: {
+          brokers: [
+            ...rosterOf(first.state).brokers,
+            {
+              ...head,
+              id: "second-broker",
+              name: "Second Broker",
+              isHeadBroker: false,
+              hiredOn: first.state.currentDate,
+            },
+          ],
+        },
+      },
+    };
     expect(techSeatCap(hired.state)).toBe(2);
     const second = takeTechNode(hired.state, "reading-machine", 0);
     expect(second.ok).toBe(true);

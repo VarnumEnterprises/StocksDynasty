@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_BROKER_APPEARANCE,
   advanceOneWeek,
+  computeCapitalTest,
   createNewGame,
   ensureFullGameBooks,
+  getNetWorthCents,
   indexEraData,
 } from "./marketEngine";
 import { wireChargeCentsOn } from "./commissions";
@@ -13,6 +15,7 @@ import {
   buyIndexOption,
   buyOptionCall,
   buyOptionPut,
+  closeIndexOption,
   closeOptionPosition,
   createEmptyInstrumentsState,
   etfNameOn,
@@ -22,6 +25,7 @@ import {
   exerciseIndexOption,
   exerciseOptionPosition,
   indexDeskStandingLine,
+  indexFundHoldingValueCents,
   indexFundUnitValueCents,
   instrumentsOf,
   openWireAccount,
@@ -31,6 +35,7 @@ import {
   optionsStrikeLadderCents,
   optionsWriterMarginCents,
   placeClientInIndexFund,
+  redeemClientFromIndexFund,
   setOptionExerciseByExceptionOff,
   settleExpiredInstruments,
   wireBuyFractionalShares,
@@ -556,6 +561,123 @@ describe("Step 10 — the First Index Investment Trust", () => {
     expect(refused.ok).toBe(false);
     expect(refused.message).toContain("window stands closed");
   });
+
+  it("redeems a standing in part at the mark, and the rest after: the money lands in the client's own account, and no firm money moves (Gregory's ruling, Dec 28, 2026)", () => {
+    const state = withClientCash(
+      stateAt(dataA, "1976-09-04", 5_000_000),
+      100_000
+    );
+    const clientId = firstClientId(state);
+    const placed = placeClientInIndexFund(dataA, state, clientId, 10_000);
+    // 95.000 units at the morning's 100-cent unit value, on a
+    // cost of the whole $100.00 placed.
+    expect(placed.state.clientBook.keyClients[0]?.indexFund).toEqual({
+      unitsMilli: 95_000,
+      costCents: 10_000,
+    });
+
+    // In part, after the window has closed — the road stands
+    // open past the no-load turn: $47.50 of the standing
+    // $95.00, at the same morning's mark.
+    const part = redeemClientFromIndexFund(
+      dataA,
+      { ...placed.state, currentDate: "1977-02-05" },
+      clientId,
+      4_750
+    );
+    expect(part.ok).toBe(true);
+    const partAccount = part.state.clientBook.keyClients[0]!;
+    expect(partAccount.cashCents).toBe(90_000 + 4_750);
+    expect(partAccount.indexFund).toEqual({
+      unitsMilli: 47_500,
+      costCents: 5_000,
+    });
+    // No firm money moved: the firm's cash stands where the
+    // placement's load left it, and its book is untouched.
+    expect(part.state.cashCents).toBe(placed.state.cashCents);
+    expect(part.state.holdings).toEqual({});
+
+    // The rest, ten years on at the fixture's 98-cent unit:
+    // the whole standing value retires every unit and every
+    // cent of the remaining cost.
+    const standingValue = indexFundHoldingValueCents(
+      dataA,
+      partAccount.indexFund!,
+      "1986-09-06"
+    );
+    expect(standingValue).toBe(4_655);
+    const rest = redeemClientFromIndexFund(
+      dataA,
+      { ...part.state, currentDate: "1986-09-06" },
+      clientId,
+      standingValue!
+    );
+    expect(rest.ok).toBe(true);
+    const restAccount = rest.state.clientBook.keyClients[0]!;
+    expect(restAccount.cashCents).toBe(94_750 + 4_655);
+    expect(restAccount.indexFund).toEqual({
+      unitsMilli: 0,
+      costCents: 0,
+    });
+    expect(rest.state.cashCents).toBe(placed.state.cashCents);
+  });
+
+  it("refuses a redemption past the holding's standing value, and pays nothing where no fund value can be read", () => {
+    const state = withClientCash(
+      stateAt(dataA, "1976-09-04", 5_000_000),
+      100_000
+    );
+    const clientId = firstClientId(state);
+    const placed = placeClientInIndexFund(dataA, state, clientId, 10_000);
+    const past = redeemClientFromIndexFund(
+      dataA,
+      placed.state,
+      clientId,
+      9_501
+    );
+    expect(past.ok).toBe(false);
+    expect(past.state).toBe(placed.state);
+
+    // The unpriced morning: a pack whose names carry no price
+    // at the fund's first morning reads no unit value on any
+    // morning, and a holding seated by hand redeems nothing
+    // there — the road pays nothing it cannot price.
+    const latePack = makePack(
+      "pack-fixture-late",
+      [{ record: company("late-co", "Late Listings"), priceCount: 800 }],
+      "1980-01-05",
+      "1990-12-29"
+    );
+    const lateData = makeData(latePack);
+    expect(indexFundUnitValueCents(lateData, "1986-09-06")).toBeNull();
+    const seated = withClientCash(
+      stateAt(lateData, "1986-09-06", 5_000_000),
+      100_000
+    );
+    const withHolding: GameState = {
+      ...seated,
+      clientBook: {
+        ...seated.clientBook,
+        keyClients: seated.clientBook.keyClients.map((c, i) =>
+          i === 0
+            ? {
+                ...c,
+                indexFund: { unitsMilli: 95_000, costCents: 10_000 },
+              }
+            : c
+        ),
+      },
+    };
+    const refused = redeemClientFromIndexFund(
+      lateData,
+      withHolding,
+      firstClientId(withHolding),
+      1_000
+    );
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain("No fund value can be read");
+    expect(refused.state).toBe(withHolding);
+  });
 });
 
 /* ---------- Pack B: the index years, with a fixture true series ---------- */
@@ -639,7 +761,12 @@ describe("Step 10 — the index desk and the funds (Decisions 136/137, 144, 145)
       isPut: false,
       strikeHundredths: 14500,
       expiryYear: 1983,
-      expiryMonth: 6,
+      // May stands among the desk's three monthlies on this
+      // morning (March, April, May); June does not — the
+      // desk's expiry gate of the Dec 28, 2026 bug sweep reads
+      // the desk's own list, where the loose gate before it
+      // took any month named.
+      expiryMonth: 5,
       contracts: 2,
     });
     expect(bought.ok).toBe(true);
@@ -680,7 +807,7 @@ describe("Step 10 — the index desk and the funds (Decisions 136/137, 144, 145)
       isPut: false,
       strikeHundredths: 14500,
       expiryYear: 1983,
-      expiryMonth: 6,
+      expiryMonth: 5,
       contracts: 1,
     });
     expect(written.ok).toBe(true);
@@ -711,7 +838,7 @@ describe("Step 10 — the index desk and the funds (Decisions 136/137, 144, 145)
         isPut: false,
         strikeHundredths: 10000,
         expiryYear: 1983,
-        expiryMonth: 6,
+        expiryMonth: 5,
         contracts: 1,
       }
     ).state;
@@ -759,7 +886,7 @@ describe("Step 10 — the index desk and the funds (Decisions 136/137, 144, 145)
       isPut: false,
       strikeHundredths: 14500,
       expiryYear: 1983,
-      expiryMonth: 6,
+      expiryMonth: 5,
       contracts: 1,
     });
     expect(bought.ok).toBe(true);
@@ -1022,6 +1149,369 @@ describe("Step 10 — the wire (Decisions 146, 156, 168, 184, 189)", () => {
       ]
     ).toBeUndefined();
     expect(sold.state.clientBook.keyClients[0]?.cashCents).toBe(500_000);
+  });
+});
+
+/* ---------- The bug sweep of Dec 28, 2026: the desks' doors
+   and the realized counter ---------- */
+
+describe("Bug sweep (Dec 28, 2026) — the desks' doors and the realized counter", () => {
+  it("enforces the house limit on writings as on purchases, across every record of the one position", () => {
+    const state = stateAt(dataA, "1973-05-05", 100_000_000);
+    const expiry = optionsExpiriesOn("1973-05-05", "xerox-co")[0]!;
+    const args = {
+      companyID: "xerox-co",
+      strikeCents: 2500,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+    };
+    const fiveHundred = writeOptionCall(dataA, state, {
+      ...args,
+      contracts: 500,
+    });
+    expect(fiveHundred.ok).toBe(false);
+    expect(fiveHundred.message).toContain("house limit");
+
+    const hundred = writeOptionCall(dataA, state, {
+      ...args,
+      contracts: 100,
+    });
+    expect(hundred.ok).toBe(true);
+    const oneMore = writeOptionCall(dataA, hundred.state, {
+      ...args,
+      contracts: 1,
+    });
+    expect(oneMore.ok).toBe(false);
+    expect(oneMore.message).toContain("house limit");
+
+    const indexState = stateAt(dataBWithSeries, "1983-03-12", 2_000_000_000);
+    const indexArgs = {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 14500,
+      expiryYear: 1983,
+      expiryMonth: 5,
+    };
+    const indexFiveHundred = writeIndexOption(dataBWithSeries, indexState, {
+      ...indexArgs,
+      contracts: 500,
+    });
+    expect(indexFiveHundred.ok).toBe(false);
+    expect(indexFiveHundred.message).toContain("house limit");
+    const indexHundred = writeIndexOption(dataBWithSeries, indexState, {
+      ...indexArgs,
+      contracts: 100,
+    });
+    expect(indexHundred.ok).toBe(true);
+    const indexOneMore = writeIndexOption(
+      dataBWithSeries,
+      indexHundred.state,
+      { ...indexArgs, contracts: 1 }
+    );
+    expect(indexOneMore.ok).toBe(false);
+    expect(indexOneMore.message).toContain("house limit");
+  });
+
+  it("refuses index expiries the desk does not carry: past months, distant months, and LEAPS beyond five years", () => {
+    const state = stateAt(dataBWithSeries, "1983-03-12", 10_000_000);
+    const base = {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 14500,
+      contracts: 1,
+    };
+    const past = buyIndexOption(dataBWithSeries, state, {
+      ...base,
+      expiryYear: 1983,
+      expiryMonth: 2,
+    });
+    expect(past.ok).toBe(false);
+    expect(past.message).toContain("does not stand on the index desk");
+    const distant = buyIndexOption(dataBWithSeries, state, {
+      ...base,
+      expiryYear: 1999,
+      expiryMonth: 1,
+    });
+    expect(distant.ok).toBe(false);
+    expect(distant.message).toContain("does not stand on the index desk");
+    const writtenDistant = writeIndexOption(dataBWithSeries, state, {
+      ...base,
+      expiryYear: 1999,
+      expiryMonth: 1,
+    });
+    expect(writtenDistant.ok).toBe(false);
+
+    // From 1993 the January LEAPS stand one to five years out:
+    // January 1998 stands, January 1999 does not.
+    const leapsState = stateAt(dataBWithSeries, "1993-06-05", 100_000_000);
+    const leapsArgs = {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 20000,
+      contracts: 1,
+    };
+    expect(
+      buyIndexOption(dataBWithSeries, leapsState, {
+        ...leapsArgs,
+        expiryYear: 1998,
+        expiryMonth: 1,
+      }).ok
+    ).toBe(true);
+    expect(
+      buyIndexOption(dataBWithSeries, leapsState, {
+        ...leapsArgs,
+        expiryYear: 1999,
+        expiryMonth: 1,
+      }).ok
+    ).toBe(false);
+  });
+
+  it("refuses an equity expiry beyond the nine-month maximum life, though it stands on the name's cycle", () => {
+    const state = stateAt(dataA, "1973-05-05", 10_000_000);
+    // July 1974 stands on Xerox's cycle, fourteen months out.
+    const refused = buyOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 2500,
+      expiryYear: 1974,
+      expiryMonth: 7,
+      contracts: 1,
+    });
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain("nine-month maximum life");
+  });
+
+  it("refuses a strike off the desk's ladder at the engine door, on a purchase and a writing alike", () => {
+    const state = stateAt(dataA, "1973-05-05", 10_000_000);
+    const expiry = optionsExpiriesOn("1973-05-05", "xerox-co")[0]!;
+    // Xerox stands at $30.00; its ladder reads [2500, 3000].
+    const bought = buyOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 5137,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+      contracts: 1,
+    });
+    expect(bought.ok).toBe(false);
+    expect(bought.message).toContain("ladder");
+    const written = writeOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 5137,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+      contracts: 1,
+    });
+    expect(written.ok).toBe(false);
+    expect(written.message).toContain("ladder");
+  });
+
+  it("books an index writing's premium once, at its ending: a same-morning round trip realizes the two commissions alone", () => {
+    const state = stateAt(dataBWithSeries, "1983-03-12", 10_000_000);
+    const written = writeIndexOption(dataBWithSeries, state, {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 14500,
+      expiryYear: 1983,
+      expiryMonth: 5,
+      contracts: 1,
+    });
+    expect(written.ok).toBe(true);
+    // At the writing, nothing of the premium stands realized:
+    // the counter carries the opening commission alone.
+    expect(written.state.cumulativeRealizedGainsCents).toBe(
+      -written.state.cumulativeCommissionsPaidCents
+    );
+    const closed = closeIndexOption(dataBWithSeries, written.state, 0);
+    expect(closed.ok).toBe(true);
+    // The closing premium is the morning's own, so the round
+    // trip's whole result is its two commissions — never the
+    // premium counted a second time.
+    expect(closed.state.cumulativeRealizedGainsCents).toBe(
+      -closed.state.cumulativeCommissionsPaidCents
+    );
+  });
+
+  it("books a written contract's kept premium and a held contract's lost premium at their expiries", () => {
+    const state = stateAt(dataA, "1973-05-05", 10_000_000);
+    const expiry = optionsExpiriesOn("1973-05-05", "xerox-co")[0]!;
+    const settle = (s: GameState) =>
+      settleExpiredInstruments(
+        dataA,
+        {
+          cashCents: s.cashCents,
+          holdings: s.holdings,
+          instruments: instrumentsOf(s),
+        },
+        "1973-07-28"
+      );
+
+    const written = writeOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 3000,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+      contracts: 1,
+    });
+    expect(written.ok).toBe(true);
+    const writtenPosition = instrumentsOf(written.state).options[0]!;
+    const writtenSettled = settle(written.state);
+    expect(writtenSettled.instruments.options).toHaveLength(0);
+    expect(writtenSettled.realizedGainsDeltaCents).toBe(
+      writtenPosition.premiumCents
+    );
+
+    const bought = buyOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 3000,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+      contracts: 1,
+    });
+    expect(bought.ok).toBe(true);
+    const boughtPosition = instrumentsOf(bought.state).options[0]!;
+    const boughtSettled = settle(bought.state);
+    expect(boughtSettled.instruments.options).toHaveLength(0);
+    expect(boughtSettled.realizedGainsDeltaCents).toBe(
+      -boughtPosition.premiumCents
+    );
+
+    // The index desk keeps the same discipline at its endings.
+    const indexState = stateAt(dataBWithSeries, "1983-03-12", 10_000_000);
+    const indexSettle = (s: GameState) =>
+      settleExpiredInstruments(
+        dataBWithSeries,
+        {
+          cashCents: s.cashCents,
+          holdings: s.holdings,
+          instruments: instrumentsOf(s),
+        },
+        "1983-05-28"
+      );
+    const indexWritten = writeIndexOption(dataBWithSeries, indexState, {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 20000,
+      expiryYear: 1983,
+      expiryMonth: 5,
+      contracts: 1,
+    });
+    expect(indexWritten.ok).toBe(true);
+    const indexWrittenPosition =
+      instrumentsOf(indexWritten.state).indexOptions[0]!;
+    expect(indexSettle(indexWritten.state).realizedGainsDeltaCents).toBe(
+      indexWrittenPosition.premiumCents
+    );
+    const indexBought = buyIndexOption(dataBWithSeries, indexState, {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 20000,
+      expiryYear: 1983,
+      expiryMonth: 5,
+      contracts: 1,
+    });
+    expect(indexBought.ok).toBe(true);
+    const indexBoughtPosition =
+      instrumentsOf(indexBought.state).indexOptions[0]!;
+    expect(indexSettle(indexBought.state).realizedGainsDeltaCents).toBe(
+      -indexBoughtPosition.premiumCents
+    );
+  });
+
+  it("carries a written equity contract through weekly steps to its expiry, booking the kept premium inside the step", () => {
+    // A traversal over the era the desk exercises (Era 4's
+    // fixture pack): the writing stands in the book while the
+    // engine's own weekly step walks the calendar, and the
+    // settlement lands inside a step — the road findings
+    // 18–24's class travels, guarded standing.
+    const state = stateAt(dataA, "1973-05-05", 10_000_000);
+    const expiry = optionsExpiriesOn("1973-05-05", "xerox-co")[0]!;
+    const written = writeOptionCall(dataA, state, {
+      companyID: "xerox-co",
+      strikeCents: 3000,
+      expiryYear: expiry.year,
+      expiryMonth: expiry.month,
+      contracts: 1,
+    });
+    expect(written.ok).toBe(true);
+    const premium = instrumentsOf(written.state).options[0]!.premiumCents;
+    let walking = written.state;
+    let settledRealizedDelta: number | null = null;
+    for (let i = 0; i < 16 && settledRealizedDelta === null; i++) {
+      const before = walking.cumulativeRealizedGainsCents;
+      const stepped = advanceOneWeek(dataA, walking);
+      walking = stepped.state;
+      if (instrumentsOf(walking).options.length === 0) {
+        settledRealizedDelta = walking.cumulativeRealizedGainsCents - before;
+        expect(
+          stepped.state.weekNotices.some((n) =>
+            n.text.includes("expired out of the money")
+          )
+        ).toBe(true);
+      }
+    }
+    expect(settledRealizedDelta).toBe(premium);
+  });
+
+  it("carries a written index contract through weekly steps to its expiry on a series-loaded road, booking the kept premium inside the step", () => {
+    // The index desk stands unpriced on the trial packs by
+    // design, so its traversal road is the series-loaded
+    // fixture of this suite, walked by weekly steps over the
+    // era it exercises.
+    const state = stateAt(dataBWithSeries, "1983-03-12", 10_000_000);
+    const written = writeIndexOption(dataBWithSeries, state, {
+      symbol: "OEX",
+      isPut: false,
+      strikeHundredths: 20000,
+      expiryYear: 1983,
+      expiryMonth: 5,
+      contracts: 1,
+    });
+    expect(written.ok).toBe(true);
+    const premium = instrumentsOf(written.state).indexOptions[0]!.premiumCents;
+    // At the writing the counter carries the commission alone.
+    expect(written.state.cumulativeRealizedGainsCents).toBe(
+      -written.state.cumulativeCommissionsPaidCents
+    );
+    let walking = written.state;
+    let settledRealizedDelta: number | null = null;
+    for (let i = 0; i < 16 && settledRealizedDelta === null; i++) {
+      const before = walking.cumulativeRealizedGainsCents;
+      const stepped = advanceOneWeek(dataBWithSeries, walking);
+      walking = stepped.state;
+      if (instrumentsOf(walking).indexOptions.length === 0) {
+        settledRealizedDelta = walking.cumulativeRealizedGainsCents - before;
+        expect(
+          stepped.state.weekNotices.some((n) =>
+            n.text.includes("expired out of the money")
+          )
+        ).toBe(true);
+      }
+    }
+    expect(settledRealizedDelta).toBe(premium);
+  });
+
+  it("stands the firm's fund book in its net worth and its net capital at the week's price", () => {
+    const spy = etfRecord("spy")!;
+    // January's first Saturday: the morning the capital
+    // computation itself stands, so both readers can be read.
+    const state = stateAt(dataBWithSeries, "1994-01-01", 10_000_000);
+    const price = etfPriceCents(dataBWithSeries, spy, "1994-01-01")!;
+    const worthBefore = getNetWorthCents(dataBWithSeries, state);
+    const capitalBefore = computeCapitalTest(dataBWithSeries, state);
+    const bought = buyEtfForFirm(dataBWithSeries, state, "spy", 10);
+    expect(bought.ok).toBe(true);
+    const worthAfter = getNetWorthCents(dataBWithSeries, bought.state);
+    const capitalAfter = computeCapitalTest(dataBWithSeries, bought.state);
+    // The purchase moved cash into the fund; the firm's worth
+    // and net capital fall by the commission alone, the fund
+    // standing in both at its price.
+    const commission =
+      state.cashCents - bought.state.cashCents - price * 10;
+    expect(commission).toBeGreaterThan(0);
+    expect(worthBefore - worthAfter).toBe(commission);
+    expect(
+      (capitalBefore?.netCapitalCents ?? 0) -
+        (capitalAfter?.netCapitalCents ?? 0)
+    ).toBe(commission);
   });
 });
 

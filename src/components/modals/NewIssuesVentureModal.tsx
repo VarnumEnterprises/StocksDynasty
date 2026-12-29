@@ -4,6 +4,7 @@ import {
   getOfferingDecision,
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
+  getPendingVentureElection,
   getVentureLedgerRowsInClosingOrder,
   getVentureLedgerTotals,
   getVentureNextStageLabel,
@@ -34,6 +35,7 @@ interface NewIssuesVentureModalProps {
     requestedShares?: number
   ) => void;
   onDecideVentureCircular: (ventureID: string, accept: boolean) => void;
+  onDecideVentureElection: (ventureID: string, take: boolean) => void;
   onAdvanceCalendar: () => void;
   onChangeStepMode: (mode: StepMode) => void;
   onOpenEncyclopedia: (term?: string) => void;
@@ -47,6 +49,7 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
   drawerOpen,
   onDecideOffering,
   onDecideVentureCircular,
+  onDecideVentureElection,
   onAdvanceCalendar,
   onChangeStepMode,
   onOpenEncyclopedia,
@@ -122,6 +125,21 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
   const ventureTotals = useMemo(
     () => getVentureLedgerTotals(state.ventureBook),
     [state.ventureBook]
+  );
+
+  // Elections standing open on the firm's holdings (Decision
+  // 113): presented at the head of the Venture Desk until the
+  // firm answers, each on its own record's terms.
+  const pendingElections = useMemo(
+    () =>
+      state.ventureBook.holdings.flatMap((h) => {
+        const rec =
+          h.record ?? data.ventureCatalog.find((v) => v.id === h.ventureID);
+        if (!rec) return [];
+        const pending = getPendingVentureElection(rec, h);
+        return pending ? [{ record: rec, ...pending }] : [];
+      }),
+    [data.ventureCatalog, state.ventureBook]
   );
 
   const getSelectedShares = (offering: OfferingRecord): number => {
@@ -731,6 +749,59 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
       {/* ==================== TAB 2: THE VENTURE DESK (Mockup 23) ==================== */}
       {tab === "ventureDesk" && (
         <div className="venture-desk-body">
+          {pendingElections.map(({ record, stage, election }) => (
+            <section
+              key={record.id}
+              className="folio-panel rust-headed-panel"
+              style={{ marginBottom: 16 }}
+            >
+              <h4 className="rust-panel-head">
+                A Standing Election — {record.title}
+              </h4>
+              <p className="client-bio-para">{election.offerCopy}</p>
+              <div className="slip-box" style={{ marginBottom: 10 }}>
+                <div className="slip-row">
+                  <span>Offer Effective</span>
+                  <strong>{formatDateMedium(stage.date)}</strong>
+                </div>
+                <div className="slip-row">
+                  <span>
+                    Take the Adjustment — The New Bonds at the Desk&apos;s
+                    Mark
+                  </span>
+                  <strong>{formatMoney(election.takenValueCents)}</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Hold Out — The Old Claim at Its Mark</span>
+                  <strong>{formatMoney(stage.amountCents)}</strong>
+                </div>
+              </div>
+              <p className="venture-pledge-note">
+                The position stands unsettled until the firm answers. No
+                week settles it unanswered, and the week&apos;s notices
+                name it for as long as it stands.
+              </p>
+              <div className="ipo-btn-pair" style={{ marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="btn-era-green"
+                  aria-label={`Take the Adjustment in ${record.title}`}
+                  onClick={() => onDecideVentureElection(record.id, true)}
+                >
+                  Take the Adjustment
+                </button>
+                <button
+                  type="button"
+                  className="btn-cream"
+                  aria-label={`Hold Out on ${record.title}`}
+                  onClick={() => onDecideVentureElection(record.id, false)}
+                >
+                  Hold Out
+                </button>
+              </div>
+            </section>
+          ))}
+
           <section className="folio-panel" style={{ marginBottom: 16 }}>
             <h4>Current Circulars</h4>
             {openVentures.length === 0 ? (
@@ -853,6 +924,12 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                               {formatMoney(h.owingCents)} owing
                             </div>
                           )}
+                          {h.pendingElectionStageId && (
+                            <div className="venture-owing-tag">
+                              An election stands open on this holding — at
+                              the head of the Venture Desk
+                            </div>
+                          )}
                         </td>
                         <td className="num">
                           {formatMoney(h.committedCents)}
@@ -944,6 +1021,11 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
                         {holding.owingCents > 0 && (
                           <div className="venture-owing-tag">
                             {formatMoney(holding.owingCents)} owing
+                          </div>
+                        )}
+                        {holding.pendingElectionStageId && (
+                          <div className="venture-owing-tag">
+                            An election stands open on this holding
                           </div>
                         )}
                       </td>

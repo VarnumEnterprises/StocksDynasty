@@ -16,6 +16,7 @@ import {
   type EncyclopediaForesightMode,
   type EncyclopediaTextSpan,
 } from "../../engine/encyclopedia";
+import { CitationLink } from "../CitationLink";
 import { ConceptLink } from "./ConceptLink";
 import { SideDrawerShell } from "./SideDrawerShell";
 
@@ -44,7 +45,10 @@ const SOURCES_STANDING_EMPTY_LINE =
  * and in the GameWiki form after (Decisions 64 and 244 — the
  * wiki's own furniture: sidebar, contents box, cross-links, and
  * the history face), every entry carrying its source list on
- * its face (Decision 250), growth sections appearing as their
+ * its face (Decision 250) — each source a citation under
+ * Decision 63, a link where the record holds its address,
+ * opening under the player's Links choice (Decision 57, seated
+ * by Step 12's pair) — growth sections appearing as their
  * dates pass (Decision 249), and the player's Timed / All at
  * Once standing over the one gated kind (Decision 247) — the
  * choice itself seated in Settings since Step 12, on the same
@@ -146,7 +150,9 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
       {entry.sources.length > 0 ? (
         <ul className="sources-list">
           {entry.sources.map((source) => (
-            <li key={source}>{source}</li>
+            <li key={source}>
+              <CitationLink citation={source} />
+            </li>
           ))}
         </ul>
       ) : (

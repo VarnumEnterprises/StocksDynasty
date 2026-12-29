@@ -12,6 +12,7 @@ import {
 } from "./commissions";
 import {
   DEFAULT_ERA1_CLIENT_ROSTER,
+  applyConduct,
   executeKeyClientTrade,
   getPendingKeyClientOrdersCount,
   reconcileClientBookStep,
@@ -23,6 +24,7 @@ import {
   createEmptyVentureBook,
   decideOfferingAllotment,
   decideVentureCatalogCircular,
+  decideVentureCatalogElection,
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
   normalizeVentureCatalog,
@@ -40,6 +42,7 @@ import {
   brokerPayRuleOn,
   createStaffingState,
   firmSeedFor,
+  reconcileStaffingCapacity,
   rosterOf,
   variationHash,
   settleWeeklyPayroll,
@@ -55,10 +58,12 @@ import {
   declineCircleMeeting,
   executeCircleMemberTrade,
   followCircleCounsel,
+  inheritingHouse,
   introductionStanding,
   normalizeCircleRoster,
   normalizeRivalRoster,
   reconcileCircleStep,
+  recordRivalInheritance,
   rivalRosterForEra,
   seatCircleMember,
   seatRivals,
@@ -67,6 +72,7 @@ import {
 } from "./socialBooks";
 import {
   createEmptyInstrumentsState,
+  getFirmEtfHoldingsValueCents,
   instrumentsOf,
   settleExpiredInstruments,
 } from "./instruments";
@@ -303,6 +309,24 @@ export function getHoldingsSacrificeValueCents(
 }
 
 /**
+ * Everything the firm's venture book raises at a Carry On settlement,
+ * in cents: every closed, unsettled venture holding at its full
+ * standing mark — the one reading of the venture book's raisable
+ * worth, shared by the closing test, the judgment's stated figure,
+ * and the Carry On settlement itself, so the three can never
+ * disagree about what the firm can raise.
+ */
+export function getVentureRaisableCents(state: GameState): number {
+  let total = 0;
+  for (const holding of state.ventureBook?.holdings ?? []) {
+    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
+      total += holding.standingValueCents;
+    }
+  }
+  return total;
+}
+
+/**
  * Whether the firm stands with nothing left to settle with
  * (Decision 255): no cash, and nothing the Carry On settlement could
  * raise — its own holdings at their sacrifice realization come to
@@ -319,10 +343,8 @@ export function bankruptcyFirmStandsEmpty(
   if (getHoldingsSacrificeValueCents(data, state.holdings, date) > 0) {
     return false;
   }
-  for (const holding of state.ventureBook?.holdings ?? []) {
-    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
-      return false;
-    }
+  if (getVentureRaisableCents(state) > 0) {
+    return false;
   }
   return true;
 }
@@ -876,6 +898,67 @@ export function eraSegmentOnDate(
     }
   }
   return null;
+}
+
+/**
+ * The pack sequence a morning carries (Decision 253, its
+ * letter): the ordered identities of the data set's packs as
+ * the game has loaded them along the chain to that morning —
+ * every era segment whose first morning has come, in era
+ * order. A morning before the chain's first segment carries
+ * the empty sequence; every standing morning of the chain
+ * carries at least its first pack.
+ */
+export function packSequenceForDate(
+  data: LoadedEraData,
+  isoDate: string
+): string[] {
+  const sequence: string[] = [];
+  for (const segment of data.eraSegments) {
+    if (segment.firstDate !== "" && segment.firstDate <= isoDate) {
+      sequence.push(segment.packID);
+    }
+  }
+  return sequence;
+}
+
+/**
+ * The restore's check of a save's carried pack sequence
+ * (Decision 253, its letter built on Gregory's ruling of
+ * Dec 28, 2026): the carried sequence must stand equal,
+ * identity for identity and in order, to the sequence the
+ * save's own morning implies against the chain standing
+ * loaded. A save carrying no sequence — one written before
+ * the field stood — passes the check and gains its sequence
+ * at the save door, derived from its date; a save carrying a
+ * sequence that is not a sequence of identities at all, or
+ * one that disagrees with its own morning's implication —
+ * a save of another data set, or of a revised chain, or one
+ * whose run of packs was altered after its writing — is
+ * refused in the open, in the refusal idiom the import door
+ * keeps: plain words, and nothing read against the wrong
+ * packs.
+ */
+export function checkPackSequence(
+  data: LoadedEraData,
+  state: GameState
+): { ok: true } | { ok: false; message: string } {
+  const carried = state.packSequence;
+  if (carried === undefined) return { ok: true };
+  const implied = packSequenceForDate(data, state.currentDate);
+  const agrees =
+    Array.isArray(carried) &&
+    carried.length === implied.length &&
+    carried.every(
+      (packID, index) =>
+        typeof packID === "string" && packID === implied[index]
+    );
+  if (agrees) return { ok: true };
+  return {
+    ok: false,
+    message:
+      "That save was written against a different run of the century's packs than the one standing loaded, and the game will not read it against the wrong packs.",
+  };
 }
 
 /** The era a date stands in (1 where the date precedes the first segment, the last era where it runs past the last). */
@@ -1583,11 +1666,19 @@ export function getNetWorthCents(data: LoadedEraData, state: GameState): number 
         : sum,
     0
   );
+  // The firm's fund book stands in its worth at its computed
+  // standings (bug sweep, Dec 28, 2026).
+  const etfHoldingsValue = getFirmEtfHoldingsValueCents(
+    data,
+    state,
+    state.currentDate
+  );
   return (
     state.cashCents +
     holdingsValue +
     openFirmOfferingsValue +
-    openVentureHoldingsValue
+    openVentureHoldingsValue +
+    etfHoldingsValue
   );
 }
 
@@ -1932,6 +2023,12 @@ export function createNewGame(
   const founded: GameState = {
     schemaVersion: 1,
     dataSetId: options.dataSetId ?? "invented-century",
+    // The pack sequence the save carries (Decision 253, its
+    // letter): the founding morning's own sequence — the one
+    // pack the chain has loaded as the book opens, or the
+    // checkpoint era's run of packs where Begin Again opens
+    // the new book deeper in the century.
+    packSequence: packSequenceForDate(data, firstDate),
     commissionRatePercent: 100,
     firmName: cleanName,
     tier: options.tier,
@@ -1979,6 +2076,10 @@ export function createNewGame(
     // The roster (Step 7 — Staffing and Broker Pay): the head
     // broker alone at the founding, his line clean.
     staffing: createStaffingState(firstDate),
+    // The capacity judgment's clock (Decision 34): the founding
+    // month seats silently, so the firm is judged first at the
+    // turning of the next month, on the book as it then stands.
+    lastCapacityMonthKey: firstDate.slice(0, 7),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2747,6 +2848,31 @@ export function advanceOneWeek(
     });
   }
 
+  // 0b. The capital rule's announcement (Decision 109, under
+  // Decision 42's principle): on the first standing Saturday of
+  // the autumn of 1942 the week's notices carry the new rule in
+  // the same form the dated machinery of this step uses — the
+  // black-box conversion's notice is its standing kin. The deck
+  // itself is the packs' own data and carries no seat for a
+  // code-side announcement; the notice channel is where this
+  // build's dated announcements run, and the choice stands named
+  // in the build report as a judgment call.
+  if (fromDate < CAPITAL_TEST_ANNOUNCEMENT_DATE && toDate >= CAPITAL_TEST_ANNOUNCEMENT_DATE) {
+    const announcementText = `The Commission has adopted a capital rule for brokerage houses: from the first morning of 1943, a house whose aggregate indebtedness exceeds 2,000 percent of its net capital stands judged on the capital test at its annual computation, as surely as on a failure to pay. Net capital is counted in the rule's own way, without the firm's fixtures and without the value of its Exchange seat. The house's computation will be read each January from 1943.`;
+    newNotices.push({
+      date: toDate,
+      kind: "event",
+      text: announcementText,
+    });
+    newFirmEntries.push({
+      id: `capital-test-announcement-${toDate}`,
+      date: toDate,
+      category: "event",
+      summary: announcementText,
+      cashDeltaCents: 0,
+    });
+  }
+
   // 1. The weekly payroll settlement (Decisions 93, 98–106; Step 7 —
   // Staffing and Broker Pay): the roster settles per broker, in
   // roster order — standing salary owing and the week's salary first,
@@ -2773,9 +2899,10 @@ export function advanceOneWeek(
   // house settlements, after the payroll in the era order — wages
   // before rent. Whole months fall due after the fixture book's
   // anchor; what the cash cannot cover stands owing in the
-  // fixture book, where the bankruptcy reading at step 10 reads
-  // it beside the payroll owing. A taken lease whose unpaid run
-  // reaches its close is cut off inside the settlement.
+  // fixture book, on its own track: the bankruptcy reading does
+  // not read it (the trigger reads the payroll owing alone,
+  // Gregory's ruling, Dec 27, 2026). A taken lease whose unpaid
+  // run reaches its close is cut off inside the settlement.
   const fixtureSettlement = settleFixtureLeases(state, toDate, nextCash);
   nextCash = fixtureSettlement.cashCents;
   const nextFixtures = fixtureSettlement.fixtures;
@@ -2840,6 +2967,58 @@ export function advanceOneWeek(
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
+
+  // 4b. The monthly capacity judgment (Decision 34; the figures
+  // Gregory settled Dec 28, 2026): the books are judged against
+  // the staff's capacity once a month, inside the step's chain
+  // between the Client Book's own reconciliation and the desks
+  // that read the judged book, so the week's later readings
+  // already read the book as judged. A strained broker's open
+  // key clients take the conduct law's neglect in their own
+  // histories; the pooled book drifts or grows at the roster
+  // seeds' own rate of funds; and the judgment is idempotent
+  // by its month key — the seated month on the state is its
+  // whole clock, and a month already judged moves nothing.
+  const capacityStep = reconcileStaffingCapacity(
+    state,
+    nextClientBook,
+    data.clientRoster,
+    toDate,
+    applyConduct
+  );
+  nextClientBook = capacityStep.book;
+  let nextRivalsStanding = state.rivals;
+  if (capacityStep.driftedClients > 0) {
+    // The drift's warning stands among the week's notices as a
+    // house memorandum, one to a judged month — and where a
+    // rival stands seated, the drift goes somewhere the
+    // morning can name (Decision 88): the house the dealing
+    // chooses takes the drifted clients, the street's ledger
+    // keeps the count, and the memorandum names it. With no
+    // rival seated, the drift stands as it always has — away,
+    // to no named house.
+    const driftHouse = inheritingHouse(
+      state.rivals,
+      firmSeedFor(state),
+      `drift-${capacityStep.monthKey}`
+    );
+    if (driftHouse) {
+      nextRivalsStanding = recordRivalInheritance(state.rivals, {
+        date: toDate,
+        kind: "pooledDrift",
+        subjectName: "The pooled book",
+        rivalId: driftHouse.id,
+        count: capacityStep.driftedClients,
+      });
+    }
+    newNotices.push({
+      date: toDate,
+      kind: "client",
+      text: driftHouse
+        ? `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month, to ${driftHouse.name}. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`
+        : `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`,
+    });
+  }
 
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
@@ -2908,6 +3087,7 @@ export function advanceOneWeek(
     holdings: nextHoldingsAfterInstruments,
     clientBook: nextClientBook,
     instruments: nextInstruments,
+    rivals: nextRivalsStanding,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -2978,10 +3158,11 @@ export function advanceOneWeek(
     }
   }
 
-  // 10. The bankruptcy reading (Decisions 8, 98–106, 253–255), read on the
-  // settled week, and the era's close. The tier-flag insolvency test that
-  // stood here is replaced entire: the road runs on the payroll owing,
-  // at every tier alike.
+  // 10. The bankruptcy reading (Decisions 8, 98–106, 109, 253–255), read on
+  // the settled week, and the era's close. The tier-flag insolvency test
+  // that stood here is replaced entire: the payment road runs on the
+  // payroll owing, at every tier alike, and the capital road reads at
+  // its annual computation mornings from 1943.
   const eraComplete = nextIndex >= data.dates.length - 1;
 
   const assembledState: GameState = {
@@ -2989,6 +3170,13 @@ export function advanceOneWeek(
     dateIndex: nextIndex,
     previousDate: fromDate,
     currentDate: toDate,
+    // The pack sequence kept standing (Decision 253, its
+    // letter): the run of packs the chain has loaded as the
+    // calendar stands on the new morning, so the save the
+    // step writes carries the sequence its own morning
+    // implies — a crossing into the next era's segment is
+    // where the run grows.
+    packSequence: packSequenceForDate(data, toDate),
     cashCents: nextCash,
     holdings: nextHoldingsAfterInstruments,
     instruments: nextInstruments,
@@ -3001,6 +3189,7 @@ export function advanceOneWeek(
       instrumentsStep.realizedGainsDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
     staffing: nextStaffing,
+    lastCapacityMonthKey: capacityStep.monthKey,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -3031,8 +3220,15 @@ export function advanceOneWeek(
   if (evaluation.judgmentLanded) {
     const judgment = evaluation.bankruptcy.pendingJudgment;
     if (judgment) {
+      // Everything the firm can raise is everything the Carry On
+      // settlement raises: the cash, the holdings at sacrifice, and
+      // the venture book's unsettled marks entire — the figure the
+      // choice of roads is made from must be the figure the road
+      // itself settles by.
       const raisableCents =
-        judgment.cashCents + judgment.holdingsValueCents;
+        judgment.cashCents +
+        judgment.holdingsValueCents +
+        getVentureRaisableCents(nextState);
       const payrollOwingText =
         judgment.shareOwedCents > 0
           ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents + judgment.shareOwedCents)} — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
@@ -3041,9 +3237,35 @@ export function advanceOneWeek(
         judgment.leaseOwedCents > 0
           ? `${payrollOwingText} and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
           : payrollOwingText;
-      const judgmentText = judgment.closesFirm
-        ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
-        : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise at sacrifice prices comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+      // A judgment on the capital test (Decision 109) speaks its
+      // own computation: the annual reading that fell, in the
+      // era's figures — the ceiling the house stood beyond, the
+      // floor it stood below, or the requirement of the standard
+      // it elected. The roads sentence is the standing one.
+      const computation = evaluation.capitalComputation;
+      let judgmentText: string;
+      if (judgment.capitalTest && computation) {
+        const roadsText = judgment.closesFirm
+          ? ` There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+          : ` The choice of roads stands in front of the firm.`;
+        if (computation.failedLeg === "floor") {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)}, below the ${formatMoney(computation.floorCents ?? 0)} the capital rule requires of a house in the general securities business, and judgment falls on the capital test.${roadsText}`;
+        } else if (computation.failedLeg === "alternative") {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)}, below the ${formatMoney(computation.alternativeRequiredCents ?? 0)} the standard it elected requires, and judgment falls on the capital test.${roadsText}`;
+        } else if (computation.netCapitalCents > 0) {
+          const ratioPercent = Math.round(
+            (computation.indebtednessCents * 100) /
+              computation.netCapitalCents
+          );
+          judgmentText = `The firm's annual computation stands against it: the house's aggregate indebtedness of ${formatMoney(computation.indebtednessCents)} stands at ${ratioPercent.toLocaleString("en-US")} percent of its net capital of ${formatMoney(computation.netCapitalCents)}, beyond the ${(computation.ceilingPercent ?? 0).toLocaleString("en-US")} percent the capital rule allows, and judgment falls on the capital test.${roadsText}`;
+        } else {
+          judgmentText = `The firm's annual computation stands against it: the house's net capital stands at ${formatMoney(computation.netCapitalCents)} against aggregate indebtedness of ${formatMoney(computation.indebtednessCents)}, and judgment falls on the capital test.${roadsText}`;
+        }
+      } else {
+        judgmentText = judgment.closesFirm
+          ? `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise comes to ${formatMoney(raisableCents)}. There is nothing left to settle with, and the firm is closed: the new book is the road there is.`
+          : `The firm cannot meet its obligations: ${owingText}, the cash stands at ${formatMoney(judgment.cashCents)}, and everything the firm can raise comes to ${formatMoney(raisableCents)}. The choice of roads stands in front of the firm.`;
+      }
       nextState = {
         ...nextState,
         history: [
@@ -3257,9 +3479,384 @@ export function advanceByStepMode(
   };
 }
 
+/* ==================== THE CAPITAL TEST (Decision 109) ==================== */
+
 /**
- * Reads one settlement for a bankruptcy, and records the judgment where
- * the settlement has earned it (Decisions 8, 98–106, 253–255). Called at
+ * Decision 109 — The Capital Test (Gregory, Dec 13, 2026), built
+ * entire on its ruled terms. Era 1's bankruptcy knows one road to
+ * judgment: the payment test below. From January 1, 1943 a second
+ * road stands: a house whose aggregate indebtedness exceeds the
+ * era's ceiling percent of its net capital stands judged on the
+ * capital test as it would on the payment test, and the standing
+ * settlement follows — the same roads, the same wage order, the
+ * same closing terminus. The form is the era's own: Rule X-15C3-1
+ * (adopted October 27, 1942), keyed at 2,000 percent from 1943,
+ * and re-keyed to the uniform net capital rule, Rule 15c3-1, at
+ * September 1, 1975 on the later ruling's terms (Decision 122's
+ * confirmation and the Era 5 keying): the ceiling falls to 1,500
+ * percent, an 800 percent ceiling stands for a house in its first
+ * twelve months of business, a net capital floor of $25,000 stands
+ * for a house in the general securities business, and the elective
+ * alternative standard stands as the rule offers it — net capital
+ * not less than the greater of $100,000 or 4 percent of aggregate
+ * debit items, the percentage lowered to 2 percent effective
+ * May 1, 1982.
+ *
+ * The judgment falls at each annual report computation, and this
+ * build's cadence (TUNING, labeled as such under the decision's
+ * own label for the mapping) reads the computation at the first
+ * standing Saturday of each calendar year from 1943. No grace
+ * watch and no cure window stand on this road: a failing
+ * computation judges at once, where the payment test's watch has
+ * no counterpart.
+ */
+
+/** The first calendar year whose January computation the capital test reads: the test stands from January 1, 1943 (Decision 109). */
+export const CAPITAL_TEST_FIRST_YEAR = 1943;
+/** The morning the rule's announcement runs in the week's notices: the first standing Saturday of the autumn of 1942 (Decision 109, under Decision 42's principle). */
+export const CAPITAL_TEST_ANNOUNCEMENT_DATE = "1942-09-05";
+/** The 1943 ceiling: aggregate indebtedness shall not exceed 2,000 percent of net capital (Rule X-15C3-1). */
+export const CAPITAL_CEILING_1943_PERCENT = 2000;
+/** The morning the test re-keys to the uniform net capital rule (Rule 15c3-1, effective September 1, 1975). */
+export const CAPITAL_REKEY_DATE = "1975-09-01";
+/** The uniform rule's ceiling from its effective date: 1,500 percent. */
+export const CAPITAL_CEILING_1975_PERCENT = 1500;
+/** The uniform rule's ceiling for a house in its first twelve months of business: 800 percent. */
+export const CAPITAL_CEILING_FIRST_YEAR_PERCENT = 800;
+/** The uniform rule's floor for a house in the general securities business: net capital of not less than $25,000. */
+export const CAPITAL_FLOOR_1975_CENTS = 2_500_000;
+/** The alternative standard's own floor: net capital of not less than $100,000. */
+export const CAPITAL_ALTERNATIVE_FLOOR_CENTS = 10_000_000;
+/** The alternative standard's percentage of aggregate debit items before May 1, 1982: 4 percent. */
+export const CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982 = 4;
+/** The alternative standard's percentage from May 1, 1982 (Release No. 34-18417): 2 percent. */
+export const CAPITAL_ALTERNATIVE_PERCENT_FROM_1982 = 2;
+/** The morning the alternative percentage lowers. */
+export const CAPITAL_ALTERNATIVE_PERCENT_DATE = "1982-05-01";
+
+/**
+ * Whether a morning is an annual computation morning: the first
+ * standing Saturday of a calendar year from 1943 — a January
+ * Saturday standing in the month's first seven days, the standing
+ * dates tiling every Saturday of the century, so exactly one such
+ * morning stands in each year.
+ */
+export function isCapitalComputationMorning(dateIso: string): boolean {
+  const year = Number(dateIso.slice(0, 4));
+  const month = Number(dateIso.slice(5, 7));
+  const day = Number(dateIso.slice(8, 10));
+  return year >= CAPITAL_TEST_FIRST_YEAR && month === 1 && day <= 7;
+}
+
+/**
+ * The morning the standing book opened — the founding the "first
+ * twelve months of business" runs from (TUNING derivation, under
+ * Decision 109's label): the dynasty's first era record opens the
+ * account, and a Begin Again book opens at its own first record
+ * after the judgment-closed record that ended the book before it;
+ * where no record of the standing book stands frozen yet, the
+ * standing era baseline's opening morning is the book's own —
+ * a fresh founding's baseline seats at the founding, and a Begin
+ * Again book's at its checkpoint. A Carry On opens no new book
+ * and moves nothing here, as it should not: the house that carries
+ * on is the same house, in business since its own opening.
+ */
+export function capitalBookOpenedOn(state: GameState): string {
+  const records = state.eraCloseRecords ?? [];
+  let lastJudgmentClose = -1;
+  for (let i = 0; i < records.length; i++) {
+    if (records[i]!.closedByJudgment) lastJudgmentClose = i;
+  }
+  const firstStanding = records[lastJudgmentClose + 1];
+  if (firstStanding) return firstStanding.openingDate;
+  return state.eraBaseline?.openingDate ?? state.currentDate;
+}
+
+/** Whether the standing book stands in its first twelve months of business on the given morning. */
+function capitalBookInFirstYear(state: GameState, dateIso: string): boolean {
+  const openedOn = capitalBookOpenedOn(state);
+  const anniversary = `${Number(openedOn.slice(0, 4)) + 1}${openedOn.slice(4)}`;
+  return dateIso >= openedOn && dateIso < anniversary;
+}
+
+/**
+ * One annual computation of the capital test, as the computation
+ * read it: the two figures of the rule, the standard the house
+ * stands under, the leg that failed where one did, and the terms
+ * the reading keyed on. Stands as the step's notice text's source
+ * and the proofs' reading of the terms.
+ */
+export interface CapitalTestComputation {
+  /** The computation morning. */
+  date: string;
+  /** Aggregate indebtedness, in cents, on the mapping stated at computeCapitalTest. */
+  indebtednessCents: number;
+  /** Net capital, in cents, on the same mapping: the firm's own assets at their standing values, less aggregate indebtedness, fixed assets excluded entire. */
+  netCapitalCents: number;
+  /** The standard the house stood under at the computation: its standing election, read from the bankruptcy book. */
+  standard: "basic" | "alternative";
+  /** The ceiling percent the basic standard keyed on, or null under the alternative standard, which carries no ratio. */
+  ceilingPercent: number | null;
+  /** The dollar floor the basic standard carried, in cents, or null where the era's rule carries none (before September 1, 1975) or under the alternative standard. */
+  floorCents: number | null;
+  /** The alternative standard's percentage of aggregate debit items, or null under the basic standard. */
+  alternativePercent: number | null;
+  /** Aggregate debit items, in cents: the ledger carries no client margin debit balances in this build, so the leg reads zero and the alternative standard's dollar floor stands alone (a named gap, carried in the build report). */
+  debitItemsCents: number;
+  /** The net capital the alternative standard required, in cents, or null under the basic standard. */
+  alternativeRequiredCents: number | null;
+  /** Whether the computation failed — the house stands judged on the capital test. */
+  fails: boolean;
+  /** The leg the failure stands on, or null where the house stands. */
+  failedLeg: "ceiling" | "floor" | "alternative" | null;
+}
+
+/**
+ * Reads the standing book once for the capital test (Decision 109).
+ * Returns null on any morning that is not an annual computation
+ * morning — before 1943 entire, and on every other morning of the
+ * year: pre-1943 play reads exactly as it read before this build.
+ *
+ * THE MAPPING (TUNING, under Decision 109's own label — the
+ * decision settles the figures and the dates; the mapping of its
+ * two quantities onto the game's ledger is this build's, stated
+ * here entire and kept out of the player's text):
+ *
+ * Aggregate indebtedness is the firm's own standing obligations:
+ * the payroll owing, salary and commission share alike, standing
+ * on the bankruptcy record; the fixture rent standing owing in
+ * the fixture book; and the unpaid closing calls standing owing
+ * on the venture book's closed, unsettled holdings. The ledger
+ * carries no other firm borrowing: the options desk's writer
+ * margin is held out of the firm's cash as it is written, so it
+ * already stands out of the capital below and is no second leg.
+ * Client money and client obligations stand outside the reading
+ * entire (Decision 98): no client purse, no client account, and
+ * no circle member's money is read as the firm's debt, or as the
+ * firm's asset, at any point of this computation.
+ *
+ * Net capital is the firm's own assets at their standing values,
+ * less aggregate indebtedness: the cash; the firm's own holdings
+ * at the morning's standing prices (their full market value, not
+ * the payment test's sacrifice realization — the capital test
+ * reads the book as it stands, not as a sale would leave it); the
+ * taken, unsettled firm offerings at their standing values, and
+ * the closed, unsettled venture holdings at theirs — the same
+ * populations the house's own net-worth reading counts, so the
+ * two readings never disagree about what stands on the book.
+ * Fixed assets stand excluded entire, in the rule's own
+ * exclusions: no fixture's value is counted — the rooms' machines
+ * are leased in this build, and the one owned set, the radio,
+ * stands in no figure here — and the value of the Exchange
+ * membership stands in no figure either, the game carrying none.
+ *
+ * Aggregate debit items read zero in this build (see the
+ * computation record): the alternative standard's percentage leg
+ * therefore requires nothing beyond its $100,000 floor, which
+ * stands entire.
+ */
+export function computeCapitalTest(
+  data: LoadedEraData,
+  state: GameState
+): CapitalTestComputation | null {
+  const date = state.currentDate;
+  if (!isCapitalComputationMorning(date)) return null;
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+
+  const payrollOwingCents =
+    record.payrollOwedCents + (record.shareOwedCents ?? 0);
+  const leaseOwingCents = state.fixtures?.leaseOwedCents ?? 0;
+  const ventureOwingCents = (state.ventureBook?.holdings ?? []).reduce(
+    (sum, h) =>
+      h.closed && !h.settled ? sum + Math.max(0, h.owingCents) : sum,
+    0
+  );
+  const indebtednessCents =
+    payrollOwingCents + leaseOwingCents + ventureOwingCents;
+
+  const holdingsValueCents = getHoldingsMarketValueCents(
+    data,
+    state.holdings,
+    date
+  );
+  const offeringsValueCents = (state.newIssuesBook?.decisions ?? []).reduce(
+    (sum, dec) =>
+      dec.bookKey === "firm" && dec.action === "taken" && !dec.settled
+        ? sum + dec.standingValueCents
+        : sum,
+    0
+  );
+  const ventureValueCents = (state.ventureBook?.holdings ?? []).reduce(
+    (sum, h) =>
+      h.closed && !h.settled ? sum + Math.max(0, h.standingValueCents) : sum,
+    0
+  );
+  const netCapitalCents =
+    state.cashCents +
+    holdingsValueCents +
+    offeringsValueCents +
+    ventureValueCents +
+    // The firm's fund book stands in its net capital at its
+    // computed standings, as it stands in its net worth
+    // (bug sweep, Dec 28, 2026).
+    getFirmEtfHoldingsValueCents(data, state, date) -
+    indebtednessCents;
+
+  const standard = record.capitalStandardElection ?? "basic";
+  const rekeyed = date >= CAPITAL_REKEY_DATE;
+
+  if (standard === "alternative" && rekeyed) {
+    // The elective standard stands in the ratio's place entire:
+    // no ceiling and no $25,000 floor read on an elected house —
+    // its own requirement is the greater of its dollar floor and
+    // its percentage of aggregate debit items.
+    const alternativePercent =
+      date >= CAPITAL_ALTERNATIVE_PERCENT_DATE
+        ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
+        : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
+    const debitItemsCents = 0;
+    const alternativeRequiredCents = Math.max(
+      CAPITAL_ALTERNATIVE_FLOOR_CENTS,
+      Math.floor((debitItemsCents * alternativePercent) / 100)
+    );
+    const fails = netCapitalCents < alternativeRequiredCents;
+    return {
+      date,
+      indebtednessCents,
+      netCapitalCents,
+      standard,
+      ceilingPercent: null,
+      floorCents: null,
+      alternativePercent,
+      debitItemsCents,
+      alternativeRequiredCents,
+      fails,
+      failedLeg: fails ? "alternative" : null,
+    };
+  }
+
+  // The basic standard: the era's ceiling, and from the uniform
+  // rule's morning its floor beside it. An election recorded
+  // before the uniform rule stands has no alternative to read —
+  // the rule that offers it is not yet the law — and the house
+  // reads on the basic standard of its day, as a house that never
+  // elected would.
+  const ceilingPercent = !rekeyed
+    ? CAPITAL_CEILING_1943_PERCENT
+    : capitalBookInFirstYear(state, date)
+      ? CAPITAL_CEILING_FIRST_YEAR_PERCENT
+      : CAPITAL_CEILING_1975_PERCENT;
+  const floorCents = rekeyed ? CAPITAL_FLOOR_1975_CENTS : null;
+  const ceilingFails =
+    indebtednessCents * 100 > ceilingPercent * netCapitalCents;
+  const floorFails = floorCents !== null && netCapitalCents < floorCents;
+  const fails = ceilingFails || floorFails;
+  return {
+    date,
+    indebtednessCents,
+    netCapitalCents,
+    standard: "basic",
+    ceilingPercent,
+    floorCents,
+    alternativePercent: null,
+    debitItemsCents: 0,
+    alternativeRequiredCents: null,
+    fails,
+    failedLeg: fails ? (ceilingFails ? "ceiling" : "floor") : null,
+  };
+}
+
+/**
+ * The house's election between the capital rule's standards
+ * (Decision 109; the seat ruled by Gregory, Dec 28, 2026, on
+ * the bug sweep's second finding — the computation read the
+ * field and nothing in play could write it). The election is
+ * an act of the house, taken in the Ledger: from the uniform
+ * rule's morning, September 1, 1975, the house may stand under
+ * the rule's own (basic) standard or elect the alternative
+ * standard the rule offers in its place. Before that morning
+ * the election does not stand to be taken — the rule that
+ * offers it is not yet the law — and the call returns the
+ * state untouched. The election stands on the bankruptcy
+ * record until the house changes it; each annual computation
+ * reads the election then standing, as computeCapitalTest
+ * reads it above.
+ */
+export function electCapitalStandard(
+  state: GameState,
+  election: "basic" | "alternative"
+): GameState {
+  if (state.currentDate < CAPITAL_REKEY_DATE) return state;
+  const record = state.bankruptcy ?? createEmptyBankruptcyState();
+  if ((record.capitalStandardElection ?? "basic") === election) return state;
+  return {
+    ...state,
+    bankruptcy: { ...record, capitalStandardElection: election },
+  };
+}
+
+/**
+ * The bankruptcy reading entire (Decisions 8, 98–106, 109,
+ * 253–255), called at the close of each weekly step: the payment
+ * test reads first, on its standing terms, and where it lands no
+ * judgment the capital test reads on a computation morning
+ * (Decision 109) — a second road to the same judgment, its record
+ * marked with the test it fell on, flowing through the standing
+ * roads unchanged. The capital reading runs on the payment
+ * reading's own record, so a watch the payment test opened that
+ * morning stands as it stood; a capital judgment supersedes the
+ * watch, as any judgment does.
+ */
+export function evaluateBankruptcy(
+  data: LoadedEraData,
+  state: GameState
+): {
+  bankruptcy: BankruptcyState;
+  judgmentLanded: boolean;
+  capitalComputation?: CapitalTestComputation;
+} {
+  const payment = readPaymentTest(data, state);
+  if (payment.judgmentLanded) return payment;
+  const record = payment.bankruptcy;
+  if (record.pendingJudgment !== null || record.closed) return payment;
+  const computation = computeCapitalTest(data, state);
+  if (computation === null || !computation.fails) return payment;
+
+  const closesFirm = bankruptcyFirmStandsEmpty(data, state, state.currentDate);
+  const holdingsValue = getHoldingsSacrificeValueCents(
+    data,
+    state.holdings,
+    state.currentDate
+  );
+  const judgment: BankruptcyJudgment = {
+    judgedOn: state.currentDate,
+    cashCents: state.cashCents,
+    holdingsValueCents: holdingsValue,
+    salaryOwedCents: record.payrollOwedCents,
+    leaseOwedCents: state.fixtures?.leaseOwedCents ?? 0,
+    shareOwedCents: record.shareOwedCents ?? 0,
+    wageClaims: wageClaimsFromRoster(state),
+    capitalTest: true,
+    closesFirm,
+  };
+  return {
+    bankruptcy: {
+      ...record,
+      owingWatchSince: null,
+      owingWatchSettledThrough: null,
+      pendingJudgment: judgment,
+      closed: closesFirm,
+      judgmentsTaken: record.judgmentsTaken + 1,
+    },
+    judgmentLanded: true,
+    capitalComputation: computation,
+  };
+}
+
+/**
+ * The payment test's own reading (Decisions 8, 98–106, 253–255): one
+ * settlement read for a bankruptcy, and the judgment recorded where
+ * the settlement has earned it. Called by the bankruptcy reading at
  * the close of each weekly step, after that step's payroll settlement
  * has run, so a judgment it records stands in the state the step writes.
  *
@@ -3281,7 +3878,7 @@ export function advanceByStepMode(
  * raisable counts the firm's cash and the firm's own holdings, and no
  * client's purse is ever read as the firm's to settle with.
  */
-export function evaluateBankruptcy(
+function readPaymentTest(
   data: LoadedEraData,
   state: GameState
 ): { bankruptcy: BankruptcyState; judgmentLanded: boolean } {
@@ -3289,16 +3886,18 @@ export function evaluateBankruptcy(
   if (record.pendingJudgment !== null || record.closed) {
     return { bankruptcy: record, judgmentLanded: false };
   }
-  // The settlement trigger reads the whole owing standing in the
-  // house book: the payroll owing — salary and commission share
-  // alike, the share standing on the roster's own lines since
-  // Step 7 — and the fixture rent owing beside it (Step 3 —
-  // Fixture Economics). An unpaid month of rent opens the watch
-  // exactly as an unpaid payroll does.
+  // The settlement trigger reads the payroll owing alone —
+  // salary and commission share alike, the share standing on the
+  // roster's own lines since Step 7. The fixture rent owing does
+  // not open the watch and does not land a judgment (Gregory's
+  // ruling, Dec 27, 2026, decisions walk Item 4: the trigger
+  // matches the Flutter reference build, payroll only). The rent
+  // owing keeps its own consequences inside the fixture book —
+  // the lease cut-off reads it there — and a judgment, when the
+  // payroll lands one, still carries the rent owing on its
+  // record as part of the firm's stated obligations.
   const owing =
-    record.payrollOwedCents +
-    (record.shareOwedCents ?? 0) +
-    (state.fixtures?.leaseOwedCents ?? 0);
+    record.payrollOwedCents + (record.shareOwedCents ?? 0);
   if (owing <= 0) {
     return {
       bankruptcy: {
@@ -3441,12 +4040,7 @@ export function applyCarryOn(
   // nothing. A holding's unpaid pledge is discharged with the rest of
   // the old book's debts, and the reduced firm opens with no venture
   // standing.
-  let ventureRealizedCents = 0;
-  for (const holding of state.ventureBook?.holdings ?? []) {
-    if (holding.closed && !holding.settled && holding.standingValueCents > 0) {
-      ventureRealizedCents += holding.standingValueCents;
-    }
-  }
+  const ventureRealizedCents = getVentureRaisableCents(state);
   nextCash += ventureRealizedCents;
   const nextVentureBook: GameState["ventureBook"] = {
     ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
@@ -4168,6 +4762,21 @@ export function decideVentureCircular(
 }
 
 /**
+ * Decision 113: the firm answers an election standing on a
+ * venture holding — takes the adjustment on the record's terms
+ * (Peru's new three percent bonds, par for par), or holds out
+ * on the old claim at its mark.
+ */
+export function decideVentureElection(
+  data: LoadedEraData,
+  state: GameState,
+  ventureID: string,
+  take: boolean
+): { state: GameState; ok: boolean; message: string } {
+  return decideVentureCatalogElection(data, state, ventureID, take);
+}
+
+/**
  * Ensures saves created prior to the Client Book / New Issues / Venture Desk build
  * hydrate cleanly without refusing the firm or inventing past history.
  * Also retires the demo's legacy client account and syndicate ticket
@@ -4199,10 +4808,45 @@ export function ensureFullGameBooks(
       commissionRatePercent: next.commissionRatePercent ?? 100,
     };
   }
+  // Decision 253's letter (Gregory's ruling, Dec 28, 2026): a
+  // save written before the pack sequence stood carries none,
+  // and gains at this door exactly the sequence its own date
+  // implies against the standing chain — the field seated,
+  // and nothing else moved. A save carrying a sequence keeps
+  // it as carried: whether it agrees with its morning is the
+  // restore check's business (checkPackSequence), read before
+  // the door at the opening, never repaired here — a door
+  // that silently rewrote a disagreeing sequence would
+  // unmake the check the ruling builds.
+  if (next.packSequence === undefined) {
+    next = {
+      ...next,
+      packSequence: packSequenceForDate(data, next.currentDate),
+    };
+  }
   if (data.dates[next.dateIndex] !== next.currentDate) {
     const repairedIndex = data.dates.indexOf(next.currentDate);
     if (repairedIndex >= 0) {
       next = { ...next, dateIndex: repairedIndex };
+    } else {
+      // A save whose morning stands in no chain this build has
+      // shipped (bug sweep, Dec 28, 2026 — the suspicion settled
+      // by probe): no writer of this build can produce one, but
+      // met at the door it formerly kept whatever stale index
+      // it carried, and the next step settled from that seat,
+      // possibly behind the save's own morning. The index seats
+      // at the last chain morning on or before the save's own,
+      // so the calendar resumes forward from where the save
+      // stands.
+      let seat = 0;
+      for (let i = 0; i < data.dates.length; i += 1) {
+        if (data.dates[i]! <= next.currentDate) {
+          seat = i;
+        } else {
+          break;
+        }
+      }
+      next = { ...next, dateIndex: seat };
     }
   }
 
@@ -4530,6 +5174,23 @@ export function ensureFullGameBooks(
         brokerAppearance: next.broker,
         assistantId: next.assistantId,
       }),
+    };
+  }
+  // Decision 34 — the capacity judgment: a save written before
+  // the judgment stood carries no seated month. The first
+  // sight of the household seats its month silently, as the
+  // reference build's late-seated tray invents no letters
+  // behind itself: the firm is judged first at the turning of
+  // the next month, on the book as it then stands. No cent
+  // moves and no standing moves at the seating. A save already
+  // carrying its month passes untouched.
+  if (
+    next.lastCapacityMonthKey === undefined ||
+    next.lastCapacityMonthKey === null
+  ) {
+    next = {
+      ...next,
+      lastCapacityMonthKey: next.currentDate.slice(0, 7),
     };
   }
   return next;

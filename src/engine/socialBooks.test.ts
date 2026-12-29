@@ -24,6 +24,7 @@ import {
   circleRegardWord,
   circleWarmthCarried,
   circleWarmthHandedOn,
+  CIRCLE_STANDING_THRESHOLDS,
   introductionStanding,
   rivalStandingWord,
   seatRivals,
@@ -33,10 +34,13 @@ import {
   normalizeRivalRoster,
 } from "./socialBooks";
 import { rosterOf } from "./staffing";
+import { ERA1_COUNSEL_BANKS } from "../data/counselBanks";
 import type {
   BankruptcyJudgment,
   BrokerAppearance,
+  CircleMemberState,
   CompanyDescriptionsFile,
+  CounselAsk,
   EraClientRosterFile,
   GameState,
   KeyClientBookAccount,
@@ -308,6 +312,101 @@ describe("introductions (Decision 88)", () => {
     expect(
       introductionStanding(data, stained, livermoor, getNetWorthCents(data, stained))
         .standingReady
+    ).toBe(false);
+  });
+
+  it("carries a standing-alone threshold for every circle investor in every era, Era 1's six standing exact (Gregory's ruling, Dec 28, 2026)", () => {
+    // Era 1's six, byte for byte as the reference figures stand.
+    expect(CIRCLE_STANDING_THRESHOLDS["jesse-livermoor"]).toEqual({
+      netWorthCents: 4_000_000,
+      seasons: 2,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["bernard-barook"]).toEqual({
+      netWorthCents: 5_000_000,
+      seasons: 3,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["mickey-meenan"]).toEqual({
+      netWorthCents: 1_500_000,
+      seasons: 1,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["billy-durand"]).toEqual({
+      netWorthCents: 2_000_000,
+      seasons: 1,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["joe-kenneday"]).toEqual({
+      netWorthCents: 1_500_000,
+      seasons: 0,
+    });
+    expect(CIRCLE_STANDING_THRESHOLDS["art-cotton"]).toEqual({
+      netWorthCents: 3_000_000,
+      seasons: 2,
+    });
+    // The census: every investor in every era's register carries
+    // a threshold, so the standing-alone road stands in all nine
+    // eras — 58 names in all.
+    let census = 0;
+    for (const era of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      for (const investor of data.circleRosters[era]!.investors) {
+        census += 1;
+        expect(
+          CIRCLE_STANDING_THRESHOLDS[investor.id],
+          `${investor.id} (Era ${era})`
+        ).toBeDefined();
+      }
+    }
+    expect(census).toBe(58);
+    expect(Object.keys(CIRCLE_STANDING_THRESHOLDS)).toHaveLength(58);
+  });
+
+  it("readies a later era's standing-alone road at its derived figures, and bars it under a stain", () => {
+    const founded = foundFirm();
+    const barook2 = data.circleRosters[2]!.investors.find(
+      (i) => i.id === "bernard-barook-2"
+    )!;
+    // Era 2's top rung, derived at ×1.4: $70,000 and 3 seasons.
+    const below: GameState = {
+      ...founded,
+      cashCents: 6_000_000,
+      currentDate: "1940-06-03",
+    };
+    const belowStanding = introductionStanding(
+      data,
+      below,
+      barook2,
+      getNetWorthCents(data, below)
+    );
+    expect(belowStanding.standingThreshold).toEqual({
+      netWorthCents: 7_000_000,
+      seasons: 3,
+    });
+    expect(belowStanding.standingReady).toBe(false);
+
+    const at: GameState = { ...below, cashCents: 8_000_000 };
+    expect(
+      introductionStanding(data, at, barook2, getNetWorthCents(data, at))
+        .standingReady
+    ).toBe(true);
+
+    const stained: GameState = {
+      ...at,
+      bankruptcy: {
+        ...at.bankruptcy,
+        events: [
+          {
+            judgment: judgmentLiteral("1939-05-01"),
+            resolvedOn: "1939-05-01",
+            road: "carryOn",
+          },
+        ],
+      },
+    };
+    expect(
+      introductionStanding(
+        data,
+        stained,
+        barook2,
+        getNetWorthCents(data, stained)
+      ).standingReady
     ).toBe(false);
   });
 
@@ -633,6 +732,161 @@ describe("counsel (Decision 87)", () => {
     expect(Object.keys(member.account.holdings)).toHaveLength(0);
     // A quick man's attention: +3 on 90.
     expect(member.account.standing).toBe(93);
+  });
+});
+
+describe("Era 1 counsel line banks (the port, Decisions 84 to 90)", () => {
+  // The morning Liberty Radio lists: every Era 1 field but one
+  // stands priced on the Invented Century by this morning.
+  // Durand's motor name lists in the spring of 1929, so his
+  // morning stands later — each man is dealt on a morning his
+  // own field stands priced.
+  const ASK_DATE = "1928-06-02";
+  const ASK_DATES: Record<string, string> = {
+    "billy-durand": "1929-06-01",
+  };
+
+  function confidantState(
+    investorId: string,
+    era: number,
+    date: string
+  ): GameState {
+    const founded = foundFirm();
+    const member: CircleMemberState = {
+      investorId,
+      era,
+      metOn: "1926-01-02",
+      counsels: [],
+      account: {
+        id: investorId,
+        joinedDate: "1926-01-02",
+        closedDate: null,
+        brokerId: null,
+        standing: 90,
+        cashCents: 0,
+        holdings: {},
+        ordersExecuted: 0,
+        commissionEarnedForFirmCents: 0,
+        history: [],
+      },
+    };
+    return {
+      ...founded,
+      currentDate: date,
+      circle: { ...founded.circle, era, members: [member] },
+    };
+  }
+
+  function filledLines(
+    investorId: string,
+    ask: CounselAsk,
+    companyName: string,
+    shares: number
+  ): string[] {
+    return ERA1_COUNSEL_BANKS[investorId]![ask].map((line) =>
+      line
+        .replaceAll("{company}", companyName)
+        .replaceAll("{shares}", String(shares))
+    );
+  }
+
+  function deal(investorId: string, ask: CounselAsk, withHolding = false) {
+    let s = confidantState(investorId, 1, ASK_DATES[investorId] ?? ASK_DATE);
+    if (withHolding) {
+      // Learn a priced name from his market dealing, then hold
+      // it, so the book ask has a position to read.
+      const probe = askCircleCounsel(data, s, investorId, "market");
+      expect(probe.ok).toBe(true);
+      const probeOffer = standingCounselOf(
+        circleMemberOf(probe.state.circle, investorId)!
+      )!;
+      s = {
+        ...s,
+        holdings: {
+          [probeOffer.companyID]: {
+            shares: 100,
+            totalCostBasisCents: 100_000,
+          },
+        },
+      };
+    }
+    const dealt = askCircleCounsel(data, s, investorId, ask);
+    expect(dealt.ok).toBe(true);
+    return standingCounselOf(
+      circleMemberOf(dealt.state.circle, investorId)!
+    )!;
+  }
+
+  it("seats exactly Era 1's six, three asks of three lines each, slots only for the company and the lot", () => {
+    expect(Object.keys(ERA1_COUNSEL_BANKS).sort()).toEqual(
+      data.circleRosters[1]!.investors.map((i) => i.id).sort()
+    );
+    let total = 0;
+    for (const bank of Object.values(ERA1_COUNSEL_BANKS)) {
+      for (const ask of ["market", "company", "book"] as CounselAsk[]) {
+        expect(bank[ask]).toHaveLength(3);
+        for (const line of bank[ask]) {
+          total += 1;
+          expect(line.length).toBeGreaterThan(0);
+          for (const slot of line.match(/\{[a-z]+\}/g) ?? []) {
+            expect(["{company}", "{shares}"]).toContain(slot);
+          }
+        }
+      }
+    }
+    expect(total).toBe(54);
+  });
+
+  it("deals each of Era 1's six from his own bank, member by member and ask by ask", () => {
+    for (const investor of data.circleRosters[1]!.investors) {
+      for (const ask of ["market", "company"] as CounselAsk[]) {
+        const offer = deal(investor.id, ask);
+        expect(
+          filledLines(investor.id, ask, offer.companyName, offer.shares)
+        ).toContain(offer.text);
+        expect(offer.text).not.toContain("{company}");
+        expect(offer.text).not.toContain("{shares}");
+        // The composed form no longer speaks for a banked member.
+        expect(offer.text).not.toContain("stand behind the word");
+      }
+      const bookOffer = deal(investor.id, "book", true);
+      expect(
+        filledLines(
+          investor.id,
+          "book",
+          bookOffer.companyName,
+          bookOffer.shares
+        )
+      ).toContain(bookOffer.text);
+    }
+  });
+
+  it("deals Meenan's counsel from his warning banks, the inversion standing in the following", () => {
+    const offer = deal("mickey-meenan", "market");
+    expect(offer.inverted).toBe(true);
+    expect(
+      filledLines(
+        "mickey-meenan",
+        "market",
+        offer.companyName,
+        offer.shares
+      )
+    ).toContain(offer.text);
+  });
+
+  it("leaves a later era's confidant speaking the composed form — no bank stands for him", () => {
+    expect(ERA1_COUNSEL_BANKS["bernard-barook-2"]).toBeUndefined();
+    const s = confidantState("bernard-barook-2", 2, "1937-01-02");
+    const dealt = askCircleCounsel(data, s, "bernard-barook-2", "market");
+    expect(dealt.ok).toBe(true);
+    const offer = standingCounselOf(
+      circleMemberOf(dealt.state.circle, "bernard-barook-2")!
+    )!;
+    const investor = data.circleRosters[2]!.investors.find(
+      (i) => i.id === "bernard-barook-2"
+    )!;
+    expect(offer.text.startsWith(investor.counselCharacter)).toBe(true);
+    expect(offer.text).toContain("stand behind the word");
   });
 });
 

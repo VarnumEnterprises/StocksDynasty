@@ -838,9 +838,11 @@ export type VentureStageKind = "fees" | "mark" | "outcome" | "closing";
  * an adjustment offered to the holders of a defaulted claim, to
  * take on its stated terms or to hold out against. Carried in the
  * register data entire (Step 9 — Population Provenance); the
- * desk's election machinery is not built, and a stage carrying an
- * election lands on its holdout branch — the stage's own value
- * and statement — until it is.
+ * desk's election machinery presents it at the Venture Desk and
+ * waits for the firm's answer — the stage does not land
+ * unanswered. Taking the offer stands the holding at
+ * takenValueCents under takenNote's statement; holding out lands
+ * the stage itself, at its own value under its own statement.
  */
 export interface VentureElectionRecord {
   offerCopy: string;
@@ -858,7 +860,7 @@ export interface VentureCatalogStage {
   note?: string;
   /** The stage's own word for the Ledger's Stage Reached column, where the settled record carries one (the Young Loan's funding-bond stages read "Interest Funded"; its last reads "Closed"). */
   stageWord?: string;
-  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, machinery unbuilt. */
+  /** The election this stage presents, where the settled record carries one (Peru's, Decision 113) — data entire, presented by the desk's election machinery. */
   election?: VentureElectionRecord;
 }
 
@@ -891,6 +893,19 @@ export interface VentureHoldingRecord {
   paidCents: number;
   owingCents: number;
   landedStageIds: string[];
+  /**
+   * The stage whose election stands open on this holding,
+   * awaiting the firm's answer at the desk (Decision 113). A
+   * stage carrying an election does not land while it stands
+   * here: the weekly reconcile raises it on the morning the
+   * stage is crossed, and it clears when the firm takes the
+   * offer or holds out. Absent on every holding with no
+   * election standing — including every holding written before
+   * the election machinery stood, whose crossed election stages
+   * already landed on their holdout branch and stand as they
+   * landed; there is nothing for the save door to seat.
+   */
+  pendingElectionStageId?: string;
   feesCollectedCents: number;
   settledOutcomeCents: number;
   standingValueCents: number;
@@ -1032,6 +1047,24 @@ export interface BankruptcyState {
   events: BankruptcyEvent[];
   /** The count of judgments this firm has taken (the Dynasty dimension's figure). */
   judgmentsTaken: number;
+  /**
+   * The house's standing election under the uniform net capital
+   * rule (Decision 109, from September 1, 1975): "basic" reads the
+   * rule's own standard — the 1,500 percent ceiling, the 800
+   * percent of a house's first twelve months, and the $25,000
+   * floor; "alternative" reads the elective standard the rule
+   * offers in its place — net capital not less than the greater
+   * of $100,000 or the era's percentage of aggregate debit items.
+   * Absent on a record written before the election stood, and
+   * reads "basic", the standard a house that never elected stands
+   * under. The Ledger's capital-rule seat sets it, from the
+   * uniform rule's morning (Gregory's ruling, Dec 28, 2026, on
+   * the bug sweep's second finding — the field stood read and
+   * written nowhere); the election stands until the house
+   * changes it, and each January's computation reads the
+   * election then standing.
+   */
+  capitalStandardElection?: "basic" | "alternative";
 }
 
 /**
@@ -1147,6 +1180,23 @@ export interface GameState {
   /** The data set the firm was founded on (Decision 257). Saves written before the selection stood read as the Invented Century, the only set that has ever run. */
   dataSetId: DataSetId;
   /**
+   * The pack sequence the save carries (Decision 253, its
+   * letter built on Gregory's ruling of Dec 28, 2026): the
+   * ordered identities of the data set's packs as the game has
+   * loaded them along the chain to the save's own morning —
+   * every era segment whose first morning has come, in era
+   * order. Seated at the founding, kept standing by the weekly
+   * step, and seated at the save door for a save written before
+   * the field stood, derived there from the save's own date
+   * against the standing chain — such a save gains exactly the
+   * sequence its date implies. The restore checks the carried
+   * sequence against the standing chain (checkPackSequence,
+   * at the door's side in marketEngine): a save whose sequence
+   * disagrees is refused in the open. Absent only on a save
+   * written before this build, and only until the door seats it.
+   */
+  packSequence?: string[];
+  /**
    * The firm's negotiated commission standing, as a percent of the
    * old fixed schedule's last form (Decision 133): 100 stands for
    * the schedule itself. Read only from May 1, 1975, when fixed
@@ -1196,6 +1246,16 @@ export interface GameState {
   radioPurchasedDate: string | null;
   /** The firm's roster of brokers (Step 7 — Staffing and Broker Pay; Decisions 34, 93): the head broker and every hire, each a payroll line of their own. */
   staffing: StaffingState;
+  /**
+   * The month the capacity judgment stands seated at, as
+   * "YYYY-MM" (Decision 34): the judgment's whole clock, seated
+   * at the founding and read in the weekly step's chain. Written
+   * only when set — a save written before the judgment stood
+   * carries none, reads as unseated, and seats its standing
+   * month silently at the save door, so no firm is ever judged
+   * for a month behind itself.
+   */
+  lastCapacityMonthKey?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */

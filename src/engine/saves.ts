@@ -33,6 +33,12 @@
 // that already stands in the book replaces that record — the
 // upsert of the Swift reference library; any other import takes
 // a fresh id of this book's minting.
+//
+// A write that fails is no longer swallowed (Step 12's pair,
+// part two): it stands on the save-failure record below, in
+// plain reach of the office, until a write lands. The store's
+// retry discipline — the next turn's write tries again — is
+// exactly as it stood; only the silence is retired.
 
 import type { GameState } from "./types";
 
@@ -173,10 +179,47 @@ export function adoptLegacySaveIfStanding(): void {
 }
 
 /**
+ * The standing word of the last write (Step 12's pair, part
+ * two; Gregory's commission, Dec 28, 2026): the firm whose
+ * record a write last failed for, and the moment of that
+ * failure — or null where the last write landed, or none has
+ * been tried. Step 12's store swallowed a failed write entire
+ * (its named gap): the write returned null, the next turn's
+ * write tried again, and the player was never told. The retry
+ * discipline stands unchanged; what changes is that the
+ * failure now stands on this record, beside the store in the
+ * manner of the app's other standing records (the encyclopedia's
+ * standing book, the standing link choice) — no field rides in
+ * any firm's save, and the success path writes exactly the
+ * record it always wrote. The office reads the standing after
+ * every write and speaks it in plain words while it stands;
+ * the next write that lands clears it — no stale warning.
+ */
+export interface SaveFailureStanding {
+  /** The firm the failed write was for. */
+  firmId: string;
+  /** ISO 8601 timestamp of the failed write. */
+  failedAt: string;
+}
+
+let standingSaveFailure: SaveFailureStanding | null = null;
+
+/** The last write's standing: the failure it left, or null where it landed (or none has been tried). */
+export function saveFailureStanding(): SaveFailureStanding | null {
+  return standingSaveFailure;
+}
+
+/** The plain words the office speaks while a save failure stands (Decision 80's cadence is untouched by them). */
+export const SAVE_FAILURE_NOTICE =
+  "Your firm could not be saved just now. The game will keep trying, and the last save that landed still stands in the book.";
+
+/**
  * Writes one firm's record under its id, stamped with the
  * moment of the write, and returns the record as written.
  * A failed write returns null and leaves the standing record
- * as it was — the store never throws into the pages.
+ * as it was — the store never throws into the pages — and the
+ * failure stands on the save-failure record above for the
+ * office to speak, until a write lands and clears it.
  */
 export function writeFirmRecord(
   id: string,
@@ -189,10 +232,13 @@ export function writeFirmRecord(
   };
   try {
     localStorage.setItem(FIRM_KEY_PREFIX + id, JSON.stringify(record));
+    standingSaveFailure = null;
     return record;
   } catch {
-    // Ignore storage quota errors in restricted contexts; the
-    // next turn's write tries again, as the standing saves did.
+    // Storage quota errors in restricted contexts; the next
+    // turn's write tries again, as the standing saves did —
+    // and the failure stands on the record, no longer silent.
+    standingSaveFailure = { firmId: id, failedAt: record.savedAt };
     return null;
   }
 }

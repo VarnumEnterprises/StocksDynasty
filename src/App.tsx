@@ -50,7 +50,10 @@ import {
   decideNewIssue,
   applyBeginAgain,
   applyCarryOn,
+  checkPackSequence,
+  electCapitalStandard,
   decideVentureCircular,
+  decideVentureElection,
   askCircleCounsel,
   declineCircleInvestor,
   ensureFullGameBooks,
@@ -70,18 +73,24 @@ import {
 import {
   loadAutosaveMode,
   loadLinkOpenMode,
+  loadSoundMuted,
   saveAutosaveMode,
   saveLinkOpenMode,
+  saveSoundMuted,
   type AutosaveMode,
   type LinkOpenMode,
 } from "./engine/preferences";
+import { standLinkOpenMode } from "./engine/links";
 import {
+  SAVE_FAILURE_NOTICE,
   deleteFirmRecord,
   importFirmSave,
   listFirmBook,
   newFirmId,
+  saveFailureStanding,
   writeFirmRecord,
   type FirmBook,
+  type SaveFailureStanding,
   type SavedFirmRecord,
 } from "./engine/saves";
 import {
@@ -175,7 +184,11 @@ export const App: React.FC = () => {
     EncyclopediaEntryRecord[] | null
   >(null);
   const [bookLoadFailed, setBookLoadFailed] = useState(false);
-  const [muted, setMuted] = useState(false);
+  // The sound standing (Step 12's preferences, completed by
+  // the bug sweep of Dec 28, 2026): the player's persisted
+  // choice, seated at the visit's opening like the cadence
+  // and the link destination beside it.
+  const [muted, setMuted] = useState<boolean>(() => loadSoundMuted());
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -199,13 +212,31 @@ export const App: React.FC = () => {
     return () => query.removeEventListener("change", followDevice);
   }, []);
 
+  // The persisted sound standing seats the audio engine at
+  // the visit's opening, before the first note can sound.
+  useEffect(() => {
+    periodAudio.setMuted(loadSoundMuted());
+  }, []);
+
   // The latest standing state, for the Every 15 Minutes
   // cadence timer to write what the firm stands at when its
   // moment comes (Step 12; Decision 80).
   const latestStateRef = useRef<GameState | null>(null);
 
+  // The save-failure standing (Step 12's pair, part two): the
+  // office speaks a failed write in plain words while it
+  // stands. Every write the session makes is followed by a
+  // book refresh, so the refresh reads the standing too — a
+  // failure raises the word once, at the moment it happens,
+  // and the standing line in the office carries it until a
+  // write lands and clears it. No stale warning stands.
+  const [saveFailure, setSaveFailure] = useState<SaveFailureStanding | null>(
+    null
+  );
+
   const refreshBook = useCallback(() => {
     setBook(listFirmBook());
+    setSaveFailure(saveFailureStanding());
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -217,6 +248,19 @@ export const App: React.FC = () => {
     const id = window.setTimeout(() => setToast(null), 4200);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  // The moment a save failure first stands, the word is spoken
+  // once through the office's standing toast; the standing line
+  // (below, beside the toast) carries it from there until a
+  // write lands. A failure already standing does not re-speak
+  // on every turn's write.
+  const saveFailureSpokenRef = useRef(false);
+  useEffect(() => {
+    if (saveFailure && !saveFailureSpokenRef.current) {
+      showToast(SAVE_FAILURE_NOTICE);
+    }
+    saveFailureSpokenRef.current = saveFailure !== null;
+  }, [saveFailure, showToast]);
 
   // Load the nine Invented Century era packs and chain them
   // (Step 4 — Era Progression; Decision 253). The loader takes
@@ -352,6 +396,14 @@ export const App: React.FC = () => {
     setStandingEncyclopediaForesightMode(foresightMode);
   }, [foresightMode]);
 
+  // The standing link choice (Step 12's pair, part one;
+  // Decision 57): stood from the player's persisted preference
+  // at the load and at every change, so every citation surface
+  // opens its links the same way.
+  useEffect(() => {
+    standLinkOpenMode(linkOpenMode);
+  }, [linkOpenMode]);
+
   useEffect(() => {
     if (gameState) setStandingEncyclopediaDate(gameState.currentDate);
   }, [gameState]);
@@ -423,12 +475,20 @@ export const App: React.FC = () => {
     };
   }, [screen, gameState]);
 
-  // Layered Escape closing: Tier 1 Drawer first -> Focused Paper -> Tier 2 Folio
+  // Layered Escape closing, topmost first: Settings -> Tier 1
+  // Drawer -> Focused Paper -> Tier 2 Folio. (Settings joined
+  // the layering at the bug sweep of Dec 28, 2026: it formerly
+  // closed by its ✕ alone, and Escape fell through to the
+  // surface beneath it. The Link Destination view hears its
+  // own Escape in CitationLink, standing topmost of all.)
   useEffect(() => {
     if (screen !== "office") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (activeDrawer !== null) {
+      if (settingsOpen) {
+        e.preventDefault();
+        setSettingsOpen(false);
+      } else if (activeDrawer !== null) {
         e.preventDefault();
         setActiveDrawer(null);
       } else if (paperOpen) {
@@ -441,7 +501,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [screen, activeDrawer, paperOpen, activeFolio]);
+  }, [screen, settingsOpen, activeDrawer, paperOpen, activeFolio]);
 
   const closeAllOverlays = () => {
     setActiveDrawer(null);
@@ -487,9 +547,27 @@ export const App: React.FC = () => {
   // standing.
   const openFirm = (record: SavedFirmRecord) => {
     if (!data) return;
+    // The restore's pack-sequence check (Decision 253, its
+    // letter; Gregory's ruling, Dec 28, 2026): the save's
+    // carried sequence is read against the standing chain
+    // before the door seats anything, and a save whose
+    // sequence disagrees is refused in the open — the firm
+    // does not open, and nothing is read against the wrong
+    // packs. A save carrying no sequence passes, and gains
+    // its own at the door.
+    const sequenceCheck = checkPackSequence(data, record.state);
+    if (!sequenceCheck.ok) {
+      showToast(sequenceCheck.message);
+      return;
+    }
     const hydrated = ensureFullGameBooks(data, record.state);
     setActiveFirmId(record.id);
     setGameState(hydrated);
+    // The book and the save-failure standing are re-read at
+    // the opening, as at every write (bug sweep, Dec 28,
+    // 2026): the standing the office speaks is this firm's
+    // own, never another firm's failure carried across.
+    refreshBook();
     // A return visit (Step 13): the tour's resume offer stands
     // on this visit, once, where the walk stands unfinished.
     setReturnVisit(true);
@@ -641,6 +719,24 @@ export const App: React.FC = () => {
         `Stepped ${result.weeksStepped} Saturdays to ${formatDateMedium(result.state.currentDate)}.`
       );
     }
+  };
+
+  // The house's capital-standard election (Decision 109;
+  // Gregory's ruling, Dec 28, 2026): taken in the Ledger,
+  // standing on the bankruptcy record until the house changes
+  // it, and read by each January's computation as it stands.
+  const handleElectCapitalStandard = (
+    election: "basic" | "alternative"
+  ) => {
+    if (!gameState) return;
+    const next = electCapitalStandard(gameState, election);
+    if (next === gameState) return;
+    setGameState(next);
+    showToast(
+      election === "alternative"
+        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items."
+        : "The house stands under the rule's own standard: from the next annual computation, its indebtedness and its net capital are read on the basic standard."
+    );
   };
 
   const handleCarryOn = () => {
@@ -806,6 +902,16 @@ export const App: React.FC = () => {
   const handleDecideVentureCircular = (ventureID: string, accept: boolean) => {
     if (!data || !gameState) return;
     const res = decideVentureCircular(data, gameState, ventureID, accept);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleDecideVentureElection = (ventureID: string, take: boolean) => {
+    if (!data || !gameState) return;
+    const res = decideVentureElection(data, gameState, ventureID, take);
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
@@ -1049,6 +1155,7 @@ export const App: React.FC = () => {
     const next = !muted;
     setMuted(next);
     periodAudio.setMuted(next);
+    saveSoundMuted(next);
   };
 
   if (loadError) {
@@ -1102,6 +1209,7 @@ export const App: React.FC = () => {
       <>
         <TitleScreen
           savedGame={book.firms[0]?.state ?? null}
+          saturdayCount={data.dates.length}
           onStartNew={() => setScreen("founding")}
           onContinueSaved={handleContinueSaved}
           onOpenFirms={() => setScreen("firms")}
@@ -1142,8 +1250,16 @@ export const App: React.FC = () => {
     return null;
   }
 
+  // Settings stands among the overlays for the office's
+  // keyboard: while the Settings page stands open, the
+  // office's shortcuts do not fire beneath it (bug sweep,
+  // Dec 28, 2026 — Space formerly advanced the calendar a
+  // week under the open Settings page).
   const hasActiveOverlay =
-    activeFolio !== null || activeDrawer !== null || paperOpen;
+    activeFolio !== null ||
+    activeDrawer !== null ||
+    paperOpen ||
+    settingsOpen;
   const hasOpenFolioOrPaper = activeFolio !== null || paperOpen;
   const drawerOpen = activeDrawer !== null;
 
@@ -1155,6 +1271,11 @@ export const App: React.FC = () => {
         muted={muted}
         reducedMotion={reducedMotion}
         toastMessage={toast}
+        saveFailureMessage={
+          saveFailure && saveFailure.firmId === activeFirmId
+            ? SAVE_FAILURE_NOTICE
+            : null
+        }
         pulseTick={pulseTick}
         hasActiveOverlay={hasActiveOverlay}
         onAdvanceCalendar={handleAdvanceCalendar}
@@ -1195,6 +1316,7 @@ export const App: React.FC = () => {
           onOpenEraReview={() => setActiveFolio({ kind: "eraReview" })}
           onCarryOn={handleCarryOn}
           onBeginAgain={handleBeginAgain}
+          onElectCapitalStandard={handleElectCapitalStandard}
           onHireBroker={handleHireBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
@@ -1325,6 +1447,7 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onDecideOffering={handleDecideOffering}
           onDecideVentureCircular={handleDecideVentureCircular}
+          onDecideVentureElection={handleDecideVentureElection}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}
           onOpenEncyclopedia={handleOpenEncyclopedia}

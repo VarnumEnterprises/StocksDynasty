@@ -801,14 +801,48 @@ function expiryGate(
   expiryMonth: number
 ): string | null {
   const today = state.currentDate;
+  // The gate reads the desk's own standing series — the same
+  // list the desk's face offers: the name's cycle months, three
+  // standing at a time, no series past its last trading day and
+  // none beyond the nine-month maximum life (bug sweep, Dec 28,
+  // 2026 — the gate formerly read the cycle and the last trading
+  // day alone, and took any cycle month however distant).
+  const standing = optionsExpiriesOn(today, companyID);
   if (
-    !optionsIsCycleMonthFor(
-      expiryMonth,
-      optionsCycleOffsetFor(companyID, today)
-    ) ||
-    optionsLastTradingDayIso(expiryYear, expiryMonth) < today
+    !standing.some((e) => e.year === expiryYear && e.month === expiryMonth)
   ) {
-    return "That expiry does not stand open: the desk carries the name's own cycle alone, and no series past its last trading day.";
+    return "That expiry does not stand open: the desk carries the name's own cycle alone, three series at a time, none past its last trading day and none beyond the nine-month maximum life.";
+  }
+  return null;
+}
+
+/** The strike gate: a dealing stands only at a strike on the ladder the desk itself draws for the name on the morning (bug sweep, Dec 28, 2026 — the door formerly took any strike a caller named). */
+function strikeGate(
+  state: GameState,
+  spotCents: number,
+  strikeCents: number
+): string | null {
+  const ladder = optionsStrikeLadderCents({
+    spotDollars: spotCents / 100,
+    on: state.currentDate,
+  });
+  if (!ladder.includes(strikeCents)) {
+    return "That strike does not stand on the desk's ladder for the name on this morning.";
+  }
+  return null;
+}
+
+/** The index desk's expiry gate: a dealing stands only at an expiry the desk itself carries on the morning — the next three monthlies, and January LEAPS one to five years out from their 1993 standing alone (bug sweep, Dec 28, 2026 — the desk formerly took any expiry named, past or decades out). */
+function indexExpiryGate(
+  state: GameState,
+  expiryYear: number,
+  expiryMonth: number
+): string | null {
+  const standing = indexExpiriesOn(state.currentDate);
+  if (
+    !standing.some((e) => e.year === expiryYear && e.month === expiryMonth)
+  ) {
+    return "That expiry does not stand on the index desk on this morning: the desk carries the next three monthlies, and January LEAPS one to five years out from their standing in 1993 alone.";
   }
   return null;
 }
@@ -861,6 +895,8 @@ export function buyOptionCall(
   if (expiryRefusal) return fail(state, expiryRefusal);
   const today = state.currentDate;
   const spotCents = spotCentsPerShare(data, args.companyID, today)!;
+  const strikeRefusal = strikeGate(state, spotCents, args.strikeCents);
+  if (strikeRefusal) return fail(state, strikeRefusal);
   const perShare = optionsCallPremiumCentsPerShare({
     spotDollars: spotCents / 100,
     strikeCents: args.strikeCents,
@@ -968,6 +1004,29 @@ export function writeOptionCall(
   if (expiryRefusal) return fail(state, expiryRefusal);
   const today = state.currentDate;
   const spotCents = spotCentsPerShare(data, args.companyID, today)!;
+  const strikeRefusal = strikeGate(state, spotCents, args.strikeCents);
+  if (strikeRefusal) return fail(state, strikeRefusal);
+  // The house limit binds a writing as it binds a purchase: the
+  // contracts standing in the one position — every record of the
+  // same company, strike, expiry, and side together, writings
+  // standing as separate records — with the new writing counted
+  // in (bug sweep, Dec 28, 2026: the limit formerly read
+  // purchases alone, and five hundred contracts could be written
+  // in one act against a stated limit of one hundred).
+  const standingShort = instrumentsOf(state).options.reduce(
+    (sum, p) =>
+      p.companyID === args.companyID &&
+      p.strikeCents === args.strikeCents &&
+      p.expiryYear === args.expiryYear &&
+      p.expiryMonth === args.expiryMonth &&
+      p.side === "short"
+        ? sum + p.contracts
+        : sum,
+    0
+  );
+  if (standingShort + args.contracts > OPTIONS_POSITION_LIMIT_CONTRACTS) {
+    return fail(state, "The house limit on one position stands reached.");
+  }
   const perShare = optionsCallPremiumCentsPerShare({
     spotDollars: spotCents / 100,
     strikeCents: args.strikeCents,
@@ -1654,6 +1713,8 @@ export function buyIndexOption(
   if (!Number.isInteger(args.contracts) || args.contracts <= 0) {
     return fail(state, "A contract count stands at one or more.");
   }
+  const expiryRefusal = indexExpiryGate(state, args.expiryYear, args.expiryMonth);
+  if (expiryRefusal) return fail(state, expiryRefusal);
   const today = state.currentDate;
   const premiumPerContract = indexPremiumCentsPerContract({
     data,
@@ -1749,6 +1810,26 @@ export function writeIndexOption(
   if (!Number.isInteger(args.contracts) || args.contracts <= 0) {
     return fail(state, "A contract count stands at one or more.");
   }
+  const expiryRefusal = indexExpiryGate(state, args.expiryYear, args.expiryMonth);
+  if (expiryRefusal) return fail(state, expiryRefusal);
+  // The house limit binds an index writing as it binds the
+  // equity desk's: the contracts standing in the one position,
+  // with the new writing counted in.
+  const side: OptionsSide = args.isPut ? "shortPut" : "short";
+  const standingShort = instrumentsOf(state).indexOptions.reduce(
+    (sum, p) =>
+      p.contractSymbol === spec.symbol &&
+      p.strikeHundredths === args.strikeHundredths &&
+      p.expiryYear === args.expiryYear &&
+      p.expiryMonth === args.expiryMonth &&
+      p.side === side
+        ? sum + p.contracts
+        : sum,
+    0
+  );
+  if (standingShort + args.contracts > OPTIONS_POSITION_LIMIT_CONTRACTS) {
+    return fail(state, "The house limit on one position stands reached.");
+  }
   const today = state.currentDate;
   const levelHundredths = indexLevelHundredthsForWeek(data, spec.seriesID, today)!;
   const premiumPerContract = indexPremiumCentsPerContract({
@@ -1786,7 +1867,7 @@ export function writeIndexOption(
     strikeHundredths: args.strikeHundredths,
     expiryYear: args.expiryYear,
     expiryMonth: args.expiryMonth,
-    side: args.isPut ? "shortPut" : "short",
+    side,
     contracts: args.contracts,
     premiumCents: premium,
     openedOn: today,
@@ -1800,8 +1881,15 @@ export function writeIndexOption(
     cashCents: state.cashCents + premium - commission - escrow,
     cumulativeCommissionsPaidCents:
       state.cumulativeCommissionsPaidCents + commission,
+    // A writing books nothing of its premium at the writing —
+    // the position's whole result books once, at its ending, as
+    // the equity desk's writings book theirs (bug sweep, Dec 28,
+    // 2026: the premium stood booked here entire, and again at
+    // the closing or the settlement, overstating every realized
+    // figure by the premium). The opening commission books at
+    // the opening, as the desk's purchases book theirs.
     cumulativeRealizedGainsCents:
-      state.cumulativeRealizedGainsCents + (premium - commission),
+      state.cumulativeRealizedGainsCents - commission,
     history: [
       firmEntry(
         today,
@@ -1864,7 +1952,14 @@ export function exerciseIndexOption(
   positions.splice(positionIndex, 1);
   if (settlement <= 0) {
     return {
-      state: withInstruments(state, { ...book, indexOptions: positions }),
+      state: {
+        ...withInstruments(state, { ...book, indexOptions: positions }),
+        // The position ends worthless, and books its whole
+        // result — the premium paid — as every ending of a held
+        // index contract books it (bug sweep, Dec 28, 2026).
+        cumulativeRealizedGainsCents:
+          state.cumulativeRealizedGainsCents - position.premiumCents,
+      },
       ok: true,
       message: `The ${spec.symbol} contract stood out of the money at its exercise and settled at nothing: the premium paid stands as the loss entire.`,
     };
@@ -2171,6 +2266,7 @@ export function settleExpiredInstruments(
             delta
           );
         } else {
+          realizedDelta -= position.premiumCents;
           record(
             `A ${isPut ? "put" : "call"} on ${name} stood in the money at its expiry by more than the exception's threshold, and the exception called for its exercise — but the firm could not ${isPut ? "deliver the shares out of its book" : "fund the strike"}, and the contract lapsed unexercised: the premium paid stands as the loss entire.`,
             0
@@ -2178,6 +2274,16 @@ export function settleExpiredInstruments(
         }
         continue;
       }
+      // A held contract that lapses books its whole result at
+      // its ending, as a closing books it: the premium paid
+      // stands as the loss (bug sweep, Dec 28, 2026 — a lapse
+      // formerly booked nothing, so an option's realized figure
+      // depended on whether it was closed on a Tuesday or lived
+      // to its Saturday). An exception exercise above books
+      // nothing: the contract converts to shares at the strike,
+      // as the holder's own exercise converts it, and the
+      // shares' own result books at their sale.
+      realizedDelta -= position.premiumCents;
       if (spot !== null && inBy > 0) {
         record(
           `A ${isPut ? "put" : "call"} on ${name} stood in the money at its expiry and lapsed unexercised: ${exceptionStands && position.exerciseByExceptionOff ? "the contrary instruction standing on the contract held it back from the exception, and " : ""}no one exercises a contract for the firm, and the premium paid stands as the loss entire.`,
@@ -2200,6 +2306,11 @@ export function settleExpiredInstruments(
           cash -= strikeTotal;
           delta -= strikeTotal;
           addSharesAtCost(holdings, position.companyID, shares, strikeTotal);
+          // The writing's result books at its ending: the
+          // premium taken. The shares stand in the book at the
+          // strike as their cost, and their own result books
+          // at their sale, as every delivered share's does.
+          realizedDelta += position.premiumCents;
           record(
             `A written put on ${name} stood in the money at its expiry and was assigned: the firm paid the strike and the shares stand delivered into its book, and the margin held against the writing is returned.`,
             delta
@@ -2214,6 +2325,7 @@ export function settleExpiredInstruments(
           );
         }
       } else {
+        realizedDelta += position.premiumCents;
         record(
           `A written put on ${name} expired out of the money: the premium taken stands kept, and the margin held against the writing is returned.`,
           0
@@ -2239,11 +2351,19 @@ export function settleExpiredInstruments(
         delta += position.strikeCents * delivered;
       }
       const shortfallShares = shares - delivered;
+      let shortfallValue = 0;
       if (shortfallShares > 0) {
-        const shortfallValue = (spot - position.strikeCents) * shortfallShares;
+        shortfallValue = (spot - position.strikeCents) * shortfallShares;
         cash -= shortfallValue;
         delta -= shortfallValue;
       }
+      // The writing's result books at its ending: the premium
+      // taken, less the cash-settled shortfall — the delivered
+      // shares' own result books at their sale, as every
+      // delivered share's does (the cash-settled branch below
+      // books premium less intrinsic entire, there being no
+      // share leg to carry it).
+      realizedDelta += position.premiumCents - shortfallValue;
       record(
         `A written call on ${name} stood in the money at its expiry and was assigned: the shares were delivered against the strike.`,
         delta
@@ -2257,6 +2377,7 @@ export function settleExpiredInstruments(
         delta
       );
     } else {
+      realizedDelta += position.premiumCents;
       record(
         `A written call on ${name} expired out of the money: the premium taken stands kept, and the margin held against the writing is returned.`,
         0
@@ -2292,6 +2413,13 @@ export function settleExpiredInstruments(
         cash += escrow;
         delta += escrow;
       }
+      // The position ends here all the same, and books its
+      // whole result: the held contract's premium lost, the
+      // written contract's premium kept (bug sweep, Dec 28,
+      // 2026 — the silent week formerly booked nothing).
+      realizedDelta += isLongSide(position.side)
+        ? -position.premiumCents
+        : position.premiumCents;
       record(
         `A ${isPutSide(position.side) ? "put" : "call"} on ${name} reached its expiry in a week the true series does not carry, and settled nothing: ${isLongSide(position.side) ? "the premium paid stands as the loss entire" : "the premium taken stands kept, and the escrow stands returned"}.`,
         delta
@@ -2313,11 +2441,13 @@ export function settleExpiredInstruments(
           delta
         );
       } else if (settlement > 0) {
+        realizedDelta -= position.premiumCents;
         record(
           `A ${isPutSide(position.side) ? "put" : "call"} on ${name} stood in the money at its expiry and lapsed unexercised: ${position.exerciseByExceptionOff ? "the contrary instruction standing on the contract held it back from the exception, and " : ""}no one exercises a contract for the firm, and the premium paid stands as the loss entire.`,
           0
         );
       } else {
+        realizedDelta -= position.premiumCents;
         record(
           `A ${isPutSide(position.side) ? "put" : "call"} on ${name} expired out of the money and lapsed: the premium paid stands as the loss entire.`,
           0
@@ -2335,6 +2465,7 @@ export function settleExpiredInstruments(
         delta
       );
     } else {
+      realizedDelta += position.premiumCents;
       record(
         `A written ${isPutSide(position.side) ? "put" : "call"} on ${name} expired out of the money: the premium taken stands kept, and the escrow held against the writing is returned.`,
         0
@@ -2542,6 +2673,112 @@ export function placeClientInIndexFund(
     ok: true,
     message:
       "Placed in the First Index Investment Trust: the load of the window is taken, and the holding stands in the client's account.",
+  };
+}
+
+/**
+ * Redeems a client's standing in the fund at the desk
+ * (Gregory's ruling, Dec 28, 2026, on the bug sweep's eighth
+ * finding — placements stood with no road out, in any era):
+ * the open-end fund's own term, redemption on demand at the
+ * standing mark. The desk that takes placements takes
+ * redemptions on the same form — an amount in whole dollars,
+ * in part or in whole — and the road stands open on every
+ * morning the fund stands, the placement window's closing
+ * notwithstanding: the window governed placings-in, never
+ * holdings-out. The proceeds land in the client's own cash —
+ * client money, returned inside the client's own account
+ * (Decision 98) — and no firm money moves at any point: the
+ * window's load was the firm's revenue at the placing, and
+ * no redemption charge stands in the record, so none is
+ * taken. Units retire at the morning's unit value on the
+ * holding value's own rounding, and the holding's cost
+ * retires in the units' proportion, settled round-half-up
+ * once; a redemption of the holding's whole standing value
+ * retires every unit and every cent of its cost. Where no
+ * unit value can be read on the morning — the fund unpriced
+ * on the standing data — the road pays nothing it cannot
+ * price, and says so in the placement's own standing words.
+ */
+export function redeemClientFromIndexFund(
+  data: LoadedEraData,
+  state: GameState,
+  clientId: string,
+  amountCents: number
+): InstrumentResult {
+  const today = state.currentDate;
+  if (!indexFundStanding(today)) {
+    return fail(
+      state,
+      "The index fund does not stand yet: the First Index Investment Trust enters the book on August 31, 1976."
+    );
+  }
+  const found = findClient(state, clientId);
+  if (!found) return fail(state, "That client account was not found in the Client Book.");
+  const { account, index } = found;
+  const name = clientNameOf(data, clientId);
+  if (account.closedDate !== null) {
+    return fail(state, "The account stands closed.");
+  }
+  const standing = account.indexFund ?? { unitsMilli: 0, costCents: 0 };
+  if (standing.unitsMilli <= 0) {
+    return fail(state, "No standing in the fund stands in this account.");
+  }
+  if (!Number.isInteger(amountCents) || amountCents <= 0) {
+    return fail(state, "A redemption is made in whole dollars or not at all.");
+  }
+  const unit = indexFundUnitValueCents(data, today);
+  if (unit === null || unit <= 0) {
+    return fail(state, "No fund value can be read on this morning.");
+  }
+  const standingValue = indexFundHoldingValueCents(data, standing, today);
+  if (standingValue === null || standingValue <= 0) {
+    return fail(state, "No fund value can be read on this morning.");
+  }
+  if (amountCents > standingValue) {
+    return fail(
+      state,
+      "The holding's standing value does not cover the redemption."
+    );
+  }
+  const whole = amountCents >= standingValue;
+  const unitsRedeemed = whole
+    ? standing.unitsMilli
+    : Math.floor((amountCents * 1000) / unit);
+  if (unitsRedeemed <= 0) {
+    return fail(state, "The redemption takes no whole thousandth of a unit.");
+  }
+  const proceeds = Math.floor((unitsRedeemed * unit + 500) / 1000);
+  if (proceeds <= 0) {
+    return fail(state, "The redemption takes no whole thousandth of a unit.");
+  }
+  const costRetired = whole
+    ? standing.costCents
+    : Math.floor(
+        (2 * standing.costCents * unitsRedeemed + standing.unitsMilli) /
+          (2 * standing.unitsMilli)
+      );
+  const clientEntry: LedgerEntry = {
+    id: entryId("indexfund-redeem", today),
+    date: today,
+    category: "client",
+    summary: `${name} redeemed from the First Index Investment Trust at the desk: ${(unitsRedeemed / 1000).toFixed(3)} units at ${formatMoney(unit)} the unit, and ${formatMoney(proceeds)} returned to the account's cash.`,
+    cashDeltaCents: proceeds,
+  };
+  const updated: KeyClientBookAccount = {
+    ...account,
+    cashCents: account.cashCents + proceeds,
+    indexFund: {
+      unitsMilli: standing.unitsMilli - unitsRedeemed,
+      costCents: standing.costCents - costRetired,
+    },
+    history: [clientEntry, ...account.history],
+  };
+  return {
+    state: withClientAccount(state, index, updated),
+    ok: true,
+    message:
+      "Redeemed from the First Index Investment Trust: the money stands in the client's account.",
   };
 }
 
@@ -2857,6 +3094,34 @@ export function etfStandingValueCents(
   if (!record) return 0;
   const price = etfPriceCents(data, record, iso);
   return price ?? 0;
+}
+
+/**
+ * The firm's whole fund book at a morning's computed standings,
+ * in cents: every fund holding at its week's price, unpriced
+ * standings carrying no value. Net worth and the capital test
+ * read the firm through this door (bug sweep, Dec 28, 2026 —
+ * the fund book formerly stood invisible to both, so buying a
+ * fund read as losing its whole cost until the morning it was
+ * sold).
+ */
+export function getFirmEtfHoldingsValueCents(
+  data: LoadedEraData,
+  state: GameState,
+  iso: string
+): number {
+  let total = 0;
+  for (const [fundId, standing] of Object.entries(
+    instrumentsOf(state).etfHoldings
+  )) {
+    if (standing.shares <= 0) continue;
+    const record = etfRecord(fundId);
+    if (!record) continue;
+    const price = etfPriceCents(data, record, iso);
+    if (price === null) continue;
+    total += price * standing.shares;
+  }
+  return total;
 }
 
 function creditFirmClientCommission(

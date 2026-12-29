@@ -1,3 +1,4 @@
+import { ERA1_COUNSEL_BANKS } from "../data/counselBanks";
 import { getClientClosingIsoDate, getStandingWord } from "./clientBook";
 import type { BookActionApplier } from "./clientBook";
 import {
@@ -91,13 +92,25 @@ export const CIRCLE_BOOK_CAPACITY_PER_BROKER = 5;
 export const RIVAL_MAX_COUNT = 10;
 
 /**
- * Standing-alone thresholds (TUNING — the reference build's Era 1
- * figures): the net worth the firm must stand at, and the whole
- * seasons its circle book must have stood open, before the man
- * will be met on the firm's own standing. The record carries
- * thresholds for Era 1's six only; the route does not stand for
- * later eras' investors until the people research settles theirs —
- * a population gap, named rather than filled.
+ * Standing-alone thresholds (TUNING): the net worth the firm must
+ * stand at, and the whole seasons its circle book must have stood
+ * open, before the man will be met on the firm's own standing.
+ * Era 1's six are the reference build's figures, standing as the
+ * pattern. The later eras' figures are DERIVED under Gregory's
+ * ruling (Dec 28, 2026, tuning walk Item 2): one derivation rule
+ * from Era 1's ladder, scaled by era. Each era's investors are
+ * runged by prominence in their own era's register — the
+ * account-scale band first, then the span's length in the era,
+ * then file order — a method that reproduces Era 1's standing
+ * ladder exactly; the six rungs deal from the top, and a
+ * seven-name register's seventh name shares the floor pair, as
+ * Era 1's floor is already shared in net worth. Net worth scales
+ * by the era's price level against 1926 (Era 2 ×1.4, Era 3 ×1.9,
+ * Era 4 ×2.4, Era 5 ×4.6, Era 6 ×7.4, Era 7 ×10.4, Era 8 ×12.4,
+ * Era 9 ×14.6), rounded to the nearest $5,000; seasons carry
+ * unscaled. Every derived figure stands in this record where it
+ * can be read and struck by name; the derivation's table stands
+ * in the build report (STANDING-ALONE-DERIVATION-2026-12-28).
  */
 export const CIRCLE_STANDING_THRESHOLDS: Record<
   string,
@@ -109,6 +122,66 @@ export const CIRCLE_STANDING_THRESHOLDS: Record<
   "billy-durand": { netWorthCents: 2_000_000, seasons: 1 },
   "joe-kenneday": { netWorthCents: 1_500_000, seasons: 0 },
   "art-cotton": { netWorthCents: 3_000_000, seasons: 2 },
+  // Era 2 (derived, ×1.4)
+  "bernard-barook-2": { netWorthCents: 7_000_000, seasons: 3 },
+  "charles-merryll": { netWorthCents: 5_500_000, seasons: 2 },
+  "jesse-livermoor-2": { netWorthCents: 4_000_000, seasons: 2 },
+  "ben-grahame": { netWorthCents: 3_000_000, seasons: 1 },
+  "t-rowe-pryce": { netWorthCents: 2_000_000, seasons: 1 },
+  "john-templetown": { netWorthCents: 2_000_000, seasons: 0 },
+  // Era 3 (derived, ×1.9)
+  "bernard-barook-3": { netWorthCents: 9_500_000, seasons: 3 },
+  "t-rowe-pryce-3": { netWorthCents: 7_500_000, seasons: 2 },
+  "john-templetown-3": { netWorthCents: 5_500_000, seasons: 2 },
+  "charles-merryll-3": { netWorthCents: 4_000_000, seasons: 1 },
+  "ben-grahame-3": { netWorthCents: 3_000_000, seasons: 1 },
+  "warren-buffitt": { netWorthCents: 3_000_000, seasons: 0 },
+  "philip-fissher": { netWorthCents: 3_000_000, seasons: 0 },
+  // Era 4 (derived, ×2.4)
+  "john-templetown-4": { netWorthCents: 12_000_000, seasons: 3 },
+  "warren-buffitt-2": { netWorthCents: 9_500_000, seasons: 2 },
+  "philip-fissher-2": { netWorthCents: 7_000_000, seasons: 2 },
+  "t-rowe-pryce-4": { netWorthCents: 5_000_000, seasons: 1 },
+  "gerald-tsay": { netWorthCents: 3_500_000, seasons: 1 },
+  "bernard-barook-4": { netWorthCents: 3_500_000, seasons: 0 },
+  "henry-singletown": { netWorthCents: 3_500_000, seasons: 0 },
+  // Era 5 (derived, ×4.6)
+  "john-templetown-5": { netWorthCents: 23_000_000, seasons: 3 },
+  "warren-buffitt-3": { netWorthCents: 18_500_000, seasons: 2 },
+  "philip-fissher-3": { netWorthCents: 14_000_000, seasons: 2 },
+  "charles-schwabb": { netWorthCents: 9_000_000, seasons: 1 },
+  "henry-singletown-2": { netWorthCents: 7_000_000, seasons: 1 },
+  "peter-lynche": { netWorthCents: 7_000_000, seasons: 0 },
+  // Era 6 (derived, ×7.4)
+  "warren-buffitt-4": { netWorthCents: 37_000_000, seasons: 3 },
+  "philip-fissher-4": { netWorthCents: 29_500_000, seasons: 2 },
+  "charles-schwabb-2": { netWorthCents: 22_000_000, seasons: 2 },
+  "george-soross": { netWorthCents: 15_000_000, seasons: 1 },
+  "john-templetown-6": { netWorthCents: 11_000_000, seasons: 1 },
+  "john-bogell": { netWorthCents: 11_000_000, seasons: 0 },
+  "peter-lynche-2": { netWorthCents: 11_000_000, seasons: 0 },
+  // Era 7 (derived, ×10.4)
+  "warren-buffitt-5": { netWorthCents: 52_000_000, seasons: 3 },
+  "charles-schwabb-3": { netWorthCents: 41_500_000, seasons: 2 },
+  "george-soross-2": { netWorthCents: 31_000_000, seasons: 2 },
+  "john-bogell-2": { netWorthCents: 21_000_000, seasons: 1 },
+  "bill-grosss": { netWorthCents: 15_500_000, seasons: 1 },
+  "philip-fissher-5": { netWorthCents: 15_500_000, seasons: 0 },
+  "john-paulsenn": { netWorthCents: 15_500_000, seasons: 0 },
+  // Era 8 (derived, ×12.4)
+  "warren-buffitt-6": { netWorthCents: 62_000_000, seasons: 3 },
+  "charles-schwabb-4": { netWorthCents: 49_500_000, seasons: 2 },
+  "george-soross-3": { netWorthCents: 37_000_000, seasons: 2 },
+  "john-paulsenn-2": { netWorthCents: 25_000_000, seasons: 1 },
+  "bill-grosss-2": { netWorthCents: 18_500_000, seasons: 1 },
+  "john-bogell-3": { netWorthCents: 18_500_000, seasons: 0 },
+  // Era 9 (derived, ×14.6)
+  "warren-buffitt-7": { netWorthCents: 73_000_000, seasons: 3 },
+  "charles-schwabb-5": { netWorthCents: 58_500_000, seasons: 2 },
+  "george-soross-4": { netWorthCents: 44_000_000, seasons: 2 },
+  "john-paulsenn-3": { netWorthCents: 29_000_000, seasons: 1 },
+  "david-tepperr": { netWorthCents: 22_000_000, seasons: 1 },
+  "james-simonns": { netWorthCents: 22_000_000, seasons: 0 },
 };
 
 /* ==================== SMALL DATE AND HASH HELPERS ==================== */
@@ -1486,8 +1559,11 @@ export function circleCounselInverted(investor: CircleInvestorRecord): boolean {
  * and the dealing names a priced company from the field and a
  * round lot from the era's lots, by the variation hash of the
  * firm's seed, so the same morning deals the same counsel in every
- * run. His words compose from the register's own counsel character
- * and topics with the dealt facts; the counsel stands fourteen
+ * run. His words are dealt from his own line bank where one stands
+ * (Era 1's six, in src/data/counselBanks.ts), its company and lot
+ * slots filled from the dealt facts; a member with no bank speaks
+ * in the composed form, from the register's own counsel character
+ * and topics with the dealt facts. The counsel stands fourteen
  * days.
  */
 export function dealCircleCounsel(
@@ -1613,20 +1689,44 @@ export function dealCircleCounsel(
       )
     ]!;
   const priceStr = formatQuotationOnDate(quote.count, quote.unit, date, false);
-  const topics = investor.counselTopics;
-  const topic =
-    topics.length > 0
-      ? topics[
-          variationIndex(
-            `${seedKey}|counsel-topic|${investorId}|${date}|${ask}`,
-            topics.length
-          )
-        ]!
-      : "the market";
   const inverted = circleCounselInverted(investor);
-  const text = inverted
-    ? `${investor.contraryNote} The name he enthuses over this morning is ${companyName} — ${shares} shares at ${priceStr}. Heeding the warning is the whole of the trade.`
-    : `${investor.counselCharacter} On ${topic}, ${investor.pronoun === "she" ? "she" : "he"} names ${companyName}: ${shares} shares at ${priceStr} stand behind the word.`;
+  const bank = ERA1_COUNSEL_BANKS[investorId]?.[ask];
+  let text: string;
+  if (bank) {
+    // His authored words (Decisions 84 to 90): a line dealt from
+    // his own bank for this ask by the variation hash, its
+    // company and lot slots filled from the dealt facts. For
+    // Meenan the bank line is itself the warning his inverted
+    // counsel gives — the inversion stands in the following,
+    // not in the text.
+    const line =
+      bank[
+        variationIndex(
+          `${seedKey}|counsel-text|${investorId}|${date}|${ask}`,
+          bank.length
+        )
+      ]!;
+    text = line
+      .replaceAll("{company}", companyName)
+      .replaceAll("{shares}", String(shares));
+  } else if (inverted) {
+    // The composed form for an inverted member with no bank of
+    // his own (none stands in the population today: the one
+    // ruled inversion speaks from his banks above).
+    text = `${investor.contraryNote} The name he enthuses over this morning is ${companyName} — ${shares} shares at ${priceStr}. Heeding the warning is the whole of the trade.`;
+  } else {
+    const topics = investor.counselTopics;
+    const topic =
+      topics.length > 0
+        ? topics[
+            variationIndex(
+              `${seedKey}|counsel-topic|${investorId}|${date}|${ask}`,
+              topics.length
+            )
+          ]!
+        : "the market";
+    text = `${investor.counselCharacter} On ${topic}, ${investor.pronoun === "she" ? "she" : "he"} names ${companyName}: ${shares} shares at ${priceStr} stand behind the word.`;
+  }
   const offer: CounselOfferRecord = {
     id: `counsel-${investorId}-${date}-${member.counsels.length + 1}`,
     ask,

@@ -42,6 +42,7 @@ import {
   writeOptionCall,
   type InstrumentResult,
 } from "../../engine/marketEngine";
+import { negotiatedRatesStanding } from "../../engine/commissions";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
@@ -52,6 +53,7 @@ import {
   formatSignedQuotationChangeOnDate,
 } from "../../engine/formatting";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
+import { CitationLink } from "../CitationLink";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
 
@@ -300,7 +302,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   return (
     <DeskFolioShell
       title="Trading Floor · Order Execution"
-      subtitle="Saturday Closing Quotations · 1924–1937 Fixed Exchange Commissions"
+      subtitle={`Saturday Closing Quotations · ${
+        negotiatedRatesStanding(today)
+          ? "Negotiated Exchange Commissions"
+          : "Fixed Exchange Commissions"
+      }`}
       titleId="trade-folio-title"
       state={state}
       drawerOpen={drawerOpen}
@@ -451,7 +457,13 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                         color: "#5a5148",
                       }}
                     >
-                      Sources: {description.citations.join("; ")}
+                      Sources:{" "}
+                      {description.citations.map((citation, idx) => (
+                        <React.Fragment key={citation}>
+                          {idx > 0 && "; "}
+                          <CitationLink citation={citation} />
+                        </React.Fragment>
+                      ))}
                     </p>
                   )}
                 </>

@@ -1175,6 +1175,30 @@ select:focus-visible,
   pointer-events: none;
 }
 
+/* The save failure's standing line (Step 12's pair, part two):
+   the toast's own seat and dress, in the deep rust that
+   carries words (Decision 106), standing below the toast for
+   as long as the failure stands — it does not come and go
+   with the toast, and it clears only when a write lands. */
+.office-save-notice {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: rgba(158, 59, 37, 0.97);
+  color: var(--cream);
+  border: 1.5px solid var(--brass);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: clamp(0.72rem, 1.05vw, 0.88rem);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  max-width: 88%;
+  text-align: center;
+  pointer-events: none;
+}
+
 /* ==================== PERIOD PAPER MODALS ==================== */
 .modal-backdrop {
   position: fixed;
@@ -2272,6 +2296,74 @@ button.assistant-whisper:hover {
   line-height: 1.5;
   color: #5a5148;
   margin: 4px 0 0;
+}
+
+/* ==================== CITATION LINKS (Decisions 57, 63, 67; Step 12's pair) ==================== */
+/* A citation whose source holds an address in the record is a
+   link with a SOLID underline — the citation treatment, never
+   the dotted underline of an encyclopedia link (Decision 67).
+   A citation with no address in the record stands as plain
+   italic text in the same format. */
+.citation-link {
+  color: var(--navy);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--navy);
+}
+
+.citation-link:hover {
+  background: rgba(210, 166, 54, 0.22);
+}
+
+.citation-link-button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.citation-text {
+  font-style: italic;
+  color: #5a5148;
+}
+
+/* The Link Destination view (Decision 57): where the In-Game
+   Viewer choice leads on a platform with no in-app browser
+   view of its own — the destination named, its address in
+   full, and one control for following it onward. */
+.link-destination-heading {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: var(--navy);
+  text-align: center;
+}
+
+.link-destination-address {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: #2b2b36;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.link-destination-note {
+  margin: 0 0 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #2b2b36;
+  text-align: center;
+}
+
+.link-destination-follow {
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }
 
 /* ==================== THE GAMEWIKI FORM (Decision 244) ==================== */

@@ -2,6 +2,7 @@ import React from "react";
 import { formatDateMedium, formatMoney } from "../../engine/formatting";
 import { judgmentStands } from "../../engine/marketEngine";
 import type { GameState, StepMode } from "../../engine/types";
+import { useDialogFocus } from "../useDialogFocus";
 
 interface DeskFolioShellProps {
   title: string;
@@ -29,9 +30,12 @@ export const DeskFolioShell: React.FC<DeskFolioShellProps> = ({
   children,
 }) => {
   const clockLocked = judgmentStands(state) || state.eraComplete;
+  const dialogRef = useDialogFocus<HTMLDivElement>();
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className={`tier2-folio-backdrop ${drawerOpen ? "with-side-drawer" : ""}`}
       role="dialog"
       aria-modal="true"
@@ -100,7 +104,7 @@ export const DeskFolioShell: React.FC<DeskFolioShellProps> = ({
               type="button"
               className="modal-close-btn"
               onClick={() => onOpenEncyclopedia()}
-              title="Open Era 1 Financial Encyclopedia beside this folio"
+              title="Open the Financial Encyclopedia beside this folio"
             >
               Encyclopedia
             </button>

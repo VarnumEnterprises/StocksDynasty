@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from "react";
 import {
   BANKRUPTCY_WAGE_PRIORITY_CAP_CENTS,
+  CAPITAL_ALTERNATIVE_FLOOR_CENTS,
+  CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982,
+  CAPITAL_ALTERNATIVE_PERCENT_DATE,
+  CAPITAL_ALTERNATIVE_PERCENT_FROM_1982,
+  CAPITAL_CEILING_1943_PERCENT,
+  CAPITAL_CEILING_1975_PERCENT,
+  CAPITAL_CEILING_FIRST_YEAR_PERCENT,
+  CAPITAL_FLOOR_1975_CENTS,
+  CAPITAL_REKEY_DATE,
   getHoldingsMarketValueCents,
   getNetWorthCents,
   getPackPriceUnit,
   getPriceOnDate,
+  getVentureRaisableCents,
   judgmentStands,
   settleWholeTransactionCents,
 } from "../../engine/marketEngine";
@@ -23,10 +33,16 @@ import {
   rivalStandingWord,
 } from "../../engine/socialBooks";
 import {
+  KEY_CLIENTS_PER_BROKER,
+  POOLED_CLIENTS_PER_BROKER,
   brokerIdOfAccount,
   brokerIdOfPooled,
+  brokerOverCapacity,
   brokerPayRuleOn,
+  keyCapacityOf,
+  pooledCapacityOf,
   rosterOf,
+  staffPoolStandsOn,
   staffingBoard,
 } from "../../engine/staffing";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
@@ -44,6 +60,8 @@ interface LedgerModalProps {
   onOpenEraReview: () => void;
   onCarryOn: () => void;
   onBeginAgain: () => void;
+  /** The house's capital-standard election (Decision 109; Gregory's ruling, Dec 28, 2026): the Ledger's capital-rule seat writes it on the bankruptcy record, from the uniform rule's morning. */
+  onElectCapitalStandard: (election: "basic" | "alternative") => void;
   onHireBroker: (candidateId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
@@ -65,6 +83,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onOpenEraReview,
   onCarryOn,
   onBeginAgain,
+  onElectCapitalStandard,
   onHireBroker,
   onSeatKeyClient,
   onSeatPooled,
@@ -83,6 +102,21 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (tab === "holdings") onTourPortfolioOpened?.();
   }, [tab, onTourPortfolioOpened]);
   const judgment = state.bankruptcy.pendingJudgment;
+
+  // The capital rule's standing (Decision 109): the test stands
+  // from the first morning of 1943, and the election seat from
+  // the uniform rule's morning, September 1, 1975 (Gregory's
+  // ruling, Dec 28, 2026 — the computation read the election
+  // and no surface could set it). The election stands on the
+  // bankruptcy record until the house changes it.
+  const capitalTestStands = state.currentDate >= "1943-01-01";
+  const capitalElectionStands = state.currentDate >= CAPITAL_REKEY_DATE;
+  const capitalElection =
+    state.bankruptcy.capitalStandardElection ?? "basic";
+  const alternativePercent =
+    state.currentDate >= CAPITAL_ALTERNATIVE_PERCENT_DATE
+      ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
+      : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
   // roster, this month's board, and the seating of the books, all
@@ -115,6 +149,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (shareOwed > 0) parts.push(`${formatMoney(shareOwed)} share`);
     return parts.join(" · ");
   };
+  // The capacity standing (Decision 34; the figures Gregory
+  // settled Dec 28, 2026): the books read against the staff
+  // that serves them, and the strain stated in words where it
+  // stands — the monthly judgment's own facts, read live.
+  const openKeyCount = state.clientBook.keyClients.filter(
+    (account) => account.closedDate === null
+  ).length;
+  const pooledOverCapacity =
+    state.clientBook.pooled.clientCount > pooledCapacityOf(staffing);
 
   const unit = getPackPriceUnit(data, state.currentDate);
   const holdingsValue = getHoldingsMarketValueCents(
@@ -286,7 +329,20 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
       )}
 
       {tab === "history" && (
-        <table className="ledger-table">
+        <>
+          {/* The first layer at the journal's head (Decision
+              251's audit, Dec 28, 2026): the tab stood as a bare
+              table in every state, and the audit seats the
+              moment's sentence here. */}
+          <p style={{ margin: "0 0 8px" }}>
+            Every movement of the house&apos;s cash stands written here
+            as it landed — trades, dividends, payroll, and the
+            settlements — the newest first.
+            {state.history.length > 140
+              ? ` The journal carries ${state.history.length} entries in all; the newest 140 stand on this page.`
+              : ""}
+          </p>
+          <table className="ledger-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -317,7 +373,8 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </>
       )}
 
       {tab === "staffing" && (
@@ -350,7 +407,12 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                     <strong>{broker.name}</strong>
                     {broker.isHeadBroker ? " · Head Broker" : " · Broker"}
                   </td>
-                  <td>{bookServedLine(broker.id)}</td>
+                  <td>
+                    {bookServedLine(broker.id)}
+                    {brokerOverCapacity(state.clientBook, broker.id)
+                      ? ` The book stands over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+                      : ""}
+                  </td>
                   <td className="num">
                     {formatMoney(broker.periodCommissionCents)}
                   </td>
@@ -362,12 +424,29 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             </tbody>
           </table>
 
+          <h4 style={{ margin: "18px 0 6px" }}>Client Capacity</h4>
+          <p style={{ margin: "0 0 6px" }}>
+            One broker serves {KEY_CLIENTS_PER_BROKER} key clients well,
+            and {POOLED_CLIENTS_PER_BROKER} pooled clients stand to a
+            broker. The staff serves {keyCapacityOf(staffing)} key
+            clients and {pooledCapacityOf(staffing)} pooled:{" "}
+            {openKeyCount} key{" "}
+            {openKeyCount === 1 ? "client stands" : "clients stand"} open,
+            and the pooled book counts{" "}
+            {state.clientBook.pooled.clientCount}.
+            {pooledOverCapacity
+              ? " The pooled book stands larger than the staff can serve well, and clients drift away at the month's judgment."
+              : ""}
+          </p>
+
           <h4 style={{ margin: "18px 0 6px" }}>
             Looking For A Place — This Month's Board
           </h4>
           {board.length === 0 ? (
             <div className="notice-box">
-              Every candidate in the pool already stands on the roster.
+              {staffPoolStandsOn(state.currentDate)
+                ? "Every candidate in the pool already stands on the roster."
+                : "The board stands empty in this era: the candidate pool belongs to the game's first era, and no pool of this era's own stands gathered."}
             </div>
           ) : (
             <table className="ledger-table">
@@ -641,6 +720,64 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               )}
             </div>
           )}
+          {capitalTestStands && (
+            <div className="notice-box">
+              <strong>The Capital Rule.</strong>{" "}
+              {!capitalElectionStands ? (
+                <>
+                  Since January 1, 1943 the house stands under Rule
+                  X-15C3-1: at the annual computation each January, a
+                  house whose aggregate indebtedness stands beyond{" "}
+                  {CAPITAL_CEILING_1943_PERCENT.toLocaleString()} percent
+                  of its net capital is judged on the computation,
+                  without the payment test{"'"}s grace. The rule offers
+                  the house no election: every house is read on the
+                  rule{"'"}s own standard.
+                </>
+              ) : (
+                <>
+                  Since September 1, 1975 the house stands under the
+                  uniform net capital rule, Rule 15c3-1: at the annual
+                  computation each January, a house whose aggregate
+                  indebtedness stands beyond{" "}
+                  {CAPITAL_CEILING_1975_PERCENT.toLocaleString()} percent
+                  of its net capital —{" "}
+                  {CAPITAL_CEILING_FIRST_YEAR_PERCENT} percent in a
+                  house{"'"}s first twelve months — or whose net capital
+                  stands below {formatMoney(CAPITAL_FLOOR_1975_CENTS)},
+                  is judged on the computation. The rule offers an
+                  election: a house may stand under the alternative
+                  standard instead, under which its net capital must not
+                  stand below the greater of{" "}
+                  {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} or{" "}
+                  {alternativePercent} percent of its aggregate debit
+                  items. The house stands under{" "}
+                  {capitalElection === "alternative"
+                    ? "the alternative standard"
+                    : "the rule's own standard"}
+                  .
+                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      disabled={capitalElection === "basic"}
+                      onClick={() => onElectCapitalStandard("basic")}
+                    >
+                      Stand Under The Rule{"'"}s Own Standard
+                    </button>
+                    <button
+                      type="button"
+                      className="pill-btn"
+                      disabled={capitalElection === "alternative"}
+                      onClick={() => onElectCapitalStandard("alternative")}
+                    >
+                      Elect The Alternative Standard
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {judgment && (
             <div className="event-callout">
               <div className="event-callout-tag">Judgment of Bankruptcy</div>
@@ -658,12 +795,26 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   ? ` and the rent on the fixture leases at ${formatMoney(judgment.leaseOwedCents)}`
                   : ""}
                 , the cash stands at {formatMoney(judgment.cashCents)}, and
-                everything the firm can raise, its own holdings at sacrifice
-                prices, comes to{" "}
-                {formatMoney(judgment.cashCents + judgment.holdingsValueCents)}.
+                everything the firm can raise — its own holdings at sacrifice
+                prices and its ventures at their standing marks — comes to{" "}
+                {formatMoney(
+                  judgment.cashCents +
+                    judgment.holdingsValueCents +
+                    getVentureRaisableCents(state)
+                )}
+                .
                 Client money stands behind the wall of this house and is no
                 part of the settlement.
               </p>
+              {judgment.capitalTest && (
+                <p style={{ margin: "0 0 8px" }}>
+                  This judgment stands on the capital test: at the firm's
+                  annual computation, its aggregate indebtedness stood
+                  beyond what the era's capital rule allows against its
+                  net capital, and judgment fell on that computation,
+                  without the payment test's grace.
+                </p>
+              )}
               {judgment.closesFirm ? (
                 <>
                   <p style={{ margin: "0 0 8px" }}>
