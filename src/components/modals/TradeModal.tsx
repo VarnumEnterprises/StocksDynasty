@@ -15,8 +15,8 @@ import {
   getListedCompanies,
   getMaxAffordableShares,
   getPackPriceUnit,
-  getPreviousPriceBeforeDate,
-  getPriceOnDate,
+  getPreviousTapePriceBeforeDate,
+  getTapePriceOnDate,
   getVisiblePriceHistory,
   indexContractSpec,
   indexDeskStandingLine,
@@ -341,8 +341,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             <tbody>
               {listed.map((company) => {
                 const price =
-                  getPriceOnDate(data, company.id, state.currentDate) ?? 0;
-                const prev = getPreviousPriceBeforeDate(
+                  getTapePriceOnDate(data, company.id, state.currentDate) ?? 0;
+                const prev = getPreviousTapePriceBeforeDate(
                   data,
                   company.id,
                   state.currentDate
