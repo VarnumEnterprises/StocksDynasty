@@ -52,6 +52,10 @@ import {
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
 import {
+  blackberryAnsweredClientIds,
+  unattendedOrderWeeks,
+} from "./wireWebsite";
+import {
   acceptCircleMeeting,
   circleInvestorById,
   circleWarmthHandedOn,
@@ -84,6 +88,10 @@ import {
 // door, as the other books' workings are.
 export * from "./instruments";
 export * from "./characters";
+// Family 9 — the Wire and the Website: the client-facing
+// branch's workings stand in wireWebsite.ts, re-exported at
+// the same door.
+export * from "./wireWebsite";
 import {
   ASSISTANT_SUCCESSIONS,
   CHARACTER_PRESETS,
@@ -3074,7 +3082,21 @@ export function advanceOneWeek(
     openingDate,
     fromDate,
     toDate,
-    applyActionsToBook
+    applyActionsToBook,
+    {
+      // Family 9 (Gregory's rulings, Dec 29, 2026): the portal's
+      // longer unattended-order window (Item 2), and the
+      // accounts a BlackBerry answers inside an event week,
+      // whose unattended clock does not run (Item 6).
+      unattendedOrderWeeks: unattendedOrderWeeks(state),
+      holdOrderAgingClientIds: blackberryAnsweredClientIds(
+        data,
+        state,
+        fromDate,
+        toDate,
+        rosterOf(state).brokers.map((b) => b.id)
+      ),
+    }
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);

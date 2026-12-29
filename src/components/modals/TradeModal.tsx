@@ -43,6 +43,7 @@ import {
   type InstrumentResult,
 } from "../../engine/marketEngine";
 import { negotiatedRatesStanding } from "../../engine/commissions";
+import { streetEstimateLine } from "../../engine/wireWebsite";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
@@ -435,6 +436,25 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   Dividends
                 </ConceptLink>
               </div>
+
+              {/* Family 9 — Research Distribution (Gregory's
+                  ruling, Dec 29, 2026): the estimates line
+                  stands beside the company's record while the
+                  service stands — the Street's collected
+                  estimate, an information surface the
+                  encyclopedia does not duplicate. */}
+              {streetEstimateLine(data, state, selectedCompany.id) && (
+                <p
+                  style={{
+                    margin: "0 0 8px",
+                    fontSize: "0.82rem",
+                    lineHeight: 1.45,
+                    color: "#2b2b36",
+                  }}
+                >
+                  {streetEstimateLine(data, state, selectedCompany.id)}
+                </p>
+              )}
 
               {description && (
                 <>
