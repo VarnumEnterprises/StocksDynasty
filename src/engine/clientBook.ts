@@ -863,40 +863,17 @@ export function reconcileClientBookStep(
         }
       }
       for (const { spec, index } of turnedAway) {
-        const acct = nextClients[index]!;
-        const rec = getRosterRecordById(roster, acct.id);
-        if (!rec) continue;
         const company = data.companiesById[spec.companyID];
         const label =
           company?.eraAbbreviation ?? company?.name ?? spec.companyID;
-        const nextStanding = applyConduct(
-          acct.standing,
-          "neglect",
-          rec.patience
+        const turned = applyTurnedAwaySlip(
+          nextClients,
+          nextClients[index]!.id,
+          spec,
+          roster,
+          label
         );
-        nextClients[index] = {
-          ...acct,
-          standing: nextStanding,
-          lastOrderIssuedDate: spec.date,
-          history: [
-            {
-              id: `cb-turned-${acct.id}-${spec.date}`,
-              date: spec.date,
-              category: "client",
-              summary: `${rec.name} telephoned an order — ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${label} — but every line into the office stood engaged, and the order went to another house (standing moved to ${nextStanding}).`,
-              cashDeltaCents: 0,
-            },
-            ...acct.history,
-          ],
-        };
-        telephoneTurnedAway.push({
-          clientId: acct.id,
-          clientName: rec.name,
-          date: spec.date,
-          companyID: spec.companyID,
-          side: spec.side,
-          shares: spec.shares,
-        });
+        if (turned) telephoneTurnedAway.push(turned);
       }
       if (group.length > 0) {
         const takenWord = taken.length === 1 ? "call" : "calls";
@@ -923,6 +900,56 @@ export function reconcileClientBookStep(
       takenCount: telephoneTakenCount,
       turnedAway: telephoneTurnedAway,
     },
+  };
+}
+
+/**
+ * Turns one scheduled slip away at the telephone (Family 5
+ * — The Telephones): the account takes the conduct law's
+ * neglect, the refusal is written into the account's own
+ * history, and the slip's morning stands as the last order
+ * the client issued. Returns the turned-away record the
+ * weekly chain names a house from, or null where the
+ * account or its roster record does not stand. Exported
+ * for the step's proofs: the shipped schedule never sends
+ * two slips in one week, so the flow's cap is exercised
+ * here directly, on a real slip and a real book.
+ */
+export function applyTurnedAwaySlip(
+  accounts: KeyClientBookAccount[],
+  clientId: string,
+  spec: KeyClientScheduledOrder,
+  roster: EraClientRosterFile,
+  companyLabel: string
+): TelephoneTurnedAway | null {
+  const index = accounts.findIndex((c) => c.id === clientId);
+  if (index < 0) return null;
+  const acct = accounts[index]!;
+  const rec = getRosterRecordById(roster, acct.id);
+  if (!rec) return null;
+  const nextStanding = applyConduct(acct.standing, "neglect", rec.patience);
+  accounts[index] = {
+    ...acct,
+    standing: nextStanding,
+    lastOrderIssuedDate: spec.date,
+    history: [
+      {
+        id: `cb-turned-${acct.id}-${spec.date}`,
+        date: spec.date,
+        category: "client",
+        summary: `${rec.name} telephoned an order — ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${companyLabel} — but every line into the office stood engaged, and the order went to another house (standing moved to ${nextStanding}).`,
+        cashDeltaCents: 0,
+      },
+      ...acct.history,
+    ],
+  };
+  return {
+    clientId: acct.id,
+    clientName: rec.name,
+    date: spec.date,
+    companyID: spec.companyID,
+    side: spec.side,
+    shares: spec.shares,
   };
 }
 
