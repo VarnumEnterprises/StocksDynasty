@@ -8,6 +8,11 @@ import {
   brokerIdOfAccount,
   rosterOf,
 } from "./staffing";
+import {
+  telephoneFlowDecision,
+  telephoneWeeklyCapacity,
+  type TelephoneTurnedAway,
+} from "./telephones";
 import type {
   ClientBookState,
   ClientControlStyle,
@@ -22,6 +27,7 @@ import type {
   LedgerEntry,
   LoadedEraData,
   StartingTier,
+  TechTreeState,
   WeekNotice,
 } from "./types";
 
@@ -569,8 +575,13 @@ export function reconcileClientBookStep(
   openingDate: string,
   fromDate: string,
   toDate: string,
-  applyActions: BookActionApplier
-): { book: ClientBookState; notices: WeekNotice[] } {
+  applyActions: BookActionApplier,
+  techTree?: TechTreeState
+): {
+  book: ClientBookState;
+  notices: WeekNotice[];
+  telephone: { takenCount: number; turnedAway: TelephoneTurnedAway[] };
+} {
   const roster = data.clientRoster;
   const notices: WeekNotice[] = [];
   // The wire schedule's window for accounts seated by this step:
@@ -775,52 +786,130 @@ export function reconcileClientBookStep(
       }
     }
 
-    // 3e. Scheduled signed order slips
-    if (acct.closedDate === null) {
-      for (const spec of KEY_CLIENT_ORDER_SCHEDULE) {
-        if (
-          spec.clientId === acct.id &&
-          spec.date > fromDate &&
-          spec.date <= toDate
-        ) {
-          const company = data.companiesById[spec.companyID];
-          const isListed =
-            company &&
-            dateObjectToIso(company.listingDate) <= toDate &&
-            (!company.delisting ||
-              company.delisting.cause === "exchangeMove" ||
-              dateObjectToIso(company.delisting.date) > toDate);
-          const hasSharesForSell =
-            spec.side === "buy" ||
-            (acct.holdings[spec.companyID]?.shares ?? 0) >= spec.shares;
+    nextClients[i] = acct;
+  }
 
-          if (company && isListed && hasSharesForSell) {
-            const newOrder: ClientOrder = {
-              id: `cb-ord-${acct.id}-${spec.date}`,
-              date: spec.date,
-              companyID: spec.companyID,
-              side: spec.side,
-              shares: spec.shares,
-              note: spec.note,
-              status: "pending",
-              weeksOpen: 0,
-            };
-            acct = {
-              ...acct,
-              activeOrder: newOrder,
-              lastOrderIssuedDate: spec.date,
-            };
-            notices.push({
-              date: spec.date,
-              kind: "client",
-              text: `Signed order slip arrived from ${rec.name}: ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${company.eraAbbreviation ?? company.name}.`,
-            });
-          }
+  // 3e. Scheduled signed order slips, through the telephone
+  // flow (Family 5 — The Telephones; Gregory's ruling,
+  // Dec 29, 2026). The slips are the week's telephone
+  // calls: they are gathered in the order they came, by
+  // their morning, and the room takes them up to the lines
+  // it holds (telephones.ts carries the figures). A taken
+  // slip seats exactly as it always has. A turned-away
+  // call seats nothing: the client's order went to another
+  // house — the chain names the house on the street's
+  // inheritance road from this step's report — and the
+  // account takes the conduct law's neglect, as an
+  // unanswered order has always landed it, with the
+  // refusal written into the account's own history. The
+  // week's notices state the flow plainly: the calls taken,
+  // and any that went elsewhere.
+  const telephoneTurnedAway: TelephoneTurnedAway[] = [];
+  let telephoneTakenCount = 0;
+  {
+    const arrivalsByDate = new Map<
+      string,
+      { spec: KeyClientScheduledOrder; index: number }[]
+    >();
+    for (const spec of KEY_CLIENT_ORDER_SCHEDULE) {
+      if (spec.date <= fromDate || spec.date > toDate) continue;
+      const index = nextClients.findIndex((c) => c.id === spec.clientId);
+      if (index < 0) continue;
+      if (nextClients[index]!.closedDate !== null) continue;
+      const group = arrivalsByDate.get(spec.date) ?? [];
+      group.push({ spec, index });
+      arrivalsByDate.set(spec.date, group);
+    }
+    const capacity = telephoneWeeklyCapacity(techTree);
+    for (const [date, group] of arrivalsByDate) {
+      const { taken, turnedAway } = telephoneFlowDecision(group, capacity);
+      for (const { spec, index } of taken) {
+        telephoneTakenCount += 1;
+        const acct = nextClients[index]!;
+        const rec = getRosterRecordById(roster, acct.id);
+        if (!rec) continue;
+        const company = data.companiesById[spec.companyID];
+        const isListed =
+          company &&
+          dateObjectToIso(company.listingDate) <= toDate &&
+          (!company.delisting ||
+            company.delisting.cause === "exchangeMove" ||
+            dateObjectToIso(company.delisting.date) > toDate);
+        const hasSharesForSell =
+          spec.side === "buy" ||
+          (acct.holdings[spec.companyID]?.shares ?? 0) >= spec.shares;
+
+        if (company && isListed && hasSharesForSell) {
+          const newOrder: ClientOrder = {
+            id: `cb-ord-${acct.id}-${spec.date}`,
+            date: spec.date,
+            companyID: spec.companyID,
+            side: spec.side,
+            shares: spec.shares,
+            note: spec.note,
+            status: "pending",
+            weeksOpen: 0,
+          };
+          nextClients[index] = {
+            ...acct,
+            activeOrder: newOrder,
+            lastOrderIssuedDate: spec.date,
+          };
+          notices.push({
+            date: spec.date,
+            kind: "client",
+            text: `Signed order slip arrived from ${rec.name}: ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${company.eraAbbreviation ?? company.name}.`,
+          });
         }
       }
+      for (const { spec, index } of turnedAway) {
+        const acct = nextClients[index]!;
+        const rec = getRosterRecordById(roster, acct.id);
+        if (!rec) continue;
+        const company = data.companiesById[spec.companyID];
+        const label =
+          company?.eraAbbreviation ?? company?.name ?? spec.companyID;
+        const nextStanding = applyConduct(
+          acct.standing,
+          "neglect",
+          rec.patience
+        );
+        nextClients[index] = {
+          ...acct,
+          standing: nextStanding,
+          lastOrderIssuedDate: spec.date,
+          history: [
+            {
+              id: `cb-turned-${acct.id}-${spec.date}`,
+              date: spec.date,
+              category: "client",
+              summary: `${rec.name} telephoned an order — ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${label} — but every line into the office stood engaged, and the order went to another house (standing moved to ${nextStanding}).`,
+              cashDeltaCents: 0,
+            },
+            ...acct.history,
+          ],
+        };
+        telephoneTurnedAway.push({
+          clientId: acct.id,
+          clientName: rec.name,
+          date: spec.date,
+          companyID: spec.companyID,
+          side: spec.side,
+          shares: spec.shares,
+        });
+      }
+      if (group.length > 0) {
+        const takenWord = taken.length === 1 ? "call" : "calls";
+        notices.push({
+          date,
+          kind: "client",
+          text:
+            turnedAway.length === 0
+              ? `The telephone took ${taken.length} ${takenWord} this week, and the orders that came by it stand on the book.`
+              : `The telephone took ${taken.length} ${takenWord} this week; ${turnedAway.length} more ${turnedAway.length === 1 ? "order" : "orders"} came while every line stood engaged and went to another house.`,
+        });
+      }
     }
-
-    nextClients[i] = acct;
   }
 
   return {
@@ -830,6 +919,10 @@ export function reconcileClientBookStep(
       lastReconciledDate: toDate,
     },
     notices,
+    telephone: {
+      takenCount: telephoneTakenCount,
+      turnedAway: telephoneTurnedAway,
+    },
   };
 }
 
@@ -918,6 +1011,12 @@ export function executeKeyClientTrade(
 
   let nextClientCash = acct.cashCents;
   let conductDriver: ConductDriver = "execution";
+  // The cost basis this trade itself moves — what it adds on
+  // a buy, what it takes out on a sale — seated on the
+  // account's settled-trade record below, so a later dispute
+  // over the trade (Family 5 — The Telephones) unwinds its
+  // own figures and no others.
+  let tradeBasisCents = 0;
 
   if (side === "buy") {
     const totalNeeded = principalCents + commissionCents;
@@ -931,6 +1030,7 @@ export function executeKeyClientTrade(
     nextClientCash -= totalNeeded;
     existing.shares += shares;
     existing.totalCostBasisCents += totalNeeded;
+    tradeBasisCents = totalNeeded;
     nextHoldings[companyID] = existing;
   } else {
     if (existing.shares < shares) {
@@ -944,6 +1044,7 @@ export function executeKeyClientTrade(
       (existing.totalCostBasisCents * shares * 2 + existing.shares) /
         (existing.shares * 2)
     );
+    tradeBasisCents = basisRemoved;
     const realized = principalCents - commissionCents - basisRemoved;
     if (!fromPendingOrder) {
       conductDriver = realized >= 0 ? "urgedGain" : "urgedLoss";
@@ -987,6 +1088,23 @@ export function executeKeyClientTrade(
     holdings: nextHoldings,
     standing: nextStanding,
     ordersExecuted: acct.ordersExecuted + 1,
+    // The settled-trade record (Family 5 — The Telephones):
+    // every trade this door settles stands recorded in its
+    // own figures for the dispute step's window, replacing
+    // the trade before it — only the last stands to be
+    // disputed, the rest having passed undisputed into the
+    // account's history.
+    lastSettledTrade: {
+      id: clientEntry.id,
+      date: state.currentDate,
+      companyID,
+      side,
+      shares,
+      principalCents,
+      commissionCents,
+      basisCents: tradeBasisCents,
+      disputeSettledOn: null,
+    },
     commissionEarnedForFirmCents:
       acct.commissionEarnedForFirmCents + commissionCents,
     activeOrder:

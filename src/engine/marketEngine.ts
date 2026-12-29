@@ -51,6 +51,7 @@ import {
   wagePriorityClaimCents,
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
+import { reconcileOrderDisputes } from "./telephones";
 import {
   acceptCircleMeeting,
   circleInvestorById,
@@ -2969,7 +2970,8 @@ export function advanceOneWeek(
     openingDate,
     fromDate,
     toDate,
-    applyActionsToBook
+    applyActionsToBook,
+    nextTechTree
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
@@ -3023,6 +3025,42 @@ export function advanceOneWeek(
       text: driftHouse
         ? `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month, to ${driftHouse.name}. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`
         : `Clients Drift Away — The pooled book stood larger than the staff could serve well, and ${capacityStep.driftedClients} of its clients drifted away this month. The book now counts ${capacityStep.pooledCountAfter} clients, and its standing felt the strain.`,
+    });
+  }
+
+  // The telephone's turned-away orders (Family 5 — The
+  // Telephones): the client book's step worked the week's
+  // flow against the lines the room holds, and a call that
+  // found every line engaged went to another house. The
+  // naming follows the drift's own road (Decision 88): the
+  // house the dealing chooses takes the order, the street's
+  // ledger keeps the record, and the week's notices name
+  // it. With no rival seated, the order stands as gone to
+  // another house, unnamed.
+  for (const turned of clientBookStep.telephone.turnedAway) {
+    const turnedHouse = inheritingHouse(
+      nextRivalsStanding,
+      firmSeedFor(state),
+      `turned-away-${turned.clientId}-${turned.date}`
+    );
+    if (turnedHouse) {
+      nextRivalsStanding = recordRivalInheritance(nextRivalsStanding, {
+        date: turned.date,
+        kind: "telephoneTurnedAway",
+        subjectName: turned.clientName,
+        rivalId: turnedHouse.id,
+        count: 1,
+      });
+    }
+    const turnedCompany = data.companiesById[turned.companyID];
+    const turnedLabel =
+      turnedCompany?.eraAbbreviation ?? turnedCompany?.name ?? turned.companyID;
+    newNotices.push({
+      date: turned.date,
+      kind: "client",
+      text: turnedHouse
+        ? `${turned.clientName} telephoned an order — ${turned.side === "buy" ? "Buy" : "Sell"} ${turned.shares} ${turnedLabel} — while every line into the office stood engaged; the order went to ${turnedHouse.name}.`
+        : `${turned.clientName} telephoned an order — ${turned.side === "buy" ? "Buy" : "Sell"} ${turned.shares} ${turnedLabel} — while every line into the office stood engaged; the order went to another house.`,
     });
   }
 
@@ -3082,6 +3120,44 @@ export function advanceOneWeek(
   nextStaffing = autonomyStep.staffing;
   newFirmEntries.push(...autonomyStep.firmEntries);
   newNotices.push(...autonomyStep.notices);
+
+  // 4d. The disputed orders (Family 5 — The Telephones;
+  // Gregory's ruling, Dec 29, 2026): on the week's settled
+  // books — the Client Book reconciled and judged, the
+  // brokers' work done — a client may swear a settled order
+  // was otherwise. The dealing lines' tape settles it where
+  // the firm has taken the recorded lines; without the
+  // tape, the firm makes the client whole on the difference
+  // and eats it. The step reads only trades settled before
+  // this morning, in the window the ruling allows, and
+  // telephones.ts carries the settlement entire.
+  const disputeFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    techTree: nextTechTree,
+    history: state.history,
+  };
+  const disputeStep = reconcileOrderDisputes(
+    data,
+    disputeFactsState,
+    toDate,
+    {
+      quoteOn: (companyID) => getPriceQuoteOnDate(data, companyID, toDate),
+      settleCents: (priceCount, shares, unit) =>
+        settleWholeTransactionCents(priceCount, shares, unit),
+      applyConduct,
+    }
+  );
+  nextCash = disputeStep.cashCents;
+  nextHoldings = disputeStep.holdings;
+  nextClientBook = disputeStep.clientBook;
+  newFirmEntries.push(...disputeStep.firmEntries);
+  newNotices.push(...disputeStep.notices);
 
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(

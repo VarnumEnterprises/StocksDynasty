@@ -19,6 +19,7 @@ const INHERITANCE_KIND_LINES: Record<string, string> = {
   circleMissed: "An Introduction Missed",
   circleEmptied: "A Circle Account Emptied",
   pooledDrift: "Pooled Custom Drifted",
+  telephoneTurnedAway: "A Telephone Order Turned Away",
 };
 
 /**
