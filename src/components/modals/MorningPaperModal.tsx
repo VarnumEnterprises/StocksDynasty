@@ -1,7 +1,8 @@
 import React from "react";
 import {
+  broadTapeHeld,
   getActivePackEvents,
-  getPublishedNews,
+  getPaperDispatches,
   isCrashPeriod,
 } from "../../engine/marketEngine";
 import { formatDateLong, formatDateMedium } from "../../engine/formatting";
@@ -24,7 +25,8 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
   onOpenEncyclopedia,
   onClose,
 }) => {
-  const newsItems = getPublishedNews(data, state.currentDate);
+  const newsItems = getPaperDispatches(data, state);
+  const wireHeld = broadTapeHeld(state);
   const packEvents = getActivePackEvents(data, state.currentDate);
   const crashSpecial = isCrashPeriod(state.currentDate);
   const currentEvent = packEvents.find(
@@ -132,6 +134,11 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
           )}
 
           <section aria-label="Published Dispatches">
+            <p className="paper-wire-line">
+              {wireHeld
+                ? "The Dow Jones Broad Tape stands in this office — the wire's dispatches print in full below."
+                : "This desk takes no news wire — headlines only below. The full dispatches ride the Dow Jones Broad Tape."}
+            </p>
             {newsItems.length === 0 ? (
               <p>
                 No dispatches stand on the desk before{" "}
@@ -148,7 +155,7 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
                     {item.kind === "market" ? "Market Desk" : "Company Wire"}
                   </div>
                   <h4>{item.headline}</h4>
-                  <p>{item.body}</p>
+                  {item.body && <p>{item.body}</p>}
                 </article>
               ))
             )}

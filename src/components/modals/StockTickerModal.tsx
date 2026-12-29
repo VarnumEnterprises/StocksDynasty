@@ -3,9 +3,10 @@ import {
   getListedCompanies,
   getMarketMood,
   getPackPriceUnit,
-  getPreviousPriceBeforeDate,
-  getPriceOnDate,
+  getPreviousTapePriceBeforeDate,
+  getTapePriceOnDate,
   isCrashPeriod,
+  isTapeLateOn,
 } from "../../engine/marketEngine";
 import {
   convertCountToUnit,
@@ -43,13 +44,14 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
   const unit = getPackPriceUnit(data, state.currentDate);
   const prevUnit = getPackPriceUnit(data, state.previousDate);
   const crashActive = isCrashPeriod(state.currentDate);
+  const tapeLate = isTapeLateOn(state.currentDate);
   const mood = getMarketMood(state.currentDate);
 
   const rows = useMemo(() => {
     const listed = getListedCompanies(data, state.currentDate);
     return listed.map((company) => {
-      const price = getPriceOnDate(data, company.id, state.currentDate) ?? 0;
-      const prev = getPreviousPriceBeforeDate(
+      const price = getTapePriceOnDate(data, company.id, state.currentDate) ?? 0;
+      const prev = getPreviousTapePriceBeforeDate(
         data,
         company.id,
         state.currentDate
@@ -108,7 +110,11 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
   return (
     <DeskFolioShell
       title="Edison Stock Ticker · Live Exchange Wire"
-      subtitle={`Saturday Closing Paper Tape · ${formatDateMedium(state.currentDate)}`}
+      subtitle={
+        tapeLate
+          ? `Paper Tape As Last Printed · ${formatDateMedium(state.currentDate)}`
+          : `Saturday Closing Paper Tape · ${formatDateMedium(state.currentDate)}`
+      }
       titleId="ticker-folio-title"
       state={state}
       drawerOpen={drawerOpen}
@@ -209,7 +215,9 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
             <th>Listed Company</th>
             <th>Industry</th>
             <th className="num">Prior Close</th>
-            <th className="num">Last Print</th>
+            <th className="num">
+              {tapeLate ? "Last Print (As Printed)" : "Last Print"}
+            </th>
             <th className="num">Weekly Change</th>
             <th className="num">Floor Ticket</th>
           </tr>
@@ -253,6 +261,15 @@ export const StockTickerModal: React.FC<StockTickerModalProps> = ({
           ))}
         </tbody>
       </table>
+
+      {tapeLate && (
+        <p className="tape-stale-line" role="note">
+          These standings stand as the tape last printed them — the
+          floor has traded past them, and orders worked from this
+          desk fill at the printed figures until the tape catches
+          up.
+        </p>
+      )}
     </DeskFolioShell>
   );
 };
