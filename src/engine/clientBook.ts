@@ -215,7 +215,7 @@ const SCHEDULED_CLIENT_WIRES: Array<{
   },
 ];
 
-interface KeyClientScheduledOrder {
+export interface KeyClientScheduledOrder {
   clientId: string;
   date: string;
   companyID: string;
