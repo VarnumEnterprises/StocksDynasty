@@ -97,6 +97,7 @@ import {
   hireBroker,
   seatKeyClient,
   seatPooledBook,
+  setBrokerFirmBookAssignment,
 } from "./engine/staffing";
 import { returnTechNode, takeTechNode } from "./engine/techTree";
 import type {
@@ -974,6 +975,18 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleSetBrokerFirmBookAssignment = (
+    brokerId: string,
+    assigned: boolean
+  ) => {
+    if (!gameState) return;
+    const res = setBrokerFirmBookAssignment(gameState, brokerId, assigned);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
   const handleMeetCircleInvestor = (investorId: string) => {
     if (!data || !gameState) return;
     const res = meetCircleInvestor(data, gameState, investorId);
@@ -1320,6 +1333,7 @@ export const App: React.FC = () => {
           onHireBroker={handleHireBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
+          onSetBrokerFirmBookAssignment={handleSetBrokerFirmBookAssignment}
           onOpenCircle={handleOpenCircle}
           onOpenRivals={handleOpenRivals}
           onTourPortfolioOpened={handleTourPortfolioOpened}

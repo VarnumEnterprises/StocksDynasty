@@ -1128,6 +1128,46 @@ export interface TechTreeState {
   holdings: TechHolding[];
 }
 
+/** One week's work in a broker's own record (Decision 262): the orders the broker settled that week, on the clients' accounts and on the firm book apart, and the gross commissions the client work earned the firm. */
+export interface BrokerWeekActivity {
+  /** The morning the week's work settled on (ISO YYYY-MM-DD). */
+  date: string;
+  /** Every order the broker settled that week, client and firm together. */
+  ordersWorked: number;
+  /** The orders settled on the broker's seated client accounts. */
+  clientOrdersWorked: number;
+  /** The orders settled on the firm book under the player's assignment. */
+  firmOrdersWorked: number;
+  /** The gross commissions the broker's client trades earned the firm that week, in cents: the figure the broker's one-third share reads at the payroll. The firm book's trades earn no commission — the firm pays theirs — and stand counted in orders alone. */
+  commissionEarnedCents: number;
+}
+
+/**
+ * A broker's running record of the broker's own work
+ * (Decision 262): the lifetime tallies of the autonomy the
+ * ruling grants, and the recent weeks' lines the Ledger's
+ * Staffing tab carries. Written only when set — a roster
+ * entry written before the brokers worked their books
+ * carries none, reads as an empty record, and gains the
+ * record entire at the save door, exactly as a key
+ * account's broker seating reads absent as the head
+ * broker's book.
+ */
+export interface BrokerActivityRecord {
+  /** Every order the broker has settled by the broker's own hand, lifetime. */
+  ordersWorked: number;
+  /** The lifetime orders settled on client accounts. */
+  clientOrdersWorked: number;
+  /** The lifetime orders settled on the firm book. */
+  firmOrdersWorked: number;
+  /** The lifetime gross commissions the broker's client trades earned the firm, in cents. Trades the player works on the broker's accounts are the player's work and stand outside this record entire — they accrue to the pay tally, never to the record of the broker's own hand. */
+  commissionEarnedCents: number;
+  /** The last morning the broker settled an order, or null where the broker has never worked. */
+  lastWorkedDate: string | null;
+  /** The recent weeks' work, newest first, kept to a standing count of weeks so the record a century carries stays one size. */
+  weeks: BrokerWeekActivity[];
+}
+
 /**
  * One broker on the firm's roster (Step 7 — Staffing and
  * Broker Pay; Decisions 34, 93, 105): the head broker first,
@@ -1152,6 +1192,27 @@ export interface StaffBroker {
   salaryOwedCents: number;
   /** Commission share that fell due at settlements the firm's cash could not cover, in cents: carried as owing beside the salary, and paid after salary — wages before the split, the era's own order. */
   shareOwedCents: number;
+  /**
+   * Whether the player has assigned this broker to work the
+   * firm book as well as the broker's own client book
+   * (Decision 262): the ruling's one player-set control over
+   * the brokers' autonomy. Written only when set — absent
+   * or false reads as unassigned, so a roster written before
+   * the ruling stood keeps its shape entire, and the save
+   * door seats the written false on every broker it finds
+   * without one. The head broker never carries the
+   * assignment: the firm book is the head broker's own hand,
+   * which is the player's.
+   */
+  firmBookAssigned?: boolean;
+  /**
+   * The broker's running record of the broker's own work
+   * (Decision 262). Written only when set, under the same
+   * discipline as the assignment above: absent reads as an
+   * empty record, and the save door seats the empty record
+   * on every broker it finds without one.
+   */
+  activity?: BrokerActivityRecord;
 }
 
 /**
@@ -1256,6 +1317,18 @@ export interface GameState {
    * for a month behind itself.
    */
   lastCapacityMonthKey?: string | null;
+  /**
+   * The morning the brokers last worked their books, as
+   * "YYYY-MM-DD" (Decision 262): the autonomy step's whole
+   * clock, as the capacity judgment's month key is its own —
+   * a morning already worked is never worked twice, however
+   * the state reaches the step. Written only when set: a
+   * save written before the ruling stood carries none, reads
+   * as never worked, and seats the mark at the save door —
+   * null, the honest never — so no week behind a save is
+   * worked behind its back.
+   */
+  lastBrokerWorkDate?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */

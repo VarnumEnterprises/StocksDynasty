@@ -26,6 +26,7 @@ import {
 } from "./marketEngine";
 import {
   HEAD_BROKER_ID,
+  brokerActivityOf,
   brokerIdOfAccount,
   brokerIdOfPooled,
   brokerPayRuleOn,
@@ -426,14 +427,34 @@ describe("Stocks Dynasty Step 7 — the payroll settlement (Decision 93)", () =>
     const settled = advanceOneWeek(data, state).state;
     // Two brokers, each paid $10.00 salary and 83 cents of share
     // on a 250-cent book: $21.66 off the cash the trades left.
-    expect(settled.cashCents).toBe(1000500 - 2166);
+    // On top of the payroll, the week's step now carries the
+    // hire's own work (Decision 262, Dec 29, 2026 — the figure
+    // moved for this cause, recomputed independently, not
+    // re-pinned in silence): the hire's book holds Henry
+    // Fjord's account, funded at $1,000 by hand above, and in
+    // the stepped week she bought 2 shares of Apex & Lakes
+    // Railway for it at 87⅝. The account's own trade entry
+    // states the commission — $0.40, the door's figure for
+    // that trade at that morning's quote — and it lands in
+    // the firm's cash inside the same week, after the
+    // settlement. The cash therefore stands 40 cents above
+    // the payroll's own line, and the hire's tally carries
+    // the 40 into the next settlement, as any commission's
+    // tally does.
+    expect(settled.cashCents).toBe(1000500 - 2166 + 40);
     expect(settled.cumulativeSalariesPaidCents).toBe(2166);
     const roster = rosterOf(settled);
     for (const broker of roster.brokers) {
-      expect(broker.periodCommissionCents).toBe(0);
       expect(broker.salaryOwedCents).toBe(0);
       expect(broker.shareOwedCents).toBe(0);
     }
+    expect(
+      staffBrokerFor(roster, HEAD_BROKER_ID)!.periodCommissionCents
+    ).toBe(0);
+    const hireAfter = staffBrokerFor(roster, candidate.id)!;
+    expect(hireAfter.periodCommissionCents).toBe(40);
+    expect(brokerActivityOf(hireAfter).commissionEarnedCents).toBe(40);
+    expect(brokerActivityOf(hireAfter).clientOrdersWorked).toBe(1);
     expect(settled.bankruptcy.payrollOwedCents).toBe(0);
     expect(settled.bankruptcy.shareOwedCents).toBe(0);
     const entry = settled.history.find(
