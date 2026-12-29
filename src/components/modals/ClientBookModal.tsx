@@ -18,6 +18,7 @@ import {
   getListedCompanies,
   getPackPriceUnit,
   getPriceOnDate,
+  getTapePriceOnDate,
   indexFundHoldingValueCents,
   indexFundStanding,
   indexFundUnitValueCents,
@@ -173,7 +174,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
 
   const parsedShares = Math.max(0, Math.floor(Number(tradeShares) || 0));
   const tradePriceCount = effectiveTradeCompanyId
-    ? getPriceOnDate(data, effectiveTradeCompanyId, state.currentDate)
+    ? getTapePriceOnDate(data, effectiveTradeCompanyId, state.currentDate)
     : null;
   const tradePrincipalCents =
     tradePriceCount !== null && parsedShares > 0
@@ -314,7 +315,7 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
               const ord = selectedAccount.activeOrder;
               const ordCo = data.companiesById[ord.companyID];
               const ordPrice = ordCo
-                ? getPriceOnDate(data, ord.companyID, state.currentDate)
+                ? getTapePriceOnDate(data, ord.companyID, state.currentDate)
                 : null;
               if (!ordCo || ordPrice === null) return null;
               const ordPrincipal = settleWholeTransactionCents(

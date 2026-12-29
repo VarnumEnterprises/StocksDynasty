@@ -1333,6 +1333,20 @@ select:focus-visible,
   border-bottom: none;
 }
 
+.tape-stale-line {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--rust-deep, #9e3b25);
+  margin: 10px 0 0;
+}
+
+.paper-wire-line {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--navy);
+  margin: 0 0 10px;
+}
+
 .paper-article-meta {
   font-size: 0.78rem;
   font-weight: 700;
