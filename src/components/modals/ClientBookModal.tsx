@@ -27,9 +27,16 @@ import {
   redeemClientFromIndexFund,
   sellEtfForClient,
   settleWholeTransactionCents,
+  wireAccountOpen,
   wireBuyFractionalShares,
   wireBuyShares,
   wireConnectionHeld,
+  websiteHeld,
+  clientPortalLine,
+  householdsOf,
+  clientSystemRecord,
+  techSeatsOf,
+  CLIENT_RELATIONSHIP_NODE_ID,
   wireFractionalStanding,
   wireSellFractionalShares,
   wireSellShares,
@@ -166,6 +173,24 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
     ? getRosterRecordById(data.clientRoster, selectedClientId)
     : null;
 
+  // Family 9 — the Wire and the Website (Gregory's rulings,
+  // Dec 29, 2026): the relationship system's households and the
+  // selected account's system record, read from the book's own
+  // records where the system's seats reach.
+  const staffBrokerIds = rosterOf(state).brokers.map((b) => b.id);
+  const households =
+    techSeatsOf(state, CLIENT_RELATIONSHIP_NODE_ID) > 0
+      ? householdsOf(clientBook, data.clientRoster)
+      : [];
+  const selectedSystemRecord = selectedAccount
+    ? clientSystemRecord(
+        state,
+        selectedAccount,
+        data.clientRoster,
+        staffBrokerIds
+      )
+    : null;
+
   const effectiveTradeCompanyId =
     tradeCompanyId && listedCompanies.some((c) => c.id === tradeCompanyId)
       ? tradeCompanyId
@@ -254,6 +279,12 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
           {wireStandingLine(state.currentDate)}
         </p>
       )}
+      {/* Family 9 — the Client Portal (Item 2): the book's
+          second road stands named on its face while the portal
+          stands. */}
+      {clientPortalLine(state) && (
+        <p className="purse-law-line">{clientPortalLine(state)}</p>
+      )}
 
       {selectedAccount && selectedRecord ? (
         /* ==================== CLIENT DETAIL VIEW (Mockup 11) ==================== */
@@ -305,6 +336,34 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
             <div className="notice-box" style={{ marginBottom: 14 }}>
               <strong>Account Record Preserved:</strong>{" "}
               {selectedRecord.exitLine}
+            </div>
+          )}
+
+          {/* Family 9 — the Client Relationship System (Item 5):
+              where the system's seats reach this account's
+              broker, the client's whole record stands at hand on
+              his page; without the system the green book's
+              memory governs and no record stands. */}
+          {selectedSystemRecord && (
+            <div className="notice-box" style={{ marginBottom: 14 }}>
+              <strong>The System Record:</strong> On the book since{" "}
+              {formatDateMedium(selectedSystemRecord.joinedDate)} · Standing{" "}
+              {selectedSystemRecord.standing} (
+              {getStandingWord(selectedSystemRecord.standing)}) ·{" "}
+              {selectedSystemRecord.ordersExecuted}{" "}
+              {selectedSystemRecord.ordersExecuted === 1 ? "order" : "orders"}{" "}
+              worked · {formatMoney(selectedSystemRecord.commissionEarnedForFirmCents)}{" "}
+              of commissions earned for the house ·{" "}
+              {selectedSystemRecord.holdingsCount}{" "}
+              {selectedSystemRecord.holdingsCount === 1 ? "name" : "names"}{" "}
+              presently held · {selectedSystemRecord.historyEntries} entries
+              in the account's own history
+              {selectedSystemRecord.wireOpenedOn
+                ? ` · the wire account open since ${formatDateMedium(selectedSystemRecord.wireOpenedOn)}`
+                : ""}
+              {selectedSystemRecord.householdSurname
+                ? ` · stands in the ${selectedSystemRecord.householdSurname} household, ${selectedSystemRecord.householdSize} accounts on one face in the book's Households.`
+                : "."}
             </div>
           )}
 
@@ -928,11 +987,16 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
                       <>
                         <p className="client-bio-para">
                           <strong>The Wire.</strong>{" "}
-                          {selectedAccount.wireOpenedOn
+                          {selectedAccount.wireOpenedOn &&
+                          wireAccountOpen(state, selectedAccount)
                             ? `The wire account stands open beside the advised account since ${formatDateMedium(selectedAccount.wireOpenedOn)}. The orders there are ${selectedRecord.name}'s own: no recommendation stands behind one, and the account's standing does not move on one.`
-                            : wireConnectionHeld(state)
-                              ? "No wire account stands open for this client yet. The wire account opens beside the advised account, and the orders there are the client's own."
-                              : "The wire runs on the firm's connection, and no connection stands in the office: take the Internet Connection, the T1 Line, or the Broadband Connection at the Supply Catalog first."}
+                            : selectedAccount.wireOpenedOn
+                              ? `The wire account stands opened beside the advised account since ${formatDateMedium(selectedAccount.wireOpenedOn)}, and its record stands untouched — but the channel stands closed this morning: the wire stands behind the firm's own website as well as its connection, and ${!wireConnectionHeld(state) ? "no connection stands in the office" : "the firm's website does not stand"}. It opens again the morning both stand.`
+                              : !wireConnectionHeld(state)
+                                ? "The wire runs on the firm's connection, and no connection stands in the office: take the Internet Connection, the T1 Line, or the Broadband Connection at the Supply Catalog first."
+                                : !websiteHeld(state)
+                                  ? "The wire is the firm's own presence on the web, and no website stands for the firm: take the Firm's Own Website at the Supply Catalog first — the channel stands behind the firm's presence as well as its connection."
+                                  : "No wire account stands open for this client yet. The wire account opens beside the advised account, and the orders there are the client's own."}
                         </p>
                         {!selectedAccount.wireOpenedOn ? (
                           <button
@@ -1120,6 +1184,45 @@ export const ClientBookModal: React.FC<ClientBookModalProps> = ({
               <strong>Street &amp; Telephone Book</strong>
             </div>
           </div>
+
+          {/* Family 9 — the Client Relationship System (Item 5):
+              the household view stands while the system stands —
+              clients grouped by the surname the roster's own
+              names share, their combined standing on one face. */}
+          {households.length > 0 && (
+            <>
+              <h3 className="folio-subhead">Households</h3>
+              {households.map((household) => (
+                <div
+                  key={household.surname}
+                  className="pooled-book-card"
+                  aria-label={`The ${household.surname} household`}
+                >
+                  <div className="pooled-card-left">
+                    <strong>The {household.surname} Household</strong>
+                    <p>
+                      {household.accounts
+                        .map(
+                          (a) =>
+                            getRosterRecordById(data.clientRoster, a.id)
+                              ?.name ?? a.id
+                        )
+                        .join(" · ")}
+                    </p>
+                    <TrustSegments standing={household.combinedStanding} />
+                  </div>
+                  <div className="pooled-card-right">
+                    <span>Combined Standing</span>
+                    <strong>{household.combinedStanding}</strong>
+                    <span>Combined Funds</span>
+                    <strong>
+                      {formatMoney(household.combinedCashCents)}
+                    </strong>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
 
           {/* The Inner Circle's door (Decision 98; Step 8 — Social
               Books): the circle stands in its own row above the key

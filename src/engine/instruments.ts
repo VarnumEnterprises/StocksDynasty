@@ -3,6 +3,7 @@ import {
   wireChargeCentsOn,
 } from "./commissions";
 import { formatMoney } from "./formatting";
+import { websiteHeld } from "./wireWebsite";
 import {
   accrueCommissionToBroker,
   brokerIdOfAccount,
@@ -3362,7 +3363,19 @@ export function wireConnectionHeld(state: GameState): boolean {
   );
 }
 
-/** Whether one client's wire account stands open: the wire stands, the connection stands, and the account carries its opening morning. */
+/**
+ * Whether one client's wire account stands open: the wire
+ * stands, the connection stands, the firm's own website stands
+ * (Family 9, Item 1 — Gregory's ruling, Dec 29, 2026: the
+ * website is the root under the client-facing branch, and the
+ * channel stands behind the firm's own presence as well as its
+ * connection), and the account carries its opening morning. An
+ * account opened under the old gate keeps its opening morning
+ * untouched: while no website stands the channel reads closed
+ * for it, by the same standing rule that closes the wire when
+ * its connection goes (Decision 193), and it opens again the
+ * morning a website stands — nothing stranded, no cent moved.
+ */
 export function wireAccountOpen(
   state: GameState,
   account: KeyClientBookAccount
@@ -3370,6 +3383,7 @@ export function wireAccountOpen(
   return (
     wireStanding(state.currentDate) &&
     wireConnectionHeld(state) &&
+    websiteHeld(state) &&
     account.wireOpenedOn != null
   );
 }
@@ -3395,6 +3409,12 @@ export function openWireAccount(
     return fail(
       state,
       "The wire runs on the firm's connection, and no connection stands in the office: take the Internet Connection, the T1 Line, or the Broadband Connection at the Supply Catalog first."
+    );
+  }
+  if (!websiteHeld(state)) {
+    return fail(
+      state,
+      "The wire is the firm's own presence on the web, and no website stands for the firm: take the Firm's Own Website at the Supply Catalog first — the channel stands behind the firm's presence as well as its connection."
     );
   }
   const found = findClient(state, clientId);
@@ -3518,6 +3538,12 @@ function wireGate(
     return {
       refusal:
         "The wire's running stands closed: no connection stands in the office for it to run on, and a connection let go closes the wire until one stands again.",
+    };
+  }
+  if (!websiteHeld(state)) {
+    return {
+      refusal:
+        "The wire's running stands closed: the firm's own website does not stand, and the channel stands behind the firm's presence as well as its connection — a website let go closes the wire until one stands again.",
     };
   }
   const company = data.companiesById[companyID];
