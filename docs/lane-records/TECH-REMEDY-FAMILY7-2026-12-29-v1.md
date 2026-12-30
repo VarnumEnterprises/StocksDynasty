@@ -102,13 +102,16 @@ eraClose's one completed local run reported 3 failed and 2
 passed with its failures in the long traversal tests during
 the same load window — so the full suite's verdict stands
 with CI, the lane's combined seat, and the merge waited on
-it: CI_RESULT. Standing figures moved: none in any locally
+it: all three checks green on the rebased head (typecheck,
+unit-tests at 2 minutes 44 seconds, build — the full suite
+passing unloaded, eraClose among it, which settles its local
+failures as the load artifacts they stood among). Standing figures moved: none in any locally
 completed file.
 
 ## The build
 
-Branch feat/tech-remedy-family7 into develop, PR #PR_NUMBER,
-merged into develop on green CI. Built and verified in an
+Branch feat/tech-remedy-family7 into develop, PR #29,
+merged into develop on green CI (merge commit 72097b1). Built and verified in an
 isolated worktree: the lane's shared working tree carried
 sibling families' uncommitted work while this build ran, and
 none of it was touched — this family's change set stands
