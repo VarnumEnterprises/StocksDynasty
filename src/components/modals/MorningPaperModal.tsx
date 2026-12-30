@@ -1,9 +1,15 @@
 import React from "react";
 import {
+  broadTapeHeld,
   getActivePackEvents,
-  getPublishedNews,
+  getPaperDispatches,
+  getPriceQuoteOnDate,
   isCrashPeriod,
 } from "../../engine/marketEngine";
+import {
+  broadcastMomentsForWeek,
+  televisedMarketWrap,
+} from "../../engine/roomFixtures";
 import { formatDateLong, formatDateMedium } from "../../engine/formatting";
 import { rivalStandingWord } from "../../engine/socialBooks";
 import type { GameState, LoadedEraData } from "../../engine/types";
@@ -24,8 +30,19 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
   onOpenEncyclopedia,
   onClose,
 }) => {
-  const newsItems = getPublishedNews(data, state.currentDate);
+  const newsItems = getPaperDispatches(data, state);
+  const wireHeld = broadTapeHeld(state);
   const packEvents = getActivePackEvents(data, state.currentDate);
+  // The room's own hearing of the week (Tech Remedy Family 3 —
+  // the broadcast rulings): the moments a set standing in the
+  // room carried as they happened, beside the printed word.
+  const roomMoments = broadcastMomentsForWeek(data, state);
+  // The televised market wrap (the Market Programming ruling):
+  // the week's list as the program read it, standing only
+  // where the node stands and its morning has come.
+  const marketWrap = televisedMarketWrap(data, state, (companyID, isoDate) =>
+    getPriceQuoteOnDate(data, companyID, isoDate)
+  );
   const crashSpecial = isCrashPeriod(state.currentDate);
   const currentEvent = packEvents.find(
     (ev) => ev.isoDate === state.currentDate
@@ -115,6 +132,41 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
             </section>
           )}
 
+          {roomMoments.length > 0 && (
+            <section aria-label="Heard In The Room">
+              {roomMoments.map((moment) => (
+                <article key={moment.isoDate} className="event-callout">
+                  <div className="event-callout-tag">
+                    Heard In The Room ·{" "}
+                    {moment.medium === "radio"
+                      ? "On The Wireless"
+                      : "On The Television"}{" "}
+                    · {formatDateMedium(moment.isoDate)}
+                  </div>
+                  <h4>{moment.title}</h4>
+                  <p style={{ margin: 0, fontSize: "0.94rem", lineHeight: 1.5 }}>
+                    {moment.summary}
+                  </p>
+                </article>
+              ))}
+            </section>
+          )}
+
+          {marketWrap && (
+            <section aria-label="The Televised Market Wrap">
+              <div className="notice-box">
+                <strong>The Televised Market Wrap:</strong>
+                <ul style={{ margin: "6px 0 0 18px", padding: 0 }}>
+                  {marketWrap.lines.map((line) => (
+                    <li key={line} style={{ marginBottom: 4 }}>
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+
           {state.rivals && state.rivals.houses.length > 0 && (
             <section aria-label="Standings On The Street">
               <div className="notice-box">
@@ -132,6 +184,11 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
           )}
 
           <section aria-label="Published Dispatches">
+            <p className="paper-wire-line">
+              {wireHeld
+                ? "The Dow Jones Broad Tape stands in this office — the wire's dispatches print in full below."
+                : "This desk takes no news wire — headlines only below. The full dispatches ride the Dow Jones Broad Tape."}
+            </p>
             {newsItems.length === 0 ? (
               <p>
                 No dispatches stand on the desk before{" "}
@@ -148,7 +205,7 @@ export const MorningPaperModal: React.FC<MorningPaperModalProps> = ({
                     {item.kind === "market" ? "Market Desk" : "Company Wire"}
                   </div>
                   <h4>{item.headline}</h4>
-                  <p>{item.body}</p>
+                  {item.body && <p>{item.body}</p>}
                 </article>
               ))
             )}

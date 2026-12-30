@@ -1167,7 +1167,17 @@ export function reconcileVentureBookStep(
   book: VentureBookState,
   firmCashIn: number,
   fromDate: string,
-  toDate: string
+  toDate: string,
+  // The fax machine's arrival rule (Tech Remedy Family 3 —
+  // the fax ruling; Gregory's ruling, Dec 29, 2026): where a
+  // fax machine stands in the office, a venture circular
+  // arrives by wire the morning it is sent, and its arrival
+  // line below takes the wire's form. The morning never
+  // moves — the dating rule meets the circular on the same
+  // Saturday either way; only the arrival's form is the
+  // machine's. Absent (every caller before the ruling) reads
+  // as the post's form, as the desk has always spoken it.
+  arrivalsByWire = false
 ): {
   book: VentureBookState;
   firmCashCents: number;
@@ -1192,7 +1202,9 @@ export function reconcileVentureBookStep(
       notices.push({
         date: v.offerDate,
         kind: "venture",
-        text: `New Venture Circular on The Venture Desk: ${v.title} (${formatMoney(v.allottedCents)} allotted).`,
+        text: arrivalsByWire
+          ? `New Venture Circular on The Venture Desk, by wire the morning it was sent: ${v.title} (${formatMoney(v.allottedCents)} allotted).`
+          : `New Venture Circular on The Venture Desk: ${v.title} (${formatMoney(v.allottedCents)} allotted).`,
       });
     }
   }
