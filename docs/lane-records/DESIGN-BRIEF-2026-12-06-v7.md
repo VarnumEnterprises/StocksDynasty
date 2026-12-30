@@ -1,0 +1,41 @@
+# Stock Century Game — Design Brief v7
+Date: 2026-12-06 (Gregory, in this side chat)
+
+## Concept (Gregory's words, condensed)
+- Educational and fun for teens, fun animations and animation-style design.
+- Player becomes a stockbroker 100 years in the past (start 1926), walks into their office, sits at the stock terminal of that era, and trades actual stocks of that time through to today (2026).
+- Office and available technology evolve as the years pass.
+- Real historical stock data, real-world news introducing key moments for the market / invested companies, as real a stock simulation as feasible.
+- Universe: largest 1,000 companies from 100 years ago, expanded each year to that year's largest 1,000 companies.
+
+## Decisions made
+1. Platforms: BOTH iPhone and Mac — one shared Swift/SwiftUI game, iPhone via TestFlight, Mac via signed DMG.
+2. Open source: YES. License: Apache 2.0 (Gregory picked, Dec 6, 2026).
+   - Code open under Apache 2.0.
+   - Name/logo remain Gregory's trademark — only official builds use the name.
+   - Data/content packs separate: licensed price data cannot be redistributed openly; curated news/lesson packs are separate assets.
+3. Schools: official build free forever for schools — no ads, no in-app purchases, no student accounts/tracking; free teacher guides.
+4. Commercial: may sell official builds on app/game stores later if quality warrants. Copyright stays with Gregory, preserving that right.
+
+## Feasibility findings (checked Dec 6, 2026)
+- Unique companies over 100 years at top-1,000-at-a-time: est. 6,000-11,000 (planning number ~9,000; worst case ~16,000). All US firms ever listed 1926-2025: 29,081 (Bessembinder 100-year CRSP study).
+- Engine headroom target: 1,000 active / 20,000 unique — performance is not a constraint at monthly steps (1.2M price points, ~50-100 MB pack).
+- Daily full-century = 25.2M points / 25,200 turns — breaks gameplay, not hardware. Not the v1 basis.
+- Early years: no true top-1,000 in 1926 (early CRSP samples 500-1,000 NYSE names; AMEX from 1962, Nasdaq from 1972). Universe = largest that actually existed, growing to a true 1,000.
+- Data is the real risk: CRSP (1925/26 onward, delisted-included) is institutional-licensed; cheap commercial feeds reach back only to ~1950 (Norgate Diamond) / ~1998 (Sharadar). Data sourcing strategy is an open item.
+
+5. Game pace (Gregory, Dec 6, 2026): player can SWITCH between weekly and monthly steps at any time. Big events still pause the clock and break into daily play (from the earlier hybrid pick).
+
+6. Whose money (Gregory, Dec 6, 2026): BOTH — broker for clients first (commissions, client trust/reputation), and the player invests their own pay into their own portfolio too.
+
+7. Lifespan solution (Gregory, Dec 6, 2026): YOU ARE THE FIRM — build a brokerage dynasty over 100 years; individual brokers/staff come and go, the firm, its office, reputation, client book, and own portfolio persist.
+
+8. Failure (Gregory, Dec 6, 2026 — REVISED, supersedes the checkpoint-only tap minutes earlier): firm CAN fail, but at bankruptcy the PLAYER CHOOSES:
+   - (a) Dynasty survives with a big penalty — the firm name/dynasty continues, hit hard on reputation, client book, and the firm's own portfolio; or
+   - (b) Restart from the era checkpoint (start of the current decade/era) instead.
+
+9. Instruments (Gregory, Dec 6, 2026): HISTORICALLY UNLOCKED — tools appear in the era they were invented/popularized. Sketch: 1926 stocks + extreme margin (pre-1934) and short selling; 1934 margin regulated (Reg T); mutual funds grow mid-century; 1973 listed options (CBOE); 1976 index mutual fund; 1993 ETFs; 1990s online/day trading; 2019 zero-commission era. Each unlock is an in-game news event + tutorial moment.
+
+## Open questions (walk, one at a time)
+- Q: Information realism — era-accurate delays/limits that improve as office tech evolves, modern information under an era skin, or a middle path? AWAITING Gregory.
+- Then: starting cash / in-game year salary & commissions; win/lose/score vs index benchmark; name of the game; art style specifics; data sourcing budget.

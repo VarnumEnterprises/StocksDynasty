@@ -8,6 +8,12 @@ import {
   brokerIdOfAccount,
   rosterOf,
 } from "./staffing";
+import {
+  telephoneFlowDecision,
+  telephoneWeeklyCapacity,
+  type TelephoneTurnedAway,
+} from "./telephones";
+import { techHoldingFor } from "./techTree";
 import type {
   ClientBookState,
   ClientControlStyle,
@@ -21,7 +27,9 @@ import type {
   KeyClientBookAccount,
   LedgerEntry,
   LoadedEraData,
+  PendingClientConfirmation,
   StartingTier,
+  TechTreeState,
   WeekNotice,
 } from "./types";
 
@@ -209,7 +217,7 @@ const SCHEDULED_CLIENT_WIRES: Array<{
   },
 ];
 
-interface KeyClientScheduledOrder {
+export interface KeyClientScheduledOrder {
   clientId: string;
   date: string;
   companyID: string;
@@ -508,6 +516,7 @@ export function seedClientBook(
       flavor: roster.pooledFlavor,
     },
     lastReconciledDate: openingDate,
+    pendingConfirmations: [],
   };
 }
 
@@ -562,6 +571,26 @@ export interface BookActionApplier {
  * - Crossed corporate actions & delistings per segregated account
  * - Aging & issuance of signed key-client order slips
  */
+/**
+ * The Family 9 standings the reconciliation reads where the
+ * caller hands them in (Gregory's rulings, Dec 29, 2026): the
+ * portal's longer unattended-order window (Item 2) and the
+ * accounts a BlackBerry answers inside an event week (Item 6).
+ * Both are the caller's morning facts, read from the state the
+ * step itself does not carry; a caller that hands neither —
+ * the save door's catch-up over mornings already lived, where
+ * today's machines say nothing about yesterday's — reconciles
+ * under the standing law entire.
+ */
+export interface ClientBookStepOptions {
+  /** The weeks an unattended signed order waits before it expires: six while the Client Portal stands, the standing four without it. */
+  unattendedOrderWeeks?: number;
+  /** The accounts whose unattended clock does not run this week: a BlackBerry on their broker's desk answers them inside an event week. */
+  holdOrderAgingClientIds?: ReadonlySet<string>;
+  /** The room's technology as the week opens, for the telephone flow's count of the room's lines (Family 5). Absent — as at the save door — the flow reads the standing line alone. */
+  techTree?: TechTreeState;
+}
+
 export function reconcileClientBookStep(
   data: LoadedEraData,
   book: ClientBookState,
@@ -569,8 +598,13 @@ export function reconcileClientBookStep(
   openingDate: string,
   fromDate: string,
   toDate: string,
-  applyActions: BookActionApplier
-): { book: ClientBookState; notices: WeekNotice[] } {
+  applyActions: BookActionApplier,
+  options?: ClientBookStepOptions
+): {
+  book: ClientBookState;
+  notices: WeekNotice[];
+  telephone: { takenCount: number; turnedAway: TelephoneTurnedAway[] };
+} {
   const roster = data.clientRoster;
   const notices: WeekNotice[] = [];
   // The wire schedule's window for accounts seated by this step:
@@ -594,6 +628,42 @@ export function reconcileClientBookStep(
     activeOrder: c.activeOrder ? { ...c.activeOrder } : null,
     history: [...c.history],
   }));
+
+  // 0. The office's struck confirmations land (Tech Remedy
+  // Family 3 — the Selectric ruling; Gregory's ruling, Dec 29,
+  // 2026): a confirmation struck in a week already stepped
+  // past — at the hand machines' pace, while no machine of
+  // the Selectric's class stood in the office — is sent into
+  // its client's own history, dated this morning. The trade
+  // it confirms settled entire on its own morning; only the
+  // office's paper waited, and the record it lands in stands
+  // whether the account has since closed or stands open —
+  // the book keeps the record, and the confirmation is owed
+  // to the record either way. A confirmation struck this
+  // very week (its morning inside the span) waits for the
+  // next step, as a letter struck Saturday waits for the
+  // week's post.
+  const stillPending: PendingClientConfirmation[] = [];
+  for (const pending of book.pendingConfirmations ?? []) {
+    const target =
+      pending.struckDate <= fromDate
+        ? nextClients.find((c) => c.id === pending.clientId)
+        : undefined;
+    if (target) {
+      target.history = [
+        {
+          id: pending.id,
+          date: toDate,
+          category: "client",
+          summary: pending.summary,
+          cashDeltaCents: 0,
+        },
+        ...target.history,
+      ];
+    } else {
+      stillPending.push(pending);
+    }
+  }
 
   // 1. Era-open faces arrive one per month after founding until all era-open faces have joined.
   // A face whose account already closed before the founding morning
@@ -730,14 +800,22 @@ export function reconcileClientBookStep(
       });
     }
 
-    // 3d. Pending order aging (4 weeks unattended -> expires & applies Decision 94 neglect)
+    // 3d. Pending order aging (the unattended window unattended
+    // -> expires & applies Decision 94 neglect). The window is
+    // the standing four weeks, or six while the Client Portal
+    // stands (Family 9, Item 2: a client who can see his own
+    // standing waits longer — the window lengthens, the conduct
+    // law's movement when it runs out does not). An account a
+    // BlackBerry answers this week (Family 9, Item 6) does not
+    // age at all: the broker answered inside the week.
     if (
       acct.closedDate === null &&
       acct.activeOrder &&
-      acct.activeOrder.status === "pending"
+      acct.activeOrder.status === "pending" &&
+      !(options?.holdOrderAgingClientIds?.has(acct.id) ?? false)
     ) {
       const aged = acct.activeOrder.weeksOpen + 1;
-      if (aged >= 4) {
+      if (aged >= (options?.unattendedOrderWeeks ?? 4)) {
         const nextStanding = applyConduct(
           acct.standing,
           "neglect",
@@ -756,7 +834,7 @@ export function reconcileClientBookStep(
               id: `cb-exp-${acct.activeOrder.id}`,
               date: toDate,
               category: "client",
-              summary: `${rec.name} withdrew an unanswered order after four weeks (standing moved to ${nextStanding}).`,
+              summary: `${rec.name} withdrew an unanswered order after ${(options?.unattendedOrderWeeks ?? 4) === 6 ? "six" : "four"} weeks (standing moved to ${nextStanding}).`,
               cashDeltaCents: 0,
             },
             ...acct.history,
@@ -775,52 +853,107 @@ export function reconcileClientBookStep(
       }
     }
 
-    // 3e. Scheduled signed order slips
-    if (acct.closedDate === null) {
-      for (const spec of KEY_CLIENT_ORDER_SCHEDULE) {
-        if (
-          spec.clientId === acct.id &&
-          spec.date > fromDate &&
-          spec.date <= toDate
-        ) {
-          const company = data.companiesById[spec.companyID];
-          const isListed =
-            company &&
-            dateObjectToIso(company.listingDate) <= toDate &&
-            (!company.delisting ||
-              company.delisting.cause === "exchangeMove" ||
-              dateObjectToIso(company.delisting.date) > toDate);
-          const hasSharesForSell =
-            spec.side === "buy" ||
-            (acct.holdings[spec.companyID]?.shares ?? 0) >= spec.shares;
+    nextClients[i] = acct;
+  }
 
-          if (company && isListed && hasSharesForSell) {
-            const newOrder: ClientOrder = {
-              id: `cb-ord-${acct.id}-${spec.date}`,
-              date: spec.date,
-              companyID: spec.companyID,
-              side: spec.side,
-              shares: spec.shares,
-              note: spec.note,
-              status: "pending",
-              weeksOpen: 0,
-            };
-            acct = {
-              ...acct,
-              activeOrder: newOrder,
-              lastOrderIssuedDate: spec.date,
-            };
-            notices.push({
-              date: spec.date,
-              kind: "client",
-              text: `Signed order slip arrived from ${rec.name}: ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${company.eraAbbreviation ?? company.name}.`,
-            });
-          }
+  // 3e. Scheduled signed order slips, through the telephone
+  // flow (Family 5 — The Telephones; Gregory's ruling,
+  // Dec 29, 2026). The slips are the week's telephone
+  // calls: they are gathered in the order they came, by
+  // their morning, and the room takes them up to the lines
+  // it holds (telephones.ts carries the figures). A taken
+  // slip seats exactly as it always has. A turned-away
+  // call seats nothing: the client's order went to another
+  // house — the chain names the house on the street's
+  // inheritance road from this step's report — and the
+  // account takes the conduct law's neglect, as an
+  // unanswered order has always landed it, with the
+  // refusal written into the account's own history. The
+  // week's notices state the flow plainly: the calls taken,
+  // and any that went elsewhere.
+  const telephoneTurnedAway: TelephoneTurnedAway[] = [];
+  let telephoneTakenCount = 0;
+  {
+    const arrivalsByDate = new Map<
+      string,
+      { spec: KeyClientScheduledOrder; index: number }[]
+    >();
+    for (const spec of KEY_CLIENT_ORDER_SCHEDULE) {
+      if (spec.date <= fromDate || spec.date > toDate) continue;
+      const index = nextClients.findIndex((c) => c.id === spec.clientId);
+      if (index < 0) continue;
+      if (nextClients[index]!.closedDate !== null) continue;
+      const group = arrivalsByDate.get(spec.date) ?? [];
+      group.push({ spec, index });
+      arrivalsByDate.set(spec.date, group);
+    }
+    const capacity = telephoneWeeklyCapacity(options?.techTree);
+    for (const [date, group] of arrivalsByDate) {
+      const { taken, turnedAway } = telephoneFlowDecision(group, capacity);
+      for (const { spec, index } of taken) {
+        telephoneTakenCount += 1;
+        const acct = nextClients[index]!;
+        const rec = getRosterRecordById(roster, acct.id);
+        if (!rec) continue;
+        const company = data.companiesById[spec.companyID];
+        const isListed =
+          company &&
+          dateObjectToIso(company.listingDate) <= toDate &&
+          (!company.delisting ||
+            company.delisting.cause === "exchangeMove" ||
+            dateObjectToIso(company.delisting.date) > toDate);
+        const hasSharesForSell =
+          spec.side === "buy" ||
+          (acct.holdings[spec.companyID]?.shares ?? 0) >= spec.shares;
+
+        if (company && isListed && hasSharesForSell) {
+          const newOrder: ClientOrder = {
+            id: `cb-ord-${acct.id}-${spec.date}`,
+            date: spec.date,
+            companyID: spec.companyID,
+            side: spec.side,
+            shares: spec.shares,
+            note: spec.note,
+            status: "pending",
+            weeksOpen: 0,
+          };
+          nextClients[index] = {
+            ...acct,
+            activeOrder: newOrder,
+            lastOrderIssuedDate: spec.date,
+          };
+          notices.push({
+            date: spec.date,
+            kind: "client",
+            text: `Signed order slip arrived from ${rec.name}: ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${company.eraAbbreviation ?? company.name}.`,
+          });
         }
       }
+      for (const { spec, index } of turnedAway) {
+        const company = data.companiesById[spec.companyID];
+        const label =
+          company?.eraAbbreviation ?? company?.name ?? spec.companyID;
+        const turned = applyTurnedAwaySlip(
+          nextClients,
+          nextClients[index]!.id,
+          spec,
+          roster,
+          label
+        );
+        if (turned) telephoneTurnedAway.push(turned);
+      }
+      if (group.length > 0) {
+        const takenWord = taken.length === 1 ? "call" : "calls";
+        notices.push({
+          date,
+          kind: "client",
+          text:
+            turnedAway.length === 0
+              ? `The telephone took ${taken.length} ${takenWord} this week, and the orders that came by it stand on the book.`
+              : `The telephone took ${taken.length} ${takenWord} this week; ${turnedAway.length} more ${turnedAway.length === 1 ? "order" : "orders"} came while every line stood engaged and went to another house.`,
+        });
+      }
     }
-
-    nextClients[i] = acct;
   }
 
   return {
@@ -828,8 +961,63 @@ export function reconcileClientBookStep(
       ...book,
       keyClients: nextClients,
       lastReconciledDate: toDate,
+      pendingConfirmations: stillPending,
     },
     notices,
+    telephone: {
+      takenCount: telephoneTakenCount,
+      turnedAway: telephoneTurnedAway,
+    },
+  };
+}
+
+/**
+ * Turns one scheduled slip away at the telephone (Family 5
+ * — The Telephones): the account takes the conduct law's
+ * neglect, the refusal is written into the account's own
+ * history, and the slip's morning stands as the last order
+ * the client issued. Returns the turned-away record the
+ * weekly chain names a house from, or null where the
+ * account or its roster record does not stand. Exported
+ * for the step's proofs: the shipped schedule never sends
+ * two slips in one week, so the flow's cap is exercised
+ * here directly, on a real slip and a real book.
+ */
+export function applyTurnedAwaySlip(
+  accounts: KeyClientBookAccount[],
+  clientId: string,
+  spec: KeyClientScheduledOrder,
+  roster: EraClientRosterFile,
+  companyLabel: string
+): TelephoneTurnedAway | null {
+  const index = accounts.findIndex((c) => c.id === clientId);
+  if (index < 0) return null;
+  const acct = accounts[index]!;
+  const rec = getRosterRecordById(roster, acct.id);
+  if (!rec) return null;
+  const nextStanding = applyConduct(acct.standing, "neglect", rec.patience);
+  accounts[index] = {
+    ...acct,
+    standing: nextStanding,
+    lastOrderIssuedDate: spec.date,
+    history: [
+      {
+        id: `cb-turned-${acct.id}-${spec.date}`,
+        date: spec.date,
+        category: "client",
+        summary: `${rec.name} telephoned an order — ${spec.side === "buy" ? "Buy" : "Sell"} ${spec.shares} ${companyLabel} — but every line into the office stood engaged, and the order went to another house (standing moved to ${nextStanding}).`,
+        cashDeltaCents: 0,
+      },
+      ...acct.history,
+    ],
+  };
+  return {
+    clientId: acct.id,
+    clientName: rec.name,
+    date: spec.date,
+    companyID: spec.companyID,
+    side: spec.side,
+    shares: spec.shares,
   };
 }
 
@@ -847,7 +1035,8 @@ export function executeKeyClientTrade(
   priceCount: number,
   principalCents: number,
   commissionCents: number,
-  fromPendingOrder = false
+  fromPendingOrder = false,
+  executionNote: string | null = null
 ): { state: GameState; ok: boolean; message: string } {
   const idx = state.clientBook.keyClients.findIndex((c) => c.id === clientId);
   if (idx < 0) {
@@ -918,6 +1107,12 @@ export function executeKeyClientTrade(
 
   let nextClientCash = acct.cashCents;
   let conductDriver: ConductDriver = "execution";
+  // The cost basis this trade itself moves — what it adds on
+  // a buy, what it takes out on a sale — seated on the
+  // account's settled-trade record below, so a later dispute
+  // over the trade (Family 5 — The Telephones) unwinds its
+  // own figures and no others.
+  let tradeBasisCents = 0;
 
   if (side === "buy") {
     const totalNeeded = principalCents + commissionCents;
@@ -931,6 +1126,7 @@ export function executeKeyClientTrade(
     nextClientCash -= totalNeeded;
     existing.shares += shares;
     existing.totalCostBasisCents += totalNeeded;
+    tradeBasisCents = totalNeeded;
     nextHoldings[companyID] = existing;
   } else {
     if (existing.shares < shares) {
@@ -944,6 +1140,7 @@ export function executeKeyClientTrade(
       (existing.totalCostBasisCents * shares * 2 + existing.shares) /
         (existing.shares * 2)
     );
+    tradeBasisCents = basisRemoved;
     const realized = principalCents - commissionCents - basisRemoved;
     if (!fromPendingOrder) {
       conductDriver = realized >= 0 ? "urgedGain" : "urgedLoss";
@@ -966,7 +1163,7 @@ export function executeKeyClientTrade(
     id: `cb-trade-${clientId}-${state.currentDate}-${acct.ordersExecuted + 1}`,
     date: state.currentDate,
     category: "client",
-    summary: `${side === "buy" ? "Bought" : "Sold"} ${shares} ${label} at ${priceStr} inside ${clientName}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+    summary: `${side === "buy" ? "Bought" : "Sold"} ${shares} ${label} at ${priceStr} inside ${clientName}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
     cashDeltaCents:
       side === "buy"
         ? -(principalCents + commissionCents)
@@ -981,19 +1178,66 @@ export function executeKeyClientTrade(
     cashDeltaCents: commissionCents,
   };
 
+  // The office's typed confirmation of the trade (Tech Remedy
+  // Family 3 — the Selectric ruling; Gregory's ruling, Dec 29,
+  // 2026): every client trade this door settles — the player's
+  // hand and the brokers' alike, for this is the one door both
+  // settle through — is confirmed to the client in writing.
+  // With a machine of the Selectric's class standing in the
+  // office (the register carries the one machine of its class,
+  // the Selectric itself), the confirmation is struck and
+  // sent the week the trade is worked, and stands in the
+  // client's own history beside the trade. Without one, the
+  // confirmation is struck at the hand machines' pace and
+  // stands on the desk unsent, for the weekly reconciliation
+  // to send into the client's history dated the Saturday it
+  // lands — a week's turn on the office's paper, and on
+  // nothing else: the trade's money, shares, and standing
+  // settled entire above, at their own morning, either way.
+  const confirmationSummary = `Confirmation of the ${side === "buy" ? "purchase" : "sale"} of ${shares} ${label} at ${priceStr} struck and sent to ${clientName}.`;
+  const confirmationId = `cb-conf-${clientId}-${state.currentDate}-${acct.ordersExecuted + 1}`;
+  const selectricHeld =
+    techHoldingFor(state.techTree, "ibm-selectric") !== null;
+  const confirmationEntry: LedgerEntry = {
+    id: confirmationId,
+    date: state.currentDate,
+    category: "client",
+    summary: confirmationSummary,
+    cashDeltaCents: 0,
+  };
+
   const updatedAcct: KeyClientBookAccount = {
     ...acct,
     cashCents: nextClientCash,
     holdings: nextHoldings,
     standing: nextStanding,
     ordersExecuted: acct.ordersExecuted + 1,
+    // The settled-trade record (Family 5 — The Telephones):
+    // every trade this door settles stands recorded in its
+    // own figures for the dispute step's window, replacing
+    // the trade before it — only the last stands to be
+    // disputed, the rest having passed undisputed into the
+    // account's history.
+    lastSettledTrade: {
+      id: clientEntry.id,
+      date: state.currentDate,
+      companyID,
+      side,
+      shares,
+      principalCents,
+      commissionCents,
+      basisCents: tradeBasisCents,
+      disputeSettledOn: null,
+    },
     commissionEarnedForFirmCents:
       acct.commissionEarnedForFirmCents + commissionCents,
     activeOrder:
       fromPendingOrder && acct.activeOrder
         ? { ...acct.activeOrder, status: "executed" }
         : acct.activeOrder,
-    history: [clientEntry, ...acct.history],
+    history: selectricHeld
+      ? [confirmationEntry, clientEntry, ...acct.history]
+      : [clientEntry, ...acct.history],
   };
 
   const nextKeyClients = [...state.clientBook.keyClients];
@@ -1020,6 +1264,21 @@ export function executeKeyClientTrade(
       clientBook: {
         ...state.clientBook,
         keyClients: nextKeyClients,
+        // The struck confirmation stands on the desk where no
+        // machine of the Selectric's class stands (the ruling
+        // above); with the machine, it already stands in the
+        // client's history and the desk keeps only what it held.
+        pendingConfirmations: selectricHeld
+          ? state.clientBook.pendingConfirmations
+          : [
+              ...(state.clientBook.pendingConfirmations ?? []),
+              {
+                id: confirmationId,
+                clientId,
+                struckDate: state.currentDate,
+                summary: confirmationSummary,
+              },
+            ],
       },
     },
     ok: true,

@@ -22,6 +22,7 @@ const INHERITANCE_KIND_LINES: Record<string, string> = {
   circleMissed: rivalInheritanceOccasionLine("circleMissed"),
   circleEmptied: rivalInheritanceOccasionLine("circleEmptied"),
   pooledDrift: rivalInheritanceOccasionLine("pooledDrift"),
+  telephoneTurnedAway: rivalInheritanceOccasionLine("telephoneTurnedAway"),
 };
 
 /**

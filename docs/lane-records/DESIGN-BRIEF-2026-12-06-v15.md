@@ -1,0 +1,59 @@
+# Stock Century Game — Design Brief v15
+Date: 2026-12-06 (Gregory, in this side chat)
+
+## Concept (Gregory's words, condensed)
+- Educational and fun for teens, fun animations and animation-style design.
+- Player becomes a stockbroker 100 years in the past (start 1926), walks into their office, sits at the stock terminal of that era, and trades actual stocks of that time through to today (2026).
+- Office and available technology evolve as the years pass.
+- Real historical stock data, real-world news introducing key moments for the market / invested companies, as real a stock simulation as feasible.
+- Universe: largest 1,000 companies from 100 years ago, expanded each year to that year's largest 1,000 companies.
+
+## Ownership
+- A project of VARNUM ENTERPRISES (Gregory, Dec 6, 2026) — same family as Rewind Supplies Company and Mission Assembled. The "Varnum Enterprises projects" coordinating chat (1f1cf1b9-ba75-404e-9f22-0d7d604ef7ca) was notified the same day. Standing Varnum Enterprises rules apply (no contractions in public text, title casing for headers, entity separation from MCK176 Enterprises / MCK Outreach).
+- Work split: DEVELOPMENT in the "Stock game" chat; MARKETING (including the game's name) in the "Stock Century Game — Marketing" chat (27a6f690-8b03-4227-b9b9-d5b1ca203019).
+
+## Decisions made
+1. Platforms: BOTH iPhone and Mac — one shared Swift/SwiftUI game, iPhone via TestFlight, Mac via signed DMG.
+2. Open source: YES. License: Apache 2.0 (Gregory picked, Dec 6, 2026).
+   - Code open under Apache 2.0.
+   - Name/logo remain Gregory's trademark — only official builds use the name.
+   - Data/content packs separate: licensed price data cannot be redistributed openly; curated news/lesson packs are separate assets.
+3. Schools: official build free forever for schools — no ads, no in-app purchases, no student accounts/tracking; free teacher guides.
+4. Commercial: may sell official builds on app/game stores later if quality warrants. Copyright stays with Gregory, preserving that right.
+
+## Feasibility findings (checked Dec 6, 2026)
+- Unique companies over 100 years at top-1,000-at-a-time: est. 6,000-11,000 (planning number ~9,000; worst case ~16,000). All US firms ever listed 1926-2025: 29,081 (Bessembinder 100-year CRSP study).
+- Engine headroom target: 1,000 active / 20,000 unique — performance is not a constraint at monthly steps (1.2M price points, ~50-100 MB pack).
+- Daily full-century = 25.2M points / 25,200 turns — breaks gameplay, not hardware. Not the v1 basis.
+- Early years: no true top-1,000 in 1926 (early CRSP samples 500-1,000 NYSE names; AMEX from 1962, Nasdaq from 1972). Universe = largest that actually existed, growing to a true 1,000.
+- Data is the real risk: CRSP (1925/26 onward, delisted-included) is institutional-licensed; cheap commercial feeds reach back only to ~1950 (Norgate Diamond) / ~1998 (Sharadar). Data sourcing strategy is an open item.
+
+5. Game pace (Gregory, Dec 6, 2026): player can SWITCH between weekly and monthly steps at any time. Big events still pause the clock and break into daily play (from the earlier hybrid pick).
+
+6. Whose money (Gregory, Dec 6, 2026): BOTH — broker for clients first (commissions, client trust/reputation), and the player invests their own pay into their own portfolio too.
+
+7. Lifespan solution (Gregory, Dec 6, 2026): YOU ARE THE FIRM — build a brokerage dynasty over 100 years; individual brokers/staff come and go, the firm, its office, reputation, client book, and own portfolio persist.
+
+8. Failure (Gregory, Dec 6, 2026 — REVISED, supersedes the checkpoint-only tap minutes earlier): firm CAN fail, but at bankruptcy the PLAYER CHOOSES:
+   - (a) Dynasty survives with a big penalty — the firm name/dynasty continues, hit hard on reputation, client book, and the firm's own portfolio; or
+   - (b) Restart from the era checkpoint (start of the current decade/era) instead.
+
+9. Instruments (Gregory, Dec 6, 2026): HISTORICALLY UNLOCKED — tools appear in the era they were invented/popularized. Sketch: 1926 stocks + extreme margin (pre-1934) and short selling; 1934 margin regulated (Reg T); mutual funds grow mid-century; 1973 listed options (CBOE); 1976 index mutual fund; 1993 ETFs; 1990s online/day trading; 2019 zero-commission era. Each unlock is an in-game news event + tutorial moment.
+
+10. Information (Gregory, Dec 6, 2026): ERA-REALISTIC — early game information is slow and thin (ticker tape running late, yesterday's newspaper, statements by mail, no live charts); speed, depth, and presentation improve as the firm's office technology evolves (telegraph/telephone → Quotron-style terminal → PC/Bloomberg-style → web → mobile push). No look-ahead: the player only ever sees what a broker could have known on that in-game date.
+
+11. Difficulty (Gregory, Dec 6, 2026): picked at new game — Classroom (more starting capital, forgiving clients, tutor/hints on, built for schools), Standard (balanced), Hardcore (realistic fees/commissions, impatient clients, brutal margin calls, no hints).
+
+12. Assistant / tutorial (Gregory, Dec 6, 2026): the player's character (the firm's current head broker) HAS an assistant who serves as the tutorial throughout the whole game — explains mechanics and new-era unlocks, flags risks, translates news into plain language, and teaches the lesson inside each event. The assistant role evolves with the era (1926 office clerk → mid-century secretary/analyst → modern analyst → AI-era assistant). Most proactive in Classroom mode; quietest in Hardcore.
+
+13. Scoring (Gregory, Dec 6, 2026): LEGACY REPORT CARD at 2026 — graded across firm net worth, client outcomes vs the index benchmark, survival through the century's crises, and lessons learned. Not a single number; a report card a teacher (or player) can actually read.
+
+14. Art style (Gregory, Dec 6, 2026): ART EVOLVES BY DECADE — the cartoon style time-travels with the office (1920s rubber-hose → mid-century illustration → Saturday-morning cartoon → modern flat animation). HARD RULE from Gregory: NEVER BLACK AND WHITE — even the 1920s era is in color (vintage early-color / hand-tinted palette, warm and muted, but color).
+
+15. Character customization (Gregory, Dec 6, 2026): the player PICKS the look of the main character (head broker) and of the assistant — gender and race/ethnicity options are diverse, plus hair, age, and outfit touches. Applies at game start and whenever a new head broker / assistant generation takes over the office. Design stance (Milo's, recorded with the feature): customization is NOT era-locked — any look is available in any era including 1926; the game does not simulate period discrimination against the player's own characters.
+
+16. Data strategy (Gregory, Dec 6, 2026): BUILD THE DATASET OURSELVES FROM PUBLIC ARCHIVES — no licensed CRSP/commercial feed as the foundation. Consequences recorded: the dataset itself becomes an open, Apache-compatible project asset (a real advantage for open source and schools — no license wall). Build in layers: (1) market/index layer from public sources that cover the full century (Shiller S&P composite, Dow history, Ken French data library, FRED macro); (2) individual-company monthly prices reconstructed era by era from public archives (digitized newspaper stock tables via Chronicling America/Library of Congress, published constituent lists, SEC EDGAR from the 1990s, public price histories for later decades), cross-checked against published index returns and known lifetime-return studies; (3) honesty rule — coverage grows as reconstruction is verified, the game never fakes a price it does not have. Delisted/bankrupt names are the hardest layer and the most important (no survivorship bias).
+
+## Open questions (walk, one at a time)
+- Q: Name of the game. AWAITING Gregory.
+- Then: starting cash / in-game year salary & commissions; first playable slice scope.

@@ -27,6 +27,14 @@ import {
 } from "../../engine/formatting";
 import { liveEraBands } from "../../engine/eraClose";
 import {
+  bookkeepingCovered,
+  bookkeepingOf,
+  heldBookkeepingMachines,
+  monthLabelOf,
+  statementMachineHeld,
+  statementMachineNameForEra,
+} from "../../engine/bookkeeping";
+import {
   circleInvestorById,
   circleRegardWord,
   circleWarmthHandedOn,
@@ -71,6 +79,8 @@ interface LedgerModalProps {
   onSeatPooled: (brokerId: string) => void;
   /** The firm-book assignment (Decision 262): the player's one control over the brokers' own work, seated in the Staffing tab beside the seating of the books. */
   onSetBrokerFirmBookAssignment: (brokerId: string, assigned: boolean) => void;
+  /** The posting of a bookkeeping correction (the Bookkeeping Machines remedy; Gregory's ruling, Dec 29, 2026): the assistant prepares the correction and flags it in the Summary; the posting is the house's own act, taken here. */
+  onPostBookkeepingCorrection: () => void;
   onOpenCircle: () => void;
   onOpenRivals: () => void;
   onClose: () => void;
@@ -94,6 +104,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onSeatKeyClient,
   onSeatPooled,
   onSetBrokerFirmBookAssignment,
+  onPostBookkeepingCorrection,
   onOpenCircle,
   onOpenRivals,
   onClose,
@@ -124,6 +135,24 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     state.currentDate >= CAPITAL_ALTERNATIVE_PERCENT_DATE
       ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
       : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
+
+  // The books' standing (the Bookkeeping Machines remedy;
+  // Gregory's ruling, Dec 29, 2026): whether the monthly
+  // closings are figured by machine or by hand, the entry
+  // standing posted in error where one stands, and the era's
+  // statement machine's standing — all read off the
+  // bookkeeping book.
+  const bookkeeping = bookkeepingOf(state);
+  const pendingMisposting = bookkeeping.pendingMisposting;
+  const booksFiguredByMachine = bookkeepingCovered(state);
+  const heldMachines = heldBookkeepingMachines(state);
+  const statementMachineName = statementMachineNameForEra(
+    state.eraBaseline.era
+  );
+  const statementMachineStands = statementMachineHeld(
+    state,
+    state.eraBaseline.era
+  );
 
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
   // roster, this month's board, and the seating of the books, all
@@ -387,27 +416,50 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             </tr>
           </thead>
           <tbody>
-            {state.history.slice(0, 140).map((entry) => (
-              <tr key={entry.id}>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  {formatDateMedium(entry.date)}
-                </td>
-                <td>{entry.summary}</td>
-                <td
-                  className={`num ${
-                    entry.cashDeltaCents > 0
-                      ? "val-up"
-                      : entry.cashDeltaCents < 0
-                        ? "val-down"
-                        : ""
-                  }`}
-                >
-                  {entry.cashDeltaCents === 0
-                    ? "—"
-                    : formatSignedMoney(entry.cashDeltaCents)}
-                </td>
-              </tr>
-            ))}
+            {state.history.slice(0, 140).map((entry) => {
+              // The entry standing posted in error (the
+              // Bookkeeping Machines remedy) reads at its posted
+              // figure while the error stands, flagged on its
+              // face: the journal shows the book as the book was
+              // kept, and the Summary carries the correction the
+              // assistant prepared.
+              const postedInError =
+                pendingMisposting !== null &&
+                pendingMisposting.entryId === entry.id;
+              const shownDelta = postedInError
+                ? pendingMisposting.postedCents
+                : entry.cashDeltaCents;
+              return (
+                <tr key={entry.id}>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {formatDateMedium(entry.date)}
+                  </td>
+                  <td>
+                    {entry.summary}
+                    {postedInError && (
+                      <div>
+                        <strong>Posted in error</strong> — the figure is{" "}
+                        {formatMoney(pendingMisposting.trueCents)}; the
+                        correction stands prepared in the Summary.
+                      </div>
+                    )}
+                  </td>
+                  <td
+                    className={`num ${
+                      shownDelta > 0
+                        ? "val-up"
+                        : shownDelta < 0
+                          ? "val-down"
+                          : ""
+                    }`}
+                  >
+                    {shownDelta === 0
+                      ? "—"
+                      : formatSignedMoney(shownDelta)}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
           </table>
         </>
@@ -881,6 +933,59 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   </div>
                 </>
               )}
+            </div>
+          )}
+          {pendingMisposting ? (
+            <div className="event-callout">
+              <div className="event-callout-tag">The Books Do Not Foot</div>
+              <h4>An Entry Stands Posted in Error</h4>
+              <p style={{ margin: "0 0 8px" }}>
+                In figuring the {monthLabelOf(pendingMisposting.monthKey)}{" "}
+                closing by hand, the assistant found an entry posted in
+                error: the entry of{" "}
+                {formatDateMedium(pendingMisposting.entryDate)} —{" "}
+                {pendingMisposting.entrySummary} — stands posted at{" "}
+                {formatMoney(pendingMisposting.postedCents)}, where the
+                figure is {formatMoney(pendingMisposting.trueCents)}. The
+                cash settled on the true figure and stands as it stands;
+                the correction below is the assistant&apos;s preparation,
+                and the posting of it is the house&apos;s act.
+              </p>
+              <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  onClick={() => onPostBookkeepingCorrection()}
+                >
+                  Post the Correction
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="notice-box">
+              <strong>The Books.</strong>{" "}
+              {booksFiguredByMachine ? (
+                <>
+                  The house&apos;s monthly closings are figured by
+                  machine —{" "}
+                  {heldMachines.map((machine) => machine.name).join(", ")}
+                  {heldMachines.length === 1 ? " stands" : " stand"} in
+                  the office — and the books foot as they stand.
+                </>
+              ) : (
+                <>
+                  The house&apos;s monthly closings are figured by hand.
+                  A hand-figured closing can find an entry posted in
+                  error; the assistant&apos;s figuring is the catch, and
+                  any error she finds stands flagged here until the
+                  house posts its correction.
+                </>
+              )}{" "}
+              This era&apos;s figured annual statement is struck by the{" "}
+              {statementMachineName}:{" "}
+              {statementMachineStands
+                ? "the machine stands in the office, and the statement will stand at the era's close where the books foot."
+                : "no such machine stands in the office, and no figured statement will stand at the era's close."}
             </div>
           )}
           {judgment && (
