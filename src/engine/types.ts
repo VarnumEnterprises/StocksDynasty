@@ -1215,6 +1215,38 @@ export interface TechTreeState {
 }
 
 /**
+ * The firm's Back Office book (Tech Remedy Family 10 —
+ * Gregory's rulings, Dec 29, 2026). Settlements are work with
+ * a volume: in the strained weeks the record names — the
+ * paperwork crisis of 1968–70 above all — a house without
+ * processing capacity watches its firm settlements stand over
+ * in the backlog, struck on the book but not landed in the
+ * cash, until a week the office can clear them. And the
+ * regulated eras' records examinations read the firm's books:
+ * the settlements' companion record stands here entire.
+ */
+export interface BackOfficeState {
+  /** Firm settlement cash struck on the book but standing over in the backlog, in cents: dividends, cash in lieu, and delisting settlements of the firm's own book. Client money never stands here (Decision 98). */
+  pendingSettlementCents: number;
+  /** The dividends part of the standing-over settlements, in cents: the lifetime dividends counter reads it only when the money lands. */
+  pendingDividendsCents: number;
+  /** The realized-gains part of the standing-over settlements, in cents, on the same landing rule. */
+  pendingRealizedCents: number;
+  /** The morning the standing-over settlements were first struck (ISO YYYY-MM-DD), or null where the backlog stands empty. */
+  pendingSettlementSince: string | null;
+  /** Every week that closed with settlements standing over, lifetime. */
+  backlogWeeks: number;
+  /** The last examination year the firm has stood, or null where none has stood. The examination clock: written only when set on a book the door seats. */
+  lastExaminationYear?: number | null;
+  /** Every records examination the firm has stood, lifetime. */
+  examinationsStood: number;
+  /** Every examination that closed with no findings, lifetime. */
+  examinationsClean: number;
+  /** An examination fine assessed and not yet paid, in cents: paid from the house cash as it stands at the weekly settlements, never from client money (Decision 98). */
+  examinationFineOwedCents: number;
+}
+
+/**
  * One entry standing posted in error in the firm's books (the
  * Bookkeeping Machines remedy; Gregory's ruling, Dec 29, 2026):
  * a real journal entry of the month the closing figured, whose
@@ -1522,6 +1554,18 @@ export interface GameState {
   ventureBook: VentureBookState;
   /** The firm's instruments book (Step 10 — Instruments): the listed options desk, the index options desk, and the firm's own fund standings. Seated empty at the founding and at the save door for saves written before it stood. */
   instruments: InstrumentsState;
+  /**
+   * The firm's Back Office book (Tech Remedy Family 10 —
+   * Gregory's rulings, Dec 29, 2026): the settlements standing
+   * over in the backlog, the examinations the firm has stood,
+   * and any examination fine still owing. Written only when
+   * set — a save written before the back office stood carries
+   * none, reads as an empty book, and gains the book entire at
+   * the save door, its examination clock seated at the last
+   * examination year behind its own morning, so no firm is
+   * examined for a year behind itself.
+   */
+  backOffice?: BackOfficeState;
   lastPaperReadDate: string | null;
   seenEvents: string[];
   /** The firm's bankruptcy record (Decisions 8, 98–106, 253–255): owing, grace watch, standing judgment, closing, and resolved failures. */
