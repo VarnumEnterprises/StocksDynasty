@@ -129,6 +129,16 @@ export interface NewsItem {
   kind: "market" | "company";
   headline: string;
   body: string;
+  /**
+   * The companies the dispatch names, as the deck file carries
+   * them (Family 7 — the Reading Machine): the loaded type
+   * dropped them before this build, as it once dropped the
+   * descriptions' citations, and a company dispatch can only be
+   * read at the desk whose book carries the name when the name
+   * survives the load. Absent or empty reads as a market
+   * dispatch, naming no company.
+   */
+  companies?: string[];
 }
 
 export interface NewsDeck {
