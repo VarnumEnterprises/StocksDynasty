@@ -674,6 +674,20 @@ export function inheritingHouse(
   return ordered[0] ?? null;
 }
 
+/** The occasion of one inheritance in the street's own words, as the inheritance ledger prints it — the one phrasing every surface that names an occasion reads (the rivals folio's table and the Bloomberg wire's notes alike). */
+export function rivalInheritanceOccasionLine(kind: RivalInheritanceKind): string {
+  switch (kind) {
+    case "circleDeclined":
+      return "A Meeting Declined";
+    case "circleMissed":
+      return "An Introduction Missed";
+    case "circleEmptied":
+      return "A Circle Account Emptied";
+    case "pooledDrift":
+      return "Pooled Custom Drifted";
+  }
+}
+
 /** Writes one inheritance into the street's ledger, the third of the three records every naming makes (Decision 88). */
 export function recordRivalInheritance(
   rivals: RivalsState,
