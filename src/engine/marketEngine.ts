@@ -5913,6 +5913,40 @@ export function ensureFullGameBooks(
       ventureBook: { ...next.ventureBook, pendingPledges: [] },
     };
   }
+  // Peru's election announcement (Gregory's ruling, Dec 29,
+  // 2026): a save written before the announcement stood may
+  // carry an election already standing on a holding — raised
+  // in that save's own past, in weeks when the assistant's
+  // line did not exist to speak it. The door seats the
+  // announcement due on such a holding, and the next weekly
+  // reconcile speaks it once. A holding whose announcement
+  // stands recorded either way keeps it as recorded, and a
+  // holding with no election standing is untouched — a save
+  // whose Peru claim already landed on its holdout branch
+  // under the old build keeps its decided past, exactly as
+  // the election machinery's own door left it.
+  if (
+    next.ventureBook.holdings.some(
+      (h) =>
+        h.pendingElectionStageId !== undefined &&
+        !h.settled &&
+        h.electionAnnouncementDue === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      ventureBook: {
+        ...next.ventureBook,
+        holdings: next.ventureBook.holdings.map((h) =>
+          h.pendingElectionStageId !== undefined &&
+          !h.settled &&
+          h.electionAnnouncementDue === undefined
+            ? { ...h, electionAnnouncementDue: true }
+            : h
+        ),
+      },
+    };
+  }
   if (
     next.ventureBook.cumulativeFeesCollectedCents === undefined ||
     next.ventureBook.cumulativeOutcomesSettledCents === undefined

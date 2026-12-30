@@ -992,6 +992,19 @@ export interface VentureHoldingRecord {
    * landed; there is nothing for the save door to seat.
    */
   pendingElectionStageId?: string;
+  /**
+   * Whether the assistant's announcement of the standing
+   * election stands due on this holding (Peru's election
+   * announcement — Gregory's ruling, Dec 29, 2026). The weekly
+   * reconcile speaks her line in the week the election is
+   * raised and records the field false — spoken, and never
+   * spoken again for that election. A holding whose election
+   * was raised before the announcement stood carries the field
+   * absent; the save door seats it true on such a holding, so
+   * the next reconcile speaks the line once for that election
+   * too. Absent on every holding with no election standing.
+   */
+  electionAnnouncementDue?: boolean;
   feesCollectedCents: number;
   settledOutcomeCents: number;
   standingValueCents: number;
