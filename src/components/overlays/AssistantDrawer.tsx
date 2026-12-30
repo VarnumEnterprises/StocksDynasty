@@ -12,6 +12,7 @@ import {
   assistantProfileFor,
 } from "../../engine/characters";
 import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
+import { getAssistantReport } from "../../engine/assistantReport";
 import { getReadingMachineReadings } from "../../engine/readingMachine";
 import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
 import {
@@ -83,6 +84,19 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   // Life): her own name, and her title keyed at the standing year.
   const assistant = assistantProfileFor(state);
   const briefing = getAssistantBriefing(data, state);
+  // The Assistant's Report (Capstone Build 1 — Gregory's
+  // directive, Dec 29, 2026): her summary of the house and
+  // her recommendations, standing at the head of Today's
+  // Desk — the round still opens with the Morning Paper
+  // (Decision 83 stands), and this is the first thing her
+  // desk shows after it. The weekly form stands on every
+  // morning; on a morning whose step crossed a month's
+  // boundary, the fuller monthly form carries the closed
+  // month's ledger. Its depth is the information technology
+  // the firm holds, read off the remedy families' finished
+  // surfaces; she prepares and recommends, and executes
+  // nothing (Decision 97).
+  const report = getAssistantReport(data, state);
   // The reading machine's first pass (Family 7 — the Reading
   // Machine): where a seat of the service stands, the machine's
   // readings over this morning's documents stand in the
@@ -227,6 +241,53 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
 
       {topic === "priorities" && (
         <div className="assistant-topic-stack">
+          <div className="morning-report-box">
+            <strong>
+              {report.kind === "monthly"
+                ? "The Month’s Report"
+                : "The Morning Report"}
+            </strong>
+            <p className="assistant-guidance-copy" style={{ marginTop: 6 }}>
+              {report.kind === "monthly"
+                ? "The monthly settlement has been struck, and her report this morning is the fuller one: the month just closed stands in it beside the week's standing. She prepares and recommends; the decisions remain yours."
+                : "Her summary of the house as the week opens, and her recommendations. She prepares and recommends; the decisions remain yours."}
+            </p>
+            {report.summaryLines.map((line, idx) => (
+              <p key={`summary-${idx}`}>{line}</p>
+            ))}
+            {report.monthLines.length > 0 && (
+              <div className="morning-report-entry">
+                <div className="morning-report-seat">
+                  The Month Just Closed
+                </div>
+                {report.monthLines.map((line, idx) => (
+                  <p key={`month-${idx}`}>{line}</p>
+                ))}
+              </div>
+            )}
+            {report.depthLines.map((line, idx) => (
+              <div
+                className="morning-report-entry"
+                key={`depth-${line.seat}-${idx}`}
+              >
+                <div className="morning-report-seat">{line.seat}</div>
+                <p>{line.text}</p>
+              </div>
+            ))}
+            <div className="morning-report-entry">
+              <div className="morning-report-seat">Her Recommendations</div>
+              {report.recommendations.length > 0 ? (
+                report.recommendations.map((rec) => (
+                  <p key={rec.key}>{rec.text}</p>
+                ))
+              ) : (
+                <p>
+                  She has no recommendation to lay before you this morning.
+                </p>
+              )}
+            </div>
+          </div>
+
           <div className="slip-box">
             <div className="slip-row">
               <span>House Cash On Hand</span>
