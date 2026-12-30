@@ -53,6 +53,15 @@ import {
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
 import { reconcileOrderDisputes } from "./telephones";
 import {
+  createEmptyBookkeepingState,
+  figuredStatementForClose,
+  reconcileMonthlyBookkeeping,
+} from "./bookkeeping";
+import {
+  blackberryAnsweredClientIds,
+  unattendedOrderWeeks,
+} from "./wireWebsite";
+import {
   acceptCircleMeeting,
   circleInvestorById,
   circleWarmthHandedOn,
@@ -85,6 +94,10 @@ import {
 // door, as the other books' workings are.
 export * from "./instruments";
 export * from "./characters";
+// Family 9 — the Wire and the Website: the client-facing
+// branch's workings stand in wireWebsite.ts, re-exported at
+// the same door.
+export * from "./wireWebsite";
 import {
   ASSISTANT_SUCCESSIONS,
   CHARACTER_PRESETS,
@@ -106,6 +119,12 @@ import {
   techLeaseLine,
   techNodeStanding,
 } from "./techTree";
+import {
+  broadcastMomentForEvent,
+  broadcastNoticeText,
+  faxMachineHeld,
+  wireArrivalNotices,
+} from "./roomFixtures";
 import type {
   AssistantId,
   BankruptcyJudgment,
@@ -1002,6 +1021,7 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind?: string;
       headline?: string;
       body?: string;
+      companies?: unknown;
     };
     let date: NewsItem["date"] | null = null;
     if (typeof item.date === "string") {
@@ -1016,6 +1036,16 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind: item.kind === "company" ? "company" : "market",
       headline: typeof item.headline === "string" ? item.headline : "",
       body: typeof item.body === "string" ? item.body : "",
+      // The companies the dispatch names, carried through the
+      // load (Family 7 — the Reading Machine): the deck file
+      // has always carried them, and the reading machine's
+      // first pass reads a company dispatch at the desk whose
+      // book carries the name.
+      companies: Array.isArray(item.companies)
+        ? item.companies.filter(
+            (c): c is string => typeof c === "string" && c.length > 0
+          )
+        : [],
     });
   }
   return { packID, items };
@@ -1501,6 +1531,87 @@ export function getPriceQuoteOnDate(
   };
 }
 
+/* ==================== THE TAPE'S LAG (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026) ==================== */
+
+/**
+ * Whether the paper tape runs late on a morning: the crowded
+ * weeks of the 1929 break — the game's own crash window, the
+ * standing Saturdays of October 26 through November 30, 1929 —
+ * and never on or after the black-box conversion morning
+ * (January 1, 1930), which retires the lag for every crowded
+ * day after it, the later panics included. Outside the window
+ * the tape stands current and this reads false.
+ */
+export function isTapeLateOn(date: string): boolean {
+  return isCrashPeriod(date) && date < TICKER_BLACK_BOX_CONVERSION_DATE;
+}
+
+/**
+ * The quotation the tape has actually printed by a morning:
+ * on a current morning, the floor's own standing entire; on a
+ * late morning, the last printed standing — the point the tape
+ * had reached before the floor's latest — because that is the
+ * only quotation this desk has seen. Where nothing has printed
+ * before the floor's first point, no tape quotation stands.
+ * Every trade door reads this quote, so an order worked in a
+ * late week fills at the printed figure, as the ruling seats
+ * it; the books' valuations keep reading the floor's standing
+ * through getPriceQuoteOnDate, as they always have.
+ */
+export function getTapePriceQuoteOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string,
+  allowDelistedLookup = false
+): { count: number; unit: PriceUnit } | null {
+  const floor = getPriceQuoteOnDate(
+    data,
+    companyID,
+    date,
+    allowDelistedLookup
+  );
+  if (floor === null || !isTapeLateOn(date)) return floor;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 2) return null;
+  const printed = history[history.length - 2]!;
+  const point = (data.seriesById[companyID] ?? []).find(
+    (pt) => dateObjectToIso(pt.date) === printed.date
+  );
+  return {
+    count: printed.close,
+    unit: point?.unit ?? getPackPriceUnit(data),
+  };
+}
+
+/** The tape's printed price count on a date, or null where no printed quotation stands. */
+export function getTapePriceOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  return getTapePriceQuoteOnDate(data, companyID, date)?.count ?? null;
+}
+
+/**
+ * The printed standing before the tape's printed price: on a
+ * current morning, the ordinary previous standing; on a late
+ * morning, the point before the printed one, so the folio's
+ * change column reads print against print.
+ */
+export function getPreviousTapePriceBeforeDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  if (!isTapeLateOn(date)) {
+    return getPreviousPriceBeforeDate(data, companyID, date);
+  }
+  if (getPriceQuoteOnDate(data, companyID, date) === null) return null;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 3) return null;
+  return history[history.length - 3]!.close;
+}
+
 export function getPreviousPriceBeforeDate(
   data: LoadedEraData,
   companyID: string,
@@ -1597,6 +1708,30 @@ export function getPublishedNews(
   }
   items.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
   return items;
+}
+
+/** Whether the Dow Jones Broad Tape stands in the office: the news wire taken and standing in the technology book. */
+export function broadTapeHeld(state: GameState): boolean {
+  return techHoldingFor(state.techTree, "dow-jones-broad-tape") !== null;
+}
+
+/**
+ * The Morning Paper's dispatches as this desk receives them
+ * (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026):
+ * with the Broad Tape standing, the paper carries the full
+ * wire — every dispatch in its depth, as the packs carry it.
+ * Without the tape, the paper carries the headlines alone;
+ * the firm's own reporting (the week's notices, the Exchange
+ * Bulletins, the standings) stands apart from the wire and
+ * prints entire either way.
+ */
+export function getPaperDispatches(
+  data: LoadedEraData,
+  state: GameState
+): Array<NewsItem & { isoDate: string }> {
+  const items = getPublishedNews(data, state.currentDate);
+  if (broadTapeHeld(state)) return items;
+  return items.map((item) => ({ ...item, body: "" }));
 }
 
 export function getActivePackEvents(
@@ -1903,6 +2038,14 @@ export function computeEraClose(
     // The House standing's count, frozen with the record
     // (Step 7): the roster as the era's close leaves it.
     brokerCountAtClose: rosterOf(state).brokers.length,
+    // The era's figured annual statement (the Bookkeeping
+    // Machines remedy; Gregory's ruling, Dec 29, 2026), frozen
+    // with the record from the bookkeeping book as the close
+    // leaves it: standing where the era's statement machine
+    // stood and the era's books foot, withheld where an entry
+    // of the era's months stands posted in error, and
+    // hand-figured where no statement machine stood.
+    figuredStatement: figuredStatementForClose(state, options.era),
     // The circle's close, frozen with the record (Step 8 —
     // Social Books): the warmth the era hands on, read from the
     // living circle at the freeze, and the closing era's met
@@ -2087,6 +2230,11 @@ export function createNewGame(
     // stands worked at the founding — the first week's step
     // works the first week's books.
     lastBrokerWorkDate: null,
+    // The bookkeeping book (the Bookkeeping Machines remedy;
+    // Gregory's ruling, Dec 29, 2026): the founding month seats
+    // silently, as the capacity judgment's does, so the first
+    // closing figures the first full month at its turning.
+    bookkeeping: createEmptyBookkeepingState(firstDate),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2193,7 +2341,7 @@ export function previewFirmTrade(
     };
   }
 
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       companyID,
@@ -2282,7 +2430,7 @@ export function getMaxAffordableShares(
   state: GameState,
   companyID: string
 ): number {
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null || priceQuote.count <= 0 || state.cashCents <= 0)
     return 0;
   const priceCount = priceQuote.count;
@@ -2325,7 +2473,7 @@ export function executeFirmTrade(
 
   const company = data.companiesById[companyID];
   const label = company?.eraAbbreviation ?? company?.name ?? companyID;
-  const executedQuote = getPriceQuoteOnDate(
+  const executedQuote = getTapePriceQuoteOnDate(
     data,
     companyID,
     state.currentDate
@@ -2971,7 +3119,23 @@ export function advanceOneWeek(
     fromDate,
     toDate,
     applyActionsToBook,
-    nextTechTree
+    {
+      // Family 9 (Gregory's rulings, Dec 29, 2026): the portal's
+      // longer unattended-order window (Item 2), and the
+      // accounts a BlackBerry answers inside an event week,
+      // whose unattended clock does not run (Item 6).
+      unattendedOrderWeeks: unattendedOrderWeeks(state),
+      holdOrderAgingClientIds: blackberryAnsweredClientIds(
+        data,
+        state,
+        fromDate,
+        toDate,
+        rosterOf(state).brokers.map((b) => b.id)
+      ),
+      // Family 5: the room's lines as the week opens, for the
+      // telephone flow's capacity.
+      techTree: nextTechTree,
+    }
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
@@ -3180,17 +3344,30 @@ export function advanceOneWeek(
   newNotices.push(...newIssuesStep.notices);
 
   // 6. Full-game Staged Venture Desk & Ledger reconciliation (closing calls, owing repayments, dated stages)
+  // The venture desk reads the fax machine's standing with the
+  // step (Tech Remedy Family 3 — the fax ruling): a circular's
+  // arrival line takes the wire's form where the machine stands.
   const ventureBookStep = reconcileVentureBookStep(
     data,
     state.ventureBook ?? createEmptyVentureBook(openingDate),
     nextCash,
     fromDate,
-    toDate
+    toDate,
+    faxMachineHeld(state)
   );
   const nextVentureBook = ventureBookStep.book;
   nextCash = ventureBookStep.firmCashCents;
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
+
+  // 6, continued. The fax machine's own arrivals (Tech Remedy Family 3 —
+  // the fax ruling; Gregory's ruling, Dec 29, 2026): with a fax
+  // machine standing, the week's offering circulars arrive by
+  // wire on their announcement mornings and stand in the
+  // week's notices; without one, an announcement reaches the
+  // desk silently and no notice stands. The venture circulars'
+  // wire form rode the venture step's own arrival line above.
+  newNotices.push(...wireArrivalNotices(data, state, fromDate, toDate));
 
   // 6a. The instruments settlement (Step 10 — Instruments):
   // every listed and index contract whose expiry has passed by
@@ -3284,6 +3461,25 @@ export function advanceOneWeek(
         cashDeltaCents: 0,
       });
       newNotices.push({ date: evDate, kind: "event", text });
+      // The room hears the moment where a set stands (Tech
+      // Remedy Family 3 — the broadcast rulings; Gregory's
+      // rulings, Dec 29, 2026): the record's public moments
+      // reach every house in print, in the notice above; a
+      // house with the era's set standing — the wireless in
+      // its years, the television in its own — hears this one
+      // as it happens, and the week's notices carry the
+      // hearing beside the printed word. The set the step
+      // reads is the set standing as the week began, the
+      // state's own holdings, as every dated reading in this
+      // step reads the state it was given.
+      const moment = broadcastMomentForEvent(state, ev);
+      if (moment) {
+        newNotices.push({
+          date: evDate,
+          kind: "event",
+          text: broadcastNoticeText(moment),
+        });
+      }
     }
   }
 
@@ -3436,6 +3632,47 @@ export function advanceOneWeek(
           { date: toDate, kind: "event", text: judgmentText },
         ],
       };
+    }
+  }
+
+  // 10a. The monthly bookkeeping closing (the Bookkeeping
+  // Machines remedy; Gregory's ruling, Dec 29, 2026): on the
+  // first step whose morning turns the month, the closing
+  // figures the month just ended — by machine where a
+  // bookkeeping machine of the family stands in the office,
+  // by hand where none does, and a hand figuring can find an
+  // entry posted in error, which the assistant's catch states
+  // plainly in the week's notices and the journal. The closing
+  // reads the settled week entire (the journal as assembled,
+  // the judgment's own lines among it) and moves no cent: its
+  // entry is a statement of the books, and the correction it
+  // prepares is the house's to post from the Ledger. It runs
+  // ahead of the era's close below, so a record freezing this
+  // morning reads the bookkeeping book as the closing leaves
+  // it. Idempotent by its month key, as the capacity judgment
+  // is by its own.
+  {
+    const seatedMonth = nextState.bookkeeping?.lastJudgedMonthKey ?? null;
+    const closing = reconcileMonthlyBookkeeping(
+      nextState,
+      toDate,
+      seatedMonth
+        ? eraNumberOnDate(data, `${seatedMonth}-15`)
+        : eraNumberOnDate(data, toDate)
+    );
+    if (closing.judgedMonthKey !== null) {
+      nextState = {
+        ...nextState,
+        bookkeeping: closing.bookkeeping,
+        ...(closing.entry
+          ? { history: [closing.entry, ...nextState.history] }
+          : {}),
+        ...(closing.notice
+          ? { weekNotices: [...nextState.weekNotices, closing.notice] }
+          : {}),
+      };
+    } else if (closing.bookkeeping !== nextState.bookkeeping) {
+      nextState = { ...nextState, bookkeeping: closing.bookkeeping };
     }
   }
 
@@ -4652,7 +4889,7 @@ export function placeKeyClientTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4763,7 +5000,7 @@ export function placeCircleMemberTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4814,9 +5051,9 @@ export function askCircleCounsel(
     investorId,
     ask,
     companyID,
-    (id) => getPriceQuoteOnDate(data, id, state.currentDate),
+    (id) => getTapePriceQuoteOnDate(data, id, state.currentDate),
     (id, shares) => {
-      const quote = getPriceQuoteOnDate(data, id, state.currentDate);
+      const quote = getTapePriceQuoteOnDate(data, id, state.currentDate);
       return quote
         ? settleWholeTransactionCents(quote.count, shares, quote.unit)
         : null;
@@ -4853,7 +5090,7 @@ export function workCircleCounsel(
       message: "The company his counsel named is not quoted on the board today.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(
+  const priceQuote = getTapePriceQuoteOnDate(
     data,
     offer.companyID,
     state.currentDate
@@ -5151,6 +5388,23 @@ export function ensureFullGameBooks(
         : seeded;
     next = { ...next, clientBook: reconciled };
   }
+  // Tech Remedy Family 3 — the Selectric ruling (Gregory's
+  // ruling, Dec 29, 2026): a save written before the office's
+  // typed paper carried a pace carries no struck
+  // confirmations standing on its client book. The empty desk
+  // seats at this door: no confirmation is invented for a
+  // trade the save's own history does not record, no line is
+  // written into any client's history, and no cent moves —
+  // the save's trades stand exactly as the save left them,
+  // and the queue governs only the trades worked from this
+  // morning forward. A book already carrying its queue
+  // passes untouched, field for field.
+  if (next.clientBook.pendingConfirmations === undefined) {
+    next = {
+      ...next,
+      clientBook: { ...next.clientBook, pendingConfirmations: [] },
+    };
+  }
   if (!next.newIssuesBook) {
     next = { ...next, newIssuesBook: createEmptyNewIssuesBook(next.currentDate) };
   }
@@ -5378,6 +5632,22 @@ export function ensureFullGameBooks(
           activity: broker.activity ?? createEmptyBrokerActivity(),
         })),
       },
+    };
+  }
+  // The Bookkeeping Machines remedy (Gregory's ruling,
+  // Dec 29, 2026): a save written before the bookkeeping book
+  // stood carries none of it — no closing clock, no standing
+  // error, no tallies. The door seats the book entire with
+  // the established defaults: its month the save's own month,
+  // silently, as the capacity judgment's month seats — so no
+  // firm is ever figured for a month behind itself, no error
+  // is invented for a past the save never figured, and no cent
+  // moves. A save already carrying the book passes untouched,
+  // field for field.
+  if (!next.bookkeeping) {
+    next = {
+      ...next,
+      bookkeeping: createEmptyBookkeepingState(next.currentDate),
     };
   }
   return next;

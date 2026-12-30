@@ -13,6 +13,7 @@ import {
   telephoneWeeklyCapacity,
   type TelephoneTurnedAway,
 } from "./telephones";
+import { techHoldingFor } from "./techTree";
 import type {
   ClientBookState,
   ClientControlStyle,
@@ -26,6 +27,7 @@ import type {
   KeyClientBookAccount,
   LedgerEntry,
   LoadedEraData,
+  PendingClientConfirmation,
   StartingTier,
   TechTreeState,
   WeekNotice,
@@ -514,6 +516,7 @@ export function seedClientBook(
       flavor: roster.pooledFlavor,
     },
     lastReconciledDate: openingDate,
+    pendingConfirmations: [],
   };
 }
 
@@ -568,6 +571,26 @@ export interface BookActionApplier {
  * - Crossed corporate actions & delistings per segregated account
  * - Aging & issuance of signed key-client order slips
  */
+/**
+ * The Family 9 standings the reconciliation reads where the
+ * caller hands them in (Gregory's rulings, Dec 29, 2026): the
+ * portal's longer unattended-order window (Item 2) and the
+ * accounts a BlackBerry answers inside an event week (Item 6).
+ * Both are the caller's morning facts, read from the state the
+ * step itself does not carry; a caller that hands neither —
+ * the save door's catch-up over mornings already lived, where
+ * today's machines say nothing about yesterday's — reconciles
+ * under the standing law entire.
+ */
+export interface ClientBookStepOptions {
+  /** The weeks an unattended signed order waits before it expires: six while the Client Portal stands, the standing four without it. */
+  unattendedOrderWeeks?: number;
+  /** The accounts whose unattended clock does not run this week: a BlackBerry on their broker's desk answers them inside an event week. */
+  holdOrderAgingClientIds?: ReadonlySet<string>;
+  /** The room's technology as the week opens, for the telephone flow's count of the room's lines (Family 5). Absent — as at the save door — the flow reads the standing line alone. */
+  techTree?: TechTreeState;
+}
+
 export function reconcileClientBookStep(
   data: LoadedEraData,
   book: ClientBookState,
@@ -576,7 +599,7 @@ export function reconcileClientBookStep(
   fromDate: string,
   toDate: string,
   applyActions: BookActionApplier,
-  techTree?: TechTreeState
+  options?: ClientBookStepOptions
 ): {
   book: ClientBookState;
   notices: WeekNotice[];
@@ -605,6 +628,42 @@ export function reconcileClientBookStep(
     activeOrder: c.activeOrder ? { ...c.activeOrder } : null,
     history: [...c.history],
   }));
+
+  // 0. The office's struck confirmations land (Tech Remedy
+  // Family 3 — the Selectric ruling; Gregory's ruling, Dec 29,
+  // 2026): a confirmation struck in a week already stepped
+  // past — at the hand machines' pace, while no machine of
+  // the Selectric's class stood in the office — is sent into
+  // its client's own history, dated this morning. The trade
+  // it confirms settled entire on its own morning; only the
+  // office's paper waited, and the record it lands in stands
+  // whether the account has since closed or stands open —
+  // the book keeps the record, and the confirmation is owed
+  // to the record either way. A confirmation struck this
+  // very week (its morning inside the span) waits for the
+  // next step, as a letter struck Saturday waits for the
+  // week's post.
+  const stillPending: PendingClientConfirmation[] = [];
+  for (const pending of book.pendingConfirmations ?? []) {
+    const target =
+      pending.struckDate <= fromDate
+        ? nextClients.find((c) => c.id === pending.clientId)
+        : undefined;
+    if (target) {
+      target.history = [
+        {
+          id: pending.id,
+          date: toDate,
+          category: "client",
+          summary: pending.summary,
+          cashDeltaCents: 0,
+        },
+        ...target.history,
+      ];
+    } else {
+      stillPending.push(pending);
+    }
+  }
 
   // 1. Era-open faces arrive one per month after founding until all era-open faces have joined.
   // A face whose account already closed before the founding morning
@@ -741,14 +800,22 @@ export function reconcileClientBookStep(
       });
     }
 
-    // 3d. Pending order aging (4 weeks unattended -> expires & applies Decision 94 neglect)
+    // 3d. Pending order aging (the unattended window unattended
+    // -> expires & applies Decision 94 neglect). The window is
+    // the standing four weeks, or six while the Client Portal
+    // stands (Family 9, Item 2: a client who can see his own
+    // standing waits longer — the window lengthens, the conduct
+    // law's movement when it runs out does not). An account a
+    // BlackBerry answers this week (Family 9, Item 6) does not
+    // age at all: the broker answered inside the week.
     if (
       acct.closedDate === null &&
       acct.activeOrder &&
-      acct.activeOrder.status === "pending"
+      acct.activeOrder.status === "pending" &&
+      !(options?.holdOrderAgingClientIds?.has(acct.id) ?? false)
     ) {
       const aged = acct.activeOrder.weeksOpen + 1;
-      if (aged >= 4) {
+      if (aged >= (options?.unattendedOrderWeeks ?? 4)) {
         const nextStanding = applyConduct(
           acct.standing,
           "neglect",
@@ -767,7 +834,7 @@ export function reconcileClientBookStep(
               id: `cb-exp-${acct.activeOrder.id}`,
               date: toDate,
               category: "client",
-              summary: `${rec.name} withdrew an unanswered order after four weeks (standing moved to ${nextStanding}).`,
+              summary: `${rec.name} withdrew an unanswered order after ${(options?.unattendedOrderWeeks ?? 4) === 6 ? "six" : "four"} weeks (standing moved to ${nextStanding}).`,
               cashDeltaCents: 0,
             },
             ...acct.history,
@@ -820,7 +887,7 @@ export function reconcileClientBookStep(
       group.push({ spec, index });
       arrivalsByDate.set(spec.date, group);
     }
-    const capacity = telephoneWeeklyCapacity(techTree);
+    const capacity = telephoneWeeklyCapacity(options?.techTree);
     for (const [date, group] of arrivalsByDate) {
       const { taken, turnedAway } = telephoneFlowDecision(group, capacity);
       for (const { spec, index } of taken) {
@@ -894,6 +961,7 @@ export function reconcileClientBookStep(
       ...book,
       keyClients: nextClients,
       lastReconciledDate: toDate,
+      pendingConfirmations: stillPending,
     },
     notices,
     telephone: {
@@ -1109,6 +1177,34 @@ export function executeKeyClientTrade(
     cashDeltaCents: commissionCents,
   };
 
+  // The office's typed confirmation of the trade (Tech Remedy
+  // Family 3 — the Selectric ruling; Gregory's ruling, Dec 29,
+  // 2026): every client trade this door settles — the player's
+  // hand and the brokers' alike, for this is the one door both
+  // settle through — is confirmed to the client in writing.
+  // With a machine of the Selectric's class standing in the
+  // office (the register carries the one machine of its class,
+  // the Selectric itself), the confirmation is struck and
+  // sent the week the trade is worked, and stands in the
+  // client's own history beside the trade. Without one, the
+  // confirmation is struck at the hand machines' pace and
+  // stands on the desk unsent, for the weekly reconciliation
+  // to send into the client's history dated the Saturday it
+  // lands — a week's turn on the office's paper, and on
+  // nothing else: the trade's money, shares, and standing
+  // settled entire above, at their own morning, either way.
+  const confirmationSummary = `Confirmation of the ${side === "buy" ? "purchase" : "sale"} of ${shares} ${label} at ${priceStr} struck and sent to ${clientName}.`;
+  const confirmationId = `cb-conf-${clientId}-${state.currentDate}-${acct.ordersExecuted + 1}`;
+  const selectricHeld =
+    techHoldingFor(state.techTree, "ibm-selectric") !== null;
+  const confirmationEntry: LedgerEntry = {
+    id: confirmationId,
+    date: state.currentDate,
+    category: "client",
+    summary: confirmationSummary,
+    cashDeltaCents: 0,
+  };
+
   const updatedAcct: KeyClientBookAccount = {
     ...acct,
     cashCents: nextClientCash,
@@ -1138,7 +1234,9 @@ export function executeKeyClientTrade(
       fromPendingOrder && acct.activeOrder
         ? { ...acct.activeOrder, status: "executed" }
         : acct.activeOrder,
-    history: [clientEntry, ...acct.history],
+    history: selectricHeld
+      ? [confirmationEntry, clientEntry, ...acct.history]
+      : [clientEntry, ...acct.history],
   };
 
   const nextKeyClients = [...state.clientBook.keyClients];
@@ -1165,6 +1263,21 @@ export function executeKeyClientTrade(
       clientBook: {
         ...state.clientBook,
         keyClients: nextKeyClients,
+        // The struck confirmation stands on the desk where no
+        // machine of the Selectric's class stands (the ruling
+        // above); with the machine, it already stands in the
+        // client's history and the desk keeps only what it held.
+        pendingConfirmations: selectricHeld
+          ? state.clientBook.pendingConfirmations
+          : [
+              ...(state.clientBook.pendingConfirmations ?? []),
+              {
+                id: confirmationId,
+                clientId,
+                struckDate: state.currentDate,
+                summary: confirmationSummary,
+              },
+            ],
       },
     },
     ok: true,

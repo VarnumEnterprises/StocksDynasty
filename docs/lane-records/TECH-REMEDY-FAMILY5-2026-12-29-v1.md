@@ -4,7 +4,17 @@ Gregory's rulings of Dec 29, 2026 (TECH-REMEDY-WALK-2026-12-29-v1,
 Family 5; audit TECH-BENEFIT-AUDIT-2026-12-29-v1): the three
 telephone items of the tech tree gain the benefits their
 descriptions promise. Branch feat/tech-remedy-family5 off
-develop (5133687); PR into develop; main untouched.
+develop (5133687); PR #34 into develop; main untouched.
+Families 2, 3, 4, 7 and 9 landed on develop while this build
+stood in flight, so develop was merged into the branch before
+the landing: the one real meeting point — the client step's
+signature, where Family 9's options and this family's tree now
+ride side by side in ClientBookStepOptions — was resolved by
+hand, and the merged tree re-verified (typecheck green;
+telephones 14/14, marketEngine 30/30, brokerAutonomy 9/9,
+clientBookOrders 1/1, and the landed families' own suites
+green: wireWebsite 12/12, bookkeeping 18/18, roomFixtures
+12/12, readingMachine 7/7, techRemedyFamily2 8/8).
 
 ## Item 1 — A Second Telephone Line + PBX Additional Trunk: the flow
 

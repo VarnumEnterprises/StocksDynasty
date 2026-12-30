@@ -9,6 +9,7 @@ import {
   type LegacyReportData,
 } from "../../engine/eraClose";
 import { getStandingWord } from "../../engine/clientBook";
+import { monthLabelOf } from "../../engine/bookkeeping";
 import { circleRegardWord } from "../../engine/socialBooks";
 import {
   formatDateMedium,
@@ -173,6 +174,57 @@ const EraCardView: React.FC<{
           </tbody>
         </table>
       </section>
+
+      {record.figuredStatement && (
+        <section className="era-card-section">
+          <SectionHead title="The Books" />
+          {record.figuredStatement.standing === "stands" && (
+            <table className="ledger-table">
+              <tbody>
+                <FigureRow
+                  label="Figured Annual Statement"
+                  value="Standing"
+                />
+                <FigureRow
+                  label="Struck By"
+                  value={record.figuredStatement.machineName}
+                />
+                {record.figuredStatement.monthsFigured !== null && (
+                  <FigureRow
+                    label="Monthly Closings Figured in the Era"
+                    value={String(record.figuredStatement.monthsFigured)}
+                  />
+                )}
+                {record.figuredStatement.slipsCorrected !== null && (
+                  <FigureRow
+                    label="Posting Errors Corrected in the Era"
+                    value={String(record.figuredStatement.slipsCorrected)}
+                  />
+                )}
+              </tbody>
+            </table>
+          )}
+          {record.figuredStatement.standing === "hand-figured" && (
+            <p className="era-note">
+              No figured annual statement stands for this era: the
+              era&apos;s statement is struck by the{" "}
+              {record.figuredStatement.machineName}, and that machine
+              did not stand in the office at the close.
+            </p>
+          )}
+          {record.figuredStatement.standing === "withheld" && (
+            <p className="era-note">
+              The figured annual statement stands withheld: an entry
+              of the{" "}
+              {record.figuredStatement.withheldMonthKey
+                ? monthLabelOf(record.figuredStatement.withheldMonthKey)
+                : "the era"}{" "}
+              closing stands posted in error, uncorrected —{" "}
+              {record.figuredStatement.withheldEntrySummary}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="era-card-section">
         <SectionHead title="The Client Book" band={bands.clientBook} />
