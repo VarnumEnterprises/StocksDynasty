@@ -124,6 +124,12 @@ import {
   techLeaseLine,
   techNodeStanding,
 } from "./techTree";
+import {
+  broadcastMomentForEvent,
+  broadcastNoticeText,
+  faxMachineHeld,
+  wireArrivalNotices,
+} from "./roomFixtures";
 import type {
   AssistantId,
   BankruptcyJudgment,
@@ -3311,17 +3317,30 @@ export function advanceOneWeek(
   newNotices.push(...newIssuesStep.notices);
 
   // 6. Full-game Staged Venture Desk & Ledger reconciliation (closing calls, owing repayments, dated stages)
+  // The venture desk reads the fax machine's standing with the
+  // step (Tech Remedy Family 3 — the fax ruling): a circular's
+  // arrival line takes the wire's form where the machine stands.
   const ventureBookStep = reconcileVentureBookStep(
     data,
     state.ventureBook ?? createEmptyVentureBook(openingDate),
     nextCash,
     fromDate,
-    toDate
+    toDate,
+    faxMachineHeld(state)
   );
   const nextVentureBook = ventureBookStep.book;
   nextCash = ventureBookStep.firmCashCents;
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
+
+  // 6, continued. The fax machine's own arrivals (Tech Remedy Family 3 —
+  // the fax ruling; Gregory's ruling, Dec 29, 2026): with a fax
+  // machine standing, the week's offering circulars arrive by
+  // wire on their announcement mornings and stand in the
+  // week's notices; without one, an announcement reaches the
+  // desk silently and no notice stands. The venture circulars'
+  // wire form rode the venture step's own arrival line above.
+  newNotices.push(...wireArrivalNotices(data, state, fromDate, toDate));
 
   // 6a. The instruments settlement (Step 10 — Instruments):
   // every listed and index contract whose expiry has passed by
@@ -3436,6 +3455,25 @@ export function advanceOneWeek(
         cashDeltaCents: 0,
       });
       newNotices.push({ date: evDate, kind: "event", text });
+      // The room hears the moment where a set stands (Tech
+      // Remedy Family 3 — the broadcast rulings; Gregory's
+      // rulings, Dec 29, 2026): the record's public moments
+      // reach every house in print, in the notice above; a
+      // house with the era's set standing — the wireless in
+      // its years, the television in its own — hears this one
+      // as it happens, and the week's notices carry the
+      // hearing beside the printed word. The set the step
+      // reads is the set standing as the week began, the
+      // state's own holdings, as every dated reading in this
+      // step reads the state it was given.
+      const moment = broadcastMomentForEvent(state, ev);
+      if (moment) {
+        newNotices.push({
+          date: evDate,
+          kind: "event",
+          text: broadcastNoticeText(moment),
+        });
+      }
     }
   }
 
@@ -5344,6 +5382,23 @@ export function ensureFullGameBooks(
           ).book
         : seeded;
     next = { ...next, clientBook: reconciled };
+  }
+  // Tech Remedy Family 3 — the Selectric ruling (Gregory's
+  // ruling, Dec 29, 2026): a save written before the office's
+  // typed paper carried a pace carries no struck
+  // confirmations standing on its client book. The empty desk
+  // seats at this door: no confirmation is invented for a
+  // trade the save's own history does not record, no line is
+  // written into any client's history, and no cent moves —
+  // the save's trades stand exactly as the save left them,
+  // and the queue governs only the trades worked from this
+  // morning forward. A book already carrying its queue
+  // passes untouched, field for field.
+  if (next.clientBook.pendingConfirmations === undefined) {
+    next = {
+      ...next,
+      clientBook: { ...next.clientBook, pendingConfirmations: [] },
+    };
   }
   if (!next.newIssuesBook) {
     next = { ...next, newIssuesBook: createEmptyNewIssuesBook(next.currentDate) };
