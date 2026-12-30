@@ -513,6 +513,21 @@ export function circleMemberOf(
   return circle.members.find((m) => m.investorId === investorId) ?? null;
 }
 
+/**
+ * Whether the house holds Electronic Mail and Messaging (Family
+ * 6 — the Messages, Gregory's ruling, Dec 29, 2026): the written
+ * word at the speed of the telephone, with a record attached
+ * (Decision 218). Read off the tree's holdings directly, as the
+ * wire's connection standing is read in the instruments book. The
+ * node's chain standing behind the records gate stands as the
+ * tree has it; nothing here re-gates it.
+ */
+export function electronicMailHeld(state: GameState): boolean {
+  return (state.techTree?.holdings ?? []).some(
+    (h) => h.nodeId === "electronic-mail"
+  );
+}
+
 /** The counsel standing unfollowed and unexpired on a member's page, where one stands. */
 export function standingCounselOf(
   member: CircleMemberState
@@ -2234,6 +2249,58 @@ export function reconcileCircleStep(
       }
     }
     circle = { ...circle, lastMonthlyKey: monthKey };
+  }
+
+  // 4a. The electronic mail road (Family 6 — the Messages,
+  // Gregory's ruling, Dec 29, 2026): where the house holds
+  // electronic mail, a confidant's volunteered counsel no longer
+  // waits for the month's settlement to reach the desk — it is
+  // dealt in the week's own reconcile, on the standing volunteer
+  // rate (one in two) re-keyed to the week, so a reply lands
+  // inside the week's play and, once the firm has worked the
+  // counsel it was sent, a second exchange can follow inside the
+  // same month. The guards stand as the monthly road's do — an
+  // open account, a confidant's standing, and no counsel already
+  // standing on his page — and the words dealt are the dealing's
+  // own, from his bank or his character, as at the settlement.
+  // The asked counsel is a desk conversation, dealt at the door
+  // in every era, and stands unmoved by this road; the monthly
+  // road above stands unmoved beside it.
+  if (electronicMailHeld(state)) {
+    for (const member of [...circle.members]) {
+      if (member.account.closedDate !== null) continue;
+      if (member.account.standing < CIRCLE_CONFIDANT_REGARD) continue;
+      if (standingCounselOf(member)) continue;
+      if (
+        variationIndex(
+          `${seedKey}|volunteer-week|${member.investorId}|${toDate}`,
+          CIRCLE_VOLUNTEER_MONTHS_IN
+        ) !== 0
+      ) {
+        continue;
+      }
+      const investor = circleInvestorById(data, member.investorId);
+      if (!investor) continue;
+      const asks: CounselAsk[] = ["market", "company", "book"];
+      const ask = asks[member.counsels.length % asks.length]!;
+      const dealt = dealCircleCounsel(
+        data,
+        { ...state, circle, rivals, currentDate: toDate },
+        member.investorId,
+        ask,
+        undefined,
+        quoteFor,
+        valueOf
+      );
+      if (dealt.ok && dealt.offer) {
+        circle = dealt.state.circle;
+        notices.push({
+          date: toDate,
+          kind: "client",
+          text: `${investor.name} sends counsel of his own motion. ${dealt.offer.text}`,
+        });
+      }
+    }
   }
 
   // 5. Introductions: stamp the newly meetable, and withdraw the

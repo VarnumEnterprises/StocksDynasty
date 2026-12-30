@@ -660,6 +660,19 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     expect(pledge.ok).toBe(true);
     state = pledge.state;
     expect(state.cashCents).toBe(cashBeforePledge);
+    // Family 6 (Gregory's ruling, Dec 29, 2026): the pledge
+    // travels by post in 1926 — no teletypewriter stands — so it
+    // stands in the book's pending pledges for the week, and the
+    // holding seats unclosed on the confirmation Saturday, with
+    // the pledge-then-call discipline entire from there.
+    expect(state.ventureBook.holdings.length).toBe(0);
+    expect(state.ventureBook.pendingPledges[0]?.ventureID).toBe(
+      "equipment-trust-1926"
+    );
+    expect(state.ventureBook.pendingPledges[0]?.confirmationDate).toBe(
+      "1926-03-20"
+    );
+    state = advanceOneWeek(data, state).state;
     expect(state.ventureBook.holdings[0]?.closed).toBe(false);
     expect(state.ventureBook.holdings[0]?.committedCents).toBe(500000);
 

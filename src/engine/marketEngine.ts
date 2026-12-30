@@ -4844,6 +4844,10 @@ export function applyCarryOn(
   const nextVentureBook: GameState["ventureBook"] = {
     ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
     holdings: [],
+    // A pledge still in the post is the old book's unseated word:
+    // it is discharged with the rest of the old book's debts, and
+    // no confirmation seats it for the reduced firm (Family 6).
+    pendingPledges: [],
   };
 
   // The wage priority is paid first (Decision 105): each broker's
@@ -5855,6 +5859,15 @@ export function ensureFullGameBooks(
   // forward. The realized-gains counter opens at nothing: gains
   // realized before this morning stand inside the firm's cash
   // and cost basis already, and none is reconstructed.
+  // Family 6 — the Messages: a save written before pledges stood
+  // in the post carries no pending pledges on its venture book;
+  // the field seats empty, and nothing else on the book moves.
+  if (next.ventureBook.pendingPledges === undefined) {
+    next = {
+      ...next,
+      ventureBook: { ...next.ventureBook, pendingPledges: [] },
+    };
+  }
   if (
     next.ventureBook.cumulativeFeesCollectedCents === undefined ||
     next.ventureBook.cumulativeOutcomesSettledCents === undefined
