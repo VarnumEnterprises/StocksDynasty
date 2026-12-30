@@ -57,6 +57,10 @@ import {
   reconcileMonthlyBookkeeping,
 } from "./bookkeeping";
 import {
+  blackberryAnsweredClientIds,
+  unattendedOrderWeeks,
+} from "./wireWebsite";
+import {
   acceptCircleMeeting,
   circleInvestorById,
   circleWarmthHandedOn,
@@ -89,6 +93,10 @@ import {
 // door, as the other books' workings are.
 export * from "./instruments";
 export * from "./characters";
+// Family 9 — the Wire and the Website: the client-facing
+// branch's workings stand in wireWebsite.ts, re-exported at
+// the same door.
+export * from "./wireWebsite";
 import {
   ASSISTANT_SUCCESSIONS,
   CHARACTER_PRESETS,
@@ -1006,6 +1014,7 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind?: string;
       headline?: string;
       body?: string;
+      companies?: unknown;
     };
     let date: NewsItem["date"] | null = null;
     if (typeof item.date === "string") {
@@ -1020,6 +1029,16 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind: item.kind === "company" ? "company" : "market",
       headline: typeof item.headline === "string" ? item.headline : "",
       body: typeof item.body === "string" ? item.body : "",
+      // The companies the dispatch names, carried through the
+      // load (Family 7 — the Reading Machine): the deck file
+      // has always carried them, and the reading machine's
+      // first pass reads a company dispatch at the desk whose
+      // book carries the name.
+      companies: Array.isArray(item.companies)
+        ? item.companies.filter(
+            (c): c is string => typeof c === "string" && c.length > 0
+          )
+        : [],
     });
   }
   return { packID, items };
@@ -1505,6 +1524,87 @@ export function getPriceQuoteOnDate(
   };
 }
 
+/* ==================== THE TAPE'S LAG (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026) ==================== */
+
+/**
+ * Whether the paper tape runs late on a morning: the crowded
+ * weeks of the 1929 break — the game's own crash window, the
+ * standing Saturdays of October 26 through November 30, 1929 —
+ * and never on or after the black-box conversion morning
+ * (January 1, 1930), which retires the lag for every crowded
+ * day after it, the later panics included. Outside the window
+ * the tape stands current and this reads false.
+ */
+export function isTapeLateOn(date: string): boolean {
+  return isCrashPeriod(date) && date < TICKER_BLACK_BOX_CONVERSION_DATE;
+}
+
+/**
+ * The quotation the tape has actually printed by a morning:
+ * on a current morning, the floor's own standing entire; on a
+ * late morning, the last printed standing — the point the tape
+ * had reached before the floor's latest — because that is the
+ * only quotation this desk has seen. Where nothing has printed
+ * before the floor's first point, no tape quotation stands.
+ * Every trade door reads this quote, so an order worked in a
+ * late week fills at the printed figure, as the ruling seats
+ * it; the books' valuations keep reading the floor's standing
+ * through getPriceQuoteOnDate, as they always have.
+ */
+export function getTapePriceQuoteOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string,
+  allowDelistedLookup = false
+): { count: number; unit: PriceUnit } | null {
+  const floor = getPriceQuoteOnDate(
+    data,
+    companyID,
+    date,
+    allowDelistedLookup
+  );
+  if (floor === null || !isTapeLateOn(date)) return floor;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 2) return null;
+  const printed = history[history.length - 2]!;
+  const point = (data.seriesById[companyID] ?? []).find(
+    (pt) => dateObjectToIso(pt.date) === printed.date
+  );
+  return {
+    count: printed.close,
+    unit: point?.unit ?? getPackPriceUnit(data),
+  };
+}
+
+/** The tape's printed price count on a date, or null where no printed quotation stands. */
+export function getTapePriceOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  return getTapePriceQuoteOnDate(data, companyID, date)?.count ?? null;
+}
+
+/**
+ * The printed standing before the tape's printed price: on a
+ * current morning, the ordinary previous standing; on a late
+ * morning, the point before the printed one, so the folio's
+ * change column reads print against print.
+ */
+export function getPreviousTapePriceBeforeDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  if (!isTapeLateOn(date)) {
+    return getPreviousPriceBeforeDate(data, companyID, date);
+  }
+  if (getPriceQuoteOnDate(data, companyID, date) === null) return null;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 3) return null;
+  return history[history.length - 3]!.close;
+}
+
 export function getPreviousPriceBeforeDate(
   data: LoadedEraData,
   companyID: string,
@@ -1601,6 +1701,30 @@ export function getPublishedNews(
   }
   items.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
   return items;
+}
+
+/** Whether the Dow Jones Broad Tape stands in the office: the news wire taken and standing in the technology book. */
+export function broadTapeHeld(state: GameState): boolean {
+  return techHoldingFor(state.techTree, "dow-jones-broad-tape") !== null;
+}
+
+/**
+ * The Morning Paper's dispatches as this desk receives them
+ * (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026):
+ * with the Broad Tape standing, the paper carries the full
+ * wire — every dispatch in its depth, as the packs carry it.
+ * Without the tape, the paper carries the headlines alone;
+ * the firm's own reporting (the week's notices, the Exchange
+ * Bulletins, the standings) stands apart from the wire and
+ * prints entire either way.
+ */
+export function getPaperDispatches(
+  data: LoadedEraData,
+  state: GameState
+): Array<NewsItem & { isoDate: string }> {
+  const items = getPublishedNews(data, state.currentDate);
+  if (broadTapeHeld(state)) return items;
+  return items.map((item) => ({ ...item, body: "" }));
 }
 
 export function getActivePackEvents(
@@ -2210,7 +2334,7 @@ export function previewFirmTrade(
     };
   }
 
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       companyID,
@@ -2299,7 +2423,7 @@ export function getMaxAffordableShares(
   state: GameState,
   companyID: string
 ): number {
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null || priceQuote.count <= 0 || state.cashCents <= 0)
     return 0;
   const priceCount = priceQuote.count;
@@ -2342,7 +2466,7 @@ export function executeFirmTrade(
 
   const company = data.companiesById[companyID];
   const label = company?.eraAbbreviation ?? company?.name ?? companyID;
-  const executedQuote = getPriceQuoteOnDate(
+  const executedQuote = getTapePriceQuoteOnDate(
     data,
     companyID,
     state.currentDate
@@ -2987,7 +3111,21 @@ export function advanceOneWeek(
     openingDate,
     fromDate,
     toDate,
-    applyActionsToBook
+    applyActionsToBook,
+    {
+      // Family 9 (Gregory's rulings, Dec 29, 2026): the portal's
+      // longer unattended-order window (Item 2), and the
+      // accounts a BlackBerry answers inside an event week,
+      // whose unattended clock does not run (Item 6).
+      unattendedOrderWeeks: unattendedOrderWeeks(state),
+      holdOrderAgingClientIds: blackberryAnsweredClientIds(
+        data,
+        state,
+        fromDate,
+        toDate,
+        rosterOf(state).brokers.map((b) => b.id)
+      ),
+    }
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
@@ -4635,7 +4773,7 @@ export function placeKeyClientTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4746,7 +4884,7 @@ export function placeCircleMemberTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4797,9 +4935,9 @@ export function askCircleCounsel(
     investorId,
     ask,
     companyID,
-    (id) => getPriceQuoteOnDate(data, id, state.currentDate),
+    (id) => getTapePriceQuoteOnDate(data, id, state.currentDate),
     (id, shares) => {
-      const quote = getPriceQuoteOnDate(data, id, state.currentDate);
+      const quote = getTapePriceQuoteOnDate(data, id, state.currentDate);
       return quote
         ? settleWholeTransactionCents(quote.count, shares, quote.unit)
         : null;
@@ -4836,7 +4974,7 @@ export function workCircleCounsel(
       message: "The company his counsel named is not quoted on the board today.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(
+  const priceQuote = getTapePriceQuoteOnDate(
     data,
     offer.companyID,
     state.currentDate

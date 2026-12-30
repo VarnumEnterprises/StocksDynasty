@@ -1,4 +1,5 @@
 import { ERA1_COUNSEL_BANKS } from "../data/counselBanks";
+import { blackberryCoversBroker, isEventWeek } from "./wireWebsite";
 import { getClientClosingIsoDate, getStandingWord } from "./clientBook";
 import type { BookActionApplier } from "./clientBook";
 import {
@@ -2071,6 +2072,16 @@ export function reconcileCircleStep(
 
   // 3. Counsel expiry: a counsel unfollowed past its fortnight
   // lapses at its expiry morning, and the neglect lands there.
+  // One stay stands against the lapse (Family 9, Item 6 —
+  // Gregory's ruling, Dec 29, 2026): in an event week, a member
+  // whose serving broker carries a BlackBerry is answered
+  // inside the week, so a counsel whose fortnight would run out
+  // in that week does not lapse in it — its expiry morning
+  // moves out one week and is judged again on the next. The
+  // counsel's own record carries the moved morning, which is
+  // where the stay reads.
+  const eventWeek = isEventWeek(data, fromDate, toDate);
+  const staffBrokerIds = rosterOf(state).brokers.map((b) => b.id);
   for (const member of [...circle.members]) {
     if (member.account.closedDate !== null) continue;
     const investor = circleInvestorById(data, member.investorId);
@@ -2079,6 +2090,24 @@ export function reconcileCircleStep(
     for (const offer of member.counsels) {
       if (offer.followedOn !== null || offer.ignoredOn !== null) continue;
       if (offer.expiresOn > toDate) continue;
+      if (
+        eventWeek &&
+        blackberryCoversBroker(
+          state,
+          brokerIdOfAccount(member.account),
+          staffBrokerIds
+        )
+      ) {
+        nextMember = {
+          ...nextMember,
+          counsels: nextMember.counsels.map((c) =>
+            c.id === offer.id
+              ? { ...c, expiresOn: addDaysIso(toDate, 7) }
+              : c
+          ),
+        };
+        continue;
+      }
       nextMember = {
         ...nextMember,
         counsels: nextMember.counsels.map((c) =>
