@@ -2,10 +2,11 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 219
+Files in this index: 220
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-29 | [TECH-REMEDY-FAMILY4-2026-12-29-v1.md](TECH-REMEDY-FAMILY4-2026-12-29-v1.md) | Tech Remedy Family 4 — The Bookkeeping Machines Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY9-2026-12-29-v1.md](TECH-REMEDY-FAMILY9-2026-12-29-v1.md) | Tech Remedy Family 9 — The Wire and the Website Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY2-2026-12-29-v1.md](TECH-REMEDY-FAMILY2-2026-12-29-v1.md) | Tech Remedy Family 2 — The Ticker Chain (built Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY7-2026-12-29-v1.md](TECH-REMEDY-FAMILY7-2026-12-29-v1.md) | Tech Remedy Family 7 — The Reading Machine, Built (Dec 29, 2026) |
