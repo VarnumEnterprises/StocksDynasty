@@ -14,7 +14,10 @@ import {
 import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
 import { getAssistantReport } from "../../engine/assistantReport";
 import { getReadingMachineReadings } from "../../engine/readingMachine";
-import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
+import {
+  getOpenVentureCirculars,
+  getStandingVentureElections,
+} from "../../engine/offeringsAndVentures";
 import {
   KEY_CLIENTS_PER_BROKER,
   brokerIdOfPooled,
@@ -110,14 +113,18 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   const netWorth = getNetWorthCents(data, state);
   const transLuxReady = isTransLuxAvailable(state);
   // The tray reads the real books alone (Step 2): signed key-client
-  // orders standing in the Client Book, plus open venture circulars.
+  // orders standing in the Client Book, plus open venture circulars,
+  // plus any venture election standing unanswered on the Venture
+  // Desk (Gregory's ruling, Dec 29, 2026) — the tray's own count,
+  // restated on her desk.
   const pendingTrayItems =
     getPendingKeyClientOrdersCount(state.clientBook) +
     getOpenVentureCirculars(
       data.ventureCatalog,
       state.ventureBook,
       state.currentDate
-    ).length;
+    ).length +
+    getStandingVentureElections(data, state.ventureBook).length;
 
   // The staff, in her state-of-the-house answer (Decision 34;
   // the reference build's own gain to that answer): the roster
