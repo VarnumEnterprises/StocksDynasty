@@ -8,6 +8,13 @@ tech advances." Gregory set the timing the same day: the
 report builds as the capstone, after the eleven remedy
 families land. Built on develop as it stood with all eleven
 in. PR #42 into develop; merged on green CI. Main untouched.
+One merge resolution en route: develop carried PR #40 (the
+standing-alone strikes) and PR #41 (the Decision 263 brief)
+in while this build stood in flight — the only conflict was
+the lane-records INDEX, resolved keeping both sides entire,
+with the count reconciled at 229 and Family 1's report row,
+which stood in the directory without one, seated in its
+place.
 
 ## What stands
 
