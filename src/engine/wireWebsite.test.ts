@@ -571,3 +571,65 @@ describe("Family 9, Item 6 — the BlackBerry", () => {
     expect(lapsed.circle!.members[0]!.account.standing).toBeLessThan(80);
   }, 120000);
 });
+
+/* ---------- Bug Sweep 2, A-6: the estimates window across an era seam ---------- */
+
+describe("Bug Sweep 2, A-6 — the trailing window across an era seam", () => {
+  const dividend = (year: number, month: number, day: number, eighths: number) => ({
+    date: { year, month, day },
+    kind: "cashDividend" as const,
+    ratioNumerator: null,
+    ratioDenominator: null,
+    cashPerShareEighthsOfCent: eighths,
+    successorCompanyID: null,
+    newName: null,
+    verification: "",
+    note: "",
+  });
+
+  function seamData(segments: LoadedEraData["eraSegments"]): LoadedEraData {
+    return {
+      ...centuryData,
+      eraSegments: segments,
+      dates: ["1980-01-05", "1985-03-02"],
+      actionsById: {
+        "seam-company": [
+          // Declared late in the earlier era, inside the
+          // trailing window of 1985-03-02; and once inside the
+          // later segment.
+          dividend(1982, 6, 5, 2400),
+          dividend(1984, 6, 2, 2400),
+        ],
+      },
+    } as LoadedEraData;
+  }
+
+  it("reads the chained record entire across the seam where the handed data carries both eras", () => {
+    const chained = seamData([
+      { era: 4, packID: "a", firstDate: "1970-01-03", lastDate: "1982-12-25", priceUnit: "eighths" },
+      { era: 5, packID: "b", firstDate: "1983-01-01", lastDate: "1999-12-25", priceUnit: "eighths" },
+    ]);
+    const state = stateAt(centuryData, "1985-03-02", [
+      holding("research-distribution"),
+    ]);
+    const estimate = streetEstimateFor(chained, state, "seam-company");
+    expect(estimate).not.toBeNull();
+    // Both dividends stand in the window: (2400 + 2400) / 8 / 3
+    // = 200 cents a year — the pre-seam declaration included.
+    expect(estimate!.trailingDividendCentsPerShare).toBe(200);
+  });
+
+  it("stands silent where the handed data begins inside the window — no partial figure from the in-segment part alone", () => {
+    const segmentOnly = seamData([
+      { era: 5, packID: "b", firstDate: "1983-01-01", lastDate: "1999-12-25", priceUnit: "eighths" },
+    ]);
+    const state = stateAt(centuryData, "1985-03-02", [
+      holding("research-distribution"),
+    ]);
+    // The in-segment record alone would figure 100 cents a
+    // year; the window's earlier part is not in the handed
+    // data, so the line does not stand at all.
+    expect(streetEstimateFor(segmentOnly, state, "seam-company")).toBeNull();
+    expect(streetEstimateLine(segmentOnly, state, "seam-company")).toBeNull();
+  });
+});

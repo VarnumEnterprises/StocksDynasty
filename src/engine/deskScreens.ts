@@ -295,6 +295,14 @@ export interface DeskLine {
   pooledStanding: DeskClientStanding | null;
   wireNews: DeskWireNewsItem[];
   wireMessages: string[];
+  /**
+   * Of the wire's messages, how many the wire brought this
+   * week: rival occasions dated in the week, and circle
+   * counsel dealt in the week. Standing counsel dealt earlier
+   * still prints in wireMessages at the desk; it is not
+   * counted as brought this week (Bug Sweep 2, D-4).
+   */
+  wireMessagesBroughtThisWeek: number;
 }
 
 /** How many of the week's settled entries the book of the day prints before it names the rest as a count. */
@@ -397,6 +405,7 @@ export function deskLineFor(
   // the inheritance ledger in its own phrasing.
   const wireNews: DeskWireNewsItem[] = [];
   const wireMessages: string[] = [];
+  let wireMessagesBroughtThisWeek = 0;
   if (seat.wire) {
     for (const item of getPublishedNews(data, state.currentDate)) {
       if (item.isoDate <= state.previousDate) break;
@@ -406,12 +415,31 @@ export function deskLineFor(
     const circle = state.circle;
     if (circle) {
       for (const member of circle.members) {
+        // Counsel prints for standing members only: a member
+        // who has left the circle (his account closed) keeps
+        // his record, but his counsel no longer stands on the
+        // wire (Bug Sweep 2, D-U5 — the exit settles the
+        // account and does not clear a standing counsel, so
+        // the departed state is reachable and is read here).
+        if (member.account.closedDate !== null) continue;
         const counsel = standingCounselOf(member);
         if (!counsel) continue;
         const investor = circleInvestorById(data, member.investorId);
         wireMessages.push(
           `${investor?.name ?? member.investorId} (counsel standing since ${formatDateMedium(counsel.dealtOn)}): ${counsel.text}`
         );
+        // Brought this week, windowed by the counsel record's
+        // own morning (its dealtOn), the way the rival
+        // inheritances below are windowed by theirs: counsel
+        // dealt in the week that ends this morning counts; a
+        // record carrying no morning counts as brought in no
+        // week (Bug Sweep 2, D-4).
+        if (
+          counsel.dealtOn > state.previousDate &&
+          counsel.dealtOn <= state.currentDate
+        ) {
+          wireMessagesBroughtThisWeek += 1;
+        }
       }
     }
     for (const entry of state.rivals.inheritances) {
@@ -424,6 +452,7 @@ export function deskLineFor(
       wireMessages.push(
         `${house} — ${rivalInheritanceOccasionLine(entry.kind)}: ${entry.subjectName}, ${formatDateMedium(entry.date)}.`
       );
+      wireMessagesBroughtThisWeek += 1;
     }
   }
 
@@ -436,5 +465,6 @@ export function deskLineFor(
     pooledStanding,
     wireNews,
     wireMessages,
+    wireMessagesBroughtThisWeek,
   };
 }

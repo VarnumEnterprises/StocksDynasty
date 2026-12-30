@@ -339,3 +339,128 @@ describe("The Assistant's Report — her recommendations", () => {
     expect(rec!.text).toContain("$125.00");
   });
 });
+
+describe("Bug Sweep 2 — Sub-Build B regressions", () => {
+  it("B-2: the wire depth line reads the channel's real gate — an account opened under the old gate, with no website standing, is not counted", () => {
+    const base = foundedState();
+    const account = base.clientBook.keyClients[0]!;
+    const openedUnderOldGate: GameState = {
+      ...base,
+      previousDate: "1996-01-27",
+      currentDate: "1996-02-03",
+      clientBook: {
+        ...base.clientBook,
+        keyClients: base.clientBook.keyClients.map((a, i) =>
+          i === 0 ? { ...a, wireOpenedOn: "1996-02-03" } : a
+        ),
+      },
+      techTree: {
+        holdings: [techHolding("internet-connection")],
+      },
+    };
+    expect(account.wireOpenedOn ?? null).toBeNull();
+    const noWebsite = getAssistantReport(centuryData, openedUnderOldGate);
+    expect(
+      noWebsite.depthLines.find((l) => l.seat === "The Wire")
+    ).toBeUndefined();
+
+    const withWebsite = getAssistantReport(centuryData, {
+      ...openedUnderOldGate,
+      techTree: {
+        holdings: [
+          techHolding("internet-connection"),
+          techHolding("firm-website"),
+        ],
+      },
+    });
+    const line = withWebsite.depthLines.find((l) => l.seat === "The Wire");
+    expect(line).toBeDefined();
+    expect(line!.text).toContain("1 client's wire account stands open");
+  });
+
+  it("B-3/D-3: her tray line counts the standing Peru election — it does not say nothing stands waiting", () => {
+    const peru = centuryData.ventureCatalog.find(
+      (v) => v.id === "republic-of-peru"
+    )!;
+    const electionStage = peru.stages.find((s) => s.election)!;
+    const holding: VentureHoldingRecord = {
+      ventureID: peru.id,
+      pledgedDate: "1928-03-03",
+      closed: true,
+      committedCents: 100000,
+      paidCents: 100000,
+      owingCents: 0,
+      landedStageIds: [],
+      pendingElectionStageId: electionStage.id,
+      feesCollectedCents: 0,
+      settledOutcomeCents: 0,
+      standingValueCents: 100000,
+      settled: false,
+      carriedForward: false,
+    };
+    const base = foundedState();
+    const report = getAssistantReport(centuryData, {
+      ...base,
+      previousDate: "1953-01-17",
+      currentDate: "1953-01-24",
+      ventureBook: { ...base.ventureBook, holdings: [holding] },
+    });
+    const trayLine = report.summaryLines.find((l) =>
+      l.includes("message tray")
+    )!;
+    expect(trayLine).not.toContain("Nothing stands waiting");
+    expect(trayLine).toMatch(/\d+ items? stands? waiting/);
+  });
+
+  it("B-4: the month's salaries line is wages alone, and the training spend is named as training", () => {
+    const base = foundedState();
+    const trainingEntry = {
+      id: "m5",
+      date: "1926-01-24",
+      category: "training",
+      summary: "A broker's training bought.",
+      cashDeltaCents: -4000,
+    } as unknown as GameState["history"][number];
+    const state: GameState = {
+      ...base,
+      previousDate: "1926-01-30",
+      currentDate: "1926-02-06",
+      history: [
+        {
+          id: "m3",
+          date: "1926-01-22",
+          category: "salary",
+          summary: "Wages paid.",
+          cashDeltaCents: -10000,
+        },
+        trainingEntry,
+      ],
+    };
+    const report = getAssistantReport(centuryData, state);
+    expect(report.kind).toBe("monthly");
+    const monthText = report.monthLines.join(" ");
+    expect(monthText).toContain("paid $100.00 in salaries");
+    expect(monthText).toContain("paid $40.00 in training");
+    expect(monthText).not.toContain("$140.00 in salaries");
+  });
+
+  it("D-8: recommendation 2 names no early settlement — the wages stand first at the next settlement in the standing order", () => {
+    const base = foundedState();
+    const owing: GameState = {
+      ...base,
+      staffing: {
+        ...base.staffing,
+        brokers: base.staffing.brokers.map((b, i) =>
+          i === 0 ? { ...b, salaryOwedCents: 12500 } : b
+        ),
+      },
+    };
+    const rec = getAssistantReport(centuryData, owing).recommendations.find(
+      (r) => r.key === "payroll-owing"
+    )!;
+    expect(rec.text).toContain(
+      "the wages stand first at the next settlement in the standing order"
+    );
+    expect(rec.text).not.toContain("settle it at the next settlement");
+  });
+});

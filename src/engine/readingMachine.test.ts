@@ -278,3 +278,43 @@ describe("Family 7 — the Reading Machine's first pass", () => {
     expect(drawer).toContain("reading-machine-box");
   });
 });
+
+describe("Bug Sweep 2 — D-12: no composed fallback reading", () => {
+  it("renders no reading for a filing whose register note stands empty", () => {
+    const state = morningState({
+      previousDate: "2023-12-02",
+      currentDate: "2023-12-09",
+      seats: 1,
+      firmHoldings: {
+        "harbor-payments": { shares: 100, totalCostBasisCents: 240000 },
+      },
+    });
+    const data: LoadedEraData = {
+      ...centuryData,
+      actionsById: {
+        ...centuryData.actionsById,
+        "harbor-payments": [
+          {
+            date: { year: 2023, month: 12, day: 9 },
+            kind: "cashDividend",
+            ratioNumerator: null,
+            ratioDenominator: null,
+            cashPerShareEighthsOfCent: 259,
+            successorCompanyID: null,
+            newName: null,
+            verification: "",
+            note: "",
+          },
+        ],
+      },
+    };
+    const desks = getReadingMachineReadings(data, state);
+    const readings = desks.flatMap((d) => d.readings);
+    expect(
+      readings.filter((r) => r.documentKind === "filing")
+    ).toEqual([]);
+    expect(
+      readings.some((r) => r.summary === "Recorded on the register.")
+    ).toBe(false);
+  });
+});

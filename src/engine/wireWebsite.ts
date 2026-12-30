@@ -451,6 +451,26 @@ export function streetEstimateFor(
   if (today < IBES_COLLECTING_FROM) return null;
   const actions = data.actionsById[companyId] ?? [];
   const windowStart = `${Number(today.slice(0, 4)) - 3}${today.slice(4)}`;
+  // The window entire must stand in the handed data (Bug
+  // Sweep 2, A-6). The century chain's index (indexCenturyData)
+  // merges every era's actions into the one actionsById, so
+  // across an era seam the chained record IS reachable and is
+  // read entire. A handed set that begins inside the trailing
+  // window — a single era segment standing alone, whose first
+  // morning falls after the window opens — cannot show the
+  // window's earlier part, and no partial figure may stand in
+  // its place: the line stands silent there. That is a
+  // standing limit of a segment-handed reading, stated here
+  // rather than papered over with a part-window figure.
+  const coverageStart =
+    data.eraSegments.reduce<string | null>(
+      (earliest, segment) =>
+        earliest === null || segment.firstDate < earliest
+          ? segment.firstDate
+          : earliest,
+      null
+    ) ?? data.dates[0] ?? null;
+  if (coverageStart !== null && windowStart < coverageStart) return null;
   let trailingEighthsOfCent = 0;
   let declared = 0;
   for (const action of actions) {
