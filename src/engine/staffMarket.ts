@@ -1,5 +1,5 @@
 import { getRosterRecordById } from "./clientBook";
-import { formatMoney } from "./formatting";
+import { formatDateMedium, formatMoney } from "./formatting";
 import {
   SKILL_MAX_LEVEL,
   brokerIdOfAccount,
@@ -186,12 +186,11 @@ export function serviceLevelForWeeks(serviceWeeks: number): number {
   );
 }
 
-/** A broker's standing grade as the market keeps it: the higher of the service road's grade and the grades training bought, never above the market's highest. */
+/** A broker's standing grade as the market keeps it: the higher of the stored grade and the service road's grade, never above the market's highest. The stored grade already carries every grade training bought — the purchase writes it at the act — so trainedLevels, which counts the grades training bought and nothing else (Bug Sweep 2, B-7), is not a third road into the grade. */
 function effectiveSkillLevel(broker: StaffBroker): number {
   return Math.max(
     skillLevelOf(broker),
-    serviceLevelForWeeks(broker.serviceWeeks ?? 0),
-    Math.min(SKILL_MAX_LEVEL, broker.trainedLevels ?? 0)
+    serviceLevelForWeeks(broker.serviceWeeks ?? 0)
   );
 }
 
@@ -268,7 +267,11 @@ export function trainBroker(
   const entry: LedgerEntry = {
     id: `training-${broker.id}-${state.currentDate}-to-${nextLevel}`,
     date: state.currentDate,
-    category: "salary",
+    // A training purchase is not a wage (Bug Sweep 2, B-4):
+    // it writes under its own category, so no reader of the
+    // salary category — the payroll's own entries alone —
+    // ever sums it into salaries paid.
+    category: "training",
     summary: `Training for ${broker.name}: the firm paid ${formatMoney(cost)} for the schooling that completes a grade of seasoning, and the broker stands ${brokerSkillWord(nextLevel)} from it.`,
     cashDeltaCents: -cost,
   };
@@ -285,7 +288,20 @@ export function trainBroker(
         ...staffing,
         brokers: staffing.brokers.map((entry) =>
           entry.id === brokerId
-            ? { ...entry, trainedLevels: nextLevel, skillLevel: nextLevel }
+            ? {
+                ...entry,
+                // trainedLevels counts the grades training
+                // bought, and only those (Bug Sweep 2, B-7):
+                // this purchase bought the one grade, so the
+                // count rises by one, whatever the service
+                // road had already earned toward the grade the
+                // broker now stands at. The grade itself stands
+                // on skillLevel, exactly as before, so the
+                // broker's effective level is unchanged by the
+                // field's correction.
+                trainedLevels: (entry.trainedLevels ?? 0) + 1,
+                skillLevel: nextLevel,
+              }
             : entry
         ),
       },
@@ -321,6 +337,18 @@ export function meetBrokerDemand(
       state,
       ok: false,
       message: "No such broker stands on the roster.",
+    };
+  }
+  if (broker.isHeadBroker) {
+    // The head broker stands outside the market entire (Bug
+    // Sweep 2, B-U2): no demand is ever dealt to that desk, and
+    // no answer — meeting or refusing — may settle on its line,
+    // whatever a save carries written there.
+    return {
+      state,
+      ok: false,
+      message:
+        "The head broker is the house itself: no demand stands on that desk for the house to meet.",
     };
   }
   const demand = broker.standingDemand ?? null;
@@ -589,6 +617,19 @@ export function refuseBrokerDemand(
       message: "No such broker stands on the roster.",
     };
   }
+  if (broker.isHeadBroker) {
+    // The head-broker guard (Bug Sweep 2, B-U2): a refusal
+    // settles a departure entire, and the head broker's line
+    // may never be struck by one — the market deals no demand
+    // to that desk, and this act answers none that a save
+    // carries written there.
+    return {
+      state,
+      ok: false,
+      message:
+        "The head broker is the house itself: no demand stands on that desk for the house to refuse.",
+    };
+  }
   if (!broker.standingDemand) {
     return {
       state,
@@ -689,10 +730,13 @@ export function reconcileStaffMarket(
       return {
         ...broker,
         serviceWeeks,
+        // The stored grade and the service road's grade: the
+        // stored grade already carries the grades training
+        // bought (the purchase writes it), and trainedLevels
+        // counts those grades rather than naming one (B-7).
         skillLevel: Math.max(
           skillLevelOf(broker),
-          serviceLevelForWeeks(serviceWeeks),
-          Math.min(SKILL_MAX_LEVEL, broker.trainedLevels ?? 0)
+          serviceLevelForWeeks(serviceWeeks)
         ),
       };
     }),
@@ -772,7 +816,7 @@ export function reconcileStaffMarket(
       notices.push({
         date: toDate,
         kind: "client",
-        text: `A Demand at the Desk — ${broker.name} has an offer from ${demand.houseName} at ${formatMoney(demanded)} a week, and asks the house to meet it. The demand stands on the Staffing tab until ${deadlineDate}; unanswered at that morning, the offer is taken.`,
+        text: `A Demand at the Desk — ${broker.name} has an offer from ${demand.houseName} at ${formatMoney(demanded)} a week, and asks the house to meet it. The demand stands on the Staffing tab until ${formatDateMedium(deadlineDate)}; unanswered at that morning, the offer is taken.`,
       });
       return { ...broker, standingDemand: demand };
     }),

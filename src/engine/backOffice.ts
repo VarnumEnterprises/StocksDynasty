@@ -1,3 +1,4 @@
+import { techNodeById } from "../data/techTree";
 import { formatMoney } from "./formatting";
 import { firmSeedFor, variationHash } from "./staffing";
 import { techHoldingFor } from "./techTree";
@@ -124,6 +125,23 @@ export function processingCapacityHeld(state: GameState): boolean {
     (id) => techHoldingFor(state.techTree, id) !== null
   );
 }
+
+/**
+ * The first morning any processing capacity stands in the
+ * register to be held at all: the Firm's Own Computer's own
+ * register morning (1930-01-01 in src/data/techTree.ts, the
+ * earliest of the shape's three forms). Before that morning
+ * no firm could hold a machine, a bureau, or rented capacity
+ * for the plain reason that none yet exists — and the
+ * backlog's notice in such a week must say so, rather than
+ * fault the firm for holding none (Bug Sweep 2, Item 29:
+ * 1929 stands in the strained set entire, and its notice
+ * stands honest about the remedy's absence).
+ */
+export const FIRST_PROCESSING_CAPACITY_DATE: string =
+  PROCESSING_CAPACITY_NODE_IDS.map(
+    (id) => techNodeById(id)?.availableFrom ?? "9999-12-31"
+  ).sort()[0] ?? "9999-12-31";
 
 /** The records archive's register id: the tree's records gate. */
 export const WORM_ARCHIVE_NODE_ID = "worm-email-archive";
@@ -275,9 +293,19 @@ export function reconcileBacklogWeek(args: {
     if (book.pendingSettlementCents !== 0) {
       book.backlogWeeks += 1;
       const crisis = isPaperworkCrisisDate(toDate);
+      // Item 29: in a strained week before the first capacity
+      // morning, the want is not the firm's — no capacity yet
+      // exists that any firm could hold — and the notice says
+      // that plainly. In later strained weeks the standing
+      // wording stands: the capacity exists, and the firm
+      // holds none of it.
+      const capacitySentence =
+        toDate < FIRST_PROCESSING_CAPACITY_DATE
+          ? `No machine, no bureau, and no rented capacity yet exists that a firm could hold to clear a week like this one.`
+          : `The firm holds no machine, no bureau, and no rented capacity to clear a week like this one with.`;
       const text = crisis
-        ? `The paperwork crisis stands over the back office: the week's settlements are struck on the book, and ${formatMoney(book.pendingSettlementCents)} stands over in the backlog, the money not landed. The Street's paper is more than a hand office can clear — the firm holds no machine, no bureau, and no rented capacity to clear it with.`
-        : `The week's volume stands over the back office: the settlements are struck on the book, and ${formatMoney(book.pendingSettlementCents)} stands over in the backlog, the money not landed. The firm holds no machine, no bureau, and no rented capacity to clear a week like this one with.`;
+        ? `The paperwork crisis stands over the back office: the week's settlements are struck on the book, and ${formatMoney(book.pendingSettlementCents)} stands over in the backlog, the money not landed. The Street's paper is more than a hand office can clear — ${capacitySentence.charAt(0).toLowerCase()}${capacitySentence.slice(1)}`
+        : `The week's volume stands over the back office: the settlements are struck on the book, and ${formatMoney(book.pendingSettlementCents)} stands over in the backlog, the money not landed. ${capacitySentence}`;
       notices.push({ date: toDate, kind: "event", text });
       entries.push({
         id: `backlog-${toDate}`,

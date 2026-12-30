@@ -890,8 +890,8 @@ export function reconcileClientBookStep(
     const capacity = telephoneWeeklyCapacity(options?.techTree);
     for (const [date, group] of arrivalsByDate) {
       const { taken, turnedAway } = telephoneFlowDecision(group, capacity);
+      let seatedInGroup = 0;
       for (const { spec, index } of taken) {
-        telephoneTakenCount += 1;
         const acct = nextClients[index]!;
         const rec = getRosterRecordById(roster, acct.id);
         if (!rec) continue;
@@ -907,6 +907,12 @@ export function reconcileClientBookStep(
           (acct.holdings[spec.companyID]?.shares ?? 0) >= spec.shares;
 
         if (company && isListed && hasSharesForSell) {
+          // The call counts as taken only where it seats
+          // (Bug Sweep 2, A-3): a slip that fails the checks
+          // above seats nothing, and the week's count and its
+          // notice words must agree with the book.
+          telephoneTakenCount += 1;
+          seatedInGroup += 1;
           const newOrder: ClientOrder = {
             id: `cb-ord-${acct.id}-${spec.date}`,
             date: spec.date,
@@ -942,15 +948,18 @@ export function reconcileClientBookStep(
         );
         if (turned) telephoneTurnedAway.push(turned);
       }
-      if (group.length > 0) {
-        const takenWord = taken.length === 1 ? "call" : "calls";
+      if (group.length > 0 && turnedAway.length === 0 && seatedInGroup > 0) {
+        // The summary stands only where no order was turned
+        // away (Bug Sweep 2, D-20): a turned-away order is
+        // announced once, by the weekly chain's per-order
+        // notice for the same event, and this book's summary
+        // does not announce it a second time in the same
+        // week's notices.
+        const takenWord = seatedInGroup === 1 ? "call" : "calls";
         notices.push({
           date,
           kind: "client",
-          text:
-            turnedAway.length === 0
-              ? `The telephone took ${taken.length} ${takenWord} this week, and the orders that came by it stand on the book.`
-              : `The telephone took ${taken.length} ${takenWord} this week; ${turnedAway.length} more ${turnedAway.length === 1 ? "order" : "orders"} came while every line stood engaged and went to another house.`,
+          text: `The telephone took ${seatedInGroup} ${takenWord} this week, and the orders that came by it stand on the book.`,
         });
       }
     }
