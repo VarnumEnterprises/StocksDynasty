@@ -323,9 +323,19 @@ function workFirmBuy(
   );
   if (budgetCents <= 0) return null;
 
-  const firmNames = heldNames(working.holdings);
+  // The routing line's reservation (Family 8, ruling 6): a
+  // name under a standing instruction is the house machine's
+  // to work, and a broker's hand leaves it alone on the firm
+  // book — the machine obeys the player's rule on that name,
+  // and two hands on one name would make the rule a fiction.
+  const instructed = new Set(
+    (working.standingInstructions ?? []).map((i) => i.companyID)
+  );
+  const firmNames = heldNames(working.holdings).filter(
+    (id) => !instructed.has(id)
+  );
   const boardNames = Object.keys(data.companiesById).filter(
-    (id) => !firmNames.includes(id)
+    (id) => !firmNames.includes(id) && !instructed.has(id)
   );
   for (const tier of [firmNames, boardNames]) {
     const ordered = dealtOrder(
@@ -524,7 +534,15 @@ export function reconcileBrokerAutonomy(
     // stands, else one buy.
     if (brokerWorksFirmBook(broker)) {
       let firmBudget = BROKER_FIRM_ORDERS_PER_WEEK;
-      const firmPositions = heldNames(working.holdings).sort();
+      // The routing line's reservation (Family 8, ruling 6),
+      // on the sell side as on the buy: an instructed name is
+      // the machine's to work, soured or not.
+      const instructed = new Set(
+        (working.standingInstructions ?? []).map((i) => i.companyID)
+      );
+      const firmPositions = heldNames(working.holdings)
+        .sort()
+        .filter((id) => !instructed.has(id));
       for (const companyID of firmPositions) {
         if (firmBudget <= 0) break;
         const position = working.holdings[companyID];

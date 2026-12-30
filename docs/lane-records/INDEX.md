@@ -2,10 +2,11 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 216
+Files in this index: 217
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-29 | [TECH-REMEDY-FAMILY8-2026-12-29-v1.md](TECH-REMEDY-FAMILY8-2026-12-29-v1.md) | Tech Remedy Family 8 Build — The Routing Line (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-WALK-2026-12-29-v1.md](TECH-REMEDY-WALK-2026-12-29-v1.md) | Tech Remedy Walk — Rulings (opened Dec 29, 2026) |
 | 2026-12-29 | [TECH-BENEFIT-AUDIT-2026-12-29-v1.md](TECH-BENEFIT-AUDIT-2026-12-29-v1.md) | Tech Benefit Audit — Every Purchasable Technology Against the Principle (Dec 29, 2026) |
 | 2026-12-29 | [STAFF-ACTIVITY-INVESTIGATION-2026-12-29-v1.md](STAFF-ACTIVITY-INVESTIGATION-2026-12-29-v1.md) | Staff Activity Investigation — Dec 29, 2026 |

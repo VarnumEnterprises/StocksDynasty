@@ -43,6 +43,14 @@ import {
   type InstrumentResult,
 } from "../../engine/marketEngine";
 import { negotiatedRatesStanding } from "../../engine/commissions";
+import { techHoldingFor } from "../../engine/techTree";
+import {
+  ALGO_NODE_ID,
+  INSTINET_NODE_ID,
+  isBlockOrder,
+  standingInstructionsOf,
+  type OrderRoute,
+} from "../../engine/routingLine";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
@@ -65,8 +73,16 @@ interface TradeModalProps {
   onExecuteTrade: (
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => void;
+  /** The standing instructions' doors (Family 8 — the Routing Line): the player's own acts on the house machine's book. */
+  onSetStandingInstruction?: (
+    companyID: string,
+    kind: "accumulate" | "distribute",
+    targetShares: number
+  ) => void;
+  onCancelStandingInstruction?: (instructionId: string) => void;
   onInstrumentCall: (
     call: (
       d: LoadedEraData,
@@ -88,6 +104,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   initialCompanyId,
   drawerOpen,
   onExecuteTrade,
+  onSetStandingInstruction,
+  onCancelStandingInstruction,
   onInstrumentCall,
   onAdvanceCalendar,
   onChangeStepMode,
@@ -115,6 +133,16 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [sharesInput, setSharesInput] = useState<string>("25");
+
+  // Family 8 — the Routing Line: the road the firm ticket
+  // travels (the floor, or the crossing for a block where the
+  // house holds Instinet), and the standing instruction the
+  // player may set on the name in view.
+  const [route, setRoute] = useState<OrderRoute>("floor");
+  const [instructionKind, setInstructionKind] = useState<
+    "accumulate" | "distribute"
+  >("accumulate");
+  const [instructionTarget, setInstructionTarget] = useState<string>("500");
 
   // Step 10 — Instruments: the desks' own ticket state.
   const [optExpiryKey, setOptExpiryKey] = useState<string>("");
@@ -144,9 +172,34 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const parsedShares = Math.max(0, Math.floor(Number(sharesInput) || 0));
   const heldShares = state.holdings[selectedId]?.shares ?? 0;
 
+  // The crossing stands only where the order is a block and
+  // the house holds the network; every other ticket reads the
+  // floor, whatever the toggle last stood at.
+  const instinetHeld = techHoldingFor(state.techTree, INSTINET_NODE_ID) !== null;
+  const crossAvailable = instinetHeld && isBlockOrder(parsedShares);
+  const effectiveRoute: OrderRoute = crossAvailable ? route : "floor";
+
   const preview = useMemo(
-    () => previewFirmTrade(data, state, selectedId, side, parsedShares),
-    [data, state, selectedId, side, parsedShares]
+    () =>
+      previewFirmTrade(
+        data,
+        state,
+        selectedId,
+        side,
+        parsedShares,
+        effectiveRoute
+      ),
+    [data, state, selectedId, side, parsedShares, effectiveRoute]
+  );
+
+  const algoHeld = techHoldingFor(state.techTree, ALGO_NODE_ID) !== null;
+  const standingInstructions = standingInstructionsOf(state);
+  const selectedInstruction = selectedId
+    ? (standingInstructions.find((i) => i.companyID === selectedId) ?? null)
+    : null;
+  const parsedInstructionTarget = Math.max(
+    0,
+    Math.floor(Number(instructionTarget) || 0)
   );
 
   const maxAffordable = useMemo(
@@ -212,7 +265,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!preview.valid || !selectedId) return;
-    onExecuteTrade(selectedId, side, parsedShares);
+    onExecuteTrade(selectedId, side, parsedShares, effectiveRoute);
   };
 
   // ---- Step 10 — Instruments: the desks standing on this morning ----
@@ -653,6 +706,42 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 </div>
               </div>
 
+              {crossAvailable && (
+                <div
+                  role="group"
+                  aria-label="The road this block travels"
+                  style={{ margin: "0 0 10px", display: "flex", gap: 8 }}
+                >
+                  <button
+                    type="button"
+                    className={`pill-btn ${effectiveRoute === "floor" ? "active" : ""}`}
+                    onClick={() => setRoute("floor")}
+                  >
+                    Work It On The Floor
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${effectiveRoute === "cross" ? "active" : ""}`}
+                    onClick={() => setRoute("cross")}
+                  >
+                    Cross It Off The Floor
+                  </button>
+                </div>
+              )}
+
+              {preview.executionNote && (
+                <p
+                  style={{
+                    margin: "0 0 10px",
+                    fontSize: "0.84rem",
+                    lineHeight: 1.45,
+                    color: "#4b4a56",
+                  }}
+                >
+                  {preview.executionNote}
+                </p>
+              )}
+
               {preview.reason && (
                 <p
                   style={{
@@ -683,6 +772,126 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           )}
         </div>
       </div>
+
+      {/* ==================== FAMILY 8 — THE HOUSE MACHINE (Standing Instructions) ==================== */}
+      {algoHeld && (
+        <section className="folio-panel" style={{ marginTop: 16 }}>
+          <h4>The House Machine — Standing Instructions</h4>
+          <p className="client-bio-para">
+            A standing instruction is your own rule, worked by the
+            machine week by week at the standing prices: gather a name
+            toward a standing of shares, or deal a name down to one.
+            The machine works one order a week on each name, and the
+            week's notices carry its work. A name under an instruction
+            is the machine's to work — a broker assigned to the firm
+            book leaves it alone — and your own hand is never bound
+            by it.
+          </p>
+          {selectedCompany && (
+            <div style={{ marginBottom: 10 }}>
+              {selectedInstruction ? (
+                <p style={{ fontSize: "0.86rem", lineHeight: 1.5 }}>
+                  On{" "}
+                  {getCompanyNameOnDate(data, selectedId, today)} the
+                  machine stands instructed to{" "}
+                  {selectedInstruction.kind === "accumulate"
+                    ? "gather toward"
+                    : "deal down to"}{" "}
+                  a standing of {selectedInstruction.targetShares} shares
+                  (the firm holds {heldShares}).{" "}
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() =>
+                      onCancelStandingInstruction?.(selectedInstruction.id)
+                    }
+                  >
+                    Cancel The Instruction
+                  </button>
+                </p>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span style={{ fontSize: "0.86rem" }}>
+                    On {getCompanyNameOnDate(data, selectedId, today)}:
+                  </span>
+                  <button
+                    type="button"
+                    className={`pill-btn ${instructionKind === "accumulate" ? "active" : ""}`}
+                    onClick={() => setInstructionKind("accumulate")}
+                  >
+                    Gather Toward
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${instructionKind === "distribute" ? "active" : ""}`}
+                    onClick={() => setInstructionKind("distribute")}
+                  >
+                    Deal Down To
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    value={instructionTarget}
+                    onChange={(e) => setInstructionTarget(e.target.value)}
+                    aria-label="The standing of shares the machine works toward"
+                    style={{ width: 90 }}
+                  />
+                  <span style={{ fontSize: "0.86rem" }}>shares</span>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    disabled={
+                      !onSetStandingInstruction ||
+                      (instructionKind === "accumulate" &&
+                        parsedInstructionTarget <= 0)
+                    }
+                    onClick={() =>
+                      onSetStandingInstruction?.(
+                        selectedId,
+                        instructionKind,
+                        parsedInstructionTarget
+                      )
+                    }
+                  >
+                    Set The Instruction
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {standingInstructions.length > 0 && (
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem", lineHeight: 1.55 }}>
+              {standingInstructions.map((instruction) => (
+                <li key={instruction.id}>
+                  {getCompanyNameOnDate(data, instruction.companyID, today)}
+                  {" — "}
+                  {instruction.kind === "accumulate"
+                    ? "gather toward"
+                    : "deal down to"}{" "}
+                  {instruction.targetShares} shares (the firm holds{" "}
+                  {state.holdings[instruction.companyID]?.shares ?? 0}).{" "}
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() =>
+                      onCancelStandingInstruction?.(instruction.id)
+                    }
+                  >
+                    Cancel
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* ==================== STEP 10 — THE OPTIONS DESK (Decisions 121–135) ==================== */}
       {deskOpen && (
