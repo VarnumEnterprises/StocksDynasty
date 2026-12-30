@@ -170,3 +170,7 @@ payroll figure the client step feeds.
   when the service restarted and cleared /tmp; every edit was
   re-applied from scratch in ts/repo-f5. Nothing was lost but
   time.
+- The first WIP commit carried the worktree's node_modules
+  symlink into the branch; CI's install refused it (ENOTDIR)
+  and the symlink was removed from the branch before the
+  landing. The local symlink stands; only the branch is clean.
