@@ -1,6 +1,7 @@
 import React from "react";
 import { formatDateMedium, formatMoney } from "../engine/formatting";
 import type { GameState } from "../engine/types";
+import { FooterLink } from "./FooterLink";
 
 /**
  * The title screen. Its doors: Found New Firm, Continue (the
@@ -104,6 +105,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           Nine Era Packs Chained ({saturdayCount.toLocaleString("en-US")}{" "}
           Saturdays, 1926–2026) · Strict Era Truth · Zero Future Prices or
           Headlines Shown
+        </p>
+
+        {/* The legal line (Decision 79): three spans are links —
+            "project" to the game's website, "Varnum Enterprises"
+            (both occurrences) to the Varnum Enterprises website,
+            and the license name to the license text itself. */}
+        <p className="title-legal-line">
+          <span className="title-legal-row">
+            Stocks Dynasty is a{" "}
+            <FooterLink
+              text="project"
+              destination="gameWebsite"
+              label="project, link to the Stocks Dynasty website"
+            />{" "}
+            of{" "}
+            <FooterLink
+              text="Varnum Enterprises"
+              destination="varnumEnterprises"
+              label="Varnum Enterprises, link to the Varnum Enterprises website"
+            />{" "}
+            · © 2026{" "}
+            <FooterLink
+              text="Varnum Enterprises"
+              destination="varnumEnterprises"
+              label="Varnum Enterprises, link to the Varnum Enterprises website"
+            />
+          </span>
+          <span className="title-legal-row">
+            Source Available under{" "}
+            <FooterLink
+              text="PolyForm Noncommercial 1.0.0"
+              destination="licenseText"
+              label="PolyForm Noncommercial 1.0.0, link to the license text"
+            />
+          </span>
         </p>
       </section>
     </main>

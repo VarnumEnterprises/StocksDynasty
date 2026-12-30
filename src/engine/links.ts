@@ -126,6 +126,100 @@ export function citationPresentation(
 }
 
 // ---------------------------------------------------------------------------
+// Decision 79: the title screen footer's three links. Within
+// the title screen's legal line, three spans are links: the
+// word "project" to the game's website (the addendum to
+// Decision 79 assumes the site is stocksdynasty.com, for
+// design and linking purposes), the words "Varnum
+// Enterprises" — both occurrences in the line — to the Varnum
+// Enterprises website, and the license name to the license
+// itself. The destinations stand in the reference line's
+// record (its links.dart carries the same table), at the
+// record's own addresses; no address is invented to fill the
+// table here either.
+//
+// The license name is the one link that never leaves the
+// game: it opens the license text itself, carried in the
+// build as a bundled asset (the PolyForm Noncommercial
+// 1.0.0 text, verbatim), under either of the player's
+// choices — the reference line's treatment, in this build's
+// form. Its destination therefore carries no address.
+//
+// The two web destinations open under the player's standing
+// choice (Decision 57), the same choice the citations read:
+// handed to the default browser, or to the game's own Link
+// Destination view under the In-Game Viewer choice on this
+// build's platforms. Footer links are their own kind —
+// neither citation links (solid underline) nor encyclopedia
+// links (dotted underline) — and their styling borrows
+// neither treatment (see theme.css).
+// ---------------------------------------------------------------------------
+
+/** The title footer's three link destinations, named as the surfaces name them. */
+export type FooterLinkId =
+  | "gameWebsite"
+  | "varnumEnterprises"
+  | "licenseText";
+
+/** One footer destination: its heading, and its address — null for the license text, which opens inside the game. */
+export interface FooterLinkDestination {
+  heading: string;
+  address: string | null;
+}
+
+const FOOTER_LINK_DESTINATIONS: Record<
+  FooterLinkId,
+  FooterLinkDestination
+> = {
+  gameWebsite: {
+    heading: "The Stocks Dynasty Website",
+    address: "https://stocksdynasty.com",
+  },
+  varnumEnterprises: {
+    heading: "The Varnum Enterprises Website",
+    address: "https://varnent.com",
+  },
+  licenseText: { heading: "PolyForm Noncommercial 1.0.0", address: null },
+};
+
+export function footerLinkDestination(
+  id: FooterLinkId
+): FooterLinkDestination {
+  return FOOTER_LINK_DESTINATIONS[id];
+}
+
+/**
+ * How one footer link stands, under the player's link
+ * choice: the license opens inside the game under either
+ * choice; a web destination is a link whose opening follows
+ * the choice, as a citation's does.
+ */
+export type FooterLinkPresentation =
+  | { kind: "inGame"; heading: string }
+  | {
+      kind: "link";
+      heading: string;
+      address: string;
+      opensIn: LinkOpenMode;
+    };
+
+export function footerLinkPresentation(
+  id: FooterLinkId,
+  mode: LinkOpenMode
+): FooterLinkPresentation {
+  const destination = FOOTER_LINK_DESTINATIONS[id];
+  if (destination.address === null) {
+    return { kind: "inGame", heading: destination.heading };
+  }
+  return {
+    kind: "link",
+    heading: destination.heading,
+    address: destination.address,
+    opensIn: mode,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // The standing choice: the one link destination standing every
 // citation surface reads, stood by the app layer from the
 // player's persisted preference — the form the encyclopedia's
