@@ -1,5 +1,4 @@
 name: CI
-# Acceptance probe: this comment is removed before merge.
 
 on:
   pull_request:
