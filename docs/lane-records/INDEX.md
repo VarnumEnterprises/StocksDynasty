@@ -2,10 +2,11 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 231
+Files in this index: 232
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-29 | [MAC-PLAYABLE-BUILD-2026-12-29-v3.md](MAC-PLAYABLE-BUILD-2026-12-29-v3.md) | Mac Playable Build v3 — The Whole Tech Remedy, Built on Gregory's Mac (Dec 29, 2026) |
 | 2026-12-29 | [STAFF-COMPETITION-2026-12-29-v1.md](STAFF-COMPETITION-2026-12-29-v1.md) | Staff Competition and Skills — Capstone Build 2, Built (Dec 29, 2026) |
 | 2026-12-29 | [PERU-ELECTION-ANNOUNCEMENT-2026-12-29-v1.md](PERU-ELECTION-ANNOUNCEMENT-2026-12-29-v1.md) | Peru's Election — The Announcement (Dec 29, 2026) |
 | 2026-12-29 | [ASSISTANT-REPORT-2026-12-29-v1.md](ASSISTANT-REPORT-2026-12-29-v1.md) | Capstone Build 1 — The Assistant's Report, Built (Dec 29, 2026) |
