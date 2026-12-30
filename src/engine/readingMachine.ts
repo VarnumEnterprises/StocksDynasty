@@ -220,11 +220,16 @@ export function getReadingMachineReadings(
     for (const action of actions) {
       const iso = dateObjectToIso(action.date);
       if (!inWindow(iso)) continue;
+      // A filing is read at the register's own note and
+      // nothing else: an action carrying an empty note renders
+      // no reading at all — no composed sentence stands in for
+      // words no record wrote (Bug Sweep 2, D-12).
+      if (!action.note.trim()) continue;
       deal(deskIndex, {
         documentKind: "filing",
         documentName: `${companyName} — ${FILING_KIND_WORDS[action.kind]}`,
         date: iso,
-        summary: action.note.trim() || "Recorded on the register.",
+        summary: action.note.trim(),
         source: "register",
         companyName,
       });

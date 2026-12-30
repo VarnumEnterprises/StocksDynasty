@@ -590,3 +590,107 @@ describe("Family 1 — the save door", () => {
     );
   });
 });
+
+describe("Bug Sweep 2 — Sub-Build B: the wire's counsel window and departed members", () => {
+  function wiredState(args: {
+    dealtOn: string;
+    closedDate: string | null;
+  }): GameState {
+    const founded = createNewGame(centuryData, {
+      firmName: "Quotation House",
+      tier: "Classroom",
+      broker: DEFAULT_BROKER_APPEARANCE,
+      assistantId: "mabel",
+      rivalCount: 3,
+    });
+    const morning = "2000-04-15";
+    const idx = centuryData.dates.indexOf(morning);
+    const previous = centuryData.dates[idx - 1]!;
+    const investor = Object.values(centuryData.circleRosters)[0]!
+      .investors[0]!;
+    return {
+      ...founded,
+      currentDate: morning,
+      previousDate: previous,
+      dateIndex: idx,
+      techTree: {
+        holdings: [
+          { nodeId: "bloomberg-terminal", takenDate: morning, seats: 1 },
+        ],
+      },
+      circle: {
+        ...founded.circle,
+        members: [
+          {
+            investorId: investor.id,
+            era: founded.circle.era,
+            metOn: "2000-01-01",
+            account: {
+              id: `circle-${investor.id}`,
+              joinedDate: "2000-01-01",
+              closedDate: args.closedDate,
+              standing: 80,
+              cashCents: 0,
+              holdings: {},
+              ordersExecuted: 0,
+              commissionEarnedForFirmCents: 0,
+              history: [],
+            },
+            counsels: [
+              {
+                id: "counsel-sweep2",
+                ask: "market" as const,
+                companyID: "wire-company",
+                companyName: "Wire Company",
+                shares: 10,
+                priceCount: 100,
+                priceUnitMultiplier: 1,
+                text: "The wire carries the counsel of the house guest.",
+                dealtOn: args.dealtOn,
+                expiresOn: "2000-12-30",
+                followedOn: null,
+                ignoredOn: null,
+                inverted: false,
+              },
+            ],
+          },
+        ],
+      },
+    };
+  }
+
+  it("D-4: old standing counsel still prints at the desk, but is not counted as brought this week; counsel dealt this week is", () => {
+    const old = deskLineFor(
+      centuryData,
+      wiredState({ dealtOn: "2000-01-08", closedDate: null }),
+      HEAD_BROKER_ID
+    )!;
+    expect(
+      old.wireMessages.some((m) =>
+        m.includes("The wire carries the counsel of the house guest.")
+      )
+    ).toBe(true);
+    expect(old.wireMessagesBroughtThisWeek).toBe(0);
+
+    const fresh = deskLineFor(
+      centuryData,
+      wiredState({ dealtOn: "2000-04-15", closedDate: null }),
+      HEAD_BROKER_ID
+    )!;
+    expect(fresh.wireMessagesBroughtThisWeek).toBe(1);
+  });
+
+  it("D-U5: a departed member's standing counsel does not print — the departed state is reachable (the exit closes the account and clears no counsel), and the wire reads standing members only", () => {
+    const departed = deskLineFor(
+      centuryData,
+      wiredState({ dealtOn: "2000-04-15", closedDate: "2000-04-01" }),
+      HEAD_BROKER_ID
+    )!;
+    expect(
+      departed.wireMessages.some((m) =>
+        m.includes("The wire carries the counsel of the house guest.")
+      )
+    ).toBe(false);
+    expect(departed.wireMessagesBroughtThisWeek).toBe(0);
+  });
+});
