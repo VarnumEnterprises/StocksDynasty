@@ -2,7 +2,7 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 219
+Files in this index: 220
 
 | Date | File | What It Is |
 | --- | --- | --- |
