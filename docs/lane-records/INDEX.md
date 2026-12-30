@@ -2,11 +2,14 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 227
+Files in this index: 230
 
 | Date | File | What It Is |
 | --- | --- | --- |
 | 2026-12-29 | [PERU-ELECTION-ANNOUNCEMENT-2026-12-29-v1.md](PERU-ELECTION-ANNOUNCEMENT-2026-12-29-v1.md) | Peru's Election — The Announcement (Dec 29, 2026) |
+| 2026-12-29 | [ASSISTANT-REPORT-2026-12-29-v1.md](ASSISTANT-REPORT-2026-12-29-v1.md) | Capstone Build 1 — The Assistant's Report, Built (Dec 29, 2026) |
+| 2026-12-29 | [DESIGN-BRIEF-2026-12-29-v132.md](DESIGN-BRIEF-2026-12-29-v132.md) | Stocks Dynasty — Design Brief v53 |
+| 2026-12-29 | [TECH-REMEDY-FAMILY1-2026-12-29-v1.md](TECH-REMEDY-FAMILY1-2026-12-29-v1.md) | Tech Remedy Family 1 — The Quotation Screens, Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY6-2026-12-29-v1.md](TECH-REMEDY-FAMILY6-2026-12-29-v1.md) | Tech Remedy — Family 6: The Messages, Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY11-2026-12-29-v1.md](TECH-REMEDY-FAMILY11-2026-12-29-v1.md) | Tech Remedy Family 11 — The Standing Guard, Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY8-2026-12-29-v1.md](TECH-REMEDY-FAMILY8-2026-12-29-v1.md) | Tech Remedy Family 8 Build — The Routing Line (Dec 29, 2026) |

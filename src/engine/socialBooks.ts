@@ -135,7 +135,8 @@ export const CIRCLE_STANDING_THRESHOLDS: Record<
   "t-rowe-pryce-3": { netWorthCents: 7_500_000, seasons: 2 },
   "john-templetown-3": { netWorthCents: 5_500_000, seasons: 2 },
   "charles-merryll-3": { netWorthCents: 4_000_000, seasons: 1 },
-  "ben-grahame-3": { netWorthCents: 3_000_000, seasons: 1 },
+  // Struck by name (Gregory, Dec 29, 2026): net worth stepped up one $5,000 step; seasons stand.
+  "ben-grahame-3": { netWorthCents: 3_500_000, seasons: 1 },
   "warren-buffitt": { netWorthCents: 3_000_000, seasons: 0 },
   "philip-fissher": { netWorthCents: 3_000_000, seasons: 0 },
   // Era 4 (derived, ×2.4)
@@ -144,7 +145,8 @@ export const CIRCLE_STANDING_THRESHOLDS: Record<
   "philip-fissher-2": { netWorthCents: 7_000_000, seasons: 2 },
   "t-rowe-pryce-4": { netWorthCents: 5_000_000, seasons: 1 },
   "gerald-tsay": { netWorthCents: 3_500_000, seasons: 1 },
-  "bernard-barook-4": { netWorthCents: 3_500_000, seasons: 0 },
+  // Struck by name (Gregory, Dec 29, 2026): net worth stepped up one $5,000 step; seasons stand.
+  "bernard-barook-4": { netWorthCents: 4_000_000, seasons: 0 },
   "henry-singletown": { netWorthCents: 3_500_000, seasons: 0 },
   // Era 5 (derived, ×4.6)
   "john-templetown-5": { netWorthCents: 23_000_000, seasons: 3 },
@@ -688,6 +690,22 @@ export function inheritingHouse(
     (house) => `${seedKey}|rival-inherit|${departureKey}|${house.id}`
   );
   return ordered[0] ?? null;
+}
+
+/** The occasion of one inheritance in the street's own words, as the inheritance ledger prints it — the one phrasing every surface that names an occasion reads (the rivals folio's table and the Bloomberg wire's notes alike). */
+export function rivalInheritanceOccasionLine(kind: RivalInheritanceKind): string {
+  switch (kind) {
+    case "circleDeclined":
+      return "A Meeting Declined";
+    case "circleMissed":
+      return "An Introduction Missed";
+    case "circleEmptied":
+      return "A Circle Account Emptied";
+    case "pooledDrift":
+      return "Pooled Custom Drifted";
+    case "telephoneTurnedAway":
+      return "A Telephone Order Turned Away";
+  }
 }
 
 /** Writes one inheritance into the street's ledger, the third of the three records every naming makes (Decision 88). */

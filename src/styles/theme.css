@@ -2657,6 +2657,41 @@ button.assistant-whisper:hover {
   color: #55503f;
 }
 
+/* The Assistant's Report, standing at the head of Today's
+   Desk (Capstone Build 1 — the Assistant's Report): her
+   summary and recommendations on the slip paper's own ground,
+   the depth lines named to the technology that affords them. */
+.morning-report-box {
+  background: #f0e6d2;
+  border: 1px solid rgba(18, 23, 88, 0.24);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.88rem;
+}
+
+.morning-report-box p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.morning-report-seat {
+  margin-top: 10px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+}
+
+.morning-report-entry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(18, 23, 88, 0.18);
+}
+
+.morning-report-entry p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
 /* ==================== SUPPLY CATALOG TECH-TREE CARDS ==================== */
 .catalog-tape-strip {
   margin-top: 8px;

@@ -15,7 +15,9 @@ import {
   getListedCompanies,
   getMaxAffordableShares,
   getPackPriceUnit,
+  getPreviousPriceBeforeDate,
   getPreviousTapePriceBeforeDate,
+  getPriceOnDate,
   getTapePriceOnDate,
   getVisiblePriceHistory,
   indexContractSpec,
@@ -43,6 +45,11 @@ import {
   type InstrumentResult,
 } from "../../engine/marketEngine";
 import { negotiatedRatesStanding } from "../../engine/commissions";
+import { getStandingWord } from "../../engine/clientBook";
+import {
+  deskLineFor,
+  quotationReadingFor,
+} from "../../engine/deskScreens";
 import { techHoldingFor } from "../../engine/techTree";
 import {
   ALGO_NODE_ID,
@@ -53,6 +60,10 @@ import {
 } from "../../engine/routingLine";
 import { streetEstimateLine } from "../../engine/wireWebsite";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
+import {
+  HEAD_BROKER_ID,
+  brokerIdOfAccount,
+} from "../../engine/staffing";
 import {
   convertCountToUnit,
   formatDateMedium,
@@ -65,6 +76,7 @@ import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { CitationLink } from "../CitationLink";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
+import { DeskLineBlock } from "../overlays/DeskLineBlock";
 
 interface TradeModalProps {
   data: LoadedEraData;
@@ -120,6 +132,23 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const listed = useMemo(
     () => getListedCompanies(data, state.currentDate),
     [data, state.currentDate]
+  );
+
+  // The folio's quotation reading (Tech Remedy Family 1,
+  // Gregory's rulings, Dec 29, 2026): the quoted issues read
+  // the week's standing the morning it prints where the
+  // Teleregister stands, and the Saturday close where it does
+  // not. The order ticket below keeps the floor's own standing
+  // — orders settle on the floor, as every settlement does —
+  // and the desk line, where a screen serves the head desk,
+  // carries the last sale at that same floor standing.
+  const quotation = useMemo(
+    () => quotationReadingFor(data, state),
+    [data, state]
+  );
+  const headDeskLine = useMemo(
+    () => deskLineFor(data, state, HEAD_BROKER_ID),
+    [data, state]
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -231,6 +260,57 @@ export const TradeModal: React.FC<TradeModalProps> = ({
         : null,
     [data, state, selectedId]
   );
+
+  // The desk line's own elements at the head desk (Tech
+  // Remedy Family 1): the last sale of the selected name at
+  // the floor's standing — the screen's current quote, read
+  // at the morning itself whatever the chalked list reads —
+  // and the standing of the head desk's own clients in the
+  // name. Both stand only where a screen serves the head
+  // desk; headDeskLine above is null where none does.
+  const deskQuote = useMemo(() => {
+    if (!headDeskLine || !selectedId) return null;
+    const price = getPriceOnDate(data, selectedId, state.currentDate);
+    if (price === null) return null;
+    const prev = getPreviousPriceBeforeDate(
+      data,
+      selectedId,
+      state.currentDate
+    );
+    const delta =
+      prev === null
+        ? 0
+        : price - Math.round(convertCountToUnit(prev, prevUnit, unit));
+    const change = formatSignedQuotationChangeOnDate(
+      delta,
+      unit,
+      state.currentDate
+    );
+    return {
+      priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
+      changeText: `${change.symbol} ${change.direction === "flat" ? "0" : change.text}`,
+    };
+  }, [data, headDeskLine, selectedId, state.currentDate, unit, prevUnit]);
+
+  const deskClientsInName = useMemo(() => {
+    if (!headDeskLine || !selectedId) return [];
+    const lines: { name: string; shares: number; standingWord: string }[] =
+      [];
+    for (const account of state.clientBook.keyClients) {
+      if (account.closedDate !== null) continue;
+      if (brokerIdOfAccount(account) !== HEAD_BROKER_ID) continue;
+      const shares = account.holdings[selectedId]?.shares ?? 0;
+      if (shares <= 0) continue;
+      lines.push({
+        name:
+          data.clientRoster.clients.find((c) => c.id === account.id)?.name ??
+          account.id,
+        shares,
+        standingWord: getStandingWord(account.standing),
+      });
+    }
+    return lines;
+  }, [data, headDeskLine, selectedId, state]);
 
   const chartData = useMemo(() => {
     if (history.length === 0) return null;
@@ -356,7 +436,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   return (
     <DeskFolioShell
       title="Trading Floor · Order Execution"
-      subtitle={`Saturday Closing Quotations · ${
+      subtitle={`${
+        quotation.byWire
+          ? "Quotations Kept Current By Wire"
+          : "Saturday Closing Quotations"
+      } · ${
         negotiatedRatesStanding(today)
           ? "Negotiated Exchange Commissions"
           : "Fixed Exchange Commissions"
@@ -394,22 +478,30 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             </thead>
             <tbody>
               {listed.map((company) => {
-                const price =
-                  getTapePriceOnDate(data, company.id, state.currentDate) ?? 0;
+                const priceCount = getTapePriceOnDate(
+                  data,
+                  company.id,
+                  quotation.date
+                );
+                const price = priceCount ?? 0;
                 const prev = getPreviousTapePriceBeforeDate(
                   data,
                   company.id,
-                  state.currentDate
+                  quotation.date
                 );
                 const chg = formatSignedQuotationChangeOnDate(
                   prev === null
                     ? 0
                     : price -
                         Math.round(
-                          convertCountToUnit(prev, prevUnit, unit)
+                          convertCountToUnit(
+                            prev,
+                            quotation.prevUnit,
+                            quotation.unit
+                          )
                         ),
-                  unit,
-                  state.currentDate
+                  quotation.unit,
+                  quotation.date
                 );
                 const held = state.holdings[company.id]?.shares ?? 0;
                 const isSelected = company.id === selectedId;
@@ -431,7 +523,16 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                       </div>
                     </td>
                     <td className="num">
-                      <strong>{formatQuotationOnDate(price, unit, state.currentDate, false)}</strong>
+                      <strong>
+                        {priceCount === null
+                          ? "—"
+                          : formatQuotationOnDate(
+                              price,
+                              quotation.unit,
+                              quotation.date,
+                              false
+                            )}
+                      </strong>
                     </td>
                     <td
                       className={`num ${
@@ -442,7 +543,9 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                             : ""
                       }`}
                     >
-                      {chg.symbol} {chg.direction === "flat" ? "0" : chg.text}
+                      {priceCount === null
+                        ? "—"
+                        : `${chg.symbol} ${chg.direction === "flat" ? "0" : chg.text}`}
                     </td>
                     <td className="num">{held > 0 ? held : "—"}</td>
                   </tr>
@@ -606,6 +709,33 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     )}
                   </svg>
                 </div>
+              )}
+
+              {headDeskLine && deskQuote && (
+                <DeskLineBlock
+                  line={headDeskLine}
+                  quote={
+                    <div style={{ marginTop: 4 }}>
+                      <em>The last sale:</em> {deskQuote.priceStr} (
+                      {deskQuote.changeText}) at the floor's standing this
+                      morning.
+                    </div>
+                  }
+                  nameStanding={
+                    <div style={{ marginTop: 4 }}>
+                      <em>Your desk's clients in this name:</em>{" "}
+                      {deskClientsInName.length > 0
+                        ? deskClientsInName.map((client, idx) => (
+                            <span key={idx} style={{ display: "block" }}>
+                              {client.name} holds {client.shares}{" "}
+                              {client.shares === 1 ? "share" : "shares"} —
+                              standing {client.standingWord}.
+                            </span>
+                          ))
+                        : "No client of your desk holds this name."}
+                    </div>
+                  }
+                />
               )}
 
               <div className="side-toggle">

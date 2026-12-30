@@ -97,7 +97,7 @@ export const TECH_TREE_FAMILIES: TechTreeFamily[] = [
   },
   {
     name: "The Board Family",
-    note: "The hand-kept quotations board stands in the room from the founding morning, chalking the firm’s own names only — holdings first, then watched names — twelve at a time as it stands, fourteen enlarged.",
+    note: "The hand-kept quotations board stands in the room from the founding morning, chalking the firm’s own names only — holdings first, then watched names — eight at a time as it stands, fourteen enlarged.",
     nodeIds: ["teleregister-board", "board-enlargement"],
   },
   {
@@ -219,7 +219,7 @@ export const TECH_TREE_NODES: TechNode[] = [
   {
     id: "board-enlargement",
     name: "A Larger Quotations Board",
-    description: "A larger board, chalking more of the firm’s names at once — fourteen in place of twelve, the two-bank form of the option drawings.",
+    description: "A larger board, chalking more of the firm’s names at once — fourteen in place of eight, and the slate itself larger on the wall, the two-bank form of the option drawings.",
     form: "purchase",
     priceCents: 10000,
     monthlyLeaseCents: 0,

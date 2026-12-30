@@ -57,7 +57,17 @@ export interface RoomLayoutConfig {
     y: number;
     w: number;
     h: number;
-    maxRows: 12 | 14;
+    /** The board's measure in names: eight as the board stands (Gregory's ruling, Dec 29, 2026, superseding the settled drawing's twelve). Read by the office board's seating (engine/deskScreens.ts), which the remedy test pins to the engine's own cap. */
+    maxRows: 8;
+    skewDeg: number;
+  };
+  /** The board as it stands with A Larger Quotations Board held: the larger slate in the room itself — wider and taller on the wall — carrying fourteen names. */
+  boardBoundsEnlarged: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    maxRows: 14;
     skewDeg: number;
   };
   transLuxBounds: { x: number; y: number; w: number; h: number; lines: 2 | 3 };
@@ -92,7 +102,19 @@ export const ERA1_ROOM_LAYOUT: RoomLayoutConfig = {
     y: 0.156,
     w: 0.334,
     h: 0.368,
-    maxRows: 12,
+    maxRows: 8,
+    skewDeg: 0,
+  },
+  // The enlarged slate (A Larger Quotations Board held): grown
+  // down the wall and a hand's breadth wider, clear of the
+  // calendar on the right and the dome on the left, its foot
+  // still above the desk horizon.
+  boardBoundsEnlarged: {
+    x: 0.357,
+    y: 0.146,
+    w: 0.379,
+    h: 0.452,
+    maxRows: 14,
     skewDeg: 0,
   },
   // Hidden on plain 1926 plaster until the 1927 Trans-Lux fixture is purchased
@@ -358,6 +380,21 @@ export const ERA1_ROOM_LAYOUT: RoomLayoutConfig = {
 
 export function getRoomLayoutForEra(_era: number): RoomLayoutConfig {
   return ERA1_ROOM_LAYOUT;
+}
+
+/**
+ * The board's bounds as the room stands this morning: the
+ * enlarged slate where the enlargement is held, the standing
+ * slate where it is not. The returned bounds carry the
+ * board's measure (maxRows) with them, so the surface that
+ * draws the board and the law that seats its names read one
+ * field and cannot drift apart.
+ */
+export function boardBoundsFor(
+  layout: RoomLayoutConfig,
+  enlarged: boolean
+): RoomLayoutConfig["boardBounds"] | RoomLayoutConfig["boardBoundsEnlarged"] {
+  return enlarged ? layout.boardBoundsEnlarged : layout.boardBounds;
 }
 
 export function getHotspotById(

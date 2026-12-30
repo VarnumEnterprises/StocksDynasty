@@ -2,10 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   getAssistantBriefing,
   getCompanyNameOnDate,
-  getListedCompanies,
   getMarketMood,
   getNetWorthCents,
-  getPackPriceUnit,
   getPreviousPriceBeforeDate,
   getPriceOnDate,
   getPublishedNews,
@@ -14,6 +12,11 @@ import {
   judgmentStands,
 } from "../engine/marketEngine";
 import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import {
+  boardEnlarged,
+  boardSeatedCompanyIds,
+  quotationReadingFor,
+} from "../engine/deskScreens";
 import {
   assistantProfileFor,
   headBrokerAppearanceFor,
@@ -33,6 +36,7 @@ import {
   getCalendarParts,
 } from "../engine/formatting";
 import {
+  boardBoundsFor,
   getHotspotById,
   getRoomLayoutForEra,
   type HotspotRect,
@@ -108,16 +112,24 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const [calendarTurning, setCalendarTurning] = useState(false);
   const [exitPopoverOpen, setExitPopoverOpen] = useState(false);
 
-  const unit = getPackPriceUnit(data, state.currentDate);
-  const prevUnit = getPackPriceUnit(data, state.previousDate);
   const currentSegment =
     data.eraSegments.find(
       (s) => state.currentDate >= s.firstDate && state.currentDate <= s.lastDate
     ) ?? data.eraSegments[data.eraSegments.length - 1];
   const centuryStanding = data.eraSegments.length > 1;
-  const listedCompanies = useMemo(
-    () => getListedCompanies(data, state.currentDate),
-    [data, state.currentDate]
+  // The board's reading (Tech Remedy Family 1, Gregory's
+  // rulings, Dec 29, 2026): the morning the board reads — the
+  // week's standing the morning it prints where the
+  // Teleregister stands, the Saturday close where it does
+  // not — and the names it chalks, the firm's own, holdings
+  // first then watched, cut at the board's measure.
+  const quotationReading = useMemo(
+    () => quotationReadingFor(data, state),
+    [data, state]
+  );
+  const boardCompanyIds = useMemo(
+    () => boardSeatedCompanyIds(data, state, quotationReading.date),
+    [data, state, quotationReading]
   );
 
   const netWorthCents = useMemo(
@@ -184,13 +196,12 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
   const clockLocked = judgmentStands(state) || state.eraComplete;
 
   const boardRows = useMemo(() => {
-    return listedCompanies.map((company) => {
-      const price = getPriceOnDate(data, company.id, state.currentDate) ?? 0;
-      const prev = getPreviousPriceBeforeDate(
-        data,
-        company.id,
-        state.currentDate
-      );
+    const { date, unit, prevUnit } = quotationReading;
+    return boardCompanyIds.flatMap((companyId) => {
+      const company = data.companiesById[companyId];
+      if (!company) return [];
+      const price = getPriceOnDate(data, company.id, date) ?? 0;
+      const prev = getPreviousPriceBeforeDate(data, company.id, date);
       // The previous count stands in its own segment's unit; at a
       // unit seam the change reads across the conversion (exact
       // but for the one sixteenth-to-cent reading, which rounds to
@@ -199,23 +210,21 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
         prev === null
           ? 0
           : price - Math.round(convertCountToUnit(prev, prevUnit, unit));
-      const change = formatSignedQuotationChangeOnDate(
-        delta,
-        unit,
-        state.currentDate
-      );
-      return {
-        id: company.id,
-        abbr:
-          company.eraAbbreviation ??
-          company.modernSymbol ??
-          company.name.slice(0, 4).toUpperCase(),
-        name: getCompanyNameOnDate(data, company.id, state.currentDate),
-        priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
-        change,
-      };
+      const change = formatSignedQuotationChangeOnDate(delta, unit, date);
+      return [
+        {
+          id: company.id,
+          abbr:
+            company.eraAbbreviation ??
+            company.modernSymbol ??
+            company.name.slice(0, 4).toUpperCase(),
+          name: getCompanyNameOnDate(data, company.id, date),
+          priceStr: formatQuotationOnDate(price, unit, date, false),
+          change,
+        },
+      ];
     });
-  }, [data, listedCompanies, state.currentDate, unit, prevUnit]);
+  }, [data, boardCompanyIds, quotationReading]);
 
   const tickerRibbonText = useMemo(() => {
     return boardRows
@@ -408,11 +417,15 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     return null;
   };
 
+  // The slate in the room stands at the measure the holding
+  // gives it: the enlarged bounds — the board itself larger on
+  // the wall — where A Larger Quotations Board is held.
+  const boardBounds = boardBoundsFor(layout, boardEnlarged(state));
   const boardStyle: React.CSSProperties = {
-    left: `${layout.boardBounds.x * 100}%`,
-    top: `${layout.boardBounds.y * 100}%`,
-    width: `${layout.boardBounds.w * 100}%`,
-    height: `${layout.boardBounds.h * 100}%`,
+    left: `${boardBounds.x * 100}%`,
+    top: `${boardBounds.y * 100}%`,
+    width: `${boardBounds.w * 100}%`,
+    height: `${boardBounds.h * 100}%`,
   };
 
   const calendarStyle: React.CSSProperties = {

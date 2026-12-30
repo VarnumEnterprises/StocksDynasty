@@ -55,9 +55,11 @@ import {
   staffPoolStandsOn,
   staffingBoard,
 } from "../../engine/staffing";
+import { deskLineFor } from "../../engine/deskScreens";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
+import { DeskLineBlock } from "../overlays/DeskLineBlock";
 
 interface LedgerModalProps {
   data: LoadedEraData;
@@ -518,6 +520,12 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             read at the payroll as any commission's is. A broker
             assigned to the firm book works it beside the client
             book; the assignment is yours to give and to take back.
+            Where a desk screen stands at a broker's desk — the
+            screens seat the desks in the register's order, the
+            head desk first — the desk's fuller line stands under
+            his name: the book of the day and the client's standing
+            of his book, and the wire itself where a Bloomberg
+            terminal serves the desk.
           </p>
           <table className="ledger-table">
             <tbody>
@@ -526,6 +534,22 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   <td>
                     <strong>{broker.name}</strong>
                     <div>{brokerWorkLine(broker.id)}</div>
+                    {/* The desk's own face in the roster's record
+                        (Tech Remedy Family 1): where a screen
+                        serves this broker's desk, its fuller
+                        line stands here — the book of the day
+                        and the client's standing of his book,
+                        and the wire where a Bloomberg terminal
+                        serves the desk. The head desk's face
+                        stands on the trade folio itself. */}
+                    {(() => {
+                      const line = deskLineFor(data, state, broker.id);
+                      return line ? (
+                        <div style={{ marginTop: 8 }}>
+                          <DeskLineBlock line={line} />
+                        </div>
+                      ) : null;
+                    })()}
                   </td>
                   <td className="num">
                     {broker.isHeadBroker ? (
