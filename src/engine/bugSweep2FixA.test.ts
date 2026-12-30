@@ -202,7 +202,7 @@ describe("Bug Sweep 2 A — C-1: the departure week's bankruptcy record", () => 
 });
 
 describe("Bug Sweep 2 A — C-2/C-3: Carry On settles the Back Office and instruments books", () => {
-  it("discharges the examination fine, leaves the backlog untouched entire, and settles the instruments book at sacrifice or strikes it", () => {
+  it("discharges the examination fine, lands the backlog entire under Ruling 1, and settles the instruments book at sacrifice or strikes it", () => {
     const base = foundFirm();
     const judgedOn = base.currentDate;
     const option: OptionsPosition = {
@@ -260,12 +260,21 @@ describe("Bug Sweep 2 A — C-2/C-3: Carry On settles the Back Office and instru
     expect(res.ok).toBe(true);
     // C-2, fine half: discharged to zero with the old book.
     expect(res.state.backOffice?.examinationFineOwedCents).toBe(0);
-    // C-2, backlog half: NOT touched — the standing
-    // settlements cross entire, under their own pending ruling.
-    expect(res.state.backOffice?.pendingSettlementCents).toBe(50000);
-    expect(res.state.backOffice?.pendingDividendsCents).toBe(111);
-    expect(res.state.backOffice?.pendingRealizedCents).toBe(222);
-    expect(res.state.backOffice?.pendingSettlementSince).toBe("1925-12-05");
+    // C-2, backlog half — as written by the fix build, the
+    // standing settlements crossed entire, that standing
+    // being under its own ruling, then pending. The ruling
+    // landed (Bug Sweep 2, Ruling 1 — Gregory's ruling, Dec
+    // 29, 2026) and the rulings build settled it: the
+    // backlog LANDS in the reduced firm's hand, its
+    // dividends and realized parts with it, and the book
+    // opens with nothing standing over. The backlog leg of
+    // this test reads as ruled from that build; the fine
+    // and instruments legs stand as the fix build wrote
+    // them.
+    expect(res.state.backOffice?.pendingSettlementCents).toBe(0);
+    expect(res.state.backOffice?.pendingDividendsCents).toBe(0);
+    expect(res.state.backOffice?.pendingRealizedCents).toBe(0);
+    expect(res.state.backOffice?.pendingSettlementSince).toBeNull();
     expect(res.state.backOffice?.backlogWeeks).toBe(3);
     // C-3: the instruments book opens empty; the priced
     // position raised its sacrifice value into the road's
@@ -275,14 +284,21 @@ describe("Bug Sweep 2 A — C-2/C-3: Carry On settles the Back Office and instru
       indexOptions: [],
       etfHoldings: {},
     });
-    expect(res.state.cashCents).toBe(expectedProceeds);
+    // The road's cash: the instruments' sacrifice proceeds
+    // and the landed backlog, the state carrying no other
+    // raisable book and the judgment no wage claims.
+    expect(res.state.cashCents).toBe(expectedProceeds + 50000);
     const summary = res.state.history[0]?.summary ?? "";
     expect(summary).toContain("instruments book was settled");
     expect(summary).toContain("struck from the book");
     expect(summary).toContain(
       "examination fine of $2,500.00 standing against the old book was discharged"
     );
-    expect(res.state.history[0]?.cashDeltaCents).toBe(expectedProceeds);
+    expect(summary).toContain("back office backlog");
+    expect(summary).toContain("$500.00");
+    expect(res.state.history[0]?.cashDeltaCents).toBe(
+      expectedProceeds + 50000
+    );
   });
 });
 

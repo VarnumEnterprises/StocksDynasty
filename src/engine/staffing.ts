@@ -586,6 +586,7 @@ export function hireBroker(
       },
       history: [entry, ...state.history],
       weekNotices: [notice, ...state.weekNotices],
+      carriedActNotices: [notice, ...(state.carriedActNotices ?? [])],
     },
     ok: true,
     message: `${candidate.name} has joined the firm and taken a desk.`,

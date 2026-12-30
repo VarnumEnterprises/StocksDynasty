@@ -469,6 +469,7 @@ export function takeTechNode(
       ...legacyFixtureFields(nextTree.holdings),
       history: [entry, ...state.history],
       weekNotices: [notice, ...state.weekNotices],
+      carriedActNotices: [notice, ...(state.carriedActNotices ?? [])],
     },
     ok: true,
     message:
@@ -629,6 +630,7 @@ export function returnTechNode(
       ...legacyFixtureFields(nextTree.holdings),
       history: [entry, ...state.history],
       weekNotices: [notice, ...state.weekNotices],
+      carriedActNotices: [notice, ...(state.carriedActNotices ?? [])],
     },
     ok: true,
     message:

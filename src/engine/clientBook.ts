@@ -9,6 +9,8 @@ import {
   rosterOf,
 } from "./staffing";
 import {
+  settledTradesOf,
+  settledTradesWithinWindow,
   telephoneFlowDecision,
   telephoneWeeklyCapacity,
   type TelephoneTurnedAway,
@@ -18,6 +20,7 @@ import type {
   ClientBookState,
   ClientControlStyle,
   ClientOrder,
+  ClientSettledTradeRecord,
   ClientTemperament,
   ConductDriver,
   EraClientRosterFile,
@@ -1215,29 +1218,40 @@ export function executeKeyClientTrade(
     cashDeltaCents: 0,
   };
 
+  // The settled-trade record (Family 5 — The Telephones;
+  // the record's keeping ruled in Bug Sweep 2, Ruling 3 —
+  // Gregory's ruling, Dec 29, 2026): every trade this door
+  // settles stands recorded in its own figures, and the
+  // account's record keeps every trade standing inside the
+  // dispute window — the new trade takes its place at the
+  // record's end, and the trades the window has closed on
+  // fall off it, so a dispute may reach any trade inside
+  // its own 28 days and not the last alone. The standing
+  // last-settled reading follows the record's latest entry.
+  const settledRecord: ClientSettledTradeRecord = {
+    id: clientEntry.id,
+    date: state.currentDate,
+    companyID,
+    side,
+    shares,
+    principalCents,
+    commissionCents,
+    basisCents: tradeBasisCents,
+    disputeSettledOn: null,
+  };
+  const settledTrades = settledTradesWithinWindow(
+    [...settledTradesOf(acct), settledRecord],
+    state.currentDate
+  );
+
   const updatedAcct: KeyClientBookAccount = {
     ...acct,
     cashCents: nextClientCash,
     holdings: nextHoldings,
     standing: nextStanding,
     ordersExecuted: acct.ordersExecuted + 1,
-    // The settled-trade record (Family 5 — The Telephones):
-    // every trade this door settles stands recorded in its
-    // own figures for the dispute step's window, replacing
-    // the trade before it — only the last stands to be
-    // disputed, the rest having passed undisputed into the
-    // account's history.
-    lastSettledTrade: {
-      id: clientEntry.id,
-      date: state.currentDate,
-      companyID,
-      side,
-      shares,
-      principalCents,
-      commissionCents,
-      basisCents: tradeBasisCents,
-      disputeSettledOn: null,
-    },
+    lastSettledTrade: settledRecord,
+    settledTrades,
     commissionEarnedForFirmCents:
       acct.commissionEarnedForFirmCents + commissionCents,
     activeOrder:
