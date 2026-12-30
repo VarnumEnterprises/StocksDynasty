@@ -52,6 +52,11 @@ import {
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
 import {
+  createEmptyBookkeepingState,
+  figuredStatementForClose,
+  reconcileMonthlyBookkeeping,
+} from "./bookkeeping";
+import {
   blackberryAnsweredClientIds,
   unattendedOrderWeeks,
 } from "./wireWebsite";
@@ -2032,6 +2037,14 @@ export function computeEraClose(
     // The House standing's count, frozen with the record
     // (Step 7): the roster as the era's close leaves it.
     brokerCountAtClose: rosterOf(state).brokers.length,
+    // The era's figured annual statement (the Bookkeeping
+    // Machines remedy; Gregory's ruling, Dec 29, 2026), frozen
+    // with the record from the bookkeeping book as the close
+    // leaves it: standing where the era's statement machine
+    // stood and the era's books foot, withheld where an entry
+    // of the era's months stands posted in error, and
+    // hand-figured where no statement machine stood.
+    figuredStatement: figuredStatementForClose(state, options.era),
     // The circle's close, frozen with the record (Step 8 —
     // Social Books): the warmth the era hands on, read from the
     // living circle at the freeze, and the closing era's met
@@ -2216,6 +2229,11 @@ export function createNewGame(
     // stands worked at the founding — the first week's step
     // works the first week's books.
     lastBrokerWorkDate: null,
+    // The bookkeeping book (the Bookkeeping Machines remedy;
+    // Gregory's ruling, Dec 29, 2026): the founding month seats
+    // silently, as the capacity judgment's does, so the first
+    // closing figures the first full month at its turning.
+    bookkeeping: createEmptyBookkeepingState(firstDate),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -3536,6 +3554,47 @@ export function advanceOneWeek(
           { date: toDate, kind: "event", text: judgmentText },
         ],
       };
+    }
+  }
+
+  // 10a. The monthly bookkeeping closing (the Bookkeeping
+  // Machines remedy; Gregory's ruling, Dec 29, 2026): on the
+  // first step whose morning turns the month, the closing
+  // figures the month just ended — by machine where a
+  // bookkeeping machine of the family stands in the office,
+  // by hand where none does, and a hand figuring can find an
+  // entry posted in error, which the assistant's catch states
+  // plainly in the week's notices and the journal. The closing
+  // reads the settled week entire (the journal as assembled,
+  // the judgment's own lines among it) and moves no cent: its
+  // entry is a statement of the books, and the correction it
+  // prepares is the house's to post from the Ledger. It runs
+  // ahead of the era's close below, so a record freezing this
+  // morning reads the bookkeeping book as the closing leaves
+  // it. Idempotent by its month key, as the capacity judgment
+  // is by its own.
+  {
+    const seatedMonth = nextState.bookkeeping?.lastJudgedMonthKey ?? null;
+    const closing = reconcileMonthlyBookkeeping(
+      nextState,
+      toDate,
+      seatedMonth
+        ? eraNumberOnDate(data, `${seatedMonth}-15`)
+        : eraNumberOnDate(data, toDate)
+    );
+    if (closing.judgedMonthKey !== null) {
+      nextState = {
+        ...nextState,
+        bookkeeping: closing.bookkeeping,
+        ...(closing.entry
+          ? { history: [closing.entry, ...nextState.history] }
+          : {}),
+        ...(closing.notice
+          ? { weekNotices: [...nextState.weekNotices, closing.notice] }
+          : {}),
+      };
+    } else if (closing.bookkeeping !== nextState.bookkeeping) {
+      nextState = { ...nextState, bookkeeping: closing.bookkeeping };
     }
   }
 
@@ -5495,6 +5554,22 @@ export function ensureFullGameBooks(
           activity: broker.activity ?? createEmptyBrokerActivity(),
         })),
       },
+    };
+  }
+  // The Bookkeeping Machines remedy (Gregory's ruling,
+  // Dec 29, 2026): a save written before the bookkeeping book
+  // stood carries none of it — no closing clock, no standing
+  // error, no tallies. The door seats the book entire with
+  // the established defaults: its month the save's own month,
+  // silently, as the capacity judgment's month seats — so no
+  // firm is ever figured for a month behind itself, no error
+  // is invented for a past the save never figured, and no cent
+  // moves. A save already carrying the book passes untouched,
+  // field for field.
+  if (!next.bookkeeping) {
+    next = {
+      ...next,
+      bookkeeping: createEmptyBookkeepingState(next.currentDate),
     };
   }
   return next;
