@@ -1009,6 +1009,7 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind?: string;
       headline?: string;
       body?: string;
+      companies?: unknown;
     };
     let date: NewsItem["date"] | null = null;
     if (typeof item.date === "string") {
@@ -1023,6 +1024,16 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind: item.kind === "company" ? "company" : "market",
       headline: typeof item.headline === "string" ? item.headline : "",
       body: typeof item.body === "string" ? item.body : "",
+      // The companies the dispatch names, carried through the
+      // load (Family 7 — the Reading Machine): the deck file
+      // has always carried them, and the reading machine's
+      // first pass reads a company dispatch at the desk whose
+      // book carries the name.
+      companies: Array.isArray(item.companies)
+        ? item.companies.filter(
+            (c): c is string => typeof c === "string" && c.length > 0
+          )
+        : [],
     });
   }
   return { packID, items };

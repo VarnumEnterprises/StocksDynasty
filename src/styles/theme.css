@@ -2622,6 +2622,41 @@ button.assistant-whisper:hover {
   gap: 7px;
 }
 
+/* The Reading Machine's first pass, standing in the briefing
+   (Family 7 — the Reading Machine): the machine's readings on
+   the slip paper's own ground, each named to its document. */
+.reading-machine-box {
+  background: #f0e6d2;
+  border: 1px solid rgba(18, 23, 88, 0.24);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.88rem;
+}
+
+.reading-desk-label {
+  margin-top: 10px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+}
+
+.reading-entry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(18, 23, 88, 0.18);
+}
+
+.reading-entry p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.reading-source {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: #55503f;
+}
+
 /* ==================== SUPPLY CATALOG TECH-TREE CARDS ==================== */
 .catalog-tape-strip {
   margin-top: 8px;
