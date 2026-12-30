@@ -391,6 +391,7 @@ export interface LedgerEntry {
     | "client"
     | "venture"
     | "technology"
+    | "bookkeeping"
     | "event";
   summary: string;
   cashDeltaCents: number;
@@ -957,6 +958,7 @@ export interface WeekNotice {
     | "client"
     | "venture"
     | "offering"
+    | "bookkeeping"
     | "tech";
   text: string;
 }
@@ -1126,6 +1128,99 @@ export interface TechHolding {
  */
 export interface TechTreeState {
   holdings: TechHolding[];
+}
+
+/**
+ * One entry standing posted in error in the firm's books (the
+ * Bookkeeping Machines remedy; Gregory's ruling, Dec 29, 2026):
+ * a real journal entry of the month the closing figured, whose
+ * hand-posted figure differs from the figure the cash settled
+ * on. The record names the entry and both figures; the journal
+ * itself is never rewritten — the entry stands as posted until
+ * the house posts the correction the assistant prepared. No
+ * cent of the firm's cash ever stands on the posted figure.
+ */
+export interface PendingMisposting {
+  /** The journal entry's own id, as it stands in the history. */
+  entryId: string;
+  /** The entry's own morning (ISO YYYY-MM-DD). */
+  entryDate: string;
+  /** The entry's own summary, carried so the Ledger can name it entire. */
+  entrySummary: string;
+  /** The figure the entry stands posted at, signed cents: the error. */
+  postedCents: number;
+  /** The figure the cash settled on, signed cents: the truth of the entry. */
+  trueCents: number;
+  /** The month the closing figured when the error was found, "YYYY-MM". */
+  monthKey: string;
+  /** The era the figured month stood in: the statement the error can hold back is that era's. */
+  era: number;
+  /** The closing morning the assistant's figuring found it (ISO YYYY-MM-DD). */
+  foundDate: string;
+}
+
+/** The standing era's bookkeeping tally: the closings judged in it, and the errors of its months the house has corrected. Reset as the eras turn. */
+export interface BookkeepingEraTally {
+  era: number;
+  /** The monthly closings judged in the era so far. */
+  monthsFigured: number;
+  /** The mispostings of the era's months the house has posted corrections for. */
+  slipsCorrected: number;
+}
+
+/**
+ * The firm's bookkeeping book (the Bookkeeping Machines remedy;
+ * Gregory's ruling, Dec 29, 2026): the monthly closing's whole
+ * clock and standing. The closing is figured work — by machine
+ * where a bookkeeping machine of the family's register stands
+ * in the office, by hand where none does, and a hand-figured
+ * closing can find an entry posted in error. Seated at the
+ * founding and at the save door for saves written before the
+ * book stood, with the seated month the save's own, so no firm
+ * is ever figured for a month behind itself.
+ */
+export interface BookkeepingState {
+  /** The month the closing stands seated at, "YYYY-MM": the closing's whole clock, as the capacity judgment's month key is its own. Null only before the door seats it. */
+  lastJudgedMonthKey: string | null;
+  /** The entry standing posted in error, or null where the books foot. One stands at a time: while one stands, the office watches the books and no second error is found. */
+  pendingMisposting: PendingMisposting | null;
+  /** Every monthly closing the book has judged, lifetime. */
+  closingsFigured: number;
+  /** Every misposting the closings have found, lifetime. */
+  slipsLanded: number;
+  /** Every correction the house has posted, lifetime. */
+  slipsCorrected: number;
+  /** The standing era's tally, read by the era's figured statement at its close; null where no closing has been judged under this book. */
+  eraTally: BookkeepingEraTally | null;
+}
+
+/**
+ * An era's figured annual statement, frozen with its Era
+ * Report Card record (the Bookkeeping Machines remedy): the
+ * statement the era's statement machine strikes from the
+ * era's books at the close. It stands where the machine stood
+ * in the office at the close and the era's books foot; it
+ * stands withheld where the machine stood but an entry of the
+ * era's months stands posted in error, uncorrected; and no
+ * statement stands — the record reads hand-figured — where no
+ * statement machine stood. A record frozen before the remedy
+ * stood carries no statement field and its card keeps the
+ * plain standing it was frozen under.
+ */
+export interface EraFiguredStatement {
+  standing: "stands" | "hand-figured" | "withheld";
+  /** The register id of the machine the era's statement is struck by. */
+  machineId: string;
+  /** That machine's register name, as the card prints it. */
+  machineName: string;
+  /** The closings judged in the era, where the book's tally covers the era; null where none stands to read. */
+  monthsFigured: number | null;
+  /** The era's mispostings the house corrected, on the same reading as the months. */
+  slipsCorrected: number | null;
+  /** Where the statement stands withheld: the uncorrected entry's own summary. */
+  withheldEntrySummary: string | null;
+  /** Where the statement stands withheld: the month that entry was figured in, "YYYY-MM". */
+  withheldMonthKey: string | null;
 }
 
 /** One week's work in a broker's own record (Decision 262): the orders the broker settled that week, on the clients' accounts and on the firm book apart, and the gross commissions the client work earned the firm. */
@@ -1301,6 +1396,8 @@ export interface GameState {
   fixtures: FixtureState;
   /** The Technology Tree book (Step 6 — Technology Tree; Decisions 188–230): every node the firm has taken, in taking order. The Trans-Lux and radio standings above read as this book's synced view of its 'trans-lux' and 'radio-console' holdings. */
   techTree: TechTreeState;
+  /** The bookkeeping book (the Bookkeeping Machines remedy; Gregory's ruling, Dec 29, 2026): the monthly closing's clock, the entry standing posted in error where one stands, and the tallies the era's figured statement reads. Seated at the founding and at the save door for saves written before it stood. */
+  bookkeeping: BookkeepingState;
   /** Whether the firm holds the radio console: a single purchase of $150.00 from January 1, 1931, permanent once bought (Decision 193). */
   radioOwned: boolean;
   /** The morning the radio console was bought, or null. */
@@ -1438,6 +1535,15 @@ export interface EraCloseRecord {
   circleWarmthAtClose?: number | null;
   /** The closing era's met members frozen at the close: each name, final regard, and whether he had already departed by the closing morning. */
   circleMembersAtClose?: CircleMemberCloseSnapshot[];
+  /**
+   * The era's figured annual statement (the Bookkeeping
+   * Machines remedy; Gregory's ruling, Dec 29, 2026), frozen
+   * with the record from the bookkeeping book as the close
+   * leaves it. A record frozen before the remedy stood carries
+   * none, and its card keeps the plain standing it was frozen
+   * under.
+   */
+  figuredStatement?: EraFiguredStatement;
   /**
    * The assistant changeover frozen with the record (Step 13 —
    * Character Life; Decision 39): who kept the desk through the
