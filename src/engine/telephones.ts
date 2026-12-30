@@ -4,9 +4,11 @@ import { firmSeedFor, rosterOf, variationHash } from "./staffing";
 import { techHoldingFor } from "./techTree";
 import type {
   ClientBookState,
+  ClientSettledTradeRecord,
   ConductDriver,
   GameState,
   HoldingPosition,
+  KeyClientBookAccount,
   LedgerEntry,
   LoadedEraData,
   PriceUnit,
@@ -266,6 +268,38 @@ function daysBetweenIso(fromIso: string, toIso: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
+/**
+ * The account's settled-trade record as the dispute step
+ * reads it (Bug Sweep 2, Ruling 3 — Gregory's ruling, Dec
+ * 29, 2026): the record the client door now keeps, every
+ * settled trade standing inside its window. A book written
+ * before the record stood carries only its standing
+ * `lastSettledTrade`, and reads through it — the one trade
+ * it carries stands in the record entire, no trade a save
+ * holds is dropped by the reading.
+ */
+export function settledTradesOf(
+  account: KeyClientBookAccount
+): ClientSettledTradeRecord[] {
+  if (account.settledTrades) return account.settledTrades;
+  return account.lastSettledTrade ? [account.lastSettledTrade] : [];
+}
+
+/**
+ * The record pruned to a morning: trades older than the
+ * dispute window fall off it, at the door that writes the
+ * record and at the step that reads it alike, so the record
+ * never carries a trade its window has closed on.
+ */
+export function settledTradesWithinWindow(
+  records: readonly ClientSettledTradeRecord[],
+  onDate: string
+): ClientSettledTradeRecord[] {
+  return records.filter(
+    (record) => daysBetweenIso(record.date, onDate) <= DISPUTE_WINDOW_DAYS
+  );
+}
+
 /** One figure of a trade read pro-rata for part of its shares, in the book's own half-up rounding — the rounding the client door's basis removal already speaks. */
 function proRataCents(figureCents: number, part: number, whole: number): number {
   if (whole <= 0 || part <= 0) return 0;
@@ -335,29 +369,51 @@ export function reconcileOrderDisputes(
   const notices: WeekNotice[] = [];
 
   const nextClients = working.clientBook.keyClients.map((account) => {
-    const record = account.lastSettledTrade;
-    if (!record || record.disputeSettledOn !== null) return account;
-    if (account.closedDate !== null) return account;
-    if (record.date >= toDate) return account;
-    if (daysBetweenIso(record.date, toDate) > DISPUTE_WINDOW_DAYS) {
-      return account;
-    }
-    const roll = Number(
-      variationHash(`${seed}|order-dispute|${record.id}|${toDate}`) %
-        BigInt(DISPUTE_WEEKS_IN)
-    );
-    if (roll !== 0) return account;
-    const rec = data.clientRoster.clients.find((c) => c.id === account.id);
-    if (!rec) return account;
+    // The record the step reads (Bug Sweep 2, Ruling 3 —
+    // Gregory's ruling, Dec 29, 2026): every settled trade
+    // standing inside its own 28 days, not the last alone —
+    // a trade followed by a newer one keeps the window it
+    // stands in, and its dispute with it. Trades older than
+    // the window fall off the record at this reading, as
+    // they fall off at the door that writes it.
+    const carried = settledTradesOf(account);
+    if (carried.length === 0) return account;
+    const inWindow = settledTradesWithinWindow(carried, toDate);
+    let acct: KeyClientBookAccount =
+      inWindow.length === carried.length &&
+      account.settledTrades !== undefined
+        ? account
+        : { ...account, settledTrades: inWindow };
+    if (account.closedDate !== null) return acct;
+    let records = inWindow;
+    // One trade at a time, in the order the trades settled.
+    // Each dealing is the trade's own — its entry and this
+    // morning in the hash, as the standing step dealt it —
+    // and a morning may hear more than one dispute on an
+    // account where more than one trade's dealing falls.
+    // Each settlement threads the account and the firm as
+    // the last left them, exactly as trades settle in turn
+    // through the door.
+    for (const record of inWindow) {
+      if (record.disputeSettledOn !== null) continue;
+      if (record.date >= toDate) continue;
+      const roll = Number(
+        variationHash(`${seed}|order-dispute|${record.id}|${toDate}`) %
+          BigInt(DISPUTE_WEEKS_IN)
+      );
+      if (roll !== 0) continue;
+      const rec = data.clientRoster.clients.find((c) => c.id === account.id);
+      if (!rec) continue;
 
-    const company = data.companiesById[record.companyID];
-    const label =
-      company?.eraAbbreviation ?? company?.name ?? record.companyID;
-    const objPronoun =
-      rec.pronoun === "she" ? "her" : rec.pronoun === "they" ? "them" : "him";
-    const sworn = Math.floor(record.shares / 2);
-    const excess = record.shares - sworn;
-    const settledRecord = { ...record, disputeSettledOn: toDate };
+      const company = data.companiesById[record.companyID];
+      const label =
+        company?.eraAbbreviation ?? company?.name ?? record.companyID;
+      const objPronoun =
+        rec.pronoun === "she" ? "her" : rec.pronoun === "they" ? "them" : "him";
+      const sworn = Math.floor(record.shares / 2);
+      const excess = record.shares - sworn;
+      const settledRecord = { ...record, disputeSettledOn: toDate };
+      let settledAccount: KeyClientBookAccount;
 
     if (recorded) {
       const tapeEntry: LedgerEntry = {
@@ -372,16 +428,13 @@ export function reconcileOrderDisputes(
         kind: "client",
         text: `${rec.name} disputed the ${label} order of ${record.date}, swearing it was for ${sworn} shares and not ${record.shares}. The dealing lines stand recorded, and the tape settles it: the order stands exactly as executed.`,
       });
-      return {
-        ...account,
-        lastSettledTrade: settledRecord,
-        history: [tapeEntry, ...account.history],
+      settledAccount = {
+        ...acct,
+        history: [tapeEntry, ...acct.history],
       };
-    }
-
+    } else {
     // No tape: the firm makes the client whole on the
     // difference, at the trade's own figures.
-    let acct = account;
     let firmCashDelta = 0;
     let firmEntry: LedgerEntry | null = null;
     let accountEntry: LedgerEntry | null = null;
@@ -510,13 +563,25 @@ export function reconcileOrderDisputes(
       history: firmEntry ? [firmEntry, ...working.history] : working.history,
     };
     notices.push({ date: toDate, kind: "client", text: noticeText });
-    return {
+    settledAccount = {
       ...acct,
-      lastSettledTrade: settledRecord,
       history: accountEntry
         ? [accountEntry, ...acct.history]
         : acct.history,
     };
+    }
+    // The record takes the settlement: this trade's entry
+    // carries its morning, and the standing last-settled
+    // reading follows the record's latest entry, marked
+    // where this trade stands latest in it.
+    records = records.map((r) => (r.id === record.id ? settledRecord : r));
+    acct = {
+      ...settledAccount,
+      settledTrades: records,
+      lastSettledTrade: records[records.length - 1] ?? null,
+    };
+    }
+    return acct;
   });
 
   working = {

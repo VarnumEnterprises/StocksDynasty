@@ -374,6 +374,24 @@ export function getVentureRaisableCents(state: GameState): number {
 }
 
 /**
+ * Everything the Back Office backlog raises at a Carry On
+ * settlement, in cents: the settlements standing over in the
+ * book, struck on the firm book and not yet landed (Bug
+ * Sweep 2, Ruling 1 — Gregory's ruling, Dec 29, 2026). The
+ * one reading of the backlog's raisable worth, shared by
+ * the closing test, the judgment's stated figure, and the
+ * Carry On settlement itself, so the three can never
+ * disagree about what the firm can raise — the venture
+ * book's own reading's shape, kept for the book the remedy
+ * walk added. Client money never stands in the backlog
+ * (Decision 98): the book wraps the firm book's settlements
+ * alone.
+ */
+export function getBacklogRaisableCents(state: GameState): number {
+  return state.backOffice?.pendingSettlementCents ?? 0;
+}
+
+/**
  * Whether the firm stands with nothing left to settle with
  * (Decision 255): no cash, and nothing the Carry On settlement could
  * raise — its own holdings at their sacrifice realization come to
@@ -391,6 +409,13 @@ export function bankruptcyFirmStandsEmpty(
     return false;
   }
   if (getVentureRaisableCents(state) > 0) {
+    return false;
+  }
+  // The backlog stands with the ventures (Ruling 1): a firm
+  // whose struck settlements stand over in its back office
+  // holds something the Carry On settlement lands, and does
+  // not stand empty while it stands there.
+  if (getBacklogRaisableCents(state) > 0) {
     return false;
   }
   return true;
@@ -2428,6 +2453,7 @@ export function createNewGame(
         text: `${listedCount} listed companies open on the quotation board for ${formatDateMedium(firstDate)}.`,
       },
     ],
+    carriedActNotices: [],
     cumulativeDividendsCents: 0,
     cumulativeCommissionsPaidCents: 0,
     cumulativeSalariesPaidCents: 0,
@@ -4002,7 +4028,19 @@ export function advanceOneWeek(
     holdings: nextHoldingsAfterInstruments,
     instruments: nextInstruments,
     history: [...newFirmEntries.reverse(), ...state.history],
-    weekNotices: newNotices,
+    // The player-act notices carried into this week's
+    // paper (Bug Sweep 2, Ruling 7 — Gregory's ruling, Dec
+    // 30, 2026): the acts taken since the last assembly
+    // wrote their notices into a store this assembly
+    // replaces, and the Morning Paper — the store's only
+    // reader — opens only at an advance, so those lines
+    // were never read. They stand at the head of the new
+    // week's store in the order the acts left them (the
+    // latest act first, as the acts prepend), each dated
+    // with the morning of its act as the paper prints it,
+    // and the carry clears as it lands.
+    weekNotices: [...(state.carriedActNotices ?? []), ...newNotices],
+    carriedActNotices: [],
     cumulativeDividendsCents: nextDividends,
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
@@ -4072,11 +4110,18 @@ export function advanceOneWeek(
       // settlement raises: the cash, the holdings at sacrifice, and
       // the venture book's unsettled marks entire — the figure the
       // choice of roads is made from must be the figure the road
-      // itself settles by.
+      // itself settles by. The settlements standing over in the
+      // back office backlog count in it from the start (Bug
+      // Sweep 2, Ruling 1 — Gregory's ruling, Dec 29, 2026):
+      // they are the firm's own struck settlements, the road
+      // lands them in the reduced firm's hand, and a figure
+      // that left them out would price the choice of roads
+      // from less than the road itself settles.
       const raisableCents =
         judgment.cashCents +
         judgment.holdingsValueCents +
-        getVentureRaisableCents(nextState);
+        getVentureRaisableCents(nextState) +
+        getBacklogRaisableCents(nextState);
       const payrollOwingText =
         judgment.shareOwedCents > 0
           ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents + judgment.shareOwedCents)} — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
@@ -5008,6 +5053,36 @@ export function applyCarryOn(
   // standing.
   const ventureRealizedCents = getVentureRaisableCents(state);
   nextCash += ventureRealizedCents;
+
+  // The backlog lands with the rest (Bug Sweep 2, Ruling 1 —
+  // Gregory's ruling, Dec 29, 2026): the settlements standing
+  // over in the back office are the firm's own struck
+  // settlements — a composition marshals the debtor's
+  // receivables with the rest of the estate — and the
+  // judgment's stated figure counted them from the start, so
+  // the road settles by the figure the choice of roads was
+  // made from. Their dividends and realized parts land on
+  // the counters the weekly release lands them on, and the
+  // book opens with nothing standing over. Client money
+  // never stands in the backlog (Decision 98): the book
+  // wraps the firm book's settlements alone, as it was
+  // built to.
+  const backlogBook = state.backOffice ?? createEmptyBackOfficeState();
+  const backlogLandedCents = getBacklogRaisableCents(state);
+  nextCash += backlogLandedCents;
+  const nextBackOffice: GameState["backOffice"] = {
+    ...backlogBook,
+    pendingSettlementCents: 0,
+    pendingDividendsCents: 0,
+    pendingRealizedCents: 0,
+    pendingSettlementSince: null,
+    // The book's debt side settles here beside its asset
+    // side (Bug Sweep 2, C-2): an examination fine standing
+    // owing is a debt of the old book, discharged on this
+    // road as its other debts are, and never collected from
+    // the reduced firm.
+    examinationFineOwedCents: 0,
+  };
   const nextVentureBook: GameState["ventureBook"] = {
     ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
     holdings: [],
@@ -5132,6 +5207,15 @@ export function applyCarryOn(
     ventureRealizedCents > 0
       ? ` Its ventures were realized at their standing marks for ${formatMoney(ventureRealizedCents)}, and the pledges unpaid were discharged with the rest.`
       : "";
+  const backlogSentence =
+    backlogLandedCents !== 0
+      ? ` The settlements standing over in the back office backlog, ${formatMoney(backlogLandedCents)}, landed in the firm's hand with the rest.`
+      : "";
+  const instructionCount = (state.standingInstructions ?? []).length;
+  const instructionSentence =
+    instructionCount > 0
+      ? ` The house machine's standing ${instructionCount === 1 ? "instruction was" : "instructions were"} struck with the old book — ${instructionCount === 1 ? "its charge does" : "their charges do"} not carry into the reduced firm.`
+      : "";
   const leaseSentence =
     judgment.leaseOwedCents > 0
       ? ` The rent owing of ${formatMoney(judgment.leaseOwedCents)} on the fixture leases was discharged with the rest of the old book, and the leases ended with the rooms.`
@@ -5145,10 +5229,10 @@ export function applyCarryOn(
   // owing is a debt of the old book, discharged on this road
   // as its other debts are, and never collected from the
   // reduced firm. The backlog's standing settlements are NOT
-  // the fine: they are settlements struck on the book and
-  // standing over, and they cross untouched — that standing
-  // is under its own ruling, pending, and this road does not
-  // reach it.
+  // the fine: they are the book's asset side, and they land
+  // in the reduced firm's hand under Ruling 1 of the same
+  // sweep, settled beside this discharge in the one book
+  // above.
   const examinationFineDischargedCents =
     state.backOffice?.examinationFineOwedCents ?? 0;
   const fineSentence =
@@ -5157,19 +5241,15 @@ export function applyCarryOn(
       : "";
   const summary =
     `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
-    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence}${instrumentsSentence} ` +
+    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence}${instrumentsSentence}${backlogSentence} ` +
     `${prioritySentence}${leaseSentence}${fineSentence} ` +
-    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}`;
+    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}${instructionSentence}`;
 
   const nextState: GameState = {
     ...state,
     cashCents: nextCash,
     holdings: {},
     instruments: createEmptyInstrumentsState(),
-    backOffice: {
-      ...(state.backOffice ?? createEmptyBackOfficeState()),
-      examinationFineOwedCents: 0,
-    },
     clientBook: nextClientBook,
     circle: nextCircle,
     ventureBook: nextVentureBook,
@@ -5198,6 +5278,23 @@ export function applyCarryOn(
     // purchases alike — goes with the rooms, and the new rooms
     // open with nothing taken.
     techTree: createEmptyTechTreeState(),
+    // The Back Office book as the road leaves it: the backlog
+    // landed entire above, so nothing stands over into the
+    // reduced firm (Ruling 1), and its examination fine
+    // stands discharged in the same book (C-2). The
+    // examination clock and the book's tallies stand as they
+    // stood — they are the firm's own record, not a charge
+    // on the new rooms.
+    backOffice: nextBackOffice,
+    // The instruction book clears with the old book (Bug
+    // Sweep 2, Ruling 2 — Gregory's ruling, Dec 29, 2026):
+    // a reorganized firm trades on fresh authority, and no
+    // instruction set under the old book wakes in the
+    // reduced firm if the house machine's node is taken
+    // again. The machine's work mark stands as it stands —
+    // a morning the chain has read, not a charge on any
+    // name — and the road's record above names the strike.
+    standingInstructions: [],
     // The payroll's own book opens clean (Step 7): the priority
     // paid what it paid and the rest of the owing stands
     // discharged with the rest of the old book — every roster
@@ -5214,6 +5311,10 @@ export function applyCarryOn(
     },
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
+    // The backlog's dividends part lands on the counter the
+    // weekly release lands it on (Ruling 1).
+    cumulativeDividendsCents:
+      state.cumulativeDividendsCents + backlogBook.pendingDividendsCents,
     // The liquidation realizes the book's gains and losses entire:
     // the sacrifice proceeds against the whole cost basis of the
     // positions extinguished (Step 5 — Era Close). The ventures
@@ -5222,7 +5323,8 @@ export function applyCarryOn(
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
       (saleProceedsCents - liquidatedBasisCents) +
-      (instrumentsProceedsCents - instrumentsBasisCents),
+      (instrumentsProceedsCents - instrumentsBasisCents) +
+      backlogBook.pendingRealizedCents,
     bankruptcy: {
       ...record,
       payrollOwedCents: 0,
@@ -5244,7 +5346,8 @@ export function applyCarryOn(
         cashDeltaCents:
           saleProceedsCents +
           ventureRealizedCents +
-          instrumentsProceedsCents -
+          instrumentsProceedsCents +
+          backlogLandedCents -
           priorityPaidCents,
       },
       ...state.history,
@@ -6030,6 +6133,36 @@ export function ensureFullGameBooks(
       clientBook: { ...next.clientBook, pendingConfirmations: [] },
     };
   }
+  // Bug Sweep 2, Ruling 3 — the dispute record's keeping
+  // (Gregory's ruling, Dec 29, 2026): a save written before
+  // the account's record kept the window's trades carries
+  // only its standing last-settled trade. The door seats the
+  // record from it entire: the trade the save carries
+  // becomes the record's single entry, standing in the
+  // window it stands in, disputable on the standing terms —
+  // no trade is invented, no window is widened, and no cent
+  // moves. An account carrying no settled trade gains no
+  // record, and a book already carrying its records passes
+  // untouched, field for field.
+  if (
+    next.clientBook.keyClients.some(
+      (account) =>
+        account.settledTrades === undefined &&
+        account.lastSettledTrade != null
+    )
+  ) {
+    next = {
+      ...next,
+      clientBook: {
+        ...next.clientBook,
+        keyClients: next.clientBook.keyClients.map((account) =>
+          account.settledTrades === undefined && account.lastSettledTrade
+            ? { ...account, settledTrades: [account.lastSettledTrade] }
+            : account
+        ),
+      },
+    };
+  }
   if (!next.newIssuesBook) {
     next = { ...next, newIssuesBook: createEmptyNewIssuesBook(next.currentDate) };
   }
@@ -6397,6 +6530,16 @@ export function ensureFullGameBooks(
   // carrying the book passes untouched.
   if (next.backOffice === undefined) {
     next = { ...next, backOffice: seatBackOfficeAtDoor(next) };
+  }
+  // Bug Sweep 2, Ruling 7 — the act-notice carry (Gregory's
+  // ruling, Dec 30, 2026): a save written before the carry
+  // stood carries none. The door seats the empty carry: no
+  // notice is invented for an act behind the save, no cent
+  // moves, and the first acts taken after the save opens
+  // carry into its next paper entire. A save already
+  // carrying the field passes untouched.
+  if (next.carriedActNotices === undefined) {
+    next = { ...next, carriedActNotices: [] };
   }
   // The Bookkeeping Machines remedy (Gregory's ruling,
   // Dec 29, 2026): a save written before the bookkeeping book

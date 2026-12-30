@@ -720,6 +720,259 @@ describe("Family 5 — disputed orders and the recorded lines", () => {
   });
 });
 
+describe("Bug Sweep 2, Ruling 3 — the record keeps the window's trades", () => {
+  /**
+   * Finds, by the step's own seeded roll, a firing morning
+   * for one record inside a date range, trying id suffixes
+   * until one deals — the dispute fixture's own technique,
+   * pointed at a chosen trade.
+   */
+  function firingMorningFor(
+    seed: string,
+    idBase: string,
+    after: string,
+    through: string
+  ): { id: string; morning: string } {
+    for (let suffix = 1; suffix <= 400; suffix++) {
+      const id = `${idBase}-${suffix}`;
+      for (
+        let d = new Date(`${after}T00:00:00Z`);
+        ;
+        d.setUTCDate(d.getUTCDate() + 7)
+      ) {
+        const candidate = d.toISOString().slice(0, 10);
+        if (candidate <= after) continue;
+        if (candidate > through) break;
+        if (
+          variationHash(`${seed}|order-dispute|${id}|${candidate}`) %
+            6n ===
+          0n
+        ) {
+          return { id, morning: candidate };
+        }
+      }
+    }
+    throw new Error("no firing morning found for the fixture");
+  }
+
+  function twoTradeFixture() {
+    const founded = foundFirm("Dispute House");
+    const seed = firmSeedFor(founded);
+    const olderDeal = firingMorningFor(
+      seed,
+      "cb-trade-babe-ruff-1998-08-29",
+      "1998-08-29",
+      "1998-09-26"
+    );
+    const newerDeal = firingMorningFor(
+      seed,
+      "cb-trade-babe-ruff-1998-09-05",
+      olderDeal.morning,
+      "1998-10-03"
+    );
+    const older = {
+      id: olderDeal.id,
+      date: "1998-08-29",
+      companyID: DISPUTE_COMPANY,
+      side: "buy" as const,
+      shares: 40,
+      principalCents: 40000,
+      commissionCents: 1000,
+      basisCents: 41000,
+      disputeSettledOn: null,
+    };
+    const newer = {
+      id: newerDeal.id,
+      date: "1998-09-05",
+      companyID: DISPUTE_COMPANY,
+      side: "buy" as const,
+      shares: 10,
+      principalCents: 10000,
+      commissionCents: 250,
+      basisCents: 10250,
+      disputeSettledOn: null,
+    };
+    const babe = accountOf(founded, "babe-ruff");
+    const account: KeyClientBookAccount = {
+      ...babe,
+      cashCents: 500000,
+      standing: 60,
+      history: [],
+      holdings: {
+        [DISPUTE_COMPANY]: { shares: 50, totalCostBasisCents: 51250 },
+      },
+      settledTrades: [older, newer],
+      lastSettledTrade: newer,
+    };
+    const state: GameState = {
+      ...founded,
+      currentDate: "1998-09-05",
+      cashCents: 2000000,
+      holdings: {},
+      techTree: treeWith([]),
+      clientBook: {
+        ...founded.clientBook,
+        keyClients: founded.clientBook.keyClients.map((c) =>
+          c.id === "babe-ruff" ? account : c
+        ),
+      },
+    };
+    return { state, older, newer, olderDeal, newerDeal };
+  }
+
+  it("disputes a trade that is not the last, at its own figures, and leaves the last standing in its window", () => {
+    const fx = twoTradeFixture();
+    const step = reconcileOrderDisputes(
+      data,
+      fx.state,
+      fx.olderDeal.morning,
+      disputeDoors()
+    );
+    const account = disputeAccount(step.clientBook, "babe-ruff");
+    // The older trade was made whole exactly as the standing
+    // step settles a last trade: half its 40 shares were
+    // never the client's — 20000 of principal and 500 of
+    // commission return, 20 shares come onto the firm's book.
+    expect(account.cashCents).toBe(520500);
+    expect(account.holdings[DISPUTE_COMPANY]?.shares).toBe(30);
+    expect(
+      account.holdings[DISPUTE_COMPANY]?.totalCostBasisCents
+    ).toBe(30750);
+    expect(step.cashCents).toBe(2000000 - 20500);
+    expect(step.holdings[DISPUTE_COMPANY]?.shares).toBe(20);
+    // The record carries the settlement on the older trade,
+    // and the newer trade stands undisputed in its window,
+    // still the record's latest entry.
+    expect(account.settledTrades?.[0]?.disputeSettledOn).toBe(
+      fx.olderDeal.morning
+    );
+    expect(account.settledTrades?.[1]?.disputeSettledOn).toBeNull();
+    expect(account.lastSettledTrade?.id).toBe(fx.newer.id);
+    expect(account.lastSettledTrade?.disputeSettledOn).toBeNull();
+
+    // The newer trade's own dispute still stands to be
+    // heard in its window, on its own dealing.
+    const settledState: GameState = {
+      ...fx.state,
+      cashCents: step.cashCents,
+      holdings: step.holdings,
+      clientBook: step.clientBook,
+      history: [...step.firmEntries, ...fx.state.history],
+    };
+    const second = reconcileOrderDisputes(
+      data,
+      settledState,
+      fx.newerDeal.morning,
+      disputeDoors()
+    );
+    const after = disputeAccount(second.clientBook, "babe-ruff");
+    // Half of the newer trade's 10 shares: 5000 of principal
+    // and 125 of commission return.
+    expect(after.cashCents).toBe(520500 + 5125);
+    expect(after.holdings[DISPUTE_COMPANY]?.shares).toBe(25);
+    expect(
+      after.settledTrades?.find((r) => r.id === fx.newer.id)
+        ?.disputeSettledOn
+    ).toBe(fx.newerDeal.morning);
+    expect(after.lastSettledTrade?.disputeSettledOn).toBe(
+      fx.newerDeal.morning
+    );
+  });
+
+  it("lets trades fall off the record as their windows close", () => {
+    const fx = twoTradeFixture();
+    const lateDate = addDays(fx.newer.date, 35);
+    const step = reconcileOrderDisputes(
+      data,
+      fx.state,
+      lateDate,
+      disputeDoors()
+    );
+    expect(step.notices).toEqual([]);
+    expect(step.cashCents).toBe(2000000);
+    const account = disputeAccount(step.clientBook, "babe-ruff");
+    expect(account.settledTrades).toEqual([]);
+  });
+
+  it("seats the record at the save door from a pre-ruling save's standing trade, and the record survives the round trip", () => {
+    const fx = disputeFixture("buy", false, "1998-08-29", "1998-09-26");
+    const parsed = JSON.parse(JSON.stringify(fx.state)) as GameState;
+    const before = disputeAccount(parsed.clientBook, "babe-ruff");
+    expect(before.settledTrades).toBeUndefined();
+    expect(before.lastSettledTrade?.id).toBe(fx.recordId);
+    const seated = ensureFullGameBooks(data, parsed);
+    const account = disputeAccount(seated.clientBook, "babe-ruff");
+    expect(account.settledTrades?.length).toBe(1);
+    expect(account.settledTrades?.[0]?.id).toBe(fx.recordId);
+    // The round trip carries the seated record entire, and
+    // the door leaves it untouched the second time.
+    const roundTripped = ensureFullGameBooks(
+      data,
+      JSON.parse(JSON.stringify(seated)) as GameState
+    );
+    expect(
+      disputeAccount(roundTripped.clientBook, "babe-ruff").settledTrades
+    ).toEqual(account.settledTrades);
+    // The seated record is live: the trade it carries stands
+    // to be disputed on its own dealing.
+    const step = reconcileOrderDisputes(
+      data,
+      seated,
+      fx.firingDate,
+      disputeDoors()
+    );
+    expect(step.notices.length).toBeGreaterThan(0);
+    expect(
+      disputeAccount(step.clientBook, "babe-ruff").settledTrades?.[0]
+        ?.disputeSettledOn
+    ).toBe(fx.firingDate);
+  });
+
+  it("keeps every trade the window covers as the door settles them, and prunes the ones it closes on", () => {
+    const founded = foundFirm("Door Record House");
+    const first = placeKeyClientTrade(
+      data,
+      founded,
+      "babe-ruff",
+      "dunmore-telephone",
+      "buy",
+      10
+    );
+    expect(first.ok).toBe(true);
+    const second = placeKeyClientTrade(
+      data,
+      first.state,
+      "babe-ruff",
+      "dunmore-telephone",
+      "buy",
+      5
+    );
+    expect(second.ok).toBe(true);
+    const two = accountOf(second.state, "babe-ruff");
+    expect(two.settledTrades?.length).toBe(2);
+    expect(two.settledTrades?.[1]?.id).toBe(two.lastSettledTrade?.id);
+    // Five weeks on, the window has closed on both: a third
+    // trade seats a record of one.
+    const later: GameState = {
+      ...second.state,
+      currentDate: addDays(founded.currentDate, 35),
+      dateIndex: data.dates.indexOf(addDays(founded.currentDate, 35)),
+    };
+    const third = placeKeyClientTrade(
+      data,
+      later,
+      "babe-ruff",
+      "dunmore-telephone",
+      "buy",
+      3
+    );
+    expect(third.ok).toBe(true);
+    const three = accountOf(third.state, "babe-ruff");
+    expect(three.settledTrades?.length).toBe(1);
+    expect(three.settledTrades?.[0]?.id).toBe(three.lastSettledTrade?.id);
+  });
+});
+
 describe("Family 5 — the settled-trade record at the save door", () => {
   it("adds nothing to a pre-build save, and a trade settled through the door seats the record with the trade's own figures", () => {
     const founded = foundFirm("Door Record House");

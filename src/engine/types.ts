@@ -542,6 +542,23 @@ export interface KeyClientBookAccount {
    * they settled.
    */
   lastSettledTrade?: ClientSettledTradeRecord | null;
+  /**
+   * The account's settled trades standing inside the dispute
+   * window (Bug Sweep 2, Ruling 3 — Gregory's ruling, Dec 29,
+   * 2026): the record the dispute step reads, keeping every
+   * trade the window still covers, oldest first, so a dispute
+   * may reach any settled trade inside its own 28 days and
+   * not the last alone. Written by the client door beside
+   * `lastSettledTrade` (which stands as the record's latest
+   * entry, for its standing readers), pruned as trades age
+   * out of the window, and seated at the save door for a book
+   * written before the record stood — its standing
+   * `lastSettledTrade` becomes the record's single entry, so
+   * no trade a save carries loses the window it stands in.
+   * Absent reads through the standing `lastSettledTrade`, as
+   * a book written before the ruling stood carries it.
+   */
+  settledTrades?: ClientSettledTradeRecord[];
   history: LedgerEntry[];
   /**
    * The account's exchange-traded fund standings (Step 10 —
@@ -1651,6 +1668,22 @@ export interface GameState {
   holdings: Record<string, HoldingPosition>;
   history: LedgerEntry[];
   weekNotices: WeekNotice[];
+  /**
+   * The player-act notices carried into the next Morning
+   * Paper (Bug Sweep 2, Ruling 7 — Gregory's ruling, Dec
+   * 30, 2026): an act taken between advances — training
+   * bought, a demand met or refused, a technology taken or
+   * let go — writes its notice here beside the week's
+   * store, and the weekly assembly stands the carry at the
+   * head of the new week's notices and clears it, so the
+   * paper — the store's only reader, opening only at an
+   * advance — prints in the next edition a line the act's
+   * own week never opened with. Absent on a save written
+   * before the carry stood, it reads as an empty carry and
+   * seats so at the save door: no notice is invented for an
+   * act behind the save.
+   */
+  carriedActNotices?: WeekNotice[];
   cumulativeDividendsCents: number;
   cumulativeCommissionsPaidCents: number;
   cumulativeSalariesPaidCents: number;
