@@ -333,7 +333,7 @@ export const RETIRED_VENTURE_TERMS: VentureCatalogRecord[] = [
     allottedCents: 500000,
     roleLabel: "Participant",
     summary: "A German city offers its dollar bonds in this market, one of the loans of the reconstruction. The currency stands stabilized, the Dawes machinery stands behind the Reich, and German municipal credit has paid its coupons in full since the stabilization. The coupons are high for paper of this standing, and the books close upon the date named below.",
-    sourceNote: "Era 1 Venture Catalog · E1-06 — Commercial and Financial Chronicle, Aug 1927 (offer standing Construction; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression: the claim carries through the eras at its marks and stands open at $3,750.00 from March 31, 1963, not closed (Decision 182).",
+    sourceNote: "Era 1 Venture Catalog · E1-06 — Commercial and Financial Chronicle, Aug 1927 (offer standing Construction; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression: the claim carries through the eras at its marks and stands open at $3,750.00 from March 31, 1963, not closed.",
     carriesIntoNextEra: true,
     stages: [
       {
@@ -498,7 +498,7 @@ export const RETIRED_VENTURE_TERMS: VentureCatalogRecord[] = [
     allottedCents: 500000,
     roleLabel: "Participant",
     summary: "The American tranche of the German Government International 5½ percent Loan 1930: ninety-eight and a quarter million dollars of a three hundred million world issue in nine countries, thirty-five-year bonds offered at 90 to yield 6.2 percent, the new Bank for International Settlements as trustee. This is the reparations settlement itself, offered to the public as diplomacy in bond form, and oversubscribed everywhere it has been sold.",
-    sourceNote: "Era 1 Venture Catalog · E1-18 — Foreign Relations of the United States, 1930 (offer standing Documented; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression, replacing the young-loan-1930 sketch: the record carries through the eras at its marks and closes at Era 9 opening standing at its carried mark of $4,250.00, no fee and no instalment cash booked (Decision 181).",
+    sourceNote: "Era 1 Venture Catalog · E1-18 — Foreign Relations of the United States, 1930 (offer standing Documented; outcome Documented). Ported entire from the settled catalog record for Step 4 — Era Progression, replacing the young-loan-1930 sketch: the record carries through the eras at its marks and closes at Era 9 opening standing at its carried mark of $4,250.00, no fee and no instalment cash booked.",
     carriesIntoNextEra: true,
     stages: [
       {

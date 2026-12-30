@@ -8,10 +8,11 @@ import {
   getPriceOnDate,
   getPublishedNews,
   isCrashPeriod,
+  isTapeLateOn,
   isTransLuxAvailable,
   judgmentStands,
 } from "../engine/marketEngine";
-import { getPendingKeyClientOrdersCount } from "../engine/clientBook";
+import { waitingWorkFor } from "../engine/waitingWork";
 import {
   boardEnlarged,
   boardSeatedCompanyIds,
@@ -22,11 +23,6 @@ import {
   headBrokerAppearanceFor,
 } from "../engine/characters";
 import { brokerPayRuleOn, rosterOf } from "../engine/staffing";
-import {
-  getOfferingStandingOnDate,
-  getOpenVentureCirculars,
-  getStandingVentureElections,
-} from "../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
   formatDateMedium,
@@ -148,6 +144,12 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     payRule.weeklySalaryCents * rosterOf(state).brokers.length;
 
   const crashActive = isCrashPeriod(state.currentDate);
+  // The tape's lateness stands on the engine's one rule
+  // (isTapeLateOn): the crowded weeks of the 1929 break, and
+  // never on or after the black-box conversion morning. No
+  // instrument the house holds — the Trans-Lux projector among
+  // them — cures it, so every surface reads this one figure.
+  const tapeLate = isTapeLateOn(state.currentDate);
   const mood = getMarketMood(state.currentDate);
   const cal = getCalendarParts(state.currentDate);
   // The standing assistant of the character book (Step 13):
@@ -168,29 +170,18 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     (state.lastPaperReadDate === null ||
       latestNewsDate > state.lastPaperReadDate);
 
-  const pendingClientOrders = getPendingKeyClientOrdersCount(state.clientBook);
-  const openIpoCount = data.offerings.filter(
-    (o) =>
-      getOfferingStandingOnDate(o, state.newIssuesBook, state.currentDate) ===
-      "open"
-  ).length;
-  const openVentureCount = getOpenVentureCirculars(
-    data.ventureCatalog,
-    state.ventureBook,
-    state.currentDate
-  ).length;
-  // A venture election standing unanswered is waiting work on
-  // the Venture Desk, and the tray's count carries it beside
-  // the open syndicate items (Gregory's ruling, Dec 29, 2026).
-  const standingElectionCount = getStandingVentureElections(
-    data,
-    state.ventureBook
-  ).length;
+  // The one waiting-work reading (Bug Sweep 2): every surface
+  // that counts the tray reads the same reader — signed client
+  // orders, open venture circulars, standing elections, and
+  // open new issues — so the office badge, the drawer's slip,
+  // and her answer can never disagree about the tray.
+  const waitingWork = waitingWorkFor(state, data);
+  const pendingClientOrders = waitingWork.clientOrders;
   const openSyndicateItems =
-    openIpoCount + openVentureCount + standingElectionCount;
-  // The tray reads the real books alone (Step 2): signed key-client
-  // orders standing in the Client Book, plus the open syndicate items.
-  const pendingTrayItems = pendingClientOrders + openSyndicateItems;
+    waitingWork.newIssues +
+    waitingWork.ventureCirculars +
+    waitingWork.elections;
+  const pendingTrayItems = waitingWork.total;
 
   const transLuxReady = isTransLuxAvailable(state);
   const clockLocked = judgmentStands(state) || state.eraComplete;
@@ -578,7 +569,7 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
 
           {/* Layer 6: Accessible DOM Mirror + Flat 0-Degree Live Diegetic Instruments */}
           <div className="diegetic-layer">
-            {crashActive && !state.transLuxOwned && (
+            {tapeLate && (
               <div className="tape-late-banner" role="alert">
                 EXCHANGE BULLETIN · TAPE RUNNING 48 MINUTES LATE
               </div>
@@ -637,6 +628,19 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
               style={boardStyle}
             >
               <div className="chalkboard-title">QUOTATIONS</div>
+              {/* The board names the morning it reads, in the
+                  trade folio's form: kept current by wire where
+                  the Teleregister stands, the Saturday close
+                  where it does not. */}
+              <div
+                className="chalkboard-title"
+                style={{ borderBottom: "none", fontWeight: 400 }}
+              >
+                {quotationReading.byWire
+                  ? "Quotations Kept Current By Wire"
+                  : "Saturday Closing Quotations"}{" "}
+                · {formatDateMedium(quotationReading.date)}
+              </div>
               <div className="chalkboard-grid">
                 {boardRows.map((row) => (
                   <button
@@ -899,7 +903,11 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
 
         <div className="foot-rail-controls">
           <span className={`mood-badge ${crashActive ? "panic" : ""}`}>
-            {crashActive ? "Exchange Panic · Tape Late" : mood}
+            {crashActive
+              ? tapeLate
+                ? "Exchange Panic · Tape Late"
+                : "Exchange Panic"
+              : mood}
           </span>
           <button
             type="button"

@@ -116,8 +116,7 @@ export function CharacterCreator(props: {
           <p className="text-xs leading-relaxed text-[#5A4A22]">
             A head broker mid-tenure may change hair and outfit at an
             era turn. The rest of the person — name, age, and the
-            look itself — stands as founded for the whole tenure
-            (Decision 38).
+            look itself — stands as founded for the whole tenure.
           </p>
           {pillRow("Hair Style", CHARACTER_HAIR_STYLES, value.hairStyle, (option) =>
             onChange({ ...value, hairStyle: option })

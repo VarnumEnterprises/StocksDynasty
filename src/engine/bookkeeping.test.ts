@@ -235,6 +235,11 @@ describe("The Bookkeeping Machines — the monthly closing", () => {
     expect(closing.notice!.kind).toBe("bookkeeping");
     expect(closing.notice!.text).toContain("The books do not foot");
     expect(closing.notice!.text).toContain("May 1926");
+    // The notice names the correction's seat by the Ledger
+    // tab's standing label (Bug Sweep 2, D-21): the tab is
+    // labeled "Era Standing", and no tab is labeled "Summary".
+    expect(closing.notice!.text).toContain("the Ledger's Era Standing");
+    expect(closing.notice!.text).not.toContain("the Ledger's Summary");
   });
 
   it("is idempotent by its month key: a month already figured is never figured twice", () => {
@@ -384,6 +389,25 @@ describe("The Bookkeeping Machines — the era's figured annual statement", () =
     expect(withheld.standing).toBe("withheld");
     expect(withheld.withheldMonthKey).toBe("1926-05");
     expect(withheld.withheldEntrySummary).toContain("dividend");
+
+    // Both facts at once (Bug Sweep 2, D-19): an era that
+    // lacked the machine AND closed with an uncorrected error
+    // of its own months stands hand-figured, and the standing
+    // carries the error's own fields beside the standing, so
+    // the card can show both.
+    const bareWithError: GameState = {
+      ...bare,
+      bookkeeping: withError.bookkeeping,
+    };
+    const handFigured = figuredStatementForClose(bareWithError, 1);
+    expect(handFigured.standing).toBe("hand-figured");
+    expect(handFigured.withheldMonthKey).toBe("1926-05");
+    expect(handFigured.withheldEntrySummary).toContain("dividend");
+    // An era with no machine and no error of its own months
+    // carries no error fields.
+    const bareClean = figuredStatementForClose(bare, 1);
+    expect(bareClean.withheldEntrySummary).toBeNull();
+    expect(bareClean.withheldMonthKey).toBeNull();
 
     // The same error, standing against a later era's close,
     // withholds that era's statement not at all — it is the

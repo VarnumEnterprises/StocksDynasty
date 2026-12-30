@@ -44,6 +44,32 @@ const tickerModalTsx = readFileSync(
   join(root, "src/components/modals/StockTickerModal.tsx"),
   "utf8"
 );
+// The Dec 29 surfaces (Bug Sweep 2, D-10): the gate reads them
+// too, so their pairs and targets stand under the same floor.
+const ledgerModalTsx = readFileSync(
+  join(root, "src/components/modals/LedgerModal.tsx"),
+  "utf8"
+);
+const assistantDrawerTsx = readFileSync(
+  join(root, "src/components/overlays/AssistantDrawer.tsx"),
+  "utf8"
+);
+const footerLinkTsx = readFileSync(
+  join(root, "src/components/FooterLink.tsx"),
+  "utf8"
+);
+const titleScreenTsx = readFileSync(
+  join(root, "src/components/TitleScreen.tsx"),
+  "utf8"
+);
+const morningPaperTsx = readFileSync(
+  join(root, "src/components/modals/MorningPaperModal.tsx"),
+  "utf8"
+);
+const deskLineBlockTsx = readFileSync(
+  join(root, "src/components/overlays/DeskLineBlock.tsx"),
+  "utf8"
+);
 
 // ---------- WCAG contrast arithmetic ----------
 
@@ -87,6 +113,28 @@ function contrastAtAlpha(
   ];
   const l1 = luminance(blended);
   const l2 = luminance(bg);
+  const [hi, lo] = l1 >= l2 ? [l1, l2] : [l2, l1];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// A foreground measured against a translucent layer blended
+// over its ground — the title card's measure: its navy wash at
+// 0.92 over the page's navy-deep.
+function contrastOverLayer(
+  fgHex: string,
+  layerHex: string,
+  alpha: number,
+  groundHex: string
+): number {
+  const layer = hexToRgb(layerHex);
+  const ground = hexToRgb(groundHex);
+  const blended: [number, number, number] = [
+    layer[0] * alpha + ground[0] * (1 - alpha),
+    layer[1] * alpha + ground[1] * (1 - alpha),
+    layer[2] * alpha + ground[2] * (1 - alpha),
+  ];
+  const l1 = luminance(hexToRgb(fgHex));
+  const l2 = luminance(blended);
   const [hi, lo] = l1 >= l2 ? [l1, l2] : [l2, l1];
   return (hi + 0.05) / (lo + 0.05);
 }
@@ -202,6 +250,76 @@ describe("Step 14 — the accessibility gate (Decision 106)", () => {
     // the device's media setting and the game's own class.
     expect(themeCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(themeCss).toContain(".reduced-motion *");
+  });
+
+  it("measures the Dec 29 surfaces' pairs at the floor", () => {
+    const TEXT_FLOOR = 4.5;
+    // The footer link's brass on the title card: the card's
+    // navy wash (14, 18, 66 at 0.92) over the page's navy-deep.
+    expect(ruleBlock(".footer-link")).toContain("color: var(--brass)");
+    expect(ruleBlock(".title-card")).toContain("rgba(14, 18, 66, 0.92)");
+    expect(
+      contrastOverLayer("#D2A636", "#0E1242", 0.92, "#0B0F38")
+    ).toBeGreaterThanOrEqual(TEXT_FLOOR);
+    // Its hover lift, the bright brass, on the same card.
+    expect(ruleBlock(".footer-link:hover")).toContain(
+      "color: var(--brass-bright)"
+    );
+    expect(
+      contrastOverLayer("#ECD079", "#0E1242", 0.92, "#0B0F38")
+    ).toBeGreaterThanOrEqual(TEXT_FLOOR);
+    // The Assistant's Report box and the Reading Machine's box
+    // stand on the slip paper's own ground; their words are the
+    // ink, their seat labels the navy.
+    expect(ruleBlock(".morning-report-box")).toContain(
+      "background: #f0e6d2"
+    );
+    expect(ruleBlock(".reading-machine-box")).toContain(
+      "background: #f0e6d2"
+    );
+    expect(contrast("#1A1A24", "#F0E6D2")).toBeGreaterThanOrEqual(
+      TEXT_FLOOR
+    );
+    expect(ruleBlock(".morning-report-seat")).toContain(
+      "color: var(--navy)"
+    );
+    expect(contrast("#121758", "#F0E6D2")).toBeGreaterThanOrEqual(
+      TEXT_FLOOR
+    );
+    // A reading's source line: its standing shade on the box.
+    expect(ruleBlock(".reading-source")).toContain("color: #55503f");
+    expect(contrast("#55503F", "#F0E6D2")).toBeGreaterThanOrEqual(
+      TEXT_FLOOR
+    );
+    // The tape's staleness line reads the palette's deep red —
+    // a standing token, not a fallback to an undefined one.
+    expect(ruleBlock(".tape-stale-line")).toContain(
+      "color: var(--red-deep)"
+    );
+    expect(themeCss).not.toContain("--rust-deep");
+    expect(contrast("#7C2923", "#FAF4E8")).toBeGreaterThanOrEqual(
+      TEXT_FLOOR
+    );
+    // The house focus style reaches the anchor form: the
+    // footer links and the citation anchors show focus too.
+    expect(themeCss).toContain("a:focus-visible");
+    // The desk line's name stands on a region, so the label is
+    // announced.
+    expect(deskLineBlockTsx).toContain('role="region"');
+    // The new surfaces stand where the gate can see them.
+    expect(ledgerModalTsx).toContain("Era Standing");
+    expect(assistantDrawerTsx).toContain("morning-report-box");
+    expect(assistantDrawerTsx).toContain("reading-machine-box");
+    expect(footerLinkTsx).toContain("footer-link");
+    expect(titleScreenTsx).toContain("FooterLink");
+    expect(morningPaperTsx).toContain("Exchange Bulletins");
+  });
+
+  it("clears the footer link's tap target at the floor", () => {
+    const TARGET_FLOOR = 24;
+    expect(targetHeight(".footer-link")).toBeGreaterThanOrEqual(
+      TARGET_FLOOR
+    );
   });
 
   it("finds the bright rust nowhere in the source", () => {

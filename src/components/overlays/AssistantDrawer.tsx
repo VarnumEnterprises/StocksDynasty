@@ -11,13 +11,9 @@ import {
   appearanceForCharacter,
   assistantProfileFor,
 } from "../../engine/characters";
-import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
 import { getAssistantReport } from "../../engine/assistantReport";
 import { getReadingMachineReadings } from "../../engine/readingMachine";
-import {
-  getOpenVentureCirculars,
-  getStandingVentureElections,
-} from "../../engine/offeringsAndVentures";
+import { waitingWorkFor } from "../../engine/waitingWork";
 import {
   brokerIdOfPooled,
   brokerOverCapacity,
@@ -104,26 +100,48 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   // readings over this morning's documents stand in the
   // briefing, dealt to the desks whose seats stand, each
   // reading named to the document it read. The machine
-  // prepares a reading; the assistant presents it for checking
-  // against the documents themselves, and executes nothing
-  // (Decision 97).
+  // prepares a reading; the assistant presents it — the
+  // dispatches and bulletins check against the Morning Paper,
+  // and a filing's reading is the register's own note, word
+  // for word — and executes nothing (Decision 97).
   const readingDesks = getReadingMachineReadings(data, state);
   const crashActive = isCrashPeriod(state.currentDate);
   const netWorth = getNetWorthCents(data, state);
   const transLuxReady = isTransLuxAvailable(state);
-  // The tray reads the real books alone (Step 2): signed key-client
-  // orders standing in the Client Book, plus open venture circulars,
-  // plus any venture election standing unanswered on the Venture
-  // Desk (Gregory's ruling, Dec 29, 2026) — the tray's own count,
-  // restated on her desk.
-  const pendingTrayItems =
-    getPendingKeyClientOrdersCount(state.clientBook) +
-    getOpenVentureCirculars(
-      data.ventureCatalog,
-      state.ventureBook,
-      state.currentDate
-    ).length +
-    getStandingVentureElections(data, state.ventureBook).length;
+  // The tray reads the one waiting-work reader (Bug Sweep 2):
+  // signed client orders, open venture circulars, standing
+  // elections, and open new issues — the same count the office
+  // badge carries, restated on her desk.
+  const waitingWork = waitingWorkFor(state, data);
+  const pendingTrayItems = waitingWork.total;
+  // Her answer names the kinds that stand, each in its own
+  // words — an election or a new issue is never folded into
+  // another kind's name.
+  const waitingKindLines: string[] = [];
+  if (waitingWork.clientOrders > 0) {
+    waitingKindLines.push(
+      `${waitingWork.clientOrders} signed client ${waitingWork.clientOrders === 1 ? "order stands" : "orders stand"} waiting`
+    );
+  }
+  if (waitingWork.ventureCirculars > 0) {
+    waitingKindLines.push(
+      `${waitingWork.ventureCirculars} venture ${waitingWork.ventureCirculars === 1 ? "circular stands" : "circulars stand"} open`
+    );
+  }
+  if (waitingWork.elections > 0) {
+    waitingKindLines.push(
+      `${waitingWork.elections} venture ${waitingWork.elections === 1 ? "election stands" : "elections stand"} unanswered`
+    );
+  }
+  if (waitingWork.newIssues > 0) {
+    waitingKindLines.push(
+      `${waitingWork.newIssues} new ${waitingWork.newIssues === 1 ? "issue stands" : "issues stand"} open`
+    );
+  }
+  const waitingKindsLine =
+    waitingKindLines.length > 1
+      ? `${waitingKindLines.slice(0, -1).join(", ")}, and ${waitingKindLines[waitingKindLines.length - 1]}`
+      : (waitingKindLines[0] ?? "");
 
   // The staff, in her state-of-the-house answer (Decision 34;
   // the reference build's own gain to that answer): the roster
@@ -325,9 +343,12 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
               <p className="assistant-guidance-copy" style={{ marginTop: 6 }}>
                 The machine has made its first pass over this morning&rsquo;s
                 documents. Its readings stand here as the machine made them,
-                each with the document it read named beside it, ready to be
-                checked against the documents themselves. The machine
-                prepares a reading; the confirming hand remains yours.
+                each with the document it read named beside it. The
+                morning&rsquo;s dispatches and the exchange&rsquo;s bulletins
+                stand in the Morning Paper, where they can be checked; a
+                filing&rsquo;s reading is the register&rsquo;s own note for
+                it, carried word for word. The machine prepares a reading;
+                the confirming hand remains yours.
               </p>
               {readingDesks.map((desk) => (
                 <div key={desk.brokerId}>
@@ -541,8 +562,8 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
           {askedTopic === "answering" && (
             <p className="assistant-guidance-copy">
               {pendingTrayItems === 0
-                ? "Nothing wants answering this morning: no signed client order stands waiting, and no venture circular stands open in the tray."
-                : `${pendingTrayItems} ${pendingTrayItems === 1 ? "item wants" : "items want"} answering in the Message Tray. I have them ready; the answering itself is yours, at the desk they stand on.`}
+                ? "Nothing wants answering this morning: no signed client order stands waiting, no venture circular stands open, no venture election stands unanswered, and no new issue stands open in the tray."
+                : `${pendingTrayItems} ${pendingTrayItems === 1 ? "item wants" : "items want"} answering in the Message Tray: ${waitingKindsLine}. I have them ready; the answering itself is yours, at the desk they stand on.`}
             </p>
           )}
           {askedTopic === "paper" && (
