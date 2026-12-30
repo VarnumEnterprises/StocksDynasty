@@ -6,6 +6,7 @@ import {
   firmSeedFor,
   recordBrokerWork,
   rosterOf,
+  skillLevelOf,
   variationHash,
 } from "./staffing";
 import { brokerHearsCalls, heardCallNames } from "./telephones";
@@ -16,6 +17,7 @@ import type {
   LedgerEntry,
   LoadedEraData,
   PriceUnit,
+  StaffBroker,
   StaffingState,
   WeekNotice,
 } from "./types";
@@ -78,6 +80,24 @@ import type {
  * budget stands apart below.
  */
 export const BROKER_CLIENT_ORDERS_PER_WEEK = 2;
+
+/**
+ * The orders one broker works on the client book in one
+ * week, at the broker's own seasoning (Gregory's directive,
+ * Dec 29, 2026): the settled cadence of two, and one more
+ * for every two grades of seasoning the broker stands at —
+ * skill shows in the judgment's reach, a seasoned hand
+ * working more of the book in the week than a green one.
+ * The grades run 0 through 5, so the cadence runs two,
+ * three, and four. The head broker never works
+ * autonomously, and this reading is never taken for that
+ * desk.
+ */
+export function brokerClientOrdersPerWeek(broker: StaffBroker): number {
+  return (
+    BROKER_CLIENT_ORDERS_PER_WEEK + Math.floor(skillLevelOf(broker) / 2)
+  );
+}
 
 /** The orders one assigned broker works on the firm book in one week (TUNING): one — the firm's money moves slower under another's hand than under the player's. */
 export const BROKER_FIRM_ORDERS_PER_WEEK = 1;
@@ -495,7 +515,7 @@ export function reconcileBrokerAutonomy(
 
   for (const broker of rosterOf(state).brokers) {
     if (broker.isHeadBroker) continue;
-    let clientBudget = BROKER_CLIENT_ORDERS_PER_WEEK;
+    let clientBudget = brokerClientOrdersPerWeek(broker);
     let clientOrders = 0;
     let firmOrders = 0;
     let commissionEarnedCents = 0;

@@ -826,7 +826,8 @@ export type RivalInheritanceKind =
   | "circleMissed"
   | "circleEmptied"
   | "pooledDrift"
-  | "telephoneTurnedAway";
+  | "telephoneTurnedAway"
+  | "brokerBookFollowed";
 
 /** One inheritance the run has named (Decision 88): the moment an account or introduction went to another house, recorded in the street's own ledger. */
 export interface RivalInheritanceRecord {
@@ -1459,6 +1460,106 @@ export interface StaffBroker {
    * on every broker it finds without one.
    */
   activity?: BrokerActivityRecord;
+  /**
+   * The broker's seasoning (Staff Competition and Skills —
+   * Gregory's directive, Dec 29, 2026): the grade of skill
+   * the broker stands at, 0 through 5, read where the game
+   * already reads a broker — the key clients the broker
+   * serves well (the capacity judgment) and the orders the
+   * broker's own hand works in a week (Decision 262).
+   * Written only when set, under the discipline of the
+   * fields above: absent reads as the first grade, and the
+   * save door seats the written 0 on every broker it finds
+   * without one. The head broker's grade never moves: the
+   * head broker is the player's own figure, and the market
+   * this record serves does not reach the house itself.
+   */
+  skillLevel?: number;
+  /**
+   * The weeks the broker has stood on the roster as the
+   * staff market's step has counted them (Gregory's
+   * directive, Dec 29, 2026): the service road's own clock —
+   * seasoning grows out of it, and no demand is dealt to a
+   * broker before the street has had time to see the
+   * broker's work. Written only when set: absent reads as
+   * no weeks counted, and the save door seats the written 0.
+   */
+  serviceWeeks?: number;
+  /**
+   * The grades of seasoning the firm has bought for this
+   * broker outright (Gregory's directive, Dec 29, 2026):
+   * the training road — the player pays to quicken an
+   * upgrade, and the grade stands from the purchase,
+   * whatever the service clock has reached. Written only
+   * when set: absent reads as none bought, and the save
+   * door seats the written 0.
+   */
+  trainedLevels?: number;
+  /**
+   * The weekly salary this broker stands engaged at where a
+   * demand has been met (Gregory's directive, Dec 29, 2026):
+   * the agreed terms, read by the weekly payroll settlement
+   * in place of the pay rule's wage for this broker alone —
+   * through the standing pay machinery, no side channel, so
+   * what falls due, what stands owing, and what the
+   * bankruptcy road reads are the settlement's own figures
+   * as they always are. Written only when set: absent or
+   * null reads as the pay rule's wage, and the save door
+   * seats the written null on every broker it finds without
+   * one.
+   */
+  agreedWeeklySalaryCents?: number | null;
+  /**
+   * The demand standing against this broker, where one
+   * stands (Gregory's directive, Dec 29, 2026): another
+   * house's offer, and the wage the broker asks this house
+   * to meet. Written only when set: absent or null reads as
+   * no demand standing, and the save door seats the written
+   * null.
+   */
+  standingDemand?: BrokerDemand | null;
+}
+
+/**
+ * One demand standing against one broker (Staff Competition
+ * and Skills — Gregory's directive, Dec 29, 2026): another
+ * house has made the broker an offer, and the broker lays it
+ * in front of the player. Meet the wage and the broker stays
+ * on the agreed terms; refuse it, or let it stand unanswered
+ * past its morning, and the broker takes the offer and goes.
+ */
+export interface BrokerDemand {
+  /** The weekly salary the broker asks the house to meet, in cents: the broker's standing wage under the pay law, raised by the market's premium — the demand's size keyed to the era's wage law, as the directive settles it. */
+  demandedWeeklySalaryCents: number;
+  /** The offering house's id where a rival stands seated on the street, or null where the offer comes from a house the street has not seated: the departure, where it lands, is named to this house under Decision 88. */
+  rivalId: string | null;
+  /** The offering house's name as the week's notices print it: the seated house's name, or "another house" where none stands seated. */
+  houseName: string;
+  /** The morning the demand was laid in front of the player. */
+  presentedOn: string;
+  /** The morning the demand lapses: unanswered at that morning's staff-market step, the broker takes the offer. */
+  deadlineDate: string;
+}
+
+/**
+ * One candidate the street has taken (Staff Competition and
+ * Skills — Gregory's directive, Dec 29, 2026): the hiring
+ * pool is a market, not a shelf, and a candidate the player
+ * passed on may stand at a rival house when next looked for.
+ * The board derives from the pool less the roster and less
+ * this record, so a taken candidate is never offered again.
+ */
+export interface StaffMarketTaking {
+  /** The candidate's stable id: the pool's own id, which hiring would have made the roster id. */
+  candidateId: string;
+  /** The candidate's name, as the office prints it. */
+  candidateName: string;
+  /** The taking house's id where a rival stands seated, or null where the street seated none. */
+  rivalId: string | null;
+  /** The taking house's name as the week's notices print it. */
+  houseName: string;
+  /** The morning the taking was dealt. */
+  takenOn: string;
 }
 
 /**
@@ -1470,6 +1571,15 @@ export interface StaffBroker {
  */
 export interface StaffingState {
   brokers: StaffBroker[];
+  /**
+   * The candidates the street has taken out of the pool
+   * (Gregory's directive, Dec 29, 2026). Written only when
+   * set: absent reads as none taken, and the save door
+   * seats the empty record on a roster it finds without
+   * one, so no candidate a save's own past took is offered
+   * back by the seating.
+   */
+  marketTaken?: StaffMarketTaking[];
 }
 
 /**
@@ -1610,6 +1720,20 @@ export interface GameState {
    * honest never.
    */
   lastInstructionWorkDate?: string | null;
+  /**
+   * The staff market's clock (Staff Competition and Skills —
+   * Gregory's directive, Dec 29, 2026): the last morning the
+   * weekly step read the market — the brokers' service and
+   * seasoning, the demands the street dealt, the departures
+   * it settled, and the pool's takings at the month's turn —
+   * under the same discipline as the brokers' work's clock:
+   * a morning already read is never read twice. Written only
+   * when set: a save written before the directive stood
+   * carries none, reads as never read, and seats the mark at
+   * the save door — null, the honest never — so no week
+   * behind a save is read behind its back.
+   */
+  lastStaffMarketDate?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */

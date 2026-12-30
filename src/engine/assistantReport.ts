@@ -438,7 +438,7 @@ function recommendationsOf(
   // 5. A book standing over capacity (Decision 34).
   const staffing = rosterOf(state);
   const strained = staffing.brokers.filter((broker) =>
-    brokerOverCapacity(state.clientBook, broker.id)
+    brokerOverCapacity(state.clientBook, broker)
   );
   if (strained.length > 0) {
     const names = strained.map((b) => `${b.name}'s book`).join(" and ");

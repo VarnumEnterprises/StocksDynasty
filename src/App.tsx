@@ -105,6 +105,11 @@ import {
   seatPooledBook,
   setBrokerFirmBookAssignment,
 } from "./engine/staffing";
+import {
+  meetBrokerDemand,
+  refuseBrokerDemand,
+  trainBroker,
+} from "./engine/staffMarket";
 import { returnTechNode, takeTechNode } from "./engine/techTree";
 import { postBookkeepingCorrection } from "./engine/bookkeeping";
 import type {
@@ -1052,6 +1057,35 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleMeetBrokerDemand = (brokerId: string) => {
+    if (!gameState) return;
+    const res = meetBrokerDemand(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleRefuseBrokerDemand = (brokerId: string) => {
+    if (!data || !gameState) return;
+    const res = refuseBrokerDemand(data, gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleTrainBroker = (brokerId: string) => {
+    if (!gameState) return;
+    const res = trainBroker(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
   const handleSeatKeyClient = (clientId: string, brokerId: string) => {
     if (!gameState) return;
     const res = seatKeyClient(gameState, clientId, brokerId);
@@ -1428,6 +1462,9 @@ export const App: React.FC = () => {
           onBeginAgain={handleBeginAgain}
           onElectCapitalStandard={handleElectCapitalStandard}
           onHireBroker={handleHireBroker}
+          onMeetBrokerDemand={handleMeetBrokerDemand}
+          onRefuseBrokerDemand={handleRefuseBrokerDemand}
+          onTrainBroker={handleTrainBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
           onSetBrokerFirmBookAssignment={handleSetBrokerFirmBookAssignment}

@@ -51,6 +51,7 @@ import {
   wagePriorityClaimCents,
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
+import { reconcileStaffMarket } from "./staffMarket";
 import { reconcileSecurityGuard } from "./securityGuard";
 import { reconcileOrderDisputes } from "./telephones";
 import {
@@ -2439,6 +2440,10 @@ export function createNewGame(
     // by it.
     standingInstructions: [],
     lastInstructionWorkDate: null,
+    // The staff market's clock (Gregory's directive, Dec 29,
+    // 2026): no morning stands read at the founding — the
+    // first week's step reads the first week's market.
+    lastStaffMarketDate: null,
     // The Back Office book (Tech Remedy Family 10): empty at
     // the founding — no backlog stands over, no examination
     // has stood, and no fine stands owing.
@@ -3699,6 +3704,44 @@ export function advanceOneWeek(
   newFirmEntries.push(...securityStep.firmEntries);
   newNotices.push(...securityStep.notices);
 
+  // 4g. The staff market (Staff Competition and Skills —
+  // Gregory's directive, Dec 29, 2026): on the week's settled
+  // books — the payroll settled at step 1, the books judged,
+  // the brokers' work done — the market reads the roster.
+  // The hired brokers' service is counted and their
+  // seasoning read; a demand left unanswered past its
+  // morning settles the departure it promised, the broker's
+  // owing paid at the door and the book dealt between the
+  // offering house and the head broker's book on Decision
+  // 88's road; the street deals its new demands; and at the
+  // month's turn it takes its passed-on candidate out of
+  // the pool. Client money is never the market's to move
+  // (Decision 98): a following account closes with its money
+  // standing on its own record. The reading is idempotent
+  // by its morning, as the brokers' work is by theirs.
+  const staffMarketFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    rivals: nextRivalsStanding,
+    history: state.history,
+  };
+  const staffMarketStep = reconcileStaffMarket(
+    data,
+    staffMarketFactsState,
+    toDate
+  );
+  nextCash = staffMarketStep.cashCents;
+  nextClientBook = staffMarketStep.clientBook;
+  nextStaffing = staffMarketStep.staffing;
+  nextRivalsStanding = staffMarketStep.rivals;
+  newFirmEntries.push(...staffMarketStep.firmEntries);
+  newNotices.push(...staffMarketStep.notices);
+
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
     data,
@@ -3945,6 +3988,7 @@ export function advanceOneWeek(
     lastCapacityMonthKey: capacityStep.monthKey,
     lastBrokerWorkDate: autonomyStep.lastBrokerWorkDate,
     lastSecurityAttemptDate: securityStep.lastSecurityAttemptDate,
+    lastStaffMarketDate: staffMarketStep.lastStaffMarketDate,
     standingInstructions: nextStandingInstructions,
     lastInstructionWorkDate: instructionStep.lastInstructionWorkDate,
     backOffice: nextBackOffice,
@@ -5017,6 +5061,7 @@ export function applyCarryOn(
     // line's owing reads zero and every tally stands cleared,
     // the roster itself standing entire into the new rooms.
     staffing: {
+      ...rosterOf(state),
       brokers: rosterOf(state).brokers.map((broker) => ({
         ...broker,
         periodCommissionCents: 0,
@@ -6114,10 +6159,59 @@ export function ensureFullGameBooks(
       ...next,
       lastBrokerWorkDate: next.lastBrokerWorkDate ?? null,
       staffing: {
+        ...next.staffing,
         brokers: next.staffing.brokers.map((broker) => ({
           ...broker,
           firmBookAssigned: broker.firmBookAssigned ?? false,
           activity: broker.activity ?? createEmptyBrokerActivity(),
+        })),
+      },
+    };
+  }
+  // Staff Competition and Skills (Gregory's directive, Dec
+  // 29, 2026): a save written before the staff market stood
+  // carries no read-morning mark, no takings record, and no
+  // market fields on any broker. The door seats the
+  // established defaults entire: the mark at the honest
+  // never (null) — the monthly taking waits for a seated
+  // mark, so no month behind the save is harvested behind
+  // its back; the takings record empty — no candidate is
+  // un-taken by the seating; and every broker at the first
+  // grade, no weeks of the market's service counted, no
+  // training bought, no agreed wage, and no demand standing
+  // — no broker is made seasoned, engaged, or courted
+  // behind the player's back. The service the save's own
+  // past holds is not reconstructed: the market counts from
+  // this morning forward, as the capacity judgment seats
+  // its month. No cent moves and no order is worked at the
+  // seating: the save's books stand exactly as the save left
+  // them. A save already carrying the fields passes
+  // untouched, field for field.
+  if (
+    next.lastStaffMarketDate === undefined ||
+    next.staffing.marketTaken === undefined ||
+    next.staffing.brokers.some(
+      (broker) =>
+        broker.skillLevel === undefined ||
+        broker.serviceWeeks === undefined ||
+        broker.trainedLevels === undefined ||
+        broker.agreedWeeklySalaryCents === undefined ||
+        broker.standingDemand === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      lastStaffMarketDate: next.lastStaffMarketDate ?? null,
+      staffing: {
+        ...next.staffing,
+        marketTaken: next.staffing.marketTaken ?? [],
+        brokers: next.staffing.brokers.map((broker) => ({
+          ...broker,
+          skillLevel: broker.skillLevel ?? 0,
+          serviceWeeks: broker.serviceWeeks ?? 0,
+          trainedLevels: broker.trainedLevels ?? 0,
+          agreedWeeklySalaryCents: broker.agreedWeeklySalaryCents ?? null,
+          standingDemand: broker.standingDemand ?? null,
         })),
       },
     };

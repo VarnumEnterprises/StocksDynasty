@@ -43,18 +43,23 @@ import {
 import {
   KEY_CLIENTS_PER_BROKER,
   POOLED_CLIENTS_PER_BROKER,
+  SKILL_MAX_LEVEL,
   brokerActivityOf,
   brokerIdOfAccount,
   brokerIdOfPooled,
   brokerOverCapacity,
   brokerPayRuleOn,
+  brokerSkillWord,
   brokerWorksFirmBook,
   keyCapacityOf,
+  keyClientsServedWell,
   pooledCapacityOf,
   rosterOf,
+  skillLevelOf,
   staffPoolStandsOn,
   staffingBoard,
 } from "../../engine/staffing";
+import { trainingCostCentsOn } from "../../engine/staffMarket";
 import { deskLineFor } from "../../engine/deskScreens";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
@@ -75,6 +80,10 @@ interface LedgerModalProps {
   /** The house's capital-standard election (Decision 109; Gregory's ruling, Dec 28, 2026): the Ledger's capital-rule seat writes it on the bankruptcy record, from the uniform rule's morning. */
   onElectCapitalStandard: (election: "basic" | "alternative") => void;
   onHireBroker: (candidateId: string) => void;
+  /** The staff market's answers (Gregory's directive, Dec 29, 2026): meeting a broker's demand at the demanded wage, refusing it — the broker takes the other house's offer — and buying a grade of training, all seated in the Staffing tab where the demand stands. */
+  onMeetBrokerDemand: (brokerId: string) => void;
+  onRefuseBrokerDemand: (brokerId: string) => void;
+  onTrainBroker: (brokerId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
   /** The firm-book assignment (Decision 262): the player's one control over the brokers' own work, seated in the Staffing tab beside the seating of the books. */
@@ -101,6 +110,9 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onBeginAgain,
   onElectCapitalStandard,
   onHireBroker,
+  onMeetBrokerDemand,
+  onRefuseBrokerDemand,
+  onTrainBroker,
   onSeatKeyClient,
   onSeatPooled,
   onSetBrokerFirmBookAssignment,
@@ -494,11 +506,49 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   <td>
                     <strong>{broker.name}</strong>
                     {broker.isHeadBroker ? " · Head Broker" : " · Broker"}
+                    {/* The staff market's record on the broker
+                        (Gregory's directive, Dec 29, 2026): the
+                        seasoning the broker stands at, the service
+                        behind it, the agreed wage where a demand
+                        was met, and the training the firm can buy —
+                        the head broker stands outside the market,
+                        and carries none of it. */}
+                    {!broker.isHeadBroker && (
+                      <div>
+                        {brokerSkillWord(skillLevelOf(broker))} ·{" "}
+                        {broker.serviceWeeks ?? 0}{" "}
+                        {(broker.serviceWeeks ?? 0) === 1
+                          ? "week"
+                          : "weeks"}{" "}
+                        at the desk
+                        {broker.agreedWeeklySalaryCents != null
+                          ? ` · engaged at ${formatMoney(broker.agreedWeeklySalaryCents)} a week`
+                          : ""}
+                      </div>
+                    )}
+                    {!broker.isHeadBroker &&
+                      skillLevelOf(broker) < SKILL_MAX_LEVEL && (
+                        <div style={{ marginTop: 6 }}>
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onTrainBroker(broker.id)}
+                          >
+                            Send for Training —{" "}
+                            {formatMoney(
+                              trainingCostCentsOn(
+                                state.currentDate,
+                                skillLevelOf(broker)
+                              )
+                            )}
+                          </button>
+                        </div>
+                      )}
                   </td>
                   <td>
                     {bookServedLine(broker.id)}
-                    {brokerOverCapacity(state.clientBook, broker.id)
-                      ? ` The book stands over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+                    {brokerOverCapacity(state.clientBook, broker)
+                      ? ` The book stands over the ${keyClientsServedWell(broker)} key clients this broker serves well, and the service is strained.`
                       : ""}
                   </td>
                   <td className="num">
@@ -511,6 +561,61 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               ))}
             </tbody>
           </table>
+
+          {/* The demands standing (Gregory's directive, Dec 29,
+              2026): another house's offer laid in front of the
+              player, with the house's two answers. Meeting it
+              engages the broker at the demanded wage under the
+              standing payroll; refusing it — or leaving it
+              unanswered past its morning — sends the broker to
+              the offering house, and the book is dealt between
+              that house and the head broker's. */}
+          {staffing.brokers.some((broker) => broker.standingDemand) && (
+            <>
+              <h4 style={{ margin: "18px 0 6px" }}>Demands at the Desk</h4>
+              <table className="ledger-table">
+                <tbody>
+                  {staffing.brokers
+                    .filter((broker) => broker.standingDemand)
+                    .map((broker) => (
+                      <tr key={broker.id}>
+                        <td>
+                          <strong>{broker.name}</strong>
+                          <div>
+                            An offer from {broker.standingDemand!.houseName}{" "}
+                            at{" "}
+                            {formatMoney(
+                              broker.standingDemand!
+                                .demandedWeeklySalaryCents
+                            )}{" "}
+                            a week. Meet it and the broker stays at that
+                            wage; refuse it, or let it stand unanswered
+                            past {broker.standingDemand!.deadlineDate}, and
+                            the broker takes the offer and goes.
+                          </div>
+                        </td>
+                        <td className="num">
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onMeetBrokerDemand(broker.id)}
+                          >
+                            Meet the Demand
+                          </button>{" "}
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onRefuseBrokerDemand(broker.id)}
+                          >
+                            Refuse It
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </>
+          )}
 
           <h4 style={{ margin: "18px 0 6px" }}>The Brokers' Own Work</h4>
           <p style={{ margin: "0 0 6px" }}>
@@ -584,8 +689,9 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           <h4 style={{ margin: "18px 0 6px" }}>Client Capacity</h4>
           <p style={{ margin: "0 0 6px" }}>
             One broker serves {KEY_CLIENTS_PER_BROKER} key clients well,
-            and {POOLED_CLIENTS_PER_BROKER} pooled clients stand to a
-            broker. The staff serves {keyCapacityOf(staffing)} key
+            and one more for every grade of seasoning the broker
+            carries; {POOLED_CLIENTS_PER_BROKER} pooled clients stand
+            to a broker. The staff serves {keyCapacityOf(staffing)} key
             clients and {pooledCapacityOf(staffing)} pooled:{" "}
             {openKeyCount} key{" "}
             {openKeyCount === 1 ? "client stands" : "clients stand"} open,
@@ -602,7 +708,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           {board.length === 0 ? (
             <div className="notice-box">
               {staffPoolStandsOn(state.currentDate)
-                ? "Every candidate in the pool already stands on the roster."
+                ? "Every candidate in the pool stands placed — on this roster, or at another house. The pool is a market, and a name passed on may be gone when next looked for."
                 : "The board stands empty in this era: the candidate pool belongs to the game's first era, and no pool of this era's own stands gathered."}
             </div>
           ) : (
@@ -674,10 +780,11 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           </table>
 
           <p style={{ margin: "12px 0 0" }}>
-            A broker once hired stands on the roster. The house rules
-            no terms for letting a broker go — what he would be owed,
-            and where his book would go — and no such control stands
-            here until those terms are settled.
+            A broker leaves this roster only by the broker's own act:
+            taking another house's offer, at a demand refused or left
+            unanswered. No control here lets a broker go — the house
+            rules no terms for that, and none stands until they are
+            settled.
           </p>
         </div>
       )}

@@ -705,6 +705,8 @@ export function rivalInheritanceOccasionLine(kind: RivalInheritanceKind): string
       return "Pooled Custom Drifted";
     case "telephoneTurnedAway":
       return "A Telephone Order Turned Away";
+    case "brokerBookFollowed":
+      return "A Book Followed Its Broker";
   }
 }
 

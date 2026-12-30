@@ -19,7 +19,6 @@ import {
   getStandingVentureElections,
 } from "../../engine/offeringsAndVentures";
 import {
-  KEY_CLIENTS_PER_BROKER,
   brokerIdOfPooled,
   brokerOverCapacity,
   brokerPayRuleOn,
@@ -134,9 +133,13 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   // The firm's standing weekly salary bill, read from the
   // roster and the pay rule in force, as the office rail reads
   // it (bug sweep, Dec 28, 2026).
-  const weeklySalaryBillCents =
-    brokerPayRuleOn(state.currentDate).weeklySalaryCents *
-    staffing.brokers.length;
+  const weeklySalaryBillCents = staffing.brokers.reduce(
+    (sum, broker) =>
+      sum +
+      (broker.agreedWeeklySalaryCents ??
+        brokerPayRuleOn(state.currentDate).weeklySalaryCents),
+    0
+  );
   const staffSentence = `The staff stands at ${staffing.brokers.length}: ${staffing.brokers
     .map((broker) => {
       const load = keyLoadForBroker(state.clientBook, broker.id);
@@ -146,11 +149,11 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
     })
     .join("; ")}.`;
   const strainedBrokers = staffing.brokers.filter((broker) =>
-    brokerOverCapacity(state.clientBook, broker.id)
+    brokerOverCapacity(state.clientBook, broker)
   );
   const strainSentence =
     strainedBrokers.length > 0
-      ? ` ${strainedBrokers.map((broker) => `${broker.name}'s book`).join(" and ")} stand${strainedBrokers.length === 1 ? "s" : ""} over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+      ? ` ${strainedBrokers.map((broker) => `${broker.name}'s book`).join(" and ")} stand${strainedBrokers.length === 1 ? "s" : ""} over the key clients that broker serves well, and the service is strained.`
       : "";
   const pooledStrainSentence =
     state.clientBook.pooled.clientCount > pooledCapacityOf(staffing)
