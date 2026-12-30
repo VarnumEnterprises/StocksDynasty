@@ -2,10 +2,11 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 238
+Files in this index: 239
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-30 | [PROMOTION-2026-12-30-v1.md](PROMOTION-2026-12-30-v1.md) | Promotion — Develop to Main (Dec 30, 2026) |
 | 2026-12-29 | [BUG-SWEEP-2-RULINGS-BUILD-2026-12-29-v1.md](BUG-SWEEP-2-RULINGS-BUILD-2026-12-29-v1.md) | Bug Sweep 2 — The Rulings Build (Dec 29–30, 2026) |
 | 2026-12-29 | [BUG-SWEEP-2-RULINGS-2026-12-29-v1.md](BUG-SWEEP-2-RULINGS-2026-12-29-v1.md) | Bug Sweep 2 — Rulings Walk (Dec 29, 2026) |
 | 2026-12-29 | [BUG-SWEEP-2-FIX-2026-12-29-v1.md](BUG-SWEEP-2-FIX-2026-12-29-v1.md) | Bug Sweep 2 — The Fix Build (Dec 29, 2026) |
