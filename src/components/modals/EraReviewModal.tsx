@@ -9,6 +9,7 @@ import {
   type LegacyReportData,
 } from "../../engine/eraClose";
 import { getStandingWord } from "../../engine/clientBook";
+import { monthLabelOf } from "../../engine/bookkeeping";
 import { circleRegardWord } from "../../engine/socialBooks";
 import {
   formatDateMedium,
@@ -174,6 +175,78 @@ const EraCardView: React.FC<{
         </table>
       </section>
 
+      {record.figuredStatement && (
+        <section className="era-card-section">
+          <SectionHead title="The Books" />
+          {record.figuredStatement.standing === "stands" && (
+            <table className="ledger-table">
+              <tbody>
+                <FigureRow
+                  label="Figured Annual Statement"
+                  value="Standing"
+                />
+                <FigureRow
+                  label="Struck By"
+                  value={record.figuredStatement.machineName}
+                />
+              </tbody>
+            </table>
+          )}
+          {record.figuredStatement.standing === "hand-figured" && (
+            <p className="era-note">
+              No figured annual statement stands for this era: the
+              era&apos;s statement is struck by the{" "}
+              {record.figuredStatement.machineName}, and that machine
+              did not stand in the office at the close.
+              {record.figuredStatement.withheldEntrySummary ? (
+                <>
+                  {" "}
+                  An entry of the{" "}
+                  {record.figuredStatement.withheldMonthKey
+                    ? monthLabelOf(record.figuredStatement.withheldMonthKey)
+                    : "the era"}{" "}
+                  closing also stands posted in error, uncorrected —{" "}
+                  {record.figuredStatement.withheldEntrySummary}
+                </>
+              ) : null}
+            </p>
+          )}
+          {record.figuredStatement.standing === "withheld" && (
+            <p className="era-note">
+              The figured annual statement stands withheld: an entry
+              of the{" "}
+              {record.figuredStatement.withheldMonthKey
+                ? monthLabelOf(record.figuredStatement.withheldMonthKey)
+                : "the era"}{" "}
+              closing stands posted in error, uncorrected —{" "}
+              {record.figuredStatement.withheldEntrySummary}
+            </p>
+          )}
+          {/* The era's tallies stand on the card in every
+              standing — the frozen record carries them in all
+              three, and the card drops none of them. */}
+          {(record.figuredStatement.monthsFigured !== null ||
+            record.figuredStatement.slipsCorrected !== null) && (
+            <table className="ledger-table">
+              <tbody>
+                {record.figuredStatement.monthsFigured !== null && (
+                  <FigureRow
+                    label="Monthly Closings Figured in the Era"
+                    value={String(record.figuredStatement.monthsFigured)}
+                  />
+                )}
+                {record.figuredStatement.slipsCorrected !== null && (
+                  <FigureRow
+                    label="Posting Errors Corrected in the Era"
+                    value={String(record.figuredStatement.slipsCorrected)}
+                  />
+                )}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
       <section className="era-card-section">
         <SectionHead title="The Client Book" band={bands.clientBook} />
         <table className="ledger-table">
@@ -277,7 +350,7 @@ const EraCardView: React.FC<{
           <p className="era-note">
             At the turn, {record.departedAssistantName} took her leave
             of the house, and {record.successorAssistantName} took the
-            desk for the era that opens (Decision 39).
+            desk for the era that opens.
           </p>
         ) : null}
       </section>
@@ -503,7 +576,7 @@ const LegacyView: React.FC<{
           stands at the desk at the close. The assistant's line runs
           nine names long: eight assistants departed at their turns
           across the century, each for a road of her own choosing, and
-          the ninth stands at her desk (Decision 172).
+          the ninth stands at her desk.
         </p>
       </section>
 

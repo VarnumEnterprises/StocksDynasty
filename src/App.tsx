@@ -57,6 +57,7 @@ import {
   askCircleCounsel,
   declineCircleInvestor,
   ensureFullGameBooks,
+  executeAllocatedOrder,
   executeFirmTrade,
   executeKeyClientPendingOrder,
   getNetWorthCents,
@@ -70,6 +71,11 @@ import {
   workCircleCounsel,
   type InstrumentResult,
 } from "./engine/marketEngine";
+import {
+  cancelStandingInstruction,
+  setStandingInstruction,
+  type OrderRoute,
+} from "./engine/routingLine";
 import {
   loadAutosaveMode,
   loadLinkOpenMode,
@@ -97,8 +103,15 @@ import {
   hireBroker,
   seatKeyClient,
   seatPooledBook,
+  setBrokerFirmBookAssignment,
 } from "./engine/staffing";
+import {
+  meetBrokerDemand,
+  refuseBrokerDemand,
+  trainBroker,
+} from "./engine/staffMarket";
 import { returnTechNode, takeTechNode } from "./engine/techTree";
+import { postBookkeepingCorrection } from "./engine/bookkeeping";
 import type {
   AssistantId,
   BrokerAppearance,
@@ -734,9 +747,25 @@ export const App: React.FC = () => {
     setGameState(next);
     showToast(
       election === "alternative"
-        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items."
+        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items — which stand at none while the firm carries no margin book, so the standard stands at $100,000 itself."
         : "The house stands under the rule's own standard: from the next annual computation, its indebtedness and its net capital are read on the basic standard."
     );
+  };
+
+  // The posting of a bookkeeping correction (the Bookkeeping
+  // Machines remedy; Gregory's ruling, Dec 29, 2026): the
+  // assistant prepares the correction when her figuring finds
+  // an entry posted in error, and the posting is the house's
+  // own act, taken in the Ledger's Summary (Decision 97 — she
+  // prepares and flags; she does not fix).
+  const handlePostBookkeepingCorrection = () => {
+    if (!gameState) return;
+    const res = postBookkeepingCorrection(gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
   };
 
   const handleCarryOn = () => {
@@ -776,14 +805,29 @@ export const App: React.FC = () => {
   const handleExecuteTrade = (
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => {
     if (!data || !gameState) return;
     // The tour's fill facts are read before the trade lands
     // (Step 13): the walk speaks the actual fill — company,
     // shares, and the commission the ticket showed.
-    const preview = previewFirmTrade(data, gameState, companyID, side, shares);
-    const res = executeFirmTrade(data, gameState, companyID, side, shares);
+    const preview = previewFirmTrade(
+      data,
+      gameState,
+      companyID,
+      side,
+      shares,
+      route ?? "floor"
+    );
+    const res = executeFirmTrade(
+      data,
+      gameState,
+      companyID,
+      side,
+      shares,
+      route ?? "floor"
+    );
     if (res.ok) {
       setGameState(
         side === "buy"
@@ -859,7 +903,8 @@ export const App: React.FC = () => {
     clientId: string,
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => {
     if (!data || !gameState) return;
     const res = placeKeyClientTrade(
@@ -868,11 +913,67 @@ export const App: React.FC = () => {
       clientId,
       companyID,
       side,
-      shares
+      shares,
+      false,
+      route ?? "floor"
     );
     if (res.ok) {
       setGameState(res.state);
       periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  // Family 8 — the Routing Line: the Order Management System's
+  // allocated order, and the house machine's standing
+  // instructions. Each is the player's own act at its own door;
+  // the door's answer — a settled order, a refusal with its
+  // reason on its face — is what the toast carries.
+  const handleAllocateClientOrder = (
+    companyID: string,
+    side: "buy" | "sell",
+    totalShares: number,
+    clientIds: string[]
+  ) => {
+    if (!data || !gameState) return;
+    const res = executeAllocatedOrder(
+      data,
+      gameState,
+      companyID,
+      side,
+      totalShares,
+      clientIds
+    );
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleSetStandingInstruction = (
+    companyID: string,
+    kind: "accumulate" | "distribute",
+    targetShares: number
+  ) => {
+    if (!data || !gameState) return;
+    const res = setStandingInstruction(
+      gameState,
+      companyID,
+      kind,
+      targetShares
+    );
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleCancelStandingInstruction = (instructionId: string) => {
+    if (!data || !gameState) return;
+    const res = cancelStandingInstruction(gameState, instructionId);
+    if (res.ok) {
+      setGameState(res.state);
     }
     showToast(res.message);
   };
@@ -956,6 +1057,35 @@ export const App: React.FC = () => {
     showToast(res.message);
   };
 
+  const handleMeetBrokerDemand = (brokerId: string) => {
+    if (!gameState) return;
+    const res = meetBrokerDemand(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
+  const handleRefuseBrokerDemand = (brokerId: string) => {
+    if (!data || !gameState) return;
+    const res = refuseBrokerDemand(data, gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleTrainBroker = (brokerId: string) => {
+    if (!gameState) return;
+    const res = trainBroker(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
+  };
+
   const handleSeatKeyClient = (clientId: string, brokerId: string) => {
     if (!gameState) return;
     const res = seatKeyClient(gameState, clientId, brokerId);
@@ -968,6 +1098,18 @@ export const App: React.FC = () => {
   const handleSeatPooled = (brokerId: string) => {
     if (!gameState) return;
     const res = seatPooledBook(gameState, brokerId);
+    if (res.ok) {
+      setGameState(res.state);
+    }
+    showToast(res.message);
+  };
+
+  const handleSetBrokerFirmBookAssignment = (
+    brokerId: string,
+    assigned: boolean
+  ) => {
+    if (!gameState) return;
+    const res = setBrokerFirmBookAssignment(gameState, brokerId, assigned);
     if (res.ok) {
       setGameState(res.state);
     }
@@ -997,7 +1139,8 @@ export const App: React.FC = () => {
     investorId: string,
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => {
     if (!data || !gameState) return;
     const res = placeCircleMemberTrade(
@@ -1006,7 +1149,8 @@ export const App: React.FC = () => {
       investorId,
       companyID,
       side,
-      shares
+      shares,
+      route ?? "floor"
     );
     if (res.ok) {
       setGameState(res.state);
@@ -1318,8 +1462,13 @@ export const App: React.FC = () => {
           onBeginAgain={handleBeginAgain}
           onElectCapitalStandard={handleElectCapitalStandard}
           onHireBroker={handleHireBroker}
+          onMeetBrokerDemand={handleMeetBrokerDemand}
+          onRefuseBrokerDemand={handleRefuseBrokerDemand}
+          onTrainBroker={handleTrainBroker}
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
+          onSetBrokerFirmBookAssignment={handleSetBrokerFirmBookAssignment}
+          onPostBookkeepingCorrection={handlePostBookkeepingCorrection}
           onOpenCircle={handleOpenCircle}
           onOpenRivals={handleOpenRivals}
           onTourPortfolioOpened={handleTourPortfolioOpened}
@@ -1397,6 +1546,7 @@ export const App: React.FC = () => {
           drawerOpen={drawerOpen}
           onExecutePendingOrder={handleExecuteKeyClientPendingOrder}
           onPlaceClientTrade={handlePlaceKeyClientTrade}
+          onAllocateClientOrder={handleAllocateClientOrder}
           onInstrumentCall={handleInstrumentCall}
           onOpenCircle={handleOpenCircle}
           onTradeCompany={(companyID) =>
@@ -1462,6 +1612,8 @@ export const App: React.FC = () => {
           initialCompanyId={activeFolio.companyID}
           drawerOpen={drawerOpen}
           onExecuteTrade={handleExecuteTrade}
+          onSetStandingInstruction={handleSetStandingInstruction}
+          onCancelStandingInstruction={handleCancelStandingInstruction}
           onInstrumentCall={handleInstrumentCall}
           onAdvanceCalendar={handleAdvanceCalendar}
           onChangeStepMode={handleChangeStepMode}

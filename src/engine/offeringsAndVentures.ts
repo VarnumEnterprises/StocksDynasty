@@ -12,6 +12,7 @@ import type {
   VentureCatalogStage,
   VentureElectionRecord,
   VentureHoldingRecord,
+  VenturePendingPledge,
   WeekNotice,
 } from "./types";
 
@@ -289,6 +290,7 @@ export function createEmptyNewIssuesBook(openingDate: string): NewIssuesBookStat
 export function createEmptyVentureBook(openingDate: string): VentureBookState {
   return {
     holdings: [],
+    pendingPledges: [],
     passedIds: [],
     lastReconciledDate: openingDate,
     cumulativeFeesCollectedCents: 0,
@@ -937,11 +939,48 @@ export function getOpenVentureCirculars(
 ): VentureCatalogRecord[] {
   const decidedIds = new Set([
     ...book.holdings.map((h) => h.ventureID),
+    ...(book.pendingPledges ?? []).map((p) => p.ventureID),
     ...book.passedIds,
   ]);
   return catalog.filter(
     (v) => !decidedIds.has(v.id) && ventureCircularOpenOn(v, currentDate)
   );
+}
+
+/**
+ * Whether the house holds the TWX Teletypewriter Exchange (Family
+ * 6 — the Messages, Gregory's ruling, Dec 29, 2026): written orders
+ * and confirmations at the speed of a call, the paper already made
+ * (Decision 213). Read off the tree's holdings directly, as the
+ * wire's connection standing is read in the instruments book.
+ */
+export function twxTeletypewriterHeld(state: GameState): boolean {
+  return (state.techTree?.holdings ?? []).some((h) => h.nodeId === "twx");
+}
+
+/** The holding a taken circular seats, its own record carried in the save (Step 9). */
+function ventureHoldingFromRecord(
+  record: VentureCatalogRecord,
+  pledgedDate: string
+): VentureHoldingRecord {
+  return {
+    ventureID: record.id,
+    pledgedDate,
+    closed: false,
+    committedCents: record.allottedCents,
+    paidCents: 0,
+    owingCents: 0,
+    landedStageIds: [],
+    feesCollectedCents: 0,
+    settledOutcomeCents: 0,
+    standingValueCents: record.allottedCents,
+    settled: false,
+    carriedForward: false,
+    record: {
+      ...record,
+      stages: record.stages.map((s) => ({ ...s })),
+    },
+  };
 }
 
 /**
@@ -962,8 +1001,11 @@ export function decideVentureCatalogCircular(
   const alreadyHeld = state.ventureBook.holdings.some(
     (h) => h.ventureID === ventureID
   );
+  const alreadyPending = (state.ventureBook.pendingPledges ?? []).some(
+    (p) => p.ventureID === ventureID
+  );
   const alreadyPassed = state.ventureBook.passedIds.includes(ventureID);
-  if (alreadyHeld || alreadyPassed) {
+  if (alreadyHeld || alreadyPending || alreadyPassed) {
     return {
       state,
       ok: false,
@@ -1004,44 +1046,75 @@ export function decideVentureCatalogCircular(
   // Pledge recorded — zero cash moves until closingDate! The
   // taken circular's own record seats into the holding (Step 9):
   // the standing carries its terms in the save from this morning.
-  const newHolding: VentureHoldingRecord = {
+  //
+  // Family 6 — the Messages (Gregory's ruling, Dec 29, 2026): the
+  // pledge is the firm's written word to an out-of-town syndicate,
+  // and its confirmation travels. Where the house holds the TWX
+  // teletypewriter, the confirmation stands written the week it is
+  // sent and the participation seats this morning, exactly as the
+  // desk has always seated it. Where it does not, the post's road
+  // governs: the pledge stands in the post for the week, and the
+  // participation seats when the syndicate's written confirmation
+  // reaches the desk on the next Saturday — the reconcile seats it
+  // then, and a closing date already crossed lands in that same
+  // reconcile, as a late-seated closing does today. The circular's
+  // own arrival carries no such road: a circular stands open on
+  // its offering morning in every era, and the settled takes of
+  // record (Decisions 113, 181, 182) stand at those mornings.
+  if (twxTeletypewriterHeld(state)) {
+    const newHolding = ventureHoldingFromRecord(record, state.currentDate);
+    const entry: LedgerEntry = {
+      id: `vdesk-pledge-${ventureID}-${state.currentDate}`,
+      date: state.currentDate,
+      category: "venture",
+      summary: `Accepted participation in ${record.title} (${formatMoney(record.allottedCents)} pledged; closing call on ${formatDateMedium(record.closingDate)}).`,
+      cashDeltaCents: 0,
+    };
+    return {
+      state: {
+        ...state,
+        history: [entry, ...state.history],
+        ventureBook: {
+          ...state.ventureBook,
+          holdings: [...state.ventureBook.holdings, newHolding],
+        },
+      },
+      ok: true,
+      message: `Participation pledged in ${record.title}. Commitment of ${formatMoney(record.allottedCents)} will be called at closing on ${formatDateMedium(record.closingDate)}.`,
+    };
+  }
+
+  const confirmationDate = shiftIsoDays(state.currentDate, 7);
+  const pending: VenturePendingPledge = {
     ventureID,
     pledgedDate: state.currentDate,
-    closed: false,
-    committedCents: record.allottedCents,
-    paidCents: 0,
-    owingCents: 0,
-    landedStageIds: [],
-    feesCollectedCents: 0,
-    settledOutcomeCents: 0,
-    standingValueCents: record.allottedCents,
-    settled: false,
-    carriedForward: false,
+    confirmationDate,
     record: {
       ...record,
       stages: record.stages.map((s) => ({ ...s })),
     },
   };
-
   const entry: LedgerEntry = {
-    id: `vdesk-pledge-${ventureID}-${state.currentDate}`,
+    id: `vdesk-pledge-post-${ventureID}-${state.currentDate}`,
     date: state.currentDate,
     category: "venture",
-    summary: `Accepted participation in ${record.title} (${formatMoney(record.allottedCents)} pledged; closing call on ${formatDateMedium(record.closingDate)}).`,
+    summary: `Pledge sent by post for participation in ${record.title} (${formatMoney(record.allottedCents)} pledged; the syndicate's written confirmation stands to reach the desk on ${formatDateMedium(confirmationDate)}, and the participation seats then; closing call on ${formatDateMedium(record.closingDate)}).`,
     cashDeltaCents: 0,
   };
-
   return {
     state: {
       ...state,
       history: [entry, ...state.history],
       ventureBook: {
         ...state.ventureBook,
-        holdings: [...state.ventureBook.holdings, newHolding],
+        pendingPledges: [
+          ...(state.ventureBook.pendingPledges ?? []),
+          pending,
+        ],
       },
     },
     ok: true,
-    message: `Participation pledged in ${record.title}. Commitment of ${formatMoney(record.allottedCents)} will be called at closing on ${formatDateMedium(record.closingDate)}.`,
+    message: `Participation pledged in ${record.title}. The pledge travels by post: the syndicate's written confirmation stands to reach the desk on ${formatDateMedium(confirmationDate)}, and the participation seats then. Commitment of ${formatMoney(record.allottedCents)} will be called at closing on ${formatDateMedium(record.closingDate)}.`,
   };
 }
 
@@ -1059,6 +1132,65 @@ export function getPendingVentureElection(
   const stage = record.stages.find((s) => s.id === h.pendingElectionStageId);
   if (!stage?.election) return null;
   return { stage, election: stage.election };
+}
+
+/**
+ * Every election standing open on the venture book this
+ * morning (Decision 113; the announcement surfaces —
+ * Gregory's ruling, Dec 29, 2026): the holdings whose
+ * election awaits the firm's answer, each read on the record
+ * it was taken under, with the stage that carries the offer.
+ * The Desk Tray and the office counts read the waiting
+ * election off this reader, as they read the book's other
+ * standings.
+ */
+export function getStandingVentureElections(
+  data: LoadedEraData,
+  book: VentureBookState
+): Array<{
+  record: VentureCatalogRecord;
+  holding: VentureHoldingRecord;
+  stage: VentureCatalogStage;
+  election: VentureElectionRecord;
+}> {
+  const standing: Array<{
+    record: VentureCatalogRecord;
+    holding: VentureHoldingRecord;
+    stage: VentureCatalogStage;
+    election: VentureElectionRecord;
+  }> = [];
+  for (const holding of book.holdings) {
+    if (!holding.pendingElectionStageId || holding.settled) continue;
+    const record =
+      holding.record ??
+      data.ventureCatalog.find((v) => v.id === holding.ventureID);
+    if (!record) continue;
+    const pending = getPendingVentureElection(record, holding);
+    if (!pending) continue;
+    standing.push({
+      record,
+      holding,
+      stage: pending.stage,
+      election: pending.election,
+    });
+  }
+  return standing;
+}
+
+/**
+ * The assistant's announcement of a standing election
+ * (Gregory's ruling, Dec 29, 2026): her line, spoken once for
+ * an election — in the week the reconcile raises it, or, for
+ * an election raised before the announcement stood and seated
+ * due at the save door, in the first week the reconcile finds
+ * it standing due. She announces; she never decides
+ * (Decision 97): the answering stays the firm's, at the desk,
+ * through decideVentureCatalogElection below.
+ */
+export function ventureElectionAnnouncementLine(
+  record: VentureCatalogRecord
+): string {
+  return `The assistant has laid an election before the house: ${record.title} — an adjustment offer stands open on this holding, at the head of the Venture Desk. She announces it; the answering is the firm's alone.`;
 }
 
 /**
@@ -1118,6 +1250,7 @@ export function decideVentureCatalogElection(
     landedStageIds: [...holding.landedStageIds, stage.id],
     standingValueCents: take ? election.takenValueCents : stage.amountCents,
     pendingElectionStageId: undefined,
+    electionAnnouncementDue: undefined,
   };
   // The reconcile's R-3 rule, applied at the answer: a carried
   // record whose stages have all landed while the holding
@@ -1167,7 +1300,17 @@ export function reconcileVentureBookStep(
   book: VentureBookState,
   firmCashIn: number,
   fromDate: string,
-  toDate: string
+  toDate: string,
+  // The fax machine's arrival rule (Tech Remedy Family 3 —
+  // the fax ruling; Gregory's ruling, Dec 29, 2026): where a
+  // fax machine stands in the office, a venture circular
+  // arrives by wire the morning it is sent, and its arrival
+  // line below takes the wire's form. The morning never
+  // moves — the dating rule meets the circular on the same
+  // Saturday either way; only the arrival's form is the
+  // machine's. Absent (every caller before the ruling) reads
+  // as the post's form, as the desk has always spoken it.
+  arrivalsByWire = false
 ): {
   book: VentureBookState;
   firmCashCents: number;
@@ -1192,12 +1335,43 @@ export function reconcileVentureBookStep(
       notices.push({
         date: v.offerDate,
         kind: "venture",
-        text: `New Venture Circular on The Venture Desk: ${v.title} (${formatMoney(v.allottedCents)} allotted).`,
+        text: arrivalsByWire
+          ? `New Venture Circular on The Venture Desk, by wire the morning it was sent: ${v.title} (${formatMoney(v.allottedCents)} allotted).`
+          : `New Venture Circular on The Venture Desk: ${v.title} (${formatMoney(v.allottedCents)} allotted).`,
       });
     }
   }
 
-  const nextHoldings = book.holdings.map((orig) => {
+  // Family 6 — the Messages: a pledge whose confirmation morning
+  // has come seats as a holding before the week's own work, on the
+  // terms the pledge carries (Step 9's shape), with the desk's
+  // written word standing in the ledger and the week's notices.
+  // A closing date already crossed by the confirmation morning
+  // lands in this same pass, in the holdings work below, exactly
+  // as a late-seated closing lands today. A pledge still in the
+  // post stands in the book untouched.
+  const standingPledges: VenturePendingPledge[] = [];
+  const seatedHoldings: VentureHoldingRecord[] = [...book.holdings];
+  for (const pledge of book.pendingPledges ?? []) {
+    if (pledge.confirmationDate > toDate) {
+      standingPledges.push(pledge);
+      continue;
+    }
+    seatedHoldings.push(
+      ventureHoldingFromRecord(pledge.record, pledge.pledgedDate)
+    );
+    const text = `The Syndicate's Written Confirmation Reached the Desk — ${pledge.record.title}: the participation stands seated (${formatMoney(pledge.record.allottedCents)} pledged; closing call on ${formatDateMedium(pledge.record.closingDate)}).`;
+    firmEntries.push({
+      id: `vdesk-confirm-${pledge.ventureID}-${pledge.confirmationDate}`,
+      date: pledge.confirmationDate,
+      category: "venture",
+      summary: text,
+      cashDeltaCents: 0,
+    });
+    notices.push({ date: pledge.confirmationDate, kind: "venture", text });
+  }
+
+  const nextHoldings = seatedHoldings.map((orig) => {
     const h: VentureHoldingRecord = {
       ...orig,
       landedStageIds: [...orig.landedStageIds],
@@ -1275,6 +1449,20 @@ export function reconcileVentureBookStep(
         kind: "venture",
         text: `Venture Election Standing — ${record.title}: the adjustment offer awaits the firm's answer on the Venture Desk.`,
       });
+      // The assistant's announcement, where it stands due
+      // (Gregory's ruling, Dec 29, 2026): an election raised
+      // before the announcement stood was seated due at the
+      // save door, and she speaks it in the first week the
+      // reconcile finds it standing due — once, and the field
+      // records it spoken.
+      if (orig.electionAnnouncementDue) {
+        notices.push({
+          date: toDate,
+          kind: "venture",
+          text: ventureElectionAnnouncementLine(record),
+        });
+        h.electionAnnouncementDue = false;
+      }
     }
 
     // 3. Land crossed stages on their dates. A stage carrying
@@ -1296,6 +1484,16 @@ export function reconcileVentureBookStep(
             kind: "venture",
             text: `Venture Election — ${record.title}: an adjustment offer stands effective on this holding. The offer stands on the Venture Desk until the firm answers it.`,
           });
+          // The assistant announces the election in the week it
+          // is raised (Gregory's ruling, Dec 29, 2026): her line
+          // stands among the week's notices once, and the field
+          // records it spoken, so no later week speaks it again.
+          notices.push({
+            date: toDate,
+            kind: "venture",
+            text: ventureElectionAnnouncementLine(record),
+          });
+          h.electionAnnouncementDue = false;
           break;
         }
         h.landedStageIds.push(stage.id);
@@ -1398,6 +1596,7 @@ export function reconcileVentureBookStep(
     book: {
       ...book,
       holdings: nextHoldings,
+      pendingPledges: standingPledges,
       lastReconciledDate: toDate,
       cumulativeFeesCollectedCents:
         (book.cumulativeFeesCollectedCents ?? 0) + (feesAfter - feesBefore),

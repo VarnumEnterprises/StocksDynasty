@@ -5,6 +5,8 @@ import { parseEncyclopediaBook } from "./encyclopedia";
 import {
   citationDestinationFor,
   citationPresentation,
+  footerLinkDestination,
+  footerLinkPresentation,
   standLinkOpenMode,
   standingLinkOpenMode,
 } from "./links";
@@ -111,7 +113,17 @@ describe("Step 12's pair — the presentation the surfaces read", () => {
 });
 
 describe("Step 12's pair — the standing data under the machinery", () => {
-  it("carries the seed book's sources entire: every source in the book is one of the two grounded citations", () => {
+  it("carries the seed book's sources entire: grounded citations link, record citations stand as text", () => {
+    // As written for the ten-stub book, this test asserted
+    // every source in the book was one of the two grounded
+    // citations. The four entries seated Dec 29, 2026 carry
+    // the record's own sources — data files, dated records,
+    // the design brief — which hold no address and stand as
+    // text under the machinery's standing form (the sibling
+    // company-descriptions test below proves the same form).
+    // The law that stands: a source naming a governed
+    // publication links under both choices; no other source
+    // is given an address, and none is invented.
     const book = parseEncyclopediaBook(
       JSON.parse(
         readSource("public/data/encyclopedia-book.json")
@@ -119,11 +131,24 @@ describe("Step 12's pair — the standing data under the machinery", () => {
     );
     const sources = book.entries.flatMap((entry) => entry.sources);
     expect(sources.length).toBeGreaterThan(0);
+    let linked = 0;
+    let standing = 0;
     for (const source of sources) {
-      expect(citationDestinationFor(source)).not.toBeNull();
-      expect(citationPresentation(source, "defaultBrowser").kind).toBe("link");
-      expect(citationPresentation(source, "inGameViewer").kind).toBe("link");
+      const name = source.split(",")[0]!.trim();
+      if (name === "Commercial and Financial Chronicle" || name === "Moody's Manual") {
+        linked += 1;
+        expect(citationDestinationFor(source)).not.toBeNull();
+        expect(citationPresentation(source, "defaultBrowser").kind).toBe("link");
+        expect(citationPresentation(source, "inGameViewer").kind).toBe("link");
+      } else {
+        standing += 1;
+        expect(citationDestinationFor(source)).toBeNull();
+        expect(citationPresentation(source, "defaultBrowser").kind).toBe("text");
+        expect(citationPresentation(source, "inGameViewer").kind).toBe("text");
+      }
     }
+    expect(linked).toBeGreaterThan(0);
+    expect(standing).toBeGreaterThan(0);
   });
 
   it("carries no grounded citation among the company descriptions' citations — they stand as text under both choices", () => {
@@ -171,5 +196,99 @@ describe("Step 12's pair — the surfaces wired to the machinery", () => {
   it("stands the player's choice in the app layer, from the persisted preference", () => {
     const app = readSource("src/App.tsx");
     expect(app).toContain("standLinkOpenMode(linkOpenMode)");
+  });
+});
+
+describe("Decision 79 — the title screen footer's three links", () => {
+  it("grounds the two web destinations at the record's own addresses, and the license at none", () => {
+    expect(footerLinkDestination("gameWebsite")).toEqual({
+      heading: "The Stocks Dynasty Website",
+      address: "https://stocksdynasty.com",
+    });
+    expect(footerLinkDestination("varnumEnterprises")).toEqual({
+      heading: "The Varnum Enterprises Website",
+      address: "https://varnent.com",
+    });
+    // The license name opens the license text inside the game;
+    // it carries no address, under either choice.
+    expect(footerLinkDestination("licenseText")).toEqual({
+      heading: "PolyForm Noncommercial 1.0.0",
+      address: null,
+    });
+  });
+
+  it("stands a web destination as a link whose opening follows the player's choice", () => {
+    expect(footerLinkPresentation("gameWebsite", "defaultBrowser")).toEqual({
+      kind: "link",
+      heading: "The Stocks Dynasty Website",
+      address: "https://stocksdynasty.com",
+      opensIn: "defaultBrowser",
+    });
+    expect(footerLinkPresentation("gameWebsite", "inGameViewer")).toEqual({
+      kind: "link",
+      heading: "The Stocks Dynasty Website",
+      address: "https://stocksdynasty.com",
+      opensIn: "inGameViewer",
+    });
+    expect(
+      footerLinkPresentation("varnumEnterprises", "inGameViewer")
+    ).toEqual({
+      kind: "link",
+      heading: "The Varnum Enterprises Website",
+      address: "https://varnent.com",
+      opensIn: "inGameViewer",
+    });
+  });
+
+  it("opens the license inside the game under both choices, identically", () => {
+    const inBrowser = footerLinkPresentation("licenseText", "defaultBrowser");
+    const inGame = footerLinkPresentation("licenseText", "inGameViewer");
+    expect(inBrowser).toEqual({
+      kind: "inGame",
+      heading: "PolyForm Noncommercial 1.0.0",
+    });
+    expect(inGame).toEqual(inBrowser);
+  });
+
+  it("renders the legal line on the title screen with the three spans as links — Varnum Enterprises at both occurrences", () => {
+    const title = readSource("src/components/TitleScreen.tsx");
+    expect(title).toContain("Stocks Dynasty is a");
+    expect(title).toContain("Source Available under");
+    expect(title).toContain('text="project"');
+    expect(title).toContain('destination="gameWebsite"');
+    expect(title.split('destination="varnumEnterprises"').length - 1).toBe(2);
+    expect(title).toContain('text="PolyForm Noncommercial 1.0.0"');
+    expect(title).toContain('destination="licenseText"');
+  });
+
+  it("opens the footer links through the one machinery: the standing choice, the browser tab, and the destination view", () => {
+    const component = readSource("src/components/FooterLink.tsx");
+    expect(component).toContain("footerLinkPresentation(");
+    expect(component).toContain("standingLinkOpenMode()");
+    expect(component).toContain('target="_blank"');
+    expect(component).toContain("LinkDestinationView");
+  });
+
+  it("carries the license itself in the bundled asset the license link opens", () => {
+    const text = readSource(
+      "src/assets/legal/polyform-noncommercial-1.0.0.txt"
+    );
+    expect(text.startsWith("# PolyForm Noncommercial License 1.0.0")).toBe(
+      true
+    );
+    expect(text).toContain("## Copyright License");
+    const component = readSource("src/components/FooterLink.tsx");
+    expect(component).toContain(
+      "assets/legal/polyform-noncommercial-1.0.0.txt?raw"
+    );
+  });
+
+  it("keeps the footer treatment its own kind: neither the citation's navy nor the encyclopedia's dotted underline", () => {
+    const css = readSource("src/styles/theme.css");
+    const block = css.slice(css.indexOf(".footer-link {"));
+    const treatment = block.slice(0, block.indexOf("}"));
+    expect(treatment).toContain("rgba(210, 166, 54, 0.45)");
+    expect(treatment).not.toContain("dotted");
+    expect(treatment).not.toContain("var(--navy)");
   });
 });

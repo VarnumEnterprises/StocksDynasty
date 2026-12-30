@@ -5,7 +5,10 @@ import {
   staffCandidateById,
 } from "../data/staffing";
 import { formatMoney } from "./formatting";
+import { discoveryRoadsStanding } from "./wireWebsite";
 import type {
+  BrokerActivityRecord,
+  BrokerWeekActivity,
   ClientBookState,
   ClientTemperament,
   ConductDriver,
@@ -42,6 +45,26 @@ import type {
  * share parts, paid first at the next settlement. The period's
  * tallies read to zero either way — settled into pay or into
  * owing, never carried twice.
+ *
+ * Since Decision 262 (Dec 29, 2026) this module also carries
+ * the record of the brokers' own work: the firm-book
+ * assignment the player sets, and the running activity
+ * record the week's work folds into. The work itself — the
+ * judgment and the orders — stands in brokerAutonomy.ts;
+ * what stands here is the roster's part of it, as the roster
+ * stands here entire.
+ *
+ * Since Gregory's staff-competition directive (Dec 29,
+ * 2026) the roster also carries the market's record on each
+ * broker — the seasoning, the service clock, the agreed
+ * wage a met demand sets, the demand standing where one
+ * stands — and the record of the candidates the street has
+ * taken out of the pool. The market's law itself — the
+ * dealing of demands and takings, the departures, the
+ * training — stands in staffMarket.ts; what stands here is
+ * the roster's part of it: the fields, the board the market
+ * narrows, the capacity the seasoning widens, and the
+ * payroll the agreed wage reads.
  */
 
 /** The head broker's roster id: the founding entry of every roster, and the book every account stands in until hires divide it. */
@@ -111,8 +134,13 @@ export interface BrokerPayRule {
  * report's 33 to 45 percent, April 10, 1995; a period
  * official's "a third to a half," Commissioner A. A.
  * Sommer Jr., May 1975). The band's upper reaches belong
- * to the recruiting market, and stand for the poaching
- * build.
+ * to the recruiting market: since Gregory's
+ * staff-competition directive (Dec 29, 2026) the market
+ * deals its demands on the salary leg of this law — a
+ * broker's standing wage under the form in force, raised by
+ * the market's premium (staffMarket.ts carries the dealing)
+ * — and the share stands at its third through every demand,
+ * met or refused.
  */
 export const BROKER_PAY_RULES: BrokerPayRule[] = [
   {
@@ -275,8 +303,16 @@ export function createStaffingState(foundingDate: string): StaffingState {
         periodCommissionCents: 0,
         salaryOwedCents: 0,
         shareOwedCents: 0,
+        firmBookAssigned: false,
+        activity: createEmptyBrokerActivity(),
+        skillLevel: 0,
+        serviceWeeks: 0,
+        trainedLevels: 0,
+        agreedWeeklySalaryCents: null,
+        standingDemand: null,
       },
     ],
+    marketTaken: [],
   };
 }
 
@@ -353,6 +389,7 @@ export function accrueCommissionToBroker(
     ? brokerId
     : HEAD_BROKER_ID;
   return {
+    ...staffing,
     brokers: staffing.brokers.map((broker) =>
       broker.id === target
         ? {
@@ -434,8 +471,18 @@ export function staffingBoard(
   if (!staffPoolStandsOn(isoDate)) return [];
   const month = isoDate.slice(0, 7);
   const seed = firmSeedFor(state);
-  const onStaff = new Set(rosterOf(state).brokers.map((b) => b.id));
-  const standing = ERA1_STAFF_CANDIDATES.filter((c) => !onStaff.has(c.id));
+  const staffing = rosterOf(state);
+  const onStaff = new Set(staffing.brokers.map((b) => b.id));
+  // The market's takings (Gregory's directive, Dec 29,
+  // 2026): a candidate another house has taken out of the
+  // pool is never offered again — the board is what the
+  // market leaves standing.
+  const taken = new Set(
+    (staffing.marketTaken ?? []).map((entry) => entry.candidateId)
+  );
+  const standing = ERA1_STAFF_CANDIDATES.filter(
+    (c) => !onStaff.has(c.id) && !taken.has(c.id)
+  );
   standing.sort((a, b) => {
     const hashA = variationHash(`${seed}|staffing-board|${month}|${a.id}`);
     const hashB = variationHash(`${seed}|staffing-board|${month}|${b.id}`);
@@ -453,11 +500,14 @@ export function staffingBoard(
  * hiring — and nothing is charged at the act: a broker is
  * paid as the payroll settles (Decision 93), out of firm
  * cash. A person is hired once; a second hiring is refused
- * as already on staff. No broker is let go at any control in
- * this build: the record rules no departure terms for a hired
- * broker — what he would be owed, where his book would go —
- * and a dismissal mechanic waits for its own ruling, exactly
- * where the reference build left it.
+ * as already on staff, and a candidate the street has taken
+ * is refused as placed elsewhere. No broker is let go at
+ * any control in this build: dismissal stands ruled out
+ * (Gregory's ruling, Dec 27, 2026, untouched by the
+ * directive that followed it). A broker leaves the roster
+ * by the broker's own act alone — taking another house's
+ * offer at a demand refused or left unanswered — and that
+ * road stands in staffMarket.ts entire.
  */
 export function hireBroker(
   state: GameState,
@@ -486,6 +536,16 @@ export function hireBroker(
       message: `${candidate.name} already stands on the roster: a person is hired once.`,
     };
   }
+  const taken = (staffing.marketTaken ?? []).find(
+    (entry) => entry.candidateId === candidate.id
+  );
+  if (taken) {
+    return {
+      state,
+      ok: false,
+      message: `${candidate.name} has taken a place with ${taken.houseName}: the market reached that desk first.`,
+    };
+  }
   const today = state.currentDate;
   const entry: LedgerEntry = {
     id: `hire-${candidate.id}-${today}`,
@@ -503,6 +563,7 @@ export function hireBroker(
     state: {
       ...state,
       staffing: {
+        ...staffing,
         brokers: [
           ...staffing.brokers,
           {
@@ -513,11 +574,19 @@ export function hireBroker(
             periodCommissionCents: 0,
             salaryOwedCents: 0,
             shareOwedCents: 0,
+            firmBookAssigned: false,
+            activity: createEmptyBrokerActivity(),
+            skillLevel: 0,
+            serviceWeeks: 0,
+            trainedLevels: 0,
+            agreedWeeklySalaryCents: null,
+            standingDemand: null,
           },
         ],
       },
       history: [entry, ...state.history],
       weekNotices: [notice, ...state.weekNotices],
+      carriedActNotices: [notice, ...(state.carriedActNotices ?? [])],
     },
     ok: true,
     message: `${candidate.name} has joined the firm and taken a desk.`,
@@ -616,6 +685,149 @@ export function seatPooledBook(
   };
 }
 
+/* ==================== THE BROKERS' OWN WORK (Decision 262) ==================== */
+
+/**
+ * The weeks of a broker's own work the running record keeps
+ * (Decision 262): half a year of Mondays' evidence stands on
+ * the Staffing tab; the lifetime tallies carry the rest of
+ * the century. A record-keeping figure, not a balance
+ * figure — TUNING of the shelf, not of the work.
+ */
+export const BROKER_ACTIVITY_WEEKS_KEPT = 26;
+
+/** An empty activity record: the standing of a broker who has never worked a book, and the default the save door seats on a roster written before the ruling. */
+export function createEmptyBrokerActivity(): BrokerActivityRecord {
+  return {
+    ordersWorked: 0,
+    clientOrdersWorked: 0,
+    firmOrdersWorked: 0,
+    commissionEarnedCents: 0,
+    lastWorkedDate: null,
+    weeks: [],
+  };
+}
+
+/**
+ * The broker's activity record, read defensively in the
+ * roster's standing manner: a roster entry that reaches a
+ * reader without its record (a save the door has not yet
+ * passed) reads as an empty record. The door in
+ * ensureFullGameBooks is the one road that seats a real
+ * record onto an old save; this guard invents no work and
+ * moves no cent.
+ */
+export function brokerActivityOf(broker: StaffBroker): BrokerActivityRecord {
+  return broker.activity ?? createEmptyBrokerActivity();
+}
+
+/** Whether the player has assigned this broker to work the firm book (Decision 262): the written flag, absent reading as unassigned — and never read for the head broker, whose hand on the firm book is the player's own. */
+export function brokerWorksFirmBook(broker: StaffBroker): boolean {
+  return !broker.isHeadBroker && broker.firmBookAssigned === true;
+}
+
+/**
+ * Folds one week's work into one broker's running record
+ * (Decision 262): the lifetime tallies take the week's
+ * orders and commissions entire, the week's line stands at
+ * the head of the recent weeks, and the shelf keeps its
+ * standing count. A week in which the broker settled
+ * nothing writes nothing — the record is a record of work,
+ * and an idle week is not work. Called by the autonomy step
+ * alone, once per broker per worked week.
+ */
+export function recordBrokerWork(
+  staffing: StaffingState,
+  brokerId: string,
+  week: BrokerWeekActivity
+): StaffingState {
+  if (week.ordersWorked <= 0) return staffing;
+  return {
+    ...staffing,
+    brokers: staffing.brokers.map((broker) => {
+      if (broker.id !== brokerId) return broker;
+      const record = brokerActivityOf(broker);
+      return {
+        ...broker,
+        activity: {
+          ordersWorked: record.ordersWorked + week.ordersWorked,
+          clientOrdersWorked:
+            record.clientOrdersWorked + week.clientOrdersWorked,
+          firmOrdersWorked: record.firmOrdersWorked + week.firmOrdersWorked,
+          commissionEarnedCents:
+            record.commissionEarnedCents + week.commissionEarnedCents,
+          lastWorkedDate: week.date,
+          weeks: [week, ...record.weeks].slice(
+            0,
+            BROKER_ACTIVITY_WEEKS_KEPT
+          ),
+        },
+      };
+    }),
+  };
+}
+
+/**
+ * Assigns one hired broker to work the firm book, or stands
+ * the broker down from it, at the player's hand (Decision
+ * 262): the ruling's one control over the brokers' autonomy,
+ * seated beside the seating of the client books it stands
+ * beside in kind. The assignment moves no money and works
+ * no order at the act — the broker's hand falls on the firm
+ * book at the week's step, under the same judgment the
+ * client books are worked by. The head broker takes no
+ * assignment: the firm book is already in the head broker's
+ * hand, and that hand is the player's.
+ */
+export function setBrokerFirmBookAssignment(
+  state: GameState,
+  brokerId: string,
+  assigned: boolean
+): { state: GameState; ok: boolean; message: string } {
+  const broker = staffBrokerFor(rosterOf(state), brokerId);
+  if (!broker) {
+    return {
+      state,
+      ok: false,
+      message: "No such broker stands on the roster.",
+    };
+  }
+  if (broker.isHeadBroker) {
+    return {
+      state,
+      ok: false,
+      message:
+        "The firm book stands in the head broker's own hand already: no assignment is written for it.",
+    };
+  }
+  if (brokerWorksFirmBook(broker) === assigned) {
+    return {
+      state,
+      ok: false,
+      message: assigned
+        ? `${broker.name} already stands assigned to the firm book.`
+        : `${broker.name} does not stand assigned to the firm book.`,
+    };
+  }
+  return {
+    state: {
+      ...state,
+      staffing: {
+        ...rosterOf(state),
+        brokers: rosterOf(state).brokers.map((entry) =>
+          entry.id === brokerId
+            ? { ...entry, firmBookAssigned: assigned }
+            : entry
+        ),
+      },
+    },
+    ok: true,
+    message: assigned
+      ? `${broker.name} stands assigned to the firm book: the broker will work it at the week's step, beside the broker's own client book.`
+      : `${broker.name} stands down from the firm book: the broker's work is the client book alone from here.`,
+  };
+}
+
 /* ==================== THE PAYROLL SETTLEMENT (Decision 93) ==================== */
 
 export interface PayrollSettlement {
@@ -665,7 +877,16 @@ export function settleWeeklyPayroll(
   }[] = [];
 
   const nextBrokers = staffing.brokers.map((broker) => {
-    const salaryDue = broker.salaryOwedCents + rule.weeklySalaryCents;
+    // A broker standing on an agreed wage (a met demand,
+    // Gregory's directive, Dec 29, 2026) is settled at the
+    // agreed figure in place of the rule's wage — through
+    // this same settlement, in this same order, so the
+    // owing it can leave and the aggregates the bankruptcy
+    // road reads are this settlement's own, exactly as for
+    // any broker on the rule's wage.
+    const salaryDue =
+      broker.salaryOwedCents +
+      (broker.agreedWeeklySalaryCents ?? rule.weeklySalaryCents);
     const salaryPaid = Math.min(available, salaryDue);
     available -= salaryPaid;
     const shareDue =
@@ -683,7 +904,7 @@ export function settleWeeklyPayroll(
     };
   });
 
-  const nextStaffing: StaffingState = { brokers: nextBrokers };
+  const nextStaffing: StaffingState = { ...staffing, brokers: nextBrokers };
   const totals = payrollOwingTotals(nextStaffing);
   const owingTotal = totals.salaryOwedCents + totals.shareOwedCents;
 
@@ -854,17 +1075,82 @@ export function keyLoadForBroker(
   return keyAccountsInBook(book, brokerId).length;
 }
 
-/** Whether one broker's key book stands over his capacity: the strain's trigger, judged on his own book as his pay is. */
+/** Whether one broker's key book stands over the broker's capacity: the strain's trigger, judged on the broker's own book as the broker's pay is — against the figure the broker's own seasoning sets (keyClientsServedWell), so a seasoned broker's larger book stands unstrained where a green broker's would strain. */
 export function brokerOverCapacity(
   book: ClientBookState,
-  brokerId: string
+  broker: StaffBroker
 ): boolean {
-  return keyLoadForBroker(book, brokerId) > KEY_CLIENTS_PER_BROKER;
+  return keyLoadForBroker(book, broker.id) > keyClientsServedWell(broker);
 }
 
-/** The key clients the whole staff can serve well: the per-broker figure, times the headcount. */
+/* ==================== SEASONING (Staff Competition and Skills) ==================== */
+
+/**
+ * The highest grade of seasoning a broker can stand at
+ * (Gregory's directive, Dec 29, 2026): five grades past the
+ * first — a record-keeping bound of the market's design,
+ * not a balance figure. The market's law — how service and
+ * training raise the grade, and what the grade costs —
+ * stands in staffMarket.ts; the readings of the grade stand
+ * here and in brokerAutonomy.ts, where the game already
+ * reads a broker.
+ */
+export const SKILL_MAX_LEVEL = 5;
+
+/**
+ * A broker's grade of seasoning, read defensively in the
+ * roster's standing manner: an entry that reaches a reader
+ * without its grade (a save the door has not yet passed)
+ * reads at the first grade. The door in
+ * ensureFullGameBooks seats the written 0; this guard
+ * invents no skill.
+ */
+export function skillLevelOf(broker: StaffBroker): number {
+  const level = broker.skillLevel ?? 0;
+  if (level < 0) return 0;
+  if (level > SKILL_MAX_LEVEL) return SKILL_MAX_LEVEL;
+  return Math.floor(level);
+}
+
+/** The plain words a grade of seasoning stands under, on the surfaces that print it: the grade's own name, carrying no figure the player must decode. */
+export function brokerSkillWord(level: number): string {
+  switch (Math.max(0, Math.min(SKILL_MAX_LEVEL, Math.floor(level)))) {
+    case 1:
+      return "Learning the Book";
+    case 2:
+      return "Steady";
+    case 3:
+      return "Seasoned";
+    case 4:
+      return "A Sure Hand";
+    case 5:
+      return "A Name on the Street";
+    default:
+      return "New to the Desk";
+  }
+}
+
+/**
+ * The key clients one broker serves well (Decision 34, as
+ * Gregory's directive of Dec 29, 2026 settles its reading):
+ * the settled figure of five, and one more for every grade
+ * of seasoning the broker stands at — skill shows first in
+ * the strain a broker withstands, the book a seasoned hand
+ * carries without the service showing it. The head broker
+ * stands at the settled figure entire: the head broker's
+ * grade never moves, the house itself being the player's
+ * own hand.
+ */
+export function keyClientsServedWell(broker: StaffBroker): number {
+  return KEY_CLIENTS_PER_BROKER + skillLevelOf(broker);
+}
+
+/** The key clients the whole staff can serve well: each broker's own figure, summed over the roster — a seasoned staff serves a larger book than a green one of the same headcount. */
 export function keyCapacityOf(staffing: StaffingState): number {
-  return KEY_CLIENTS_PER_BROKER * staffing.brokers.length;
+  return staffing.brokers.reduce(
+    (sum, broker) => sum + keyClientsServedWell(broker),
+    0
+  );
 }
 
 /** The pooled clients the whole staff can serve: the per-broker figure, times the headcount — the pooled book is one aggregate, so its capacity is the staff's whole figure. */
@@ -920,7 +1206,10 @@ export interface CapacityJudgment {
  *   and its standing takes the neglect whole.
  * - Pooled growth. The pooled book under its capacity gains
  *   two clients in the month (fewer where the room is fewer)
- *   at the same rate. Growth lays no memorandum: it is the
+ *   at the same rate — and, since Family 9, one more for each
+ *   discovery road standing (the website, the social
+ *   presence), a house that can be found filling faster.
+ *   Growth lays no memorandum: it is the
  *   quiet benefit, stated in the counts the surfaces carry.
  *
  * The conduct law itself is the Client Book's (applyConduct,
@@ -960,7 +1249,7 @@ export function reconcileStaffingCapacity(
   let nextClients = book.keyClients;
   let clientsCopied = false;
   for (const broker of staffing.brokers) {
-    if (!brokerOverCapacity(book, broker.id)) continue;
+    if (!brokerOverCapacity(book, broker)) continue;
     for (const account of keyAccountsInBook(book, broker.id)) {
       const record = roster.clients.find((c) => c.id === account.id);
       if (!record) continue;
@@ -1011,9 +1300,16 @@ export function reconcileStaffingCapacity(
       ),
     };
   } else if (pooled.clientCount < capacity) {
+    // The discovery roads (Family 9, Items 1 and 3 — Gregory's
+    // rulings, Dec 29, 2026): pooled growth reads the roads a
+    // client can find the firm by, and each road standing — the
+    // firm's own website from 1996, its social presence from
+    // 2010 — adds one client to the month's growth. Drift above
+    // is untouched: a house that can be found fills faster, and
+    // the rulings promise nothing about losing fewer.
     const growth = Math.min(
       capacity - pooled.clientCount,
-      POOLED_MONTHLY_MOVEMENT_CLIENTS
+      POOLED_MONTHLY_MOVEMENT_CLIENTS + discoveryRoadsStanding(state)
     );
     pooled = {
       ...pooled,

@@ -16,6 +16,8 @@ import {
   advanceOneWeek,
   applyBeginAgain,
   applyCarryOn,
+  bankruptcyFirmStandsEmpty,
+  getBacklogRaisableCents,
   getVentureRaisableCents,
   createEmptyBankruptcyState,
   createEmptyFixtureState,
@@ -49,6 +51,13 @@ import {
   getTotalClientFundsCents,
   getVisibleClientBio,
 } from "./clientBook";
+import { createEmptyBackOfficeState } from "./backOffice";
+import { takeTechNode } from "./techTree";
+import {
+  ALGO_NODE_ID,
+  reconcileStandingInstructions,
+  setStandingInstruction,
+} from "./routingLine";
 import {
   getCompanyOfferingStandingLine,
   getOfferingStandingOnDate,
@@ -660,6 +669,19 @@ describe("Stocks Dynasty Era 1 Financial Engine", () => {
     expect(pledge.ok).toBe(true);
     state = pledge.state;
     expect(state.cashCents).toBe(cashBeforePledge);
+    // Family 6 (Gregory's ruling, Dec 29, 2026): the pledge
+    // travels by post in 1926 — no teletypewriter stands — so it
+    // stands in the book's pending pledges for the week, and the
+    // holding seats unclosed on the confirmation Saturday, with
+    // the pledge-then-call discipline entire from there.
+    expect(state.ventureBook.holdings.length).toBe(0);
+    expect(state.ventureBook.pendingPledges[0]?.ventureID).toBe(
+      "equipment-trust-1926"
+    );
+    expect(state.ventureBook.pendingPledges[0]?.confirmationDate).toBe(
+      "1926-03-20"
+    );
+    state = advanceOneWeek(data, state).state;
     expect(state.ventureBook.holdings[0]?.closed).toBe(false);
     expect(state.ventureBook.holdings[0]?.committedCents).toBe(500000);
 
@@ -861,6 +883,338 @@ describe("Stocks Dynasty Bankruptcy Road (Decisions 8, 98–106, 253–255)", ()
       (judgment?.salaryOwedCents ?? 0) + (judgment?.shareOwedCents ?? 0)
     );
     expect(carried.state.cashCents).toBeGreaterThan(0);
+  });
+
+  it("counts the backlog in the judgment's stated figure and lands it at Carry On (Bug Sweep 2, Ruling 1)", () => {
+    // A firm seated in the crash Saturdays of 1929 — strained
+    // weeks, no capacity held, so a backlog standing over
+    // stands over still at the judgment — owing five weeks of
+    // its head broker's salary it cannot pay. Two arms on the
+    // one state: with the backlog, and without it. The
+    // judgment's stated figure in the backlog arm must carry
+    // the standing settlements entire, the judgment must not
+    // close a firm the road can settle, and Carry On must
+    // land the backlog in the reduced firm's hand.
+    const seat = (withBacklog: boolean): GameState => {
+      const founded = foundFirm("Standard");
+      const dated = ensureFullGameBooks(data, {
+        ...founded,
+        currentDate: "1929-10-19",
+        cashCents: 0,
+        staffing: {
+          ...founded.staffing,
+          brokers: founded.staffing.brokers.map((b) =>
+            b.isHeadBroker ? { ...b, salaryOwedCents: 5000 } : b
+          ),
+        },
+        backOffice: {
+          ...createEmptyBackOfficeState(),
+          pendingSettlementCents: withBacklog ? 100000 : 0,
+          pendingSettlementSince: withBacklog ? "1929-10-19" : null,
+          backlogWeeks: withBacklog ? 1 : 0,
+        },
+      });
+      let s = advanceOneWeek(data, dated).state;
+      s = advanceOneWeek(data, s).state;
+      return s;
+    };
+
+    const armed = seat(true);
+    const judgment = armed.bankruptcy.pendingJudgment;
+    expect(judgment).not.toBeNull();
+    // The backlog stands through the strained weeks entire:
+    // the settlements the judgment's figure must count are
+    // still standing over when it lands.
+    expect(getBacklogRaisableCents(armed)).toBe(100000);
+    const notice = armed.weekNotices.find((n) =>
+      n.text.includes("everything the firm can raise")
+    );
+    expect(notice).toBeDefined();
+    expect(notice?.text).toContain(
+      `everything the firm can raise comes to ${formatMoney(
+        (judgment?.cashCents ?? 0) +
+          (judgment?.holdingsValueCents ?? 0) +
+          100000
+      )}`
+    );
+
+    // The twin without the backlog states exactly the
+    // backlog less.
+    const twin = seat(false);
+    const twinJudgment = twin.bankruptcy.pendingJudgment;
+    expect(twinJudgment).not.toBeNull();
+    const twinNotice = twin.weekNotices.find((n) =>
+      n.text.includes("everything the firm can raise")
+    );
+    expect(twinNotice?.text).toContain(
+      `everything the firm can raise comes to ${formatMoney(
+        (twinJudgment?.cashCents ?? 0) +
+          (twinJudgment?.holdingsValueCents ?? 0)
+      )}`
+    );
+
+    // Carry On settles by the stated figure: the backlog
+    // lands entire, the wage priority is paid first from
+    // what the road raised, and the reduced firm opens
+    // holding the stated figure less exactly that priority.
+    const carried = applyCarryOn(data, armed);
+    expect(carried.ok).toBe(true);
+    const priorityPaidCents =
+      (judgment?.cashCents ?? 0) + 100000 - carried.state.cashCents;
+    expect(priorityPaidCents).toBe(
+      (judgment?.salaryOwedCents ?? 0) + (judgment?.shareOwedCents ?? 0)
+    );
+    expect(carried.state.backOffice?.pendingSettlementCents).toBe(0);
+    expect(carried.state.backOffice?.pendingSettlementSince).toBeNull();
+    expect(carried.state.history[0]?.summary).toContain(
+      "back office backlog"
+    );
+    expect(carried.state.history[0]?.summary).toContain("$1,000.00");
+  });
+
+  it("reads a firm with a standing backlog as not empty, and one without as empty (Bug Sweep 2, Ruling 1)", () => {
+    // The closing test (Decision 255) reads what the Carry
+    // On settlement could raise: a firm whose only asset is
+    // its struck settlements standing over in the backlog
+    // holds something the road lands, and no closing
+    // judgment stands against it.
+    const base = foundFirm("Standard");
+    const empty: GameState = { ...base, cashCents: 0 };
+    expect(
+      bankruptcyFirmStandsEmpty(data, empty, empty.currentDate)
+    ).toBe(true);
+    const armed: GameState = {
+      ...empty,
+      backOffice: {
+        ...createEmptyBackOfficeState(),
+        pendingSettlementCents: 1,
+      },
+    };
+    expect(
+      bankruptcyFirmStandsEmpty(data, armed, armed.currentDate)
+    ).toBe(false);
+  });
+
+  it("lands the backlog's counters at Carry On and opens the book with nothing standing over (Bug Sweep 2, Ruling 1)", () => {
+    const base = foundFirm("Standard");
+    const s: GameState = {
+      ...base,
+      cashCents: 10000,
+      backOffice: {
+        ...createEmptyBackOfficeState(),
+        pendingSettlementCents: 50000,
+        pendingDividendsCents: 3000,
+        pendingRealizedCents: 2000,
+        pendingSettlementSince: "1926-01-02",
+        backlogWeeks: 2,
+      },
+      bankruptcy: {
+        ...createEmptyBankruptcyState(),
+        pendingJudgment: {
+          judgedOn: base.currentDate,
+          cashCents: 10000,
+          holdingsValueCents: 0,
+          salaryOwedCents: 0,
+          leaseOwedCents: 0,
+          shareOwedCents: 0,
+          capitalTest: false,
+          closesFirm: false,
+        },
+        judgmentsTaken: 1,
+      },
+    };
+    const res = applyCarryOn(data, s);
+    expect(res.ok).toBe(true);
+    expect(res.state.cashCents).toBe(60000);
+    expect(res.state.backOffice?.pendingSettlementCents).toBe(0);
+    expect(res.state.backOffice?.pendingDividendsCents).toBe(0);
+    expect(res.state.backOffice?.pendingRealizedCents).toBe(0);
+    expect(res.state.backOffice?.pendingSettlementSince).toBeNull();
+    expect(res.state.backOffice?.backlogWeeks).toBe(2);
+    expect(res.state.cumulativeDividendsCents).toBe(
+      base.cumulativeDividendsCents + 3000
+    );
+    expect(res.state.cumulativeRealizedGainsCents).toBe(
+      (base.cumulativeRealizedGainsCents ?? 0) + 2000
+    );
+    expect(res.state.history[0]?.cashDeltaCents).toBe(50000);
+    expect(res.state.history[0]?.summary).toContain("$500.00");
+    // The twin with an empty backlog opens $500.00 poorer and
+    // its record names no landing.
+    const twin: GameState = {
+      ...s,
+      backOffice: createEmptyBackOfficeState(),
+    };
+    const twinRes = applyCarryOn(data, twin);
+    expect(twinRes.state.cashCents).toBe(10000);
+    expect(twinRes.state.history[0]?.summary).not.toContain(
+      "back office backlog"
+    );
+  });
+
+  it("strikes the standing instructions at Carry On, and they do not wake when the machine is taken again (Bug Sweep 2, Ruling 2)", () => {
+    const base = foundFirm("Standard");
+    const s: GameState = {
+      ...base,
+      cashCents: 100000,
+      standingInstructions: [
+        {
+          id: "standing-apex-lakes-railway",
+          companyID: "apex-lakes-railway",
+          kind: "accumulate",
+          targetShares: 500,
+          setDate: base.currentDate,
+        },
+      ],
+      bankruptcy: {
+        ...createEmptyBankruptcyState(),
+        pendingJudgment: {
+          judgedOn: base.currentDate,
+          cashCents: 100000,
+          holdingsValueCents: 0,
+          salaryOwedCents: 0,
+          leaseOwedCents: 0,
+          shareOwedCents: 0,
+          capitalTest: false,
+          closesFirm: false,
+        },
+        judgmentsTaken: 1,
+      },
+    };
+    const res = applyCarryOn(data, s);
+    expect(res.ok).toBe(true);
+    expect(res.state.standingInstructions).toEqual([]);
+    expect(res.state.history[0]?.summary).toContain(
+      "standing instruction was struck"
+    );
+
+    // The reduced firm takes the machine again: the old
+    // book's charge does not wake — no work, no notice, no
+    // cent moved.
+    const retook: GameState = {
+      ...res.state,
+      techTree: {
+        holdings: [
+          {
+            nodeId: ALGO_NODE_ID,
+            takenDate: res.state.currentDate,
+            seats: 1,
+          },
+        ],
+      },
+    };
+    const doors = {
+      labelOf: (id: string) => id,
+      executeFirmTrade: (
+        doorState: GameState,
+        id: string,
+        side: "buy" | "sell",
+        shares: number
+      ) => executeFirmTrade(data, doorState, id, side, shares),
+    };
+    const quiet = reconcileStandingInstructions(
+      retook,
+      "1926-01-09",
+      doors
+    );
+    expect(quiet.notices).toEqual([]);
+    expect(quiet.instructions).toEqual([]);
+    expect(quiet.cashCents).toBe(retook.cashCents);
+    expect(quiet.holdings).toEqual(retook.holdings);
+
+    // A fresh instruction of the new firm's own stands and
+    // works normally.
+    const fresh = setStandingInstruction(
+      retook,
+      "apex-lakes-railway",
+      "accumulate",
+      100
+    );
+    expect(fresh.ok).toBe(true);
+    const worked = reconcileStandingInstructions(
+      fresh.state,
+      "1926-01-16",
+      doors
+    );
+    expect(worked.notices.length).toBeGreaterThan(0);
+    expect(
+      worked.holdings["apex-lakes-railway"]?.shares ?? 0
+    ).toBeGreaterThan(0);
+  });
+
+  it("carries a player act's notice into the next Morning Paper, and clears the carry as it lands (Bug Sweep 2, Ruling 7)", () => {
+    const base = foundFirm("Standard");
+    const took = takeTechNode(base, "dow-jones-broad-tape", 10_000_000);
+    expect(took.ok).toBe(true);
+    const actNotice = took.state.weekNotices[0];
+    expect(actNotice).toBeDefined();
+    expect(took.state.carriedActNotices).toEqual([actNotice]);
+
+    // The advance replaces the week's store entire — and
+    // the carried notice stands at the head of the new
+    // week's store, dated with its act's morning, where the
+    // Morning Paper prints it. The carry clears as it lands.
+    const stepped = advanceOneWeek(data, took.state).state;
+    expect(stepped.carriedActNotices).toEqual([]);
+    expect(stepped.weekNotices[0]).toEqual(actNotice);
+    expect(stepped.weekNotices[0]?.date).toBe(base.currentDate);
+
+    // A second advance with no act between carries nothing
+    // forward: the line printed once, in the one paper.
+    const again = advanceOneWeek(data, stepped).state;
+    expect(
+      again.weekNotices.some((n) => n.text === actNotice?.text)
+    ).toBe(false);
+  });
+
+  it("stands two acts' notices in the paper in the order the acts left them — the latest first (Bug Sweep 2, Ruling 7)", () => {
+    const base = foundFirm("Standard");
+    const first = takeTechNode(base, "dow-jones-broad-tape", 10_000_000);
+    expect(first.ok).toBe(true);
+    const second = takeTechNode(first.state, "board-enlargement", 10_000_000);
+    expect(second.ok).toBe(true);
+    const firstNotice = first.state.weekNotices[0];
+    const secondNotice = second.state.weekNotices[0];
+    expect(second.state.carriedActNotices).toEqual([
+      secondNotice,
+      firstNotice,
+    ]);
+    const stepped = advanceOneWeek(data, second.state).state;
+    expect(stepped.weekNotices[0]).toEqual(secondNotice);
+    expect(stepped.weekNotices[1]).toEqual(firstNotice);
+  });
+
+  it("carries the act notice through a save and a restore, and seats an empty carry at the door of a pre-ruling save (Bug Sweep 2, Ruling 7)", () => {
+    const base = foundFirm("Standard");
+    const took = takeTechNode(base, "dow-jones-broad-tape", 10_000_000);
+    expect(took.ok).toBe(true);
+    const actNotice = took.state.weekNotices[0];
+
+    // The round trip: the carry stands in the restored
+    // state entire, and the advance on it prints the line.
+    const restored = ensureFullGameBooks(
+      data,
+      JSON.parse(JSON.stringify(took.state)) as GameState
+    );
+    expect(restored.carriedActNotices).toEqual([actNotice]);
+    const stepped = advanceOneWeek(data, restored).state;
+    expect(stepped.weekNotices[0]).toEqual(actNotice);
+
+    // A save written before the carry stood: the door
+    // seats the empty carry, and no line is invented for
+    // the act behind the save — its notice dies with the
+    // store the advance replaces, as it did before the
+    // ruling, and nothing else is claimed for it.
+    const preRuling = JSON.parse(
+      JSON.stringify(took.state)
+    ) as GameState;
+    delete preRuling.carriedActNotices;
+    const seated = ensureFullGameBooks(data, preRuling);
+    expect(seated.carriedActNotices).toEqual([]);
+    const steppedPre = advanceOneWeek(data, seated).state;
+    expect(
+      steppedPre.weekNotices.some((n) => n.text === actNotice?.text)
+    ).toBe(false);
   });
 
   it("settles no corporate action into a closed key-client account (bug sweep, Dec 28, 2026)", () => {

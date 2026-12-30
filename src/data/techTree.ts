@@ -97,7 +97,7 @@ export const TECH_TREE_FAMILIES: TechTreeFamily[] = [
   },
   {
     name: "The Board Family",
-    note: "The hand-kept quotations board stands in the room from the founding morning, chalking the firm’s own names only — holdings first, then watched names — twelve at a time as it stands, fourteen enlarged.",
+    note: "The hand-kept quotations board stands in the room from the founding morning, chalking the firm’s own names only — holdings first, then watched names — eight at a time as it stands, fourteen enlarged.",
     nodeIds: ["teleregister-board", "board-enlargement"],
   },
   {
@@ -107,7 +107,7 @@ export const TECH_TREE_FAMILIES: TechTreeFamily[] = [
   },
   {
     name: "The Bookkeeping Machines",
-    note: "Five machines for five kinds of work, standing as parallel stablemates: no machine stands behind another (Decision 197).",
+    note: "Five machines for five kinds of work, standing as parallel stablemates: no machine stands behind another.",
     nodeIds: ["burroughs-class-8", "burroughs-class-9", "burroughs-class-7", "burroughs-classes-20-30", "burroughs-class-10"],
   },
   {
@@ -122,7 +122,7 @@ export const TECH_TREE_FAMILIES: TechTreeFamily[] = [
   },
   {
     name: "The Desk Screens",
-    note: "The desk stands in one form: the workstation chain, or the Bloomberg branch beside it — the choice per chain and not per screen (Decision 195). A taking in one form refuses while the other form stands; let a form’s leases go to take the other.",
+    note: "The desk stands in one form: the workstation chain, or the Bloomberg branch beside it — the choice per chain and not per screen. A taking in one form refuses while the other form stands; let a form’s leases go to take the other.",
     nodeIds: ["trans-video", "quotron-desk-unit", "desk-workstation", "desk-workstation-second", "desk-workstation-third", "desk-workstation-fourth", "bloomberg-terminal", "bloomberg-terminal-second", "bloomberg-terminal-third", "bloomberg-terminal-fourth"],
   },
   {
@@ -137,7 +137,7 @@ export const TECH_TREE_FAMILIES: TechTreeFamily[] = [
   },
   {
     name: "The Connections",
-    note: "The three connections stand parallel, with no lock-out among them: the wire and the office’s data run over whichever connection the house holds (Decisions 196 and 228).",
+    note: "The three connections stand parallel, with no lock-out among them: the wire and the office’s data run over whichever connection the house holds.",
     nodeIds: ["internet-connection", "t1-line", "broadband-connection"],
   },
   {
@@ -219,7 +219,7 @@ export const TECH_TREE_NODES: TechNode[] = [
   {
     id: "board-enlargement",
     name: "A Larger Quotations Board",
-    description: "A larger board, chalking more of the firm’s names at once — fourteen in place of twelve, the two-bank form of the option drawings.",
+    description: "A larger board, chalking more of the firm’s names at once — fourteen in place of eight, and the slate itself larger on the wall, the two-bank form of the option drawings.",
     form: "purchase",
     priceCents: 10000,
     monthlyLeaseCents: 0,
@@ -656,7 +656,7 @@ export const TECH_TREE_NODES: TechNode[] = [
   {
     id: "desk-workstation-second",
     name: "Desk Quotation Workstation, Second Screen",
-    description: "A second workstation screen on the head desk, beside the first: the era’s trading desks carried two screens as a matter of course, one for the quotations and one for the book.",
+    description: "A second workstation screen, seating at the second broker’s desk in the roster’s order: the era’s trading desks carried two screens as a matter of course, one for the quotations and one for the book.",
     form: "lease",
     priceCents: 0,
     monthlyLeaseCents: 22500,
@@ -675,7 +675,7 @@ export const TECH_TREE_NODES: TechNode[] = [
   {
     id: "desk-workstation-third",
     name: "Desk Quotation Workstation, Third Screen",
-    description: "A third workstation screen on the head desk: the quotations, the book, and the news of the day standing open together, as the busiest desks of the era stood.",
+    description: "A third workstation screen, seating at the third broker’s desk in the roster’s order: the quotations, the book, and the news of the day standing open together, as the busiest desks of the era stood.",
     form: "lease",
     priceCents: 0,
     monthlyLeaseCents: 22500,
@@ -694,7 +694,7 @@ export const TECH_TREE_NODES: TechNode[] = [
   {
     id: "desk-workstation-fourth",
     name: "Desk Quotation Workstation, Fourth Screen",
-    description: "A fourth workstation screen on the head desk: the documented ceiling of the era’s desk practice, the full row of a working trader’s desk in the boom’s last years.",
+    description: "A fourth workstation screen, seating at the fourth broker’s desk in the roster’s order: the documented ceiling of the era’s desk practice, the full row of a working trader’s desk in the boom’s last years.",
     form: "lease",
     priceCents: 0,
     monthlyLeaseCents: 22500,

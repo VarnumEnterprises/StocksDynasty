@@ -40,8 +40,10 @@ import {
   HEAD_BROKER_ID,
   HEAD_BROKER_NAME,
   brokerPayRuleOn,
+  createEmptyBrokerActivity,
   createStaffingState,
   firmSeedFor,
+  payrollOwingTotals,
   reconcileStaffingCapacity,
   rosterOf,
   variationHash,
@@ -49,6 +51,36 @@ import {
   wageClaimsFromRoster,
   wagePriorityClaimCents,
 } from "./staffing";
+import { reconcileBrokerAutonomy } from "./brokerAutonomy";
+import { reconcileStaffMarket } from "./staffMarket";
+import { reconcileSecurityGuard } from "./securityGuard";
+import { reconcileOrderDisputes } from "./telephones";
+import {
+  createEmptyBackOfficeState,
+  reconcileBacklogWeek,
+  reconcileExaminationWeek,
+  seatBackOfficeAtDoor,
+} from "./backOffice";
+import {
+  createEmptyBookkeepingState,
+  figuredStatementForClose,
+  reconcileMonthlyBookkeeping,
+} from "./bookkeeping";
+import {
+  blackberryAnsweredClientIds,
+  unattendedOrderWeeks,
+} from "./wireWebsite";
+import {
+  COLOCATION_NODE_ID,
+  FAST_WEEK_BOARD_FALL_DENOMINATOR,
+  FAST_WEEK_BOARD_FALL_NUMERATOR,
+  executionTermsFor,
+  executeAllocatedClientOrder,
+  reconcileStandingInstructions,
+  routingNodeHeld,
+  type ExecutionTerms,
+  type OrderRoute,
+} from "./routingLine";
 import {
   acceptCircleMeeting,
   circleInvestorById,
@@ -72,8 +104,13 @@ import {
 } from "./socialBooks";
 import {
   createEmptyInstrumentsState,
+  etfPriceCents,
+  etfRecord,
   getFirmEtfHoldingsValueCents,
+  indexContractSpec,
+  indexPremiumCentsPerContract,
   instrumentsOf,
+  optionPositionMarkCents,
   settleExpiredInstruments,
 } from "./instruments";
 
@@ -82,6 +119,10 @@ import {
 // door, as the other books' workings are.
 export * from "./instruments";
 export * from "./characters";
+// Family 9 — the Wire and the Website: the client-facing
+// branch's workings stand in wireWebsite.ts, re-exported at
+// the same door.
+export * from "./wireWebsite";
 import {
   ASSISTANT_SUCCESSIONS,
   CHARACTER_PRESETS,
@@ -103,6 +144,12 @@ import {
   techLeaseLine,
   techNodeStanding,
 } from "./techTree";
+import {
+  broadcastMomentForEvent,
+  broadcastNoticeText,
+  faxMachineHeld,
+  wireArrivalNotices,
+} from "./roomFixtures";
 import type {
   AssistantId,
   BankruptcyJudgment,
@@ -327,6 +374,24 @@ export function getVentureRaisableCents(state: GameState): number {
 }
 
 /**
+ * Everything the Back Office backlog raises at a Carry On
+ * settlement, in cents: the settlements standing over in the
+ * book, struck on the firm book and not yet landed (Bug
+ * Sweep 2, Ruling 1 — Gregory's ruling, Dec 29, 2026). The
+ * one reading of the backlog's raisable worth, shared by
+ * the closing test, the judgment's stated figure, and the
+ * Carry On settlement itself, so the three can never
+ * disagree about what the firm can raise — the venture
+ * book's own reading's shape, kept for the book the remedy
+ * walk added. Client money never stands in the backlog
+ * (Decision 98): the book wraps the firm book's settlements
+ * alone.
+ */
+export function getBacklogRaisableCents(state: GameState): number {
+  return state.backOffice?.pendingSettlementCents ?? 0;
+}
+
+/**
  * Whether the firm stands with nothing left to settle with
  * (Decision 255): no cash, and nothing the Carry On settlement could
  * raise — its own holdings at their sacrifice realization come to
@@ -344,6 +409,13 @@ export function bankruptcyFirmStandsEmpty(
     return false;
   }
   if (getVentureRaisableCents(state) > 0) {
+    return false;
+  }
+  // The backlog stands with the ventures (Ruling 1): a firm
+  // whose struck settlements stand over in its back office
+  // holds something the Carry On settlement lands, and does
+  // not stand empty while it stands there.
+  if (getBacklogRaisableCents(state) > 0) {
     return false;
   }
   return true;
@@ -999,6 +1071,7 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind?: string;
       headline?: string;
       body?: string;
+      companies?: unknown;
     };
     let date: NewsItem["date"] | null = null;
     if (typeof item.date === "string") {
@@ -1013,6 +1086,16 @@ function normalizeNewsDeck(raw: unknown, packID: string): NewsDeck {
       kind: item.kind === "company" ? "company" : "market",
       headline: typeof item.headline === "string" ? item.headline : "",
       body: typeof item.body === "string" ? item.body : "",
+      // The companies the dispatch names, carried through the
+      // load (Family 7 — the Reading Machine): the deck file
+      // has always carried them, and the reading machine's
+      // first pass reads a company dispatch at the desk whose
+      // book carries the name.
+      companies: Array.isArray(item.companies)
+        ? item.companies.filter(
+            (c): c is string => typeof c === "string" && c.length > 0
+          )
+        : [],
     });
   }
   return { packID, items };
@@ -1498,6 +1581,275 @@ export function getPriceQuoteOnDate(
   };
 }
 
+/**
+ * The latest price quote standing strictly before a date (Family 8 —
+ * the Routing Line): the standing the week opened at, in its own
+ * count and unit, with the morning it stood on. The co-location
+ * ruling reads it: in a fast week the co-located firm's orders
+ * execute at the week's opening standing, which is the previous
+ * week's own.
+ */
+export function getPreviousPriceQuoteBeforeDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): { count: number; unit: PriceUnit; isoDate: string } | null {
+  const company = data.companiesById[companyID];
+  if (!company) return null;
+  const points = data.seriesById[companyID];
+  if (!points || points.length === 0) return null;
+  let found: { count: number; unit: PriceUnit; isoDate: string } | null = null;
+  for (const pt of points) {
+    const d = dateObjectToIso(pt.date);
+    if (d < date) {
+      found = {
+        count: pt.closeEighths,
+        unit: pt.unit ?? getPackPriceUnit(data),
+        isoDate: d,
+      };
+    } else {
+      break;
+    }
+  }
+  return found;
+}
+
+/**
+ * The board's mean move into a morning, as a share (Family 8):
+ * every name quoted on both this morning and the chain's previous
+ * morning, its per-share cents read in each point's own unit, the
+ * moves averaged. Null where no name stands quoted on both.
+ */
+function boardMeanMoveShare(
+  data: LoadedEraData,
+  date: string
+): number | null {
+  let previousDate: string | null = null;
+  for (const d of data.dates) {
+    if (d < date) {
+      previousDate = d;
+    } else {
+      break;
+    }
+  }
+  if (previousDate === null) return null;
+  let total = 0;
+  let counted = 0;
+  for (const companyID of Object.keys(data.companiesById)) {
+    const current = getPriceQuoteOnDate(data, companyID, date);
+    const previous = getPriceQuoteOnDate(data, companyID, previousDate);
+    if (!current || !previous) continue;
+    const currentCents = settleWholeTransactionCents(current.count, 100, current.unit);
+    const previousCents = settleWholeTransactionCents(previous.count, 100, previous.unit);
+    if (previousCents <= 0) continue;
+    total += (currentCents - previousCents) / previousCents;
+    counted += 1;
+  }
+  return counted > 0 ? total / counted : null;
+}
+
+/**
+ * Whether a morning stands a fast week of the co-location era
+ * (Family 8, ruling 7): the board's standing fell sharply into
+ * it, read off the price record itself — the flash weeks the
+ * decks carry, in the only form the record carries them. Read
+ * only where the question can matter: the co-location node's
+ * own morning (September 21, 2010, the register's date) must
+ * have come.
+ */
+export function isFastWeek(data: LoadedEraData, date: string): boolean {
+  if (date < "2010-09-21") return false;
+  const move = boardMeanMoveShare(data, date);
+  if (move === null) return false;
+  return (
+    move <=
+    -(FAST_WEEK_BOARD_FALL_NUMERATOR / FAST_WEEK_BOARD_FALL_DENOMINATOR)
+  );
+}
+
+/**
+ * One order's execution standing at this door (Family 8 — the
+ * Routing Line): the readings taken here, where the prices
+ * stand — the standing principal, the opening principal where
+ * an earlier standing stands, and the week's fast standing
+ * where the firm holds the co-location node — and the law
+ * read on them in routingLine.ts. Null where no quotation
+ * stands for the name this morning.
+ */
+export function executionTermsOn(
+  data: LoadedEraData,
+  state: GameState,
+  companyID: string,
+  side: "buy" | "sell",
+  shares: number,
+  route: OrderRoute
+): ExecutionTerms | null {
+  // The standing an order fills against is the tape's printed
+  // figure (Family 2, Item 2): in a late week that is the last
+  // printed standing, not the floor's — so the execution terms,
+  // and the slip Family 8 reads on them, are computed on the
+  // printed principal entire, exactly as the doors charge.
+  // Outside the late weeks the tape and the floor are the same
+  // figure and the composition is exact. (Bug Sweep 2, A-1.)
+  const quote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
+  if (!quote) return null;
+  const standingPrincipalCents = settleWholeTransactionCents(
+    quote.count,
+    shares,
+    quote.unit
+  );
+  const previous = getPreviousPriceQuoteBeforeDate(
+    data,
+    companyID,
+    state.currentDate
+  );
+  const openingPrincipalCents =
+    previous !== null &&
+    !(previous.count === quote.count && previous.unit === quote.unit)
+      ? settleWholeTransactionCents(previous.count, shares, previous.unit)
+      : null;
+  const fastWeek =
+    routingNodeHeld(state, COLOCATION_NODE_ID) &&
+    isFastWeek(data, state.currentDate);
+  return executionTermsFor(state, side, shares, route, {
+    standingPrincipalCents,
+    openingPrincipalCents,
+    fastWeek,
+  });
+}
+
+/**
+ * The Order Management System's allocated order, bound at this
+ * door (Family 8, ruling 5): one order across several client
+ * accounts, checked before it goes, its legs settled through
+ * the client trade door itself. The law stands in
+ * routingLine.ts; the doors are bound here, where the prices
+ * and the client door stand.
+ */
+export function executeAllocatedOrder(
+  data: LoadedEraData,
+  state: GameState,
+  companyID: string,
+  side: "buy" | "sell",
+  totalShares: number,
+  clientIds: string[]
+): { state: GameState; ok: boolean; message: string } {
+  return executeAllocatedClientOrder(
+    data,
+    state,
+    companyID,
+    side,
+    totalShares,
+    clientIds,
+    {
+      executionOn: (doorState, id, legSide, legShares) => {
+        const terms = executionTermsOn(
+          data,
+          doorState,
+          id,
+          legSide,
+          legShares,
+          "floor"
+        );
+        if (!terms || terms.refusal) return null;
+        const quote = getTapePriceQuoteOnDate(data, id, doorState.currentDate);
+        if (!quote) return null;
+        const { cents } = houseCommissionOn(
+          quote.count,
+          legShares,
+          quote.unit,
+          doorState.currentDate,
+          doorState.commissionRatePercent ?? 100
+        );
+        return { principalCents: terms.principalCents, commissionCents: cents };
+      },
+      placeKeyClientTrade: (doorState, clientId, id, legSide, legShares) =>
+        placeKeyClientTrade(data, doorState, clientId, id, legSide, legShares),
+    }
+  );
+}
+
+/* ==================== THE TAPE'S LAG (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026) ==================== */
+
+/**
+ * Whether the paper tape runs late on a morning: the crowded
+ * weeks of the 1929 break — the game's own crash window, the
+ * standing Saturdays of October 26 through November 30, 1929 —
+ * and never on or after the black-box conversion morning
+ * (January 1, 1930), which retires the lag for every crowded
+ * day after it, the later panics included. Outside the window
+ * the tape stands current and this reads false.
+ */
+export function isTapeLateOn(date: string): boolean {
+  return isCrashPeriod(date) && date < TICKER_BLACK_BOX_CONVERSION_DATE;
+}
+
+/**
+ * The quotation the tape has actually printed by a morning:
+ * on a current morning, the floor's own standing entire; on a
+ * late morning, the last printed standing — the point the tape
+ * had reached before the floor's latest — because that is the
+ * only quotation this desk has seen. Where nothing has printed
+ * before the floor's first point, no tape quotation stands.
+ * Every trade door reads this quote, so an order worked in a
+ * late week fills at the printed figure, as the ruling seats
+ * it; the books' valuations keep reading the floor's standing
+ * through getPriceQuoteOnDate, as they always have.
+ */
+export function getTapePriceQuoteOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string,
+  allowDelistedLookup = false
+): { count: number; unit: PriceUnit } | null {
+  const floor = getPriceQuoteOnDate(
+    data,
+    companyID,
+    date,
+    allowDelistedLookup
+  );
+  if (floor === null || !isTapeLateOn(date)) return floor;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 2) return null;
+  const printed = history[history.length - 2]!;
+  const point = (data.seriesById[companyID] ?? []).find(
+    (pt) => dateObjectToIso(pt.date) === printed.date
+  );
+  return {
+    count: printed.close,
+    unit: point?.unit ?? getPackPriceUnit(data),
+  };
+}
+
+/** The tape's printed price count on a date, or null where no printed quotation stands. */
+export function getTapePriceOnDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  return getTapePriceQuoteOnDate(data, companyID, date)?.count ?? null;
+}
+
+/**
+ * The printed standing before the tape's printed price: on a
+ * current morning, the ordinary previous standing; on a late
+ * morning, the point before the printed one, so the folio's
+ * change column reads print against print.
+ */
+export function getPreviousTapePriceBeforeDate(
+  data: LoadedEraData,
+  companyID: string,
+  date: string
+): number | null {
+  if (!isTapeLateOn(date)) {
+    return getPreviousPriceBeforeDate(data, companyID, date);
+  }
+  if (getPriceQuoteOnDate(data, companyID, date) === null) return null;
+  const history = getVisiblePriceHistory(data, companyID, date);
+  if (history.length < 3) return null;
+  return history[history.length - 3]!.close;
+}
+
 export function getPreviousPriceBeforeDate(
   data: LoadedEraData,
   companyID: string,
@@ -1594,6 +1946,30 @@ export function getPublishedNews(
   }
   items.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
   return items;
+}
+
+/** Whether the Dow Jones Broad Tape stands in the office: the news wire taken and standing in the technology book. */
+export function broadTapeHeld(state: GameState): boolean {
+  return techHoldingFor(state.techTree, "dow-jones-broad-tape") !== null;
+}
+
+/**
+ * The Morning Paper's dispatches as this desk receives them
+ * (Tech Remedy Family 2; Gregory's ruling, Dec 29, 2026):
+ * with the Broad Tape standing, the paper carries the full
+ * wire — every dispatch in its depth, as the packs carry it.
+ * Without the tape, the paper carries the headlines alone;
+ * the firm's own reporting (the week's notices, the Exchange
+ * Bulletins, the standings) stands apart from the wire and
+ * prints entire either way.
+ */
+export function getPaperDispatches(
+  data: LoadedEraData,
+  state: GameState
+): Array<NewsItem & { isoDate: string }> {
+  const items = getPublishedNews(data, state.currentDate);
+  if (broadTapeHeld(state)) return items;
+  return items.map((item) => ({ ...item, body: "" }));
 }
 
 export function getActivePackEvents(
@@ -1900,6 +2276,14 @@ export function computeEraClose(
     // The House standing's count, frozen with the record
     // (Step 7): the roster as the era's close leaves it.
     brokerCountAtClose: rosterOf(state).brokers.length,
+    // The era's figured annual statement (the Bookkeeping
+    // Machines remedy; Gregory's ruling, Dec 29, 2026), frozen
+    // with the record from the bookkeeping book as the close
+    // leaves it: standing where the era's statement machine
+    // stood and the era's books foot, withheld where an entry
+    // of the era's months stands posted in error, and
+    // hand-figured where no statement machine stood.
+    figuredStatement: figuredStatementForClose(state, options.era),
     // The circle's close, frozen with the record (Step 8 —
     // Social Books): the warmth the era hands on, read from the
     // living circle at the freeze, and the closing era's met
@@ -2069,6 +2453,7 @@ export function createNewGame(
         text: `${listedCount} listed companies open on the quotation board for ${formatDateMedium(firstDate)}.`,
       },
     ],
+    carriedActNotices: [],
     cumulativeDividendsCents: 0,
     cumulativeCommissionsPaidCents: 0,
     cumulativeSalariesPaidCents: 0,
@@ -2080,6 +2465,33 @@ export function createNewGame(
     // month seats silently, so the firm is judged first at the
     // turning of the next month, on the book as it then stands.
     lastCapacityMonthKey: firstDate.slice(0, 7),
+    // The brokers' work's clock (Decision 262): no morning
+    // stands worked at the founding — the first week's step
+    // works the first week's books.
+    lastBrokerWorkDate: null,
+    // The standing guard's clock (Family 11 of the tech-remedy
+    // walk): no morning stands read at the founding — the
+    // first week's step reads the first week's morning.
+    lastSecurityAttemptDate: null,
+    // The routing line's books (Family 8): no standing
+    // instruction stands at the founding — the machine works
+    // only what the player sets — and no morning stands worked
+    // by it.
+    standingInstructions: [],
+    lastInstructionWorkDate: null,
+    // The staff market's clock (Gregory's directive, Dec 29,
+    // 2026): no morning stands read at the founding — the
+    // first week's step reads the first week's market.
+    lastStaffMarketDate: null,
+    // The Back Office book (Tech Remedy Family 10): empty at
+    // the founding — no backlog stands over, no examination
+    // has stood, and no fine stands owing.
+    backOffice: createEmptyBackOfficeState(),
+    // The bookkeeping book (the Bookkeeping Machines remedy;
+    // Gregory's ruling, Dec 29, 2026): the founding month seats
+    // silently, as the capacity judgment's does, so the first
+    // closing figures the first full month at its turning.
+    bookkeeping: createEmptyBookkeepingState(firstDate),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2167,7 +2579,8 @@ export function previewFirmTrade(
   state: GameState,
   companyID: string,
   side: "buy" | "sell",
-  shares: number
+  shares: number,
+  route: OrderRoute = "floor"
 ): TradePreview {
   const company = data.companiesById[companyID];
 
@@ -2186,7 +2599,7 @@ export function previewFirmTrade(
     };
   }
 
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       companyID,
@@ -2228,15 +2641,40 @@ export function previewFirmTrade(
     state.commissionRatePercent ?? 100
   );
 
-  if (side === "buy") {
-    const totalCost = principalCents + commissionCents;
-    const valid = state.cashCents >= totalCost && !judgmentStands(state);
+  // The execution standing (Family 8 — the Routing Line): the
+  // principal this order fills at, read on the road it travels.
+  // The commission stands on the standing count, as it always
+  // has — the Exchange's commission reads the standing, not the
+  // fill. A road the order may not travel refuses it here, on
+  // its face, before any figure is struck.
+  const terms = executionTermsOn(data, state, companyID, side, shares, route);
+  if (terms?.refusal) {
     return {
       companyID,
       side,
       shares,
       priceCount,
       principalCents,
+      commissionCents,
+      commissionRateLabel: rateLabel,
+      netCashDeltaCents: 0,
+      valid: false,
+      reason: terms.refusal,
+      executionNote: null,
+    };
+  }
+  const executionPrincipalCents = terms ? terms.principalCents : principalCents;
+  const executionNote = terms?.faceNote ?? null;
+
+  if (side === "buy") {
+    const totalCost = executionPrincipalCents + commissionCents;
+    const valid = state.cashCents >= totalCost && !judgmentStands(state);
+    return {
+      companyID,
+      side,
+      shares,
+      priceCount,
+      principalCents: executionPrincipalCents,
       commissionCents,
       commissionRateLabel: rateLabel,
       netCashDeltaCents: -totalCost,
@@ -2246,18 +2684,19 @@ export function previewFirmTrade(
         : judgmentStands(state)
           ? "A judgment stands against the firm, and the choice of roads comes before any order."
           : "The cashier cannot clear an order above cash on hand.",
+      executionNote,
     };
   }
 
   const held = state.holdings[companyID]?.shares ?? 0;
-  const netProceeds = principalCents - commissionCents;
+  const netProceeds = executionPrincipalCents - commissionCents;
   const valid = held >= shares && !judgmentStands(state);
   return {
     companyID,
     side,
     shares,
     priceCount,
-    principalCents,
+    principalCents: executionPrincipalCents,
     commissionCents,
     commissionRateLabel: rateLabel,
     netCashDeltaCents: netProceeds,
@@ -2267,6 +2706,7 @@ export function previewFirmTrade(
       : judgmentStands(state)
         ? "A judgment stands against the firm, and the choice of roads comes before any order."
         : "The ledger holds fewer shares than that order requests.",
+    executionNote,
   };
 }
 
@@ -2275,7 +2715,7 @@ export function getMaxAffordableShares(
   state: GameState,
   companyID: string
 ): number {
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null || priceQuote.count <= 0 || state.cashCents <= 0)
     return 0;
   const priceCount = priceQuote.count;
@@ -2305,9 +2745,10 @@ export function executeFirmTrade(
   state: GameState,
   companyID: string,
   side: "buy" | "sell",
-  shares: number
+  shares: number,
+  route: OrderRoute = "floor"
 ): { state: GameState; ok: boolean; message: string } {
-  const preview = previewFirmTrade(data, state, companyID, side, shares);
+  const preview = previewFirmTrade(data, state, companyID, side, shares, route);
   if (!preview.valid) {
     return {
       state,
@@ -2318,7 +2759,7 @@ export function executeFirmTrade(
 
   const company = data.companiesById[companyID];
   const label = company?.eraAbbreviation ?? company?.name ?? companyID;
-  const executedQuote = getPriceQuoteOnDate(
+  const executedQuote = getTapePriceQuoteOnDate(
     data,
     companyID,
     state.currentDate
@@ -2369,6 +2810,22 @@ export function executeFirmTrade(
         ? `realized gain ${formatMoney(realized)}`
         : `realized loss ${formatMoney(Math.abs(realized))}`;
     entrySummary = `Sold ${shares} ${label} at ${priceDisplay} (commission ${formatMoney(preview.commissionCents)}; ${gainNote}).`;
+  }
+
+  // The execution standing's words ride on the trade's own
+  // record (Family 8 — the Routing Line): a fill away from the
+  // standing is named where it settled, never left silent in
+  // the figures.
+  const settledTerms = executionTermsOn(
+    data,
+    state,
+    companyID,
+    side,
+    shares,
+    route
+  );
+  if (settledTerms?.note) {
+    entrySummary = `${entrySummary} ${settledTerms.note}`;
   }
 
   const entry: LedgerEntry = {
@@ -2887,9 +3344,9 @@ export function advanceOneWeek(
     state.bankruptcy ?? createEmptyBankruptcyState();
   const payroll = settleWeeklyPayroll(state, toDate);
   let nextCash = payroll.cashCents;
-  const nextStaffing = payroll.staffing;
-  const nextPayrollOwedCents = payroll.salaryOwedCents;
-  const nextPayrollShareOwedCents = payroll.shareOwedCents;
+  let nextStaffing = payroll.staffing;
+  let nextPayrollOwedCents = payroll.salaryOwedCents;
+  let nextPayrollShareOwedCents = payroll.shareOwedCents;
   const nextSalaries =
     state.cumulativeSalariesPaidCents + payroll.paidCents;
   newFirmEntries.push(payroll.entry);
@@ -2939,6 +3396,7 @@ export function advanceOneWeek(
   }
 
   // 3. Apply corporate actions & delistings to the FIRM book
+  const cashBeforeActions = nextCash;
   const firmBook = applyActionsToBook(
     data,
     "firm",
@@ -2947,12 +3405,60 @@ export function advanceOneWeek(
     fromDate,
     toDate
   );
-  nextCash = firmBook.cashCents;
-  const nextHoldings = firmBook.holdings;
+  // 3b. The Back Office backlog (Tech Remedy Family 10 —
+  // Gregory's rulings, Dec 29, 2026): the settlements struck
+  // at step 3 are the week's settlement work, and in a
+  // strained week — the paperwork crisis of 1968–70, the
+  // record's panic windows — a house holding no processing
+  // capacity (its own computer, the bureau's service, or the
+  // cloud, each on its register terms) watches them stand
+  // over in the backlog: struck on the book, stated plainly,
+  // and landed the first week the office can clear them. The
+  // settlements run through this standing door entire; no
+  // parallel economy stands, and client money is never the
+  // backlog's (Decision 98) — the Client Book's own
+  // settlements at step 4 run on their own road untouched.
+  const backlogStep = reconcileBacklogWeek({
+    book: state.backOffice ?? createEmptyBackOfficeState(),
+    state: { ...state, techTree: nextTechTree },
+    toDate,
+    weekCashDeltaCents: firmBook.cashCents - cashBeforeActions,
+    weekDividendsCents: firmBook.dividendsCents,
+    weekRealizedCents: firmBook.realizedGainsCents,
+  });
+  let nextBackOffice = backlogStep.book;
+  nextCash = firmBook.cashCents + backlogStep.cashAdjustmentCents;
+  let nextHoldings = firmBook.holdings;
   const nextDividends =
-    state.cumulativeDividendsCents + firmBook.dividendsCents;
+    state.cumulativeDividendsCents +
+    firmBook.dividendsCents +
+    backlogStep.dividendsAdjustmentCents;
+  const firmActionsRealizedCents =
+    firmBook.realizedGainsCents + backlogStep.realizedAdjustmentCents;
   newFirmEntries.push(...firmBook.entries);
-  newNotices.push(...firmBook.notices);
+  if (!backlogStep.deferred) {
+    newNotices.push(...firmBook.notices);
+  } else {
+    // Only the notices carrying cash defer with the money
+    // (Bug Sweep 2, D-5): a notice whose own ledger entry
+    // moved no cash — the exchange-move and board-leaving
+    // delisting notices among them, which write no entry at
+    // all, and the share-side notices whose settlements moved
+    // shares alone — stands in its week entire, because the
+    // delisting window never recurs and a deferred notice
+    // would be a lost one. A notice is cash-bearing exactly
+    // where the entry that carries its text moved cash.
+    const cashBearingTexts = new Set(
+      firmBook.entries
+        .filter((entry) => entry.cashDeltaCents !== 0)
+        .map((entry) => entry.summary)
+    );
+    newNotices.push(
+      ...firmBook.notices.filter((notice) => !cashBearingTexts.has(notice.text))
+    );
+  }
+  newFirmEntries.push(...backlogStep.entries);
+  newNotices.push(...backlogStep.notices);
 
   // 4. Full-game Client Book reconciliation (Muse era-clients roster, arrivals, exits, corporate actions, signed orders)
   const openingDate = data.dates[0] ?? "1926-01-02";
@@ -2963,7 +3469,27 @@ export function advanceOneWeek(
     openingDate,
     fromDate,
     toDate,
-    applyActionsToBook
+    applyActionsToBook,
+    {
+      // Family 9 (Gregory's rulings, Dec 29, 2026): the portal's
+      // longer unattended-order window (Item 2), and the
+      // accounts a BlackBerry answers inside an event week,
+      // whose unattended clock does not run (Item 6).
+      unattendedOrderWeeks: unattendedOrderWeeks({
+        ...state,
+        techTree: nextTechTree,
+      }),
+      holdOrderAgingClientIds: blackberryAnsweredClientIds(
+        data,
+        { ...state, techTree: nextTechTree },
+        fromDate,
+        toDate,
+        rosterOf(state).brokers.map((b) => b.id)
+      ),
+      // Family 5: the room's lines as the week opens, for the
+      // telephone flow's capacity.
+      techTree: nextTechTree,
+    }
   );
   let nextClientBook = clientBookStep.book;
   newNotices.push(...clientBookStep.notices);
@@ -3020,6 +3546,269 @@ export function advanceOneWeek(
     });
   }
 
+  // The telephone's turned-away orders (Family 5 — The
+  // Telephones): the client book's step worked the week's
+  // flow against the lines the room holds, and a call that
+  // found every line engaged went to another house. The
+  // naming follows the drift's own road (Decision 88): the
+  // house the dealing chooses takes the order, the street's
+  // ledger keeps the record, and the week's notices name
+  // it. With no rival seated, the order stands as gone to
+  // another house, unnamed.
+  for (const turned of clientBookStep.telephone.turnedAway) {
+    const turnedHouse = inheritingHouse(
+      nextRivalsStanding,
+      firmSeedFor(state),
+      `turned-away-${turned.clientId}-${turned.date}`
+    );
+    if (turnedHouse) {
+      nextRivalsStanding = recordRivalInheritance(nextRivalsStanding, {
+        date: turned.date,
+        kind: "telephoneTurnedAway",
+        subjectName: turned.clientName,
+        rivalId: turnedHouse.id,
+        count: 1,
+      });
+    }
+    const turnedCompany = data.companiesById[turned.companyID];
+    const turnedLabel =
+      turnedCompany?.eraAbbreviation ?? turnedCompany?.name ?? turned.companyID;
+    newNotices.push({
+      date: turned.date,
+      kind: "client",
+      text: turnedHouse
+        ? `${turned.clientName} telephoned an order — ${turned.side === "buy" ? "Buy" : "Sell"} ${turned.shares} ${turnedLabel} — while every line into the office stood engaged; the order went to ${turnedHouse.name}.`
+        : `${turned.clientName} telephoned an order — ${turned.side === "buy" ? "Buy" : "Sell"} ${turned.shares} ${turnedLabel} — while every line into the office stood engaged; the order went to another house.`,
+    });
+  }
+
+  // 4c. The brokers' own work (Decision 262; Gregory's ruling,
+  // Dec 29, 2026): the prices stand for the week and the Client
+  // Book stands reconciled and judged, and the hired brokers
+  // work the books seated with them — and the firm book, where
+  // the player has assigned a broker to it — through the same
+  // trade doors the player's hand settles through, bound here.
+  // The work is idempotent by its morning, as the capacity
+  // judgment is by its month: a morning already worked is
+  // never worked twice. The commissions the client work earns
+  // land in the week's cash and accrue to the serving brokers'
+  // tallies on the roster the payroll settled at step 1 — the
+  // share on them falls due at next week's settlement, as any
+  // commission's does — and the firm trades settle on the
+  // week's holdings ahead of the desks that read them.
+  const autonomyFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    history: state.history,
+  };
+  const autonomyStep = reconcileBrokerAutonomy(
+    data,
+    autonomyFactsState,
+    toDate,
+    {
+      // The autonomy step's readings stand on the tape's
+      // printed figure in a late week, as every trade door's
+      // fill does (Family 2, Item 2; Bug Sweep 2, B-1): the
+      // sizing, the soured judgment, and the commission record
+      // all read the quote the trades themselves charge on.
+      quoteOn: (companyID) => getTapePriceQuoteOnDate(data, companyID, toDate),
+      settleCents: (priceCount, shares, unit) =>
+        settleWholeTransactionCents(priceCount, shares, unit),
+      commissionCentsOn: (doorState, companyID, shares) => {
+        const quote = getTapePriceQuoteOnDate(data, companyID, toDate);
+        return quote
+          ? houseCommissionOn(
+              quote.count,
+              shares,
+              quote.unit,
+              toDate,
+              doorState.commissionRatePercent ?? 100
+            ).cents
+          : null;
+      },
+      placeKeyClientTrade: (doorState, clientId, companyID, side, shares) =>
+        placeKeyClientTrade(data, doorState, clientId, companyID, side, shares),
+      executeFirmTrade: (doorState, companyID, side, shares) =>
+        executeFirmTrade(data, doorState, companyID, side, shares),
+    }
+  );
+  nextCash = autonomyStep.cashCents;
+  nextHoldings = autonomyStep.holdings;
+  nextClientBook = autonomyStep.clientBook;
+  nextStaffing = autonomyStep.staffing;
+  newFirmEntries.push(...autonomyStep.firmEntries);
+  newNotices.push(...autonomyStep.notices);
+
+  // 4d. The house machine's work (Family 8 — the Routing Line;
+  // ruling 6): the player's standing instructions on the firm
+  // book, worked by the machine at the week's standing prices
+  // through the firm trade door itself, after the brokers'
+  // own work — the brokers judge first, and the machine obeys
+  // what stands. The instructed names are the machine's to
+  // work: the autonomy step above already leaves them alone
+  // on the firm book (the reservation stands in
+  // brokerAutonomy.ts). Idempotent by its morning, as the
+  // autonomy step is by its own. A firm with no instructions
+  // standing — every firm before the routing line, and most
+  // after it — passes through this step untouched.
+  const instructionFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    history: state.history,
+  };
+  const instructionStep = reconcileStandingInstructions(
+    instructionFactsState,
+    toDate,
+    {
+      labelOf: (companyID) =>
+        data.companiesById[companyID]?.eraAbbreviation ??
+        data.companiesById[companyID]?.name ??
+        companyID,
+      executeFirmTrade: (doorState, companyID, side, shares) =>
+        executeFirmTrade(data, doorState, companyID, side, shares),
+    }
+  );
+  nextCash = instructionStep.cashCents;
+  nextHoldings = instructionStep.holdings;
+  const nextStandingInstructions = instructionStep.instructions;
+  newFirmEntries.push(...instructionStep.firmEntries);
+  newNotices.push(...instructionStep.notices);
+
+  // 4e. The disputed orders (Family 5 — The Telephones;
+  // Gregory's ruling, Dec 29, 2026): on the week's settled
+  // books — the Client Book reconciled and judged, the
+  // brokers' work done, the house machine's work done — a
+  // client may swear a settled order was otherwise. The
+  // dealing lines' tape settles it where the firm has taken
+  // the recorded lines; without the tape, the firm makes the
+  // client whole on the difference and eats it. The step
+  // reads only trades settled before this morning, in the
+  // window the ruling allows, and telephones.ts carries the
+  // settlement entire.
+  const disputeFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    techTree: nextTechTree,
+    standingInstructions: nextStandingInstructions,
+    lastInstructionWorkDate: instructionStep.lastInstructionWorkDate,
+    history: state.history,
+  };
+  const disputeStep = reconcileOrderDisputes(
+    data,
+    disputeFactsState,
+    toDate,
+    {
+      quoteOn: (companyID) => getPriceQuoteOnDate(data, companyID, toDate),
+      settleCents: (priceCount, shares, unit) =>
+        settleWholeTransactionCents(priceCount, shares, unit),
+      applyConduct,
+    }
+  );
+  nextCash = disputeStep.cashCents;
+  nextHoldings = disputeStep.holdings;
+  nextClientBook = disputeStep.clientBook;
+  newFirmEntries.push(...disputeStep.firmEntries);
+  newNotices.push(...disputeStep.notices);
+
+  // 4f. The standing guard (Family 11 of the tech-remedy walk;
+  // Gregory's ruling, Dec 29, 2026): from Era 8, the era's
+  // security attempts arrive on the week's step — a fraudulent
+  // wire instruction, an intrusion at the connection — dealt
+  // by the seed. With the Cybersecurity holding standing, each
+  // attempt is stopped and the week's notices carry the stop;
+  // without it, an attempt that lands takes the FIRM's own
+  // cash and its standing with its clients, and no client's
+  // money is read or moved at any point (Decision 98). The
+  // reading is idempotent by its morning, as the brokers' work
+  // is by theirs.
+  const securityFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    techTree: nextTechTree,
+    history: state.history,
+  };
+  const securityStep = reconcileSecurityGuard(
+    data,
+    securityFactsState,
+    data.clientRoster,
+    toDate,
+    { applyConduct }
+  );
+  nextCash = securityStep.cashCents;
+  nextClientBook = securityStep.clientBook;
+  newFirmEntries.push(...securityStep.firmEntries);
+  newNotices.push(...securityStep.notices);
+
+  // 4g. The staff market (Staff Competition and Skills —
+  // Gregory's directive, Dec 29, 2026): on the week's settled
+  // books — the payroll settled at step 1, the books judged,
+  // the brokers' work done — the market reads the roster.
+  // The hired brokers' service is counted and their
+  // seasoning read; a demand left unanswered past its
+  // morning settles the departure it promised, the broker's
+  // owing paid at the door and the book dealt between the
+  // offering house and the head broker's book on Decision
+  // 88's road; the street deals its new demands; and at the
+  // month's turn it takes its passed-on candidate out of
+  // the pool. Client money is never the market's to move
+  // (Decision 98): a following account closes with its money
+  // standing on its own record. The reading is idempotent
+  // by its morning, as the brokers' work is by theirs.
+  const staffMarketFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    rivals: nextRivalsStanding,
+    history: state.history,
+  };
+  const staffMarketStep = reconcileStaffMarket(
+    data,
+    staffMarketFactsState,
+    toDate
+  );
+  nextCash = staffMarketStep.cashCents;
+  nextClientBook = staffMarketStep.clientBook;
+  nextStaffing = staffMarketStep.staffing;
+  nextRivalsStanding = staffMarketStep.rivals;
+  newFirmEntries.push(...staffMarketStep.firmEntries);
+  newNotices.push(...staffMarketStep.notices);
+  // The bankruptcy record's payroll aggregates are the
+  // roster's sums, by the payroll settlement's own discipline
+  // — and the staff market is the one writer that changes the
+  // roster's owing after step 1 took them: a departure at 4g
+  // pays or strikes the departed broker's owing entire, so the
+  // record the reading at step 10 stands on is recomputed from
+  // the roster as the departure left it (Bug Sweep 2, C-1).
+  {
+    const owingAfterDeparture = payrollOwingTotals(nextStaffing);
+    nextPayrollOwedCents = owingAfterDeparture.salaryOwedCents;
+    nextPayrollShareOwedCents = owingAfterDeparture.shareOwedCents;
+  }
+
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
     data,
@@ -3041,17 +3830,30 @@ export function advanceOneWeek(
   newNotices.push(...newIssuesStep.notices);
 
   // 6. Full-game Staged Venture Desk & Ledger reconciliation (closing calls, owing repayments, dated stages)
+  // The venture desk reads the fax machine's standing with the
+  // step (Tech Remedy Family 3 — the fax ruling): a circular's
+  // arrival line takes the wire's form where the machine stands.
   const ventureBookStep = reconcileVentureBookStep(
     data,
     state.ventureBook ?? createEmptyVentureBook(openingDate),
     nextCash,
     fromDate,
-    toDate
+    toDate,
+    faxMachineHeld(state)
   );
   const nextVentureBook = ventureBookStep.book;
   nextCash = ventureBookStep.firmCashCents;
   newFirmEntries.push(...ventureBookStep.firmEntries);
   newNotices.push(...ventureBookStep.notices);
+
+  // 6, continued. The fax machine's own arrivals (Tech Remedy Family 3 —
+  // the fax ruling; Gregory's ruling, Dec 29, 2026): with a fax
+  // machine standing, the week's offering circulars arrive by
+  // wire on their announcement mornings and stand in the
+  // week's notices; without one, an announcement reaches the
+  // desk silently and no notice stands. The venture circulars'
+  // wire form rode the venture step's own arrival line above.
+  newNotices.push(...wireArrivalNotices(data, state, fromDate, toDate));
 
   // 6a. The instruments settlement (Step 10 — Instruments):
   // every listed and index contract whose expiry has passed by
@@ -3088,6 +3890,11 @@ export function advanceOneWeek(
     clientBook: nextClientBook,
     instruments: nextInstruments,
     rivals: nextRivalsStanding,
+    // The settled tree of step 1b, as the dispute step at 4e
+    // already reads it (Bug Sweep 2, C-4): a lease the fixture
+    // settlement cut this morning — Electronic Mail among
+    // them — grants no benefit in the week it left.
+    techTree: nextTechTree,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -3108,6 +3915,27 @@ export function advanceOneWeek(
   const nextCircle = circleStep.circle;
   const nextRivals = circleStep.rivals;
   newNotices.push(...circleStep.notices);
+
+  // 6c. The records examinations (Tech Remedy Family 10 —
+  // Gregory's rulings, Dec 29, 2026): a standing examination
+  // fine is paid down from the house cash as it stands, and
+  // where this step crosses the first morning of an
+  // examination year on the firm's seeded calendar, the
+  // Commission's examiners read the books — clean where the
+  // WORM archive stands held, findings and a fine where the
+  // paper road is all the firm can show them. Firm money
+  // only, throughout (Decision 98).
+  const examinationStep = reconcileExaminationWeek({
+    book: nextBackOffice,
+    state: { ...state, techTree: nextTechTree },
+    fromDate,
+    toDate,
+    cashCents: nextCash,
+  });
+  nextBackOffice = examinationStep.book;
+  nextCash = examinationStep.cashCents;
+  newFirmEntries.push(...examinationStep.entries);
+  newNotices.push(...examinationStep.notices);
 
   // 7. 1927 Trans-Lux technology beat notice: the node's own
   // register morning and terms (Step 6 — the node stands in the
@@ -3145,6 +3973,25 @@ export function advanceOneWeek(
         cashDeltaCents: 0,
       });
       newNotices.push({ date: evDate, kind: "event", text });
+      // The room hears the moment where a set stands (Tech
+      // Remedy Family 3 — the broadcast rulings; Gregory's
+      // rulings, Dec 29, 2026): the record's public moments
+      // reach every house in print, in the notice above; a
+      // house with the era's set standing — the wireless in
+      // its years, the television in its own — hears this one
+      // as it happens, and the week's notices carry the
+      // hearing beside the printed word. The set the step
+      // reads is the set standing as the week began, the
+      // state's own holdings, as every dated reading in this
+      // step reads the state it was given.
+      const moment = broadcastMomentForEvent(state, ev);
+      if (moment) {
+        newNotices.push({
+          date: evDate,
+          kind: "event",
+          text: broadcastNoticeText(moment),
+        });
+      }
     }
   }
 
@@ -3181,15 +4028,54 @@ export function advanceOneWeek(
     holdings: nextHoldingsAfterInstruments,
     instruments: nextInstruments,
     history: [...newFirmEntries.reverse(), ...state.history],
-    weekNotices: newNotices,
+    // The player-act notices carried into this week's
+    // paper (Bug Sweep 2, Ruling 7 — Gregory's ruling, Dec
+    // 30, 2026): the acts taken since the last assembly
+    // wrote their notices into a store this assembly
+    // replaces, and the Morning Paper — the store's only
+    // reader — opens only at an advance, so those lines
+    // were never read. They stand at the head of the new
+    // week's store in the order the acts left them (the
+    // latest act first, as the acts prepend), each dated
+    // with the morning of its act as the paper prints it,
+    // and the carry clears as it lands.
+    weekNotices: [...(state.carriedActNotices ?? []), ...newNotices],
+    carriedActNotices: [],
     cumulativeDividendsCents: nextDividends,
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      firmBook.realizedGainsCents +
-      instrumentsStep.realizedGainsDeltaCents,
+      firmActionsRealizedCents +
+      instrumentsStep.realizedGainsDeltaCents +
+      autonomyStep.firmRealizedDeltaCents +
+      instructionStep.firmRealizedDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
+    // The brokers' work's counters (Decision 262): the client
+    // commissions the week's work earned, the commissions the
+    // firm paid on its firm-book work, and the trades that
+    // work settled — each the step's own delta on the standing
+    // counter, as the instruments settlement's stands above.
+    // The house machine's counters (Family 8) fold beside
+    // them on the same terms: its commissions paid and its
+    // settled trades are the step's own deltas.
+    cumulativeClientCommissionsCents:
+      state.cumulativeClientCommissionsCents +
+      autonomyStep.clientCommissionsDeltaCents,
+    cumulativeCommissionsPaidCents:
+      state.cumulativeCommissionsPaidCents +
+      autonomyStep.firmCommissionsPaidDeltaCents +
+      instructionStep.firmCommissionsPaidDeltaCents,
+    tradesSettled:
+      state.tradesSettled +
+      autonomyStep.tradesSettledDelta +
+      instructionStep.tradesSettledDelta,
     staffing: nextStaffing,
     lastCapacityMonthKey: capacityStep.monthKey,
+    lastBrokerWorkDate: autonomyStep.lastBrokerWorkDate,
+    lastSecurityAttemptDate: securityStep.lastSecurityAttemptDate,
+    lastStaffMarketDate: staffMarketStep.lastStaffMarketDate,
+    standingInstructions: nextStandingInstructions,
+    lastInstructionWorkDate: instructionStep.lastInstructionWorkDate,
+    backOffice: nextBackOffice,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -3224,11 +4110,18 @@ export function advanceOneWeek(
       // settlement raises: the cash, the holdings at sacrifice, and
       // the venture book's unsettled marks entire — the figure the
       // choice of roads is made from must be the figure the road
-      // itself settles by.
+      // itself settles by. The settlements standing over in the
+      // back office backlog count in it from the start (Bug
+      // Sweep 2, Ruling 1 — Gregory's ruling, Dec 29, 2026):
+      // they are the firm's own struck settlements, the road
+      // lands them in the reduced firm's hand, and a figure
+      // that left them out would price the choice of roads
+      // from less than the road itself settles.
       const raisableCents =
         judgment.cashCents +
         judgment.holdingsValueCents +
-        getVentureRaisableCents(nextState);
+        getVentureRaisableCents(nextState) +
+        getBacklogRaisableCents(nextState);
       const payrollOwingText =
         judgment.shareOwedCents > 0
           ? `the payroll stands owing at ${formatMoney(judgment.salaryOwedCents + judgment.shareOwedCents)} — ${formatMoney(judgment.salaryOwedCents)} of salary and ${formatMoney(judgment.shareOwedCents)} of commission share`
@@ -3283,6 +4176,47 @@ export function advanceOneWeek(
           { date: toDate, kind: "event", text: judgmentText },
         ],
       };
+    }
+  }
+
+  // 10a. The monthly bookkeeping closing (the Bookkeeping
+  // Machines remedy; Gregory's ruling, Dec 29, 2026): on the
+  // first step whose morning turns the month, the closing
+  // figures the month just ended — by machine where a
+  // bookkeeping machine of the family stands in the office,
+  // by hand where none does, and a hand figuring can find an
+  // entry posted in error, which the assistant's catch states
+  // plainly in the week's notices and the journal. The closing
+  // reads the settled week entire (the journal as assembled,
+  // the judgment's own lines among it) and moves no cent: its
+  // entry is a statement of the books, and the correction it
+  // prepares is the house's to post from the Ledger. It runs
+  // ahead of the era's close below, so a record freezing this
+  // morning reads the bookkeeping book as the closing leaves
+  // it. Idempotent by its month key, as the capacity judgment
+  // is by its own.
+  {
+    const seatedMonth = nextState.bookkeeping?.lastJudgedMonthKey ?? null;
+    const closing = reconcileMonthlyBookkeeping(
+      nextState,
+      toDate,
+      seatedMonth
+        ? eraNumberOnDate(data, `${seatedMonth}-15`)
+        : eraNumberOnDate(data, toDate)
+    );
+    if (closing.judgedMonthKey !== null) {
+      nextState = {
+        ...nextState,
+        bookkeeping: closing.bookkeeping,
+        ...(closing.entry
+          ? { history: [closing.entry, ...nextState.history] }
+          : {}),
+        ...(closing.notice
+          ? { weekNotices: [...nextState.weekNotices, closing.notice] }
+          : {}),
+      };
+    } else if (closing.bookkeeping !== nextState.bookkeeping) {
+      nextState = { ...nextState, bookkeeping: closing.bookkeeping };
     }
   }
 
@@ -4033,6 +4967,83 @@ export function applyCarryOn(
   }
   nextCash += saleProceedsCents;
 
+  // The instruments book settles with the equity book (Bug
+  // Sweep 2, C-3): the old firm's options, index options, and
+  // fund standings belong to the book the judgment fell on, and
+  // none of them crosses into the reduced firm standing. A
+  // position with a standing price liquidates on the road's
+  // own sacrifice terms — nine tenths of its standing value,
+  // through the one computation above — into the road's cash;
+  // a written position's obligation is discharged with the old
+  // book's other debts, as the payroll beyond the priority is;
+  // and a position with no standing price is struck from the
+  // book and stated in the road's record below. The reduced
+  // firm opens with the instruments book empty, as it opens
+  // with no share holdings.
+  const instrumentsBook = instrumentsOf(state);
+  let instrumentsProceedsCents = 0;
+  let instrumentsBasisCents = 0;
+  let instrumentsLiquidatedCount = 0;
+  let instrumentsStruckCount = 0;
+  let instrumentsDischargedCount = 0;
+  for (const [fundId, pos] of Object.entries(instrumentsBook.etfHoldings)) {
+    if (pos.shares <= 0) continue;
+    const record = etfRecord(fundId);
+    const price = record ? etfPriceCents(data, record, judgedOn) : null;
+    if (price === null) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    instrumentsBasisCents += pos.totalCostBasisCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(price * pos.shares);
+    instrumentsLiquidatedCount += 1;
+  }
+  for (const position of instrumentsBook.options) {
+    const mark = optionPositionMarkCents(data, position, judgedOn);
+    if (mark === null) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    if (position.side === "short" || position.side === "shortPut") {
+      instrumentsDischargedCount += 1;
+      continue;
+    }
+    instrumentsBasisCents += position.premiumCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(Math.max(mark, 0));
+    instrumentsLiquidatedCount += 1;
+  }
+  for (const position of instrumentsBook.indexOptions) {
+    const spec = indexContractSpec(position.contractSymbol);
+    if (!spec) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    if (position.side === "short" || position.side === "shortPut") {
+      instrumentsDischargedCount += 1;
+      continue;
+    }
+    const perContract = indexPremiumCentsPerContract({
+      data,
+      spec,
+      isPut: position.side === "longPut",
+      strikeHundredths: position.strikeHundredths,
+      on: judgedOn,
+      expiryYear: position.expiryYear,
+      expiryMonth: position.expiryMonth,
+    });
+    instrumentsBasisCents += position.premiumCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(
+      Math.max(perContract, 0) * position.contracts
+    );
+    instrumentsLiquidatedCount += 1;
+  }
+  nextCash += instrumentsProceedsCents;
+  const instrumentsSentence =
+    instrumentsLiquidatedCount + instrumentsStruckCount + instrumentsDischargedCount >
+    0
+      ? ` Its instruments book was settled with the rest: ${instrumentsLiquidatedCount === 1 ? "one position" : `${instrumentsLiquidatedCount} positions`} with a standing price ${instrumentsLiquidatedCount === 1 ? "was" : "were"} sold at sacrifice prices for ${formatMoney(instrumentsProceedsCents)}${instrumentsStruckCount > 0 ? `, and ${instrumentsStruckCount === 1 ? "one position" : `${instrumentsStruckCount} positions`} with no standing price ${instrumentsStruckCount === 1 ? "was" : "were"} struck from the book` : ""}${instrumentsDischargedCount > 0 ? `, and the written positions' obligations were discharged with the old book` : ""}.`
+      : "";
+
   // The ventures are realized with the firm's own book: an unsettled
   // holding is worth what it stands marked at on the judgment morning,
   // and that value is raised into the firm's cash before the wage
@@ -4042,9 +5053,43 @@ export function applyCarryOn(
   // standing.
   const ventureRealizedCents = getVentureRaisableCents(state);
   nextCash += ventureRealizedCents;
+
+  // The backlog lands with the rest (Bug Sweep 2, Ruling 1 —
+  // Gregory's ruling, Dec 29, 2026): the settlements standing
+  // over in the back office are the firm's own struck
+  // settlements — a composition marshals the debtor's
+  // receivables with the rest of the estate — and the
+  // judgment's stated figure counted them from the start, so
+  // the road settles by the figure the choice of roads was
+  // made from. Their dividends and realized parts land on
+  // the counters the weekly release lands them on, and the
+  // book opens with nothing standing over. Client money
+  // never stands in the backlog (Decision 98): the book
+  // wraps the firm book's settlements alone, as it was
+  // built to.
+  const backlogBook = state.backOffice ?? createEmptyBackOfficeState();
+  const backlogLandedCents = getBacklogRaisableCents(state);
+  nextCash += backlogLandedCents;
+  const nextBackOffice: GameState["backOffice"] = {
+    ...backlogBook,
+    pendingSettlementCents: 0,
+    pendingDividendsCents: 0,
+    pendingRealizedCents: 0,
+    pendingSettlementSince: null,
+    // The book's debt side settles here beside its asset
+    // side (Bug Sweep 2, C-2): an examination fine standing
+    // owing is a debt of the old book, discharged on this
+    // road as its other debts are, and never collected from
+    // the reduced firm.
+    examinationFineOwedCents: 0,
+  };
   const nextVentureBook: GameState["ventureBook"] = {
     ...(state.ventureBook ?? createEmptyVentureBook(state.currentDate)),
     holdings: [],
+    // A pledge still in the post is the old book's unseated word:
+    // it is discharged with the rest of the old book's debts, and
+    // no confirmation seats it for the reduced firm (Family 6).
+    pendingPledges: [],
   };
 
   // The wage priority is paid first (Decision 105): each broker's
@@ -4162,6 +5207,15 @@ export function applyCarryOn(
     ventureRealizedCents > 0
       ? ` Its ventures were realized at their standing marks for ${formatMoney(ventureRealizedCents)}, and the pledges unpaid were discharged with the rest.`
       : "";
+  const backlogSentence =
+    backlogLandedCents !== 0
+      ? ` The settlements standing over in the back office backlog, ${formatMoney(backlogLandedCents)}, landed in the firm's hand with the rest.`
+      : "";
+  const instructionCount = (state.standingInstructions ?? []).length;
+  const instructionSentence =
+    instructionCount > 0
+      ? ` The house machine's standing ${instructionCount === 1 ? "instruction was" : "instructions were"} struck with the old book — ${instructionCount === 1 ? "its charge does" : "their charges do"} not carry into the reduced firm.`
+      : "";
   const leaseSentence =
     judgment.leaseOwedCents > 0
       ? ` The rent owing of ${formatMoney(judgment.leaseOwedCents)} on the fixture leases was discharged with the rest of the old book, and the leases ended with the rooms.`
@@ -4170,16 +5224,32 @@ export function applyCarryOn(
     circleCappedCount > 0
       ? ` The circle felt the fall: the regard of ${circleCappedCount === 1 ? "its one standing member" : `each of its ${circleCappedCount} standing members`} stands capped at the ceiling.`
       : "";
+  // The Back Office book's debt side settles with the old
+  // book (Bug Sweep 2, C-2): an examination fine standing
+  // owing is a debt of the old book, discharged on this road
+  // as its other debts are, and never collected from the
+  // reduced firm. The backlog's standing settlements are NOT
+  // the fine: they are the book's asset side, and they land
+  // in the reduced firm's hand under Ruling 1 of the same
+  // sweep, settled beside this discharge in the one book
+  // above.
+  const examinationFineDischargedCents =
+    state.backOffice?.examinationFineOwedCents ?? 0;
+  const fineSentence =
+    examinationFineDischargedCents > 0
+      ? ` The examination fine of ${formatMoney(examinationFineDischargedCents)} standing against the old book was discharged with it.`
+      : "";
   const summary =
     `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
-    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence} ` +
-    `${prioritySentence}${leaseSentence} ` +
-    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}`;
+    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence}${instrumentsSentence}${backlogSentence} ` +
+    `${prioritySentence}${leaseSentence}${fineSentence} ` +
+    `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}${instructionSentence}`;
 
   const nextState: GameState = {
     ...state,
     cashCents: nextCash,
     holdings: {},
+    instruments: createEmptyInstrumentsState(),
     clientBook: nextClientBook,
     circle: nextCircle,
     ventureBook: nextVentureBook,
@@ -4208,12 +5278,30 @@ export function applyCarryOn(
     // purchases alike — goes with the rooms, and the new rooms
     // open with nothing taken.
     techTree: createEmptyTechTreeState(),
+    // The Back Office book as the road leaves it: the backlog
+    // landed entire above, so nothing stands over into the
+    // reduced firm (Ruling 1), and its examination fine
+    // stands discharged in the same book (C-2). The
+    // examination clock and the book's tallies stand as they
+    // stood — they are the firm's own record, not a charge
+    // on the new rooms.
+    backOffice: nextBackOffice,
+    // The instruction book clears with the old book (Bug
+    // Sweep 2, Ruling 2 — Gregory's ruling, Dec 29, 2026):
+    // a reorganized firm trades on fresh authority, and no
+    // instruction set under the old book wakes in the
+    // reduced firm if the house machine's node is taken
+    // again. The machine's work mark stands as it stands —
+    // a morning the chain has read, not a charge on any
+    // name — and the road's record above names the strike.
+    standingInstructions: [],
     // The payroll's own book opens clean (Step 7): the priority
     // paid what it paid and the rest of the owing stands
     // discharged with the rest of the old book — every roster
     // line's owing reads zero and every tally stands cleared,
     // the roster itself standing entire into the new rooms.
     staffing: {
+      ...rosterOf(state),
       brokers: rosterOf(state).brokers.map((broker) => ({
         ...broker,
         periodCommissionCents: 0,
@@ -4223,6 +5311,10 @@ export function applyCarryOn(
     },
     cumulativeSalariesPaidCents:
       state.cumulativeSalariesPaidCents + priorityPaidCents,
+    // The backlog's dividends part lands on the counter the
+    // weekly release lands it on (Ruling 1).
+    cumulativeDividendsCents:
+      state.cumulativeDividendsCents + backlogBook.pendingDividendsCents,
     // The liquidation realizes the book's gains and losses entire:
     // the sacrifice proceeds against the whole cost basis of the
     // positions extinguished (Step 5 — Era Close). The ventures
@@ -4230,7 +5322,9 @@ export function applyCarryOn(
     // here, exactly as their fees and outcomes always have.
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      (saleProceedsCents - liquidatedBasisCents),
+      (saleProceedsCents - liquidatedBasisCents) +
+      (instrumentsProceedsCents - instrumentsBasisCents) +
+      backlogBook.pendingRealizedCents,
     bankruptcy: {
       ...record,
       payrollOwedCents: 0,
@@ -4250,7 +5344,11 @@ export function applyCarryOn(
         category: "event",
         summary,
         cashDeltaCents:
-          saleProceedsCents + ventureRealizedCents - priorityPaidCents,
+          saleProceedsCents +
+          ventureRealizedCents +
+          instrumentsProceedsCents +
+          backlogLandedCents -
+          priorityPaidCents,
       },
       ...state.history,
     ],
@@ -4489,7 +5587,8 @@ export function placeKeyClientTrade(
   companyID: string,
   side: "buy" | "sell",
   shares: number,
-  fromPendingOrder = false
+  fromPendingOrder = false,
+  route: OrderRoute = "floor"
 ): { state: GameState; ok: boolean; message: string } {
   const company = data.companiesById[companyID];
   if (!company || !isCompanyTradableOn(company, state.currentDate)) {
@@ -4499,7 +5598,7 @@ export function placeKeyClientTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4517,6 +5616,14 @@ export function placeKeyClientTrade(
     state.currentDate,
     state.commissionRatePercent ?? 100
   );
+  // The execution standing (Family 8 — the Routing Line): the
+  // client's order fills on the same roads as the firm's, the
+  // principal read on the road it travels, the slip named on
+  // the trade's own record inside the client's account.
+  const terms = executionTermsOn(data, state, companyID, side, shares, route);
+  if (terms?.refusal) {
+    return { state, ok: false, message: terms.refusal };
+  }
   return executeKeyClientTrade(
     data,
     state,
@@ -4525,9 +5632,10 @@ export function placeKeyClientTrade(
     side,
     shares,
     priceCount,
-    principalCents,
+    terms ? terms.principalCents : principalCents,
     commissionCents,
-    fromPendingOrder
+    fromPendingOrder,
+    terms?.note ?? null
   );
 }
 
@@ -4600,7 +5708,8 @@ export function placeCircleMemberTrade(
   investorId: string,
   companyID: string,
   side: "buy" | "sell",
-  shares: number
+  shares: number,
+  route: OrderRoute = "floor"
 ): { state: GameState; ok: boolean; message: string } {
   const company = data.companiesById[companyID];
   if (!company || !isCompanyTradableOn(company, state.currentDate)) {
@@ -4610,7 +5719,7 @@ export function placeCircleMemberTrade(
       message: "That company is not currently quoted on the board.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  const priceQuote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (priceQuote === null) {
     return {
       state,
@@ -4630,6 +5739,14 @@ export function placeCircleMemberTrade(
     state.currentDate,
     state.commissionRatePercent ?? 100
   );
+  // The execution standing (Family 8 — the Routing Line): the
+  // circle's paper is the out-of-town flow, and it travels the
+  // same roads — the public road's strain, and the firm's own
+  // wire where the house holds it (ruling 1).
+  const terms = executionTermsOn(data, state, companyID, side, shares, route);
+  if (terms?.refusal) {
+    return { state, ok: false, message: terms.refusal };
+  }
   return executeCircleMemberTrade(
     data,
     state,
@@ -4638,8 +5755,9 @@ export function placeCircleMemberTrade(
     side,
     shares,
     priceQuote.count,
-    principalCents,
-    commissionCents
+    terms ? terms.principalCents : principalCents,
+    commissionCents,
+    terms?.note ?? null
   );
 }
 
@@ -4661,9 +5779,9 @@ export function askCircleCounsel(
     investorId,
     ask,
     companyID,
-    (id) => getPriceQuoteOnDate(data, id, state.currentDate),
+    (id) => getTapePriceQuoteOnDate(data, id, state.currentDate),
     (id, shares) => {
-      const quote = getPriceQuoteOnDate(data, id, state.currentDate);
+      const quote = getTapePriceQuoteOnDate(data, id, state.currentDate);
       return quote
         ? settleWholeTransactionCents(quote.count, shares, quote.unit)
         : null;
@@ -4700,7 +5818,7 @@ export function workCircleCounsel(
       message: "The company his counsel named is not quoted on the board today.",
     };
   }
-  const priceQuote = getPriceQuoteOnDate(
+  const priceQuote = getTapePriceQuoteOnDate(
     data,
     offer.companyID,
     state.currentDate
@@ -4998,6 +6116,53 @@ export function ensureFullGameBooks(
         : seeded;
     next = { ...next, clientBook: reconciled };
   }
+  // Tech Remedy Family 3 — the Selectric ruling (Gregory's
+  // ruling, Dec 29, 2026): a save written before the office's
+  // typed paper carried a pace carries no struck
+  // confirmations standing on its client book. The empty desk
+  // seats at this door: no confirmation is invented for a
+  // trade the save's own history does not record, no line is
+  // written into any client's history, and no cent moves —
+  // the save's trades stand exactly as the save left them,
+  // and the queue governs only the trades worked from this
+  // morning forward. A book already carrying its queue
+  // passes untouched, field for field.
+  if (next.clientBook.pendingConfirmations === undefined) {
+    next = {
+      ...next,
+      clientBook: { ...next.clientBook, pendingConfirmations: [] },
+    };
+  }
+  // Bug Sweep 2, Ruling 3 — the dispute record's keeping
+  // (Gregory's ruling, Dec 29, 2026): a save written before
+  // the account's record kept the window's trades carries
+  // only its standing last-settled trade. The door seats the
+  // record from it entire: the trade the save carries
+  // becomes the record's single entry, standing in the
+  // window it stands in, disputable on the standing terms —
+  // no trade is invented, no window is widened, and no cent
+  // moves. An account carrying no settled trade gains no
+  // record, and a book already carrying its records passes
+  // untouched, field for field.
+  if (
+    next.clientBook.keyClients.some(
+      (account) =>
+        account.settledTrades === undefined &&
+        account.lastSettledTrade != null
+    )
+  ) {
+    next = {
+      ...next,
+      clientBook: {
+        ...next.clientBook,
+        keyClients: next.clientBook.keyClients.map((account) =>
+          account.settledTrades === undefined && account.lastSettledTrade
+            ? { ...account, settledTrades: [account.lastSettledTrade] }
+            : account
+        ),
+      },
+    };
+  }
   if (!next.newIssuesBook) {
     next = { ...next, newIssuesBook: createEmptyNewIssuesBook(next.currentDate) };
   }
@@ -5019,6 +6184,49 @@ export function ensureFullGameBooks(
   // forward. The realized-gains counter opens at nothing: gains
   // realized before this morning stand inside the firm's cash
   // and cost basis already, and none is reconstructed.
+  // Family 6 — the Messages: a save written before pledges stood
+  // in the post carries no pending pledges on its venture book;
+  // the field seats empty, and nothing else on the book moves.
+  if (next.ventureBook.pendingPledges === undefined) {
+    next = {
+      ...next,
+      ventureBook: { ...next.ventureBook, pendingPledges: [] },
+    };
+  }
+  // Peru's election announcement (Gregory's ruling, Dec 29,
+  // 2026): a save written before the announcement stood may
+  // carry an election already standing on a holding — raised
+  // in that save's own past, in weeks when the assistant's
+  // line did not exist to speak it. The door seats the
+  // announcement due on such a holding, and the next weekly
+  // reconcile speaks it once. A holding whose announcement
+  // stands recorded either way keeps it as recorded, and a
+  // holding with no election standing is untouched — a save
+  // whose Peru claim already landed on its holdout branch
+  // under the old build keeps its decided past, exactly as
+  // the election machinery's own door left it.
+  if (
+    next.ventureBook.holdings.some(
+      (h) =>
+        h.pendingElectionStageId !== undefined &&
+        !h.settled &&
+        h.electionAnnouncementDue === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      ventureBook: {
+        ...next.ventureBook,
+        holdings: next.ventureBook.holdings.map((h) =>
+          h.pendingElectionStageId !== undefined &&
+          !h.settled &&
+          h.electionAnnouncementDue === undefined
+            ? { ...h, electionAnnouncementDue: true }
+            : h
+        ),
+      },
+    };
+  }
   if (
     next.ventureBook.cumulativeFeesCollectedCents === undefined ||
     next.ventureBook.cumulativeOutcomesSettledCents === undefined
@@ -5191,6 +6399,162 @@ export function ensureFullGameBooks(
     next = {
       ...next,
       lastCapacityMonthKey: next.currentDate.slice(0, 7),
+    };
+  }
+  // Decision 262 — the brokers' own work (Gregory's ruling,
+  // Dec 29, 2026): a save written before the brokers worked
+  // their books carries no firm-book assignment on any
+  // broker, no activity record, and no worked-week mark. The
+  // door seats the established defaults entire: every broker
+  // stands unassigned — no broker is made an assignee behind
+  // the player's back — with an empty record of work, and the
+  // mark seats at the honest never (null), the weekly chain
+  // working each morning once as it reaches it and no week
+  // behind the save standing worked twice, the chain's own
+  // forward motion being the guard. No cent moves and no
+  // order is worked at the seating: the save's books stand
+  // exactly as the save left them, and the brokers' first
+  // work falls at the next week's step. A save already
+  // carrying the fields passes untouched, field for field.
+  // Family 11 of the tech-remedy walk — the standing guard
+  // (Gregory's ruling, Dec 29, 2026): a save written before
+  // the guard's attempts stood carries no read-morning mark.
+  // The door seats the established default: the mark at the
+  // honest never (null), the weekly chain reading each
+  // morning once as it reaches it and no week behind the
+  // save read behind its back. No cent moves and no standing
+  // moves at the seating. A save already carrying the mark
+  // passes untouched.
+  if (next.lastSecurityAttemptDate === undefined) {
+    next = { ...next, lastSecurityAttemptDate: null };
+  }
+  if (
+    next.lastBrokerWorkDate === undefined ||
+    next.staffing.brokers.some(
+      (broker) =>
+        broker.firmBookAssigned === undefined || broker.activity === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      lastBrokerWorkDate: next.lastBrokerWorkDate ?? null,
+      staffing: {
+        ...next.staffing,
+        brokers: next.staffing.brokers.map((broker) => ({
+          ...broker,
+          firmBookAssigned: broker.firmBookAssigned ?? false,
+          activity: broker.activity ?? createEmptyBrokerActivity(),
+        })),
+      },
+    };
+  }
+  // Staff Competition and Skills (Gregory's directive, Dec
+  // 29, 2026): a save written before the staff market stood
+  // carries no read-morning mark, no takings record, and no
+  // market fields on any broker. The door seats the
+  // established defaults entire: the mark at the honest
+  // never (null) — the monthly taking waits for a seated
+  // mark, so no month behind the save is harvested behind
+  // its back; the takings record empty — no candidate is
+  // un-taken by the seating; and every broker at the first
+  // grade, no weeks of the market's service counted, no
+  // training bought, no agreed wage, and no demand standing
+  // — no broker is made seasoned, engaged, or courted
+  // behind the player's back. The service the save's own
+  // past holds is not reconstructed: the market counts from
+  // this morning forward, as the capacity judgment seats
+  // its month. No cent moves and no order is worked at the
+  // seating: the save's books stand exactly as the save left
+  // them. A save already carrying the fields passes
+  // untouched, field for field.
+  if (
+    next.lastStaffMarketDate === undefined ||
+    next.staffing.marketTaken === undefined ||
+    next.staffing.brokers.some(
+      (broker) =>
+        broker.skillLevel === undefined ||
+        broker.serviceWeeks === undefined ||
+        broker.trainedLevels === undefined ||
+        broker.agreedWeeklySalaryCents === undefined ||
+        broker.standingDemand === undefined
+    )
+  ) {
+    next = {
+      ...next,
+      lastStaffMarketDate: next.lastStaffMarketDate ?? null,
+      staffing: {
+        ...next.staffing,
+        marketTaken: next.staffing.marketTaken ?? [],
+        brokers: next.staffing.brokers.map((broker) => ({
+          ...broker,
+          skillLevel: broker.skillLevel ?? 0,
+          serviceWeeks: broker.serviceWeeks ?? 0,
+          trainedLevels: broker.trainedLevels ?? 0,
+          agreedWeeklySalaryCents: broker.agreedWeeklySalaryCents ?? null,
+          standingDemand: broker.standingDemand ?? null,
+        })),
+      },
+    };
+  }
+  // Family 8 — the Routing Line (Gregory's rulings, Dec 29,
+  // 2026): a save written before the routing line stood carries
+  // no standing instructions and no instruction-work mark. The
+  // door seats the established defaults entire: the instruction
+  // book stands empty — no rule is invented behind the player's
+  // back, and no name stands worked that the player did not
+  // name — and the mark seats at the honest never (null). No
+  // cent moves and no order is worked at the seating: the
+  // save's books stand exactly as the save left them, and the
+  // machine's first work falls at the next week's step, on
+  // instructions the player sets after the save opens. A save
+  // already carrying the fields passes untouched, field for
+  // field.
+  if (
+    next.standingInstructions === undefined ||
+    next.lastInstructionWorkDate === undefined
+  ) {
+    next = {
+      ...next,
+      standingInstructions: next.standingInstructions ?? [],
+      lastInstructionWorkDate: next.lastInstructionWorkDate ?? null,
+    };
+  }
+  // Tech Remedy Family 10 — the Back Office book (Gregory's
+  // rulings, Dec 29, 2026): a save written before the back
+  // office stood carries no book. The door seats the empty
+  // book entire, its examination clock seated at the last
+  // examination year behind the save's own morning, so no
+  // firm is examined for a year behind itself and no
+  // settlement behind the save stands over. No cent moves
+  // and no standing moves at the seating. A save already
+  // carrying the book passes untouched.
+  if (next.backOffice === undefined) {
+    next = { ...next, backOffice: seatBackOfficeAtDoor(next) };
+  }
+  // Bug Sweep 2, Ruling 7 — the act-notice carry (Gregory's
+  // ruling, Dec 30, 2026): a save written before the carry
+  // stood carries none. The door seats the empty carry: no
+  // notice is invented for an act behind the save, no cent
+  // moves, and the first acts taken after the save opens
+  // carry into its next paper entire. A save already
+  // carrying the field passes untouched.
+  if (next.carriedActNotices === undefined) {
+    next = { ...next, carriedActNotices: [] };
+  }
+  // The Bookkeeping Machines remedy (Gregory's ruling,
+  // Dec 29, 2026): a save written before the bookkeeping book
+  // stood carries none of it — no closing clock, no standing
+  // error, no tallies. The door seats the book entire with
+  // the established defaults: its month the save's own month,
+  // silently, as the capacity judgment's month seats — so no
+  // firm is ever figured for a month behind itself, no error
+  // is invented for a past the save never figured, and no cent
+  // moves. A save already carrying the book passes untouched,
+  // field for field.
+  if (!next.bookkeeping) {
+    next = {
+      ...next,
+      bookkeeping: createEmptyBookkeepingState(next.currentDate),
     };
   }
   return next;

@@ -16,7 +16,10 @@ import {
   getMaxAffordableShares,
   getPackPriceUnit,
   getPreviousPriceBeforeDate,
+  getPreviousTapePriceBeforeDate,
   getPriceOnDate,
+  getTapePriceOnDate,
+  isTapeLateOn,
   getVisiblePriceHistory,
   indexContractSpec,
   indexDeskStandingLine,
@@ -43,7 +46,25 @@ import {
   type InstrumentResult,
 } from "../../engine/marketEngine";
 import { negotiatedRatesStanding } from "../../engine/commissions";
+import { getStandingWord } from "../../engine/clientBook";
+import {
+  deskLineFor,
+  quotationReadingFor,
+} from "../../engine/deskScreens";
+import { techHoldingFor } from "../../engine/techTree";
+import {
+  ALGO_NODE_ID,
+  INSTINET_NODE_ID,
+  isBlockOrder,
+  standingInstructionsOf,
+  type OrderRoute,
+} from "../../engine/routingLine";
+import { streetEstimateLine } from "../../engine/wireWebsite";
 import { getCompanyOfferingStandingLine } from "../../engine/offeringsAndVentures";
+import {
+  HEAD_BROKER_ID,
+  brokerIdOfAccount,
+} from "../../engine/staffing";
 import {
   convertCountToUnit,
   formatDateMedium,
@@ -56,6 +77,7 @@ import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { CitationLink } from "../CitationLink";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
+import { DeskLineBlock } from "../overlays/DeskLineBlock";
 
 interface TradeModalProps {
   data: LoadedEraData;
@@ -65,8 +87,16 @@ interface TradeModalProps {
   onExecuteTrade: (
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => void;
+  /** The standing instructions' doors (Family 8 — the Routing Line): the player's own acts on the house machine's book. */
+  onSetStandingInstruction?: (
+    companyID: string,
+    kind: "accumulate" | "distribute",
+    targetShares: number
+  ) => void;
+  onCancelStandingInstruction?: (instructionId: string) => void;
   onInstrumentCall: (
     call: (
       d: LoadedEraData,
@@ -88,6 +118,8 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   initialCompanyId,
   drawerOpen,
   onExecuteTrade,
+  onSetStandingInstruction,
+  onCancelStandingInstruction,
   onInstrumentCall,
   onAdvanceCalendar,
   onChangeStepMode,
@@ -103,6 +135,23 @@ export const TradeModal: React.FC<TradeModalProps> = ({
     [data, state.currentDate]
   );
 
+  // The folio's quotation reading (Tech Remedy Family 1,
+  // Gregory's rulings, Dec 29, 2026): the quoted issues read
+  // the week's standing the morning it prints where the
+  // Teleregister stands, and the Saturday close where it does
+  // not. The order ticket below keeps the floor's own standing
+  // — orders settle on the floor, as every settlement does —
+  // and the desk line, where a screen serves the head desk,
+  // carries the last sale at that same floor standing.
+  const quotation = useMemo(
+    () => quotationReadingFor(data, state),
+    [data, state]
+  );
+  const headDeskLine = useMemo(
+    () => deskLineFor(data, state, HEAD_BROKER_ID),
+    [data, state]
+  );
+
   const [selectedId, setSelectedId] = useState<string>(() => {
     if (
       initialCompanyId &&
@@ -115,6 +164,16 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [sharesInput, setSharesInput] = useState<string>("25");
+
+  // Family 8 — the Routing Line: the road the firm ticket
+  // travels (the floor, or the crossing for a block where the
+  // house holds Instinet), and the standing instruction the
+  // player may set on the name in view.
+  const [route, setRoute] = useState<OrderRoute>("floor");
+  const [instructionKind, setInstructionKind] = useState<
+    "accumulate" | "distribute"
+  >("accumulate");
+  const [instructionTarget, setInstructionTarget] = useState<string>("500");
 
   // Step 10 — Instruments: the desks' own ticket state.
   const [optExpiryKey, setOptExpiryKey] = useState<string>("");
@@ -144,9 +203,34 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const parsedShares = Math.max(0, Math.floor(Number(sharesInput) || 0));
   const heldShares = state.holdings[selectedId]?.shares ?? 0;
 
+  // The crossing stands only where the order is a block and
+  // the house holds the network; every other ticket reads the
+  // floor, whatever the toggle last stood at.
+  const instinetHeld = techHoldingFor(state.techTree, INSTINET_NODE_ID) !== null;
+  const crossAvailable = instinetHeld && isBlockOrder(parsedShares);
+  const effectiveRoute: OrderRoute = crossAvailable ? route : "floor";
+
   const preview = useMemo(
-    () => previewFirmTrade(data, state, selectedId, side, parsedShares),
-    [data, state, selectedId, side, parsedShares]
+    () =>
+      previewFirmTrade(
+        data,
+        state,
+        selectedId,
+        side,
+        parsedShares,
+        effectiveRoute
+      ),
+    [data, state, selectedId, side, parsedShares, effectiveRoute]
+  );
+
+  const algoHeld = techHoldingFor(state.techTree, ALGO_NODE_ID) !== null;
+  const standingInstructions = standingInstructionsOf(state);
+  const selectedInstruction = selectedId
+    ? (standingInstructions.find((i) => i.companyID === selectedId) ?? null)
+    : null;
+  const parsedInstructionTarget = Math.max(
+    0,
+    Math.floor(Number(instructionTarget) || 0)
   );
 
   const maxAffordable = useMemo(
@@ -177,6 +261,57 @@ export const TradeModal: React.FC<TradeModalProps> = ({
         : null,
     [data, state, selectedId]
   );
+
+  // The desk line's own elements at the head desk (Tech
+  // Remedy Family 1): the last sale of the selected name at
+  // the floor's standing — the screen's current quote, read
+  // at the morning itself whatever the chalked list reads —
+  // and the standing of the head desk's own clients in the
+  // name. Both stand only where a screen serves the head
+  // desk; headDeskLine above is null where none does.
+  const deskQuote = useMemo(() => {
+    if (!headDeskLine || !selectedId) return null;
+    const price = getPriceOnDate(data, selectedId, state.currentDate);
+    if (price === null) return null;
+    const prev = getPreviousPriceBeforeDate(
+      data,
+      selectedId,
+      state.currentDate
+    );
+    const delta =
+      prev === null
+        ? 0
+        : price - Math.round(convertCountToUnit(prev, prevUnit, unit));
+    const change = formatSignedQuotationChangeOnDate(
+      delta,
+      unit,
+      state.currentDate
+    );
+    return {
+      priceStr: formatQuotationOnDate(price, unit, state.currentDate, false),
+      changeText: `${change.symbol} ${change.direction === "flat" ? "0" : change.text}`,
+    };
+  }, [data, headDeskLine, selectedId, state.currentDate, unit, prevUnit]);
+
+  const deskClientsInName = useMemo(() => {
+    if (!headDeskLine || !selectedId) return [];
+    const lines: { name: string; shares: number; standingWord: string }[] =
+      [];
+    for (const account of state.clientBook.keyClients) {
+      if (account.closedDate !== null) continue;
+      if (brokerIdOfAccount(account) !== HEAD_BROKER_ID) continue;
+      const shares = account.holdings[selectedId]?.shares ?? 0;
+      if (shares <= 0) continue;
+      lines.push({
+        name:
+          data.clientRoster.clients.find((c) => c.id === account.id)?.name ??
+          account.id,
+        shares,
+        standingWord: getStandingWord(account.standing),
+      });
+    }
+    return lines;
+  }, [data, headDeskLine, selectedId, state]);
 
   const chartData = useMemo(() => {
     if (history.length === 0) return null;
@@ -212,7 +347,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!preview.valid || !selectedId) return;
-    onExecuteTrade(selectedId, side, parsedShares);
+    onExecuteTrade(selectedId, side, parsedShares, effectiveRoute);
   };
 
   // ---- Step 10 — Instruments: the desks standing on this morning ----
@@ -302,7 +437,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   return (
     <DeskFolioShell
       title="Trading Floor · Order Execution"
-      subtitle={`Saturday Closing Quotations · ${
+      subtitle={`${
+        quotation.byWire
+          ? "Quotations Kept Current By Wire"
+          : "Saturday Closing Quotations"
+      } · ${
         negotiatedRatesStanding(today)
           ? "Negotiated Exchange Commissions"
           : "Fixed Exchange Commissions"
@@ -340,22 +479,30 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             </thead>
             <tbody>
               {listed.map((company) => {
-                const price =
-                  getPriceOnDate(data, company.id, state.currentDate) ?? 0;
-                const prev = getPreviousPriceBeforeDate(
+                const priceCount = getTapePriceOnDate(
                   data,
                   company.id,
-                  state.currentDate
+                  quotation.date
+                );
+                const price = priceCount ?? 0;
+                const prev = getPreviousTapePriceBeforeDate(
+                  data,
+                  company.id,
+                  quotation.date
                 );
                 const chg = formatSignedQuotationChangeOnDate(
                   prev === null
                     ? 0
                     : price -
                         Math.round(
-                          convertCountToUnit(prev, prevUnit, unit)
+                          convertCountToUnit(
+                            prev,
+                            quotation.prevUnit,
+                            quotation.unit
+                          )
                         ),
-                  unit,
-                  state.currentDate
+                  quotation.unit,
+                  quotation.date
                 );
                 const held = state.holdings[company.id]?.shares ?? 0;
                 const isSelected = company.id === selectedId;
@@ -377,7 +524,16 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                       </div>
                     </td>
                     <td className="num">
-                      <strong>{formatQuotationOnDate(price, unit, state.currentDate, false)}</strong>
+                      <strong>
+                        {priceCount === null
+                          ? "—"
+                          : formatQuotationOnDate(
+                              price,
+                              quotation.unit,
+                              quotation.date,
+                              false
+                            )}
+                      </strong>
                     </td>
                     <td
                       className={`num ${
@@ -388,7 +544,9 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                             : ""
                       }`}
                     >
-                      {chg.symbol} {chg.direction === "flat" ? "0" : chg.text}
+                      {priceCount === null
+                        ? "—"
+                        : `${chg.symbol} ${chg.direction === "flat" ? "0" : chg.text}`}
                     </td>
                     <td className="num">{held > 0 ? held : "—"}</td>
                   </tr>
@@ -396,6 +554,18 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               })}
             </tbody>
           </table>
+          {/* The tape's lateness, on the engine's one rule: in
+              a late week this folio fills at the printed
+              figures, and its face says so, as the ticker's
+              does. */}
+          {isTapeLateOn(state.currentDate) && (
+            <p className="tape-stale-line" role="note">
+              These standings stand as the tape last printed them — the
+              floor has traded past them, and orders worked from this
+              desk fill at the printed figures until the tape catches
+              up.
+            </p>
+          )}
         </div>
 
         <div>
@@ -435,6 +605,25 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   Dividends
                 </ConceptLink>
               </div>
+
+              {/* Family 9 — Research Distribution (Gregory's
+                  ruling, Dec 29, 2026): the estimates line
+                  stands beside the company's record while the
+                  service stands — the Street's collected
+                  estimate, an information surface the
+                  encyclopedia does not duplicate. */}
+              {streetEstimateLine(data, state, selectedCompany.id) && (
+                <p
+                  style={{
+                    margin: "0 0 8px",
+                    fontSize: "0.82rem",
+                    lineHeight: 1.45,
+                    color: "#2b2b36",
+                  }}
+                >
+                  {streetEstimateLine(data, state, selectedCompany.id)}
+                </p>
+              )}
 
               {description && (
                 <>
@@ -533,6 +722,35 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     )}
                   </svg>
                 </div>
+              )}
+
+              {headDeskLine && (
+                <DeskLineBlock
+                  line={headDeskLine}
+                  quote={
+                    deskQuote ? (
+                      <div style={{ marginTop: 4 }}>
+                        <em>The last sale:</em> {deskQuote.priceStr} (
+                        {deskQuote.changeText}) at the floor's standing
+                        this morning.
+                      </div>
+                    ) : undefined
+                  }
+                  nameStanding={
+                    <div style={{ marginTop: 4 }}>
+                      <em>Your desk's clients in this name:</em>{" "}
+                      {deskClientsInName.length > 0
+                        ? deskClientsInName.map((client, idx) => (
+                            <span key={idx} style={{ display: "block" }}>
+                              {client.name} holds {client.shares}{" "}
+                              {client.shares === 1 ? "share" : "shares"} —
+                              standing {client.standingWord}.
+                            </span>
+                          ))
+                        : "No client of your desk holds this name."}
+                    </div>
+                  }
+                />
               )}
 
               <div className="side-toggle">
@@ -653,6 +871,42 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 </div>
               </div>
 
+              {crossAvailable && (
+                <div
+                  role="group"
+                  aria-label="The road this block travels"
+                  style={{ margin: "0 0 10px", display: "flex", gap: 8 }}
+                >
+                  <button
+                    type="button"
+                    className={`pill-btn ${effectiveRoute === "floor" ? "active" : ""}`}
+                    onClick={() => setRoute("floor")}
+                  >
+                    Work It On The Floor
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${effectiveRoute === "cross" ? "active" : ""}`}
+                    onClick={() => setRoute("cross")}
+                  >
+                    Cross It Off The Floor
+                  </button>
+                </div>
+              )}
+
+              {preview.executionNote && (
+                <p
+                  style={{
+                    margin: "0 0 10px",
+                    fontSize: "0.84rem",
+                    lineHeight: 1.45,
+                    color: "#4b4a56",
+                  }}
+                >
+                  {preview.executionNote}
+                </p>
+              )}
+
               {preview.reason && (
                 <p
                   style={{
@@ -683,6 +937,126 @@ export const TradeModal: React.FC<TradeModalProps> = ({
           )}
         </div>
       </div>
+
+      {/* ==================== FAMILY 8 — THE HOUSE MACHINE (Standing Instructions) ==================== */}
+      {algoHeld && (
+        <section className="folio-panel" style={{ marginTop: 16 }}>
+          <h4>The House Machine — Standing Instructions</h4>
+          <p className="client-bio-para">
+            A standing instruction is your own rule, worked by the
+            machine week by week at the standing prices: gather a name
+            toward a standing of shares, or deal a name down to one.
+            The machine works one order a week on each name, and the
+            week's notices carry its work. A name under an instruction
+            is the machine's to work — a broker assigned to the firm
+            book leaves it alone — and your own hand is never bound
+            by it.
+          </p>
+          {selectedCompany && (
+            <div style={{ marginBottom: 10 }}>
+              {selectedInstruction ? (
+                <p style={{ fontSize: "0.86rem", lineHeight: 1.5 }}>
+                  On{" "}
+                  {getCompanyNameOnDate(data, selectedId, today)} the
+                  machine stands instructed to{" "}
+                  {selectedInstruction.kind === "accumulate"
+                    ? "gather toward"
+                    : "deal down to"}{" "}
+                  a standing of {selectedInstruction.targetShares} shares
+                  (the firm holds {heldShares}).{" "}
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() =>
+                      onCancelStandingInstruction?.(selectedInstruction.id)
+                    }
+                  >
+                    Cancel The Instruction
+                  </button>
+                </p>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span style={{ fontSize: "0.86rem" }}>
+                    On {getCompanyNameOnDate(data, selectedId, today)}:
+                  </span>
+                  <button
+                    type="button"
+                    className={`pill-btn ${instructionKind === "accumulate" ? "active" : ""}`}
+                    onClick={() => setInstructionKind("accumulate")}
+                  >
+                    Gather Toward
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn ${instructionKind === "distribute" ? "active" : ""}`}
+                    onClick={() => setInstructionKind("distribute")}
+                  >
+                    Deal Down To
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    value={instructionTarget}
+                    onChange={(e) => setInstructionTarget(e.target.value)}
+                    aria-label="The standing of shares the machine works toward"
+                    style={{ width: 90 }}
+                  />
+                  <span style={{ fontSize: "0.86rem" }}>shares</span>
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    disabled={
+                      !onSetStandingInstruction ||
+                      (instructionKind === "accumulate" &&
+                        parsedInstructionTarget <= 0)
+                    }
+                    onClick={() =>
+                      onSetStandingInstruction?.(
+                        selectedId,
+                        instructionKind,
+                        parsedInstructionTarget
+                      )
+                    }
+                  >
+                    Set The Instruction
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {standingInstructions.length > 0 && (
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem", lineHeight: 1.55 }}>
+              {standingInstructions.map((instruction) => (
+                <li key={instruction.id}>
+                  {getCompanyNameOnDate(data, instruction.companyID, today)}
+                  {" — "}
+                  {instruction.kind === "accumulate"
+                    ? "gather toward"
+                    : "deal down to"}{" "}
+                  {instruction.targetShares} shares (the firm holds{" "}
+                  {state.holdings[instruction.companyID]?.shares ?? 0}).{" "}
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() =>
+                      onCancelStandingInstruction?.(instruction.id)
+                    }
+                  >
+                    Cancel
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* ==================== STEP 10 — THE OPTIONS DESK (Decisions 121–135) ==================== */}
       {deskOpen && (

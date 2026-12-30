@@ -7,6 +7,8 @@ import { getNetWorthCents } from "../../engine/marketEngine";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
+  getStandingVentureElections,
+  nextStandingSaturday,
 } from "../../engine/offeringsAndVentures";
 import {
   circleInvestorById,
@@ -33,10 +35,12 @@ interface DeskTrayModalProps {
 /**
  * The Message Tray is an inbox, not a second desk: it reads the real
  * books only — the Client Book for signed key-client orders, the New
- * Issues Desk and the Venture Desk for open circulars — and sends the
- * reader to the folio where each matter is settled. (Step 2 — Legacy
- * Deduplication: the demo's own client account and syndicate ticket,
- * which were executed here in parallel with the books, are retired.)
+ * Issues Desk and the Venture Desk for open circulars, and the
+ * Venture Book for an election standing unanswered (Gregory's
+ * ruling, Dec 29, 2026) — and sends the reader to the folio where
+ * each matter is settled. (Step 2 — Legacy Deduplication: the
+ * demo's own client account and syndicate ticket, which were
+ * executed here in parallel with the books, are retired.)
  */
 export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
   data,
@@ -61,6 +65,10 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
     data.ventureCatalog,
     state.ventureBook,
     state.currentDate
+  );
+  const standingElections = getStandingVentureElections(
+    data,
+    state.ventureBook
   );
 
   return (
@@ -256,10 +264,13 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
           the tray. What stands open this morning:
         </p>
 
-        {openOfferings.length === 0 && openCirculars.length === 0 ? (
+        {openOfferings.length === 0 &&
+        openCirculars.length === 0 &&
+        standingElections.length === 0 ? (
           <div className="notice-box">
-            No new issue stands open and no private syndicate circular sits
-            undecided today. Watch the tray as the calendar advances.
+            No new issue stands open, no private syndicate circular sits
+            undecided, and no venture election stands unanswered today.
+            Watch the tray as the calendar advances.
           </div>
         ) : (
           <>
@@ -293,6 +304,30 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
                 </div>
               </div>
             ))}
+            {standingElections.map(({ record, stage }) => (
+              <div className="slip-box" key={`election-${record.id}`}>
+                <div className="slip-heading">
+                  {/* The tray's standing convention for a dated
+                      record: the morning the clock met it — the
+                      standing Saturday on or after the stage's
+                      own dated day, by the dating rule the engine
+                      seats it under. */}
+                  Venture Election Standing · Met{" "}
+                  {formatDateMedium(nextStandingSaturday(stage.date))}
+                </div>
+                <div className="slip-row">
+                  <span>Election</span>
+                  <strong>{record.title}</strong>
+                </div>
+                <div className="slip-row">
+                  <span>Standing</span>
+                  <span>
+                    Election Standing — Awaiting the Firm's Answer, at the
+                    head of the Venture Desk
+                  </span>
+                </div>
+              </div>
+            ))}
             <div style={{ marginTop: 10 }}>
               <button
                 type="button"
@@ -300,7 +335,10 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
                 style={{ width: "100%" }}
                 onClick={onOpenNewIssuesDesk}
               >
-                Decide On The Desks ({openOfferings.length + openCirculars.length}{" "}
+                Decide On The Desks (
+                {openOfferings.length +
+                  openCirculars.length +
+                  standingElections.length}{" "}
                 Open)
               </button>
             </div>

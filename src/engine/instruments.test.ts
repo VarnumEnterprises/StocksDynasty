@@ -995,11 +995,16 @@ const packC = makePack(
 const dataC = makeData(packC);
 
 function withConnection(state: GameState): GameState {
+  // The wire's standing facts: a connection (Decision 189) and,
+  // since Family 9 (Gregory's ruling, Dec 29, 2026), the firm's
+  // own website — the channel stands behind the firm's presence
+  // as well as its connection.
   return {
     ...state,
     techTree: {
       holdings: [
         { nodeId: "internet-connection", takenDate: "1996-01-06", seats: 1 },
+        { nodeId: "firm-website", takenDate: "1996-01-06", seats: 1 },
       ],
     },
   };

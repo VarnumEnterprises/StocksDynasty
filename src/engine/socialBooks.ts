@@ -1,4 +1,5 @@
 import { ERA1_COUNSEL_BANKS } from "../data/counselBanks";
+import { blackberryCoversBroker, isEventWeek } from "./wireWebsite";
 import { getClientClosingIsoDate, getStandingWord } from "./clientBook";
 import type { BookActionApplier } from "./clientBook";
 import {
@@ -134,7 +135,8 @@ export const CIRCLE_STANDING_THRESHOLDS: Record<
   "t-rowe-pryce-3": { netWorthCents: 7_500_000, seasons: 2 },
   "john-templetown-3": { netWorthCents: 5_500_000, seasons: 2 },
   "charles-merryll-3": { netWorthCents: 4_000_000, seasons: 1 },
-  "ben-grahame-3": { netWorthCents: 3_000_000, seasons: 1 },
+  // Struck by name (Gregory, Dec 29, 2026): net worth stepped up one $5,000 step; seasons stand.
+  "ben-grahame-3": { netWorthCents: 3_500_000, seasons: 1 },
   "warren-buffitt": { netWorthCents: 3_000_000, seasons: 0 },
   "philip-fissher": { netWorthCents: 3_000_000, seasons: 0 },
   // Era 4 (derived, ×2.4)
@@ -143,7 +145,8 @@ export const CIRCLE_STANDING_THRESHOLDS: Record<
   "philip-fissher-2": { netWorthCents: 7_000_000, seasons: 2 },
   "t-rowe-pryce-4": { netWorthCents: 5_000_000, seasons: 1 },
   "gerald-tsay": { netWorthCents: 3_500_000, seasons: 1 },
-  "bernard-barook-4": { netWorthCents: 3_500_000, seasons: 0 },
+  // Struck by name (Gregory, Dec 29, 2026): net worth stepped up one $5,000 step; seasons stand.
+  "bernard-barook-4": { netWorthCents: 4_000_000, seasons: 0 },
   "henry-singletown": { netWorthCents: 3_500_000, seasons: 0 },
   // Era 5 (derived, ×4.6)
   "john-templetown-5": { netWorthCents: 23_000_000, seasons: 3 },
@@ -512,6 +515,21 @@ export function circleMemberOf(
   return circle.members.find((m) => m.investorId === investorId) ?? null;
 }
 
+/**
+ * Whether the house holds Electronic Mail and Messaging (Family
+ * 6 — the Messages, Gregory's ruling, Dec 29, 2026): the written
+ * word at the speed of the telephone, with a record attached
+ * (Decision 218). Read off the tree's holdings directly, as the
+ * wire's connection standing is read in the instruments book. The
+ * node's chain standing behind the records gate stands as the
+ * tree has it; nothing here re-gates it.
+ */
+export function electronicMailHeld(state: GameState): boolean {
+  return (state.techTree?.holdings ?? []).some(
+    (h) => h.nodeId === "electronic-mail"
+  );
+}
+
 /** The counsel standing unfollowed and unexpired on a member's page, where one stands. */
 export function standingCounselOf(
   member: CircleMemberState
@@ -672,6 +690,24 @@ export function inheritingHouse(
     (house) => `${seedKey}|rival-inherit|${departureKey}|${house.id}`
   );
   return ordered[0] ?? null;
+}
+
+/** The occasion of one inheritance in the street's own words, as the inheritance ledger prints it — the one phrasing every surface that names an occasion reads (the rivals folio's table and the Bloomberg wire's notes alike). */
+export function rivalInheritanceOccasionLine(kind: RivalInheritanceKind): string {
+  switch (kind) {
+    case "circleDeclined":
+      return "A Meeting Declined";
+    case "circleMissed":
+      return "An Introduction Missed";
+    case "circleEmptied":
+      return "A Circle Account Emptied";
+    case "pooledDrift":
+      return "Pooled Custom Drifted";
+    case "telephoneTurnedAway":
+      return "A Telephone Order Turned Away";
+    case "brokerBookFollowed":
+      return "A Book Followed Its Broker";
+  }
 }
 
 /** Writes one inheritance into the street's ledger, the third of the three records every naming makes (Decision 88). */
@@ -1392,7 +1428,8 @@ export function executeCircleMemberTrade(
   shares: number,
   priceCount: number,
   principalCents: number,
-  commissionCents: number
+  commissionCents: number,
+  executionNote: string | null = null
 ): { state: GameState; ok: boolean; message: string } {
   const circle = state.circle;
   if (!circle) {
@@ -1458,7 +1495,7 @@ export function executeCircleMemberTrade(
         id: `circle-trade-${investorId}-${date}-${orderNumber}`,
         date,
         category: "client",
-        summary: `Bought ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+        summary: `Bought ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
         cashDeltaCents: -(principalCents + commissionCents),
       }),
     };
@@ -1484,7 +1521,7 @@ export function executeCircleMemberTrade(
         id: `circle-trade-${investorId}-${date}-${orderNumber}`,
         date,
         category: "client",
-        summary: `Sold ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+        summary: `Sold ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
         cashDeltaCents: principalCents - commissionCents,
       }),
     };
@@ -2071,6 +2108,16 @@ export function reconcileCircleStep(
 
   // 3. Counsel expiry: a counsel unfollowed past its fortnight
   // lapses at its expiry morning, and the neglect lands there.
+  // One stay stands against the lapse (Family 9, Item 6 —
+  // Gregory's ruling, Dec 29, 2026): in an event week, a member
+  // whose serving broker carries a BlackBerry is answered
+  // inside the week, so a counsel whose fortnight would run out
+  // in that week does not lapse in it — its expiry morning
+  // moves out one week and is judged again on the next. The
+  // counsel's own record carries the moved morning, which is
+  // where the stay reads.
+  const eventWeek = isEventWeek(data, fromDate, toDate);
+  const staffBrokerIds = rosterOf(state).brokers.map((b) => b.id);
   for (const member of [...circle.members]) {
     if (member.account.closedDate !== null) continue;
     const investor = circleInvestorById(data, member.investorId);
@@ -2079,6 +2126,24 @@ export function reconcileCircleStep(
     for (const offer of member.counsels) {
       if (offer.followedOn !== null || offer.ignoredOn !== null) continue;
       if (offer.expiresOn > toDate) continue;
+      if (
+        eventWeek &&
+        blackberryCoversBroker(
+          state,
+          brokerIdOfAccount(member.account),
+          staffBrokerIds
+        )
+      ) {
+        nextMember = {
+          ...nextMember,
+          counsels: nextMember.counsels.map((c) =>
+            c.id === offer.id
+              ? { ...c, expiresOn: addDaysIso(toDate, 7) }
+              : c
+          ),
+        };
+        continue;
+      }
       nextMember = {
         ...nextMember,
         counsels: nextMember.counsels.map((c) =>
@@ -2204,6 +2269,58 @@ export function reconcileCircleStep(
       }
     }
     circle = { ...circle, lastMonthlyKey: monthKey };
+  }
+
+  // 4a. The electronic mail road (Family 6 — the Messages,
+  // Gregory's ruling, Dec 29, 2026): where the house holds
+  // electronic mail, a confidant's volunteered counsel no longer
+  // waits for the month's settlement to reach the desk — it is
+  // dealt in the week's own reconcile, on the standing volunteer
+  // rate (one in two) re-keyed to the week, so a reply lands
+  // inside the week's play and, once the firm has worked the
+  // counsel it was sent, a second exchange can follow inside the
+  // same month. The guards stand as the monthly road's do — an
+  // open account, a confidant's standing, and no counsel already
+  // standing on his page — and the words dealt are the dealing's
+  // own, from his bank or his character, as at the settlement.
+  // The asked counsel is a desk conversation, dealt at the door
+  // in every era, and stands unmoved by this road; the monthly
+  // road above stands unmoved beside it.
+  if (electronicMailHeld(state)) {
+    for (const member of [...circle.members]) {
+      if (member.account.closedDate !== null) continue;
+      if (member.account.standing < CIRCLE_CONFIDANT_REGARD) continue;
+      if (standingCounselOf(member)) continue;
+      if (
+        variationIndex(
+          `${seedKey}|volunteer-week|${member.investorId}|${toDate}`,
+          CIRCLE_VOLUNTEER_MONTHS_IN
+        ) !== 0
+      ) {
+        continue;
+      }
+      const investor = circleInvestorById(data, member.investorId);
+      if (!investor) continue;
+      const asks: CounselAsk[] = ["market", "company", "book"];
+      const ask = asks[member.counsels.length % asks.length]!;
+      const dealt = dealCircleCounsel(
+        data,
+        { ...state, circle, rivals, currentDate: toDate },
+        member.investorId,
+        ask,
+        undefined,
+        quoteFor,
+        valueOf
+      );
+      if (dealt.ok && dealt.offer) {
+        circle = dealt.state.circle;
+        notices.push({
+          date: toDate,
+          kind: "client",
+          text: `${investor.name} sends counsel of his own motion. ${dealt.offer.text}`,
+        });
+      }
+    }
   }
 
   // 5. Introductions: stamp the newly meetable, and withdraw the

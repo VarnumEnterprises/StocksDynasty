@@ -27,6 +27,14 @@ import {
 } from "../../engine/formatting";
 import { liveEraBands } from "../../engine/eraClose";
 import {
+  bookkeepingCovered,
+  bookkeepingOf,
+  heldBookkeepingMachines,
+  monthLabelOf,
+  statementMachineHeld,
+  statementMachineNameForEra,
+} from "../../engine/bookkeeping";
+import {
   circleInvestorById,
   circleRegardWord,
   circleWarmthHandedOn,
@@ -35,19 +43,28 @@ import {
 import {
   KEY_CLIENTS_PER_BROKER,
   POOLED_CLIENTS_PER_BROKER,
+  SKILL_MAX_LEVEL,
+  brokerActivityOf,
   brokerIdOfAccount,
   brokerIdOfPooled,
   brokerOverCapacity,
   brokerPayRuleOn,
+  brokerSkillWord,
+  brokerWorksFirmBook,
   keyCapacityOf,
+  keyClientsServedWell,
   pooledCapacityOf,
   rosterOf,
+  skillLevelOf,
   staffPoolStandsOn,
   staffingBoard,
 } from "../../engine/staffing";
+import { trainingCostCentsOn } from "../../engine/staffMarket";
+import { deskLineFor } from "../../engine/deskScreens";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { ConceptLink } from "../overlays/ConceptLink";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
+import { DeskLineBlock } from "../overlays/DeskLineBlock";
 
 interface LedgerModalProps {
   data: LoadedEraData;
@@ -63,8 +80,16 @@ interface LedgerModalProps {
   /** The house's capital-standard election (Decision 109; Gregory's ruling, Dec 28, 2026): the Ledger's capital-rule seat writes it on the bankruptcy record, from the uniform rule's morning. */
   onElectCapitalStandard: (election: "basic" | "alternative") => void;
   onHireBroker: (candidateId: string) => void;
+  /** The staff market's answers (Gregory's directive, Dec 29, 2026): meeting a broker's demand at the demanded wage, refusing it — the broker takes the other house's offer — and buying a grade of training, all seated in the Staffing tab where the demand stands. */
+  onMeetBrokerDemand: (brokerId: string) => void;
+  onRefuseBrokerDemand: (brokerId: string) => void;
+  onTrainBroker: (brokerId: string) => void;
   onSeatKeyClient: (clientId: string, brokerId: string) => void;
   onSeatPooled: (brokerId: string) => void;
+  /** The firm-book assignment (Decision 262): the player's one control over the brokers' own work, seated in the Staffing tab beside the seating of the books. */
+  onSetBrokerFirmBookAssignment: (brokerId: string, assigned: boolean) => void;
+  /** The posting of a bookkeeping correction (the Bookkeeping Machines remedy; Gregory's ruling, Dec 29, 2026): the assistant prepares the correction and flags it in the Summary; the posting is the house's own act, taken here. */
+  onPostBookkeepingCorrection: () => void;
   onOpenCircle: () => void;
   onOpenRivals: () => void;
   onClose: () => void;
@@ -85,8 +110,13 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
   onBeginAgain,
   onElectCapitalStandard,
   onHireBroker,
+  onMeetBrokerDemand,
+  onRefuseBrokerDemand,
+  onTrainBroker,
   onSeatKeyClient,
   onSeatPooled,
+  onSetBrokerFirmBookAssignment,
+  onPostBookkeepingCorrection,
   onOpenCircle,
   onOpenRivals,
   onClose,
@@ -118,6 +148,24 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
       ? CAPITAL_ALTERNATIVE_PERCENT_FROM_1982
       : CAPITAL_ALTERNATIVE_PERCENT_BEFORE_1982;
 
+  // The books' standing (the Bookkeeping Machines remedy;
+  // Gregory's ruling, Dec 29, 2026): whether the monthly
+  // closings are figured by machine or by hand, the entry
+  // standing posted in error where one stands, and the era's
+  // statement machine's standing — all read off the
+  // bookkeeping book.
+  const bookkeeping = bookkeepingOf(state);
+  const pendingMisposting = bookkeeping.pendingMisposting;
+  const booksFiguredByMachine = bookkeepingCovered(state);
+  const heldMachines = heldBookkeepingMachines(state);
+  const statementMachineName = statementMachineNameForEra(
+    state.eraBaseline.era
+  );
+  const statementMachineStands = statementMachineHeld(
+    state,
+    state.eraBaseline.era
+  );
+
   // The staffing standing (Step 7 — Staffing and Broker Pay): the
   // roster, this month's board, and the seating of the books, all
   // read off the standing state.
@@ -148,6 +196,35 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
     if (salaryOwed > 0) parts.push(`${formatMoney(salaryOwed)} salary`);
     if (shareOwed > 0) parts.push(`${formatMoney(shareOwed)} share`);
     return parts.join(" · ");
+  };
+  // The brokers' own work (Decision 262): the running record
+  // each broker's hand has made — the orders settled by that
+  // hand and the commissions they earned the firm — read off
+  // the roster's activity records, in plain words.
+  const brokerWorkLine = (brokerId: string): string => {
+    const broker = staffing.brokers.find((b) => b.id === brokerId);
+    if (!broker) return "";
+    const record = brokerActivityOf(broker);
+    if (record.ordersWorked <= 0) {
+      return "No orders settled by the broker's own hand yet.";
+    }
+    const parts = [
+      `${record.ordersWorked} ${record.ordersWorked === 1 ? "order" : "orders"} settled by the broker's own hand`,
+    ];
+    if (record.clientOrdersWorked > 0) {
+      parts.push(
+        `${record.clientOrdersWorked} on the client book, earning ${formatMoney(record.commissionEarnedCents)} in commissions for the firm`
+      );
+    }
+    if (record.firmOrdersWorked > 0) {
+      parts.push(`${record.firmOrdersWorked} on the firm book`);
+    }
+    if (record.lastWorkedDate) {
+      parts.push(
+        `last at work ${formatDateMedium(record.lastWorkedDate)}`
+      );
+    }
+    return `${parts.join(" · ")}.`;
   };
   // The capacity standing (Decision 34; the figures Gregory
   // settled Dec 28, 2026): the books read against the staff
@@ -351,27 +428,50 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             </tr>
           </thead>
           <tbody>
-            {state.history.slice(0, 140).map((entry) => (
-              <tr key={entry.id}>
-                <td style={{ whiteSpace: "nowrap" }}>
-                  {formatDateMedium(entry.date)}
-                </td>
-                <td>{entry.summary}</td>
-                <td
-                  className={`num ${
-                    entry.cashDeltaCents > 0
-                      ? "val-up"
-                      : entry.cashDeltaCents < 0
-                        ? "val-down"
-                        : ""
-                  }`}
-                >
-                  {entry.cashDeltaCents === 0
-                    ? "—"
-                    : formatSignedMoney(entry.cashDeltaCents)}
-                </td>
-              </tr>
-            ))}
+            {state.history.slice(0, 140).map((entry) => {
+              // The entry standing posted in error (the
+              // Bookkeeping Machines remedy) reads at its posted
+              // figure while the error stands, flagged on its
+              // face: the journal shows the book as the book was
+              // kept, and the Summary carries the correction the
+              // assistant prepared.
+              const postedInError =
+                pendingMisposting !== null &&
+                pendingMisposting.entryId === entry.id;
+              const shownDelta = postedInError
+                ? pendingMisposting.postedCents
+                : entry.cashDeltaCents;
+              return (
+                <tr key={entry.id}>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {formatDateMedium(entry.date)}
+                  </td>
+                  <td>
+                    {entry.summary}
+                    {postedInError && (
+                      <div>
+                        <strong>Posted in error</strong> — the figure is{" "}
+                        {formatMoney(pendingMisposting.trueCents)}; the
+                        correction stands prepared in the Summary.
+                      </div>
+                    )}
+                  </td>
+                  <td
+                    className={`num ${
+                      shownDelta > 0
+                        ? "val-up"
+                        : shownDelta < 0
+                          ? "val-down"
+                          : ""
+                    }`}
+                  >
+                    {shownDelta === 0
+                      ? "—"
+                      : formatSignedMoney(shownDelta)}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
           </table>
         </>
@@ -406,11 +506,49 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   <td>
                     <strong>{broker.name}</strong>
                     {broker.isHeadBroker ? " · Head Broker" : " · Broker"}
+                    {/* The staff market's record on the broker
+                        (Gregory's directive, Dec 29, 2026): the
+                        seasoning the broker stands at, the service
+                        behind it, the agreed wage where a demand
+                        was met, and the training the firm can buy —
+                        the head broker stands outside the market,
+                        and carries none of it. */}
+                    {!broker.isHeadBroker && (
+                      <div>
+                        {brokerSkillWord(skillLevelOf(broker))} ·{" "}
+                        {broker.serviceWeeks ?? 0}{" "}
+                        {(broker.serviceWeeks ?? 0) === 1
+                          ? "week"
+                          : "weeks"}{" "}
+                        at the desk
+                        {broker.agreedWeeklySalaryCents != null
+                          ? ` · engaged at ${formatMoney(broker.agreedWeeklySalaryCents)} a week`
+                          : ""}
+                      </div>
+                    )}
+                    {!broker.isHeadBroker &&
+                      skillLevelOf(broker) < SKILL_MAX_LEVEL && (
+                        <div style={{ marginTop: 6 }}>
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onTrainBroker(broker.id)}
+                          >
+                            Send for Training —{" "}
+                            {formatMoney(
+                              trainingCostCentsOn(
+                                state.currentDate,
+                                skillLevelOf(broker)
+                              )
+                            )}
+                          </button>
+                        </div>
+                      )}
                   </td>
                   <td>
                     {bookServedLine(broker.id)}
-                    {brokerOverCapacity(state.clientBook, broker.id)
-                      ? ` The book stands over the ${KEY_CLIENTS_PER_BROKER} key clients one broker serves well, and the service is strained.`
+                    {brokerOverCapacity(state.clientBook, broker)
+                      ? ` The book stands over the ${keyClientsServedWell(broker)} key clients this broker serves well, and the service is strained.`
                       : ""}
                   </td>
                   <td className="num">
@@ -424,11 +562,143 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
             </tbody>
           </table>
 
+          {/* The demands standing (Gregory's directive, Dec 29,
+              2026): another house's offer laid in front of the
+              player, with the house's two answers. Meeting it
+              engages the broker at the demanded wage under the
+              standing payroll; refusing it — or leaving it
+              unanswered at its deadline morning — sends the
+              broker to the offering house, and the book is dealt
+              between that house and the head broker's. */}
+          {staffing.brokers.some((broker) => broker.standingDemand) && (
+            <>
+              <h4 style={{ margin: "18px 0 6px" }}>Demands at the Desk</h4>
+              <table className="ledger-table">
+                <tbody>
+                  {staffing.brokers
+                    .filter((broker) => broker.standingDemand)
+                    .map((broker) => (
+                      <tr key={broker.id}>
+                        <td>
+                          <strong>{broker.name}</strong>
+                          <div>
+                            An offer from {broker.standingDemand!.houseName}{" "}
+                            at{" "}
+                            {formatMoney(
+                              broker.standingDemand!
+                                .demandedWeeklySalaryCents
+                            )}{" "}
+                            a week, laid before the house on{" "}
+                            {formatDateMedium(
+                              broker.standingDemand!.presentedOn
+                            )}
+                            . Meet it and the broker stays at that wage;
+                            refuse it, or let it stand unanswered at{" "}
+                            {formatDateMedium(
+                              broker.standingDemand!.deadlineDate
+                            )}
+                            , and the broker takes the offer and goes.
+                          </div>
+                        </td>
+                        <td className="num">
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onMeetBrokerDemand(broker.id)}
+                          >
+                            Meet the Demand
+                          </button>{" "}
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={() => onRefuseBrokerDemand(broker.id)}
+                          >
+                            Refuse It
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          <h4 style={{ margin: "18px 0 6px" }}>The Brokers' Own Work</h4>
+          <p style={{ margin: "0 0 6px" }}>
+            Every hired broker works the client book seated with the
+            broker at the week's step — the trades settled by that
+            hand, at the house commission, with the broker's share
+            read at the payroll as any commission's is. A broker
+            assigned to the firm book works it beside the client
+            book; the assignment is yours to give and to take back.
+            Where a desk screen stands at a broker's desk — the
+            screens seat the desks in the register's order, the
+            head desk first — the desk's fuller line stands under
+            his name: the book of the day and the client's standing
+            of his book, and the wire itself where a Bloomberg
+            terminal serves the desk.
+          </p>
+          <table className="ledger-table">
+            <tbody>
+              {staffing.brokers.map((broker) => (
+                <tr key={broker.id}>
+                  <td>
+                    <strong>{broker.name}</strong>
+                    <div>{brokerWorkLine(broker.id)}</div>
+                    {/* The desk's own face in the roster's record
+                        (Tech Remedy Family 1): where a screen
+                        serves this broker's desk, its fuller
+                        line stands here — the book of the day
+                        and the client's standing of his book,
+                        and the wire where a Bloomberg terminal
+                        serves the desk. The head desk's face
+                        stands on the trade folio itself. */}
+                    {!broker.isHeadBroker &&
+                      (() => {
+                        const line = deskLineFor(data, state, broker.id);
+                        return line ? (
+                          <div style={{ marginTop: 8 }}>
+                            <DeskLineBlock line={line} />
+                          </div>
+                        ) : null;
+                      })()}
+                  </td>
+                  <td className="num">
+                    {broker.isHeadBroker ? (
+                      "The firm book stands in the head broker's own hand."
+                    ) : brokerWorksFirmBook(broker) ? (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={() =>
+                          onSetBrokerFirmBookAssignment(broker.id, false)
+                        }
+                      >
+                        Stand Down from the Firm Book
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        onClick={() =>
+                          onSetBrokerFirmBookAssignment(broker.id, true)
+                        }
+                      >
+                        Assign to the Firm Book
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
           <h4 style={{ margin: "18px 0 6px" }}>Client Capacity</h4>
           <p style={{ margin: "0 0 6px" }}>
             One broker serves {KEY_CLIENTS_PER_BROKER} key clients well,
-            and {POOLED_CLIENTS_PER_BROKER} pooled clients stand to a
-            broker. The staff serves {keyCapacityOf(staffing)} key
+            and one more for every grade of seasoning the broker
+            carries; {POOLED_CLIENTS_PER_BROKER} pooled clients stand
+            to a broker. The staff serves {keyCapacityOf(staffing)} key
             clients and {pooledCapacityOf(staffing)} pooled:{" "}
             {openKeyCount} key{" "}
             {openKeyCount === 1 ? "client stands" : "clients stand"} open,
@@ -445,7 +715,7 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           {board.length === 0 ? (
             <div className="notice-box">
               {staffPoolStandsOn(state.currentDate)
-                ? "Every candidate in the pool already stands on the roster."
+                ? "Every candidate in the pool stands placed — on this roster, or at another house. The pool is a market, and a name passed on may be gone when next looked for."
                 : "The board stands empty in this era: the candidate pool belongs to the game's first era, and no pool of this era's own stands gathered."}
             </div>
           ) : (
@@ -470,6 +740,34 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 ))}
               </tbody>
             </table>
+          )}
+
+          {/* The street's takings, named on the face (Bug Sweep
+              2, B-6): a candidate the player passed on may stand
+              at a rival house, and the record of the taking —
+              the name, the house, and the morning — stands here
+              beside the board it was taken from. */}
+          {(staffing.marketTaken ?? []).length > 0 && (
+            <>
+              <h4 style={{ margin: "18px 0 6px" }}>
+                Taken By The Street
+              </h4>
+              <table className="ledger-table">
+                <tbody>
+                  {(staffing.marketTaken ?? []).map((taking) => (
+                    <tr key={taking.candidateId}>
+                      <td>
+                        <strong>{taking.candidateName}</strong>
+                        <div>
+                          Taken by {taking.houseName} on{" "}
+                          {formatDateMedium(taking.takenOn)}.
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
 
           <h4 style={{ margin: "18px 0 6px" }}>The Seating Of The Books</h4>
@@ -517,10 +815,11 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
           </table>
 
           <p style={{ margin: "12px 0 0" }}>
-            A broker once hired stands on the roster. The house rules
-            no terms for letting a broker go — what he would be owed,
-            and where his book would go — and no such control stands
-            here until those terms are settled.
+            A broker leaves this roster only by the broker's own act:
+            taking another house's offer, at a demand refused or left
+            unanswered. No control here lets a broker go — the house
+            rules no terms for that, and none stands until they are
+            settled.
           </p>
         </div>
       )}
@@ -751,7 +1050,10 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   stand below the greater of{" "}
                   {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} or{" "}
                   {alternativePercent} percent of its aggregate debit
-                  items. The house stands under{" "}
+                  items — which stand at none while the firm carries
+                  no margin book, so the standard stands at the{" "}
+                  {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} figure
+                  itself. The house stands under{" "}
                   {capitalElection === "alternative"
                     ? "the alternative standard"
                     : "the rule's own standard"}
@@ -776,6 +1078,59 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   </div>
                 </>
               )}
+            </div>
+          )}
+          {pendingMisposting ? (
+            <div className="event-callout">
+              <div className="event-callout-tag">The Books Do Not Foot</div>
+              <h4>An Entry Stands Posted in Error</h4>
+              <p style={{ margin: "0 0 8px" }}>
+                In figuring the {monthLabelOf(pendingMisposting.monthKey)}{" "}
+                closing by hand, the assistant found an entry posted in
+                error: the entry of{" "}
+                {formatDateMedium(pendingMisposting.entryDate)} —{" "}
+                {pendingMisposting.entrySummary} — stands posted at{" "}
+                {formatMoney(pendingMisposting.postedCents)}, where the
+                figure is {formatMoney(pendingMisposting.trueCents)}. The
+                cash settled on the true figure and stands as it stands;
+                the correction below is the assistant&apos;s preparation,
+                and the posting of it is the house&apos;s act.
+              </p>
+              <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  onClick={() => onPostBookkeepingCorrection()}
+                >
+                  Post the Correction
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="notice-box">
+              <strong>The Books.</strong>{" "}
+              {booksFiguredByMachine ? (
+                <>
+                  The house&apos;s monthly closings are figured by
+                  machine —{" "}
+                  {heldMachines.map((machine) => machine.name).join(", ")}
+                  {heldMachines.length === 1 ? " stands" : " stand"} in
+                  the office — and the books foot as they stand.
+                </>
+              ) : (
+                <>
+                  The house&apos;s monthly closings are figured by hand.
+                  A hand-figured closing can find an entry posted in
+                  error; the assistant&apos;s figuring is the catch, and
+                  any error she finds stands flagged here until the
+                  house posts its correction.
+                </>
+              )}{" "}
+              This era&apos;s figured annual statement is struck by the{" "}
+              {statementMachineName}:{" "}
+              {statementMachineStands
+                ? "the machine stands in the office, and the statement will stand at the era's close where the books foot."
+                : "no such machine stands in the office, and no figured statement will stand at the era's close."}
             </div>
           )}
           {judgment && (

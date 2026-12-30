@@ -1,6 +1,9 @@
 import React from "react";
 import { formatDateMedium } from "../../engine/formatting";
-import { rivalStandingWord } from "../../engine/socialBooks";
+import {
+  rivalInheritanceOccasionLine,
+  rivalStandingWord,
+} from "../../engine/socialBooks";
 import type { GameState, LoadedEraData, StepMode } from "../../engine/types";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
 
@@ -15,10 +18,11 @@ interface RivalsModalProps {
 }
 
 const INHERITANCE_KIND_LINES: Record<string, string> = {
-  circleDeclined: "A Meeting Declined",
-  circleMissed: "An Introduction Missed",
-  circleEmptied: "A Circle Account Emptied",
-  pooledDrift: "Pooled Custom Drifted",
+  circleDeclined: rivalInheritanceOccasionLine("circleDeclined"),
+  circleMissed: rivalInheritanceOccasionLine("circleMissed"),
+  circleEmptied: rivalInheritanceOccasionLine("circleEmptied"),
+  pooledDrift: rivalInheritanceOccasionLine("pooledDrift"),
+  telephoneTurnedAway: rivalInheritanceOccasionLine("telephoneTurnedAway"),
 };
 
 /**

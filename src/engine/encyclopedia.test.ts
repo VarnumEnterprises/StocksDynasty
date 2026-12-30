@@ -83,8 +83,11 @@ function fixtureEntry(overrides: Record<string, unknown> = {}): Record<string, u
 describe("Stocks Dynasty Step 11 — the encyclopedia book pack (Decision 242)", () => {
   it("loads the seed book whole, exactly as the record carries it", () => {
     expect(seedBook.packID).toBe("encyclopedia-book-trial");
-    expect(seedBook.packVersion).toBe(1);
-    expect(seedBook.entries.length).toBe(10);
+    // Pack version 2: the four collected entries seated Dec 29,
+    // 2026 (the seating test below proves them); the standing
+    // ten stand unmoved under them.
+    expect(seedBook.packVersion).toBe(2);
+    expect(seedBook.entries.length).toBe(14);
     expect(seedBook.entries.map((e) => e.term).sort()).toEqual([
       "Allotted Participation",
       "Dividend",
@@ -93,14 +96,103 @@ describe("Stocks Dynasty Step 11 — the encyclopedia book pack (Decision 242)",
       "Founded",
       "Industry",
       "Participant",
+      "Peru's Election",
       "Shares Outstanding",
       "Stage Reached",
       "Syndicate",
+      "The Capital Test",
+      "The Circle",
+      "The Options Desk",
     ]);
-    for (const entry of seedBook.entries) {
+    const standingTen = seedBook.entries.filter(
+      (e) =>
+        !["The Circle", "The Capital Test", "Peru's Election", "The Options Desk"].includes(e.term)
+    );
+    expect(standingTen.length).toBe(10);
+    for (const entry of standingTen) {
       expect(entry.era).toBe(1);
       expect(entry.growthSections).toEqual([]);
       expect(entry.advantageBearing).toBe(false);
+    }
+  });
+
+  it("seats the four collected entries (R28's named gaps, seated Dec 29, 2026)", () => {
+    const byTerm = new Map(seedBook.entries.map((e) => [e.term, e]));
+    const seated: Array<[string, string, number, number]> = [
+      // term, subject, era, growth section count
+      ["The Circle", "People of the Market", 1, 9],
+      ["The Capital Test", "The House and Its Standing", 2, 4],
+      ["Peru's Election", "Offerings and Syndicates", 1, 1],
+      ["The Options Desk", "The Market and Its Measures", 4, 4],
+    ];
+    for (const [term, subject, era, growthCount] of seated) {
+      const entry = byTerm.get(term)!;
+      expect(entry, term).toBeDefined();
+      expect(entry.subject).toBe(subject);
+      expect(entry.era).toBe(era);
+      expect(entry.standing).toBe("fullArticle");
+      expect(entry.articleParagraphs!.length).toBeGreaterThan(0);
+      expect(entry.sources.length).toBeGreaterThan(0);
+      expect(entry.sourcesStandingEmpty).toBe(false);
+      expect(entry.advantageBearing).toBe(false);
+      expect(entry.growthSections.length).toBe(growthCount);
+      // Every growth section carries the collecting side's
+      // foresight flag into the book's advantage-bearing seat
+      // (Decision 247), in ascending date order (Decision 249).
+      for (const section of entry.growthSections) {
+        expect(section.advantageBearing).toBe(true);
+      }
+      const dates = entry.growthSections.map((s) => s.date);
+      expect(dates).toEqual([...dates].sort());
+    }
+    // Flag C-1 corrected at seating: the era 8 circle file's
+    // citation carries its own built date, Dec 18, 2026. The
+    // era 7 file's Dec 17, 2026 citation stands as delivered —
+    // it is that file's own date, and no other citation moved.
+    const circle = byTerm.get("The Circle")!;
+    expect(circle.sources).toContain("era8-circle.json, Dec 18, 2026");
+    expect(circle.sources).not.toContain("era8-circle.json, Dec 17, 2026");
+    expect(circle.sources).toContain("era7-circle.json, Dec 17, 2026");
+    // Flag O-1 settled at seating: the 1978 growth section is
+    // keyed to the first of the month the research names —
+    // December 1978 stands in the record at month precision
+    // only, and the key is the seating convention for a
+    // month-precision record, the same shape as the book's
+    // other month-boundary keys; no day is claimed in the
+    // section's text.
+    const options = byTerm.get("The Options Desk")!;
+    expect(options.growthSections.map((s) => s.date)).toContain("1978-12-01");
+    // The Capital Test cites the capital confirmation as the
+    // register settlement directs — never as Decision 122.
+    const capital = byTerm.get("The Capital Test")!;
+    expect(JSON.stringify(capital)).not.toContain("Decision 122");
+    // The two proposed subjects stand in the book's list.
+    const subjects = new Set(seedBook.entries.map((e) => e.subject));
+    expect(subjects).toContain("People of the Market");
+    expect(subjects).toContain("The House and Its Standing");
+    // Search finds each seated entry at every era opening, in
+    // both foresight standings (Decision 245: search in all
+    // eras; the entries themselves are not advantage-bearing).
+    const openings = [
+      "1926-01-01",
+      "1937-01-01",
+      "1950-01-01",
+      "1963-01-01",
+      "1975-01-01",
+      "1988-01-01",
+      "2000-01-01",
+      "2009-01-01",
+      "2020-01-01",
+    ];
+    for (const morning of openings) {
+      for (const mode of ["timed", "allAtOnce"] as const) {
+        for (const [term] of seated) {
+          const found = searchEncyclopediaEntries(seedBook.entries, term, morning, mode).map(
+            (e) => e.term
+          );
+          expect(found, `${term} at ${morning} (${mode})`).toContain(term);
+        }
+      }
     }
   });
 
@@ -127,7 +219,21 @@ describe("Stocks Dynasty Step 11 — the encyclopedia book pack (Decision 242)",
   });
 
   it("carries the other nine seeds summary-complete, their source lists marked standing empty — none invented (Decision 250)", () => {
-    const summaries = seedBook.entries.filter((e) => e.term !== "Employees");
+    // Scoped to the nine seeds themselves since Dec 29, 2026:
+    // the book now also carries the four seated full articles,
+    // which are neither summary-complete nor source-empty.
+    const nineSeeds = [
+      "Allotted Participation",
+      "Dividend",
+      "Earnings Per Share",
+      "Founded",
+      "Industry",
+      "Participant",
+      "Shares Outstanding",
+      "Stage Reached",
+      "Syndicate",
+    ];
+    const summaries = seedBook.entries.filter((e) => nineSeeds.includes(e.term));
     expect(summaries.length).toBe(9);
     for (const entry of summaries) {
       expect(entry.standing).toBe("summaryComplete");
@@ -139,6 +245,8 @@ describe("Stocks Dynasty Step 11 — the encyclopedia book pack (Decision 242)",
     expect(subjects).toEqual([
       "Companies and Their Papers",
       "Offerings and Syndicates",
+      "People of the Market",
+      "The House and Its Standing",
       "The Market and Its Measures",
     ]);
   });
@@ -216,7 +324,10 @@ describe("Stocks Dynasty Step 11 — the encyclopedia book pack (Decision 242)",
       }),
     ]);
     const merged = mergeEncyclopediaBook(seedBook.entries, override);
-    expect(merged.length).toBe(11);
+    // 14 book entries + the one new fixture term (Dividend is
+    // overridden in place): the count moved with the seating
+    // of Dec 29, 2026, from 11 to 15.
+    expect(merged.length).toBe(15);
     expect(merged.find((e) => e.term === "Margin")!.summary).toBe(
       "A fixture summary for the Margin entry the book does not carry."
     );
@@ -282,7 +393,7 @@ describe("Stocks Dynasty Step 11 — no knowledge gated by era (Decision 247)", 
 
   it("gates nothing else: every seed entry stands open in every era, and search stands in every era (Decision 245 as amended)", () => {
     for (const morning of ["1926-01-02", "1963-01-05", "2005-06-04", "2026-12-26"]) {
-      expect(openEncyclopediaEntries(seedBook.entries, morning, "timed").length).toBe(10);
+      expect(openEncyclopediaEntries(seedBook.entries, morning, "timed").length).toBe(14);
       expect(
         searchEncyclopediaEntries(seedBook.entries, "dividend", morning, "timed").map(
           (e) => e.term

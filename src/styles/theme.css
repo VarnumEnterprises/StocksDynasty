@@ -52,6 +52,7 @@ select {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+a:focus-visible,
 [tabindex]:focus-visible {
   outline: 2.5px solid var(--green);
   outline-offset: 2px;
@@ -269,6 +270,17 @@ select:focus-visible,
   margin-top: 16px;
   font-size: 0.82rem;
   color: rgba(244, 235, 221, 0.72);
+}
+
+.title-legal-line {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(244, 235, 221, 0.72);
+}
+
+.title-legal-row {
+  display: block;
 }
 
 /* ==================== FOUNDING SCREEN ==================== */
@@ -1333,6 +1345,20 @@ select:focus-visible,
   border-bottom: none;
 }
 
+.tape-stale-line {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--red-deep);
+  margin: 10px 0 0;
+}
+
+.paper-wire-line {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--navy);
+  margin: 0 0 10px;
+}
+
 .paper-article-meta {
   font-size: 0.78rem;
   font-weight: 700;
@@ -2298,6 +2324,50 @@ button.assistant-whisper:hover {
   margin: 4px 0 0;
 }
 
+/* ==================== FOOTER LINKS (Decision 79) ==================== */
+/* The title screen legal line's three links are their own
+   kind: a soft brass-gold lift with the faintest hint of an
+   underline — neither the citation link's solid navy underline
+   (below) nor the encyclopedia link's dotted underline, and
+   the treatment borrows from neither. */
+.footer-link {
+  display: inline-block;
+  padding: 3px 2px;
+  color: var(--brass);
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-color: rgba(210, 166, 54, 0.45);
+}
+
+.footer-link:hover {
+  color: var(--brass-bright);
+}
+
+.footer-link-button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 3px 2px;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* The License view's text: the license itself, verbatim, at a
+   reading pace, in a body that scrolls within the sheet. */
+.license-text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink);
+  max-height: 55vh;
+  overflow-y: auto;
+  text-align: left;
+}
+
 /* ==================== CITATION LINKS (Decisions 57, 63, 67; Step 12's pair) ==================== */
 /* A citation whose source holds an address in the record is a
    link with a SOLID underline — the citation treatment, never
@@ -2606,6 +2676,76 @@ button.assistant-whisper:hover {
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+/* The Reading Machine's first pass, standing in the briefing
+   (Family 7 — the Reading Machine): the machine's readings on
+   the slip paper's own ground, each named to its document. */
+.reading-machine-box {
+  background: #f0e6d2;
+  border: 1px solid rgba(18, 23, 88, 0.24);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.88rem;
+}
+
+.reading-desk-label {
+  margin-top: 10px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+}
+
+.reading-entry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(18, 23, 88, 0.18);
+}
+
+.reading-entry p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.reading-source {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: #55503f;
+}
+
+/* The Assistant's Report, standing at the head of Today's
+   Desk (Capstone Build 1 — the Assistant's Report): her
+   summary and recommendations on the slip paper's own ground,
+   the depth lines named to the technology that affords them. */
+.morning-report-box {
+  background: #f0e6d2;
+  border: 1px solid rgba(18, 23, 88, 0.24);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 0.88rem;
+}
+
+.morning-report-box p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.morning-report-seat {
+  margin-top: 10px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+}
+
+.morning-report-entry {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(18, 23, 88, 0.18);
+}
+
+.morning-report-entry p {
+  margin: 4px 0 0;
+  line-height: 1.5;
 }
 
 /* ==================== SUPPLY CATALOG TECH-TREE CARDS ==================== */
