@@ -14,8 +14,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # One commit, one gate at a time. The group keys on the commit
+  # being gated: for a push that is github.sha; for a pull request
+  # github.sha names the ephemeral merge commit, so the key takes
+  # the pull request's head commit — the same SHA the push event
+  # carries when the head is develop or main. A promotion's push
+  # run and pull-request run for one commit therefore share a
+  # group instead of running the suite twice at once: the later
+  # arrival waits pending (queue: single — a newer arrival for
+  # the same commit supersedes a pending one), and a run already
+  # in progress is never cancelled mid-flight.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   typecheck:
