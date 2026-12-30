@@ -407,6 +407,37 @@ export interface LedgerEntry {
   cashDeltaCents: number;
 }
 
+/**
+ * The last trade settled on a key client's account, in the
+ * figures the trade itself settled at (Family 5 — The
+ * Telephones; the recorded-lines ruling, Dec 29, 2026):
+ * written by the one door every client trade settles
+ * through, and read by the dispute step in the weeks after.
+ * `basisCents` is the cost basis the trade itself moved —
+ * what it added on a buy (principal and commission, as the
+ * book carries them together), what it took out on a sale —
+ * so an unwinding of part of the trade reads its own
+ * figures pro-rata and no others. `disputeSettledOn` stands
+ * null until a dispute over this trade has been heard and
+ * settled, one way or the other; a settled dispute never
+ * fires again.
+ */
+export interface ClientSettledTradeRecord {
+  /** The account history entry the trade wrote (cb-trade-…). */
+  id: string;
+  /** The morning the trade settled (ISO YYYY-MM-DD). */
+  date: string;
+  companyID: string;
+  side: "buy" | "sell";
+  shares: number;
+  principalCents: number;
+  commissionCents: number;
+  /** The cost basis the trade moved, in cents (see above). */
+  basisCents: number;
+  /** The morning a dispute over this trade was settled, or null where none has been. */
+  disputeSettledOn: string | null;
+}
+
 export interface ClientOrder {
   id: string;
   date: string;
@@ -500,6 +531,16 @@ export interface KeyClientBookAccount {
   commissionEarnedForFirmCents: number;
   activeOrder: ClientOrder | null;
   lastOrderIssuedDate: string | null;
+  /**
+   * The last trade settled on this account, in its own
+   * figures (Family 5 — The Telephones): written only when a
+   * trade settles through the client door; absent or null
+   * reads as no trade standing to be disputed, so a book
+   * written before the recorded-lines ruling stood keeps its
+   * shape entire — its older trades stand undisputed, as
+   * they settled.
+   */
+  lastSettledTrade?: ClientSettledTradeRecord | null;
   history: LedgerEntry[];
   /**
    * The account's exchange-traded fund standings (Step 10 —
@@ -784,7 +825,8 @@ export type RivalInheritanceKind =
   | "circleDeclined"
   | "circleMissed"
   | "circleEmptied"
-  | "pooledDrift";
+  | "pooledDrift"
+  | "telephoneTurnedAway";
 
 /** One inheritance the run has named (Decision 88): the moment an account or introduction went to another house, recorded in the street's own ledger. */
 export interface RivalInheritanceRecord {
