@@ -565,6 +565,24 @@ export interface BookActionApplier {
  * - Crossed corporate actions & delistings per segregated account
  * - Aging & issuance of signed key-client order slips
  */
+/**
+ * The Family 9 standings the reconciliation reads where the
+ * caller hands them in (Gregory's rulings, Dec 29, 2026): the
+ * portal's longer unattended-order window (Item 2) and the
+ * accounts a BlackBerry answers inside an event week (Item 6).
+ * Both are the caller's morning facts, read from the state the
+ * step itself does not carry; a caller that hands neither —
+ * the save door's catch-up over mornings already lived, where
+ * today's machines say nothing about yesterday's — reconciles
+ * under the standing law entire.
+ */
+export interface ClientBookStepOptions {
+  /** The weeks an unattended signed order waits before it expires: six while the Client Portal stands, the standing four without it. */
+  unattendedOrderWeeks?: number;
+  /** The accounts whose unattended clock does not run this week: a BlackBerry on their broker's desk answers them inside an event week. */
+  holdOrderAgingClientIds?: ReadonlySet<string>;
+}
+
 export function reconcileClientBookStep(
   data: LoadedEraData,
   book: ClientBookState,
@@ -572,7 +590,8 @@ export function reconcileClientBookStep(
   openingDate: string,
   fromDate: string,
   toDate: string,
-  applyActions: BookActionApplier
+  applyActions: BookActionApplier,
+  options?: ClientBookStepOptions
 ): { book: ClientBookState; notices: WeekNotice[] } {
   const roster = data.clientRoster;
   const notices: WeekNotice[] = [];
@@ -769,14 +788,22 @@ export function reconcileClientBookStep(
       });
     }
 
-    // 3d. Pending order aging (4 weeks unattended -> expires & applies Decision 94 neglect)
+    // 3d. Pending order aging (the unattended window unattended
+    // -> expires & applies Decision 94 neglect). The window is
+    // the standing four weeks, or six while the Client Portal
+    // stands (Family 9, Item 2: a client who can see his own
+    // standing waits longer — the window lengthens, the conduct
+    // law's movement when it runs out does not). An account a
+    // BlackBerry answers this week (Family 9, Item 6) does not
+    // age at all: the broker answered inside the week.
     if (
       acct.closedDate === null &&
       acct.activeOrder &&
-      acct.activeOrder.status === "pending"
+      acct.activeOrder.status === "pending" &&
+      !(options?.holdOrderAgingClientIds?.has(acct.id) ?? false)
     ) {
       const aged = acct.activeOrder.weeksOpen + 1;
-      if (aged >= 4) {
+      if (aged >= (options?.unattendedOrderWeeks ?? 4)) {
         const nextStanding = applyConduct(
           acct.standing,
           "neglect",
@@ -795,7 +822,7 @@ export function reconcileClientBookStep(
               id: `cb-exp-${acct.activeOrder.id}`,
               date: toDate,
               category: "client",
-              summary: `${rec.name} withdrew an unanswered order after four weeks (standing moved to ${nextStanding}).`,
+              summary: `${rec.name} withdrew an unanswered order after ${(options?.unattendedOrderWeeks ?? 4) === 6 ? "six" : "four"} weeks (standing moved to ${nextStanding}).`,
               cashDeltaCents: 0,
             },
             ...acct.history,
