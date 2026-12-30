@@ -22,6 +22,7 @@ import { brokerPayRuleOn, rosterOf } from "../engine/staffing";
 import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
+  getStandingVentureElections,
 } from "../engine/offeringsAndVentures";
 import {
   convertCountToUnit,
@@ -166,7 +167,15 @@ export const OfficeScreen: React.FC<OfficeScreenProps> = ({
     state.ventureBook,
     state.currentDate
   ).length;
-  const openSyndicateItems = openIpoCount + openVentureCount;
+  // A venture election standing unanswered is waiting work on
+  // the Venture Desk, and the tray's count carries it beside
+  // the open syndicate items (Gregory's ruling, Dec 29, 2026).
+  const standingElectionCount = getStandingVentureElections(
+    data,
+    state.ventureBook
+  ).length;
+  const openSyndicateItems =
+    openIpoCount + openVentureCount + standingElectionCount;
   // The tray reads the real books alone (Step 2): signed key-client
   // orders standing in the Client Book, plus the open syndicate items.
   const pendingTrayItems = pendingClientOrders + openSyndicateItems;
