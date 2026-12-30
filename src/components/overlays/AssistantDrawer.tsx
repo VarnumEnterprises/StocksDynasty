@@ -12,6 +12,7 @@ import {
   assistantProfileFor,
 } from "../../engine/characters";
 import { getPendingKeyClientOrdersCount } from "../../engine/clientBook";
+import { getReadingMachineReadings } from "../../engine/readingMachine";
 import { getOpenVentureCirculars } from "../../engine/offeringsAndVentures";
 import {
   KEY_CLIENTS_PER_BROKER,
@@ -82,6 +83,15 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
   // Life): her own name, and her title keyed at the standing year.
   const assistant = assistantProfileFor(state);
   const briefing = getAssistantBriefing(data, state);
+  // The reading machine's first pass (Family 7 — the Reading
+  // Machine): where a seat of the service stands, the machine's
+  // readings over this morning's documents stand in the
+  // briefing, dealt to the desks whose seats stand, each
+  // reading named to the document it read. The machine
+  // prepares a reading; the assistant presents it for checking
+  // against the documents themselves, and executes nothing
+  // (Decision 97).
+  const readingDesks = getReadingMachineReadings(data, state);
   const crashActive = isCrashPeriod(state.currentDate);
   const netWorth = getNetWorthCents(data, state);
   const transLuxReady = isTransLuxAvailable(state);
@@ -237,6 +247,48 @@ export const AssistantDrawer: React.FC<AssistantDrawerProps> = ({
               </strong>
             </div>
           </div>
+
+          {readingDesks.length > 0 && (
+            <div className="reading-machine-box">
+              <strong>The Reading Machine&rsquo;s First Pass</strong>
+              <p className="assistant-guidance-copy" style={{ marginTop: 6 }}>
+                The machine has made its first pass over this morning&rsquo;s
+                documents. Its readings stand here as the machine made them,
+                each with the document it read named beside it, ready to be
+                checked against the documents themselves. The machine
+                prepares a reading; the confirming hand remains yours.
+              </p>
+              {readingDesks.map((desk) => (
+                <div key={desk.brokerId}>
+                  <div className="reading-desk-label">
+                    {desk.isHeadBroker
+                      ? "At Your Desk"
+                      : `At ${desk.brokerName}’s Desk`}
+                  </div>
+                  {desk.readings.map((reading, idx) => (
+                    <article
+                      key={`${reading.documentName}-${reading.date}-${idx}`}
+                      className="reading-entry"
+                    >
+                      <div>
+                        <strong>{reading.documentName}</strong> ·{" "}
+                        {formatDateMedium(reading.date)}
+                      </div>
+                      <p>{reading.summary}</p>
+                      <div className="reading-source">
+                        {reading.source === "paper" &&
+                          `Read in the Morning Paper of ${formatDateMedium(reading.date)}.`}
+                        {reading.source === "bulletin" &&
+                          `Read on the exchange’s bulletin of ${formatDateMedium(reading.date)}.`}
+                        {reading.source === "register" &&
+                          `Read on the company’s filing on the register, ${formatDateMedium(reading.date)}.`}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="assistant-quick-actions">
             <button type="button" className="btn-brass" onClick={onOpenTrade}>
