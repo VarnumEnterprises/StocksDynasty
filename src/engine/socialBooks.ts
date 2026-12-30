@@ -1393,7 +1393,8 @@ export function executeCircleMemberTrade(
   shares: number,
   priceCount: number,
   principalCents: number,
-  commissionCents: number
+  commissionCents: number,
+  executionNote: string | null = null
 ): { state: GameState; ok: boolean; message: string } {
   const circle = state.circle;
   if (!circle) {
@@ -1459,7 +1460,7 @@ export function executeCircleMemberTrade(
         id: `circle-trade-${investorId}-${date}-${orderNumber}`,
         date,
         category: "client",
-        summary: `Bought ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+        summary: `Bought ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
         cashDeltaCents: -(principalCents + commissionCents),
       }),
     };
@@ -1485,7 +1486,7 @@ export function executeCircleMemberTrade(
         id: `circle-trade-${investorId}-${date}-${orderNumber}`,
         date,
         category: "client",
-        summary: `Sold ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+        summary: `Sold ${shares} ${label} at ${priceStr} inside ${investor.name}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
         cashDeltaCents: principalCents - commissionCents,
       }),
     };

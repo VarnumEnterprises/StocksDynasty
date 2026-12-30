@@ -42,6 +42,13 @@ import type {
   StepMode,
 } from "../../engine/types";
 import { DeskFolioShell } from "../overlays/DeskFolioShell";
+import { techHoldingFor } from "../../engine/techTree";
+import { executionTermsOn } from "../../engine/marketEngine";
+import {
+  INSTINET_NODE_ID,
+  isBlockOrder,
+  type OrderRoute,
+} from "../../engine/routingLine";
 
 interface InnerCircleModalProps {
   data: LoadedEraData;
@@ -53,7 +60,8 @@ interface InnerCircleModalProps {
     investorId: string,
     companyID: string,
     side: "buy" | "sell",
-    shares: number
+    shares: number,
+    route?: OrderRoute
   ) => void;
   onAskCounsel: (
     investorId: string,
@@ -184,6 +192,26 @@ export const InnerCircleModal: React.FC<InnerCircleModalProps> = ({
       : (listedCompanies[0]?.id ?? "");
   const parsedShares = Math.max(0, Math.floor(Number(tradeShares) || 0));
 
+  // Family 8 — the Routing Line: the road a member's block
+  // travels. The crossing stands only where the order is a
+  // block and the house holds the network.
+  const [tradeRoute, setTradeRoute] = useState<OrderRoute>("floor");
+  const crossAvailable =
+    techHoldingFor(state.techTree, INSTINET_NODE_ID) !== null &&
+    isBlockOrder(parsedShares);
+  const effectiveTradeRoute: OrderRoute = crossAvailable ? tradeRoute : "floor";
+  const tradeTerms =
+    effectiveTradeCompanyId && parsedShares > 0
+      ? executionTermsOn(
+          data,
+          state,
+          effectiveTradeCompanyId,
+          tradeSide,
+          parsedShares,
+          effectiveTradeRoute
+        )
+      : null;
+
   const counselField = selectedInvestor
     ? circleCounselFieldIds(data, selectedInvestor).filter(
         (id) => getPriceOnDate(data, id, state.currentDate) !== null
@@ -203,7 +231,8 @@ export const InnerCircleModal: React.FC<InnerCircleModalProps> = ({
       selectedMember.investorId,
       effectiveTradeCompanyId,
       tradeSide,
-      parsedShares
+      parsedShares,
+      effectiveTradeRoute
     );
   };
 
@@ -724,6 +753,40 @@ export const InnerCircleModal: React.FC<InnerCircleModalProps> = ({
                             : "Execute Sale For Him"}
                         </button>
                       </div>
+                      {crossAvailable && (
+                        <div
+                          role="group"
+                          aria-label="The road this block travels"
+                          style={{ marginTop: 10, display: "flex", gap: 8 }}
+                        >
+                          <button
+                            type="button"
+                            className={`pill-btn ${effectiveTradeRoute === "floor" ? "active" : ""}`}
+                            onClick={() => setTradeRoute("floor")}
+                          >
+                            Work It On The Floor
+                          </button>
+                          <button
+                            type="button"
+                            className={`pill-btn ${effectiveTradeRoute === "cross" ? "active" : ""}`}
+                            onClick={() => setTradeRoute("cross")}
+                          >
+                            Cross It Off The Floor
+                          </button>
+                        </div>
+                      )}
+                      {tradeTerms?.faceNote && (
+                        <p
+                          style={{
+                            margin: "10px 0 0",
+                            fontSize: "0.84rem",
+                            lineHeight: 1.45,
+                            color: "#4b4a56",
+                          }}
+                        >
+                          {tradeTerms.faceNote}
+                        </p>
+                      )}
                     </form>
                   </section>
                 )}

@@ -1035,7 +1035,8 @@ export function executeKeyClientTrade(
   priceCount: number,
   principalCents: number,
   commissionCents: number,
-  fromPendingOrder = false
+  fromPendingOrder = false,
+  executionNote: string | null = null
 ): { state: GameState; ok: boolean; message: string } {
   const idx = state.clientBook.keyClients.findIndex((c) => c.id === clientId);
   if (idx < 0) {
@@ -1162,7 +1163,7 @@ export function executeKeyClientTrade(
     id: `cb-trade-${clientId}-${state.currentDate}-${acct.ordersExecuted + 1}`,
     date: state.currentDate,
     category: "client",
-    summary: `${side === "buy" ? "Bought" : "Sold"} ${shares} ${label} at ${priceStr} inside ${clientName}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).`,
+    summary: `${side === "buy" ? "Bought" : "Sold"} ${shares} ${label} at ${priceStr} inside ${clientName}'s segregated account (commission ${formatMoney(commissionCents)} paid to firm).${executionNote ? ` ${executionNote}` : ""}`,
     cashDeltaCents:
       side === "buy"
         ? -(principalCents + commissionCents)
