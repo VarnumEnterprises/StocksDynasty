@@ -8,6 +8,7 @@ import {
   getOfferingStandingOnDate,
   getOpenVentureCirculars,
   getStandingVentureElections,
+  nextStandingSaturday,
 } from "../../engine/offeringsAndVentures";
 import {
   circleInvestorById,
@@ -306,7 +307,13 @@ export const DeskTrayModal: React.FC<DeskTrayModalProps> = ({
             {standingElections.map(({ record, stage }) => (
               <div className="slip-box" key={`election-${record.id}`}>
                 <div className="slip-heading">
-                  Venture Election Standing · {formatDateMedium(stage.date)}
+                  {/* The tray's standing convention for a dated
+                      record: the morning the clock met it — the
+                      standing Saturday on or after the stage's
+                      own dated day, by the dating rule the engine
+                      seats it under. */}
+                  Venture Election Standing · Met{" "}
+                  {formatDateMedium(nextStandingSaturday(stage.date))}
                 </div>
                 <div className="slip-row">
                   <span>Election</span>

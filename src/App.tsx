@@ -747,7 +747,7 @@ export const App: React.FC = () => {
     setGameState(next);
     showToast(
       election === "alternative"
-        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items."
+        ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items — which stand at none while the firm carries no margin book, so the standard stands at $100,000 itself."
         : "The house stands under the rule's own standard: from the next annual computation, its indebtedness and its net capital are read on the basic standard."
     );
   };

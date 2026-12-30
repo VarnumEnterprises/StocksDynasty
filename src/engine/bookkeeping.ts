@@ -334,7 +334,7 @@ export function reconcileMonthlyBookkeeping(
   const notice: WeekNotice = {
     date: toDate,
     kind: "bookkeeping",
-    text: `The books do not foot for ${monthLabel}. In figuring the month's close by hand, the assistant found an entry posted in error: the entry of ${formatDateMedium(target.date)} stands posted at ${formatMoney(posted)}, where the figure is ${formatMoney(target.cashDeltaCents)}. The correction stands prepared in the Ledger's Summary, and the entry stands as posted until the house posts it.`,
+    text: `The books do not foot for ${monthLabel}. In figuring the month's close by hand, the assistant found an entry posted in error: the entry of ${formatDateMedium(target.date)} stands posted at ${formatMoney(posted)}, where the figure is ${formatMoney(target.cashDeltaCents)}. The correction stands prepared in the Ledger's Era Standing, and the entry stands as posted until the house posts it.`,
   };
   return { bookkeeping, entry, notice, judgedMonthKey: judgedMonth };
 }
@@ -400,8 +400,10 @@ export function postBookkeepingCorrection(state: GameState): {
  * the era's books foot; withheld where the machine stood but
  * an entry of the era's own months stands posted in error,
  * uncorrected; hand-figured — no statement — where the
- * machine never stood. An error of another era's months,
- * still standing, is that era's withholding, not this one's.
+ * machine never stood, carrying the standing error's own
+ * fields beside the standing where an error of the era's own
+ * months also stands uncorrected. An error of another era's
+ * months, still standing, is that era's, not this one's.
  */
 export function figuredStatementForClose(
   state: GameState,
@@ -415,14 +417,23 @@ export function figuredStatementForClose(
   const monthsFigured = tally ? tally.monthsFigured : null;
   const slipsCorrected = tally ? tally.slipsCorrected : null;
   if (!statementMachineHeld(state, era)) {
+    // Hand-figured carries both facts where both stand: an era
+    // that lacked the machine and closed with an uncorrected
+    // error of its own months is reported hand-figured AND
+    // names the standing error, on the record's own fields.
+    const pendingNoMachine = book?.pendingMisposting ?? null;
+    const eraError =
+      pendingNoMachine !== null && pendingNoMachine.era === era
+        ? pendingNoMachine
+        : null;
     return {
       standing: "hand-figured",
       machineId,
       machineName,
       monthsFigured,
       slipsCorrected,
-      withheldEntrySummary: null,
-      withheldMonthKey: null,
+      withheldEntrySummary: eraError ? eraError.entrySummary : null,
+      withheldMonthKey: eraError ? eraError.monthKey : null,
     };
   }
   const pending = book?.pendingMisposting ?? null;

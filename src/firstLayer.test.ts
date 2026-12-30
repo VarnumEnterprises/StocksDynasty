@@ -288,6 +288,46 @@ const SURFACE_FIRST_LAYER: Array<{
     file: "src/components/overlays/DeskFolioShell.tsx",
     markers: ["Open the Financial Encyclopedia beside this folio"],
   },
+  {
+    surface: "The Assistant's Report (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/overlays/AssistantDrawer.tsx",
+    markers: [
+      "Her summary of the house as the week opens, and her recommendations.",
+      "Her Recommendations",
+    ],
+  },
+  {
+    surface: "The Reading Machine's first pass (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/overlays/AssistantDrawer.tsx",
+    markers: ["The Reading Machine", "where they can be checked"],
+  },
+  {
+    surface: "The desk screens — a screened desk's fuller line (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/overlays/DeskLineBlock.tsx",
+    markers: ["The book of the day:", "The client's standing:"],
+  },
+  {
+    surface: "The Venture Desk — pledges in the post (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/modals/NewIssuesVentureModal.tsx",
+    markers: [
+      "Pledges in the Post",
+      "written confirmation stands to reach the desk on",
+    ],
+  },
+  {
+    surface: "The title screen's footer links (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/FooterLink.tsx",
+    markers: ["footer-link", "License"],
+  },
+  {
+    surface: "The Firm Ledger — Staffing tab's demand and takings lines (Dec 29 surfaces, seated by Bug Sweep 2)",
+    file: "src/components/modals/LedgerModal.tsx",
+    markers: [
+      "Demands at the Desk",
+      "Taken By The Street",
+      "laid before the house on",
+    ],
+  },
 ];
 
 describe("Decision 251 — the first layer, audited and completed", () => {

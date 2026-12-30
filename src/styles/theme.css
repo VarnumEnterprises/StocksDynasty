@@ -52,6 +52,7 @@ select {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+a:focus-visible,
 [tabindex]:focus-visible {
   outline: 2.5px solid var(--green);
   outline-offset: 2px;
@@ -1347,7 +1348,7 @@ select:focus-visible,
 .tape-stale-line {
   font-size: 0.85rem;
   font-style: italic;
-  color: var(--rust-deep, #9e3b25);
+  color: var(--red-deep);
   margin: 10px 0 0;
 }
 
@@ -2330,6 +2331,8 @@ button.assistant-whisper:hover {
    (below) nor the encyclopedia link's dotted underline, and
    the treatment borrows from neither. */
 .footer-link {
+  display: inline-block;
+  padding: 3px 2px;
   color: var(--brass);
   text-decoration: underline;
   text-decoration-style: solid;
@@ -2344,7 +2347,7 @@ button.assistant-whisper:hover {
   appearance: none;
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 3px 2px;
   margin: 0;
   font: inherit;
   cursor: pointer;
