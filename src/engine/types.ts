@@ -1543,6 +1543,18 @@ export interface GameState {
    */
   lastBrokerWorkDate?: string | null;
   /**
+   * The standing guard's clock (Family 11 of the tech-remedy
+   * walk; Gregory's ruling, Dec 29, 2026): the last morning
+   * the weekly step read for one of the era's security
+   * attempts, under the same discipline as the brokers'
+   * work's clock — a morning already read is never read
+   * twice. Written only when set: a save written before the
+   * ruling stood carries none, reads as never read, and seats
+   * the mark at the save door — null, the honest never — so
+   * no week behind a save is read behind its back.
+   */
+  lastSecurityAttemptDate?: string | null;
+  /**
    * The player's standing instructions on the firm book (Family 8 —
    * the Routing Line; the Algorithmic Trading node): the rules the
    * machine works week by week, in the order the player set them.

@@ -51,6 +51,7 @@ import {
   wagePriorityClaimCents,
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
+import { reconcileSecurityGuard } from "./securityGuard";
 import { reconcileOrderDisputes } from "./telephones";
 import {
   createEmptyBackOfficeState,
@@ -2428,6 +2429,10 @@ export function createNewGame(
     // stands worked at the founding — the first week's step
     // works the first week's books.
     lastBrokerWorkDate: null,
+    // The standing guard's clock (Family 11 of the tech-remedy
+    // walk): no morning stands read at the founding — the
+    // first week's step reads the first week's morning.
+    lastSecurityAttemptDate: null,
     // The routing line's books (Family 8): no standing
     // instruction stands at the founding — the machine works
     // only what the player sets — and no morning stands worked
@@ -3660,6 +3665,40 @@ export function advanceOneWeek(
   newFirmEntries.push(...disputeStep.firmEntries);
   newNotices.push(...disputeStep.notices);
 
+  // 4f. The standing guard (Family 11 of the tech-remedy walk;
+  // Gregory's ruling, Dec 29, 2026): from Era 8, the era's
+  // security attempts arrive on the week's step — a fraudulent
+  // wire instruction, an intrusion at the connection — dealt
+  // by the seed. With the Cybersecurity holding standing, each
+  // attempt is stopped and the week's notices carry the stop;
+  // without it, an attempt that lands takes the FIRM's own
+  // cash and its standing with its clients, and no client's
+  // money is read or moved at any point (Decision 98). The
+  // reading is idempotent by its morning, as the brokers' work
+  // is by theirs.
+  const securityFactsState: GameState = {
+    ...state,
+    dateIndex: nextIndex,
+    currentDate: toDate,
+    cashCents: nextCash,
+    holdings: nextHoldings,
+    clientBook: nextClientBook,
+    staffing: nextStaffing,
+    techTree: nextTechTree,
+    history: state.history,
+  };
+  const securityStep = reconcileSecurityGuard(
+    data,
+    securityFactsState,
+    data.clientRoster,
+    toDate,
+    { applyConduct }
+  );
+  nextCash = securityStep.cashCents;
+  nextClientBook = securityStep.clientBook;
+  newFirmEntries.push(...securityStep.firmEntries);
+  newNotices.push(...securityStep.notices);
+
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
     data,
@@ -3905,6 +3944,7 @@ export function advanceOneWeek(
     staffing: nextStaffing,
     lastCapacityMonthKey: capacityStep.monthKey,
     lastBrokerWorkDate: autonomyStep.lastBrokerWorkDate,
+    lastSecurityAttemptDate: securityStep.lastSecurityAttemptDate,
     standingInstructions: nextStandingInstructions,
     lastInstructionWorkDate: instructionStep.lastInstructionWorkDate,
     backOffice: nextBackOffice,
@@ -6004,6 +6044,18 @@ export function ensureFullGameBooks(
   // exactly as the save left them, and the brokers' first
   // work falls at the next week's step. A save already
   // carrying the fields passes untouched, field for field.
+  // Family 11 of the tech-remedy walk — the standing guard
+  // (Gregory's ruling, Dec 29, 2026): a save written before
+  // the guard's attempts stood carries no read-morning mark.
+  // The door seats the established default: the mark at the
+  // honest never (null), the weekly chain reading each
+  // morning once as it reaches it and no week behind the
+  // save read behind its back. No cent moves and no standing
+  // moves at the seating. A save already carrying the mark
+  // passes untouched.
+  if (next.lastSecurityAttemptDate === undefined) {
+    next = { ...next, lastSecurityAttemptDate: null };
+  }
   if (
     next.lastBrokerWorkDate === undefined ||
     next.staffing.brokers.some(
