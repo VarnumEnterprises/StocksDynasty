@@ -34,7 +34,7 @@ import { useDialogFocus } from "./useDialogFocus";
  * is heard here, in the capture phase, before the app's
  * layered Escape handler reads the same keystroke.
  */
-const LinkDestinationView: React.FC<{
+export const LinkDestinationView: React.FC<{
   heading: string;
   address: string;
   onClose: () => void;
