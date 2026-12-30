@@ -5,6 +5,7 @@ import {
   staffCandidateById,
 } from "../data/staffing";
 import { formatMoney } from "./formatting";
+import { discoveryRoadsStanding } from "./wireWebsite";
 import type {
   BrokerActivityRecord,
   BrokerWeekActivity,
@@ -1075,7 +1076,10 @@ export interface CapacityJudgment {
  *   and its standing takes the neglect whole.
  * - Pooled growth. The pooled book under its capacity gains
  *   two clients in the month (fewer where the room is fewer)
- *   at the same rate. Growth lays no memorandum: it is the
+ *   at the same rate — and, since Family 9, one more for each
+ *   discovery road standing (the website, the social
+ *   presence), a house that can be found filling faster.
+ *   Growth lays no memorandum: it is the
  *   quiet benefit, stated in the counts the surfaces carry.
  *
  * The conduct law itself is the Client Book's (applyConduct,
@@ -1166,9 +1170,16 @@ export function reconcileStaffingCapacity(
       ),
     };
   } else if (pooled.clientCount < capacity) {
+    // The discovery roads (Family 9, Items 1 and 3 — Gregory's
+    // rulings, Dec 29, 2026): pooled growth reads the roads a
+    // client can find the firm by, and each road standing — the
+    // firm's own website from 1996, its social presence from
+    // 2010 — adds one client to the month's growth. Drift above
+    // is untouched: a house that can be found fills faster, and
+    // the rulings promise nothing about losing fewer.
     const growth = Math.min(
       capacity - pooled.clientCount,
-      POOLED_MONTHLY_MOVEMENT_CLIENTS
+      POOLED_MONTHLY_MOVEMENT_CLIENTS + discoveryRoadsStanding(state)
     );
     pooled = {
       ...pooled,

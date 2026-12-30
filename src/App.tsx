@@ -106,6 +106,7 @@ import {
   setBrokerFirmBookAssignment,
 } from "./engine/staffing";
 import { returnTechNode, takeTechNode } from "./engine/techTree";
+import { postBookkeepingCorrection } from "./engine/bookkeeping";
 import type {
   AssistantId,
   BrokerAppearance,
@@ -744,6 +745,22 @@ export const App: React.FC = () => {
         ? "The house elects the alternative standard: from the next annual computation, its net capital is read against the greater of $100,000 or the rule's percentage of aggregate debit items."
         : "The house stands under the rule's own standard: from the next annual computation, its indebtedness and its net capital are read on the basic standard."
     );
+  };
+
+  // The posting of a bookkeeping correction (the Bookkeeping
+  // Machines remedy; Gregory's ruling, Dec 29, 2026): the
+  // assistant prepares the correction when her figuring finds
+  // an entry posted in error, and the posting is the house's
+  // own act, taken in the Ledger's Summary (Decision 97 — she
+  // prepares and flags; she does not fix).
+  const handlePostBookkeepingCorrection = () => {
+    if (!gameState) return;
+    const res = postBookkeepingCorrection(gameState);
+    if (res.ok) {
+      setGameState(res.state);
+      periodAudio.playTradeStamp();
+    }
+    showToast(res.message);
   };
 
   const handleCarryOn = () => {
@@ -1414,6 +1431,7 @@ export const App: React.FC = () => {
           onSeatKeyClient={handleSeatKeyClient}
           onSeatPooled={handleSeatPooled}
           onSetBrokerFirmBookAssignment={handleSetBrokerFirmBookAssignment}
+          onPostBookkeepingCorrection={handlePostBookkeepingCorrection}
           onOpenCircle={handleOpenCircle}
           onOpenRivals={handleOpenRivals}
           onTourPortfolioOpened={handleTourPortfolioOpened}

@@ -1,5 +1,9 @@
 # Dependencies
 node_modules/
+# A worktree may seat node_modules as a symlink to a sibling
+# tree's install; the bare name keeps the link itself out of
+# the branch (a committed symlink breaks CI's install).
+node_modules
 
 # Build outputs
 # `site/` is Vite's configured production output directory. It is reproducible
