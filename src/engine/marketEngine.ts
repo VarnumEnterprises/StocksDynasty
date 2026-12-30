@@ -52,6 +52,12 @@ import {
 } from "./staffing";
 import { reconcileBrokerAutonomy } from "./brokerAutonomy";
 import {
+  createEmptyBackOfficeState,
+  reconcileBacklogWeek,
+  reconcileExaminationWeek,
+  seatBackOfficeAtDoor,
+} from "./backOffice";
+import {
   acceptCircleMeeting,
   circleInvestorById,
   circleWarmthHandedOn,
@@ -2086,6 +2092,10 @@ export function createNewGame(
     // stands worked at the founding — the first week's step
     // works the first week's books.
     lastBrokerWorkDate: null,
+    // The Back Office book (Tech Remedy Family 10): empty at
+    // the founding — no backlog stands over, no examination
+    // has stood, and no fine stands owing.
+    backOffice: createEmptyBackOfficeState(),
     tradesSettled: 0,
     transLuxOwned: false,
     transLuxLeasedSince: null,
@@ -2945,6 +2955,7 @@ export function advanceOneWeek(
   }
 
   // 3. Apply corporate actions & delistings to the FIRM book
+  const cashBeforeActions = nextCash;
   const firmBook = applyActionsToBook(
     data,
     "firm",
@@ -2953,12 +2964,52 @@ export function advanceOneWeek(
     fromDate,
     toDate
   );
-  nextCash = firmBook.cashCents;
+  // 3b. The Back Office backlog (Tech Remedy Family 10 —
+  // Gregory's rulings, Dec 29, 2026): the settlements struck
+  // at step 3 are the week's settlement work, and in a
+  // strained week — the paperwork crisis of 1968–70, the
+  // record's panic windows — a house holding no processing
+  // capacity (its own computer, the bureau's service, or the
+  // cloud, each on its register terms) watches them stand
+  // over in the backlog: struck on the book, stated plainly,
+  // and landed the first week the office can clear them. The
+  // settlements run through this standing door entire; no
+  // parallel economy stands, and client money is never the
+  // backlog's (Decision 98) — the Client Book's own
+  // settlements at step 4 run on their own road untouched.
+  const backlogStep = reconcileBacklogWeek({
+    book: state.backOffice ?? createEmptyBackOfficeState(),
+    state: { ...state, techTree: nextTechTree },
+    toDate,
+    weekCashDeltaCents: firmBook.cashCents - cashBeforeActions,
+    weekDividendsCents: firmBook.dividendsCents,
+    weekRealizedCents: firmBook.realizedGainsCents,
+  });
+  let nextBackOffice = backlogStep.book;
+  nextCash = firmBook.cashCents + backlogStep.cashAdjustmentCents;
   let nextHoldings = firmBook.holdings;
   const nextDividends =
-    state.cumulativeDividendsCents + firmBook.dividendsCents;
+    state.cumulativeDividendsCents +
+    firmBook.dividendsCents +
+    backlogStep.dividendsAdjustmentCents;
+  const firmActionsRealizedCents =
+    firmBook.realizedGainsCents + backlogStep.realizedAdjustmentCents;
   newFirmEntries.push(...firmBook.entries);
-  newNotices.push(...firmBook.notices);
+  if (!backlogStep.deferred) {
+    newNotices.push(...firmBook.notices);
+  } else {
+    // The week's cash notices (dividends, delisting
+    // settlements) do not run as landed money in a week the
+    // settlements stood over — the backlog's own notice
+    // states the week's settlements plain. The share-side
+    // notices (splits and their kin) stand: the shares moved
+    // on the book even where the money stands over.
+    newNotices.push(
+      ...firmBook.notices.filter((notice) => notice.kind === "action")
+    );
+  }
+  newFirmEntries.push(...backlogStep.entries);
+  newNotices.push(...backlogStep.notices);
 
   // 4. Full-game Client Book reconciliation (Muse era-clients roster, arrivals, exits, corporate actions, signed orders)
   const openingDate = data.dates[0] ?? "1926-01-02";
@@ -3172,6 +3223,27 @@ export function advanceOneWeek(
   const nextRivals = circleStep.rivals;
   newNotices.push(...circleStep.notices);
 
+  // 6c. The records examinations (Tech Remedy Family 10 —
+  // Gregory's rulings, Dec 29, 2026): a standing examination
+  // fine is paid down from the house cash as it stands, and
+  // where this step crosses the first morning of an
+  // examination year on the firm's seeded calendar, the
+  // Commission's examiners read the books — clean where the
+  // WORM archive stands held, findings and a fine where the
+  // paper road is all the firm can show them. Firm money
+  // only, throughout (Decision 98).
+  const examinationStep = reconcileExaminationWeek({
+    book: nextBackOffice,
+    state: { ...state, techTree: nextTechTree },
+    fromDate,
+    toDate,
+    cashCents: nextCash,
+  });
+  nextBackOffice = examinationStep.book;
+  nextCash = examinationStep.cashCents;
+  newFirmEntries.push(...examinationStep.entries);
+  newNotices.push(...examinationStep.notices);
+
   // 7. 1927 Trans-Lux technology beat notice: the node's own
   // register morning and terms (Step 6 — the node stands in the
   // Supply Catalog's register, and the beat reads them from it).
@@ -3248,7 +3320,7 @@ export function advanceOneWeek(
     cumulativeDividendsCents: nextDividends,
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      firmBook.realizedGainsCents +
+      firmActionsRealizedCents +
       instrumentsStep.realizedGainsDeltaCents +
       autonomyStep.firmRealizedDeltaCents,
     cumulativeSalariesPaidCents: nextSalaries,
@@ -3267,6 +3339,7 @@ export function advanceOneWeek(
     staffing: nextStaffing,
     lastCapacityMonthKey: capacityStep.monthKey,
     lastBrokerWorkDate: autonomyStep.lastBrokerWorkDate,
+    backOffice: nextBackOffice,
     clientBook:
       enteredEra !== null
         ? { ...nextClientBook, era: enteredEra }
@@ -5303,6 +5376,18 @@ export function ensureFullGameBooks(
         })),
       },
     };
+  }
+  // Tech Remedy Family 10 — the Back Office book (Gregory's
+  // rulings, Dec 29, 2026): a save written before the back
+  // office stood carries no book. The door seats the empty
+  // book entire, its examination clock seated at the last
+  // examination year behind the save's own morning, so no
+  // firm is examined for a year behind itself and no
+  // settlement behind the save stands over. No cent moves
+  // and no standing moves at the seating. A save already
+  // carrying the book passes untouched.
+  if (next.backOffice === undefined) {
+    next = { ...next, backOffice: seatBackOfficeAtDoor(next) };
   }
   return next;
 }
