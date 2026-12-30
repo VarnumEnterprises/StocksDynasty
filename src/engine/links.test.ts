@@ -113,7 +113,17 @@ describe("Step 12's pair — the presentation the surfaces read", () => {
 });
 
 describe("Step 12's pair — the standing data under the machinery", () => {
-  it("carries the seed book's sources entire: every source in the book is one of the two grounded citations", () => {
+  it("carries the seed book's sources entire: grounded citations link, record citations stand as text", () => {
+    // As written for the ten-stub book, this test asserted
+    // every source in the book was one of the two grounded
+    // citations. The four entries seated Dec 29, 2026 carry
+    // the record's own sources — data files, dated records,
+    // the design brief — which hold no address and stand as
+    // text under the machinery's standing form (the sibling
+    // company-descriptions test below proves the same form).
+    // The law that stands: a source naming a governed
+    // publication links under both choices; no other source
+    // is given an address, and none is invented.
     const book = parseEncyclopediaBook(
       JSON.parse(
         readSource("public/data/encyclopedia-book.json")
@@ -121,11 +131,24 @@ describe("Step 12's pair — the standing data under the machinery", () => {
     );
     const sources = book.entries.flatMap((entry) => entry.sources);
     expect(sources.length).toBeGreaterThan(0);
+    let linked = 0;
+    let standing = 0;
     for (const source of sources) {
-      expect(citationDestinationFor(source)).not.toBeNull();
-      expect(citationPresentation(source, "defaultBrowser").kind).toBe("link");
-      expect(citationPresentation(source, "inGameViewer").kind).toBe("link");
+      const name = source.split(",")[0]!.trim();
+      if (name === "Commercial and Financial Chronicle" || name === "Moody's Manual") {
+        linked += 1;
+        expect(citationDestinationFor(source)).not.toBeNull();
+        expect(citationPresentation(source, "defaultBrowser").kind).toBe("link");
+        expect(citationPresentation(source, "inGameViewer").kind).toBe("link");
+      } else {
+        standing += 1;
+        expect(citationDestinationFor(source)).toBeNull();
+        expect(citationPresentation(source, "defaultBrowser").kind).toBe("text");
+        expect(citationPresentation(source, "inGameViewer").kind).toBe("text");
+      }
     }
+    expect(linked).toBeGreaterThan(0);
+    expect(standing).toBeGreaterThan(0);
   });
 
   it("carries no grounded citation among the company descriptions' citations — they stand as text under both choices", () => {
