@@ -2,10 +2,12 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 234
+Files in this index: 236
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-29 | [BUG-SWEEP-2-FIX-2026-12-29-v1.md](BUG-SWEEP-2-FIX-2026-12-29-v1.md) | Bug Sweep 2 — The Fix Build (Dec 29, 2026) |
+| 2026-12-29 | [BUG-SWEEP-2-2026-12-29-v1.md](BUG-SWEEP-2-2026-12-29-v1.md) | Bug Sweep 2 — Collation (Dec 29, 2026) |
 | 2026-12-29 | [ENCYCLOPEDIA-SEATING-2026-12-29-v1.md](ENCYCLOPEDIA-SEATING-2026-12-29-v1.md) | Encyclopedia Seating — The Four Collected Entries (Dec 29, 2026) |
 | 2026-12-29 | [DECISION-122-REGISTER-NOTE-2026-12-29-v1.md](DECISION-122-REGISTER-NOTE-2026-12-29-v1.md) | Register Note — Decision 122's Two Subjects (Dec 29, 2026) |
 | 2026-12-29 | [MAC-PLAYABLE-BUILD-2026-12-29-v3.md](MAC-PLAYABLE-BUILD-2026-12-29-v3.md) | Mac Playable Build v3 — The Whole Tech Remedy, Built on Gregory's Mac (Dec 29, 2026) |
