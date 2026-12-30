@@ -1135,6 +1135,65 @@ export function getPendingVentureElection(
 }
 
 /**
+ * Every election standing open on the venture book this
+ * morning (Decision 113; the announcement surfaces —
+ * Gregory's ruling, Dec 29, 2026): the holdings whose
+ * election awaits the firm's answer, each read on the record
+ * it was taken under, with the stage that carries the offer.
+ * The Desk Tray and the office counts read the waiting
+ * election off this reader, as they read the book's other
+ * standings.
+ */
+export function getStandingVentureElections(
+  data: LoadedEraData,
+  book: VentureBookState
+): Array<{
+  record: VentureCatalogRecord;
+  holding: VentureHoldingRecord;
+  stage: VentureCatalogStage;
+  election: VentureElectionRecord;
+}> {
+  const standing: Array<{
+    record: VentureCatalogRecord;
+    holding: VentureHoldingRecord;
+    stage: VentureCatalogStage;
+    election: VentureElectionRecord;
+  }> = [];
+  for (const holding of book.holdings) {
+    if (!holding.pendingElectionStageId || holding.settled) continue;
+    const record =
+      holding.record ??
+      data.ventureCatalog.find((v) => v.id === holding.ventureID);
+    if (!record) continue;
+    const pending = getPendingVentureElection(record, holding);
+    if (!pending) continue;
+    standing.push({
+      record,
+      holding,
+      stage: pending.stage,
+      election: pending.election,
+    });
+  }
+  return standing;
+}
+
+/**
+ * The assistant's announcement of a standing election
+ * (Gregory's ruling, Dec 29, 2026): her line, spoken once for
+ * an election — in the week the reconcile raises it, or, for
+ * an election raised before the announcement stood and seated
+ * due at the save door, in the first week the reconcile finds
+ * it standing due. She announces; she never decides
+ * (Decision 97): the answering stays the firm's, at the desk,
+ * through decideVentureCatalogElection below.
+ */
+export function ventureElectionAnnouncementLine(
+  record: VentureCatalogRecord
+): string {
+  return `The assistant has laid an election before the house: ${record.title} — an adjustment offer stands open on this holding, at the head of the Venture Desk. She announces it; the answering is the firm's alone.`;
+}
+
+/**
  * Decision 113: the firm answers an election standing on a
  * venture holding — takes the adjustment on the record's terms,
  * or holds out on the old claim. Either answer lands the stage
@@ -1191,6 +1250,7 @@ export function decideVentureCatalogElection(
     landedStageIds: [...holding.landedStageIds, stage.id],
     standingValueCents: take ? election.takenValueCents : stage.amountCents,
     pendingElectionStageId: undefined,
+    electionAnnouncementDue: undefined,
   };
   // The reconcile's R-3 rule, applied at the answer: a carried
   // record whose stages have all landed while the holding
@@ -1389,6 +1449,20 @@ export function reconcileVentureBookStep(
         kind: "venture",
         text: `Venture Election Standing — ${record.title}: the adjustment offer awaits the firm's answer on the Venture Desk.`,
       });
+      // The assistant's announcement, where it stands due
+      // (Gregory's ruling, Dec 29, 2026): an election raised
+      // before the announcement stood was seated due at the
+      // save door, and she speaks it in the first week the
+      // reconcile finds it standing due — once, and the field
+      // records it spoken.
+      if (orig.electionAnnouncementDue) {
+        notices.push({
+          date: toDate,
+          kind: "venture",
+          text: ventureElectionAnnouncementLine(record),
+        });
+        h.electionAnnouncementDue = false;
+      }
     }
 
     // 3. Land crossed stages on their dates. A stage carrying
@@ -1410,6 +1484,16 @@ export function reconcileVentureBookStep(
             kind: "venture",
             text: `Venture Election — ${record.title}: an adjustment offer stands effective on this holding. The offer stands on the Venture Desk until the firm answers it.`,
           });
+          // The assistant announces the election in the week it
+          // is raised (Gregory's ruling, Dec 29, 2026): her line
+          // stands among the week's notices once, and the field
+          // records it spoken, so no later week speaks it again.
+          notices.push({
+            date: toDate,
+            kind: "venture",
+            text: ventureElectionAnnouncementLine(record),
+          });
+          h.electionAnnouncementDue = false;
           break;
         }
         h.landedStageIds.push(stage.id);
