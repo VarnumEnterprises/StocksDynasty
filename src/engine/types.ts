@@ -407,6 +407,37 @@ export interface LedgerEntry {
   cashDeltaCents: number;
 }
 
+/**
+ * The last trade settled on a key client's account, in the
+ * figures the trade itself settled at (Family 5 — The
+ * Telephones; the recorded-lines ruling, Dec 29, 2026):
+ * written by the one door every client trade settles
+ * through, and read by the dispute step in the weeks after.
+ * `basisCents` is the cost basis the trade itself moved —
+ * what it added on a buy (principal and commission, as the
+ * book carries them together), what it took out on a sale —
+ * so an unwinding of part of the trade reads its own
+ * figures pro-rata and no others. `disputeSettledOn` stands
+ * null until a dispute over this trade has been heard and
+ * settled, one way or the other; a settled dispute never
+ * fires again.
+ */
+export interface ClientSettledTradeRecord {
+  /** The account history entry the trade wrote (cb-trade-…). */
+  id: string;
+  /** The morning the trade settled (ISO YYYY-MM-DD). */
+  date: string;
+  companyID: string;
+  side: "buy" | "sell";
+  shares: number;
+  principalCents: number;
+  commissionCents: number;
+  /** The cost basis the trade moved, in cents (see above). */
+  basisCents: number;
+  /** The morning a dispute over this trade was settled, or null where none has been. */
+  disputeSettledOn: string | null;
+}
+
 export interface ClientOrder {
   id: string;
   date: string;
@@ -500,6 +531,16 @@ export interface KeyClientBookAccount {
   commissionEarnedForFirmCents: number;
   activeOrder: ClientOrder | null;
   lastOrderIssuedDate: string | null;
+  /**
+   * The last trade settled on this account, in its own
+   * figures (Family 5 — The Telephones): written only when a
+   * trade settles through the client door; absent or null
+   * reads as no trade standing to be disputed, so a book
+   * written before the recorded-lines ruling stood keeps its
+   * shape entire — its older trades stand undisputed, as
+   * they settled.
+   */
+  lastSettledTrade?: ClientSettledTradeRecord | null;
   history: LedgerEntry[];
   /**
    * The account's exchange-traded fund standings (Step 10 —
@@ -784,7 +825,8 @@ export type RivalInheritanceKind =
   | "circleDeclined"
   | "circleMissed"
   | "circleEmptied"
-  | "pooledDrift";
+  | "pooledDrift"
+  | "telephoneTurnedAway";
 
 /** One inheritance the run has named (Decision 88): the moment an account or introduction went to another house, recorded in the street's own ledger. */
 export interface RivalInheritanceRecord {
@@ -1512,6 +1554,27 @@ export interface GameState {
    * no week behind a save is read behind its back.
    */
   lastSecurityAttemptDate?: string | null;
+  /**
+   * The player's standing instructions on the firm book (Family 8 —
+   * the Routing Line; the Algorithmic Trading node): the rules the
+   * machine works week by week, in the order the player set them.
+   * Written only when set — a save written before the routing line
+   * stood carries none, reads as no instructions standing, and
+   * gains the empty book at the save door, so no rule is invented
+   * behind the player's back and no name is worked that the player
+   * did not name.
+   */
+  standingInstructions?: StandingInstruction[];
+  /**
+   * The morning the machine last worked the standing instructions,
+   * as "YYYY-MM-DD" (Family 8): the instruction step's whole clock,
+   * as the worked mark is the autonomy step's — a morning already
+   * worked is never worked twice. Written only when set: a save
+   * written before the routing line stood carries none, reads as
+   * never worked, and seats the mark at the save door — null, the
+   * honest never.
+   */
+  lastInstructionWorkDate?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */
@@ -1670,6 +1733,42 @@ export interface TradePreview {
   netCashDeltaCents: number;
   valid: boolean;
   reason: string | null;
+  /**
+   * The execution standing's words for the order's face (Family 8 —
+   * the Routing Line): how this order will fill against the week's
+   * standing — slipped in a strained week, moved by its own weight
+   * as a block, crossed off the floor, or filled at the opening
+   * standing — stated before the order goes, and carried onto the
+   * trade's own record when it settles. Null where the order fills
+   * at the standing entire, the ordinary road. Written by the
+   * firm door's preview; absent on a preview written before the
+   * routing line stood.
+   */
+  executionNote?: string | null;
+}
+
+/**
+ * One standing instruction on the firm book (Family 8 — the
+ * Routing Line; the Algorithmic Trading node): the player's own
+ * rule, set by the player's hand and worked by the machine week
+ * by week at the standing prices — accumulate a name toward a
+ * standing, or distribute a name down to one. The machine obeys:
+ * it exercises no judgment of its own, works no name but the
+ * instructed one, and retires the instruction the week the
+ * standing is reached. One instruction stands on a name at a
+ * time; setting another for the same name replaces the first.
+ */
+export interface StandingInstruction {
+  /** The instruction's stable id: "standing-" and the company's id — one instruction stands on a name. */
+  id: string;
+  /** The company the machine works. */
+  companyID: string;
+  /** The rule's direction: gather toward the target standing, or deal down to it. */
+  kind: "accumulate" | "distribute";
+  /** The standing in shares the machine works toward: at or above it an accumulation stands complete; at or below it a distribution does. */
+  targetShares: number;
+  /** The morning the player set the instruction (ISO YYYY-MM-DD). */
+  setDate: string;
 }
 
 export interface StepResult {

@@ -2,11 +2,13 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 223
+Files in this index: 225
 
 | Date | File | What It Is |
 | --- | --- | --- |
 | 2026-12-29 | [TECH-REMEDY-FAMILY11-2026-12-29-v1.md](TECH-REMEDY-FAMILY11-2026-12-29-v1.md) | Tech Remedy Family 11 — The Standing Guard, Built (Dec 29, 2026) |
+| 2026-12-29 | [TECH-REMEDY-FAMILY8-2026-12-29-v1.md](TECH-REMEDY-FAMILY8-2026-12-29-v1.md) | Tech Remedy Family 8 Build — The Routing Line (Dec 29, 2026) |
+| 2026-12-29 | [TECH-REMEDY-FAMILY5-2026-12-29-v1.md](TECH-REMEDY-FAMILY5-2026-12-29-v1.md) | Tech Remedy Family 5 — The Telephones Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY10-2026-12-29-v1.md](TECH-REMEDY-FAMILY10-2026-12-29-v1.md) | Tech Remedy Family 10 — The Back Office, Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY3-2026-12-29-v1.md](TECH-REMEDY-FAMILY3-2026-12-29-v1.md) | Tech Remedy Family 3 — The Room Fixtures Built (Dec 29, 2026) |
 | 2026-12-29 | [TECH-REMEDY-FAMILY4-2026-12-29-v1.md](TECH-REMEDY-FAMILY4-2026-12-29-v1.md) | Tech Remedy Family 4 — The Bookkeeping Machines Built (Dec 29, 2026) |

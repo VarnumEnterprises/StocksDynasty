@@ -8,6 +8,7 @@ import {
   rosterOf,
   variationHash,
 } from "./staffing";
+import { brokerHearsCalls, heardCallNames } from "./telephones";
 import type {
   ClientBookState,
   GameState,
@@ -237,6 +238,16 @@ function dealtOrder(
  * refusal until one share itself is refused. Returns the
  * state as settled and the commission the trade earned, or
  * null where no buy stood to settle.
+ *
+ * A broker whose desk holds a turret seat hears the week's
+ * calls (Family 5 — The Telephones; telephones.ts carries
+ * the settlement): the heard buy-names stand as their own
+ * tier ahead of the open board, and a warned name is never
+ * bought at his desk that week, from any tier. A broker
+ * without a seat is dealt neither list, and his tiers stand
+ * exactly as they always have. The returned `heardWord`
+ * names a buy that settled out of the heard tier, for the
+ * week's notice to carry.
  */
 function workClientBuy(
   doors: BrokerAutonomyDoors,
@@ -245,8 +256,14 @@ function workClientBuy(
   seed: string,
   brokerId: string,
   accountId: string,
-  toDate: string
-): { state: GameState; commissionCents: number } | null {
+  toDate: string,
+  heard: { preferred: string[]; shunned: string[] } | null
+): {
+  state: GameState;
+  commissionCents: number;
+  companyID: string;
+  heardWord: boolean;
+} | null {
   const account = working.clientBook.keyClients.find(
     (c) => c.id === accountId
   );
@@ -259,16 +276,29 @@ function workClientBuy(
   );
   if (budgetCents <= 0) return null;
 
-  const accountNames = heldNames(account.holdings);
+  const shunned = heard?.shunned ?? [];
+  const notShunned = (id: string) => !shunned.includes(id);
+  const accountNames = heldNames(account.holdings).filter(notShunned);
   const firmNames = heldNames(working.holdings).filter(
-    (id) => !accountNames.includes(id)
+    (id) => !accountNames.includes(id) && notShunned(id)
   );
-  const boardNames = Object.keys(data.companiesById).filter(
+  const heardNames = (heard?.preferred ?? []).filter(
     (id) => !accountNames.includes(id) && !firmNames.includes(id)
   );
-  const tiers = [accountNames, firmNames, boardNames];
+  const boardNames = Object.keys(data.companiesById).filter(
+    (id) =>
+      !accountNames.includes(id) &&
+      !firmNames.includes(id) &&
+      !heardNames.includes(id) &&
+      notShunned(id)
+  );
+  const tiers =
+    heardNames.length > 0
+      ? [accountNames, firmNames, heardNames, boardNames]
+      : [accountNames, firmNames, boardNames];
 
-  for (const tier of tiers) {
+  for (let tierIndex = 0; tierIndex < tiers.length; tierIndex++) {
+    const tier = tiers[tierIndex]!;
     const ordered = dealtOrder(
       [seed, "broker-autonomy", "buy", toDate, brokerId, accountId],
       tier
@@ -293,7 +323,12 @@ function workClientBuy(
           shares
         );
         if (result.ok) {
-          return { state: result.state, commissionCents: commission ?? 0 };
+          return {
+            state: result.state,
+            commissionCents: commission ?? 0,
+            companyID,
+            heardWord: heardNames.length > 0 && tierIndex === 2,
+          };
         }
         shares = Math.floor(shares / 2);
       }
@@ -323,9 +358,19 @@ function workFirmBuy(
   );
   if (budgetCents <= 0) return null;
 
-  const firmNames = heldNames(working.holdings);
+  // The routing line's reservation (Family 8, ruling 6): a
+  // name under a standing instruction is the house machine's
+  // to work, and a broker's hand leaves it alone on the firm
+  // book — the machine obeys the player's rule on that name,
+  // and two hands on one name would make the rule a fiction.
+  const instructed = new Set(
+    (working.standingInstructions ?? []).map((i) => i.companyID)
+  );
+  const firmNames = heldNames(working.holdings).filter(
+    (id) => !instructed.has(id)
+  );
   const boardNames = Object.keys(data.companiesById).filter(
-    (id) => !firmNames.includes(id)
+    (id) => !firmNames.includes(id) && !instructed.has(id)
   );
   for (const tier of [firmNames, boardNames]) {
     const ordered = dealtOrder(
@@ -440,12 +485,22 @@ export function reconcileBrokerAutonomy(
   let working: GameState = { ...state, currentDate: toDate };
   const notices: WeekNotice[] = [];
 
+  // The week's calls, for the desks that hear them (Family
+  // 5 — The Telephones): the word standing in the room —
+  // counsel unfollowed, and the names this week's taken
+  // slips name — computed once, and dealt to a broker only
+  // where his desk holds a turret seat.
+  const weekFrom = data.dates[state.dateIndex - 1] ?? toDate;
+  const callNames = heardCallNames(state, weekFrom, toDate);
+
   for (const broker of rosterOf(state).brokers) {
     if (broker.isHeadBroker) continue;
     let clientBudget = BROKER_CLIENT_ORDERS_PER_WEEK;
     let clientOrders = 0;
     let firmOrders = 0;
     let commissionEarnedCents = 0;
+    let heardCompanyName: string | null = null;
+    const heard = brokerHearsCalls(state, broker.id) ? callNames : null;
 
     // The accounts this broker may work: open, seated in the
     // broker's book, under a posture the trade door governs
@@ -508,13 +563,18 @@ export function reconcileBrokerAutonomy(
           seed,
           broker.id,
           account.id,
-          toDate
+          toDate,
+          heard
         );
         if (bought) {
           working = bought.state;
           clientBudget -= 1;
           clientOrders += 1;
           commissionEarnedCents += bought.commissionCents;
+          if (bought.heardWord && heardCompanyName === null) {
+            heardCompanyName =
+              data.companiesById[bought.companyID]?.name ?? bought.companyID;
+          }
         }
       }
     }
@@ -524,7 +584,15 @@ export function reconcileBrokerAutonomy(
     // stands, else one buy.
     if (brokerWorksFirmBook(broker)) {
       let firmBudget = BROKER_FIRM_ORDERS_PER_WEEK;
-      const firmPositions = heldNames(working.holdings).sort();
+      // The routing line's reservation (Family 8, ruling 6),
+      // on the sell side as on the buy: an instructed name is
+      // the machine's to work, soured or not.
+      const instructed = new Set(
+        (working.standingInstructions ?? []).map((i) => i.companyID)
+      );
+      const firmPositions = heldNames(working.holdings)
+        .sort()
+        .filter((id) => !instructed.has(id));
       for (const companyID of firmPositions) {
         if (firmBudget <= 0) break;
         const position = working.holdings[companyID];
@@ -581,7 +649,7 @@ export function reconcileBrokerAutonomy(
       notices.push({
         date: toDate,
         kind: "client",
-        text: `${broker.name} was at work this week: ${parts.join("; ")}.`,
+        text: `${broker.name} was at work this week: ${parts.join("; ")}.${heardCompanyName ? ` Word heard over the squawk box — ${heardCompanyName} — stood behind one of the buys.` : ""}`,
       });
     }
   }
