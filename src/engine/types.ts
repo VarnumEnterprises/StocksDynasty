@@ -1329,6 +1329,18 @@ export interface GameState {
    * worked behind its back.
    */
   lastBrokerWorkDate?: string | null;
+  /**
+   * The standing guard's clock (Family 11 of the tech-remedy
+   * walk; Gregory's ruling, Dec 29, 2026): the last morning
+   * the weekly step read for one of the era's security
+   * attempts, under the same discipline as the brokers'
+   * work's clock — a morning already read is never read
+   * twice. Written only when set: a save written before the
+   * ruling stood carries none, reads as never read, and seats
+   * the mark at the save door — null, the honest never — so
+   * no week behind a save is read behind its back.
+   */
+  lastSecurityAttemptDate?: string | null;
   /** Full-game Client Book (Muse era-clients roster + segregated key accounts + pooled book) */
   clientBook: ClientBookState;
   /** The firm's Inner Circle book (Step 8 — Social Books; Decisions 84–88, 90): one book across the century, its members keyed by their era registers' ids. Member money is segregated under the Decision 98 wall — only commissions cross to the firm. */
