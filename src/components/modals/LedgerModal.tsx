@@ -567,9 +567,9 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
               player, with the house's two answers. Meeting it
               engages the broker at the demanded wage under the
               standing payroll; refusing it — or leaving it
-              unanswered past its morning — sends the broker to
-              the offering house, and the book is dealt between
-              that house and the head broker's. */}
+              unanswered at its deadline morning — sends the
+              broker to the offering house, and the book is dealt
+              between that house and the head broker's. */}
           {staffing.brokers.some((broker) => broker.standingDemand) && (
             <>
               <h4 style={{ margin: "18px 0 6px" }}>Demands at the Desk</h4>
@@ -588,10 +588,16 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                               broker.standingDemand!
                                 .demandedWeeklySalaryCents
                             )}{" "}
-                            a week. Meet it and the broker stays at that
-                            wage; refuse it, or let it stand unanswered
-                            past {broker.standingDemand!.deadlineDate}, and
-                            the broker takes the offer and goes.
+                            a week, laid before the house on{" "}
+                            {formatDateMedium(
+                              broker.standingDemand!.presentedOn
+                            )}
+                            . Meet it and the broker stays at that wage;
+                            refuse it, or let it stand unanswered at{" "}
+                            {formatDateMedium(
+                              broker.standingDemand!.deadlineDate
+                            )}
+                            , and the broker takes the offer and goes.
                           </div>
                         </td>
                         <td className="num">
@@ -647,14 +653,15 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                         and the wire where a Bloomberg terminal
                         serves the desk. The head desk's face
                         stands on the trade folio itself. */}
-                    {(() => {
-                      const line = deskLineFor(data, state, broker.id);
-                      return line ? (
-                        <div style={{ marginTop: 8 }}>
-                          <DeskLineBlock line={line} />
-                        </div>
-                      ) : null;
-                    })()}
+                    {!broker.isHeadBroker &&
+                      (() => {
+                        const line = deskLineFor(data, state, broker.id);
+                        return line ? (
+                          <div style={{ marginTop: 8 }}>
+                            <DeskLineBlock line={line} />
+                          </div>
+                        ) : null;
+                      })()}
                   </td>
                   <td className="num">
                     {broker.isHeadBroker ? (
@@ -733,6 +740,34 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                 ))}
               </tbody>
             </table>
+          )}
+
+          {/* The street's takings, named on the face (Bug Sweep
+              2, B-6): a candidate the player passed on may stand
+              at a rival house, and the record of the taking —
+              the name, the house, and the morning — stands here
+              beside the board it was taken from. */}
+          {(staffing.marketTaken ?? []).length > 0 && (
+            <>
+              <h4 style={{ margin: "18px 0 6px" }}>
+                Taken By The Street
+              </h4>
+              <table className="ledger-table">
+                <tbody>
+                  {(staffing.marketTaken ?? []).map((taking) => (
+                    <tr key={taking.candidateId}>
+                      <td>
+                        <strong>{taking.candidateName}</strong>
+                        <div>
+                          Taken by {taking.houseName} on{" "}
+                          {formatDateMedium(taking.takenOn)}.
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
 
           <h4 style={{ margin: "18px 0 6px" }}>The Seating Of The Books</h4>
@@ -1015,7 +1050,10 @@ export const LedgerModal: React.FC<LedgerModalProps> = ({
                   stand below the greater of{" "}
                   {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} or{" "}
                   {alternativePercent} percent of its aggregate debit
-                  items. The house stands under{" "}
+                  items — which stand at none while the firm carries
+                  no margin book, so the standard stands at the{" "}
+                  {formatMoney(CAPITAL_ALTERNATIVE_FLOOR_CENTS)} figure
+                  itself. The house stands under{" "}
                   {capitalElection === "alternative"
                     ? "the alternative standard"
                     : "the rule's own standard"}

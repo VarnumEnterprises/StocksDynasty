@@ -140,7 +140,7 @@ export const BROKER_FIRM_BUY_CASH_DENOMINATOR = 10;
  * settles through, bound to the week's data.
  */
 export interface BrokerAutonomyDoors {
-  /** The standing quotation of one company on the week's morning, or null where none stands. */
+  /** The quotation of one company on the week's morning as the trade doors read it — the tape's printed figure in a late week (Family 2, Item 2; Bug Sweep 2, B-1) — or null where none stands. The sizing, the soured judgment, and the commission record all read this one quote, so the step judges and records on the figure its trades fill at. */
   quoteOn: (
     companyID: string
   ) => { count: number; unit: PriceUnit } | null;

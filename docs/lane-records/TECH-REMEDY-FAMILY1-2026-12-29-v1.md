@@ -34,10 +34,12 @@ in the new test file across `ensureFullGameBooks`.
    enlarged slate wider and taller on the wall, clear of the
    calendar and the dome, its foot above the desk horizon), the
    office reads them through `boardBoundsFor` keyed to the
-   holding, and the bounds' `maxRows` field — the field that
-   stood unread — is now the very field the seating reads, with
-   a test pinning the layout's figures to the engine's caps so
-   the two records cannot drift apart.
+   holding. The seating itself reads the engine's own
+   constants — `BOARD_NAMES_STANDING` and
+   `BOARD_NAMES_ENLARGED` in `deskScreens.ts`; the layout's
+   bounds carry the same figures on their `maxRows` fields,
+   and a test pins the layout's figures to the engine's
+   constants so the two records cannot drift apart.
 
 2. **Teleregister — interim currency.** One reading governs
    both ruled surfaces: `quotationDateFor` — with the board

@@ -397,6 +397,7 @@ export interface LedgerEntry {
     | "dividend"
     | "action"
     | "salary"
+    | "training"
     | "delisting"
     | "client"
     | "venture"
@@ -1490,9 +1491,14 @@ export interface StaffBroker {
    * broker outright (Gregory's directive, Dec 29, 2026):
    * the training road — the player pays to quicken an
    * upgrade, and the grade stands from the purchase,
-   * whatever the service clock has reached. Written only
-   * when set: absent reads as none bought, and the save
-   * door seats the written 0.
+   * whatever the service clock has reached. The field
+   * COUNTS the grades training bought (Bug Sweep 2, B-7):
+   * one for each purchase, never the grade the broker
+   * stands at, which the service road may have earned in
+   * part. The grade itself stands on skillLevel, which the
+   * purchase writes at the act. Written only when set:
+   * absent reads as none bought, and the save door seats
+   * the written 0.
    */
   trainedLevels?: number;
   /**

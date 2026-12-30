@@ -1,7 +1,6 @@
-import { getPendingKeyClientOrdersCount } from "./clientBook";
 import { deskLineFor } from "./deskScreens";
 import { dateObjectToIso, formatDateMedium, formatMoney } from "./formatting";
-import { wireConnectionHeld } from "./instruments";
+import { wireAccountOpen } from "./instruments";
 import {
   getHoldingsMarketValueCents,
   getMarketMood,
@@ -9,10 +8,8 @@ import {
   getPriceQuoteOnDate,
   settleWholeTransactionCents,
 } from "./marketEngine";
-import {
-  getOpenVentureCirculars,
-  getPendingVentureElection,
-} from "./offeringsAndVentures";
+import { getPendingVentureElection } from "./offeringsAndVentures";
+import { waitingWorkFor } from "./waitingWork";
 import { getReadingMachineReadings } from "./readingMachine";
 import { electronicMailHeld } from "./socialBooks";
 import {
@@ -89,8 +86,9 @@ import type { GameState, LoadedEraData } from "./types";
  *      (Decision 113's pending stage) — the house should
  *      answer it.
  *   2. Wages standing owing — payroll owing is the figure
- *      the bankruptcy judgment reads, and the house should
- *      settle it before anything else.
+ *      the bankruptcy judgment reads, and the wages stand
+ *      first at the next settlement in the standing order;
+ *      the house should see the cash stands ready for it.
  *   3. An entry standing posted in error, its correction
  *      prepared and unposted — the house should post it.
  *   4. A firm holding standing soured — at or below four
@@ -203,13 +201,11 @@ function summaryLinesOf(data: LoadedEraData, state: GameState): string[] {
       ? `The Morning Paper brought ${dispatches} ${dispatches === 1 ? "dispatch" : "dispatches"} this week, and the paper reads the market's mood as ${mood}.`
       : `The Morning Paper brought no new dispatches this week, and the paper reads the market's mood as ${mood}.`
   );
-  const waiting =
-    getPendingKeyClientOrdersCount(state.clientBook) +
-    getOpenVentureCirculars(
-      data.ventureCatalog,
-      state.ventureBook,
-      state.currentDate
-    ).length;
+  // The one tray count (waitingWork.ts): her figure is the
+  // tray's own — orders, circulars, standing elections, and
+  // open new issues together — and "nothing stands waiting"
+  // stands only where that whole count is zero.
+  const waiting = waitingWorkFor(state, data).total;
   lines.push(
     waiting > 0
       ? `${waiting} ${waiting === 1 ? "item stands" : "items stand"} waiting in the message tray.`
@@ -224,12 +220,18 @@ function monthLinesOf(state: GameState): string[] {
   let dividends = 0;
   let commissions = 0;
   let salariesPaid = 0;
+  let trainingPaid = 0;
   let trades = 0;
   for (const entry of state.history) {
     if (!entry.date.startsWith(monthKey)) continue;
     if (entry.category === "dividend") dividends += entry.cashDeltaCents;
     else if (entry.category === "client") commissions += entry.cashDeltaCents;
+    // Wages alone stand under "salary": a training purchase
+    // carries its own category and is named as training below,
+    // never folded into the salaries figure (Bug Sweep 2, B-4).
     else if (entry.category === "salary") salariesPaid -= entry.cashDeltaCents;
+    else if ((entry.category as string) === "training")
+      trainingPaid -= entry.cashDeltaCents;
     else if (entry.category === "trade") trades += 1;
   }
   const parts: string[] = [];
@@ -239,6 +241,8 @@ function monthLinesOf(state: GameState): string[] {
     parts.push(`${formatMoney(commissions)} in client commissions`);
   if (salariesPaid !== 0)
     parts.push(`paid ${formatMoney(salariesPaid)} in salaries`);
+  if (trainingPaid !== 0)
+    parts.push(`paid ${formatMoney(trainingPaid)} in training`);
   if (trades > 0)
     parts.push(
       `settled ${trades} ${trades === 1 ? "trade" : "trades"} on the firm's own book`
@@ -278,7 +282,11 @@ function depthLinesOf(
     }
     if (desk.wire) {
       const news = desk.wireNews.length;
-      const messages = desk.wireMessages.length;
+      // Only the messages the wire brought this week count
+      // here; standing counsel from an earlier week still
+      // prints at the desk, but it was not brought this week
+      // (Bug Sweep 2, D-4).
+      const messages = desk.wireMessagesBroughtThisWeek;
       lines.push({
         seat: "The Bloomberg Wire",
         text:
@@ -353,9 +361,13 @@ function depthLinesOf(
   // The wire (Decision 189, behind the firm's own website
   // since Family 9): the clients' accounts standing open on
   // the connection.
-  if (wireConnectionHeld(state) && state.clientBook) {
+  // The gate is the channel's own (wireAccountOpen, read
+  // entire — the wire's standing morning, the connection, the
+  // firm's website, and the account's opening morning), never
+  // a re-derived part of it (Bug Sweep 2, B-2).
+  if (state.clientBook) {
     const open = state.clientBook.keyClients.filter(
-      (a) => a.closedDate === null && a.wireOpenedOn != null
+      (a) => a.closedDate === null && wireAccountOpen(state, a)
     ).length;
     if (open > 0) {
       lines.push({
@@ -401,7 +413,7 @@ function recommendationsOf(
   if (owingTotal > 0) {
     recommendations.push({
       key: "payroll-owing",
-      text: `My recommendation: wages stand owing at ${formatMoney(owingTotal)}. Payroll owing is the figure the bankruptcy judgment reads, and the house should settle it at the next settlement before anything else.`,
+      text: `My recommendation: wages stand owing at ${formatMoney(owingTotal)}. Payroll owing is the figure the bankruptcy judgment reads, and the wages stand first at the next settlement in the standing order — the house should see that the cash stands ready for that settlement before anything else claims it.`,
     });
   }
 

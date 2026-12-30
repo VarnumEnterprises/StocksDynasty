@@ -277,8 +277,7 @@ export const EncyclopediaDrawer: React.FC<EncyclopediaDrawerProps> = ({
       )}
       <p className="wiki-article-body">
         The entry itself stands from Era {entry.era} (
-        {ENCYCLOPEDIA_ERA_SPANS[entry.era]}), open in every era under
-        Decision 247
+        {ENCYCLOPEDIA_ERA_SPANS[entry.era]}), open in every era
         {entry.advantageBearing
           ? ", and carries advantage-bearing knowledge under the player's Timed / All at Once standing — the standing is the player's own, on the Settings page."
           : "."}

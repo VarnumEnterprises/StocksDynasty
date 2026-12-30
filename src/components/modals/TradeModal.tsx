@@ -19,6 +19,7 @@ import {
   getPreviousTapePriceBeforeDate,
   getPriceOnDate,
   getTapePriceOnDate,
+  isTapeLateOn,
   getVisiblePriceHistory,
   indexContractSpec,
   indexDeskStandingLine,
@@ -553,6 +554,18 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               })}
             </tbody>
           </table>
+          {/* The tape's lateness, on the engine's one rule: in
+              a late week this folio fills at the printed
+              figures, and its face says so, as the ticker's
+              does. */}
+          {isTapeLateOn(state.currentDate) && (
+            <p className="tape-stale-line" role="note">
+              These standings stand as the tape last printed them — the
+              floor has traded past them, and orders worked from this
+              desk fill at the printed figures until the tape catches
+              up.
+            </p>
+          )}
         </div>
 
         <div>
@@ -711,15 +724,17 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 </div>
               )}
 
-              {headDeskLine && deskQuote && (
+              {headDeskLine && (
                 <DeskLineBlock
                   line={headDeskLine}
                   quote={
-                    <div style={{ marginTop: 4 }}>
-                      <em>The last sale:</em> {deskQuote.priceStr} (
-                      {deskQuote.changeText}) at the floor's standing this
-                      morning.
-                    </div>
+                    deskQuote ? (
+                      <div style={{ marginTop: 4 }}>
+                        <em>The last sale:</em> {deskQuote.priceStr} (
+                        {deskQuote.changeText}) at the floor's standing
+                        this morning.
+                      </div>
+                    ) : undefined
                   }
                   nameStanding={
                     <div style={{ marginTop: 4 }}>

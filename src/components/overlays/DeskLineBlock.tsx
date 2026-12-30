@@ -35,6 +35,7 @@ export const DeskLineBlock: React.FC<DeskLineBlockProps> = ({
     <div
       className="notice-box"
       style={{ marginBottom: 10, fontSize: "0.82rem" }}
+      role="region"
       aria-label={`Desk line for the desk served by the ${line.screenName}`}
     >
       <strong>
