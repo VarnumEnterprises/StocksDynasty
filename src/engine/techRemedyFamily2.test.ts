@@ -12,10 +12,15 @@ import {
   getPriceOnDate,
   getPublishedNews,
   getTapePriceOnDate,
+  getTapePriceQuoteOnDate,
   indexEraData,
   isTapeLateOn,
+  placeKeyClientTrade,
   previewFirmTrade,
+  settleWholeTransactionCents,
 } from "./marketEngine";
+import { houseCommissionOn } from "./commissions";
+import { formatQuotationOnDate } from "./formatting";
 import type {
   CompanyDescriptionsFile,
   EraClientRosterFile,
@@ -150,6 +155,104 @@ describe("Tech Remedy Family 2 — the tape's lag (black-box conversion)", () =>
     const previewCurrent = previewFirmTrade(data, current, id, "buy", 10);
     expect(previewCurrent.priceCount).toBe(
       getPriceOnDate(data, id, "1929-10-19")
+    );
+  });
+
+  it("charges the printed principal entire in a late week — the charged figure, not the ticket alone (Bug Sweep 2, A-1)", () => {
+    // The sweep's own probe: 1929-11-02, 10 shares of Apex
+    // Lakes Railway — printed count 1049, printed principal
+    // 131,125¢. The floor-based figure the doors charged
+    // before the fix was 122,528¢.
+    const base = foundedState();
+    const late: GameState = { ...base, currentDate: "1929-11-02" };
+    const printed = getTapePriceQuoteOnDate(
+      data,
+      "apex-lakes-railway",
+      "1929-11-02"
+    )!;
+    expect(printed.count).toBe(1049);
+    const printedPrincipal = settleWholeTransactionCents(
+      printed.count,
+      10,
+      printed.unit
+    );
+    expect(printedPrincipal).toBe(131125);
+    const { cents: printedCommission } = houseCommissionOn(
+      printed.count,
+      10,
+      printed.unit,
+      "1929-11-02",
+      100
+    );
+
+    // On the firm's own wire the crush's slip is cured, so the
+    // charged principal is the printed principal to the cent,
+    // and the commission reads the same printed figure.
+    const wired: GameState = {
+      ...late,
+      techTree: {
+        holdings: [
+          { nodeId: "private-wire", takenDate: "1926-01-02", seats: 1 },
+        ],
+      },
+    };
+    const preview = previewFirmTrade(data, wired, "apex-lakes-railway", "buy", 10);
+    expect(preview.valid).toBe(true);
+    expect(preview.principalCents).toBe(printedPrincipal);
+    expect(preview.commissionCents).toBe(printedCommission);
+    const result = executeFirmTrade(data, wired, "apex-lakes-railway", "buy", 10);
+    expect(result.ok).toBe(true);
+    expect(result.state.cashCents).toBe(
+      wired.cashCents - printedPrincipal - printedCommission
+    );
+    // The ledger entry names the printed figure it settles at.
+    expect(result.state.history[0]?.summary).toContain(
+      `at ${formatQuotationOnDate(printed.count, printed.unit, "1929-11-02", false)}`
+    );
+    expect(result.state.history[0]?.cashDeltaCents).toBe(
+      -(printedPrincipal + printedCommission)
+    );
+
+    // Without the wire, Family 8's slip reads on the PRINTED
+    // principal — the charged figure is the printed principal
+    // worsened by the slip's two cents in the dollar, never
+    // the floor's principal worsened.
+    const slipped = previewFirmTrade(data, late, "apex-lakes-railway", "buy", 10);
+    const slipTaken = Math.round((printedPrincipal * 2) / 100);
+    expect(slipped.principalCents).toBe(printedPrincipal + slipTaken);
+    expect(slipped.principalCents).not.toBe(122528);
+    expect(slipped.commissionCents).toBe(printedCommission);
+
+    // The client door charges the same printed figure: the
+    // account's cash falls by the printed principal and the
+    // commission on that same figure, on the wire's terms.
+    const account = wired.clientBook.keyClients.find(
+      (c) => c.closedDate === null
+    )!;
+    const clientState: GameState = {
+      ...wired,
+      clientBook: {
+        ...wired.clientBook,
+        keyClients: wired.clientBook.keyClients.map((c) =>
+          c.id === account.id ? { ...c, cashCents: 1_000_000 } : c
+        ),
+      },
+    };
+    const clientResult = placeKeyClientTrade(
+      data,
+      clientState,
+      account.id,
+      "apex-lakes-railway",
+      "buy",
+      10
+    );
+    expect(clientResult.ok).toBe(true);
+    const after = clientResult.state.clientBook.keyClients.find(
+      (c) => c.id === account.id
+    )!;
+    expect(after.holdings["apex-lakes-railway"]?.shares).toBe(10);
+    expect(after.cashCents).toBe(
+      1_000_000 - printedPrincipal - printedCommission
     );
   });
 });

@@ -43,6 +43,7 @@ import {
   createEmptyBrokerActivity,
   createStaffingState,
   firmSeedFor,
+  payrollOwingTotals,
   reconcileStaffingCapacity,
   rosterOf,
   variationHash,
@@ -103,8 +104,13 @@ import {
 } from "./socialBooks";
 import {
   createEmptyInstrumentsState,
+  etfPriceCents,
+  etfRecord,
   getFirmEtfHoldingsValueCents,
+  indexContractSpec,
+  indexPremiumCentsPerContract,
   instrumentsOf,
+  optionPositionMarkCents,
   settleExpiredInstruments,
 } from "./instruments";
 
@@ -1653,7 +1659,14 @@ export function executionTermsOn(
   shares: number,
   route: OrderRoute
 ): ExecutionTerms | null {
-  const quote = getPriceQuoteOnDate(data, companyID, state.currentDate);
+  // The standing an order fills against is the tape's printed
+  // figure (Family 2, Item 2): in a late week that is the last
+  // printed standing, not the floor's — so the execution terms,
+  // and the slip Family 8 reads on them, are computed on the
+  // printed principal entire, exactly as the doors charge.
+  // Outside the late weeks the tape and the floor are the same
+  // figure and the composition is exact. (Bug Sweep 2, A-1.)
+  const quote = getTapePriceQuoteOnDate(data, companyID, state.currentDate);
   if (!quote) return null;
   const standingPrincipalCents = settleWholeTransactionCents(
     quote.count,
@@ -1714,7 +1727,7 @@ export function executeAllocatedOrder(
           "floor"
         );
         if (!terms || terms.refusal) return null;
-        const quote = getPriceQuoteOnDate(data, id, doorState.currentDate);
+        const quote = getTapePriceQuoteOnDate(data, id, doorState.currentDate);
         if (!quote) return null;
         const { cents } = houseCommissionOn(
           quote.count,
@@ -3306,8 +3319,8 @@ export function advanceOneWeek(
   const payroll = settleWeeklyPayroll(state, toDate);
   let nextCash = payroll.cashCents;
   let nextStaffing = payroll.staffing;
-  const nextPayrollOwedCents = payroll.salaryOwedCents;
-  const nextPayrollShareOwedCents = payroll.shareOwedCents;
+  let nextPayrollOwedCents = payroll.salaryOwedCents;
+  let nextPayrollShareOwedCents = payroll.shareOwedCents;
   const nextSalaries =
     state.cumulativeSalariesPaidCents + payroll.paidCents;
   newFirmEntries.push(payroll.entry);
@@ -3400,14 +3413,22 @@ export function advanceOneWeek(
   if (!backlogStep.deferred) {
     newNotices.push(...firmBook.notices);
   } else {
-    // The week's cash notices (dividends, delisting
-    // settlements) do not run as landed money in a week the
-    // settlements stood over — the backlog's own notice
-    // states the week's settlements plain. The share-side
-    // notices (splits and their kin) stand: the shares moved
-    // on the book even where the money stands over.
+    // Only the notices carrying cash defer with the money
+    // (Bug Sweep 2, D-5): a notice whose own ledger entry
+    // moved no cash — the exchange-move and board-leaving
+    // delisting notices among them, which write no entry at
+    // all, and the share-side notices whose settlements moved
+    // shares alone — stands in its week entire, because the
+    // delisting window never recurs and a deferred notice
+    // would be a lost one. A notice is cash-bearing exactly
+    // where the entry that carries its text moved cash.
+    const cashBearingTexts = new Set(
+      firmBook.entries
+        .filter((entry) => entry.cashDeltaCents !== 0)
+        .map((entry) => entry.summary)
+    );
     newNotices.push(
-      ...firmBook.notices.filter((notice) => notice.kind === "action")
+      ...firmBook.notices.filter((notice) => !cashBearingTexts.has(notice.text))
     );
   }
   newFirmEntries.push(...backlogStep.entries);
@@ -3428,10 +3449,13 @@ export function advanceOneWeek(
       // longer unattended-order window (Item 2), and the
       // accounts a BlackBerry answers inside an event week,
       // whose unattended clock does not run (Item 6).
-      unattendedOrderWeeks: unattendedOrderWeeks(state),
+      unattendedOrderWeeks: unattendedOrderWeeks({
+        ...state,
+        techTree: nextTechTree,
+      }),
       holdOrderAgingClientIds: blackberryAnsweredClientIds(
         data,
-        state,
+        { ...state, techTree: nextTechTree },
         fromDate,
         toDate,
         rosterOf(state).brokers.map((b) => b.id)
@@ -3561,11 +3585,16 @@ export function advanceOneWeek(
     autonomyFactsState,
     toDate,
     {
-      quoteOn: (companyID) => getPriceQuoteOnDate(data, companyID, toDate),
+      // The autonomy step's readings stand on the tape's
+      // printed figure in a late week, as every trade door's
+      // fill does (Family 2, Item 2; Bug Sweep 2, B-1): the
+      // sizing, the soured judgment, and the commission record
+      // all read the quote the trades themselves charge on.
+      quoteOn: (companyID) => getTapePriceQuoteOnDate(data, companyID, toDate),
       settleCents: (priceCount, shares, unit) =>
         settleWholeTransactionCents(priceCount, shares, unit),
       commissionCentsOn: (doorState, companyID, shares) => {
-        const quote = getPriceQuoteOnDate(data, companyID, toDate);
+        const quote = getTapePriceQuoteOnDate(data, companyID, toDate);
         return quote
           ? houseCommissionOn(
               quote.count,
@@ -3741,6 +3770,18 @@ export function advanceOneWeek(
   nextRivalsStanding = staffMarketStep.rivals;
   newFirmEntries.push(...staffMarketStep.firmEntries);
   newNotices.push(...staffMarketStep.notices);
+  // The bankruptcy record's payroll aggregates are the
+  // roster's sums, by the payroll settlement's own discipline
+  // — and the staff market is the one writer that changes the
+  // roster's owing after step 1 took them: a departure at 4g
+  // pays or strikes the departed broker's owing entire, so the
+  // record the reading at step 10 stands on is recomputed from
+  // the roster as the departure left it (Bug Sweep 2, C-1).
+  {
+    const owingAfterDeparture = payrollOwingTotals(nextStaffing);
+    nextPayrollOwedCents = owingAfterDeparture.salaryOwedCents;
+    nextPayrollShareOwedCents = owingAfterDeparture.shareOwedCents;
+  }
 
   // 5. Full-game New Issues Desk reconciliation (withdrawn refunds, roster seating, off-roster stages)
   const newIssuesStep = reconcileNewIssuesStep(
@@ -3823,6 +3864,11 @@ export function advanceOneWeek(
     clientBook: nextClientBook,
     instruments: nextInstruments,
     rivals: nextRivalsStanding,
+    // The settled tree of step 1b, as the dispute step at 4e
+    // already reads it (Bug Sweep 2, C-4): a lease the fixture
+    // settlement cut this morning — Electronic Mail among
+    // them — grants no benefit in the week it left.
+    techTree: nextTechTree,
     currentDate: toDate,
   };
   const circleStep = reconcileCircleStep(
@@ -4876,6 +4922,83 @@ export function applyCarryOn(
   }
   nextCash += saleProceedsCents;
 
+  // The instruments book settles with the equity book (Bug
+  // Sweep 2, C-3): the old firm's options, index options, and
+  // fund standings belong to the book the judgment fell on, and
+  // none of them crosses into the reduced firm standing. A
+  // position with a standing price liquidates on the road's
+  // own sacrifice terms — nine tenths of its standing value,
+  // through the one computation above — into the road's cash;
+  // a written position's obligation is discharged with the old
+  // book's other debts, as the payroll beyond the priority is;
+  // and a position with no standing price is struck from the
+  // book and stated in the road's record below. The reduced
+  // firm opens with the instruments book empty, as it opens
+  // with no share holdings.
+  const instrumentsBook = instrumentsOf(state);
+  let instrumentsProceedsCents = 0;
+  let instrumentsBasisCents = 0;
+  let instrumentsLiquidatedCount = 0;
+  let instrumentsStruckCount = 0;
+  let instrumentsDischargedCount = 0;
+  for (const [fundId, pos] of Object.entries(instrumentsBook.etfHoldings)) {
+    if (pos.shares <= 0) continue;
+    const record = etfRecord(fundId);
+    const price = record ? etfPriceCents(data, record, judgedOn) : null;
+    if (price === null) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    instrumentsBasisCents += pos.totalCostBasisCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(price * pos.shares);
+    instrumentsLiquidatedCount += 1;
+  }
+  for (const position of instrumentsBook.options) {
+    const mark = optionPositionMarkCents(data, position, judgedOn);
+    if (mark === null) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    if (position.side === "short" || position.side === "shortPut") {
+      instrumentsDischargedCount += 1;
+      continue;
+    }
+    instrumentsBasisCents += position.premiumCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(Math.max(mark, 0));
+    instrumentsLiquidatedCount += 1;
+  }
+  for (const position of instrumentsBook.indexOptions) {
+    const spec = indexContractSpec(position.contractSymbol);
+    if (!spec) {
+      instrumentsStruckCount += 1;
+      continue;
+    }
+    if (position.side === "short" || position.side === "shortPut") {
+      instrumentsDischargedCount += 1;
+      continue;
+    }
+    const perContract = indexPremiumCentsPerContract({
+      data,
+      spec,
+      isPut: position.side === "longPut",
+      strikeHundredths: position.strikeHundredths,
+      on: judgedOn,
+      expiryYear: position.expiryYear,
+      expiryMonth: position.expiryMonth,
+    });
+    instrumentsBasisCents += position.premiumCents;
+    instrumentsProceedsCents += bankruptcySacrificeCents(
+      Math.max(perContract, 0) * position.contracts
+    );
+    instrumentsLiquidatedCount += 1;
+  }
+  nextCash += instrumentsProceedsCents;
+  const instrumentsSentence =
+    instrumentsLiquidatedCount + instrumentsStruckCount + instrumentsDischargedCount >
+    0
+      ? ` Its instruments book was settled with the rest: ${instrumentsLiquidatedCount === 1 ? "one position" : `${instrumentsLiquidatedCount} positions`} with a standing price ${instrumentsLiquidatedCount === 1 ? "was" : "were"} sold at sacrifice prices for ${formatMoney(instrumentsProceedsCents)}${instrumentsStruckCount > 0 ? `, and ${instrumentsStruckCount === 1 ? "one position" : `${instrumentsStruckCount} positions`} with no standing price ${instrumentsStruckCount === 1 ? "was" : "were"} struck from the book` : ""}${instrumentsDischargedCount > 0 ? `, and the written positions' obligations were discharged with the old book` : ""}.`
+      : "";
+
   // The ventures are realized with the firm's own book: an unsettled
   // holding is worth what it stands marked at on the judgment morning,
   // and that value is raised into the firm's cash before the wage
@@ -5017,16 +5140,36 @@ export function applyCarryOn(
     circleCappedCount > 0
       ? ` The circle felt the fall: the regard of ${circleCappedCount === 1 ? "its one standing member" : `each of its ${circleCappedCount} standing members`} stands capped at the ceiling.`
       : "";
+  // The Back Office book's debt side settles with the old
+  // book (Bug Sweep 2, C-2): an examination fine standing
+  // owing is a debt of the old book, discharged on this road
+  // as its other debts are, and never collected from the
+  // reduced firm. The backlog's standing settlements are NOT
+  // the fine: they are settlements struck on the book and
+  // standing over, and they cross untouched — that standing
+  // is under its own ruling, pending, and this road does not
+  // reach it.
+  const examinationFineDischargedCents =
+    state.backOffice?.examinationFineOwedCents ?? 0;
+  const fineSentence =
+    examinationFineDischargedCents > 0
+      ? ` The examination fine of ${formatMoney(examinationFineDischargedCents)} standing against the old book was discharged with it.`
+      : "";
   const summary =
     `The firm carries on under the judgment of ${formatDateMedium(judgedOn)}. ` +
-    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence} ` +
-    `${prioritySentence}${leaseSentence} ` +
+    `Its own holdings were sold at sacrifice prices for ${formatMoney(saleProceedsCents)}.${ventureSentence}${instrumentsSentence} ` +
+    `${prioritySentence}${leaseSentence}${fineSentence} ` +
     `The office stands in plainer rooms, the capital stands at ${formatMoney(nextCash)}, and the standing with clients stands Shaky, to be earned back.${circleSentence}`;
 
   const nextState: GameState = {
     ...state,
     cashCents: nextCash,
     holdings: {},
+    instruments: createEmptyInstrumentsState(),
+    backOffice: {
+      ...(state.backOffice ?? createEmptyBackOfficeState()),
+      examinationFineOwedCents: 0,
+    },
     clientBook: nextClientBook,
     circle: nextCircle,
     ventureBook: nextVentureBook,
@@ -5078,7 +5221,8 @@ export function applyCarryOn(
     // here, exactly as their fees and outcomes always have.
     cumulativeRealizedGainsCents:
       (state.cumulativeRealizedGainsCents ?? 0) +
-      (saleProceedsCents - liquidatedBasisCents),
+      (saleProceedsCents - liquidatedBasisCents) +
+      (instrumentsProceedsCents - instrumentsBasisCents),
     bankruptcy: {
       ...record,
       payrollOwedCents: 0,
@@ -5098,7 +5242,10 @@ export function applyCarryOn(
         category: "event",
         summary,
         cashDeltaCents:
-          saleProceedsCents + ventureRealizedCents - priorityPaidCents,
+          saleProceedsCents +
+          ventureRealizedCents +
+          instrumentsProceedsCents -
+          priorityPaidCents,
       },
       ...state.history,
     ],
