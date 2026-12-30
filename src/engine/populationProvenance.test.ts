@@ -201,6 +201,7 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
     // the next standing Saturday, and on that morning alone.
     const book = {
       holdings: [],
+      pendingPledges: [],
       passedIds: [],
       lastReconciledDate: "1926-01-02",
       cumulativeFeesCollectedCents: 0,
@@ -231,9 +232,17 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
       true
     );
     expect(accepted.ok).toBe(true);
+    // The acceptance stands at the meeting Saturday as ruled;
+    // the seating moved a week by Family 6 (Gregory's ruling,
+    // Dec 29, 2026): this state holds no teletypewriter, so the
+    // pledge travels by post and stands in the book's pending
+    // pledges, to seat on its confirmation Saturday.
     expect(
-      accepted.state.ventureBook.holdings.map((h) => h.ventureID)
+      accepted.state.ventureBook.pendingPledges.map((p) => p.ventureID)
     ).toContain("google-offering-2004");
+    expect(
+      accepted.state.ventureBook.pendingPledges[0]!.confirmationDate
+    ).toBe("2004-08-28");
     const late = decideVentureCircular(
       centuryData,
       { ...base, currentDate: "2004-08-28" },
@@ -669,16 +678,25 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
     }
     state = decideVentureCircular(era1Data, state, "equipment-trust-1926", true)
       .state;
-    const holding = state.ventureBook.holdings[0]!;
-    expect(holding.record?.id).toBe("equipment-trust-1926");
-    expect(holding.record?.stages.length).toBe(3);
+    // Family 6 (Gregory's ruling, Dec 29, 2026): the take travels
+    // by post in 1926, so the terms Step 9 seats in the save ride
+    // the pledge from the take morning, and seat into the holding
+    // when the confirmation reaches the desk a week later.
+    const pledge = state.ventureBook.pendingPledges[0]!;
+    expect(pledge.record.id).toBe("equipment-trust-1926");
+    expect(pledge.record.stages.length).toBe(3);
 
     // The register emptied: the standing still closes, calls,
-    // and collects its fees on the terms it carries.
+    // and collects its fees on the terms it carries — the
+    // confirmation seats the holding from the pledge's own
+    // carried record, so the emptied register cannot strand it.
     const emptied: LoadedEraData = { ...era1Data, ventureCatalog: [] };
     while (state.currentDate < "1926-04-06") {
       state = advanceOneWeek(emptied, state).state;
     }
+    const seatedHolding = state.ventureBook.holdings[0]!;
+    expect(seatedHolding.record?.id).toBe("equipment-trust-1926");
+    expect(seatedHolding.record?.stages.length).toBe(3);
     const settled = state.ventureBook.holdings[0]!;
     expect(settled.closed).toBe(true);
     expect(settled.paidCents).toBe(500000);
@@ -761,6 +779,7 @@ describe("Stocks Dynasty Step 9 — Population Provenance (R30/R31)", () => {
           },
         ],
         passedIds: [],
+        pendingPledges: [],
         lastReconciledDate: "1928-01-07",
         cumulativeFeesCollectedCents: 5500,
         cumulativeOutcomesSettledCents: 0,

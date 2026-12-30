@@ -1007,8 +1007,30 @@ export interface VentureHoldingRecord {
   record?: VentureCatalogRecord;
 }
 
+/**
+ * A venture pledge in the post (Family 6 — the Messages, Gregory's
+ * ruling, Dec 29, 2026): the firm has accepted a venture circular
+ * and sent its pledge by post, and the syndicate's written
+ * confirmation has not yet reached the desk. The pledge seats as a
+ * holding on its confirmation morning — the next Saturday — unless
+ * the house holds the TWX teletypewriter, in which case no pledge
+ * ever stands here: the confirmation stands written the week it is
+ * sent and the participation seats at once. The record's own terms
+ * ride the pledge, as a seated holding carries them (Step 9).
+ */
+export interface VenturePendingPledge {
+  ventureID: string;
+  /** The morning the firm sent its pledge. */
+  pledgedDate: string;
+  /** The Saturday morning the syndicate's written confirmation stands on the desk. */
+  confirmationDate: string;
+  record: VentureCatalogRecord;
+}
+
 export interface VentureBookState {
   holdings: VentureHoldingRecord[];
+  /** Pledges sent by post whose confirmations have not yet reached the desk (Family 6); empty where every pledge rode the teletypewriter or the post has run out. Seated empty at the save door for saves written before it stood. */
+  pendingPledges: VenturePendingPledge[];
   passedIds: string[];
   lastReconciledDate: string;
   /**

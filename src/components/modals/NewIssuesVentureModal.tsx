@@ -802,6 +802,24 @@ export const NewIssuesVentureModal: React.FC<NewIssuesVentureModalProps> = ({
             </section>
           ))}
 
+          {(state.ventureBook.pendingPledges ?? []).length > 0 && (
+            <section className="folio-panel" style={{ marginBottom: 16 }}>
+              <h4>Pledges in the Post</h4>
+              <div className="notice-box">
+                {(state.ventureBook.pendingPledges ?? []).map((pledge) => (
+                  <p key={pledge.ventureID} style={{ margin: "4px 0" }}>
+                    {pledge.record.title} — pledge of{" "}
+                    {formatMoney(pledge.record.allottedCents)} sent by post on{" "}
+                    {formatDateMedium(pledge.pledgedDate)}; the syndicate's
+                    written confirmation stands to reach the desk on{" "}
+                    {formatDateMedium(pledge.confirmationDate)}, and the
+                    participation seats then.
+                  </p>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="folio-panel" style={{ marginBottom: 16 }}>
             <h4>Current Circulars</h4>
             {openVentures.length === 0 ? (
