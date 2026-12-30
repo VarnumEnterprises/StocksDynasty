@@ -127,6 +127,20 @@ a restore entire and prints on the restored state's
 advance; and a pre-ruling save seats the empty carry at
 the door, its act behind the save inventing no line.
 
+## One standing test amended, with cause
+
+The fix build's own Carry On proof
+(bugSweep2FixA.test.ts) asserted the backlog crossed
+untouched entire — true when it was written, the standing
+being under its own ruling, then pending. Ruling 1
+decided that standing the same night, and this build
+settles it: the test's backlog leg now reads as ruled
+(the settlements land, the book opens empty of
+standings-over, the road's cash and record carry them),
+with the cause written beside it in the test. Its fine
+and instruments legs stand exactly as the fix build
+wrote them.
+
 ## Verification
 
 Local, file by file on this VM: typecheck clean;
