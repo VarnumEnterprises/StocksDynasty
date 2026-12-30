@@ -536,11 +536,43 @@ export interface PooledBookState {
   brokerId?: string | null;
 }
 
+/**
+ * One typed client confirmation standing on the office's desk
+ * unsent (Tech Remedy Family 3 — the Selectric ruling; Gregory's
+ * ruling, Dec 29, 2026): the confirmation of one client trade,
+ * struck when the trade was worked while no machine of the
+ * Selectric's class stood in the office, and standing at the
+ * hand machines' pace until the weekly reconciliation sends it
+ * into the client's own history, dated the Saturday it lands.
+ * The trade itself settled entire on its own morning — money,
+ * shares, and standing all stand where the trade door left
+ * them; only the office's paper waits.
+ */
+export interface PendingClientConfirmation {
+  /** The id the confirmation's history entry carries when it lands in the client's history. */
+  id: string;
+  /** The account the confirmation is owed to. */
+  clientId: string;
+  /** The morning the trade was worked and the confirmation struck (ISO YYYY-MM-DD). */
+  struckDate: string;
+  /** The confirmation's line, as it will stand in the client's history. */
+  summary: string;
+}
+
 export interface ClientBookState {
   era: number;
   keyClients: KeyClientBookAccount[];
   pooled: PooledBookState;
   lastReconciledDate: string;
+  /**
+   * The confirmations standing unsent on the office's desk
+   * (the Selectric ruling, above). Written only when set — a
+   * book written before the ruling stood carries none, reads
+   * as an empty desk, and gains the empty queue at the save
+   * door, exactly as a key account's broker seating reads
+   * absent as the head broker's book.
+   */
+  pendingConfirmations?: PendingClientConfirmation[];
 }
 
 /* ==================== INSTRUMENTS (Step 10; Decisions 121–135, 144–146, 155, 156, 167, 168, 183–185, 187, 189) ==================== */
