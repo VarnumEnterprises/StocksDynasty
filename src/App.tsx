@@ -1353,6 +1353,17 @@ export const App: React.FC = () => {
       <>
         <TitleScreen
           savedGame={book.firms[0]?.state ?? null}
+          // The save failure's standing line stands on the
+          // title too (Decisions Sweep, Dec 30, 2026): the
+          // Save and Quit road writes, refreshes the book —
+          // reading the standing with it — and lands here, so
+          // a failed closing write meets the player at the
+          // door in the store's own words, until a later write
+          // lands and clears the standing. The office keys its
+          // line to the firm on screen; no firm stands on the
+          // title, so the title's line follows the standing
+          // itself.
+          saveFailureMessage={saveFailure ? SAVE_FAILURE_NOTICE : null}
           saturdayCount={data.dates.length}
           onStartNew={() => setScreen("founding")}
           onContinueSaved={handleContinueSaved}

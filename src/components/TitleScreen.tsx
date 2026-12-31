@@ -10,12 +10,17 @@ import { FooterLink } from "./FooterLink";
  * surface of Step 12, register row R40). The saved strip
  * states the most recent firm's standing; removal of a firm
  * stands on the Your Firms surface, behind its confirmation —
- * the title carries no erase of its own any more.
+ * the title carries no erase of its own any more. While a
+ * save failure stands uncleared, the title also carries its
+ * standing line, under the office's law (Decisions Sweep,
+ * Dec 30, 2026).
  */
 
 interface TitleScreenProps {
   /** The most recently saved firm's save, or null where the book holds none. */
   savedGame: GameState | null;
+  /** The save failure's standing words while a failure stands uncleared, or null where the last write landed (Decisions Sweep, Dec 30, 2026: the title carries the standing line under the office's law). */
+  saveFailureMessage: string | null;
   /** The chained century's Saturday count, read from the loaded packs themselves — the Ledger's own source (bug sweep, Dec 28, 2026: the title formerly carried a stale literal, short by fifty-five). */
   saturdayCount: number;
   onStartNew: () => void;
@@ -26,6 +31,7 @@ interface TitleScreenProps {
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   savedGame,
+  saveFailureMessage,
   saturdayCount,
   onStartNew,
   onContinueSaved,
@@ -98,6 +104,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <strong>Saved House Ledger:</strong> {savedGame.firmName} ({savedGame.tier}) ·{" "}
             {formatDateMedium(savedGame.currentDate)} · Cash{" "}
             {formatMoney(savedGame.cashCents)}
+          </div>
+        )}
+
+        {/* The save failure's standing line (Decisions Sweep,
+            Dec 30, 2026): the office has carried this line
+            since Step 12's pair, but a failure on the Save and
+            Quit road landed the player here with only the
+            faded toast to say the save did not land. The title
+            now carries the same line under the same law — the
+            store's own words, standing while the failure
+            stands, cleared by the next write that lands. */}
+        {saveFailureMessage && (
+          <div className="title-save-notice" role="alert">
+            {saveFailureMessage}
           </div>
         )}
 

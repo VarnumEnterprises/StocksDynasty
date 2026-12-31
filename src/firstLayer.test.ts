@@ -145,6 +145,11 @@ const SURFACE_FIRST_LAYER: Array<{
     markers: ["office-save-notice"],
   },
   {
+    surface: "The Title Screen — the save failure's standing line (Decisions Sweep, Dec 30, 2026)",
+    file: "src/components/TitleScreen.tsx",
+    markers: ["title-save-notice"],
+  },
+  {
     surface: "The Morning Paper",
     file: "src/components/modals/MorningPaperModal.tsx",
     markers: ["Verified Dispatches Of The Day"],
