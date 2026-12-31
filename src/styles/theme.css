@@ -1191,13 +1191,12 @@ a:focus-visible,
    the toast's own seat and dress, in the deep rust that
    carries words (Decision 106), standing below the toast for
    as long as the failure stands — it does not come and go
-   with the toast, and it clears only when a write lands. */
-.office-save-notice {
-  position: absolute;
-  left: 50%;
-  top: 48px;
-  transform: translateX(-50%);
-  z-index: 25;
+   with the toast, and it clears only when a write lands.
+   The title screen's line (Decisions Sweep, Dec 30, 2026)
+   wears the same dress: one failure, one set of words, one
+   appearance, on whichever screen the player stands. */
+.office-save-notice,
+.title-save-notice {
   background: rgba(158, 59, 37, 0.97);
   color: var(--cream);
   border: 1.5px solid var(--brass);
@@ -1209,6 +1208,20 @@ a:focus-visible,
   max-width: 88%;
   text-align: center;
   pointer-events: none;
+}
+
+.office-save-notice {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  transform: translateX(-50%);
+  z-index: 25;
+}
+
+/* The title's standing line sits in the card's own flow,
+   under the saved strip, for as long as the failure stands. */
+.title-save-notice {
+  margin: 12px auto 0;
 }
 
 /* ==================== PERIOD PAPER MODALS ==================== */

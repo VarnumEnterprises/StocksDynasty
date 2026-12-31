@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
+import { TitleScreen } from "../components/TitleScreen";
 import {
   loadEncyclopediaForesightMode,
   saveEncyclopediaForesightMode,
@@ -394,6 +397,92 @@ describe("Stocks Dynasty Step 12's pair — a failed write stands spoken", () =>
     );
     expect(office).toContain('className="office-save-notice" role="alert"');
     expect(office).toContain("{saveFailureMessage}");
+  });
+});
+
+describe("Stocks Dynasty Decisions Sweep (Dec 30, 2026) — the title screen carries the standing line", () => {
+  /** Stands the store's storage with its writer broken, quota-style, for one test's span. */
+  function withBrokenWriter(run: () => void): void {
+    const original = storage.setItem.bind(storage);
+    storage.setItem = () => {
+      throw new Error("QuotaExceededError");
+    };
+    try {
+      run();
+    } finally {
+      storage.setItem = original;
+    }
+  }
+
+  const noop = () => undefined;
+
+  /** Renders the title screen as the app seats it, with the words the standing hands it. */
+  function renderTitle(
+    saveFailureMessage: string | null,
+    savedGame: GameState
+  ): string {
+    return renderToStaticMarkup(
+      createElement(TitleScreen, {
+        savedGame,
+        saveFailureMessage,
+        saturdayCount: centuryData.dates.length,
+        onStartNew: noop,
+        onContinueSaved: noop,
+        onOpenFirms: noop,
+        onOpenSettings: noop,
+      })
+    );
+  }
+
+  it("stands the line on the title screen after a failed Save and Quit write, and clears it when a later write lands", () => {
+    const firm = foundFirm("Title Line Firm");
+    const id = newFirmId();
+    // The firm stands in the book on a landed write, the
+    // standing clear, and the title stands without the line.
+    expect(writeFirmRecord(id, firm)).not.toBeNull();
+    expect(saveFailureStanding()).toBeNull();
+    expect(renderTitle(null, firm)).not.toContain("title-save-notice");
+
+    // The Save and Quit road, walked as the app walks it: the
+    // closing write (handleSaveAndQuit's own call), the book
+    // refresh that reads the standing after it, and the title
+    // screen seated with what the standing hands it — with
+    // the writer broken, quota-style, so the closing write
+    // fails on the road to the title.
+    withBrokenWriter(() => {
+      expect(writeFirmRecord(id, firm)).toBeNull();
+    });
+    const standing = saveFailureStanding();
+    expect(standing?.firmId).toBe(id);
+    const atTitle = renderTitle(
+      standing ? SAVE_FAILURE_NOTICE : null,
+      firm
+    );
+    expect(atTitle).toContain('class="title-save-notice"');
+    expect(atTitle).toContain('role="alert"');
+    expect(atTitle).toContain("could not be saved just now");
+
+    // A later write lands: the standing clears entire, and
+    // the title stands without the line — no stale warning.
+    expect(writeFirmRecord(id, firm)).not.toBeNull();
+    expect(saveFailureStanding()).toBeNull();
+    expect(renderTitle(null, firm)).not.toContain("title-save-notice");
+  });
+
+  it("wires the title branch to the standing, in the store's own words", () => {
+    const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf-8");
+    // The title branch hands the title the standing's own
+    // notice while a failure stands, and nothing when it
+    // clears — the same words the office speaks.
+    expect(app).toContain(
+      "saveFailureMessage={saveFailure ? SAVE_FAILURE_NOTICE : null}"
+    );
+    const title = readFileSync(
+      resolve(process.cwd(), "src/components/TitleScreen.tsx"),
+      "utf-8"
+    );
+    expect(title).toContain('className="title-save-notice" role="alert"');
+    expect(title).toContain("{saveFailureMessage}");
   });
 });
 
