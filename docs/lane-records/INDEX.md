@@ -2,10 +2,11 @@
 
 This directory is the lane's standing home for decisions, ideas, and plans from December 29, 2026 forward. New decisions, ideas, and plans go here, with the repo. The copies outside the repo are the earlier working papers; the files here are copies of record, kept under their original names.
 
-Files in this index: 242
+Files in this index: 243
 
 | Date | File | What It Is |
 | --- | --- | --- |
+| 2026-12-30 | [MAC-PLAYABLE-BUILD-2026-12-30-v4.md](MAC-PLAYABLE-BUILD-2026-12-30-v4.md) | Mac Playable Build — December 30, 2026 (v4) |
 | 2026-12-30 | [TITLE-SAVE-LINE-2026-12-30-v1.md](TITLE-SAVE-LINE-2026-12-30-v1.md) | The Title Screen's Standing Save-Failure Line — Built (Dec 30, 2026) |
 | 2026-12-30 | [DECISIONS-SWEEP-2026-12-30-v1.md](DECISIONS-SWEEP-2026-12-30-v1.md) | Decisions Sweep — December 30, 2026 |
 | 2026-12-30 | [CI-DEDUPE-2026-12-30-v1.md](CI-DEDUPE-2026-12-30-v1.md) | CI Dedupe — One Gate at a Time per Commit (Dec 30, 2026) |
